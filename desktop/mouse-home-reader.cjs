@@ -5,6 +5,9 @@
 const {maybeURL} = require('./mouse-sync-schema.cjs');
 const WORLD = 1487;
 const LIMIT = 12000;
+// Bounded local extraction for paginated reads/search. Only short slices of
+// scrubbed text leave the grant, and no page text is cached across requests.
+const PAGED_LIMIT = 240000;
 const DENIED = 'Window unavailable';
 const CHATS = /(?:^|\.)(?:chatgpt\.com|chat\.openai\.com|claude\.ai|gemini\.google\.com|chat\.deepseek\.com|chat\.qwen\.ai|chat\.qwenlm\.ai|copilot\.microsoft\.com|chat\.mistral\.ai|grok\.com|perplexity\.ai|(?:alisa|alice)\.yandex\.(?:com|ru))$/i;
 const AUTH = /(?:^|[\/#?&=])(?:sign[-_]?in|login|oauth2?|oidc|auth|authorize|callback|password|reset[-_]?password|sso|two[-_]?factor)(?:$|[\/?#&=])/i;
@@ -79,7 +82,7 @@ function availableWindows(browser, {live = false} = {}) {
 // Serialized once as a constant. No tool parameter or site-provided string is
 // ever interpolated into executable code. Read text nodes, never form values,
 // selection, cookies, storage, attributes containing content, or nested frames.
-function visibleText(limit, chat, deepseek) {
+function visibleText(limit, chat, deepseek, reverse) {
   if (window !== top || document.designMode === 'on' ||
       !['text/html', 'application/xhtml+xml', 'text/plain'].includes(document.contentType)) return null;
   if (!document.body) return {text: '', truncated: false};
@@ -106,7 +109,7 @@ function visibleText(limit, chat, deepseek) {
     if (!parent || typeof root.elementFromPoint !== 'function') return false;
     const rects = range.getClientRects();
     for (let i = 0; i < Math.min(8, rects.length); i++) {
-      const r = rects[chat ? rects.length - 1 - i : i];
+      const r = rects[reverse ? rects.length - 1 - i : i];
       const x = (Math.max(r.left, 0) + Math.min(innerWidth, r.right)) / 2;
       const y = (Math.max(r.top, 0) + Math.min(innerHeight, r.bottom)) / 2;
       if (x > 0 && y > 0 && x < innerWidth && y < innerHeight && root.elementFromPoint(x,y) === parent) return true;
@@ -124,7 +127,7 @@ function visibleText(limit, chat, deepseek) {
       if (!inherited || inherited.visibility !== 'visible' ||
           transparent.test(inherited.webkitTextFillColor || inherited.color)) return;
       const n = Math.min(node.length, limit + 1);
-      const start = chat ? node.length - n : 0;
+      const start = reverse ? node.length - n : 0;
       const raw = node.substringData(start, n).replace(/\s+/g, ' ');
       const word = raw.trim();
       if (!word) {
@@ -134,11 +137,11 @@ function visibleText(limit, chat, deepseek) {
       range.setStart(node, start);
       range.setEnd(node, start + n);
       if (!painted(node, clip)) return;
-      if (chat) {
+      if (reverse) {
         // Keep the original inline boundaries (a streamed word may be split
         // across several spans), but traverse newest-to-oldest for the limit.
         text = word + (text ? sep || (raw.endsWith(' ') ? ' ' : '') : '') + text;
-        sep = raw.startsWith(' ') ? ' ' : '';
+        sep = !chat || raw.startsWith(' ') ? ' ' : '';
       } else {
         text += (text ? sep : '') + word;
         sep = ' ';
@@ -172,10 +175,10 @@ function visibleText(limit, chat, deepseek) {
     const root = node.shadowRoot || node;
     const descend = child => walk(child, depth + 1, clip, style, inMessage || !!role);
     if (assigned?.length) {
-      for (let i = 0; i < assigned.length && !truncated; i++) descend(assigned[chat ? assigned.length - 1 - i : i]);
+      for (let i = 0; i < assigned.length && !truncated; i++) descend(assigned[reverse ? assigned.length - 1 - i : i]);
     } else {
-      for (let child = chat ? root.lastChild : root.firstChild; child && !truncated;
-           child = chat ? child.previousSibling : child.nextSibling) descend(child);
+      for (let child = reverse ? root.lastChild : root.firstChild; child && !truncated;
+           child = reverse ? child.previousSibling : child.nextSibling) descend(child);
     }
     if (role && text.length > before) {
       message = {role, suffix: before, length: text.length - before};
@@ -183,7 +186,7 @@ function visibleText(limit, chat, deepseek) {
     if (block || role) line();
   }
   walk(document.documentElement, 0, {left: -scrollX, top: -scrollY, right: Infinity, bottom: Infinity});
-  if (chat && text.length > limit) {
+  if (reverse && truncated) {
     // Avoid returning the middle of a URL/credential when the cutoff falls
     // mid-token. The native scrubber also filters the remainder of the page.
     text = text.slice(-limit).replace(/^\S*\s?/, '');
@@ -192,8 +195,11 @@ function visibleText(limit, chat, deepseek) {
 }
 
 // Only built-in booleans and the native output bound enter the world script.
-const script = (chat, deepseek) => '(' + visibleText.toString() + ')(' + [chat ? LIMIT - 72 : LIMIT, chat, deepseek].join(',') + ')';
+const script = (chat, deepseek, limit = LIMIT, reverse = chat) =>
+  '(' + visibleText.toString() + ')(' + [chat ? limit - 72 : limit, chat, deepseek, reverse].join(',') + ')';
 const SCRIPT = script(false, false), CHAT_SCRIPT = script(true, false), DEEPSEEK_SCRIPT = script(true, true);
+const PAGED = script(false, false, PAGED_LIMIT), END = script(false, false, PAGED_LIMIT, true);
+const PAGED_CHAT = script(true, false, PAGED_LIMIT), PAGED_DEEPSEEK = script(true, true, PAGED_LIMIT);
 
 // Offsets are relative to the end: clipping earlier turns cannot displace
 // the last rendered answer. Keep the annotations out of literal searches.
@@ -294,13 +300,18 @@ function createReader(browser, {scope, ids, aiId, valid, live = false} = {}) {
         return !!pin && sameDocument(pin, current(pin.row.id));
       } catch { return false; }
     },
-    async read(id, expected, {search = false} = {}) {
+    async read(id, expected, {search = false, paged = false, tail = false} = {}) {
       check();
       const page = current(id);
       if (!page || (expected !== undefined && !sameDocument(snapshots.get(expected), page))) throw Error(DENIED);
       const host = page.row.site.replace(/\.$/, '');
-      const chat = CHATS.test(host);
-      const code = host === 'chat.deepseek.com' ? DEEPSEEK_SCRIPT : chat ? CHAT_SCRIPT : SCRIPT;
+      const u = new URL(page.url);
+      const googleMode = ['https://www.google.com','https://google.com'].includes(u.origin) &&
+        (u.pathname === '/aimode' || (u.pathname === '/search' && u.searchParams.get('udm') === '50'));
+      const chat = CHATS.test(host) || (paged && googleMode);
+      const deepseek = host === 'chat.deepseek.com';
+      const code = paged ? (deepseek ? PAGED_DEEPSEEK : chat ? PAGED_CHAT : tail ? END : PAGED) :
+        (deepseek ? DEEPSEEK_SCRIPT : chat ? CHAT_SCRIPT : SCRIPT);
       const deadline = Date.now() + 3000;
       // A SPA may update its address and title well before the first message
       // is mounted. Retry from native timers, never activate, scroll or reload
@@ -327,11 +338,11 @@ function createReader(browser, {scope, ids, aiId, valid, live = false} = {}) {
         }
         check();
         const after = current(id);
-        if (!sameDocument(page, after) || typeof result?.text !== 'string' || result.text.length > LIMIT ||
+        if (!sameDocument(page, after) || typeof result?.text !== 'string' || result.text.length > (paged ? PAGED_LIMIT : LIMIT) ||
             typeof result.truncated !== 'boolean') throw Error(DENIED);
         const text = clean(chat && !search ? annotate(result.text, result.message) : result.text);
         if (attempt === waits.length - 1 || result.truncated || (text && (!chat || result.message !== null))) {
-          return remember(after, {text, truncated: result.truncated});
+          return remember(after, {text, truncated: result.truncated, ...(paged ? {newest: chat || tail} : {})});
         }
       }
       throw Error(DENIED);

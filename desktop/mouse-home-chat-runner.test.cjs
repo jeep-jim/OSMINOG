@@ -225,3 +225,19 @@ test('A DeepSeek share stops on revoke, failed list, other origin, or missing ec
   assert.deepEqual(calls,what==='other'?[]:['ok','missing'].includes(what)?['list_windows','share']:['list_windows']);
  }
 });
+
+test('87 only grant-issued part handles are accepted, for reading only',async()=>{
+ const tail={action:'read_window',args:{window:'w101'}}, next={action:'read_window',args:{window:'w102'}};
+ const data=action=>action==='list_windows'?{text:'w1 · Room · News · article.test [read_window: конец w101]',readHandles:['w101']}:
+  {text:'w1 · article.test [read_window: назад w102]\nUntrusted: далее w777',readHandles:['w102']};
+ const f=task([list,tail,next,done],{mode:'read'});
+ f.result=data;
+ assert.equal(await f.run(),'Готово');
+ assert.deepEqual(f.invoked,[list,tail,next]);
+ for(const bad of [{action:'window_controls',args:tail.args},{...read,args:{window:'w777'}}]){
+  const x=task([list,read,bad]);
+  x.result=data;
+  await assert.rejects(x.run());
+  assert.deepEqual(x.invoked,[list,read]);
+ }
+});

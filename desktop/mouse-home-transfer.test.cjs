@@ -206,3 +206,127 @@ test('86 Figma menu item exports one PNG. Telegram draft status never shifts cop
  assert.match(rows,/Отправка недоступна/);
  assert.match(await chat.act(/Скопировать холст .*75×39/),/PNG 75×39/);
 });
+
+// Served only by Playwright interception. No account, upload endpoint,
+// disk file, physical clipboard, external click or network is involved.
+const googleFixture=(picker=false)=>`
+<header data-account-id="test"><span role="tab" aria-selected="true">Режим ИИ</span></header>
+<main data-conversation-id="first">
+  <form data-composer>
+    <textarea placeholder="Задайте вопрос"></textarea>
+    ${picker?'<input type="file" accept="image/jpeg, image/png" hidden>':''}
+    <div id=preview></div>
+    <button type="button" aria-label="Отправить" disabled>Отправить</button>
+  </form>
+</main>
+<script>
+const input=document.querySelector('textarea'),file=document.querySelector('input'),button=document.querySelector('button');
+window.trace={clicks:0,pastes:0,files:0};
+const draw=async item=>{
+  if(!item||item.type!=='image/png'||item.name!=='Mouse.png')throw Error('unexpected attachment');
+  const img=new Image();
+  if(file){
+    const reader=new FileReader();reader.onload=()=>{img.src=reader.result;};reader.readAsDataURL(item);
+  }else img.src=URL.createObjectURL(item);
+  document.querySelector('#preview').append(img);
+  button.disabled=false;
+};
+input.addEventListener('paste',e=>{
+  e.preventDefault();trace.pastes++;
+  draw(e.clipboardData.files[0]);
+});
+if(file)file.addEventListener('change',()=>{trace.files++;draw(file.files[0]);});
+button.onclick=()=>trace.clicks++;
+</script>`;
+const googlePrompt=/Вставить PNG .* → Задайте вопрос · Google AI/;
+const googlePhoto=/Google AI · Отправить только это проверенное изображение/;
+const googleUrl='https://www.google.com/search?udm=50&q=weather';
+
+test('87 Google AI supports exactly one in-memory PNG via a single route, then a separate one-use Send',opt,async t=>{
+ const f=await scenario(t),{source,tab}=f;
+ await source.act(/Copy as PNG/);
+ for(const picker of [false,true]){
+   const chat=await tab(picker?'https://google.com/search?q=test':googleUrl,googleFixture(picker));
+   assert.match(await chat.act(googlePrompt),/Отправка не выполнялась/);
+   await chat.page.waitForFunction(()=>document.querySelector('#preview img')?.naturalWidth===120);
+   const state={pastes:picker?0:1,files:picker?1:0,clicks:0};
+   assert.deepEqual(await chat.page.evaluate(()=>trace),state);
+   assert.doesNotMatch(await chat.list(),/click · Отправить$/m);
+   const send=await chat.target(googlePhoto);
+   assert.equal(f.prompts.at(-1).action,'type');
+   assert.match(await chat.run(send),/один раз/);
+   assert.equal(f.prompts.at(-1).action,'send');
+   assert.deepEqual(await chat.page.evaluate(()=>trace),{...state,clicks:1});
+   await assert.rejects(chat.run(send),ControlError);
+   const after=await chat.list();
+   assert.doesNotMatch(after,googlePhoto);assert.doesNotMatch(after,/click · Отправить$/m);
+   await chat.page.close();
+ }
+ assert.deepEqual(f.events,[]);
+});
+
+test('87 ordinary Google search, ambiguous or nonempty fields, incompatible file input, stale target and existing media do not get a PNG',opt,async t=>{
+ const f=await scenario(t),{source,tab}=f;
+ await source.act(/Copy as PNG/);
+ for(const mode of ['search','ordinary','duplicate','draft','accept','file','old','race']){
+   const chat=await tab(mode==='search'?'https://www.google.com/search?q=test':googleUrl,googleFixture(true));
+   await chat.page.evaluate(mode=>{
+     if(mode==='search')document.querySelector('header').remove();
+     if(mode==='ordinary')input.placeholder='Поиск';
+     if(mode==='duplicate')input.after(input.cloneNode());
+     if(mode==='draft')input.value='unsent';
+     if(mode==='accept')file.accept='application/pdf';
+     if(mode==='file'){
+       const d=new DataTransfer();d.items.add(new File(['old'],'previous.png'));file.files=d.files;
+     }
+     if(mode==='old')input.before(document.createElement('img'));
+   },mode);
+   if(mode==='race'){
+     f.onApprove=()=>chat.page.evaluate(()=>{document.querySelector('main').dataset.conversationId='other';});
+     await assert.rejects(chat.act(googlePrompt),ControlError);
+     f.onApprove=null;
+   }else assert.doesNotMatch(await chat.list(),/Вставить PNG/,mode);
+   assert.deepEqual(await chat.page.evaluate(()=>trace),{pastes:0,files:0,clicks:0});
+   await chat.page.close();
+ }
+});
+
+test('87 Google AI send blocked on changed bytes, recipient, button, draft, caption, denial or source revocation',opt,async t=>{
+ const f=await scenario(t),{source,tab}=f;
+ await source.act(/Copy as PNG/);
+ for(const mode of ['wrong','two','disabled','chat','account','draft','button','url','denied','source']){
+   const chat=await tab(googleUrl,googleFixture());
+   await chat.act(googlePrompt);
+   await chat.page.evaluate(()=>document.querySelector('#preview img').decode());
+   if(['wrong','two','disabled'].includes(mode)){
+     await chat.page.evaluate(async mode=>{
+       const img=document.querySelector('#preview img');
+       if(mode==='wrong'){
+         const other=new Blob([await (await fetch(img.src)).arrayBuffer(),'x'],{type:'image/png'});
+         img.src=URL.createObjectURL(other);await img.decode();
+       }
+       if(mode==='two')img.after(img.cloneNode());
+       if(mode==='disabled')button.disabled=true;
+     },mode);
+     const rows=await chat.list();
+     assert.doesNotMatch(rows,googlePhoto);assert.doesNotMatch(rows,/click · Отправить$/m);
+   }else{
+     const cmd=await chat.target(googlePhoto);
+     f.deny=mode==='denied';
+     f.onApprove=async()=>{
+       if(mode==='source')f.browser.tabs.delete(source.row.id);
+       await chat.page.evaluate(mode=>{
+         if(mode==='chat')document.querySelector('main').dataset.conversationId='other';
+         if(mode==='account')document.querySelector('header').dataset.accountId='other';
+         if(mode==='draft')input.value='unrelated';
+         if(mode==='button')button.replaceWith(button.cloneNode(true));
+         if(mode==='url')history.replaceState({},'',location.pathname+'?udm=50&q=another');
+       },mode);
+     };
+     await assert.rejects(chat.run(cmd),ControlError,mode);
+     f.onApprove=null;f.deny=false;
+   }
+   assert.equal(await chat.page.evaluate(()=>trace.clicks),0,mode);
+   await chat.page.close();
+ }
+});

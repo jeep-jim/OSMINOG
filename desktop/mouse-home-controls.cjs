@@ -439,9 +439,124 @@ function pageControls(op) {
     }
     return {x:l,y:t,width,height};
   }
+  // Google Search and AI Mode share a host and can even share a path.
+  // Authorize only a single, empty AI prompt, never an ordinary search,
+  // a Lens upload, a result link, or a page-selected file.
+  const googlePage=['https://www.google.com','https://google.com'].includes(location.origin)&&
+    /^\/(?:search|aimode)?\/?$/.test(location.pathname);
+  const googlePending='__mouseGooglePreview';
+  const aiMarker='[data-attachment],[data-file-id],[data-testid*=attachment-preview],[data-testid*=attachment-chip],'+
+    '[aria-label^="Remove file" i],[aria-label^="Remove image" i],[aria-label^="Удалить файл" i],[aria-label^="Удалить изображение" i]';
+  const aiFiles='input[type=file i]';
+  const aiEdits='textarea,input:not([type=hidden i]):not([type=file i]):not([type=button i]):not([type=submit i]),[contenteditable]:not([contenteditable=false i])';
+  const aiButton='button,[role=button i]';
+  const aiBusy='[aria-busy=true],[role=progressbar],[data-uploading=true],[data-streaming=true]';
+  const aiMedia='img,canvas,video,audio,object,iframe,embed';
+  const aiLabels=n=>[n.getAttribute('aria-label'),n.getAttribute('placeholder'),n.getAttribute('data-placeholder'),n.title].filter(Boolean).join(' ');
+  function aiMode(){
+    const p=new URL(location.href).searchParams.getAll('udm');
+    if(p.length)return p.length===1&&p[0]==='50';
+    const markers=[...document.querySelectorAll('[aria-current=page],[aria-selected=true],[aria-pressed=true]')];
+    return markers.filter(n=>visible(n)&&/^(?:AI Mode|Режим ИИ|ИИ-режим)$/iu.test(
+      (n.getAttribute('aria-label')||n.innerText||'').trim())).length===1;
+  }
+  function aiEmpty(n){
+    return (typeof n.value==='string'?n.value==='':n.textContent==='')&&
+      !n.querySelector(aiMedia+',[contenteditable=false],input,textarea,svg');
+  }
+  function aiChooser(box){
+    const fields=box.querySelectorAll(aiFiles);
+    if(!fields.length)return null;
+    const picker=fields[0];
+    if(fields.length!==1||picker.disabled||picker.hasAttribute('capture')||picker.hasAttribute('webkitdirectory')||
+       picker.hasAttribute('form')||picker.form&&!box.contains(picker.form)&&!picker.form.contains(box)||
+       !picker.accept.toLowerCase().split(',').some(m=>['image/*','image/png','.png'].includes(m.trim())))return false;
+    return picker;
+  }
+  function aiOccupied(box){
+    return !!box.querySelector(aiMedia+','+aiMarker)||
+      [...box.querySelectorAll(aiFiles)].some(n=>n.files?.length);
+  }
+  function aiPin(){
+    if(!googlePage||!aiMode()||document.querySelector('dialog[open],[aria-modal=true],input[type=password i],[autocomplete*=one-time i],[autocomplete^="cc-" i]'))return null;
+    const editors=[...document.querySelectorAll('textarea,[contenteditable]')].filter(n=>
+      (n.localName==='textarea'||n.isContentEditable)&&!n.parentElement?.isContentEditable&&visible(n)&&
+      !n.closest(blocked+',dialog,[role=dialog],aside,nav,a[href]')&&
+      /(?:\bask (?:me anything|anything|a (?:follow[- ]?up|question)|another question)|\bfollow[- ]?up\b|\bAI (?:Mode|prompt)\b|задайте (?:вопрос|уточняющий|дополнительный|ещ[её] один вопрос)|спросите|режим ИИ|вопрос для ИИ)/iu.test(aiLabels(n)));
+    if(editors.length!==1)return null;
+    const input=editors[0];
+    if(!aiEmpty(input)||input.closest(blocked)||input.matches(':disabled')||
+       protectedField.test(['name','id','class','autocomplete','inputmode','title','aria-label','placeholder'].map(k=>input.getAttribute(k)).join(' ')))return null;
+    let box=input.closest('form,[data-composer],[data-testid=composer],[role=search],input-area,input-area-v2,.chat-input-container');
+    if(!box){
+      // Semantic controls sometimes sit in an unnamed wrapper. Never
+      // widen the search to the whole results page.
+      let parent=input.parentElement;
+      for(let i=0;i<5&&parent&&parent!==document.body;i++,parent=parent.parentElement){
+        if(parent.querySelector(aiButton+','+aiFiles)){box=parent;break;}
+      }
+    }
+    if(!box||box===document.body||box.matches('main,[role=main]')||box.querySelector(aiBusy)||
+       [...box.querySelectorAll(aiEdits)].some(n=>n!==input&&!n.parentElement?.isContentEditable))return null;
+    const form=input.form||input.closest('form');
+    if(form&&(!form.contains(input)||new URL(form.action||location.href).origin!==location.origin||
+       form.target&&!/^_self$/i.test(form.target)||form.querySelector('input[type=password i],[formaction],[formtarget]')))return null;
+    const picker=aiChooser(box);
+    if(picker===false)return null;
+    // Keep the identity local. Account and conversation markers may
+    // switch independently of the URL in a single-page application.
+    const anchors=[...document.querySelectorAll('[data-conversation-id],[data-thread-id],[data-chat-id],[data-account-id],'+
+      '[aria-current=page],[role=tab][aria-selected=true],[aria-label^="Google Account" i],[aria-label^="Аккаунт Google" i]')];
+    if(anchors.length>160)return null;
+    const identity=JSON.stringify([location.href,document.title,aiLabels(input),input.getAttribute('name'),input.id,input.getAttribute('role'),
+      form?.action,form?.method,form?.target,picker?.accept,picker?.name,
+      ...anchors.map(n=>[n.dataset.conversationId,n.dataset.threadId,n.dataset.chatId,n.dataset.accountId,n.getAttribute('aria-label'),n.getAttribute('href')])]);
+    return {input,box,form,picker,anchors,identity};
+  }
+  function aiSame(pin){
+    const now=aiPin();
+    return !!pin&&!!now&&now.input===pin.input&&now.box===pin.box&&now.form===pin.form&&
+      now.picker===pin.picker&&now.identity===pin.identity&&now.anchors.length===pin.anchors.length&&
+      now.anchors.every((n,i)=>n===pin.anchors[i]);
+  }
+  // Never expose an ordinary Send button in parallel with a staged
+  // attachment. Keep this guard while the composer holds a preview.
+  function aiLocked(){
+    if(!googlePage)return false;
+    if(globalThis[mediaKey]?.google)return true;
+    const pending=globalThis[googlePending],previous=pending?.box.deref();
+    if(pending?.url===location.href&&previous?.isConnected&&aiOccupied(previous))return true;
+    if(pending)delete globalThis[googlePending];
+    return false;
+  }
+  function aiReady(m){
+    if(!googlePage||!aiSame(m.pin))return false;
+    const {box,picker,form}=m.pin;
+    if(picker?.files?.length&&(picker.files.length!==1||picker.files[0]!==m.file))return false;
+    const images=box.querySelectorAll(aiMedia);
+    if(images.length!==1||!(images[0] instanceof HTMLImageElement))return false;
+    const image=images[0],src=image.currentSrc;
+    if(!image.complete||!image.naturalWidth||!visible(image)||image.closest('button,[role=button],a')||
+       !(src.startsWith('blob:'+location.origin+'/')||src.startsWith('data:image/png;base64,')&&src.length<=11200000))return false;
+    for(const chip of box.querySelectorAll(aiMarker)){
+      if(chip.contains(image))continue;
+      if(!chip.matches('[aria-label]')||chip.closest('button,[role=button]')?.parentElement?.contains(image)!==true)return false;
+    }
+    const buttons=[...box.querySelectorAll(aiButton)].filter(b=>
+      !b.closest('a[href],[formaction],[formtarget],'+blocked)&&!b.disabled&&visible(b)&&
+      (!b.form||b.form===form)&&!b.matches('[aria-haspopup]')&&
+      /^(?:send(?: message| prompt| question)?|submit(?: prompt| question)?|отправить(?: сообщение| запрос| вопрос)?|задать вопрос)(?:\s*\((?:enter|ввод)\))?$/iu.test(
+        (b.getAttribute('aria-label')||b.title||b.innerText||'').trim()));
+    if(buttons.length!==1)return false;
+    const button=buttons[0];
+    if(!m.image)Object.assign(m,{image,button,urlImage:src});
+    return m.image===image&&m.button===button&&m.urlImage===src;
+  }
   function mediaReady(m){
-    if(!telegram||!m||m.id!==op.photoId||m.url!==location.href||Date.now()>=m.until||
+    if(!m||m.id!==op.photoId||m.url!==location.href||Date.now()>=m.until||
        m!==globalThis[mediaKey]||Date.now()>op.until)return false;
+    if(m.google)return aiReady(m);
+    if(!telegram)return false;
     const p=m.pin,peer=p.title?.querySelector('.peer-title');
     const shown=n=>n?.isConnected&&n.checkVisibility({checkOpacity:true,checkVisibilityCSS:true})&&n.getClientRects().length;
     if(!shown(p.input)||!shown(p.title)||!p.box.contains(p.input)||!p.input.matches(compose)||
@@ -471,39 +586,75 @@ function pageControls(op) {
   async function verifyPhoto(m){
     if(!mediaReady(m))return false;
     try{
-      const blob=await (await fetch(m.urlImage,{signal:AbortSignal.timeout(1300)})).blob();
-      if(blob.size!==m.bytes.length||blob.type!=='image/png')return false;
-      const bytes=new Uint8Array(await blob.arrayBuffer());
-      if(!bytes.every((v,i)=>v===m.bytes[i])||!mediaReady(m))return false;
+      // Only local previews reach this branch. Never fetch a remote URL
+      // or infer a successful upload from a filename or visual similarity.
+      let bytes;
+      if(m.google&&m.urlImage.startsWith('data:image/png;base64,')){
+        const data=m.urlImage.slice(22);
+        if(data.length!==4*Math.ceil(m.bytes.length/3))return false;
+        bytes=Uint8Array.fromBase64?Uint8Array.fromBase64(data):Uint8Array.from(atob(data),c=>c.charCodeAt(0));
+      }else{
+        const response=await fetch(m.urlImage,{signal:AbortSignal.timeout(1300)});
+        if(!response.ok||m.google&&Number(response.headers.get('content-length'))!==m.bytes.length)return false;
+        const blob=await response.blob();
+        if(blob.size!==m.bytes.length||blob.type!=='image/png')return false;
+        bytes=new Uint8Array(await blob.arrayBuffer());
+      }
+      if(bytes.length!==m.bytes.length||!bytes.every((v,i)=>v===m.bytes[i])||!mediaReady(m))return false;
       m.verified=true;
       return true;
     }catch{return false;}
   }
-  function pasteImage(input,editor,pin){
+  function pasteImage(input,editor,pin,google){
+    if(googlePage&&(!google||google.input!==input||!aiSame(google)||aiOccupied(google.box)))return false;
     if(telegram&&(!editor||!pin?.title||!matchesDraft(pin,'')||document.querySelector(popup)))return false;
     const bytes=Uint8Array.fromBase64?Uint8Array.fromBase64(op.png):Uint8Array.from(atob(op.png),c=>c.charCodeAt(0));
     const transfer=new DataTransfer();
     transfer.items.add(new File([bytes],'Mouse.png',{type:'image/png'}));
-    if(telegram){
+    if(Date.now()>=op.until)return false;
+    const events=['pointerdown','keydown','beforeinput','drop','paste'];
+    if(google)events.push('input','compositionstart','change','cut');
+    if(telegram||google){
       globalThis[mediaKey]?.clear();
-      const m={pin,id:op.photoId,url:location.href,bytes,until:Date.now()+120000};
-      const events=['pointerdown','keydown','beforeinput','drop','paste'];
+      const m={pin:google||pin,id:op.photoId,url:location.href,bytes,until:Date.now()+120000,google:!!google};
+      if(google)globalThis[googlePending]={box:new WeakRef(google.box),url:m.url};
       const clear=()=>{
         if(globalThis[mediaKey]===m)delete globalThis[mediaKey];
         clearTimeout(timer);
+        m.bytes=null;
+        m.file=null;
+        m.observer?.disconnect();
         for(const event of events)document.removeEventListener(event,clear,true);
         for(const event of ['hashchange','popstate','pagehide'])window.removeEventListener(event,clear,true);
       };
       const timer=setTimeout(clear,120000);
       for(const event of ['hashchange','popstate','pagehide'])window.addEventListener(event,clear,true);
+      if(google){
+        m.observer=new MutationObserver(clear);
+        const attrs=['data-conversation-id','data-thread-id','data-chat-id','data-account-id','href','aria-label','aria-current','aria-selected'];
+        for(const n of google.anchors)m.observer.observe(n,{attributes:true,attributeFilter:attrs});
+      }
       globalThis[mediaKey]=Object.assign(m,{clear});
     }
-    const received=!input.dispatchEvent(new ClipboardEvent('paste',{clipboardData:transfer,bubbles:true,composed:true,cancelable:true}));
-    if(telegram){
+    let received=false;
+    if(google?.picker){
+      // Use ONE upload path. Never retry a paste with a file assignment,
+      // open a native picker, or attach any file from the user's disk.
+      const picker=google.picker,m=globalThis[mediaKey];
+      picker.files=transfer.files;
+      m.file=picker.files[0];
+      if(!m.file||m.file!==transfer.files[0]||!aiSame(google)){m.clear();return false;}
+      picker.dispatchEvent(new Event('input',{bubbles:true,composed:true}));
+      if(!aiSame(google)||m!==globalThis[mediaKey]||picker.files[0]!==m.file||Date.now()>=op.until){m.clear();return false;}
+      picker.dispatchEvent(new Event('change',{bubbles:true}));
+    }else{
+      received=!input.dispatchEvent(new ClipboardEvent('paste',{clipboardData:transfer,bubbles:true,composed:true,cancelable:true}));
+    }
+    if(telegram||google){
       const m=globalThis[mediaKey];
       if(!m||m.id!==op.photoId)return false;
-      for(const event of ['pointerdown','keydown','beforeinput','drop','paste'])document.addEventListener(event,m.clear,true);
-      return 'staged';
+      for(const event of events)document.addEventListener(event,m.clear,true);
+      return google?'google-staged':'staged';
     }
     return received?'accepted':'offered';
   }
@@ -516,7 +667,13 @@ function pageControls(op) {
     globalThis[key]=state;
     const figma=op.transfer&&['https://figma.com','https://www.figma.com'].includes(location.origin);
     const pickers=figma?selectors+',[role=menuitem i]':selectors;
-    const rows=[], candidates=telegram&&document.querySelector(popup)?[]:document.querySelectorAll(pickers);
+    const locked=aiLocked();
+    const prompt=googlePage&&op.imageTransfer&&!locked&&aiPin();
+    const rows=[];
+    let candidates=locked||telegram&&document.querySelector(popup)?[]:document.querySelectorAll(pickers);
+    // Search results often consume the first 100 controls. Keep the one
+    // validated prompt reachable even when it follows a long answer.
+    if(prompt)candidates=[prompt.input,...Array.prototype.slice.call(candidates,0,3999).filter(n=>n!==prompt.input)];
     for (let i=0;i<Math.min(candidates.length,4000)&&rows.length<100;i++) {
       if (i%32===0 && Date.now()>op.until) break;
       const node=candidates[i], item=describe(node);
@@ -526,8 +683,10 @@ function pageControls(op) {
       const send=telegram && item.kind==='click' && (node.matches(mainButton) || /^(?:отправить|send)$/iu.test(item.caption));
       if (editor && (node!==state.pin?.input || !matchesDraft(state.pin,''))) continue;
       if (send && (!bound || !onlySend(state.pin,node))) continue;
-      state.nodes.push({ref:new WeakRef(node),signature:JSON.stringify(item),editor,send});
-      rows.push(editor?{...item,telegramEditor:true}:item);
+      const google=prompt&&prompt.input===node&&!aiOccupied(prompt.box)?prompt:null;
+      state.nodes.push({ref:new WeakRef(node),signature:JSON.stringify(item),editor,send,google});
+      rows.push(editor?{...item,telegramEditor:true}:googlePage?
+        {...item,googlePage:true,upload:google?(google.picker?'file':'paste'):''}:item);
     }
     // Diagnostic contains no draft, URL, chat name or peer ID.
     if(telegram&&op.draftId&&!state.nodes.some(n=>n.send)){
@@ -554,11 +713,13 @@ function pageControls(op) {
         add('click','Скопировать '+name,'picture',data);
         if(canvas)add('type','Скопировать область · '+name+' · [x,y,w,h] %','crop',data);
       }
-      if(telegram&&op.photoId){
+      if((telegram||googlePage)&&op.photoId){
         const m=globalThis[mediaKey];
         return verifyPhoto(m).then(ok=>{
           if(ok&&globalThis[key]===state&&mediaReady(m)){
-            add('click','Telegram · Отправить только это проверенное изображение в этот чат','photoSend',{m});
+            add('click',(m.google?'Google AI':'Telegram')+' · Отправить только это проверенное изображение в этот чат','photoSend',{m});
+          }else if(googlePage){
+            rows.push({kind:'google-status'});
           }
           return rows;
         });
@@ -581,6 +742,7 @@ function pageControls(op) {
       return !!s&&s.start===entry.sel.start&&s.end===entry.sel.end&&s.text===entry.sel.text;
     }
     if(entry.role==='picture'||entry.role==='crop')return source(node)===entry.signature;
+    if(op.googlePaste&&(!entry.google||!aiSame(entry.google)||aiOccupied(entry.google.box)))return false;
     if (entry.editor && !matchesDraft(state.pin,'')) return false;
     if (entry.send && (!prepared(state.pin) || !onlySend(state.pin,node))) return false;
     const item=describe(node);
@@ -633,7 +795,7 @@ function pageControls(op) {
     node.setSelectionRange(2147483647,2147483647);
   }
   if (document.activeElement!==node || !valid()) return false;
-  if(op.png)return pasteImage(node,entry.editor,state.pin);
+  if(op.png)return pasteImage(node,entry.editor,state.pin,entry.google);
   if(op.telegramSend){
     if(!entry.editor||!telegram||!state.pin||!op.newDraftId||!matchesDraft(state.pin,''))return false;
     if(op.watchId&&globalThis[watchKey]?.step(op)!==true)return false;
@@ -789,7 +951,7 @@ function destination(wc,action,value) {
   return null;
 }
 
-function createControls({resolve,approve,extras}) {
+function createControls({resolve,approve,extras,roomCapture}) {
   if (typeof resolve!=='function' || typeof approve!=='function') reject(DENIED);
   const sessions=new WeakMap(), drafts=new WeakMap();
   let sequence=0,busy=false;
@@ -816,7 +978,8 @@ function createControls({resolve,approve,extras}) {
     if(transfer){
       try{
         if(Date.now()<transfer.until&&current(transfer.row)===transfer.wc&&
-           transfer.url===transfer.wc.getURL()&&transfer.frame===transfer.wc.mainFrame)return transfer;
+           transfer.url===transfer.wc.getURL()&&transfer.frame===transfer.wc.mainFrame&&
+           (!transfer.room||transfer.eligible()===true))return transfer;
       }catch{}
       clear();
     }
@@ -829,7 +992,7 @@ function createControls({resolve,approve,extras}) {
           png.toString('hex',0,8)!=='89504e470d0a1a0a'||png.toString('ascii',12,16)!=='IHDR')reject(DENIED);
       const width=png.readUInt32BE(16),height=png.readUInt32BE(20);
       if(!width||!height||width*height>16000000||Math.max(width,height)>8192)reject('Изображение слишком большое. Выберите меньшую область.');
-      data.label='PNG '+width+'×'+height;
+      data.label='PNG '+width+'×'+height+(data.room?' · снимок '+data.roomName:'');
     }else{
       const s=data.text;
       if(typeof s!=='string'||!s.trim()||s.length>800||UNSAFE.test(s)||PROTECTED.test(s)||SECRET.test(s)||
@@ -850,6 +1013,45 @@ function createControls({resolve,approve,extras}) {
     if(!Array.isArray(r)||r.length!==4||!r.every(n=>Number.isFinite(n)&&n>=0&&n<=100)||
        !r[2]||!r[3]||r[0]+r[2]>100||r[1]+r[3]>100)reject(DENIED);
     return r;
+  }
+  function visibleRoom(row){
+    if(!roomCapture||!extras||!row.placed||!row.roomId||extras.signal?.aborted)return null;
+    try{
+      const {browser,valid}=roomCapture;
+      if(!valid(row)||!browser.tabs.get(row.id)?.visible||browser.mouseDesktops.bank.active!==row.roomId)return null;
+      const rows=roomCapture.rows().filter(other=>{
+        if(!other.placed||other.roomId!==row.roomId||!browser.tabs.get(other.id)?.visible)return false;
+        try{return valid(other)&&!!current(other);}catch{return false;}
+      });
+      if(!rows.some(x=>x.id===row.id))return null;
+      const options={browser,rows,roomId:row.roomId,valid,signal:extras.signal};
+      return require('./mouse-home-capture.cjs').canCaptureRoom(options)?options:null;
+    }catch{return null;}
+  }
+  async function capture(row,wc,session,item){
+    // Pinned selection: approving the old controls cannot add a newly shown
+    // tab, accept a reload of any contributor, or silently change the room.
+    const plan=item.capture;
+    function unchanged(){
+      const now=visibleRoom(row);
+      return !!now&&now.rows.length===plan.rows.length&&plan.rows.every(r=>
+        plan.valid(r)&&now.rows.some(next=>next.id===r.id));
+    }
+    session.ready=false;
+    try{
+      if(!unchanged())reject(UNAVAILABLE);
+      if(!await approve({site:row.site,title:clean(row.title,140),action:'copy',
+        target:item.description,value:'PNG · только разрешённые видимые окна'}))reject(CANCELLED);
+      current(row,session);
+      if(!unchanged())reject(UNAVAILABLE);
+      clear();
+      const image=await require('./mouse-home-capture.cjs').captureRoom(plan).catch(()=>null);
+      current(row,session);
+      if(!image||!image.eligible()||!image.ids.includes(row.id)||!unchanged())reject('Снимок недоступен. Проверьте видимость комнаты и права на окна.');
+      const receipt=store(row,wc,{png:image.png,room:true,roomName:item.roomName,eligible:image.eligible});
+      extras.record();
+      return receipt+' В кадре окон: '+image.ids.length+'. Отправка не выполнялась.';
+    }finally{sessions.delete(wc);}
   }
   async function copyTarget(row,wc,session,op,role){
     clear();
@@ -886,12 +1088,24 @@ function createControls({resolve,approve,extras}) {
       if (draft && draft.row!==row) drafts.delete(wc);
       const clip=held(),stage=photos.get(wc);
       if(stage&&(!clip||stage.clipId!==clip.id||stage.row!==row||Date.now()>=stage.until))photos.delete(wc);
-      const rows=await invoke(wc,{command:'list',token:session.token,transfer:!!extras,photoId:photos.get(wc)?.id,...drafts.get(wc)?.binding});
+      const rows=await invoke(wc,{command:'list',token:session.token,transfer:!!extras,imageTransfer:!!clip?.png,photoId:photos.get(wc)?.id,...drafts.get(wc)?.binding});
       current(row,session);
       if (!Array.isArray(rows)) reject(UNAVAILABLE);
       const lines=[];
+      const capture=visibleRoom(row);
+      if(capture){
+        const roomName=clean(row.room,60).replace(/^Стол (\d+)$/, 'Комната $1')||'текущая комната';
+        const name='c'+(++sequence);
+        const description='Mouse · Снимок комнаты · '+roomName+' · только видимые разрешённые окна · PNG';
+        session.targets.set(name,{kind:'click',description,capture,roomName});
+        lines.push(name+' · click · '+description);
+      }
       for (const [index,item] of rows.entries()) {
         const {kind,caption,href,formAction}=item;
+        if(kind==='google-status'&&stage){
+          lines.push('Mouse · Google AI · Не удалось подтвердить превью PNG, пустое поле и кнопку отправки. Проверьте вложение в чате.');
+          continue;
+        }
         if(kind==='telegram-status'&&row.site==='web.telegram.org'&&draft){
           const reason=item.reason==='chat'?'Не удалось подтвердить чат или редактор.':
             item.reason==='draft'?'Черновик изменён или больше не связан с этим чатом.':
@@ -913,9 +1127,10 @@ function createControls({resolve,approve,extras}) {
         session.targets.set(name,{index,kind,description,role:item.role,figmaCopy,photoId:photos.get(wc)?.id});
         lines.push(name+' · '+kind+' · '+description);
         if(clip&&kind==='type'&&!item.role&&(!clip.png||item.tag!=='input'||item.fieldType==='text')&&
-           (!clip.png||row.site!=='web.telegram.org'||item.telegramEditor)){
-          const paste='c'+(++sequence),help='Mouse · Вставить '+clip.label+' из '+clip.row.site+' → '+label;
-          session.targets.set(paste,{index,kind:'click',description:help,paste:clip.id});
+           (!clip.png||row.site!=='web.telegram.org'||item.telegramEditor)&&(!clip.png||!item.googlePage||item.upload)){
+          const note=item.upload?' · Google AI · '+(item.upload==='file'?'прикрепить файл':'вставить изображение'):'';
+          const paste='c'+(++sequence),help='Mouse · Вставить '+clip.label+' из '+clip.row.site+' → '+label+note;
+          session.targets.set(paste,{index,kind:'click',description:help,paste:clip.id,googlePaste:!!item.upload});
           lines.push(paste+' · click · '+help);
         }
         if(row.site==='web.telegram.org'&&kind==='type'&&item.telegramEditor===true){
@@ -950,6 +1165,10 @@ function createControls({resolve,approve,extras}) {
         value=value||target;
         if (!['up','down'].includes(value)) reject(DENIED);
       } else if (target || (action!=='navigate' && value)) reject(DENIED);
+      if(item?.capture){
+        if(action!=='click'||value)reject(DENIED);
+        return capture(row,wc,session,item);
+      }
       const extra=item?.extra===true;
       if(extra){
         value=extras.prepare(wc,item,value,safeURL);
@@ -962,7 +1181,7 @@ function createControls({resolve,approve,extras}) {
       if(item?.paste&&clip?.id!==item.paste)reject(UNAVAILABLE);
       if(sending&&(!stage||stage.id!==item.photoId||stage.row!==row||!clip?.png||stage.clipId!==clip.id))reject(UNAVAILABLE);
       const rect=item?.role==='crop'?crop(value):[0,0,100,100];
-      const op={action:item?.paste?'type':action,token:session.token,index:item?.index??-1,until:extras?.deadline(),
+      const op={action:item?.paste?'type':action,token:session.token,index:item?.index??-1,until:Math.min(extras?.deadline()??Infinity,clip?.until??Infinity,sending?stage.until:Infinity),googlePaste:item?.googlePaste,
         ...drafts.get(wc)?.binding,...(item?.role?{rect,photoId:item.photoId}:{})};
       if (await invoke(wc,{...op,command:'check'})!==true) reject(UNAVAILABLE);
       current(row,session);
@@ -983,14 +1202,17 @@ function createControls({resolve,approve,extras}) {
             photos.delete(wc);
             const outcome=await invoke(wc,{...op,command:'run'}).catch(()=>null);
             if(outcome!=='clicked')reject('Отправка изображения не подтверждена. Проверьте чат. Не повторяйте действие.');
-            result='Кнопка отправки изображения нажата один раз. Проверьте историю Telegram, не повторяйте отправку.';
+            result='Кнопка отправки изображения нажата один раз. Проверьте историю чата, не повторяйте отправку.';
           }else if(item.paste){
             photos.delete(wc);
             drafts.delete(wc);
             const photoId=randomBytes(20).toString('hex');
             const status=await invoke(wc,{...op,command:'run',png:clip.png.toString('base64'),photoId});
             current(row,session);
-            if(status==='staged'&&row.site==='web.telegram.org'&&held()===clip){
+            if(status==='google-staged'&&item.googlePaste&&held()===clip){
+              photos.set(wc,{id:photoId,row,clipId:clip.id,until:Date.now()+120000});
+              result='PNG передан редактору Google AI. Отправка не выполнялась. Запросите элементы снова. Отдельная отправка доступна только после проверки одного превью PNG и пустого поля.';
+            }else if(status==='staged'&&row.site==='web.telegram.org'&&held()===clip){
               photos.set(wc,{id:photoId,row,clipId:clip.id,until:Date.now()+120000});
               result='Изображение передано редактору Telegram. Запросите элементы снова. Отправка доступна отдельным действием после проверки одного превью и чата.';
             }else if(status==='offered'||status==='accepted'){
