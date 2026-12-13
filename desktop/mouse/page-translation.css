@@ -30,3 +30,30 @@
   .page-translation-source {display:none}
   .page-translation button.page-translation-action {flex:1; font-size:11px}
 }
+
+@container translation (max-width:270px) {
+  .page-translation[data-state] > .page-translation-source {
+    display:block; white-space:normal; overflow-wrap:anywhere; font-size:11px;
+  }
+}
+.page-translation select.page-translation-language {
+  min-width:0; flex:0 1 116px; max-width:35%; font:inherit; color:var(--text);
+  padding:3px 4px; height:26px; margin:0; cursor:pointer; appearance:auto;
+  background-color:var(--bg); border:1px solid var(--line); border-radius:7px;
+}
+.page-translation button.page-translation-refresh {
+  color:var(--text); background:transparent; border:0; padding:0;
+  cursor:pointer; flex:0 0 26px; min-width:0; height:26px; font:18px/1 system-ui;
+}
+.page-translation select.page-translation-language:focus-visible {outline:2px solid var(--accent)}
+@container translation (max-width:360px) {
+  .page-translation-source {display:none}
+  .page-translation[data-state] > .page-translation-source {display:block; flex:1 0 100%; font-size:11px}
+  .page-translation select.page-translation-language {flex:1 1 auto; max-width:100%; width:0}
+  .page-translation button.page-translation-action {flex:0 1 auto; font-size:11px}
+}
+.pane > .page-translation {flex-wrap:wrap}
+@container translation (max-width:220px) {
+  .page-translation select.page-translation-language {flex:1 0 100%}
+  .page-translation button.page-translation-action {flex:1; padding:3px}
+}

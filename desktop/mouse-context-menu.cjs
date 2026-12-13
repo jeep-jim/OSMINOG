@@ -11,6 +11,22 @@ function inside(x,y,points){let yes=false;for(let i=0,j=points.length-1;i<points
 function iconBitmap(kind,{count=4,axis='x',filled=false}={}){
  const lines=[],star=[],line=(x1,y1,x2,y2)=>lines.push([[x1,y1],[x2,y2]]),box=(x,y,w,h)=>{line(x,y,x+w,y);line(x+w,y,x+w,y+h);line(x+w,y+h,x,y+h);line(x,y+h,x,y);};
  if(kind==='star'){for(let i=0;i<10;i++){const angle=-Math.PI/2+i*Math.PI/5,r=i%2?3:6.4;star.push([8+Math.cos(angle)*r,8+Math.sin(angle)*r]);}for(let i=0;i<10;i++)lines.push([star[i],star[(i+1)%10]]);}
+ else if(kind==='translate'){
+  // 文 / A. Same optical weight and template tint as the other page actions.
+  line(1.2,3.5,10,3.5);line(5.6,1.5,5.6,3.5);
+  line(8.5,3.5,7.4,6.6);line(7.4,6.6,5,9.5);line(5,9.5,1.5,11.5);
+  line(3.1,5.8,4.9,8.3);line(4.9,8.3,7,10);
+  line(8,14.2,11.3,6.2);line(11.3,6.2,14.6,14.2);line(9.2,11.5,13.4,11.5);
+ }
+ else if(kind==='volume'||kind==='muted'){
+  const speaker=[[1.5,5.7],[4.2,5.7],[7.6,2.7],[7.6,13.3],[4.2,10.3],[1.5,10.3]];
+  for(let i=0;i<speaker.length;i++)lines.push([speaker[i],speaker[(i+1)%speaker.length]]);
+  if(kind==='muted'){line(10.2,6,14.2,10);line(14.2,6,10.2,10);}
+  else for(const radius of [3.3,6]){
+   const point=i=>[8.25+radius*Math.cos(i*.2),8+radius*Math.sin(i*.2)];
+   for(let i=-4;i<4;i++)lines.push([point(i),point(i+1)]);
+  }
+ }
  else if(kind==='target'){
   const point=i=>[8+5*Math.cos(i*Math.PI/12),8+5*Math.sin(i*Math.PI/12)];
   for(let i=0;i<24;i++)lines.push([point(i),point(i+1)]);
@@ -59,6 +75,7 @@ async function install({win,browser,store,library,ipcMain,trusted,notify=()=>{},
    const result={label:String(row.label||''),enabled};
    if(row.icon?.toDataURL)result.icon=row.icon.toDataURL();
    if(row.id==='mouse-context-ai-access')result.aiSwitch=true;
+   if(row.id==='mouse-context-mute'&&result.icon)result.audioGlyph=true;
    if(row.type==='checkbox'||row.type==='radio')result.checked=!!row.checked;
    if(Array.isArray(row.submenu))result.children=describe(row.submenu,enabled);
    else if(enabled&&typeof row.click==='function'){
@@ -128,11 +145,13 @@ async function install({win,browser,store,library,ipcMain,trusted,notify=()=>{},
   const bookmark={id:'mouse-context-bookmark',label:en?(saved?'Already in favorites':'Add to favorites'):(saved?'Уже в избранном':'Добавить в избранное'),icon:icon('star',{filled:saved}),enabled:!!url&&!saved,click:guarded(target,async()=>{if(!url||library.data.bookmarks.some(row=>row.url===url))return;library.bookmark(url,target.title);if(target.native?.favicon)library.favicon(url,target.native.favicon);await library.flush();notify();})};
   const items=[bookmark,{type:'separator'},{id:'mouse-context-pin',label:en?(pinned?'Unpin pane':'Pin pane'):(pinned?'Открепить окно':'Закрепить окно'),icon:icon('pin',{filled:pinned}),enabled:canLayout&&!!target.pane,click:guarded(target,()=>emit(pinned?'unpin':'pin'))},{id:'mouse-context-split-x',label:en?'Split to the right':'Разделить справа',icon:icon('split-x'),enabled:canLayout&&!pinned&&target.panes<Layout.LIMIT,click:guarded(target,()=>emit('split-x'))},{id:'mouse-context-split-y',label:en?'Split below':'Разделить снизу',icon:icon('split-y'),enabled:canLayout&&!pinned&&target.panes<Layout.LIMIT,click:guarded(target,()=>emit('split-y'))},{id:'mouse-context-grid',label:en?'Pane layout':'Расположение окон',icon:icon('grid',{count:4}),enabled:canLayout,submenu:gridItems(target)}];
   const adBlock=require('./mouse-adblock-exceptions.cjs').contextItem({service:browser.mouseAdBlockExceptions,wc:target.native?.view?.webContents,getEnabled:browser.mouseAdBlockEnabled,locale:p.locale,valid:()=>valid(target),onError:report});if(adBlock&&url)items.splice(1,0,adBlock);
-  if(target.native?.view?.webContents&&!target.internal){const wc=target.native.view.webContents;items.splice(1,0,{id:'mouse-context-mute',type:'checkbox',label:en?'Mute tab':'Выключить звук вкладки',checked:wc.isAudioMuted(),click:guarded(target,()=>{wc.setAudioMuted(!wc.isAudioMuted());browser.emit();})});}
+  if(target.native?.view?.webContents&&!target.internal){const wc=target.native.view.webContents,muted=wc.isAudioMuted();items.splice(1,0,{
+   id:'mouse-context-mute',type:'checkbox',icon:icon(muted?'muted':'volume'),checked:muted,
+   label:muted?(en?'Unmute tab':'Включить звук вкладки'):(en?'Mute tab':'Выключить звук вкладки'),click:guarded(target,()=>{wc.setAudioMuted(!wc.isAudioMuted());browser.emit();})});}
   if(tray&&url){const enabled=tray.enabled(url),revision=tray.revision,guard=()=>valid(target)&&isAvailable()===true&&revision===tray.revision;items.splice(2,0,{id:'mouse-context-tray-notifications',type:'checkbox',label:en?'Show notifications in tray':'Показывать уведомления в трее',checked:enabled,enabled:isAvailable()===true,click:guarded(target,()=>{if(!guard())return;return tray.setEnabled(url,!enabled,{guard});})});}
   if(target.source==='guest'&&target.native&&!target.internal){
    const translate=browser.mouseTranslation?.contextItem(target.native);
-   if(translate)items.splice(1,0,{...translate,click:guarded(target,translate.click)});
+   if(translate)items.splice(1,0,{...translate,icon:icon('translate'),click:guarded(target,translate.click)});
   }
   if(target.id&&!target.internal&&isAvailable()){
    const access=browser.mouseAIContextItem?.(target.id,en);

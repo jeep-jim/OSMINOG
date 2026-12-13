@@ -26,13 +26,13 @@ function fixture(t,{data={},run,direct=false}={}){
  add('d','https://example.org/');add('e','https://chat.deepseek.com.untrusted.test/');add('f',deep+'/login');
  add('ai','https://chatgpt.com/c/abc',true);
  const call=(action,args)=>calls['mouse:home-access'](win,action,args);
- let h;
+ let h,channel;
  if(direct){
   h=createOrchestra({browser,store,win,electron,ready:()=>true,off:()=>{},notify:()=>{},run});
   t.after(()=>h.cancel());
  }else{
   h=install({electron,browser,win,store,webAvailable:true,apiAvailable:true,trusted:e=>assert.equal(e,win),
-   available:()=>true,transport:async(_,signal)=>new Promise(r=>signal.addEventListener('abort',r))});
+   available:()=>true,transport:async(_,signal,access)=>{channel=access;await new Promise(r=>signal.addEventListener('abort',r));}});
   t.after(()=>h.dispose());
  }
  const request=(op='list',args={})=>direct?h.request({op,...args}):call('orchestra',{op,...args});
@@ -43,7 +43,7 @@ function fixture(t,{data={},run,direct=false}={}){
   assert.equal(result.error,undefined);
   const active=result.chats.find(r=>r.id===id);assert.equal(active.active,true);return {id,pin:active.pin};
  };
- return {a,b,c,call,get,start,bank,request,h,calls,events,electron,browser,data};
+ return {add,a,b,c,call,get,start,bank,request,h,calls,events,electron,browser,data,get channel(){return channel;}};
 }
 test('HTTPS registration stores only local origin + name and never starts a session',async t=>{
  const f=fixture(t);
@@ -127,4 +127,109 @@ test('scope remains tied to the room chosen at grant, including a late switch du
  await f.start('a','read','room');
  f.bank.select(old);
  assert.equal((await f.get('a')).scopeRoom,2);
+});
+
+function footer(f){
+ const source=require('node:fs').readFileSync(require.resolve('./mouse/browser.js'),'utf8');
+ const layout=f.bank.current().layout,m={aiOpen:layout.aiOpen,aiId:layout.aiId,desktopId:f.bank.active};
+ const panel={hidden:false};
+ const toggle=require('node:vm').runInNewContext(
+  source.slice(source.indexOf(' async function toggleAIPanel()'),source.indexOf(' async function action(name)'))+'\ntoggleAIPanel',
+  {m,$:()=>panel,applySide(){panel.hidden=!!m.aiFolded||!m.aiOpen;},save(){layout.aiOpen=m.aiOpen;layout.aiId=m.aiId;}});
+ return async hidden=>{await toggle();assert.equal(panel.hidden,hidden);assert.equal(layout.aiOpen,true);};
+}
+test('folding preserves the bound @Mouse connection and deadline, never reauthorises after revoke or restart',async t=>{
+ const f=fixture(t),toggle=footer(f),binding=Buffer.alloc(32,3).toString('base64');
+ await f.request();
+ const options={aiId:'ai',scope:'selected',ids:['d'],control:true,mode:'session',minutes:1};
+ assert.equal((await f.call('enable',options)).phase,'waiting');
+ const run=name=>f.channel.run({name,binding,args:{}});
+ const code=(await run('connect_mouse')).text.match(/\d{6}/)[0];
+ const state=await f.call('confirm',{aiId:'ai',code});
+ assert.equal(state.phase,'connected');assert.ok(state.expiresAt>Date.now());
+ for(const folded of [true,false,true]){
+  await toggle(folded);
+  assert.equal((await run('list_windows')).eligible(),true);
+  const current=await f.call('state',{});
+  assert.equal(current.expiresAt,state.expiresAt);assert.deepEqual(current.ids,['d']);
+ }
+ const restarted=fixture(t,{data:f.data});
+ assert.equal((await restarted.call('state',{})).phase,'off');
+ await f.call('disable',{aiId:'ai'});await toggle(false);
+ assert.equal((await run('list_windows')).failed,true);
+ assert.equal((await f.call('state',{})).phase,'off');
+});
+test('folded web chat keeps the same grant until expiry, revoke, navigation or explicit close',async t=>{
+ const clock=Date.now;
+ let now=clock();
+ t.mock.method(Date,'now',()=>now);
+ for(const stop of ['expiry','revoke','navigate','close']){
+  const f=fixture(t),toggle=footer(f),grant=await f.start('ai','session');
+  const before=await f.get('ai');
+  for(const folded of [true,false,true]){
+   await toggle(folded);
+   const row=await f.get('ai');
+   assert.equal(row.pin,grant.pin);assert.equal(row.active,true);
+   assert.equal(row.expiresAt,before.expiresAt);
+  }
+  assert.equal((await fixture(t,{data:f.data}).get('ai')).active,false);
+  if(stop==='expiry')now=before.expiresAt+1;
+  if(stop==='revoke')await f.request('revoke',grant);
+  if(stop==='navigate')f.browser.tabs.get('ai').view.webContents.emit('did-start-navigation',{},'https://chatgpt.com/c/other',true,true);
+  if(stop==='close')f.bank.current().layout.aiOpen=false;
+  assert.ok(!(await f.get('ai'))?.active);
+  await toggle(false);
+  assert.equal((await f.get('ai')).active,false);
+ }
+});
+
+
+test('Only the granted DeepSeek document can share a list. Never process a web reply as a new task',async t=>{
+ const f=fixture(t,{direct:true,run:()=>assert.fail('no action loop')});
+ const a=await f.start('a'),b=await f.get('b');
+ assert.ok((await f.request('shareWindows',{...a,pin:b.pin})).error);
+ assert.ok((await f.request('shareWindows',{id:'b',pin:b.pin})).error);
+ const chat=await f.start('ai');
+ assert.ok((await f.request('shareWindows',{...chat,pin:a.pin})).error);
+ const pending=await f.request('shareWindows',a);
+ assert.equal(pending.chats.find(x=>x.id==='a').busy,true);
+ assert.equal(pending.chats.find(x=>x.id==='b').busy,false);
+ await tick();
+ const after=await f.get('a');
+ assert.equal(after.shared,false);assert.equal(after.shareFailed,true);
+ assert.equal(after.active,true);
+ await f.request('revoke',a);assert.ok((await f.request('shareWindows',a)).error);
+});
+
+test('Pinned connector routes ordinary ChatGPT project tabs and window 13 independently',async t=>{
+ const f=fixture(t),{randomBytes}=require('node:crypto');
+ const wc=f.add('gpt1','https://chatgpt.com/g/g-p-project/c/ordinary-one');
+ f.add('gpt2','https://chatgpt.com/c/ordinary-two');
+ const a=randomBytes(32).toString('base64'),b=randomBytes(32).toString('base64'),c=randomBytes(32).toString('base64');
+ await f.request();
+ assert.equal(f.call('enable',{aiId:'ai',scope:'selected',ids:['a']}).phase,'waiting');
+ const channel=f.channel;
+ const call=(binding,name='list_windows',args={})=>channel.run({binding,name,args});
+ const code=async binding=>(await call(binding,'connect_mouse')).text.match(/\d{6}/)[0];
+ assert.equal(f.call('confirm',{aiId:'ai',code:await code(a)}).phase,'connected');
+ const x=await f.start('gpt1','read','selected',['d']),y=await f.start('gpt2','read','selected',['b']);
+ assert.equal(f.channel,channel);assert.equal((await f.get('gpt2')).connector,'busy');
+ assert.ok((await call(b)).failed);
+ const pin=await code(b);
+ assert.equal((await f.get('gpt1')).connector,'confirm');
+ assert.ok((await f.request('pair',{...y,code:pin})).error);
+ assert.ok((await f.request('pair',{...x,code:'wrong'})).error);
+ assert.ok((await call(b)).failed);
+ assert.equal((await f.request('pair',{...x,code:pin})).error,undefined);
+ assert.equal((await f.get('gpt1')).connector,'connected');
+ assert.equal((await f.request('pair',{...y,code:await code(c)})).error,undefined);
+ const data=await call(b);assert.equal(data.failed,false);assert.match(data.text,/example.org/);assert.doesNotMatch(data.text,/deepseek/);
+ assert.match((await call(c)).text,/deepseek/);assert.match((await call(a)).text,/deepseek/);
+ assert.ok((await call(b,'window_controls',{window:'w1'})).failed);
+ wc.emit('did-start-navigation',{isMainFrame:true});
+ assert.equal(data.eligible(),false);assert.ok((await call(b)).failed);
+ assert.equal((await call(a)).failed,false);
+ f.call('disable',{aiId:'ai'});
+ assert.ok((await call(a)).failed);assert.equal((await call(c)).failed,false);
+ await f.request('stopAll');assert.ok((await call(c)).failed);assert.equal(channel.usable(),false);
 });

@@ -66,3 +66,79 @@ test('translation controls reserve space, stay inside narrow panes and never ope
  assert.deepEqual(await page.evaluate(()=>window.calls),[{action:'dismiss',id:'active',token:'offer',target:'ru'},
   {action:'translate',id:'active',token:'second',target:'en'}]);
 });
+test('direct translation updates the same document, preserves interactive state, and restores only unchanged translated nodes',options,async t=>{
+ const page=await fixture(t);
+ const {createPageTranslation}=require('./mouse-page-translation.cjs');
+ const url='https://catalog.example.org/car?ref=local-only';
+ await page.route(url,route=>route.fulfill({contentType:'text/html; charset=utf-8',body:`<!doctype html><html lang="zh"><body>
+  <h1> 汽车价格 </h1><p>你好世界</p><small>你好世界</small>
+  <button id="more">详情</button><p id="changed">今天</p>
+  <div hidden>hidden words</div><div style="display:none">hidden words</div>
+  <div contenteditable>private message</div><code>secret code</code><input value="draft">
+  <div data-private>private text</div><p>person@example.org</p>
+  <textarea>user draft</textarea><span translate="no">do not translate</span>
+  <div role="textbox">draft</div><script>window.clicked=0;document.querySelector('#more').addEventListener('click',()=>window.clicked++);</script>
+ </body></html>`}));
+ await page.goto(url);
+ const session={},wc={session,mainFrame:{},isDestroyed:()=>false,getURL:()=>page.url(),
+  executeJavaScriptInIsolatedWorld:(world,steps)=>{assert.equal(world,1492);return page.evaluate(steps[0].code);}};
+ const tab={id:'one',project:'mouse',visible:true,view:{webContents:wc}};
+ const browser={tabs:new Map([[tab.id,tab]]),session,project:'mouse',pageStateChanged:()=>{},
+  mouseOpenFrom:()=>assert.fail('must never open a translation tab')};
+ let sent=null;
+ const fake=async texts=>{sent=texts;return ['Цена автомобиля','Привет, мир','Подробнее','<i>Сегодня</i>'];};
+ const service=createPageTranslation({browser,extensions:{chromiumId:id=>id},locale:()=>'ru',available:()=>true,translate:fake});
+ const wait=async fn=>{for(let i=0;i<100;i++){if(await fn())return;await new Promise(resolve=>setTimeout(resolve,25));}assert.fail('inline update timed out');};
+ assert.equal(service.contextItem(tab).click(),true);
+ await wait(()=>service.snapshot(tab).translationStatus==='done');
+ assert.deepEqual(sent,['汽车价格','你好世界','详情','今天']);
+ assert.equal(page.url(),url);assert.equal(page.context().pages().length,1);
+ assert.equal(await page.locator('h1').textContent(),' Цена автомобиля ');
+ assert.equal(await page.locator('small').textContent(),'Привет, мир');
+ assert.equal(await page.locator('#changed').textContent(),'<i>Сегодня</i>');
+ assert.equal(await page.locator('#changed i').count(),0);
+ assert.equal(await page.locator('input').inputValue(),'draft');
+ assert.equal(await page.locator('textarea').inputValue(),'user draft');
+ await page.locator('#more').click();assert.equal(await page.evaluate(()=>window.clicked),1);
+ await page.locator('#changed').evaluate(el=>el.firstChild.data='new title');
+ assert.equal(service.contextItem(tab).click(),true);
+ await wait(async()=>await page.locator('h1').textContent()===' 汽车价格 ');
+ assert.equal(await page.locator('#changed').textContent(),'new title');
+ assert.equal(await page.locator('#more').textContent(),'详情');
+});
+test('choose another language, translate new phrases on demand and recover both originals',options,async t=>{
+ const page=await fixture(t);
+ await page.setContent('<section class="pane"><div class="page-slot"></div></section>');
+ await page.addScriptTag({content:read('page-translation.js')});
+ await page.evaluate(()=>MouseTranslation.sync(document.querySelector('.pane'),
+  {id:'one',translationId:'abc',translationStatus:'done',translationTarget:'ru'},'ru',
+  {translatePage:async request=>{window.chosen=request;return true;}},()=>{}));
+ const optionsList=await page.locator('.page-translation-language option').evaluateAll(items=>items.map(el=>el.value));
+ for(const code of ['en','ru','uk','hi','fa','tr','pt','kk','uz','ar','ur','id','es','it','fr','de','zh-CN','ms','ja','ko'])assert.ok(optionsList.includes(code));
+ assert.equal(await page.locator('.page-translation-refresh').getAttribute('title'),'Перевести новый текст');
+ await page.selectOption('.page-translation-language','fr');
+ assert.deepEqual(await page.evaluate(()=>window.chosen),{action:'language',id:'one',token:'abc',target:'ru',language:'fr'});
+ const {createPageTranslation}=require('./mouse-page-translation.cjs');
+ const url='https://catalog.example.org',session={},wc={session,mainFrame:{},isDestroyed:()=>false,getURL:()=>page.url(),
+  executeJavaScriptInIsolatedWorld:(_,steps)=>page.evaluate(steps[0].code)};
+ const tab={id:'one',project:'mouse',visible:true,view:{webContents:wc}};
+ const browser={tabs:new Map([['one',tab]]),session,project:'mouse',pageStateChanged:()=>{}};
+ await page.route(url+'/',r=>r.fulfill({contentType:'text/html',body:'<h1>Hello</h1><input value="draft">'}));
+ await page.goto(url);
+ const requests=[];
+ const service=createPageTranslation({browser,extensions:{chromiumId:id=>id},locale:()=>'ru',available:()=>true,
+  translate:async (texts,lang)=>{requests.push([lang,texts]);return texts.map(text=>lang+' '+text);}});
+ const done=async()=>{for(let i=0;i<100;i++){if(service.snapshot(tab).translationStatus==='done')return;await new Promise(resolve=>setTimeout(resolve,15));}assert.fail('Translation not ready');};
+ const ask=(action,language)=>service.respond({id:'one',action,language,target:'ru',token:service.snapshot(tab).translationId});
+ assert.equal(service.contextItem(tab).click(),true);await done();
+ await page.evaluate(()=>{document.body.insertAdjacentHTML('beforeend','<p>World</p><div contenteditable>draft</div>');});
+ assert.equal(ask('refresh'),true);await done();
+ assert.equal(await page.textContent('h1'),'ru Hello');assert.equal(await page.textContent('p'),'ru World');
+ assert.deepEqual(requests,[['ru',['Hello']],['ru',['World']]]);
+ assert.equal(ask('language','fr'),true);await done();
+ assert.equal(await page.textContent('h1'),'fr Hello');assert.equal(await page.textContent('p'),'fr World');
+ assert.deepEqual(requests[2],['fr',['Hello','World']]);
+ assert.equal(ask('original'),true);
+ await page.waitForFunction(()=>document.querySelector('h1').textContent==='Hello');
+ assert.equal(await page.textContent('p'),'World');assert.equal(await page.inputValue('input'),'draft');
+});

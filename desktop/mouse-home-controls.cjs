@@ -1,6 +1,6 @@
 'use strict';
 
-// Private Mac connector. No input events are dispatched to the desktop, to
+// Private desktop connector. No input events are dispatched to the desktop, to
 // another WebContents or to the address bar. A grant alone cannot act.
 const {randomBytes} = require('node:crypto');
 const {maybeURL} = require('./mouse-sync-schema.cjs');
@@ -34,8 +34,13 @@ function clean(text, max) {
 // This entire function runs in a separate, page-inaccessible JS world. Only
 // data arguments cross into it. Keep DOM nodes here, never in the tool result.
 function pageControls(op) {
-  if (window !== top || !document.body || document.designMode === 'on' || Date.now() > op.until ||
-      !['text/html','application/xhtml+xml'].includes(document.contentType)) return null;
+  if (window !== top || !document.body || document.designMode === 'on' || Date.now() > op.until) return null;
+  if (!['text/html','application/xhtml+xml'].includes(document.contentType)) {
+    // Chrome's standalone image document uses an inert body with one img.
+    const image=document.body.firstElementChild;
+    if (!/^image\/(?:png|jpe?g|gif|webp|avif|bmp)$/i.test(document.contentType)||
+        document.body.childElementCount!==1||!(image instanceof HTMLImageElement)||image.src!==location.href)return null;
+  }
   const selectors = 'a[href],button,input,textarea,[role=button i],[role=link i],[contenteditable]';
   const blocked = '[disabled],[inert],[hidden],[aria-disabled=true i],[aria-hidden=true i],[readonly],[aria-readonly=true i],fieldset:disabled,details:not([open]),iframe,object,embed';
   const privateFields = 'input[type=password i],input[type=file i],input[type=number i],input[type=tel i],' +
@@ -83,7 +88,11 @@ function pageControls(op) {
       (node.hasAttribute('contenteditable') && node.isContentEditable);
     if (!edit && (tag==='input' || node.isContentEditable || node.querySelector('input,textarea,select,[contenteditable]'))) return null;
     const form=node.form || node.closest('form,[role=form i]');
-    if (form && (form.querySelector(privateFields) || protectedField.test(form.getAttribute('action') || '') ||
+    // A comment composer can share a form with an empty, hidden file picker.
+    // Never target that picker, or compose over a pending local attachment.
+    if (form && ([...form.querySelectorAll(privateFields)].some(field=>!edit||!field.matches('input[type=file i]')||
+        field.files?.length||field.checkVisibility({checkOpacity:true,checkVisibilityCSS:true})) ||
+        protectedField.test(form.getAttribute('action') || '') ||
         (form.target && !/^_self$/i.test(form.target)))) return null;
     if (node.hasAttribute('formaction') || node.hasAttribute('formtarget')) return null;
     const link=node.closest('a[href]');
@@ -378,6 +387,126 @@ function pageControls(op) {
     const d=globalThis[draftKey];
     return !!d && d.id===op.draftId && d.url===location.href && same(d.pin,pin) && matchesDraft(pin,op.draftText);
   }
+  // The trusted process owns the transferable bytes. Each listing still pins
+  // concrete nodes in this isolated world. No renderer sees the OS clipboard.
+  const popup='.popup-new-media,.popup-send-photo';
+  const mediaKey='__mouseStagedPhoto';
+  function source(n){
+    if(!n?.isConnected||n.ownerDocument!==document||n.closest(blocked+',form,[contenteditable],label')||
+       !visible(n)||!(n instanceof HTMLImageElement||n instanceof HTMLCanvasElement||n instanceof SVGSVGElement))return;
+    if(n instanceof HTMLImageElement&&(!n.complete||!n.naturalWidth||!n.naturalHeight))return;
+    const r=n.getBoundingClientRect();
+    if(Math.min(r.width,r.height)<16)return;
+    return JSON.stringify([n.currentSrc||'',Number(n.width),Number(n.height),n.naturalWidth,n.naturalHeight,r.x,r.y,r.width,r.height]);
+  }
+  function selection(){
+    const s=getSelection();
+    if(!s||s.rangeCount!==1||s.isCollapsed||document.activeElement?.matches('input,textarea,[contenteditable]'))return;
+    const r=s.getRangeAt(0);
+    if(!r.commonAncestorContainer.isConnected)return;
+    const element=r.commonAncestorContainer.nodeType===3?r.commonAncestorContainer.parentElement:r.commonAncestorContainer;
+    if(!element||element.closest(blocked+',form,input,textarea,select,[contenteditable],script,style')||
+        element.querySelector('input,textarea,select,[contenteditable],iframe'))return;
+    const text=s.toString().replace(/[\r\n\t]+/g,' ');
+    if(text.length>800||!text.trim()||!visible(element))return;
+    return {text,start:r.startContainer,end:r.endContainer};
+  }
+  function capture(n){
+    const box=n.getBoundingClientRect();
+    const x=Math.max(0,box.left),y=Math.max(0,box.top);
+    const w=Math.min(innerWidth,box.right)-x,h=Math.min(innerHeight,box.bottom)-y;
+    const [a,b,c,d]=op.rect;
+    const l=Math.ceil(x+w*a/100),t=Math.ceil(y+h*b/100);
+    const width=Math.floor(x+w*(a+c)/100)-l,height=Math.floor(y+h*(b+d)/100)-t;
+    if(width<2||height<2)return false;
+    if(!op.screenOnly && n instanceof HTMLImageElement && box.left>=0&&box.top>=0&&box.right<=innerWidth&&box.bottom<=innerHeight&&
+       n.naturalWidth*n.naturalHeight<=8000000&&Math.max(n.naturalWidth,n.naturalHeight)<=4096){
+      try{
+        const canvas=document.createElement('canvas');
+        canvas.width=n.naturalWidth;canvas.height=n.naturalHeight;
+        canvas.getContext('2d').drawImage(n,0,0);
+        const url=canvas.toDataURL('image/png');
+        if(url.startsWith('data:image/png;base64,')&&url.length<=11200000)return {png:url.slice(22)};
+      }catch{} // Cross-origin images can only be copied as actually displayed.
+    }
+    // Never use a frame screenshot to read a form, subframe, or popup.
+    for(const el of document.querySelectorAll('iframe,embed,object,input,textarea,select,[contenteditable]')){
+      const e=el.getBoundingClientRect();
+      if(e.width&&e.height&&e.left<l+width&&e.top<t+height&&e.right>l&&e.bottom>t)return false;
+    }
+    for(let i=0;i<5;i++)for(let j=0;j<5;j++){
+      if(!n.contains(document.elementFromPoint(l+(width-1)*i/4,t+(height-1)*j/4)))return false;
+    }
+    return {x:l,y:t,width,height};
+  }
+  function mediaReady(m){
+    if(!telegram||!m||m.id!==op.photoId||m.url!==location.href||Date.now()>=m.until||
+       m!==globalThis[mediaKey]||Date.now()>op.until)return false;
+    const p=m.pin,peer=p.title?.querySelector('.peer-title');
+    const shown=n=>n?.isConnected&&n.checkVisibility({checkOpacity:true,checkVisibilityCSS:true})&&n.getClientRects().length;
+    if(!shown(p.input)||!shown(p.title)||!p.box.contains(p.input)||!p.input.matches(compose)||
+       !p.title.matches(heading)||!matchesDraft(p,'')||
+       [...document.querySelectorAll(heading)].filter(shown).length!==1||
+       JSON.stringify([p.input.dataset.peerId,peer?.dataset.peerId,peer?.dataset.threadId,p.title.innerText])!==p.identity||
+       p.box.querySelector('.reply-wrapper.active,.is-recording,.btn-send-stars-badge--active')||
+       p.input.closest('.is-helper-active,.is-recording,.is-ai-rewriting,.with-embedded'))return false;
+    const all=document.querySelectorAll(popup);
+    if(all.length!==1)return false;
+    const modal=all[0];
+    if(modal.matches('.is-ephemeral-composer')||modal.querySelector('.extended-media-buy,.popup-item-document,video,audio,.popup-item-album,.spoiler,.btn-send-stars-badge--active,.simple-message-input-confirm-inner')||
+       modal.querySelectorAll('.popup-item-media').length!==1)return false;
+    for(const input of modal.querySelectorAll('[contenteditable],textarea,input:not([type=checkbox]):not([type=radio])')){
+      if(input.value||input.textContent.trim()||input.querySelector('img,video,audio,svg,canvas'))return false;
+    }
+    const images=modal.querySelectorAll('.popup-item-media > img');
+    const buttons=[...modal.querySelectorAll('button.btn-primary')].filter(b=>
+      !b.closest('a,form,'+blocked)&&!b.disabled&&visible(b)&&
+      /^(send|отправить)(?:\s+(?:photo|фото))?$/iu.test((b.getAttribute('aria-label')||b.innerText||'').trim()));
+    if(images.length!==1||buttons.length!==1)return false;
+    const image=images[0],button=buttons[0],url=image.currentSrc;
+    if(!image.complete||!image.naturalWidth||!visible(image)||!url.startsWith('blob:'+location.origin+'/'))return false;
+    if(!m.modal)Object.assign(m,{modal,image,button,urlImage:url});
+    return m.modal===modal&&m.image===image&&m.button===button&&m.urlImage===url;
+  }
+  async function verifyPhoto(m){
+    if(!mediaReady(m))return false;
+    try{
+      const blob=await (await fetch(m.urlImage,{signal:AbortSignal.timeout(1300)})).blob();
+      if(blob.size!==m.bytes.length||blob.type!=='image/png')return false;
+      const bytes=new Uint8Array(await blob.arrayBuffer());
+      if(!bytes.every((v,i)=>v===m.bytes[i])||!mediaReady(m))return false;
+      m.verified=true;
+      return true;
+    }catch{return false;}
+  }
+  function pasteImage(input,editor,pin){
+    if(telegram&&(!editor||!pin?.title||!matchesDraft(pin,'')||document.querySelector(popup)))return false;
+    const bytes=Uint8Array.fromBase64?Uint8Array.fromBase64(op.png):Uint8Array.from(atob(op.png),c=>c.charCodeAt(0));
+    const transfer=new DataTransfer();
+    transfer.items.add(new File([bytes],'Mouse.png',{type:'image/png'}));
+    if(telegram){
+      globalThis[mediaKey]?.clear();
+      const m={pin,id:op.photoId,url:location.href,bytes,until:Date.now()+120000};
+      const events=['pointerdown','keydown','beforeinput','drop','paste'];
+      const clear=()=>{
+        if(globalThis[mediaKey]===m)delete globalThis[mediaKey];
+        clearTimeout(timer);
+        for(const event of events)document.removeEventListener(event,clear,true);
+        for(const event of ['hashchange','popstate','pagehide'])window.removeEventListener(event,clear,true);
+      };
+      const timer=setTimeout(clear,120000);
+      for(const event of ['hashchange','popstate','pagehide'])window.addEventListener(event,clear,true);
+      globalThis[mediaKey]=Object.assign(m,{clear});
+    }
+    const received=!input.dispatchEvent(new ClipboardEvent('paste',{clipboardData:transfer,bubbles:true,composed:true,cancelable:true}));
+    if(telegram){
+      const m=globalThis[mediaKey];
+      if(!m||m.id!==op.photoId)return false;
+      for(const event of ['pointerdown','keydown','beforeinput','drop','paste'])document.addEventListener(event,m.clear,true);
+      return 'staged';
+    }
+    return received?'accepted':'offered';
+  }
   const key='__mouseMacControls';
   if (op.command==='list') {
     const state={token:op.token,doc:document,url:location.href,title:document.title,pin:chat(),nodes:[]};
@@ -385,11 +514,14 @@ function pageControls(op) {
     if(bound)globalThis[draftKey].settling=false;
     if (telegram && !bound) globalThis[draftKey]?.clear();
     globalThis[key]=state;
-    const rows=[], candidates=document.querySelectorAll(selectors);
+    const figma=op.transfer&&['https://figma.com','https://www.figma.com'].includes(location.origin);
+    const pickers=figma?selectors+',[role=menuitem i]':selectors;
+    const rows=[], candidates=telegram&&document.querySelector(popup)?[]:document.querySelectorAll(pickers);
     for (let i=0;i<Math.min(candidates.length,4000)&&rows.length<100;i++) {
       if (i%32===0 && Date.now()>op.until) break;
       const node=candidates[i], item=describe(node);
       if (!item) continue;
+      if(figma&&!node.matches(selectors)&&!/^(?:copy as png|с?копировать как png)(?:\s|$)/iu.test(item.caption))continue;
       const editor=telegram && item.kind==='type' && node.matches(compose);
       const send=telegram && item.kind==='click' && (node.matches(mainButton) || /^(?:отправить|send)$/iu.test(item.caption));
       if (editor && (node!==state.pin?.input || !matchesDraft(state.pin,''))) continue;
@@ -399,19 +531,56 @@ function pageControls(op) {
     }
     // Diagnostic contains no draft, URL, chat name or peer ID.
     if(telegram&&op.draftId&&!state.nodes.some(n=>n.send)){
+      state.nodes.push({diagnostic:true}); // Keep subsequent transfer target indices aligned.
       rows.push({kind:'telegram-status',reason:!state.pin?'chat':!bound?'draft':'button'});
+    }
+    if(op.transfer){
+      const add=(kind,caption,role,data)=>{
+        state.nodes.push({...data,role});
+        rows.push({kind,caption,role});
+      };
+      const sel=selection();
+      if(sel)add('click','Скопировать выделенный текст', 'selection',{sel});
+      let count=0;
+      for(const n of document.querySelectorAll('img,canvas,svg')){
+        if(count>=20||Date.now()>=op.until)break;
+        const r=n.getBoundingClientRect();
+        if(r.width<(n instanceof SVGSVGElement?48:16)||r.height<(n instanceof SVGSVGElement?48:16)||r.bottom<=0||r.right<=0||r.x>=innerWidth||r.y>=innerHeight)continue;
+        const signature=source(n);
+        if(!signature)continue;
+        const data={signature,ref:new WeakRef(n)},canvas=n instanceof HTMLCanvasElement;
+        const alt=(n.alt||n.getAttribute('title')||n.getAttribute('aria-label')||'').replace(/\s+/g,' ').trim().slice(0,36);
+        const name=(canvas?'холст':'изображение')+' №'+(++count)+' '+Math.round(r.width)+'×'+Math.round(r.height)+(alt?' · '+alt:'');
+        add('click','Скопировать '+name,'picture',data);
+        if(canvas)add('type','Скопировать область · '+name+' · [x,y,w,h] %','crop',data);
+      }
+      if(telegram&&op.photoId){
+        const m=globalThis[mediaKey];
+        return verifyPhoto(m).then(ok=>{
+          if(ok&&globalThis[key]===state&&mediaReady(m)){
+            add('click','Telegram · Отправить только это проверенное изображение в этот чат','photoSend',{m});
+          }
+          return rows;
+        });
+      }
     }
     return rows;
   }
   const state=globalThis[key];
   if (!state || state.token!==op.token || state.doc!==document || state.url!==location.href) return false;
-  const entry=state.nodes[op.index], node=entry?.ref.deref();
+  const entry=state.nodes[op.index], node=entry?.ref?.deref();
   const valid=()=>{
     if (Date.now()>op.until || state.doc!==document || state.url!==location.href) return false;
+    if(entry?.role==='photoSend')return entry.m.verified===true&&mediaReady(entry.m);
     if (state.pin && !same(state.pin,chat())) return false;
     if (state.title!==document.title && !(state.pin && notification.test(state.title) && notification.test(document.title))) return false;
     if (op.index===-1) return true;
     if (!entry) return false;
+    if(entry.role==='selection'){
+      const s=selection();
+      return !!s&&s.start===entry.sel.start&&s.end===entry.sel.end&&s.text===entry.sel.text;
+    }
+    if(entry.role==='picture'||entry.role==='crop')return source(node)===entry.signature;
     if (entry.editor && !matchesDraft(state.pin,'')) return false;
     if (entry.send && (!prepared(state.pin) || !onlySend(state.pin,node))) return false;
     const item=describe(node);
@@ -419,8 +588,18 @@ function pageControls(op) {
   };
   if (!valid()) return false;
   if (op.command==='check') return true;
+  if (op.command==='screen-check'&&(entry?.role==='crop'||entry?.role==='picture'))return capture(node);
   if (op.command!=='run') return false;
-  delete globalThis[key];
+  if(!['picture','crop'].includes(entry?.role))delete globalThis[key];
+  if(entry?.role==='photoSend'){
+    const m=entry.m;
+    if(!m.verified||!mediaReady(m))return false;
+    m.clear();
+    m.button.click();
+    return 'clicked';
+  }
+  if(entry?.role==='selection')return entry.sel.text;
+  if(entry?.role==='picture'||entry?.role==='crop')return capture(node);
   if (op.action==='scroll') {
     const sign=op.value==='up'?-1:1;
     let region=document.elementFromPoint(innerWidth/2,innerHeight/2);
@@ -454,6 +633,7 @@ function pageControls(op) {
     node.setSelectionRange(2147483647,2147483647);
   }
   if (document.activeElement!==node || !valid()) return false;
+  if(op.png)return pasteImage(node,entry.editor,state.pin);
   if(op.telegramSend){
     if(!entry.editor||!telegram||!state.pin||!op.newDraftId||!matchesDraft(state.pin,''))return false;
     if(op.watchId&&globalThis[watchKey]?.step(op)!==true)return false;
@@ -622,6 +802,73 @@ function createControls({resolve,approve,extras}) {
         expected.url!==wc.getURL() || expected.process!==frame.processId || expected.route!==frame.routingId)) reject(UNAVAILABLE);
     return wc;
   }
+  // A short-lived private transfer belongs to exactly one controls instance.
+  // Never read the system clipboard. Both source and destination must still
+  // belong to this grant. Pending targets hold IDs only, never old buffers.
+  let transfer,timer;
+  const photos=new WeakMap();
+  function clear(){
+    clearTimeout(timer);
+    transfer=undefined;
+  }
+  extras?.signal?.addEventListener('abort',clear,{once:true});
+  function held(){
+    if(transfer){
+      try{
+        if(Date.now()<transfer.until&&current(transfer.row)===transfer.wc&&
+           transfer.url===transfer.wc.getURL()&&transfer.frame===transfer.wc.mainFrame)return transfer;
+      }catch{}
+      clear();
+    }
+  }
+  function store(row,wc,data){
+    clear();
+    if(data.png){
+      const png=data.png;
+      if(!Buffer.isBuffer(png)||png.length<45||png.length>8*1024*1024||
+          png.toString('hex',0,8)!=='89504e470d0a1a0a'||png.toString('ascii',12,16)!=='IHDR')reject(DENIED);
+      const width=png.readUInt32BE(16),height=png.readUInt32BE(20);
+      if(!width||!height||width*height>16000000||Math.max(width,height)>8192)reject('Изображение слишком большое. Выберите меньшую область.');
+      data.label='PNG '+width+'×'+height;
+    }else{
+      const s=data.text;
+      if(typeof s!=='string'||!s.trim()||s.length>800||UNSAFE.test(s)||PROTECTED.test(s)||SECRET.test(s)||
+         (s.match(/https?:\/\/\S+/ig)||[]).some(link=>!safeURL(link)))reject(DENIED);
+      data.label='текст · '+s.length+' зн.';
+    }
+    const until=Math.min(Date.now()+300000,extras.deadline());
+    current(row);
+    if(until<=Date.now()||extras.signal?.aborted)reject(UNAVAILABLE);
+    transfer={row,wc,frame:wc.mainFrame,url:wc.getURL(),id:randomBytes(16).toString('hex'),until,...data};
+    timer=setTimeout(clear,until-Date.now());
+    timer.unref?.();
+    return 'Внутренний буфер Mouse: '+data.label+'. Запросите элементы целевого окна и выберите «Вставить».';
+  }
+  function crop(value){
+    let r;
+    try{r=JSON.parse(value);}catch{reject(DENIED);}
+    if(!Array.isArray(r)||r.length!==4||!r.every(n=>Number.isFinite(n)&&n>=0&&n<=100)||
+       !r[2]||!r[3]||r[0]+r[2]>100||r[1]+r[3]>100)reject(DENIED);
+    return r;
+  }
+  async function copyTarget(row,wc,session,op,role){
+    clear();
+    const result=await invoke(wc,{...op,command:'run'});
+    current(row,session);
+    if(role==='selection')return store(row,wc,{text:result});
+    if(result?.png)return store(row,wc,{png:Buffer.from(result.png,'base64')});
+    if(!result||!['width','height','x','y'].every(k=>Number.isSafeInteger(result[k])&&result[k]>=0))reject(UNAVAILABLE);
+    const zoom=wc.getZoomFactor();
+    const rect=Object.fromEntries(['width','height','x','y'].map(k=>[k,Math.round(result[k]*zoom)]));
+    if(!rect.width||!rect.height||rect.width*rect.height>16000000||zoom<=0)reject(DENIED);
+    const image=await wc.capturePage(rect);
+    current(row,session);
+    if(image.isEmpty()||zoom!==wc.getZoomFactor())reject(UNAVAILABLE);
+    const confirm=await invoke(wc,{...op,command:'screen-check',screenOnly:true});
+    current(row,session);
+    if(!confirm||['width','height','x','y'].some(k=>confirm[k]!==result[k]))reject(UNAVAILABLE);
+    return store(row,wc,{png:image.toPNG()});
+  }
   async function exclusive(task) {
     if (busy) reject(BUSY);
     busy=true;
@@ -637,7 +884,9 @@ function createControls({resolve,approve,extras}) {
       sessions.set(wc,session);
       const draft=drafts.get(wc);
       if (draft && draft.row!==row) drafts.delete(wc);
-      const rows=await invoke(wc,{command:'list',token:session.token,...drafts.get(wc)?.binding});
+      const clip=held(),stage=photos.get(wc);
+      if(stage&&(!clip||stage.clipId!==clip.id||stage.row!==row||Date.now()>=stage.until))photos.delete(wc);
+      const rows=await invoke(wc,{command:'list',token:session.token,transfer:!!extras,photoId:photos.get(wc)?.id,...drafts.get(wc)?.binding});
       current(row,session);
       if (!Array.isArray(rows)) reject(UNAVAILABLE);
       const lines=[];
@@ -651,14 +900,24 @@ function createControls({resolve,approve,extras}) {
           continue;
         }
         if(extras?.reserved?.(wc,kind,caption))continue;
+        if(item.role&&!extras)continue;
         if (!['click','type'].includes(kind) || PROTECTED.test(caption) || SECRET.test(caption) ||
             (href && !safeURL(href)) || (formAction && !safeURL(formAction))) continue;
         const label=clean(caption,96);
         if (!label) continue;
         const name='c'+(++sequence);
-        const description=label+(href?' → '+new URL(href).hostname:'');
-        session.targets.set(name,{index,kind,description});
+        const description=(item.role?'Mouse · ':'')+label+(href?' → '+new URL(href).hostname:'');
+        const figmaCopy=!!extras&&kind==='click'&&['www.figma.com','figma.com'].includes(row.site)&&
+          /^(?:copy as png|с?копировать как png)(?:\s|$)/iu.test(label);
+        if(item.role==='photoSend'&&!photos.has(wc))continue;
+        session.targets.set(name,{index,kind,description,role:item.role,figmaCopy,photoId:photos.get(wc)?.id});
         lines.push(name+' · '+kind+' · '+description);
+        if(clip&&kind==='type'&&!item.role&&(!clip.png||item.tag!=='input'||item.fieldType==='text')&&
+           (!clip.png||row.site!=='web.telegram.org'||item.telegramEditor)){
+          const paste='c'+(++sequence),help='Mouse · Вставить '+clip.label+' из '+clip.row.site+' → '+label;
+          session.targets.set(paste,{index,kind:'click',description:help,paste:clip.id});
+          lines.push(paste+' · click · '+help);
+        }
         if(row.site==='web.telegram.org'&&kind==='type'&&item.telegramEditor===true){
           const route='c'+(++sequence);
           const label='Mouse · Telegram · Написать и отправить в этот чат';
@@ -698,17 +957,58 @@ function createControls({resolve,approve,extras}) {
       }
       const dest=destination(wc,action,value);
       if (dest==='') reject(DENIED);
-      const op={action,token:session.token,index:item?.index??-1,until:extras?.deadline(),...drafts.get(wc)?.binding};
+      const sending=item?.role==='photoSend',stage=photos.get(wc);
+      const clip=item?.paste||sending?held():null;
+      if(item?.paste&&clip?.id!==item.paste)reject(UNAVAILABLE);
+      if(sending&&(!stage||stage.id!==item.photoId||stage.row!==row||!clip?.png||stage.clipId!==clip.id))reject(UNAVAILABLE);
+      const rect=item?.role==='crop'?crop(value):[0,0,100,100];
+      const op={action:item?.paste?'type':action,token:session.token,index:item?.index??-1,until:extras?.deadline(),
+        ...drafts.get(wc)?.binding,...(item?.role?{rect,photoId:item.photoId}:{})};
       if (await invoke(wc,{...op,command:'check'})!==true) reject(UNAVAILABLE);
       current(row,session);
       session.ready=false;
-      const allowed=await approve({site:row.site,title:clean(row.title,140),action:item?.telegramSend?'send':extra?item.action:action,
-        target:item?.description||NAMES[action],value:dest||value,...(extra&&item.proposal?{proposal:item.proposal}:{})});
+      const approval=item?.telegramSend||sending?'send':item?.paste?'type':item?.role||item?.figmaCopy?'copy':extra?item.action:action;
+      const allowed=await approve({site:row.site,title:clean(row.title,140),action:approval,
+        target:item?.description||NAMES[action],value:clip?.text||clip?.label||dest||value,...(extra&&item.proposal?{proposal:item.proposal}:{})});
       if (allowed!==true) reject(CANCELLED);
       current(row,session);
       if (await invoke(wc,{...op,command:'check'})!==true) reject(UNAVAILABLE);
       current(row,session);
       if (destination(wc,action,value)!==dest) reject(UNAVAILABLE);
+      if(clip&&held()!==clip)reject(UNAVAILABLE);
+      if(item?.role||item?.figmaCopy||item?.paste&&clip.png){
+        try{
+          let result;
+          if(sending){
+            photos.delete(wc);
+            const outcome=await invoke(wc,{...op,command:'run'}).catch(()=>null);
+            if(outcome!=='clicked')reject('Отправка изображения не подтверждена. Проверьте чат. Не повторяйте действие.');
+            result='Кнопка отправки изображения нажата один раз. Проверьте историю Telegram, не повторяйте отправку.';
+          }else if(item.paste){
+            photos.delete(wc);
+            drafts.delete(wc);
+            const photoId=randomBytes(20).toString('hex');
+            const status=await invoke(wc,{...op,command:'run',png:clip.png.toString('base64'),photoId});
+            current(row,session);
+            if(status==='staged'&&row.site==='web.telegram.org'&&held()===clip){
+              photos.set(wc,{id:photoId,row,clipId:clip.id,until:Date.now()+120000});
+              result='Изображение передано редактору Telegram. Запросите элементы снова. Отправка доступна отдельным действием после проверки одного превью и чата.';
+            }else if(status==='offered'||status==='accepted'){
+              result='PNG передан полю через событие вставки. Проверьте превью на сайте. Отправка не выполнялась.';
+            }else reject('Вставку подтвердить не удалось. Проверьте редактор.');
+          }else if(item.figmaCopy){
+            clear();
+            const valid=()=>{try{return current(row,session)===wc&&Date.now()<op.until;}catch{return false;}};
+            const png=await require('./mouse-figma-copy.cjs').copyPNG({wc,valid,
+              click:async()=>valid()&&await invoke(wc,{...op,command:'run'})===true});
+            if(!valid()||!png)reject('Нет подтверждённого PNG из Figma. Проверьте выделение или выберите область холста в Mouse.');
+            result=store(row,wc,{png});
+          }else result=await copyTarget(row,wc,session,op,item.role);
+          extras.record();
+          return result;
+        }finally{sessions.delete(wc);}
+      }
+      if(item?.paste){action='type';value=clip.text;}
       if(item?.telegramSend){
         // One explicit Send approval. No keyboard fallback, old draft adoption,
         // queued renderer clicks or automatic retry on an uncertain result.
@@ -754,8 +1054,13 @@ function createControls({resolve,approve,extras}) {
       if(extra){
         const valid=()=>{try{return current(row,session)===wc;}catch{return false;}};
         try{
+          if(item.action==='copy'){
+            clear();
+            if((value.match(/https?:\/\/\S+/ig)||[]).some(link=>!safeURL(link)))reject(DENIED);
+          }
           const result=await extras.perform(row,wc,{action:item.action,target:item.target,value,...(item.proposal?{proposal:item.proposal}:{})},valid);
           extras.record();
+          if(item.action==='copy')return result+' '+store(row,wc,{text:value});
           return result;
         }finally{sessions.delete(wc);}
       }

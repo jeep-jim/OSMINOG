@@ -777,11 +777,11 @@ test('78 only a permitted, targeted operation cues the mascot, never pairing, in
 // The real local session, reader, paired IPC and stop paths. Only page IO is
 // mocked. Clocks move hours without sleeping or changing other tests.
 async function telegramSession(t,{decide=()=>1,mode='session',control=true,unlimited=true,scope='home',
-    ids,io={},enabled=true,connect=true}={}){
+    ids,io={},enabled=true,connect=true,chatURL='https://web.telegram.org/k/#143'}={}){
   const f=fixture(),{browser,bank,page}=f,states=[],dialogs=[],delivered=[],prompts=[],pauses=[],reads=[],releases=[];
   const tg=browser.tabs.get('first');
   bank.followPanel=true;
-  const url='https://web.telegram.org/k/#143';
+  const url=chatURL;
   page.getURL=()=>url;tg.siteColorDocument=url;
   page.getTitle=()=>'Telegram Web';
   const win=Object.assign(new EventEmitter(),{isDestroyed:()=>false,webContents:Object.assign(new EventEmitter(),{
@@ -814,6 +814,10 @@ async function telegramSession(t,{decide=()=>1,mode='session',control=true,unlim
       throw Error('unexpected command');
     },...io
   };
+  if(io.messengerWatch===null){
+    talkIO.messengerWatch=talkIO.telegramWatch;
+    talkIO.telegramWatch=()=>assert.fail('Must use the messenger reader');
+  }
   const service=install({electron,win,browser,talkIO,trusted:e=>assert.equal(e,win),available:()=>enabled,
     transport:async(_,signal,x)=>{access=x;await new Promise(r=>signal.addEventListener('abort',r,{once:true}));}});
   t.after(()=>service.dispose());
@@ -838,7 +842,8 @@ test('81 only the trusted owner can start, with a paired, session-controlled, in
     assert.ok(!f.start().talk);assert.equal(f.dialogs.length,0);assert.equal(f.reads.length,0);
   }
   const f=await telegramSession(t,{decide:()=>0});
-  assert.deepEqual(f.shell('state').telegramWindows.map(x=>x.id),['first']);
+  assert.deepEqual(f.shell('state').telegramWindows.map(x=>x.id),['first','second']);
+  f.browser.tabs.get('second').siteColorPending=true;
   assert.ok(!f.start('second').talk);assert.ok(!f.start('first','https://invalid.example').talk);
   assert.ok(!f.shell('start-telegram',{id:'first',aiId:'another'}).talk);
   assert.ok((await f.job('start-telegram',{id:'first'})).failed);
@@ -1029,4 +1034,22 @@ test('82 a retry is a visible result, not a second sign-in, and model failure re
  const expired=await f.call('plan-models',opts);
  assert.match(expired.error,/подтвердить доступ/);assert.equal(expired.accounts[0].connected,false);
  assert.equal(attempts,1);assert.equal((await f.call('state',opts)).phase,'off');
+});
+
+test('86 picker and auto-replies follow the chosen messenger and in-scope peer, then stop on a Chinese opt-out',async t=>{
+ for(const host of ['wx.qq.com','web.wechat.com','web.whatsapp.com','chat.example.org']){
+  const f=await telegramSession(t,{chatURL:'https://'+host+'/thread/alice',scope:'selected',ids:['first'],io:{messengerWatch:null}});
+  assert.deepEqual(f.shell('state').telegramWindows.map(w=>w.site),[host]);
+  f.browser.tabs.get('second').siteColorPending=true;
+  assert.ok(!f.start('second').talk);assert.equal(f.dialogs.length,0);
+  f.start();await flushTalk();assert.equal(f.dialogs.length,1);
+  assert.ok(f.dialogs[0].detail.includes('https://'+host));
+  assert.equal(f.shell('state').talk.turn,'waiting');
+  f.inbox.push({id:'111',text:'你好'});await f.tick();await f.tick();
+  assert.deepEqual(f.delivered,['Message 1']);
+  f.inbox.push({id:'112',text:'停止。'});await f.tick();
+  assert.ok(!f.shell('state').talk);assert.equal(f.prompts.length,1);
+  assert.equal(f.releases.length,1);
+  f.shell('disable');
+ }
 });

@@ -34,7 +34,17 @@ function grant({browser, options, valid, emit, now=Date.now, live=false, direct=
   // Local shell only. Build this picker from the actual reader, including
   // live selected-tab pins, the original room and the private-mode checks.
   const canWatch=()=>canControl&&!direct&&phase==='connected'&&usable()&&sessionConsent()===true&&!extras?.talking?.();
-  const canPick=row=>row.placed&&row.site==='web.telegram.org';
+  // The owner chooses the site. A candidate has no permission to send
+  // until its direct peer and empty editor are verified in the same document.
+  const known=new Set(["web.telegram.org","webk.telegram.org","webz.telegram.org","web.wechat.com","web2.wechat.com","wx.qq.com","wx2.qq.com","wx8.qq.com","web.whatsapp.com","vk.com","www.vk.com","m.vk.com","vk.ru","www.vk.ru","m.vk.ru","web.vk.me","messenger.com","www.messenger.com","facebook.com","www.facebook.com","m.facebook.com","www.instagram.com","instagram.com","discord.com","canary.discord.com","ptb.discord.com","line.me","web.line.me","web.qq.com","im.qq.com","talk.kakao.com","web.kakao.com","web.viber.com","signal.org","app.element.io","web.snapchat.com","www.snapchat.com","app.matrix.org"]);
+  const canPick=row=>{
+    try{
+      if(!row.placed)return false;
+      const u=new URL(browser.tabs.get(row.id).view.webContents.getURL());
+      return u.hostname===row.site&&u.protocol==='https:'&&!u.username&&!u.password&&
+        (u.origin==='https://web.telegram.org'||!!require('./mouse-messenger-watch.cjs').messengerName(u.href));
+    }catch{return false;}
+  };
   const telegramWindows=()=>canWatch()?telegram.filter(row=>reader.isCurrent(row))
     .map(({id,title,room,site})=>({id,title,room,site})):[];
   function telegramWindow(id){
@@ -58,7 +68,7 @@ function grant({browser, options, valid, emit, now=Date.now, live=false, direct=
       }
     }
     if(options.scope==='selected')picked=rows;
-    if(canControl&&!direct)telegram=rows.filter(canPick);
+    if(canControl&&!direct)telegram=rows.filter(canPick).sort((a,b)=>Number(known.has(b.site))-Number(known.has(a.site)));
     count=rows.length;
     total=reader.total();
     return rows;

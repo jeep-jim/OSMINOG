@@ -74,7 +74,7 @@ function createExtras({browser,win,electron,scope,lease,signal,rooms,talk,send=e
     add('search','Искать в Google в этом окне · запрос');
     if(row.placed)for(const [edge,label] of [['right','справа'],['left','слева'],['top','сверху'],['bottom','снизу']])
       add('open_adjacent','Открыть '+label+' · HTTPS','type',edge);
-    add('copy','Скопировать текст в буфер Mac');
+    add('copy','Скопировать текст в буфер обмена');
     add('download','Скачать файл · HTTPS');
     add('draw','Штрих на видимом холсте · [[x,y],[x,y]] в % от 0 до 99');
     add('focus_window','Показать окно','click');
@@ -103,7 +103,7 @@ function createExtras({browser,win,electron,scope,lease,signal,rooms,talk,send=e
       return 'Владелец разрешил разговор в Mouse. Ожидается окончание текущего ответа ChatGPT. Новых команд не требуется.';
     }
     if(action==='copy'){
-      electron.clipboard.writeText(value);return 'Текст скопирован в буфер обмена Mac.';
+      electron.clipboard.writeText(value);return 'Текст скопирован в буфер обмена.';
     }
     if(action==='download'){
       wc.downloadURL(value);return 'Запрошено скачивание. Проверьте диалог сохранения файла.';
@@ -128,6 +128,6 @@ function createExtras({browser,win,electron,scope,lease,signal,rooms,talk,send=e
     }
     return roomAction(row,{action,target,value},valid);
   }
-  return {list,typed,reserved,prepare,perform,deadline,record:lease.record,talking:()=>!!talk?.active()};
+  return {list,typed,reserved,prepare,perform,deadline,signal,record:lease.record,talking:()=>!!talk?.active()};
 }
 module.exports={createExtras,points,stroke};

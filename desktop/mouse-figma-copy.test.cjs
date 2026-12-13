@@ -1,0 +1,36 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict');
+const {copyPNG}=require('./mouse-figma-copy.cjs');
+const sample='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+test('private Figma export captures only the approved outgoing PNG, releases on navigation or stop', {skip:!process.env.PLAYWRIGHT_EXECUTABLE},async t=>{
+ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+ const b=await chromium.launch({executablePath:process.env.PLAYWRIGHT_EXECUTABLE});
+ t.after(()=>b.close());
+ const p=await b.newPage();
+ await p.route('**/*',r=>r.fulfill({contentType:'text/html',body:'<button>Copy as PNG</button>'}));
+ const url='https://www.figma.com/design/fixture/Example';
+ await p.goto(url);
+ const frame={executeJavaScript:code=>p.evaluate(code)};
+ const wc={mainFrame:frame,getURL:()=>p.url(),isDestroyed:()=>false,isLoadingMainFrame:()=>false};
+ const approved={wc,valid:()=>true};
+ let count=0;
+ const click=async()=>{count++;await p.evaluate(async base=>{
+  const png=new Blob([Uint8Array.from(atob(base),s=>s.charCodeAt(0))],{type:'image/png'});
+  await navigator.clipboard.write([new ClipboardItem({'image/png':Promise.resolve(png)})]);
+ },sample);return true;};
+ const result=await copyPNG({...approved,click});
+ assert.deepEqual(result,Buffer.from(sample,'base64'));
+ const clean=()=>p.evaluate(()=>!Object.hasOwn(navigator.clipboard,'write'));
+ assert.equal(await clean(),true);
+ assert.equal(await copyPNG({...approved,click,valid:()=>false}),null);
+ assert.equal(await copyPNG({...approved,click:async()=>false}),null);
+ assert.equal(await clean(),true);
+ let live=true;
+ assert.equal(await copyPNG({wc,valid:()=>live,click:async()=>{await click();live=false;return true;}}),null);
+ assert.equal(await clean(),true);
+ assert.equal(await copyPNG({...approved,click:async()=>{await p.goto(url+'2');return true;}}),null);
+ assert.equal(await clean(),true);
+ await p.goto('https://www.figma.com.example.com/design/fake/test');
+ assert.equal(await copyPNG({...approved,click}),null);
+ assert.equal(count,2);
+});

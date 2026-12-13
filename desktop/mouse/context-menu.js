@@ -174,7 +174,7 @@
     if(checked)b.setAttribute('aria-checked',String(row.checked));
     const mark=doc.createElement('span'),title=doc.createElement('span'),arrow=doc.createElement('span');
     mark.setAttribute('aria-hidden','true');arrow.setAttribute('aria-hidden','true');
-    mark.textContent=row.back?'‹':row.checked?'✓':'';
+    mark.textContent=row.back?'‹':row.checked&&!row.audioGlyph?'✓':'';
     if(row.icon&&row.icon.startsWith('data:image/png;base64,')){
      const image=doc.createElement('img');image.alt='';image.src=row.icon;mark.append(image);
     }
