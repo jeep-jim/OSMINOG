@@ -60,6 +60,8 @@ def substitute(text, original, replacement):
 
 def materialize(work):
     shutil.copyfile(TOOLS.parent / 'desktop/mouse-smoke-hit-target.cjs', work / 'mouse-smoke-hit-target.cjs')
+    # WindowsNative imports the original User32 observer by sibling path.
+    shutil.copyfile(TOOLS / 'mouse-windows-verify.py', work / 'mouse-windows-verify.py')
     for suffix, expected in TEMPLATES.items():
         file = 'mouse665-windows-' + suffix
         text = (TOOLS / file).read_bytes().replace(b'\r\n', b'\n')
@@ -93,6 +95,7 @@ def materialize(work):
                               "value.version==='6.0.65'&&value.pid===pid")
             text = substitute(text, "if(input.version==='6.0.85'){facts.avatarStartup=",
                               "if(['6.0.65','6.0.85'].includes(input.version)){facts.avatarStartup=")
+            text = substitute(text, "String(stderr).slice(-8000)", "String(stderr||stdout||error.message).slice(-8000)")
         if suffix == 'appearance-upgrade.cjs':
             # Both applications resolve tone settings separately for each theme.
             text = substitute(text, "version==='6.0.65'?clone(INHERITED):appearance.themeTones",
@@ -109,6 +112,7 @@ def materialize(work):
 
 
 def verify_driver(work, launcher):
+    require(callable(load(work / 'mouse-windows-verify.py').user32), 'User32 observer missing')
     button = load(launcher)
     u = button.U
     baseline = u.BASELINES['win32']

@@ -92,7 +92,8 @@ const pause=()=>new Promise(resolve=>setTimeout(resolve,120));
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),{EventEmitter}=require('node:events');
 const input=JSON.parse(fs.readFileSync(0,'utf8')),probe=require(process.argv[1]),main=fs.readFileSync(process.argv[2],'utf8');
 const {MouseProfile}=require(path.join(path.dirname(process.argv[2]),'mouse-profile.cjs'));
-const start=main.indexOf(" if(test&&isWindows&&app.getVersion()==='6.0.65'){\n  await require('./mouse-665-windows-owner-avatar.cjs')"),end=main.indexOf('\n }',start);
+const avatar=main.indexOf("  await require('./mouse-665-windows-owner-avatar.cjs').normal(");
+assert.ok(avatar>=0);const start=main.lastIndexOf(" if(test&&isWindows&&",avatar),end=main.indexOf('\n }',avatar);
 assert.ok(start>=0&&end>start);const block=main.slice(start,end+3);
 const owned=pid=>({pid,stdout:new EventEmitter(),stderr:new EventEmitter()});
 const pause=()=>new Promise(resolve=>setTimeout(resolve,120));
@@ -118,7 +119,10 @@ const pause=()=>new Promise(resolve=>setTimeout(resolve,120));
  other.stdout.emit('data',Buffer.from('\r\n'));assert.equal(observed.completed(),true);
  const failed=owned(76),failedStartup=probe.avatarStartupMonitor(failed),original=Error('actual normal failure');
  await assert.rejects(runMain(failed,async()=>{throw original;}),error=>error===original);assert.equal(failedStartup.completed(),false,'Rejected normal() never emits completion');
- for(const options of [{test:false},{isWindows:false},{version:'6.0.56'}]){
+ const current=owned(79),currentStartup=probe.avatarStartupMonitor(current);
+ await runMain(current,async context=>{assert.equal(context.expectedVersion,'6.0.85');},{version:'6.0.85'});
+ assert.equal(currentStartup.completed(),true,'Windows85 also confirms the owned startup before guest input');
+ for(const options of [{test:false},{isWindows:false},{version:'6.0.56'},{version:'6.0.86'}]){
   const excluded=owned(77),excludedStartup=probe.avatarStartupMonitor(excluded);let calls=0;
   await runMain(excluded,async()=>{calls++;},options);assert.equal(calls,0);assert.equal(excludedStartup.completed(),false);
  }
