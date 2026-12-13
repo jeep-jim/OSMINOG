@@ -26,6 +26,14 @@ jobs:
           npm ci --prefix desktop --no-audit --no-fund
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           npm run --prefix desktop prepare:runtime
+      - name: Compile Windows profile storage and permissions for the tests
+        working-directory: desktop
+        run: |
+          npm ci --prefix ../tools/mouse-windows-native-toolchain --ignore-scripts --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:npm_config_python = Join-Path $env:pythonLocation 'python.exe'
+          $env:npm_config_node_gyp = Join-Path $env:GITHUB_WORKSPACE 'tools/mouse-windows-native-toolchain/node_modules/node-gyp/bin/node-gyp.js'
+          node mouse-native-build.cjs
       - name: Core including native local socket transport
         working-directory: desktop
         run: npm test
