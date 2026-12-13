@@ -98,12 +98,26 @@ function grammar(table,awake){
 }
 // Both ends accept one optional room and window, in either order. Send
 // indexed actions and suffixes instead of thousands of Cartesian products.
+// Keep both written forms until Vosk checks the packaged lexicon. The
+// parser normalizes the returned text, including the room and slot suffixes.
+function variants(items){
+ return [...items].flatMap(s=>s.includes('четверт')?[s,s.replaceAll('четверт','четвёрт')]:[s]);
+}
 function recognition(table,awake){
  const result={grammar:grammar(table,awake)};
  if(awake)result.targets={
   base:[...table.values()].flatMap((a,i)=>scoped(a)?[i]:[]),
-  room:[...locations.room.keys()],slot:[...locations.slot.keys()]
+  room:variants(locations.room.keys()),slot:variants(locations.slot.keys())
  };
+ if(awake){
+  const extra=[];
+  result.grammar.forEach((s,i)=>{
+   if(!s.includes('четверт'))return;
+   if(result.targets.base.includes(i))result.targets.base.push(result.grammar.length+extra.length);
+   extra.push(s.replaceAll('четверт','четвёрт'));
+  });
+  result.grammar.push(...extra);
+ }
  return result;
 }
 function parseCommand(table,text,awake){

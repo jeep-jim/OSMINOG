@@ -49,11 +49,12 @@ jobs:
           try:
               for phrase in ('маус сверни это', 'маус вернись к окнам', 'маус разверни окно', 'маус сверни дом',
                              'маус разверни дом', 'маус сделай громче', 'маус открой погоду',
-                             'маус запусти там телеграм', 'маус в четвертой комнате во втором окне',
+                             'маус запусти там телеграм', 'маус в четвертой комнате во втором окне', 'маус в четвёртой комнате во втором окне',
+                             'маус в комнате четыре', 'маус в окне два', 'маус четвёртое окно', 'маус четвёртую комнату',
                              'маус включи музыку вк', 'маус включи музыку вэ ка'):
                   missing = [w for w in phrase.split() if vosk.vosk_model_find_word(model, w.encode()) < 0]
                   print('MOUSE_WORDS', phrase, 'missing', missing, flush=True)
-                  if phrase == 'маус сверни это':
+                  if phrase in ('маус сверни это', 'маус в комнате четыре', 'маус в окне два'):
                       assert not missing, 'The grid command must survive native vocabulary filtering'
           finally:
               vosk.vosk_model_free(model)
@@ -71,6 +72,15 @@ jobs:
               assert (f.getnchannels(),f.getsampwidth(),f.getframerate())==(1,2,16000)
               (root/'grid.pcm').write_bytes(f.readframes(f.getnframes()) + bytes(16000))
           PY
+            say -v Milena -o "$RUNNER_TEMP/room.aiff" "Маус, открой Телеграм в четвёртой комнате"
+            afconvert -f WAVE -d LEI16@16000 -c 1 "$RUNNER_TEMP/room.aiff" "$RUNNER_TEMP/room.wav"
+            python3 - <<'PY'
+          import os, pathlib, wave
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])
+          with wave.open(str(root/'room.wav'),'rb') as f:
+              assert (f.getnchannels(),f.getsampwidth(),f.getframerate())==(1,2,16000)
+              (root/'room.pcm').write_bytes(f.readframes(f.getnframes()) + bytes(16000))
+          PY
             node <<'NODE'
           const {commands,recognition,parseCommand}=require('./desktop/mouse-voice-commands.cjs');
           const t=commands(),input=JSON.stringify({op:'start',...recognition(t,true)})+'\n';
@@ -79,6 +89,10 @@ jobs:
           const results=out.trim().split('\n').map(s=>JSON.parse(s)).filter(q=>q.event==='result');
           console.log('MOUSE_GRID_AUDIO',results);
           require('node:assert/strict').deepEqual(results.map(q=>parseCommand(t,q.text,true)?.kind),['grid']);
+          const room=require('node:child_process').execFileSync('desktop/mouse-voice-runtime/mouse-voice',
+           ['--test-pcm',process.env.RUNNER_TEMP+'/room.pcm'],{input,encoding:'utf8',timeout:30000});
+          const commandsHeard=room.trim().split('\n').map(s=>JSON.parse(s)).filter(q=>q.event==='result');
+          console.log('MOUSE_ROOM_AUDIO',JSON.stringify(commandsHeard.map(q=>[q.text,parseCommand(t,q.text,true)])));
           NODE
           else
             echo 'MOUSE_GRID_AUDIO no Milena on this runner'
