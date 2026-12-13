@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-**13.12. [Mac/Win89](docs/desktop/2026-12-13-mouse89.md)**. Окна ИИ, Алиса, DeepSeek, Google AI Mode. Сайт 20:22/20:35 KRAT. 88→89, Win56/65→89 OK. Проверить живые чаты.
+**13.12. [Mac/Win89](docs/desktop/2026-12-13-mouse89.md)**. Окна ИИ, Алиса, DeepSeek, Google AI Mode. Сайт 20:22/20:35 KRAT, аудит OK. 88→89, Win56/65→89 OK. Проверить живые чаты.
 Mac 0f8bb8b3ac76c01704321526f91090804c31cd62/49112089416 fa877096fe2fae9da220429c34a1a8fdc52229c5/49113547092
 Win d52fb202a92fb6e3dc848a726d921b9445308ce7/49112091182 1260d6926b09e9781c02072f4e0da7eec94063f1/49114962492
 
