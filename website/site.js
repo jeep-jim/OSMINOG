@@ -116,11 +116,18 @@
     for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i] ? 1 : -1;
     return 0;
   };
+  // HTML and its deferred scripts can come from different cache generations.
+  // Retain the server's version floor even if the first script is absent or old.
+  const wouldDowngrade = (selector, version) => {
+    const label = document.querySelector(selector)?.textContent.trim().replace(/^v/, '');
+    return versionParts(label) && compareVersions(version, label) < 0;
+  };
   const validDownloads = (value) => {
     if (!value || value.schema !== 1 || !versionParts(value.version) || !Array.isArray(value.files) || value.files.length !== 3) return null;
     const found = new Map();
     for (const item of value.files) {
       if (!item || !Object.prototype.hasOwnProperty.call(platformInfo, item.platform) || found.has(item.platform) || !versionParts(item.version)) return null;
+      if (wouldDowngrade('[data-download-version="' + item.platform + '"]', item.version)) return null;
       const filename = 'Mouse-Browser-' + item.version + '-' + platformInfo[item.platform].suffix;
       if (item.filename !== filename || item.url !== '/downloads/' + filename ||
           !Number.isSafeInteger(item.size) || item.size <= 0 || item.size > 512 * 1024 * 1024 ||
@@ -136,6 +143,7 @@
       if (!Object.prototype.hasOwnProperty.call(value, platform)) continue;
       const item = value[platform];
       if (!item || item.platform !== platform || !versionParts(item.version)) return null;
+      if (wouldDowngrade(info.versionSelector, item.version)) return null;
       const filename = info.prefix + item.version + '-Android.apk';
       if (item.filename !== filename || item.url !== '/downloads/' + filename ||
           !Number.isSafeInteger(item.size) || item.size <= 0 || item.size > 512 * 1024 * 1024 ||
@@ -244,10 +252,13 @@
     root.lang = language;
     root.dir = definition && definition.dir === 'rtl' ? 'rtl' : 'ltr';
     document.querySelectorAll('[data-i18n]').forEach((node) => {
+      // A stale translation file must not replace the server's version labels.
+      if (!currentDownloads && /^(releaseLabel|(?:mac|windows|linux)Meta)$/.test(node.dataset.i18n)) return;
       const translated = text(node.dataset.i18n);
       if (translated) node.textContent = translated;
     });
     document.querySelectorAll('[data-i18n-aria]').forEach((node) => {
+      if (!currentDownloads && /^(?:mac|windows|linux)Aria$/.test(node.dataset.i18nAria)) return;
       const translated = text(node.dataset.i18nAria);
       if (translated) node.setAttribute('aria-label', translated);
     });
@@ -340,7 +351,8 @@
     };
     setInterval(refreshWhenVisible, 60000);
     window.addEventListener('focus', refreshWhenVisible);
-    window.addEventListener('pageshow', (event) => { if (event.persisted) refreshWhenVisible(); });
+    // Revalidate on first display too, including a cached HTML + script pair.
+    window.addEventListener('pageshow', refreshWhenVisible);
     document.addEventListener('visibilitychange', refreshWhenVisible);
 
     const details = document.querySelector('.install-details');

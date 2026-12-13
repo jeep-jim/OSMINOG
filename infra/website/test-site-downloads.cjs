@@ -68,12 +68,20 @@ function browser(initial = manifest(), options = {}) {
   }
   const root = new Element({ 'data-static-language': 'ru' });
   const footer = new Element({ 'data-i18n': 'releaseLabel' });
+  const versions = new Map(initial.files.map(item => {
+    const label = new Element();
+    label.textContent = 'v' + item.version;
+    return [item.platform, label];
+  }));
+  footer.textContent = initial.files.map((item, i) => ['macOS', 'Windows', 'Linux'][i] + ' ' + item.version).join(' · ');
   const messages = { releaseTemplate: 'Предварительная версия {version}', releaseLabel: 'Предварительная версия 6.0.36',
     installMacTitle: 'Установка на Mac', installWindowsTitle: 'Установка на Windows' };
   const anchors = new Map(platforms.map(([platform, key], i) => {
     const item = initial.files[i];
     const anchor = new Element({ href: item.url, download: item.filename, 'data-platform': platform, 'data-i18n-aria': key + 'Aria' });
     const meta = new Element({ 'data-i18n': key + 'Meta' });
+    meta.textContent = platform + ' installer · ' + item.version;
+    anchor.setAttribute('aria-label', platform + ' ' + item.version);
     anchor.children = { '.download-meta': meta };
     messages[key + 'AriaTemplate'] = `Скачать ${platform} · Mouse Browser {version}`;
     messages[key + 'Aria'] = `Скачать ${platform} · Mouse Browser ${item.version}`;
@@ -88,6 +96,8 @@ function browser(initial = manifest(), options = {}) {
     download: initial.androidTv.filename, 'data-tv-download': 'androidTv',
     'data-tv-aria-template': 'Скачать Android TV / Google TV · Mouse TV {version}' }) : null;
   const tvVersion = new Element();
+  if (initial.android) homeVersion.textContent = 'v' + initial.android.version;
+  if (initial.androidTv) tvVersion.textContent = 'v' + initial.androidTv.version;
   const themeLabel = new Element(), theme = new Element(), language = new Element(), headline = new Element();
   theme.children = { '.theme-label': themeLabel };
   const details = { open: false };
@@ -116,6 +126,8 @@ function browser(initial = manifest(), options = {}) {
       if (selector === '[data-home-version]') return homeAnchor ? homeVersion : null;
       if (selector === '[data-tv-download="androidTv"]') return tvAnchor;
       if (selector === '[data-tv-version]') return tvAnchor ? tvVersion : null;
+      const label = /^\[data-download-version="(\w+)"\]$/.exec(selector);
+      if (label) return versions.get(label[1]);
       const match = /^\.download\[data-platform="(\w+)"\]$/.exec(selector);
       return match ? anchors.get(match[1]) : null;
     },
@@ -130,7 +142,7 @@ function browser(initial = manifest(), options = {}) {
     addEventListener(name, callback) { documentListeners.set(name, [...(documentListeners.get(name) || []), callback]); }
   };
   const window = {
-    MOUSE_DOWNLOADS_CURRENT: initial,
+    MOUSE_DOWNLOADS_CURRENT: Object.hasOwn(options, 'script') ? options.script : initial,
     MOUSE_I18N: { languages: [{ code: 'ru', name: 'русский', dir: 'ltr' }], messages: { ru: messages } },
     MouseLanguagePicker: { create() { return { update() {} }; } },
     location: { href: 'https://mouse.black/ru/', search: '' },
@@ -149,6 +161,8 @@ function browser(initial = manifest(), options = {}) {
   for (const callback of documentListeners.get('DOMContentLoaded') || []) callback();
   return { anchors, homeAnchor, homeVersion, tvAnchor, tvVersion, footer, scripts, downloaded, document, window, intervals,
     guide, guideClose, installTitle, installFilename, installRetry, installPanels,
+    versions,
+    show(persisted = false) { windowListeners.get('pageshow')({ persisted }); },
     focus() { windowListeners.get('focus')(); },
     async respond(value) { const script = scripts.at(-1); window.MOUSE_DOWNLOADS_CURRENT = value; script.onload(); await settle(); },
     async fail() { scripts.at(-1).onerror(); await settle(); },
@@ -333,4 +347,59 @@ test('modified clicks skip help; a timed-out download keeps the guide usable for
   assert.equal(page.downloaded.at(-1), '/downloads/Mouse-Browser-6.0.39-mac-arm64.dmg');
   assert.equal(page.installFilename.textContent, 'Mouse-Browser-6.0.39-mac-arm64.dmg');
   assert.equal(page.guide.open, true);
+});
+
+test('cached script and translations cannot downgrade fresh server-rendered cards during a timeout', async () => {
+  const html = manifest(['6.0.85', '6.0.65', '6.0.42']);
+  for (const script of [manifest(['6.0.84', '6.0.56', '6.0.42']), null]) {
+    const page = browser(html, { script, guideRuntime: true });
+    page.show();
+    page.anchors.get('windows').click();
+    assert.equal(page.scripts.length, 1, 'one request shared by initial display and click');
+    assert.equal(page.installFilename.textContent, html.files[1].filename);
+    await page.timeout();
+    assert.deepEqual(page.downloaded, [html.files[1].url]);
+    assert.equal(page.footer.textContent, 'macOS 6.0.85 · Windows 6.0.65 · Linux 6.0.42');
+    for (const item of html.files) {
+      const anchor = page.anchors.get(item.platform);
+      assert.equal(anchor.attrs.href, item.url);
+      assert.equal(anchor.attrs.download, item.filename);
+      assert.equal(page.versions.get(item.platform).textContent, 'v' + item.version);
+      assert.ok(anchor.attrs['aria-label'].includes(item.version));
+      assert.ok(anchor.children['.download-meta'].textContent.includes(item.version));
+    }
+    page.focus();
+    await page.respond(manifest(['6.0.85', '6.0.56', '6.0.42']));
+    assert.equal(page.anchors.get('windows').attrs.href, html.files[1].url);
+    page.focus();
+    await page.respond(manifest(['6.0.85', '6.0.66', '6.0.42']));
+    assert.equal(page.versions.get('windows').textContent, 'v6.0.66');
+  }
+});
+
+test('first page display and restored tabs recheck current versions immediately, before the timer', async () => {
+  for (const persisted of [false, true]) {
+    const page = browser(manifest(['6.0.84', '6.0.56', '6.0.42']), { guideRuntime: true });
+    page.show(persisted);
+    assert.equal(page.scripts.length, 1);
+    const latest = manifest(['6.0.85', '6.0.65', '6.0.42']);
+    await page.respond(latest);
+    assert.equal(page.versions.get('macos').textContent, 'v6.0.85');
+    assert.equal(page.versions.get('windows').textContent, 'v6.0.65');
+    page.anchors.get('windows').click();
+    await page.respond(manifest(['6.0.84', '6.0.56', '6.0.42']));
+    assert.deepEqual(page.downloaded, [latest.files[1].url]);
+    assert.equal(page.installFilename.textContent, latest.files[1].filename);
+  }
+});
+
+test('even an old initial script cannot roll back Android or TV while desktop versions match', async () => {
+  const html = withTv('1.0.1');
+  const page = browser(html, { script: withTv('1.0.0') });
+  page.show();
+  await page.respond(withTv('1.0.0'));
+  assert.equal(page.tvAnchor.attrs.href, html.androidTv.url);
+  assert.equal(page.tvVersion.textContent, 'v1.0.1');
+  const home = browser(withHome('6.0.68'), { script: withHome('6.0.54') });
+  assert.equal(home.homeVersion.textContent, 'v6.0.68');
 });
