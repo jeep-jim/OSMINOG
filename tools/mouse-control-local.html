@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xbV4XN29yJ01xFSc4Qz4SIOu2P7oOYBQaYLJ1Vmtc9I='; style-src 'sha256-A8zucCAT0Z0cos5NFcvNjJkxmr73OEld9IUKnnIbiHA='; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mouse Control · Локальная настройка ID 1</title>
+<style>
+:root{color-scheme:light dark;--bg:#f2f5fa;--card:#fff;--ink:#17263b;--soft:#52627a;--line:#dce3ed;--accent:#185dbc;--tint:#e9f2ff;--green:#146551;--green-bg:#e2f7ec;--focus:#0877ef}
+@media(prefers-color-scheme:dark){:root{--bg:#101721;--card:#192435;--ink:#eff5ff;--soft:#adbed7;--line:#344358;--accent:#a2caff;--tint:#203959;--green:#81dfbb;--green-bg:#133e35;--focus:#a2d1ff}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{width:min(100% - 32px,670px);margin:clamp(28px,7vh,88px) auto 36px}
+header,.row,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{margin-bottom:24px}
+.brand{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:650;letter-spacing:-.4px}
+svg{color:var(--accent);flex:none}
+.badge{display:inline-flex;align-items:center;gap:7px;border-radius:24px;padding:5px 12px;color:var(--green);background:var(--green-bg);font-size:12px;font-weight:600}
+.badge:before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(26px,4.5vw,34px);line-height:1.16;letter-spacing:-.85px}
+h2{font-size:17px;font-weight:650;line-height:1.38;margin-bottom:7px}
+h3{font-size:15px}
+p,small{color:var(--soft)}
+p{margin:10px 0 14px}
+section{border:1px solid var(--line);padding:clamp(16px,4vw,24px);background:var(--card);border-radius:19px;margin-top:16px;box-shadow:0 4px 16px #0f263704}
+.actions{justify-content:flex-start;gap:8px}
+button{font:inherit;font-size:14px;font-weight:600;line-height:1.4;cursor:pointer;padding:9px 14px;border:1px solid var(--line);background:var(--card);color:var(--accent);border-radius:10px}
+button:hover:enabled{background:var(--tint)}
+button.primary{background:#175ebe;border-color:transparent;color:#fff;padding:11px 18px}
+button.primary:hover:enabled{background:#124b9b}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+#status{font-size:14px;margin:12px 0 0}
+#status:empty{display:none}
+.field{border-top:1px solid var(--line);padding:16px 0}
+.field:last-child{padding-bottom:0}
+small{font-size:13px}
+output{display:block;margin-top:10px;padding:12px;border-radius:10px;background:var(--bg);overflow-wrap:anywhere;user-select:all;white-space:pre-wrap;font:14px/1.55 ui-monospace,SFMono-Regular,monospace}
+label{display:flex;align-items:flex-start;gap:9px;font-size:14px;margin:15px 0}
+input{width:17px;height:17px;accent-color:#175ebe;flex:none;margin:2px 0 0}
+code{font:600 14px ui-monospace,SFMono-Regular,monospace;overflow-wrap:anywhere;color:var(--accent)}
+#clear{background:transparent}
+.safety{font-size:13px;margin:14px 3px}
+@media(max-width:460px){.row>.actions{width:100%}.actions button{flex:1}header{margin-bottom:18px}}
+@media print{body{display:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="brand"><svg aria-hidden="true" width="28" height="32" viewBox="0 0 28 32" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="20" height="28" rx="10"/><path d="M14 8v5" stroke-linecap="round"/></svg>Mouse Control</div>
+ <span class="badge" id="local" hidden>Локально на Mac</span>
+</header>
+<h1>Доступ к Mouse ID 1</h1>
+<p>Создай пароль и ключ на своём Mac. Для активации понадобится только файл <code>control-owner.json</code>.</p>
+<section id="setup">
+ <h2>Подготовка доступа</h2>
+ <p>Открой этот файл в отдельном окне без демонстрации экрана. После создания данных сохрани пароль и ключ в разных защищённых местах.</p>
+ <button type="button" class="primary" id="generate" disabled>Создать пароль и ключ</button>
+ <p id="status" role="status" aria-live="polite">Скачай HTML и открой его с диска в браузере с включённым JavaScript.</p>
+</section>
+<div id="result" hidden>
+ <section>
+  <h2>1. Оставь у себя</h2>
+  <p>Для каждого входа нужны оба значения. Никому их не отправляй, даже в чат поддержки.</p>
+  <div class="field">
+   <div class="row"><div><h3>Пароль</h3><small>password.txt</small></div><div class="actions"><button type="button" id="show-password" aria-expanded="false" aria-controls="password">Показать</button><button type="button" id="save-password">Скачать пароль</button></div></div>
+   <output id="password" aria-live="off" hidden></output>
+  </div>
+  <div class="field">
+   <div class="row"><div><h3>Ключ доступа</h3><small>key.txt</small></div><div class="actions"><button type="button" id="show-key" aria-expanded="false" aria-controls="key">Показать</button><button type="button" id="save-key">Скачать ключ</button></div></div>
+   <output id="key" aria-live="off" hidden></output>
+  </div>
+ </section>
+ <p class="safety">Файлы TXT содержат открытый текст. Если скачал их, перенеси в раздельные защищённые хранилища и убери незашифрованные копии из «Загрузок» и корзины.</p>
+ <section>
+  <h2>2. Передай для активации</h2>
+  <p>Передай только <code>control-owner.json</code> по доверенному каналу администратору сервера Mouse. Внутри находятся соль, проверочное значение пароля и открытый ключ. Создание файла само по себе не меняет действующий вход.</p>
+  <label><input type="checkbox" id="confirmed" autocomplete="off">Я сохранил пароль и ключ по отдельности и смогу открыть их снова.</label>
+  <div class="actions"><button type="button" id="save-json" class="primary" disabled>Скачать control-owner.json</button><button type="button" id="clear">Очистить страницу</button></div>
+ </section>
+ <p class="safety">Закрытие страницы очищает показанные значения. Уже скачанные файлы останутся у тебя. После очистки восстановить данные из этой страницы нельзя.</p>
+</div>
+</main>
+<script>
+'use strict';
+(() => {
+ // RFC 7914, sections 3–6. Only the server's fixed parameter set is used.
+ const N=32768, r=8, p=3, words=32*r;
+ function rotate(x,b){return (x<<b)|(x>>>(32-b));}
+ function quarter(x,a,b,c,d){
+  x[b]^=rotate(x[a]+x[d],7);
+  x[c]^=rotate(x[b]+x[a],9);
+  x[d]^=rotate(x[c]+x[b],13);
+  x[a]^=rotate(x[d]+x[c],18);
+ }
+ function salsa8(block,x){
+  x.set(block);
+  for(let round=0;round<4;round++){
+   quarter(x,0,4,8,12);quarter(x,5,9,13,1);quarter(x,10,14,2,6);quarter(x,15,3,7,11);
+   quarter(x,0,1,2,3);quarter(x,5,6,7,4);quarter(x,10,11,8,9);quarter(x,15,12,13,14);
+  }
+  for(let j=0;j<16;j++)block[j]+=x[j];
+ }
+ function mix(input,output,block,temp){
+  for(let j=0;j<16;j++)block[j]=input[words-16+j];
+  for(let i=0;i<2*r;i++){
+   for(let j=0;j<16;j++)block[j]^=input[i*16+j];
+   salsa8(block,temp);
+   output.set(block,((i>>>1)+(i&1)*r)*16);
+  }
+ }
+ function romix(bytes,offset,V){
+  let a=new Uint32Array(words),b=new Uint32Array(words);
+  const block=new Uint32Array(16),temp=new Uint32Array(16);
+  try{
+   for(let j=0;j<words;j++)a[j]=bytes.getUint32(offset+j*4,true);
+   for(let i=0;i<N;i++){
+    V.set(a,i*words);mix(a,b,block,temp);
+    const swap=a;a=b;b=swap;
+   }
+   for(let i=0;i<N;i++){
+    // N is a power of two below 2^32, so the low word suffices.
+    const start=(a[words-16]&(N-1))*words;
+    for(let j=0;j<words;j++)a[j]^=V[start+j];
+    mix(a,b,block,temp);
+    const swap=a;a=b;b=swap;
+   }
+   for(let j=0;j<words;j++)bytes.setUint32(offset+j*4,a[j],true);
+  }finally{a.fill(0);b.fill(0);block.fill(0);temp.fill(0);}
+ }
+ async function scrypt(password,salt){
+  const raw=new TextEncoder().encode(password);
+  let V,B;
+  try{
+   const key=await crypto.subtle.importKey('raw',raw,'PBKDF2',false,['deriveBits']);
+   const derive=(s,len)=>crypto.subtle.deriveBits({name:'PBKDF2',salt:s,iterations:1,hash:'SHA-256'},key,len*8);
+   B=new Uint8Array(await derive(salt,128*r*p));
+   V=new Uint32Array(words*N);
+   const view=new DataView(B.buffer);
+   for(let i=0;i<p;i++){
+    await new Promise(resolve=>setTimeout(resolve,0));
+    romix(view,i*128*r,V);
+   }
+   return new Uint8Array(await derive(B,32));
+  }finally{raw.fill(0);V?.fill(0);B?.fill(0);}
+ }
+ const base64=bytes=>btoa(String.fromCharCode(...bytes));
+ const url64=bytes=>base64(bytes).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+ async function issue(){
+  const bytes=crypto.getRandomValues(new Uint8Array(24)),salt=crypto.getRandomValues(new Uint8Array(16));
+  let digest;
+  try{
+   const password=url64(bytes);
+   const pair=await crypto.subtle.generateKey({name:'Ed25519'},true,['sign','verify']);
+   const {d:key}=await crypto.subtle.exportKey('jwk',pair.privateKey);
+   const pub=new Uint8Array(await crypto.subtle.exportKey('spki',pair.publicKey));
+   if(!/^[A-Za-z0-9_-]{43}$/.test(key)||pub.length!==44)throw Error();
+   digest=await scrypt(password,salt);
+   return {password,key,verifier:{v:1,passwordSalt:base64(salt),passwordHash:base64(digest),publicKey:base64(pub)}};
+  }finally{digest?.fill(0);bytes.fill(0);salt.fill(0);}
+ }
+ // Local interface
+ const $=id=>document.getElementById(id);
+ const status=$('status'),create=$('generate'),confirmed=$('confirmed');
+ if(location.protocol!=='file:'||location.host||window.top!==window.self){
+  status.textContent='Для безопасности сохрани HTML на свой Mac и открой файл напрямую с диска.';
+  return;
+ }
+ if(!window.isSecureContext||!window.crypto?.subtle){
+  status.textContent='Браузер не поддерживает локальную генерацию. Открой файл в актуальной версии Mouse или Chrome.';
+  return;
+ }
+ let data=null,generation=0,hideTimer;
+ const urls=new Set();
+ function hide(){
+  clearTimeout(hideTimer);
+  for(const id of ['password','key']){
+   $(id).textContent='';$(id).hidden=true;
+   $('show-'+id).setAttribute('aria-expanded','false');$('show-'+id).textContent='Показать';
+  }
+ }
+ function reset(){
+  generation++;hide();data=null;
+  for(const url of urls)URL.revokeObjectURL(url);
+  urls.clear();confirmed.checked=false;$('save-json').disabled=true;
+  $('result').hidden=true;$('setup').hidden=false;
+  create.disabled=false;status.textContent='';
+ }
+ function save(name,text,type){
+  hide();
+  const url=URL.createObjectURL(new Blob([text+'\n'],{type}));
+  urls.add(url);
+  const anchor=document.createElement('a');
+  anchor.href=url;anchor.download=name;anchor.click();
+  setTimeout(()=>{URL.revokeObjectURL(url);urls.delete(url);},2000);
+ }
+ $('local').hidden=false;reset();
+ create.addEventListener('click',async()=>{
+  if(data||create.disabled)return;
+  const ticket=++generation;
+  create.disabled=true;status.textContent='Создаём данные на этом Mac…';
+  try{
+   const generated=await issue();
+   if(ticket!==generation)return;
+   data=generated;confirmed.checked=false;$('save-json').disabled=true;
+   $('setup').hidden=true;$('result').hidden=false;
+   $('show-password').focus({preventScroll:true});
+  }catch{
+   if(ticket!==generation)return;
+   status.textContent='Создать данные не удалось. Открой файл с диска в обновлённом Mouse или Chrome с поддержкой Ed25519.';
+   create.disabled=false;
+  }
+ });
+ for(const id of ['password','key']){
+  $('show-'+id).addEventListener('click',()=>{
+   const reveal=$(id).hidden;hide();
+   if(!data||!reveal)return;
+   $(id).textContent=data[id];$(id).hidden=false;
+   $('show-'+id).textContent='Скрыть';$('show-'+id).setAttribute('aria-expanded','true');
+   hideTimer=setTimeout(hide,30000);
+  });
+  $('save-'+id).addEventListener('click',()=>{if(data)save(id+'.txt',data[id],'text/plain;charset=utf-8');});
+ }
+ confirmed.addEventListener('change',()=>{$('save-json').disabled=!confirmed.checked||!data;});
+ $('save-json').addEventListener('click',()=>{
+  if(data&&confirmed.checked)save('control-owner.json',JSON.stringify(data.verifier),'application/json');
+ });
+ $('clear').addEventListener('click',()=>{
+  hide();
+  if(window.confirm('Очистить пароль и ключ на странице? Убедись, что сохранил оба значения и файл для активации.')){
+   reset();create.focus();
+  }
+ });
+ window.addEventListener('pagehide',reset);
+ window.addEventListener('blur',hide);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)hide();});
+ document.addEventListener('keydown',event=>{if(event.key==='Escape')hide();});
+})();
+</script>
+</body>
+</html>

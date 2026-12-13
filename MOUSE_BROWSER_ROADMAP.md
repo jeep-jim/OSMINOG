@@ -28,7 +28,7 @@ Mac/Android6.0.59, TV1.0.1. [Хеши, подписи, проверки и ис�
 
 - Сайт без $3 опубликован: [PR240](https://github.com/jeep-jim/OSMINOG/pull/240), mergeaf7cce7, run47327400290 SUCCESS. 72 перевода; сейчас 5 комнат/12 окон, 18 комнат/Сыр обозначены разработкой. Public HTML/5 загрузок проверены, визуально — RU desktop/light. [Доказательства](docs/desktop/evidence/mouse-free-site-publication.json).
 - Подготовлены 12 вариантов поиска: прежние4 + Baidu/Naver/Seznam/Cốc Cốc/Ecosia/Brave/Yahoo US/Yahoo JP. Новые8 ID локальные, syncv1 сохранён. Android: 11 адаптеров подсказок проверены на fixture; YahooJP — ручной поиск; native preview ещё открыт. Глазик входа/регистрации: пароль скрыт по умолчанию, сохранение курсора, remask в фоне, FLAG_SECURE.
-- [Control ID1](docs/desktop/2026-12-13-control-id1.md) 13.12: вход 1+пароль+ключ, панель, Сыр и плитки стран. Сервер 195c5a9 [проверен](https://github.com/jeep-jim/OSMINOG/actions/runs/49113797168). Нужна личная выдача и тест Mac.
+- [Control ID1](docs/desktop/2026-12-13-control-id1.md) 13.12: вход 1+пароль+ключ, панель, Сыр и плитки стран. Сервер 195c5a9 [проверен](https://github.com/jeep-jim/OSMINOG/actions/runs/49113797168). [Тест Mac](https://github.com/jeep-jim/OSMINOG/actions/runs/49114524391) готов. Остались привязка и вход на Mac владельца.
 - Новая вкладка: страна/категории/сайты; личные закладки и выбор поиска сохранять; детали в поручении выше.
 - Экономика: 5 бесплатных/18 максимум, до одной дополнительной комнаты в день; earned/purchased/admin Сыр отдельно, idempotency/day cap; рейтинг earned. Покупка в обход дневного ограничения не решена. Billing/18 комнат пока не работают.
 - Метрики: показывать подтверждённые данные со свежестью; отсутствие — «—».
