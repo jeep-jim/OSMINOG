@@ -1,14 +1,14 @@
 # Mouse — рабочая сводка
 
-13.12. [Голос](docs/desktop/voice-ru/README.md) 242 сценария. Тест Mac/Win87 25/25, 162→652 фразы. Имя из Mouse ID. Без релиза. Далее живая речь.
+13.12. [Голос](docs/desktop/voice-ru/README.md) Mac/Win87 25/25, 242 сценария, 162→652 фразы, имя Mouse ID. Без релиза. **План — Mouse и голос на 72 языках с учётом культуры.**
 
-**13.12. [Mac/Windows87](docs/desktop/2026-12-13-mouse87.md)** опубликованы. Длинные ответы, снимок комнаты, PNG, настройки. 86→87 и сайт прошли (12:35 KRAT). Проверить реальный Google.
+**13.12. [Mac/Windows87](docs/desktop/2026-12-13-mouse87.md)** вышли. Длинные ответы, снимок комнаты, PNG, настройки. 86→87 и сайт OK (12:35 KRAT). Проверить Google вживую.
 Mac e8a42bdb0d55753b353fbe7a0da48e41adc98f5a/49069448367 363d882e42477512e7314e0e4086099f58920780/49070910680
 Win 8fa8108524c68016c157a817c0c71409debeb40c/49069450260 8425739940bf158715a8a1ee2aae586545ccbe22/49071867468
 
 [86](docs/desktop/2026-12-13-mouse86.md) 85→86, сайт 11:48 KRAT OK. Перевод, ИИ, логотипы. Чаты проверить.
 
-[Mac85](docs/desktop/2026-12-13-mouse85-voice-home.md) · [Windows85](docs/desktop/2026-12-13-windows85.md) · [Сайт](docs/website/2026-11-22-mouse-black-launch.md). «Маус, я дома!» опционально. Linux позже.
+[Mac85](docs/desktop/2026-12-13-mouse85-voice-home.md) · [Windows85](docs/desktop/2026-12-13-windows85.md). «Маус, я дома!» по выбору. Проверить речь. Linux позже.
 
 13.12. [Голосовые](docs/desktop/2026-12-13-telegram-voice.md) Роли по чатам, голос у аватарок позже. WebK и ответ локально OK. Далее «Избранное», без отправки клиентам.
 
