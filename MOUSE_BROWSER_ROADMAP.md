@@ -8,8 +8,6 @@ Mac65 Source9 af03b3c6/[47987376220/1](https://github.com/jeep-jim/OSMINOG/actio
 
 Mac source e5c7d8a/run47779692131: весь source/native SUCCESS. Publisher e7189de4/[47783699273/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47783699273):5/5 SUCCESS. Чистая установка,63→64, кнопка Update, independent readers, полные GitHub/site GET и HEAD/Range PASS. Release472043820; feed13ed6ddd. [DMG](https://mouse.black/downloads/Mouse-Browser-6.0.64-mac-arm64.dmg). Ad-hoc; физический Mac не проверен.
 
-Windows65 Source1 ff96e4b0/[47987054655/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47987054655): IN_PROGRESS; signed56 gate добавляется.16 правок3a309c15 на review-ветке:198 Python PASS, Node recovery. История Source35 FAIL сохранена; публичный Win56, pin NOT_READY.
-
 [Предыдущий Mac63](docs/desktop/2026-12-07-macos-input-correction-stability.md).
 
 ## Android62 — опубликован
@@ -30,7 +28,7 @@ Mac/Android6.0.59, TV1.0.1. [Хеши, подписи, проверки и ис�
 
 - Сайт без $3 опубликован: [PR240](https://github.com/jeep-jim/OSMINOG/pull/240), mergeaf7cce7, run47327400290 SUCCESS. 72 перевода; сейчас 5 комнат/12 окон, 18 комнат/Сыр обозначены разработкой. Public HTML/5 загрузок проверены, визуально — RU desktop/light. [Доказательства](docs/desktop/evidence/mouse-free-site-publication.json).
 - Подготовлены 12 вариантов поиска: прежние4 + Baidu/Naver/Seznam/Cốc Cốc/Ecosia/Brave/Yahoo US/Yahoo JP. Новые8 ID локальные, syncv1 сохранён. Android: 11 адаптеров подсказок проверены на fixture; YahooJP — ручной поиск; native preview ещё открыт. Глазик входа/регистрации: пароль скрыт по умолчанию, сохранение курсора, remask в фоне, FLAG_SECURE.
-- Control: вход из Дома desktop/mobile; серверная роль владельца управляет ID1. Права/отзыв устройств/recovery/audit ещё не реализованы; ID1 автоматически не активировать.
+- [Control ID1](docs/desktop/2026-12-13-control-id1.md) 13.12: вход 1+пароль+ключ, панель, Сыр и плитки стран. Сервер 195c5a9 [проверен](https://github.com/jeep-jim/OSMINOG/actions/runs/49113797168). Нужна личная выдача и тест Mac.
 - Новая вкладка: страна/категории/сайты; личные закладки и выбор поиска сохранять; детали в поручении выше.
 - Экономика: 5 бесплатных/18 максимум, до одной дополнительной комнаты в день; earned/purchased/admin Сыр отдельно, idempotency/day cap; рейтинг earned. Покупка в обход дневного ограничения не решена. Billing/18 комнат пока не работают.
 - Метрики: показывать подтверждённые данные со свежестью; отсутствие — «—».

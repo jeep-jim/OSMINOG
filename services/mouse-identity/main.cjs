@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 'use strict';
 
-// No password, bearer, private key, bootstrap value, request URL or body is ever
+// No password, bearer, private key, request URL or body is ever
 // logged. Deployment runs this as the dedicated osminog user, never as root.
 const fs = require('node:fs');
 const path = require('node:path');
 const {generateKeyPairSync, createPrivateKey, randomBytes} = require('node:crypto');
-const {IdentityService, privateDirectory, token} = require('./service.cjs');
+const {IdentityService, privateDirectory} = require('./service.cjs');
 const {createIdentityServer} = require('./http.cjs');
 
 function privateFile(filename, create) {
@@ -44,19 +44,12 @@ function run(env = process.env, args = process.argv.slice(2)) {
   const directory = env.MOUSE_ID_DATA_DIR;
   privateDirectory(directory);
   const keyFile = path.join(directory, 'issuer-ed25519.pem');
-  const bootstrapFile = path.join(directory, 'owner-bootstrap.txt');
   const databaseExists = fs.existsSync(path.join(directory, 'accounts.sqlite'));
   const keyBytes = privateFile(keyFile, databaseExists ? undefined : () => generateKeyPairSync('ed25519').privateKey.export({type: 'pkcs8', format: 'pem'}));
   let issuerPrivateKey;
   try { issuerPrivateKey = createPrivateKey(keyBytes); } finally { keyBytes.fill(0); }
-  let ownerBootstrapSecret;
-  if (!databaseExists || fs.existsSync(bootstrapFile)) {
-    const bootstrapBytes = privateFile(bootstrapFile, databaseExists ? undefined : () => token() + '\n');
-    try { ownerBootstrapSecret = bootstrapBytes.toString('utf8').trim(); } finally { bootstrapBytes.fill(0); }
-  }
-  const service = new IdentityService({directory, issuerPrivateKey, ownerBootstrapSecret,
+  const service = new IdentityService({directory, issuerPrivateKey,
     maxAccounts: numeric(env.MOUSE_ID_MAX_ACCOUNTS, 4096, 2, 1000000)});
-  ownerBootstrapSecret = undefined;
   if (args.includes('--init')) { process.stdout.write(JSON.stringify(service.info()) + '\n'); service.close(); return; }
   const host = env.MOUSE_ID_HOST || '127.0.0.1', port = numeric(env.MOUSE_ID_PORT, 8788, 1024, 65535);
   let tls;

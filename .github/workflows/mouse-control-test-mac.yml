@@ -1,0 +1,97 @@
+name: Mouse Control Test · Mac arm64
+on:
+  push:
+    branches: ['mouse/control-id1-tiles-20261213']
+    paths: ['.github/workflows/mouse-control-test-mac.yml']
+permissions:
+  contents: read
+concurrency:
+  group: mouse-control-test-mac-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  test-mac:
+    runs-on: macos-26
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: desktop
+        shell: bash
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      CSC_FOR_PULL_REQUEST: 'true'
+      PYTHONDONTWRITEBYTECODE: '1'
+      TEST_DMG: Mouse-Control-Test-6.0.89-mac-arm64.dmg
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - name: Check identity and country rules with ephemeral test fixtures
+        working-directory: .
+        run: node --test --test-concurrency=2 services/mouse-identity/test/*.test.cjs desktop/mouse-account-control.test.cjs tools/mouse-control-issue.test.cjs
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Install locked Mac desktop dependencies
+        run: |
+          test "$(uname -m)" = arm64
+          test -f mouse689-build.cjs
+          npm ci --no-audit --no-fund
+          test -x "$(node -p 'require("electron")')"
+      - name: Run desktop tests with Electron installed
+        run: |
+          npm test
+          node --test --test-concurrency=2 mouse-start-smoke.test.cjs mouse-start.test.cjs \
+            mouse-638-start-paint.test.cjs mouse-start-contrast.test.cjs mouse-665-start-icons.test.cjs \
+            mouse-private.test.cjs mouse-settings.test.cjs mouse-settings-ui.test.cjs \
+            mouse-account-ui.test.cjs mouse-account-client.test.cjs mouse-recommendations.test.cjs
+      - name: Build separate test app without the production profile or updater
+        run: |
+          node ../tools/mouse-control-smoke-build.cjs
+          npm run prepare:runtime
+          python3 -B mouse-voice-prepare.py
+          node mouse-native-build.cjs
+          node mouse-icon.cjs
+          npx --no-install electron-builder --config ../tools/mouse-control-smoke-build.cjs --mac dmg --arm64 --publish never
+      - name: Verify the mounted DMG, shipped files and renderer in Electron
+        run: |
+          cd dist-control-test
+          shasum -a 256 "$TEST_DMG" > SHA256SUMS
+          mount="$(mktemp -d "$RUNNER_TEMP/control.XXXXXX")"
+          hdiutil attach "$TEST_DMG" -readonly -nobrowse -mountpoint "$mount"
+          trap 'hdiutil detach "$mount"' EXIT
+          app="$mount/Mouse Control Test.app"
+          codesign --verify --strict --deep "$app"
+          test "$(lipo -archs "$app/Contents/MacOS/Mouse Control Test")" = arm64
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Contents/Info.plist")" = black.mouse.control.test.mac
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" = 6.0.89
+          export CONTROL_ASAR="$app/Contents/Resources/app.asar"
+          cd ..
+          node <<'JS'
+          const fs = require('node:fs'), assert = require('node:assert/strict'), asar = require('@electron/asar');
+          const archive = process.env.CONTROL_ASAR, extract = path => asar.extractFile(archive,path);
+          const meta = JSON.parse(extract('package.json'));
+          assert.equal(meta.main,'mouse-control-smoke-main.cjs');
+          assert.equal(meta.name,'mouse-control-test');
+          assert.equal(meta.version,'6.0.89');
+          for (const path of asar.listPackage(archive)) {
+            assert.doesNotMatch(path, /\/(?:mouse-main\.cjs|password\.txt|key\.txt|control-owner\.json|mouse-account.*\.test\.cjs)$/i);
+          }
+          for (const path of [meta.main,'mouse-account-client.cjs','mouse-account-control.cjs','mouse-preload.cjs',
+            'mouse-start.cjs','mouse/index.html','mouse/account-ui.js','mouse/control-ops.js','mouse/control-tiles.js',
+            'mouse/mouse-control.css','mouse/control-tools.css','mouse/settings-panel.js','mouse/i18n.js',
+            'mouse/start.js','mouse/start.css','mouse/recommendation-cache.cjs','mouse/recommendations.js',
+            'mouse/recommendation-countries.js']) {
+            assert.ok(extract(path).equals(fs.readFileSync(path)), 'Missing or changed file in DMG: '+path);
+          }
+          JS
+          node node_modules/electron/cli.js ../tools/mouse-control-smoke-electron.cjs | tee "$RUNNER_TEMP/control-renderer.log"
+          grep -Fx 'MOUSE_CONTROL_ELECTRON_PASS' "$RUNNER_TEMP/control-renderer.log"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mouse-Control-Test-6.0.89-mac-arm64-${{ github.run_attempt }}
+          path: |
+            desktop/dist-control-test/Mouse-Control-Test-6.0.89-mac-arm64.dmg
+            desktop/dist-control-test/SHA256SUMS
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

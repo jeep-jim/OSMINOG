@@ -1,0 +1,72 @@
+/* Scoped to the authenticated panel. Nothing in the guest forms is restyled. */
+#settings-dialog #mouse-control .ct{
+ --accent:#2674de;--shade:color-mix(in srgb,var(--settings-selected-ink) 10%,transparent);
+ display:grid;gap:13px;grid-template-columns:minmax(0,1fr);min-width:0;color:var(--settings-ink);font:inherit;
+ & *{box-sizing:border-box;min-width:0}
+ & :where(h4,p,small,label){margin:0}
+ & h4{font-size:14px;line-height:1.45;font-weight:650;letter-spacing:-.25px}
+ & p{font-size:12px;line-height:1.55}
+ & .ct-box,& .ct-stack{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+ & .ct-box{border-radius:15px;background:var(--settings-card);border:1px solid var(--settings-card-line);padding:15px}
+ & .ct-row,& .ct-pills{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:7px}
+ & .spread{justify-content:space-between}
+ & .ct-pills span{border-radius:9px;background:var(--shade);padding:6px 9px;color:var(--settings-selected-ink);font-weight:550}
+ & .ct-row .ct-field,& .ct-row>input,& .ct-row>select{flex:1 1 128px}
+ & .ct-row .ct-field{flex-basis:160px}
+ & .ct-muted,& .ct-axis{color:var(--settings-secondary);font-size:11px;line-height:1.5;display:block}
+ & .ct-axis{display:flex;padding-top:4px}
+ & .ct-status{color:var(--settings-selected-ink);font-size:12px}
+ & :is(.ct-status,.ct-muted):empty{display:none}
+ & button{display:inline-flex;align-items:center;justify-content:center;gap:6px;margin:0;min-height:34px;height:auto;padding:7px 11px;background:var(--settings-control);color:inherit;border:1px solid var(--settings-rule);border-radius:10px;line-height:1.3;white-space:normal;font-size:12px;font-weight:550;cursor:pointer}
+ & button:hover{background:var(--settings-control-hover)}
+ & button:disabled{opacity:.55;cursor:default}
+ & button.primary,& button[aria-pressed=true]{background:var(--accent);border-color:transparent;color:white}
+ & :is(button,input,select,textarea,summary):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+ & .ct-check{display:grid;gap:10px;padding:14px;background:var(--settings-selected);color:var(--settings-selected-ink);border-radius:12px;margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+ & .ct-check strong{max-height:160px;overflow:auto}
+ & .ct-check .ct-row{justify-content:flex-end}
+ & .danger,& .ct-warn{color:light-dark(#ac2428,#ff938c)}
+ & .ct-good{color:light-dark(#09755e,#60dbc4)}
+ & input:not([type=checkbox]),& textarea,& select{display:block;max-width:100%;width:100%;height:auto;min-height:35px;padding:7px 9px;border:1px solid var(--settings-rule);border-radius:9px;background:var(--settings-control);color:var(--settings-ink);font:inherit;line-height:1.4;user-select:text}
+ & textarea{resize:vertical;min-height:78px}
+ & select{cursor:pointer}
+ & select option{background:Canvas;color:CanvasText}
+ & .ct-field{display:grid;gap:4px;font-size:12px}
+ & .ct-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+ & .ct-checkmark{display:flex;flex-direction:row;align-items:center;gap:7px;padding-block:10px;cursor:pointer}
+ & .ct-checkmark input{width:16px;height:16px;margin:0;accent-color:var(--accent)}
+ & .ct-field.wide{grid-column:1/-1}
+ & .ct-graph{display:flex;align-items:flex-end;gap:clamp(2px,.8cqi,6px);height:124px;background:repeating-linear-gradient(to top,var(--settings-rule) 0 1px,transparent 1px 25%)}
+ & .ct-readout{display:block;white-space:pre;color:var(--settings-selected-ink);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+ & button.ct-bar{display:flex;position:relative;align-items:end;flex:1;border:none;box-shadow:none;padding:0;height:100%;min-height:0;min-width:0;border-radius:6px;background:transparent}
+ & .ct-bar span{display:block;width:100%;max-width:46px;background:linear-gradient(178deg,#69b7ff,#256bd5);border-radius:5px 5px 2px 2px;min-height:2px}
+ & .ct-bar[data-kind=active] span{background:linear-gradient(178deg,#4edbba,#07876d)}
+ & .ct-bar[data-kind=logins] span{background:linear-gradient(178deg,#be9bfc,#7756d6)}
+ & .ct-bar[data-kind=refreshes] span{background:linear-gradient(178deg,#ffbf63,#ce731a)}
+ & .ct-bar span.zero{background:var(--settings-secondary)}
+ & .ct-bar span.missing{opacity:.2;background:var(--settings-secondary)}
+ & .ct-bar:hover{background:var(--shade)}
+ & .ct-meter{display:grid;grid-template-columns:65px minmax(0,1fr) 56px;gap:10px;align-items:center}
+ & .ct-meter b{text-align:right;font-variant-numeric:tabular-nums}
+ & progress{border:none;overflow:hidden;border-radius:8px;height:10px;width:100%;accent-color:var(--accent)}
+ & progress::-webkit-progress-bar{background:var(--settings-rule)}
+ & progress::-webkit-progress-value{background:linear-gradient(to right,#236fda,#69baff);border-radius:9px}
+ & .ct-meter:nth-child(3) progress::-webkit-progress-value{background:linear-gradient(to right,#7054d0,#b391ff)}
+ & .ct-meter:nth-child(4) progress::-webkit-progress-value{background:linear-gradient(to right,#119579,#50dabc)}
+ & .ct-tile{display:block;padding:11px}
+ & .ct-tile summary{cursor:pointer;list-style:none;flex-wrap:nowrap}
+ & .ct-tile summary:after{content:'⌄';font-size:15px;color:var(--settings-secondary)}
+ & .ct-tile[open] summary:after{transform:rotate(180deg)}
+ & .ct-tile summary b{flex:1;font-size:13px}
+ & .ct-icon{display:grid;place-items:center;width:34px;flex:none;aspect-ratio:1;background:var(--shade);border-radius:10px;color:var(--settings-selected-ink);overflow:hidden;font-size:13px;font-weight:700}
+ & .ct-icon img{width:100%;height:100%;object-fit:contain}
+ & .ct-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;margin:8px 0 16px}
+ & .ct-mini{display:flex;align-items:center;flex-direction:column;gap:6px;text-align:center;font-size:11px}
+ & .ct-mini .ct-icon{width:46px;font-size:18px;border-radius:13px}
+}
+@container (max-width:380px){
+ #settings-dialog #mouse-control .ct .ct-fields{grid-template-columns:minmax(0,1fr)}
+ #settings-dialog #mouse-control .ct .ct-box{padding:10px}
+ #settings-dialog #mouse-control .ct .ct-row.spread{gap:8px}
+}
+

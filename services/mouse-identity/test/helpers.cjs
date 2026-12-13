@@ -16,9 +16,9 @@ function device(name = 'Test Mac') {
 }
 function setup(test, options = {}) {
   const directory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'mouse-identity-test-')));
-  const issuerPrivateKey = generateKeyPairSync('ed25519').privateKey, ownerBootstrapSecret = randomBytes(32).toString('base64url');
+  const issuerPrivateKey = generateKeyPairSync('ed25519').privateKey;
   const clock = {value: Date.now()}; let count = 0;
-  const config = {directory, issuerPrivateKey, ownerBootstrapSecret, now: () => clock.value, ...options};
+  const config = {directory, issuerPrivateKey, now: () => clock.value, ...options};
   const fixture = {directory, config, clock, service: new IdentityService(config),
     context() { return {ip: '192.0.2.' + (++count % 254 + 1)}; },
     reopen() { fixture.service.close(); fixture.service = new IdentityService(config); return fixture.service; }};
@@ -32,10 +32,9 @@ function challenge(service, dev, action, {id, profile, registrationId = randomBy
   const value = service.challenge(body, context);
   return {challengeId: value.challengeId, signature: dev.sign(proof.authChallengeTranscript(value)), value};
 }
-async function register(fixture, dev = device(), {owner = false, password = PASSWORD, context = fixture.context()} = {}) {
-  const c = challenge(fixture.service, dev, owner ? 'claim-owner' : 'register', {context});
-  const result = await fixture.service.register({challengeId: c.challengeId, signature: c.signature, password, avatar: null,
-    ...(owner ? {ownerBootstrapSecret: fixture.config.ownerBootstrapSecret} : {})}, context, {owner});
+async function register(fixture, dev = device(), {password = PASSWORD, context = fixture.context()} = {}) {
+  const c = challenge(fixture.service, dev, 'register', {context});
+  const result = await fixture.service.register({challengeId: c.challengeId, signature: c.signature, password, avatar: null}, context);
   return {dev, ...result};
 }
 async function login(fixture, dev, id, password = PASSWORD) {

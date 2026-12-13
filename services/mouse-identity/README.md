@@ -22,7 +22,7 @@ catalog and all canonical PNG hashes validate, otherwise `avatarPresets: 0`.
 
 Set `MOUSE_ID_DATA_DIR` to an absolute, canonical, dedicated directory outside
 the checkout. First run `node services/mouse-identity/main.cjs --init` as
-`osminog`. It creates `issuer-ed25519.pem`, `owner-bootstrap.txt` (both 0600),
+`osminog`. It creates `issuer-ed25519.pem` (0600)
 and `accounts.sqlite` in a 0700 directory. Standard output contains **only public
 issuer information**. Pin `serverPublicKey` in the application configuration;
 `GET /v1/accounts/info` must never replace a pin automatically. Back up the
@@ -30,12 +30,10 @@ private issuer together with a consistent SQLite backup. Do not copy only the
 main database while a running writer has an uncheckpointed WAL. A stopped
 service can be backed up as a complete private data directory.
 
-The owner bootstrap is a random 256-bit capability. Deliver it privately to the
-owner, never in source, CI output, a URL, a public artifact, or a chat report.
-Owner registration atomically consumes its database hash and binds ID **1**.
-Other registrations start at **2**. After a successful owner claim the obsolete
-bootstrap file may be removed; restart does not require it after consumption.
-There is no client flag that assigns ID 1.
+ID **1** is reserved for the separate Control session. Regular registrations
+start at **2**. The former owner claim and all ordinary access, recovery and
+refresh paths are closed for ID 1. Without a privately provisioned verifier,
+Control stays closed. See [the Control handoff](../../docs/desktop/2026-12-13-control-id1.md).
 
 Start the same command without `--init` to serve. Options:
 
@@ -86,7 +84,7 @@ completion consumes its five-minute challenge, including unsuccessful attempts.
 | Endpoint | Body / result |
 | --- | --- |
 | `POST /register` | `{challengeId,signature,password,avatar}` → session and one-time `recoveryCode` |
-| `POST /claim-owner` | Same, with `ownerBootstrapSecret` on first claim |
+| `POST /control/login` | ID 1, signed device challenge, password and Ed25519 key proof. No refresh. |
 | `POST /login` | `{challengeId,signature,password}` → session |
 | `POST /recover` | `{challengeId,signature,recoveryCode,newPassword}` → session and rotated recovery code; revokes all previous devices/sessions |
 | `POST /refresh` | `{challengeId,signature,refreshToken}`; challenge action is `refresh` |

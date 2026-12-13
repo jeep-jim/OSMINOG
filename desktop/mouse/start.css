@@ -83,3 +83,32 @@
 :root[data-private=true] .home-page .private-intro .private-pixel-title{flex:0 1 440px;min-width:0}
 :root[data-private=true] .home-page .favorites-grid{display:flex;flex-wrap:wrap;justify-content:center}
 :root[data-private=true] .home-page .favorites-grid>*{flex:0 1 88px;min-width:0;max-width:100%}
+
+/* Partner placements are an independent layer. They never enter the editable
+   favorites grid or the list of recently visited sites. */
+:root[data-private=true] :is(.home-recommendations,.home-recommendation-prefs){display:none!important}
+.home-recommendations{margin:0 0 32px}
+.home-recommendation-heading{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-bottom:14px}
+.home-recommendation-heading h2{margin:0}
+.recommendation-filters{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin;padding:2px;min-width:0}
+.home-page .recommendation-filter{flex:none;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:24px;font-size:12px;line-height:18px;padding:4px 12px;background:var(--panel);color:var(--text);border:1px solid transparent}
+.home-page .recommendation-filter[aria-pressed=true]{background:#d1f5e6;color:#145f47;border-color:#72bf9d}
+.home-recommendation-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,205px),1fr));gap:10px}
+.home-recommendation{min-width:0;position:relative}
+.home-recommendation[hidden]{display:none!important}
+.home-page .recommendation-open{display:flex;align-items:center;text-align:start;gap:12px;width:100%;min-height:86px;background:var(--panel);color:var(--text);border:1px solid color-mix(in srgb,var(--text) 12%,transparent);border-radius:16px;padding:12px 26px 12px 12px}
+.home-page .recommendation-open:hover{border-color:color-mix(in srgb,var(--text) 35%,transparent)}
+.home-page .recommendation-logo{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:11px;background:#f4f7fb;color:#244760;font-size:15px;font-weight:700;overflow:hidden}
+.recommendation-logo img{width:30px;height:30px;object-fit:contain;filter:none!important}
+.recommendation-copy{display:grid;gap:3px;min-width:0}
+.recommendation-copy :is(strong,small){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recommendation-copy strong{font-size:13px;line-height:17px;font-weight:600}
+.recommendation-copy small,.recommendation-copy .recommendation-tag{font-size:11px;line-height:15px;color:var(--muted)}
+.recommendation-copy .recommendation-tag{font-weight:550;letter-spacing:.02em}
+.home-page .recommendation-dismiss{position:absolute;top:5px;right:5px;border-radius:50%;width:23px;min-height:23px;padding:0;border:0;background:transparent;color:var(--text);opacity:.75;font-size:16px}
+.home-page .recommendation-dismiss:hover{background:var(--hover);opacity:1}
+.home-recommendations button:focus-visible{outline:2px solid var(--accent,#65c78d);outline-offset:1px}
+.home-recommendation-prefs{border-top:1px solid var(--line);padding-bottom:4px}
+.home-recommendation-prefs label.home-recent-check{display:flex;gap:8px;margin:12px 0!important}
+.home-recommendation-prefs select{max-width:100%;width:100%;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px;margin-top:6px}
+#start-settings-dialog .dialog-content{max-height:calc(100vh - 130px);overflow:auto}

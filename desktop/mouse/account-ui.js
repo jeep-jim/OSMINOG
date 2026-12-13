@@ -14,6 +14,7 @@ globalThis.createMouseAccountUI=({N,model:m,container,onProfile,status})=>{
    <form id="mouse-account-login" autocomplete="off" hidden><h3>Войти в Mouse</h3>
     ${field('mouse-login-id','Mouse ID — твой номер','text','inputmode="numeric" pattern="[1-9][0-9]*" required autocomplete="username" placeholder="Например, 2"')}
     ${field('mouse-login-password','Пароль','password','required autocomplete="off"')}
+    <div id="mouse-login-extra" hidden></div>
     <div class="mouse-account-actions"><button type="submit" data-primary>Войти</button><button type="button" data-account-mode="guest">Отмена</button><button type="button" data-account-mode="recover">Забыли пароль?</button></div>
    </form>
    <form id="mouse-account-register" autocomplete="off" hidden><h3>Создать Mouse ID</h3>
@@ -22,7 +23,6 @@ globalThis.createMouseAccountUI=({N,model:m,container,onProfile,status})=>{
     ${field('mouse-register-password','Пароль','password','required autocomplete="off" aria-describedby="mouse-password-help"')}
     <small id="mouse-password-help">От 15 до 128 символов. Подойдёт длинная фраза.</small>
     ${field('mouse-register-confirm','Повторить пароль','password','required autocomplete="off"')}
-    <details id="mouse-owner-details"><summary>У меня есть код активации владельца</summary>${field('mouse-owner-code','Код активации','password','autocomplete="off" maxlength="256"')}</details>
     <div class="mouse-account-actions"><button type="submit" data-primary>Создать аккаунт</button><button type="button" data-account-mode="guest">Отмена</button></div>
    </form>
    <form id="mouse-account-recover" autocomplete="off" hidden><h3>Восстановить доступ</h3><p>Введи сохранённый код восстановления. Старый пароль и входы на других устройствах будут сброшены.</p>
@@ -38,22 +38,26 @@ globalThis.createMouseAccountUI=({N,model:m,container,onProfile,status})=>{
    </form>
   </section>
   <section id="mouse-account-recovery" class="mouse-account-card" hidden><h3>Сохрани код восстановления</h3><p>Он нужен, если забудешь пароль. Скачай файл или скопируй код. Панель можно закрыть: код останется здесь до подтверждения.</p><p id="mouse-recovery-id"></p><code id="mouse-recovery-key" class="mouse-account-recovery-key"></code><div class="mouse-account-actions"><button type="button" id="mouse-recovery-copy">Скопировать</button><button type="button" id="mouse-recovery-download">Скачать .txt</button></div><p id="mouse-recovery-feedback" class="mouse-account-feedback" role="status" aria-live="polite" hidden></p><div class="mouse-account-actions"><button type="button" id="mouse-recovery-ack" data-primary>Я сохранил код</button></div><small>После подтверждения этот код больше не будет показан.</small></section>
-  <section id="mouse-account-details" class="mouse-account-card" hidden><h3 id="mouse-account-title">Mouse ID</h3><p id="mouse-account-device-label"></p><div class="mouse-account-actions"><button type="button" id="mouse-account-edit-profile" aria-controls="settings-profile-editor" aria-expanded="false">Имя и фото</button><button type="button" id="mouse-account-reconnect" hidden>Восстановить подключение</button><button type="button" data-account-logout>Выйти из аккаунта</button></div><div id="mouse-account-profile-slot"></div><p id="mouse-account-signout-note">Выход откроет отдельный локальный профиль. Файлы останутся на диске.</p><p id="mouse-touch-unavailable" hidden></p><label id="mouse-touch-setting" class="mouse-account-check" hidden><input id="mouse-touch-enabled" type="checkbox"><span>Разблокировать этот аккаунт через Touch ID<small>Отпечаток обрабатывает macOS на этом устройстве.</small></span></label></section>
-  <section class="mouse-account-card"><h3 id="mouse-sync-title">Только твои настройки</h3><p id="mouse-sync-description">С аккаунтом между устройствами сохраняются:</p><ul class="mouse-account-sync-list"><li id="mouse-sync-grids">Сетки окон и рабочие столы</li><li id="mouse-sync-bookmarks">Закладки</li><li id="mouse-sync-appearance">Тема и настройки Mouse</li></ul><p id="mouse-sync-exclusions">Файлы, снимки, тексты страниц, cookie и пароли сайтов не отправляются в синхронизацию.</p><p id="mouse-sync-status" role="status" aria-live="polite"></p><div class="mouse-account-actions"><button type="button" id="mouse-sync-now" hidden>Синхронизировать</button></div></section>
+  <section id="mouse-account-details" class="mouse-account-card" hidden><h3 id="mouse-account-title">Mouse ID</h3><p id="mouse-account-device-label"></p><div class="mouse-account-actions"><button type="button" id="mouse-account-edit-profile" aria-controls="settings-profile-editor" aria-expanded="false">Имя и фото</button><button type="button" id="mouse-account-another" hidden>Войти с другим ID</button><button type="button" id="mouse-account-reconnect" hidden>Восстановить подключение</button><button type="button" data-account-logout>Выйти из аккаунта</button></div><div id="mouse-account-profile-slot"></div><p id="mouse-account-signout-note">Выход откроет отдельный локальный профиль. Файлы останутся на диске.</p><p id="mouse-touch-unavailable" hidden></p><label id="mouse-touch-setting" class="mouse-account-check" hidden><input id="mouse-touch-enabled" type="checkbox"><span>Разблокировать этот аккаунт через Touch ID<small>Отпечаток обрабатывает macOS на этом устройстве.</small></span></label></section>
+  <section id="mouse-account-benefits" class="mouse-account-card" hidden></section>
+  <section id="mouse-account-sync" class="mouse-account-card"><h3 id="mouse-sync-title">Только твои настройки</h3><p id="mouse-sync-description">С аккаунтом между устройствами сохраняются:</p><ul class="mouse-account-sync-list"><li id="mouse-sync-grids">Сетки окон и рабочие столы</li><li id="mouse-sync-bookmarks">Закладки</li><li id="mouse-sync-appearance">Тема и настройки Mouse</li></ul><p id="mouse-sync-exclusions">Файлы, снимки, тексты страниц, cookie и пароли сайтов не отправляются в синхронизацию.</p><p id="mouse-sync-status" role="status" aria-live="polite"></p><div class="mouse-account-actions"><button type="button" id="mouse-sync-now" hidden>Синхронизировать</button></div></section>
   <section id="mouse-workspace-restore" class="mouse-account-card" hidden><h3 id="mouse-workspace-title"></h3><p id="mouse-workspace-description"></p><div id="mouse-workspace-choices"></div><p id="mouse-workspace-error" role="status" aria-live="polite" hidden></p><div class="mouse-account-actions"><button type="button" id="mouse-workspace-later"></button><button type="button" id="mouse-workspace-refresh" hidden></button></div></section>
+  <section id="mouse-control" hidden></section>
   <section id="mouse-account-devices-card" class="mouse-account-card" hidden><h3>Твои устройства</h3><div id="mouse-account-devices"></div><div class="mouse-account-actions"><button type="button" id="mouse-account-refresh-devices">Обновить список</button></div></section>`;
  const $=s=>container.querySelector(s);let opened=false,state=null,mode='guest',busy=false,serial=0,recoveryPending=false,pendingAction='',reauthRequested=false;
  let historySerial=0,historyOwner=null,historyRows=[],historyReady=false,historyLoading=false,historyDismissed=false,historyError='',historySwitching=false;
  function notice(value='',error=false){const node=$('#mouse-account-notice');node.hidden=!value;node.textContent=value;node.dataset.error=String(error);}
  function passwordVisibility(input,visible,{focus=false}={}){const start=input.selectionStart,end=input.selectionEnd,direction=input.selectionDirection,scroll=input.scrollLeft;input.type=visible?'text':'password';const button=$('[data-password-toggle="'+input.id+'"]');if(button){const code=input.id.endsWith('-key')||input.id.endsWith('-code');button.setAttribute('aria-pressed',String(visible));button.setAttribute('aria-label',visible?(code?tr('Скрыть код','Hide code'):tr('Скрыть пароль','Hide password')):(code?tr('Показать код','Show code'):tr('Показать пароль','Show password')));button.innerHTML=eye(visible);}if(focus)input.focus({preventScroll:true});if(Number.isInteger(start)&&Number.isInteger(end))input.setSelectionRange?.(start,end,direction||'none');if(Number.isFinite(scroll))input.scrollLeft=scroll;}
  function hidePasswords(){for(const input of container.querySelectorAll('[data-account-secret]'))if(input.type!=='password')passwordVisibility(input,false);}
- function pageVisibility(){if(document.hidden)hidePasswords();}
+ function pageVisibility(){if(document.hidden){hidePasswords();leaveControl();}}
  function clearPasswords(root=container){for(const input of root.querySelectorAll('[data-account-secret]')){input.value='';passwordVisibility(input,false);}}
  function recoveryFeedback(value=''){const node=$('#mouse-recovery-feedback');node.textContent=value;node.hidden=!value;}
  function clearSecrets(){clearPasswords();$('#mouse-recovery-key').textContent='';recoveryFeedback();}
- function clearForms(){clearSecrets();for(const input of container.querySelectorAll('input')){if(input.type!=='checkbox'&&!input.closest('[data-account-profile-editor]'))input.value='';}$('#mouse-owner-details').open=false;}
+ function clearForms(){clearSecrets();for(const input of container.querySelectorAll('input')){if(input.type!=='checkbox'&&!input.closest('[data-account-profile-editor]'))input.value='';}}
  function normalize(value){const raw=value?.state||value;if(!raw||typeof raw!=='object'||!['guest','locked','authenticated'].includes(raw.phase))return null;const accountId=raw.accountId??raw.mouseId??raw.account?.id,{recoveryKey,...safe}=raw;return{...safe,accountId:Number.isSafeInteger(accountId)&&accountId>0?accountId:null,available:raw.available===true};}
- function apply(value){const next=normalize(value);if(next){if(state?.accountId!==next.accountId||next.phase!=='authenticated'){resetHistory();if(state?.accountId)clearForms();}else if(state?.workspaceRestore?.revision!==next.workspaceRestore?.revision)resetHistory();state=next;}const key=value?.recoveryKey||value?.state?.recoveryKey;if(typeof key==='string'&&key.length>=24&&key.length<=256){$('#mouse-recovery-key').textContent=key;recoveryPending=true;}else if(!state?.recoveryPending){recoveryPending=false;$('#mouse-recovery-key').textContent='';recoveryFeedback();}if(state?.phase==='authenticated'){if(!reauthRequested)mode='authenticated';}else if(state?.phase==='locked')mode='locked';else if(mode==='authenticated'||mode==='locked')mode='guest';render();}
+ function apply(value){const next=normalize(value);if(next){if(state&&(state.accountId!==next.accountId||state.phase!==next.phase||!next.available||next.recoveryPending)){
+    discardControl();clearBenefits();if(mode==='other')mode='guest';
+   }if(state?.accountId!==next.accountId||next.phase!=='authenticated'){resetHistory();if(state?.accountId)clearForms();}else if(state?.workspaceRestore?.revision!==next.workspaceRestore?.revision)resetHistory();state=next;}const key=value?.recoveryKey||value?.state?.recoveryKey;if(typeof key==='string'&&key.length>=24&&key.length<=256){$('#mouse-recovery-key').textContent=key;recoveryPending=true;}else if(!state?.recoveryPending){recoveryPending=false;$('#mouse-recovery-key').textContent='';recoveryFeedback();}if(state?.phase==='authenticated'){if(!reauthRequested&&mode!=='other')mode='authenticated';}else if(state?.phase==='locked')mode='locked';else if(mode==='authenticated'||mode==='locked')mode='guest';render();}
  function syncLabel(){
   if(state?.phase!=='authenticated')return tr('Настройки будут доступны после входа.','Your settings become available after sign-in.');
   if(state.connection==='offline')return tr('Нет связи. Ты остаёшься в своём Mouse ID, страницы и изменения сохранены.','Offline. You remain signed in; pages and changes are kept.');
@@ -86,12 +90,287 @@ globalThis.createMouseAccountUI=({N,model:m,container,onProfile,status})=>{
    button.type='button';button.textContent=tr('Восстановить…','Restore…');button.disabled=working||state?.workspaceRestore?.supported!==true;button.setAttribute('data-workspace-choice',row.id);button.onclick=()=>run('restore-workspace',{choiceId:row.id,locale:m.locale==='en'?'en':'ru'});item.append(label,button);list.append(item);
   }
  }
+
+ // Profile messages belong only to the identity that requested them.
+ const benefits=$('#mouse-account-benefits');
+ let benefitsRequest=null;
+ function clearBenefits(){
+  benefitsRequest=null;
+  benefits.hidden=true;benefits.replaceChildren();
+ }
+ async function loadBenefits(){
+  const id=state?.accountId;
+  if(!opened||m.privateMode||mode!=='authenticated'||state?.phase!=='authenticated'||!(id>=2)||!state.available||
+     state.networkAuthenticated!==true||state.connection==='offline'||recoveryPending||pendingAction==='logout'){
+   if(benefitsRequest)clearBenefits();
+   return;
+  }
+  if(busy||state.busy||benefitsRequest?.id===id)return;
+  const request=benefitsRequest={id};
+  try{
+   const data=await N.account('benefits',{});
+   if(request!==benefitsRequest||!opened||m.privateMode||state?.phase!=='authenticated'||state.accountId!==id||
+      mode!=='authenticated'||data?.id!==id||!Number.isSafeInteger(data.cheese)||data.cheese<0||!Array.isArray(data.notices))return;
+   const plans=new Map([['free',tr('Базовый','Free')],['pro','Pro'],['unlimited',tr('Безлимит','Unlimited')]]);
+   if(!plans.has(data.plan))return;
+   const locale=m.locale==='en'?'en':'ru',date=new Intl.DateTimeFormat(locale,{dateStyle:'short',timeStyle:'short'});
+   const title=document.createElement('h3'),messages=document.createElement('h4');
+   title.textContent=tr('Сыр · ','Cheese · ')+new Intl.NumberFormat(locale).format(data.cheese)+tr('    Статус · ','    Plan · ')+plans.get(data.plan);
+   messages.textContent=tr('Сообщения от Мауса','Messages from Mouse');
+   benefits.append(title,messages);
+   for(const row of data.notices){
+    if(!Number.isSafeInteger(row?.at)||Math.abs(row.at)>8640000000000000||typeof row.text!=='string')continue;
+    const item=document.createElement('div'),stamp=document.createElement('small'),body=document.createElement('p');
+    stamp.textContent=date.format(row.at);body.setAttribute('data-mouse-literal-text','');body.textContent=row.text;
+    item.append(stamp,body);benefits.append(item);
+   }
+   if(benefits.children.length===2){const empty=document.createElement('p');empty.textContent=tr('Сообщений пока нет.','No messages yet.');benefits.append(empty);}
+   benefits.hidden=false;
+  }catch{if(request===benefitsRequest){benefits.hidden=true;benefits.replaceChildren();}}
+ }
+ // A control session belongs to this view only. It never replaces the personal identity.
+ const canSignIn=()=>(mode==='login'&&state?.phase==='guest')||
+  (mode==='other'&&state?.phase==='authenticated'&&state.accountId>=2);
+ const loginForm=$('#mouse-account-login'),loginId=$('#mouse-login-id'),loginExtra=$('#mouse-login-extra');
+ const loginPassword=$('#mouse-login-password'),panel=$('#mouse-control');
+ const failed=()=>tr('Не удалось войти. Проверь данные и попробуй снова.','Sign-in failed. Check your details and try again.');
+ const ended=()=>tr('Сеанс завершён. Чтобы продолжить, войди снова.','Session ended. Sign in again to continue.');
+ let control=null,watcher=null;
+ function watchControl(){
+  if(watcher||typeof MutationObserver==='undefined')return;
+  watcher=new MutationObserver(()=>{
+   const detached=!loginForm.isConnected||!panel.isConnected||container.closest('[hidden],dialog:not([open])')||
+    (control?.active&&(!panel.querySelector('#mouse-control-exit')||panel.hidden));
+   if(detached)discardControl();
+  });
+  for(let node=container;node;node=node.parentElement)watcher.observe(node,{childList:true,attributes:true,attributeFilter:['hidden','open']});
+  watcher.observe(panel,{childList:true,attributes:true,attributeFilter:['hidden']});
+ }
+ function removeLoginKey(){
+  if(!control){watcher?.disconnect();watcher=null;}
+  if(loginExtra.hidden)return;
+  clearPasswords(loginForm);loginExtra.replaceChildren();loginExtra.hidden=true;
+  loginId.setAttribute('autocomplete','username');
+  loginForm.querySelector('[data-account-mode="recover"]').hidden=mode==='other';
+ }
+ function syncLoginKey(){
+  if(!opened||m.privateMode||!canSignIn()||!state.available||loginId.value!=='1'||control?.active){
+   removeLoginKey();return;
+  }
+  if(!loginExtra.hidden)return;
+  clearPasswords(loginForm);
+  loginId.setAttribute('autocomplete','off');
+  loginForm.querySelector('[data-account-mode="recover"]').hidden=true;
+  loginExtra.innerHTML='<label for="mouse-login-key"><span>'+tr('Ключ доступа','Access key')+'</span><input id="mouse-login-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" data-account-secret required></label>';
+  loginExtra.hidden=false;watchControl();
+ }
+ loginId.addEventListener('input',syncLoginKey);
+ loginId.addEventListener('change',syncLoginKey);
+ loginForm.onsubmit=event=>{
+  event.preventDefault();
+  if(control||!opened||busy||!canSignIn()||m.privateMode||!state.available||state.busy)return;
+  const value=loginId.value;
+  if(value==='1'){
+   syncLoginKey();
+   const password=loginPassword.value,key=$('#mouse-login-key').value;
+   clearPasswords(loginForm);
+   if(!password||!/^[A-Za-z0-9_-]{43}$/.test(key)){notice(failed(),true);loginPassword.focus();return;}
+   startControl({id:1,password,key});return;
+  }
+  if(!loginExtra.hidden){removeLoginKey();return;}
+  let id;
+  try{id=accountId(value);}catch(e){notice(e.message,true);return;}
+  if(mode==='other'){
+   clearPasswords(loginForm);
+   notice(tr('Для смены аккаунта сначала выйди из текущего Mouse ID.','Sign out of your current Mouse ID before switching accounts.'),true);
+   return;
+  }
+  const password=loginPassword.value;
+  clearPasswords(loginForm);
+  if(id>1)void run('login',{accountId:id,password});
+ };
+ function discardControl(){
+  const session=control;control=null;
+  if(!loginExtra.hidden||loginId.value==='1'){
+   loginId.value='';loginPassword.value='';loginPassword.type='password';removeLoginKey();
+  }
+  watcher?.disconnect();watcher=null;
+  if(!session)return;
+  clearTimeout(session.timer);
+  busy=false;pendingAction='';mode=state?.phase==='authenticated'?'authenticated':'guest';
+  panel.hidden=true;
+  for(const dispose of session.disposers){try{dispose();}catch{/* always continue cleanup */}}
+  for(const field of panel.querySelectorAll('input,textarea'))field.value='';
+  panel.replaceChildren();
+  // This also cancels a login in progress in the main process.
+  void N.account('control-logout',{}).catch(()=>{});
+ }
+ function leaveControl(message){
+  if(!control&&loginExtra.hidden&&loginId.value!=='1')return;
+  discardControl();
+  if(opened&&!m.privateMode&&container.isConnected&&panel.isConnected){notice(typeof message==='string'?message:'');render();}
+ }
+ function current(session){
+  if(control!==session)return false;
+  if(!opened||m.privateMode||document.hidden||!panel.isConnected||container.hidden||Date.now()>=session.until){
+   leaveControl(ended());return false;
+  }
+  return true;
+ }
+ function schedule(session){
+  clearTimeout(session.timer);
+  if(!current(session))return;
+  const remaining=session.until-Date.now();
+  if(session.active){
+   const seconds=Math.ceil(Math.max(0,remaining)/1000);
+   $('#mouse-control-time').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+  }
+  session.timer=setTimeout(()=>schedule(session),Math.min(1000,remaining));
+ }
+ function openSection(session,section){
+  if(!current(session))return;
+  const names=['overview','people','tiles'];
+  for(const name of names){
+   const chosen=name===section;
+   $('#mouse-control-'+name).hidden=!chosen;
+   $('#mouse-control-tab-'+name).setAttribute('aria-pressed',String(chosen));
+  }
+  const target=section==='overview'?'ops':section;
+  if(session.mounted.has(target))return;
+  const module=section==='tiles'?globalThis.MouseTilesEditor:globalThis.MouseOps;
+  const mount=section==='people'?module?.people:module?.mount;
+  const host=$('#mouse-control-'+target);
+  const call=async(action,payload={})=>{
+   if(!current(session))throw Error(ended());
+   try{
+    const result=await N.account(action,payload);
+    if(!current(session))throw Error(ended());
+    return result;
+   }catch(error){
+    if(control===session&&String(error?.message).includes('Сеанс завершён'))leaveControl(ended());
+    throw error;
+   }
+  };
+  try{
+   if(typeof mount!=='function')throw Error();
+   const dispose=mount.call(module,host,call);
+   if(typeof dispose==='function')session.disposers.push(dispose);
+   session.mounted.add(target);
+  }catch{host.textContent=tr('Этот раздел сейчас недоступен.','This section is currently unavailable.');}
+ }
+ function mountControl(session){
+  panel.innerHTML=
+   '<div class="mc-header"><h2 tabindex="-1">Mouse Control</h2><span class="mc-time">'+tr('До выхода','Time left')+' <strong id="mouse-control-time"></strong></span><button type="button" id="mouse-control-exit">'+tr('Выйти','Sign out')+'</button></div>'+
+   '<div class="mc-sections"><button type="button" id="mouse-control-tab-overview">'+tr('Обзор','Overview')+'</button>'+
+   '<button type="button" id="mouse-control-tab-people">'+tr('Пользователи','Users')+'</button>'+
+   '<button type="button" id="mouse-control-tab-tiles">'+tr('Новая вкладка','New tab')+'</button></div>'+
+   '<section id="mouse-control-overview">'+
+    '<div class="mc-summary">'+
+     '<div class="mc-stat"><span>'+tr('Аккаунты','Accounts')+'</span><strong id="mouse-control-accounts"></strong></div>'+
+     '<div class="mc-stat"><span>'+tr('Устройства','Devices')+'</span><strong id="mouse-control-devices"></strong></div>'+
+     '<div class="mc-stat"><span>'+tr('Сеансы Mouse','Mouse sessions')+'</span><strong id="mouse-control-sessions"></strong></div>'+
+     '<div class="mc-stat"><span>'+tr('Сеансы панели','Control sessions')+'</span><strong id="mouse-control-controlSessions"></strong></div>'+
+    '</div>'+
+    '<p class="mc-caption">'+tr('Статистика по ID от 2. Устройства с действующей привязкой и неотозванные сеансы включают тех, кто сейчас офлайн.','Figures cover IDs 2 and up. Linked devices and unrevoked sessions include users who are offline.')+'</p>'+
+    '<div class="mc-row"><small id="mouse-control-asof"></small><button type="button" id="mouse-control-refresh">'+tr('Обновить','Refresh')+'</button></div>'+
+    '<div id="mouse-control-ops"></div>'+
+    '<section class="mouse-account-card"><h3>Mouse ID 1</h3>'+
+     '<form id="mouse-control-profile" autocomplete="off"><label for="mouse-control-name">'+tr('Имя','Name')+'<input id="mouse-control-name" type="text" maxlength="80" required autocomplete="off"></label><button type="submit" data-primary>'+tr('Сохранить','Save')+'</button></form>'+
+     '<p id="mouse-control-status" role="status" aria-live="polite"></p>'+
+     '<button id="mouse-control-revoke" type="button">'+tr('Завершить другие сеансы панели','End other Control sessions')+'</button>'+
+     '<div id="mouse-control-confirm" hidden><p>'+tr('Останется только текущий сеанс Mouse Control.','Only this Mouse Control session will remain.')+'</p>'+
+      '<div class="mc-row"><button type="button" id="mouse-control-cancel">'+tr('Отмена','Cancel')+'</button><button type="button" id="mouse-control-accept">'+tr('Завершить','End sessions')+'</button></div></div>'+
+    '</section>'+
+    '<section class="mouse-account-card"><h3>'+tr('Журнал доступа','Access log')+'</h3><ol id="mouse-control-audit"></ol></section>'+
+   '</section><section id="mouse-control-people" hidden></section><section id="mouse-control-tiles" hidden></section>';
+  for(const id of ['mouse-account-intro','mouse-account-login','mouse-account-form-card','mouse-account-sync'])$('#'+id).hidden=true;
+  panel.hidden=false;session.active=true;loginId.value='';removeLoginKey();
+  for(const section of ['overview','people','tiles'])$('#mouse-control-tab-'+section).onclick=()=>openSection(session,section);
+  $('#mouse-control-exit').onclick=()=>{if(control===session)leaveControl();};
+  $('#mouse-control-refresh').onclick=()=>controlAction(session,'control-dashboard');
+  $('#mouse-control-profile').onsubmit=e=>{
+   e.preventDefault();
+   const name=$('#mouse-control-name').value.trim();
+   if(!name||/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u.test(name)){
+    $('#mouse-control-status').textContent=tr('Проверь имя.','Check the name.');return;
+   }
+   return controlAction(session,'control-profile',{name});
+  };
+  const confirm=visible=>{$('#mouse-control-confirm').hidden=!visible;$('#mouse-control-revoke').hidden=visible;};
+  $('#mouse-control-revoke').onclick=()=>confirm(true);
+  $('#mouse-control-cancel').onclick=()=>confirm(false);
+  $('#mouse-control-accept').onclick=()=>{confirm(false);return controlAction(session,'control-revoke-others');};
+  panel.querySelector('h2').focus();
+ }
+ function showDashboard(session,data,started,action){
+  if(!current(session))return;
+  if(data?.accountId!==1||!Number.isSafeInteger(data.serverTime)||!Number.isSafeInteger(data.expiresAt)||typeof data.name!=='string'){
+   leaveControl(ended());return;
+  }
+  session.until=Math.min(session.until,started+(data.expiresAt-data.serverTime));
+  if(!current(session))return;
+  const first=!session.active;
+  if(first)mountControl(session);
+  const locale=m.locale==='en'?'en':'ru',number=new Intl.NumberFormat(locale),date=new Intl.DateTimeFormat(locale,{dateStyle:'short',timeStyle:'medium'});
+  for(const key of ['accounts','devices','sessions','controlSessions']){
+   $('#mouse-control-'+key).textContent=Number.isSafeInteger(data[key])&&data[key]>=0?number.format(data[key]):'—';
+  }
+  $('#mouse-control-asof').textContent=tr('Данные на ','Updated ')+date.format(data.serverTime);
+  const name=$('#mouse-control-name');
+  if(first||action==='control-profile'||name.value===session.name)name.value=data.name;
+  session.name=data.name;
+  $('#mouse-control-revoke').disabled=!(data.controlSessions>1);
+  const events=new Map([['login',tr('Вход','Sign-in')],['logout',tr('Выход','Sign-out')],['rename',tr('Смена имени','Name changed')],['revoke-others',tr('Завершение других сеансов','Other sessions ended')],['denied',tr('Отказ в доступе','Access denied')]]);
+  const log=$('#mouse-control-audit');log.replaceChildren();
+  if(Array.isArray(data.audit))for(const row of data.audit){
+   if(!Number.isSafeInteger(row?.at)||Math.abs(row.at)>8640000000000000)continue;
+   const item=document.createElement('li'),label=document.createElement('span'),timestamp=document.createElement('time');
+   label.textContent=events.get(row.event)||tr('Событие','Event');timestamp.textContent=date.format(row.at);item.append(label,timestamp);log.append(item);
+  }
+  if(!log.children.length)log.textContent=tr('Нет записей.','No entries.');
+  schedule(session);
+  if(first)openSection(session,'overview');
+ }
+ async function controlAction(session,action,payload={}){
+  if(!current(session)||session.saving)return;
+  session.saving=true;
+  const controls=panel.querySelectorAll('#mouse-control-refresh,#mouse-control-profile button,#mouse-control-name,#mouse-control-accept');
+  for(const item of controls)item.disabled=true;
+  $('#mouse-control-status').textContent='';
+  try{
+   const started=Date.now(),data=await N.account(action,payload);
+   showDashboard(session,data,started,action);
+   if(current(session)&&action!=='control-dashboard')$('#mouse-control-status').textContent=action==='control-profile'?tr('Имя сохранено.','Name saved.'):tr('Другие сеансы завершены.','Other sessions ended.');
+  }catch{if(current(session))leaveControl(ended());}
+  finally{session.saving=false;for(const item of controls)item.disabled=false;}
+ }
+ function startControl(credentials){
+  const started=Date.now(),session={active:false,until:started+300000,disposers:[],mounted:new Set()};
+  control=session;serial++;busy=true;notice();render();schedule(session);
+  if(!current(session))return;
+  N.account('control-login',credentials).then(data=>{
+   if(!current(session))return;
+   busy=false;
+   showDashboard(session,data,started,'control-login');
+  }).catch(()=>{
+   if(!current(session))return;
+   discardControl();mode=state?.phase==='authenticated'?'other':'login';loginId.value='1';render();notice(failed(),true);loginPassword.focus();
+  });
+ }
+
  function render(){
   container.hidden=!opened||!!m.privateMode;if(container.hidden)return;
+  if(control?.active)return;
+  const other=mode==='other';
+  $('#mouse-account-sync').hidden=other;
+  $('#mouse-account-another').hidden=state?.phase!=='authenticated'||!(state.accountId>=2);
+  $('#mouse-account-another').textContent=tr('Войти с другим ID','Sign in with another ID');
+  loginForm.querySelector('[data-account-mode="recover"]').hidden=other||!loginExtra.hidden;
+  void loadBenefits();
   const available=!!state?.available,working=busy||state?.busy===true||historySwitching,authenticated=state?.phase==='authenticated',locked=state?.phase==='locked';
-  $('#mouse-account-intro').hidden=authenticated||locked||recoveryPending||mode!=='guest';$('#mouse-account-form-card').hidden=recoveryPending||!['login','register','recover','locked'].includes(mode);
-  for(const name of ['login','register','recover','unlock'])$('#mouse-account-'+name).hidden=mode!==(name==='unlock'?'locked':name);
-  $('#mouse-account-recovery').hidden=!recoveryPending;$('#mouse-recovery-id').textContent=recoveryPending&&state?.accountId?'Mouse ID: '+state.accountId:'';$('#mouse-account-details').hidden=!authenticated||recoveryPending;$('#mouse-account-devices-card').hidden=!authenticated||recoveryPending;
+  $('#mouse-account-intro').hidden=authenticated||locked||recoveryPending||mode!=='guest';$('#mouse-account-form-card').hidden=recoveryPending||!['login','other','register','recover','locked'].includes(mode);
+  for(const name of ['login','register','recover','unlock'])$('#mouse-account-'+name).hidden=(other?'login':mode)!==(name==='unlock'?'locked':name);
+  $('#mouse-account-recovery').hidden=!recoveryPending;$('#mouse-recovery-id').textContent=recoveryPending&&state?.accountId?'Mouse ID: '+state.accountId:'';$('#mouse-account-details').hidden=other||!authenticated||recoveryPending;$('#mouse-account-devices-card').hidden=other||!authenticated||recoveryPending;
   $('#mouse-account-title').textContent=state?.accountId?tr('Твой Mouse ID: ','Your Mouse ID: ')+state.accountId:'Mouse ID';$('#mouse-account-device-label').textContent=state?.deviceName?tr('Устройство: ','Device: ')+state.deviceName:'';$('#mouse-unlock-label').textContent=state?.accountId?'Mouse ID: '+state.accountId:'';
   const touchReason=state?.touchIdReason||'';$('#mouse-touch-unavailable').hidden=!authenticated||!state?.touchIdEnabled||state?.touchIdAvailable===true;$('#mouse-touch-unavailable').textContent=touchReason==='MOUSE_TOUCH_ID_NOT_READY'?tr('Touch ID не настроен или недоступен на этом устройстве.','Touch ID is not configured or unavailable on this device.'):touchReason==='MOUSE_TOUCH_ID_KEYCHAIN_ENTITLEMENT'||touchReason==='MOUSE_TOUCH_ID_UNAVAILABLE'?tr('Touch ID недоступен в этой сборке.','Touch ID is unavailable in this build.'):tr('Touch ID недоступен на этом устройстве или в этой сборке.','Touch ID is unavailable on this device or in this build.');$('#mouse-touch-setting').hidden=true;$('#mouse-touch-enabled').checked=state?.touchIdEnabled===true;$('#mouse-touch-unlock').hidden=state?.touchIdAvailable!==true||state?.touchIdEnabled!==true;
   $('#mouse-account-reconnect').hidden=!authenticated||state.networkAuthenticated!==false;$('#mouse-account-reconnect').textContent=tr('Восстановить подключение','Reconnect');
@@ -102,17 +381,19 @@ globalThis.createMouseAccountUI=({N,model:m,container,onProfile,status})=>{
   $('#mouse-account-edit-profile').disabled=working;for(const id of ['ack','copy','download'])$('#mouse-recovery-'+id).disabled=working||!recoveryPending;
   $('#mouse-register-mouse').textContent=tr('Выбрать Мауса','Choose a Mouse');$('#mouse-register-mouse').hidden=typeof globalThis.createMouseAvatarPicker!=='function';
   $('#mouse-account-choose-mouse').textContent=tr('Выбрать Мауса','Choose a Mouse');$('#mouse-account-choose-mouse').hidden=typeof globalThis.createMouseAvatarPicker!=='function';$('#mouse-account-choose-mouse').disabled=working||typeof N.profile!=='function';
-  renderDevices();renderHistory(working,authenticated);void loadHistory();
+  syncLoginKey();renderDevices();renderHistory(working,authenticated&&!other);if(!other)void loadHistory();
  }
  function cancelPending(){if(busy&&state?.phase!=='authenticated'&&['register','login','recover','unlock'].includes(pendingAction)&&!recoveryPending)void N.account('cancel').catch(()=>{});pendingAction='';}
- function select(next){cancelPending();serial++;busy=false;clearSecrets();notice();mode=next;reauthRequested=next==='locked';render();container.querySelector('form:not([hidden]) input')?.focus({preventScroll:true});}
+ function select(next){
+  if(next==='other'||mode==='other'){loginId.value='';if(next==='guest')next='authenticated';}
+  discardControl();cancelPending();serial++;busy=false;clearSecrets();notice();mode=next;reauthRequested=next==='locked';render();container.querySelector('form:not([hidden]) input')?.focus({preventScroll:true});}
  async function refresh(){
-  if(!opened||m.privateMode||typeof N.account!=='function')return;const ticket=++serial;
+  if(!opened||m.privateMode||control||typeof N.account!=='function')return;const ticket=++serial;
   try{const value=await N.account('state');if(ticket!==serial||!opened||m.privateMode)return;apply(value);notice(state?.available?'':state?.message||tr('Mouse ID пока недоступен. Браузер продолжает работать без аккаунта.','Mouse ID is unavailable. You can keep browsing without an account.'));}
   catch{if(ticket===serial&&opened)notice(tr('Не удалось получить состояние Mouse ID.','Could not load Mouse ID status.'),true);}
  }
  async function run(action,payload={}){
-  if(!opened||m.privateMode||busy||state?.busy===true||typeof N.account!=='function')return;
+  if(!opened||m.privateMode||control||busy||state?.busy===true||typeof N.account!=='function')return;
   const ticket=++serial;busy=true;pendingAction=action;if(['register','login','unlock','recover','logout','cancel'].includes(action))resetHistory();notice();if(action==='copy-recovery'||action==='download-recovery')recoveryFeedback();render();
   try{const value=await N.account(action,payload);if(ticket!==serial||!opened||m.privateMode)return;
    if(action==='copy-recovery'||action==='download-recovery'){if(value?.ok!==true)throw Error(tr('Не удалось сохранить код. Попробуй ещё раз.','Could not save the code. Please try again.'));recoveryFeedback(action==='copy-recovery'?tr('Скопировано','Copied'):tr('Файл сохранён в загрузки','File saved to Downloads'));}
@@ -127,13 +408,13 @@ globalThis.createMouseAccountUI=({N,model:m,container,onProfile,status})=>{
  function password(value,confirm){const length=Array.from(value).length;if(length<15||length>128)throw Error(tr('Пароль должен содержать от 15 до 128 символов.','Use a password with 15 to 128 characters.'));if(confirm!==undefined&&value!==confirm)throw Error(tr('Пароли не совпадают.','The passwords do not match.'));return value;}
  function accountId(value){if(!/^[1-9]\d{0,15}$/.test(value)||!Number.isSafeInteger(Number(value)))throw Error(tr('Введи свой числовой Mouse ID.','Enter your numeric Mouse ID.'));return Number(value);}
  function submit(form,build,action){form.onsubmit=event=>{event.preventDefault();if(busy||state?.busy===true)return;hidePasswords();let payload;try{payload=build();}catch(e){notice(e.message,true);return;}clearPasswords(form);void run(action,payload);};}
- submit($('#mouse-account-register'),()=>{const name=$('#mouse-register-name').value.trim();if(!name)throw Error(tr('Укажи имя.','Enter your name.'));const payload={name,password:password($('#mouse-register-password').value,$('#mouse-register-confirm').value)},code=$('#mouse-owner-code').value.trim();if(code)payload.ownerActivationCode=code;return payload;},'register');
- submit($('#mouse-account-login'),()=>({accountId:accountId($('#mouse-login-id').value.trim()),password:$('#mouse-login-password').value}),'login');
- submit($('#mouse-account-recover'),()=>({accountId:accountId($('#mouse-recover-id').value.trim()),recoveryKey:$('#mouse-recover-key').value.trim(),password:password($('#mouse-recover-password').value,$('#mouse-recover-confirm').value)}),'recover');
+ submit($('#mouse-account-register'),()=>{const name=$('#mouse-register-name').value.trim();if(!name)throw Error(tr('Укажи имя.','Enter your name.'));return{name,password:password($('#mouse-register-password').value,$('#mouse-register-confirm').value)};},'register');
+ submit($('#mouse-account-recover'),()=>{const id=accountId($('#mouse-recover-id').value.trim());if(id===1)throw Error(tr('Не удалось восстановить доступ.','Could not recover this account.'));return{accountId:id,recoveryKey:$('#mouse-recover-key').value.trim(),password:password($('#mouse-recover-password').value,$('#mouse-recover-confirm').value)};},'recover');
  submit($('#mouse-account-unlock'),()=>({password:$('#mouse-unlock-password').value}),'unlock');
  for(const button of container.querySelectorAll('[data-account-mode]'))button.onclick=()=>select(button.dataset.accountMode);
  for(const button of container.querySelectorAll('[data-password-toggle]')){button.onpointerdown=event=>{if(event.button===0)event.preventDefault();};button.onclick=()=>{const input=$('#'+button.dataset.passwordToggle);passwordVisibility(input,input.type==='password',{focus:true});};}
  for(const button of container.querySelectorAll('[data-account-logout]'))button.onclick=()=>{clearForms();void run('logout');};
+ $('#mouse-account-another').onclick=()=>{if(opened&&!m.privateMode&&!busy&&!control&&!recoveryPending&&state?.phase==='authenticated'&&state.accountId>=2)select('other');};
  $('#mouse-account-reconnect').onclick=()=>select('locked');
  $('#mouse-workspace-later').onclick=()=>{historyDismissed=true;render();};$('#mouse-workspace-refresh').onclick=()=>{resetHistory();render();};
  $('#mouse-touch-unlock').onclick=()=>{clearSecrets();void run('unlock',{touchId:true});};$('#mouse-touch-enabled').onchange=event=>run('set-touch-id',{enabled:event.target.checked});
@@ -141,10 +422,10 @@ globalThis.createMouseAccountUI=({N,model:m,container,onProfile,status})=>{
  $('#mouse-recovery-copy').onclick=()=>run('copy-recovery');$('#mouse-recovery-download').onclick=()=>run('download-recovery');
  $('#mouse-account-edit-profile').onclick=()=>onProfile?.({edit:true});$('#mouse-register-mouse').onclick=()=>{if(!busy&&!m.privateMode&&typeof N.profile==='function')return onProfile?.({avatar:true});};$('#mouse-register-avatar').onclick=async()=>{if(busy||m.privateMode||typeof N.profile!=='function')return;try{await N.profile('choose-avatar');onProfile?.();}catch(e){notice(e.message,true);}};
  $('#mouse-account-choose-mouse').onclick=()=>{if(!busy&&!m.privateMode&&typeof N.profile==='function')return onProfile?.({avatar:true});};
- container.addEventListener('keydown',event=>{if(event.key==='Escape'&&!busy&&['login','register','recover'].includes(mode)){event.preventDefault();event.stopPropagation();select('guest');}});
+ container.addEventListener('keydown',event=>{if(event.key==='Escape'&&!busy&&['login','other','register','recover'].includes(mode)){event.preventDefault();event.stopPropagation();select('guest');}});
  N.onAccount?.(value=>{if(opened&&!m.privateMode)apply(value);});
  function sync(){if(m.privateMode){close({discard:true});return;}render();}
- async function open({mode:requested}={}){if(m.privateMode){close({discard:true});return;}opened=true;resetHistory();state=null;recoveryPending=false;reauthRequested=false;if(['login','register'].includes(requested))mode=requested;clearSecrets();globalThis.addEventListener?.('blur',hidePasswords);globalThis.addEventListener?.('visibilitychange',pageVisibility,true);notice(tr('Проверяем Mouse ID…','Checking Mouse ID…'));render();await refresh();}
- function close({discard=false}={}){if(discard||m.privateMode)cancelPending();opened=false;resetHistory();reauthRequested=false;serial++;busy=false;pendingAction='';recoveryPending=false;state=null;clearSecrets();globalThis.removeEventListener?.('blur',hidePasswords);globalThis.removeEventListener?.('visibilitychange',pageVisibility,true);if(discard||m.privateMode){mode='guest';clearForms();}container.hidden=true;notice();}
+ async function open({mode:requested}={}){discardControl();clearBenefits();if(m.privateMode){close({discard:true});return;}opened=true;resetHistory();state=null;recoveryPending=false;reauthRequested=false;if(['login','register'].includes(requested))mode=requested;clearSecrets();globalThis.addEventListener?.('blur',hidePasswords);globalThis.addEventListener?.('pagehide',leaveControl);globalThis.addEventListener?.('visibilitychange',pageVisibility,true);notice(tr('Проверяем Mouse ID…','Checking Mouse ID…'));render();await refresh();}
+ function close({discard=false}={}){discardControl();clearBenefits();if(mode==='other'){mode='guest';loginId.value='';}if(discard||m.privateMode)cancelPending();opened=false;resetHistory();reauthRequested=false;serial++;busy=false;pendingAction='';recoveryPending=false;state=null;clearSecrets();globalThis.removeEventListener?.('blur',hidePasswords);globalThis.removeEventListener?.('pagehide',leaveControl);globalThis.removeEventListener?.('visibilitychange',pageVisibility,true);if(discard||m.privateMode){mode='guest';clearForms();}container.hidden=true;notice();}
  return{open,close,sync,refresh,isOpen:()=>opened};
 };

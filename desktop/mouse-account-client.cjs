@@ -11,7 +11,7 @@ const {accountId,readPrivateJSON,writePrivateJSON}=require('./mouse-profile-cont
 const TOKEN=/^[A-Za-z0-9_-]{43}$/;
 const MAX_RESPONSE=3*1024*1024;
 function failure(code,message,status){const error=Error(message);error.code=code;if(status)error.status=status;return error;}
-const messages={AUTH_FAILED:'Неверный Mouse ID, пароль или код восстановления.',AUTH_REQUIRED:'Войдите в Mouse ID.',SESSION_EXPIRED:'Войдите в Mouse ID ещё раз.',DEVICE_REVOKED:'Это устройство отключено от Mouse ID.',PASSWORD_WEAK:'Нужен пароль от 15 до 128 символов. Выберите менее распространённый пароль.',PASSWORD_POLICY:'Нужен пароль от 15 до 128 символов.',PASSWORD_TOO_COMMON:'Этот пароль слишком распространён. Выберите длинную личную фразу.',INVALID_PASSWORD:'Нужен пароль от 15 до 128 символов.',RECOVERY_FAILED:'Проверьте Mouse ID и код восстановления.',RATE_LIMITED:'Слишком много попыток. Подождите и повторите вход.',SERVICE_BUSY:'Сервис занят. Повторите через минуту.',AUTH_BUSY:'Сервис входа занят. Повторите через минуту.',ACCOUNT_CAPACITY:'Сервис Mouse ID временно достиг лимита хранения. Локальные данные сохранены.',DEVICE_LIMIT:'Достигнут лимит устройств. Отключите ненужное устройство в Mouse ID.',REGISTRATION_RETRY:'Регистрация уже обрабатывается. Повторите с теми же данными.',AVATAR_INVALID:'Не удалось принять фото. Выберите его заново в настройках.',AVATAR_MISMATCH:'Фото изменилось во время регистрации. Повторите попытку.',OWNER_UNAVAILABLE:'Mouse ID 1 уже активирован. Используйте вход.',OWNER_PROOF_REQUIRED:'Проверьте код активации владельца.'};
+const messages={AUTH_FAILED:'Неверный Mouse ID, пароль или код восстановления.',AUTH_REQUIRED:'Войдите в Mouse ID.',SESSION_EXPIRED:'Войдите в Mouse ID ещё раз.',DEVICE_REVOKED:'Это устройство отключено от Mouse ID.',PASSWORD_WEAK:'Нужен пароль от 15 до 128 символов. Выберите менее распространённый пароль.',PASSWORD_POLICY:'Нужен пароль от 15 до 128 символов.',PASSWORD_TOO_COMMON:'Этот пароль слишком распространён. Выберите длинную личную фразу.',INVALID_PASSWORD:'Нужен пароль от 15 до 128 символов.',RECOVERY_FAILED:'Проверьте Mouse ID и код восстановления.',RATE_LIMITED:'Слишком много попыток. Подождите и повторите вход.',SERVICE_BUSY:'Сервис занят. Повторите через минуту.',AUTH_BUSY:'Сервис входа занят. Повторите через минуту.',ACCOUNT_CAPACITY:'Сервис Mouse ID временно достиг лимита хранения. Локальные данные сохранены.',DEVICE_LIMIT:'Достигнут лимит устройств. Отключите ненужное устройство в Mouse ID.',REGISTRATION_RETRY:'Регистрация уже обрабатывается. Повторите с теми же данными.',AVATAR_INVALID:'Не удалось принять фото. Выберите его заново в настройках.',AVATAR_MISMATCH:'Фото изменилось во время регистрации. Повторите попытку.'};
 Object.assign(messages,{ID_REQUESTS_CODE_ONLY:'После отказов подключение по Mouse ID временно приостановлено. Используйте код приглашения.',CONNECTION_REQUEST_EXPIRED:'Запрос подключения истёк. Создайте новый.',CONNECTION_REQUEST_CONFLICT:'По запросу подключения уже принято другое решение.'});
 Object.assign(messages,{AVATAR_PRESET_INVALID:'Такого Мауса нет в коллекции.',AVATAR_LOCKED:'Войдите в один Mouse ID на двух устройствах, чтобы открыть этого Мауса.',AVATAR_CATALOG_UNAVAILABLE:'Коллекция Маусов пока недоступна. Твой прежний аватар сохранён.'});
 function nativeJSON({origin,pathname,method,body,bearer,signal,allowLoopback=false,timeout=12000}){
@@ -52,6 +52,7 @@ class MouseAccountClient{
   if(await fs.lstat(this.signoutFile).then(()=>true,error=>{if(error.code==='ENOENT')return false;throw error;}))return;
   const saved=await readPrivateJSON(this.filename);if(!saved)return;
   if(saved.v!==1||!saved.account||!Number.isSafeInteger(saved.account.id)||saved.account.id<1||!['os','keychain'].includes(saved.storage))throw failure('ACCOUNT_STORAGE','Повреждены локальные данные входа Mouse ID.');
+  if(saved.account.id===1)throw failure('ACCOUNT_PROOF_INVALID','Профиль Mouse ID не совпадает с подписью сервера.'); // ID 1 never restores as an ordinary profile.
   // Local ownership survives network credential/certificate expiry. It still
   // comes from this device's pinned, signed account proof; Flash and HTTP keep
   // their separate fresh-proof/access-token checks.
@@ -116,7 +117,7 @@ class MouseAccountClient{
   });
  }
  async accept(value,{identity,expectedId,recovery=false,registration=false,preserveRecovery=false,persist=true,clearSignoutIntent=false,serial=this.logoutSerial}={}){
-  const tokens=this.tokenValue(value),claims=this.verifyOwn(value,identity||await this.getIdentity());if(expectedId&&claims.accountId!==expectedId)throw failure('ACCOUNT_PROOF_INVALID','Сервер вернул другой Mouse ID.');
+  const tokens=this.tokenValue(value),claims=this.verifyOwn(value,identity||await this.getIdentity());if(claims.accountId===1||(expectedId&&claims.accountId!==expectedId))throw failure('ACCOUNT_PROOF_INVALID','Сервер вернул другой Mouse ID.');
   if(serial!==this.logoutSerial)throw failure('ACCOUNT_CANCELLED','Действие отменено.');
   if(recovery&&!TOKEN.test(value.recoveryCode))throw failure('ACCOUNT_RESPONSE','Сервис не вернул код восстановления.');
   this.tokens=tokens;this.record={v:1,account:clone(value.account),certificate:clone(value.certificate),storage:this.touchIdEnabled?'keychain':'os'};this.phase='authenticated';
@@ -221,6 +222,13 @@ class MouseAccountClient{
   if(action==='logout')return this.logout();
   try{await this.ready;}catch(error){if(!['state','login','recover'].includes(action))throw error;}
   if(action==='state')return this.state();
+  if(action==='benefits'){
+    const id=this.snapshot()?.accountId;
+    if(!id||!this.canUse()||id===1)throw failure('AUTH_REQUIRED',messages.AUTH_REQUIRED);
+    const reply=await this.request('GET','/benefits',undefined,{expectedAccountId:id});
+    if(reply.id!==id||this.snapshot()?.accountId!==id)throw failure('AUTH_REQUIRED',messages.AUTH_REQUIRED);
+    return reply;
+  }
   if(!this.canUse())throw failure('ACCOUNT_PRIVATE','Mouse ID недоступен в инкогнито или при завершении работы.');
   if(!this.configured())throw failure('ACCOUNT_UNAVAILABLE','Сервис Mouse ID ещё не подключён.');
   if(this.busy||this.loggingOut)throw failure('ACCOUNT_BUSY','Дождитесь предыдущего действия Mouse ID.');
@@ -240,16 +248,17 @@ class MouseAccountClient{
    if(!['register','login','unlock','recover'].includes(action))throw failure('ACCOUNT_ACTION','Неизвестное действие Mouse ID.');
    const password=String(payload.password||'').normalize('NFC');if([...password].length<15||[...password].length>128)throw failure('INVALID_PASSWORD',messages.INVALID_PASSWORD);
    const registration=action==='register',recovery=action==='recover',id=registration?null:accountId(action==='unlock'?this.record?.account?.id:Number(payload.accountId));
+   if(id===1||Object.hasOwn(payload,'ownerActivationCode')||Object.hasOwn(payload,'ownerBootstrapSecret'))throw failure('AUTH_FAILED',messages.AUTH_FAILED);
    await this.beforeAuthenticate(id,{registration,recovery});
    let registrationId,profile;
    if(registration){
     const pending=await readPrivateJSON(this.registrationFile,4096);registrationId=TOKEN.test(pending?.registrationId)?pending.registrationId:randomBytes(32).toString('base64url');
     profile={name:profileName(payload.name),avatarHash:avatarHash(localProfile.avatar??null)};await this.serializeStorage(async()=>{if(serial!==this.logoutSerial)throw failure('ACCOUNT_CANCELLED','Действие отменено.');await writePrivateJSON(this.registrationFile,{v:1,registrationId});});
    }
-   const operation=registration?(payload.ownerActivationCode?'claim-owner':'register'):recovery?'recover':'login';
+   const operation=registration?'register':recovery?'recover':'login';
    const signed=await this.challenge(operation,{id,profile,registrationId});
    if(epoch!==this.epoch)throw failure('ACCOUNT_CANCELLED','Действие отменено.');
-   const request={challengeId:signed.challengeId,signature:signed.signature,...(recovery?{recoveryCode:payload.recoveryKey,newPassword:password}:{password}),...(registration?{avatar:localProfile.avatar??null,...(payload.ownerActivationCode?{ownerBootstrapSecret:payload.ownerActivationCode}:{})}:{})};
+   const request={challengeId:signed.challengeId,signature:signed.signature,...(recovery?{recoveryCode:payload.recoveryKey,newPassword:password}:{password}),...(registration?{avatar:localProfile.avatar??null}:{})};
    const value=await this.raw('POST','/'+operation,request);
    if(serial!==this.logoutSerial||epoch!==this.epoch&&!registration&&!recovery){await this.raw('POST','/logout',{},value.accessToken).catch(()=>{});throw failure('ACCOUNT_CANCELLED','Действие отменено.');}
    // A registration that completed while its panel closed remains pending

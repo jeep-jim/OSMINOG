@@ -1,0 +1,108 @@
+'use strict';
+
+// All service strings are rendered as text. Icons are inert inline PNGs or
+// plain short labels. We never probe a partner domain before an explicit click.
+globalThis.createMouseRecommendations = ({N,navigate,tr,locale,make,button,settings}) => {
+  const action = (name, fields) => N.start('recommendations',{action:name,...fields});
+  let controls;
+  function preferences(value) {
+    if (!value) return;
+    if (!controls || controls.locale !== locale()) {
+      const group = make('div','home-recommendation-prefs');
+      const show = make('input'), measure = make('input'), region = make('select');
+      const check = (input, text) => {
+        input.type='checkbox';
+        const row=make('label','home-recent-check');
+        row.append(input,make('span','',text));
+        return row;
+      };
+      const label = make('label','',tr('Страна рекомендаций','Recommendations region'));
+      const names = new Intl.DisplayNames([locale()],{type:'region'});
+      const option = (code,text) => {const node=make('option','',text);node.value=code;region.append(node);};
+      option('*',tr('Все страны','All countries'));
+      const countries = globalThis.MouseCountries.map(code=>[code,names.of(code)]);
+      countries.sort((a,b)=>a[1].localeCompare(b[1],locale()));
+      for (const [code,name] of countries) option(code,name);
+      label.append(region);
+      const restore = button(tr('Вернуть скрытые плитки','Restore hidden tiles'),()=>action('restore'),'home-restore-recommendations');
+      const note = make('p','hint',tr('Mouse получает список по коду страны. Партнёрские ссылки могут приносить Mouse доход.',
+        'Mouse loads a list for your country code. Mouse may earn money from partner links.'));
+      const report = error=>{settings.querySelector('#start-background-error').textContent=error.message;};
+      region.onchange=()=>action('region',{country:region.value}).catch(report);
+      show.onchange=()=>action('show',{enabled:show.checked}).catch(report);
+      measure.onchange=()=>action('analytics',{measure:measure.checked}).catch(report);
+      group.append(check(show,tr('Рекомендованные сайты','Recommended sites')),label,note,
+        check(measure,tr('Разрешить подсчёт переходов по плиткам без Mouse ID','Allow click counts without a Mouse ID')),restore);
+      if (controls) controls.group.replaceWith(group);
+      else settings.querySelector('.dialog-content').append(group);
+      controls={show,measure,region,restore,group,locale:locale()};
+    }
+    const {show,measure,region,restore}=controls;
+    show.checked=value.enabled;
+    measure.checked=value.measure;
+    region.value=value.country;
+    region.disabled=measure.disabled=!value.enabled;
+    restore.hidden=!value.hiddenCount;
+  }
+  function paint(root,info,value) {
+    let section=root.querySelector('.home-recommendations');
+    if (!value || !value.enabled || !value.tiles.length) {
+      section?.remove();
+      info.recommendationKey=null;
+      return;
+    }
+    const {scope,revision,country,tiles}=value;
+    const key=JSON.stringify([locale(),country,scope,revision,value.measure,tiles.map(t=>t.id)]);
+    if (section && key===info.recommendationKey) return;
+    info.recommendationKey=key;
+    if (!section) {
+      section=make('section','home-recommendations');
+      root.querySelector('.home-favorites').after(section);
+    }
+    const categories=[...new Set(tiles.map(t=>t.category).filter(Boolean))];
+    const header=make('div','home-recommendation-heading');
+    header.append(make('h2','',tr('Рекомендуем','Recommended')));
+    const grid=make('div','home-recommendation-grid');
+    const filters=[];
+    const rows=tiles.map(tile=>{
+      const id={id:tile.id,scope,revision};
+      const item=make('article','home-recommendation');
+      const open=button('',()=>{
+        if(value.measure) void action('visit',id).catch(()=>{});
+        return navigate(tile.url,info.pane);
+      },'recommendation-open');
+      const host=new URL(tile.url).hostname;
+      open.title=tile.label+' · '+host;
+      const icon=make('span','recommendation-logo');
+      icon.setAttribute('aria-hidden','true');
+      if (tile.icon.startsWith('data:image/png;base64,')) {
+        const image=make('img');image.alt='';image.draggable=false;image.src=tile.icon;icon.append(image);
+      } else icon.textContent=tile.icon || [...tile.label][0].toUpperCase();
+      const copy=make('span','recommendation-copy');
+      const partner=tile.partner?tr('Партнёр','Partner'):'';
+      copy.append(make('strong','',tile.label), make('small','',host.replace(/^www\./,'')));
+      if(partner) copy.append(make('span','recommendation-tag',partner));
+      open.append(icon,copy);
+      const hide=button('×',()=>action('hide',id),'recommendation-dismiss');
+      hide.title=tr('Скрыть плитку','Hide tile')+' · '+tile.label;hide.setAttribute('aria-label',hide.title);
+      item.append(open,hide);grid.append(item);
+      return {item,category:tile.category};
+    });
+    function choose(category) {
+      info.recCategory=category;
+      for (const filter of filters) filter.element.setAttribute('aria-pressed',String(category===filter.category));
+      for (const row of rows) row.item.hidden=!!category && category!==row.category;
+    }
+    if (categories.length) {
+      const list=make('div','recommendation-filters');
+      for (const category of ['',...categories]) {
+        const element=button(category||tr('Все','All'),()=>choose(category),'recommendation-filter');
+        filters.push({element,category});list.append(element);
+      }
+      header.append(list);
+    }
+    choose(categories.includes(info.recCategory)?info.recCategory:'');
+    section.replaceChildren(header,grid);
+  }
+  return {paint,preferences};
+};

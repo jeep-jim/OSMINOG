@@ -27,31 +27,30 @@ test('SQLite reserves owner 1, persists ordinary IDs and hashed credentials acro
   assert.equal(f.service.serverPublicKey, publicKey); assert.equal(f.service.me(auth(f, a)).account.id, 2);
   assert.equal((await login(f, device(), 2)).account.id, 2);
   const raw = fs.readFileSync(path.join(f.directory, 'accounts.sqlite'));
-  for (const secret of [PASSWORD, a.accessToken, a.refreshToken, a.recoveryCode, f.config.ownerBootstrapSecret]) assert.equal(raw.includes(Buffer.from(secret)), false);
+  for (const secret of [PASSWORD, a.accessToken, a.refreshToken, a.recoveryCode]) assert.equal(raw.includes(Buffer.from(secret)), false);
   assert.equal(fs.statSync(f.directory).mode & 0o777, 0o700);
   assert.equal(fs.statSync(path.join(f.directory, 'accounts.sqlite')).mode & 0o777, 0o600);
 });
 
-test('owner bootstrap needs device proof, burns failed challenges and cannot be reused', async t => {
+test('legacy bootstrap is retired and arbitrary IDs cannot be registered', async t => {
   const f = setup(t), dev = device();
-  const c = challenge(f.service, dev, 'claim-owner', {context: f.context()});
-  const bad = {challengeId: c.challengeId, signature: c.signature, password: PASSWORD, avatar: null, ownerBootstrapSecret: randomBytes(32).toString('base64url')};
-  await assert.rejects(f.service.register(bad, f.context(), {owner: true}), code('AUTH_FAILED'));
-  await assert.rejects(f.service.register({...bad, ownerBootstrapSecret: f.config.ownerBootstrapSecret}, f.context(), {owner: true}), code('AUTH_FAILED'));
-  const owner = await register(f, dev, {owner: true}); assert.equal(owner.account.id, 1);
+  f.service.run("INSERT INTO meta(key,value) VALUES('bootstrap_hash','obsolete')");
   f.reopen();
   assert.equal(f.service.get("SELECT value FROM meta WHERE key='bootstrap_hash'"), undefined);
-  await assert.rejects(register(f, device(), {owner: true}), code('AUTH_FAILED'));
+  assert.throws(() => challenge(f.service, dev, 'claim-owner', {context: f.context()}), code('AUTH_FAILED'));
+  const c = challenge(f.service, dev, 'register', {context: f.context()});
+  const legacy = {challengeId: c.challengeId, signature: c.signature, password: PASSWORD, avatar: null, ownerBootstrapSecret: randomBytes(32).toString('base64url')};
+  await assert.rejects(f.service.register(legacy, f.context()), code('INVALID_REQUEST'));
+  assert.equal(f.service.get('SELECT status FROM accounts WHERE id=1').status, 'reserved');
   const signed = challenge(f.service, device(), 'register', {context: f.context()});
   await assert.rejects(f.service.register({challengeId: signed.challengeId, signature: signed.signature, password: PASSWORD, avatar: null, accountId: 1}, f.context()), code('INVALID_REQUEST'));
 });
 
 test('a lost registration response is retried by signed registrationId without duplicate account or plaintext recovery cache', async t => {
   const f = setup(t), dev = device(), registrationId = randomBytes(32).toString('base64url');
-  async function attempt({owner = false, id = registrationId, password = PASSWORD, currentDevice = dev} = {}) {
-    const c = challenge(f.service, currentDevice, owner ? 'claim-owner' : 'register', {registrationId: id, context: f.context()});
-    return f.service.register({challengeId: c.challengeId, signature: c.signature, password, avatar: null,
-      ...(owner ? {ownerBootstrapSecret: f.config.ownerBootstrapSecret} : {})}, f.context(), {owner});
+  async function attempt({password = PASSWORD, currentDevice = dev} = {}) {
+    const c = challenge(f.service, currentDevice, 'register', {registrationId, context: f.context()});
+    return f.service.register({challengeId: c.challengeId, signature: c.signature, password, avatar: null}, f.context());
   }
   const lost = await attempt(); f.reopen();
   const retried = await attempt();
@@ -60,10 +59,7 @@ test('a lost registration response is retried by signed registrationId without d
   assert.throws(() => auth(f, lost), code('AUTH_REQUIRED'));
   await assert.rejects(attempt({currentDevice: device()}), code('AUTH_FAILED'));
   await assert.rejects(attempt({password: 'an incorrect but adequate length password'}), code('AUTH_FAILED'));
-  const ownerRegistration = randomBytes(32).toString('base64url');
-  const ownerLost = await attempt({owner: true, id: ownerRegistration});
-  const ownerRetried = await attempt({owner: true, id: ownerRegistration});
-  assert.equal(ownerLost.account.id, 1); assert.equal(ownerRetried.account.id, 1);
+  assert.equal(f.service.get('SELECT status FROM accounts WHERE id=1').status, 'reserved');
 });
 
 test('v2 challenge and certificate bind account action, device encryption key, profile and pinned issuer', async t => {
@@ -203,12 +199,12 @@ test('concurrent password hashes are bounded and the rate limiter cannot be rese
   now = 101; rates.take('login', 'third', 1, 100); assert.equal(rates.buckets.size, 1);
 });
 
-test('account capacity still leaves owner 1 claimable and concurrent registrations allocate distinct IDs', async t => {
+test('account capacity still leaves owner 1 reserved and concurrent registrations allocate distinct IDs', async t => {
   const f = setup(t, {maxAccounts: 3});
   const two = await Promise.all([register(f), register(f)]);
   assert.deepEqual(two.map(value => value.account.id).sort(), [2, 3]);
   await assert.rejects(register(f), code('ACCOUNT_CAPACITY'));
-  assert.equal((await register(f, device(), {owner: true})).account.id, 1);
+  assert.equal(f.service.get('SELECT status FROM accounts WHERE id=1').status, 'reserved');
 });
 
 test('strict lightweight sync persists with CAS conflict and rejects files, cookies, credentials and cross-account reads', async t => {
