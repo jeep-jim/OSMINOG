@@ -1,16 +1,18 @@
 # Mouse — рабочая сводка
 
+13.12. [Голос](docs/desktop/voice-ru/README.md) 242 сценария. Тест Mac/Win87 25/25, 162→652 фразы. Имя из Mouse ID. Без релиза. Далее живая речь.
+
 **13.12. [Mac/Windows87](docs/desktop/2026-12-13-mouse87.md)** опубликованы. Длинные ответы, снимок комнаты, PNG, настройки. 86→87 и сайт прошли. Проверить реальный Google.
 Mac e8a42bdb0d55753b353fbe7a0da48e41adc98f5a/49069448367 363d882e42477512e7314e0e4086099f58920780/49070910680
 Win 8fa8108524c68016c157a817c0c71409debeb40c/49069450260 8425739940bf158715a8a1ee2aae586545ccbe22/49071867468
 
-[86](docs/desktop/2026-12-13-mouse86.md) 85→86 и сайт 11:48 KRAT проверены. Перевод, ИИ в окнах, логотипы, мессенджеры. Проверить чаты.
+[86](docs/desktop/2026-12-13-mouse86.md) 85→86, сайт 11:48 KRAT OK. Перевод, ИИ, логотипы. Чаты проверить.
 
-[Mac85](docs/desktop/2026-12-13-mouse85-voice-home.md) · [Windows85](docs/desktop/2026-12-13-windows85.md) · [Сайт](docs/website/2026-11-22-mouse-black-launch.md). «Маус, я дома!» по выбору. Проверить речь. Linux позже.
+[Mac85](docs/desktop/2026-12-13-mouse85-voice-home.md) · [Windows85](docs/desktop/2026-12-13-windows85.md) · [Сайт](docs/website/2026-11-22-mouse-black-launch.md). «Маус, я дома!» опционально. Linux позже.
 
-13.12. [Голосовые](docs/desktop/2026-12-13-telegram-voice.md) Роли по беседам, голос у аватарок позже. Запись WebK и ответ проверены локально. Далее «Избранное» в Mouse, без отправки клиентам.
+13.12. [Голосовые](docs/desktop/2026-12-13-telegram-voice.md) Роли по чатам, голос у аватарок позже. WebK и ответ локально OK. Далее «Избранное», без отправки клиентам.
 
-[Mac84](docs/desktop/2026-12-13-mouse84-ai-switches.md) опубликован. Свитчи, ПКМ и права.
+[Mac84](docs/desktop/2026-12-13-mouse84-ai-switches.md) вышел. Свитчи, ПКМ, права.
 
 [Перевод страниц](docs/desktop/2026-12-12-google-page-translation.md) ПКМ, авто. Google запросил CAPTCHA. Mac83 опубликован. Установки [Win65 bc84f63d](https://github.com/jeep-jim/OSMINOG/actions/runs/48992136132). [Вход в ChatGPT](docs/desktop/2026-12-12-chatgpt-sign-in.md) и [автоответы](docs/desktop/2026-12-12-mac81-windows65-telegram.md).
 
