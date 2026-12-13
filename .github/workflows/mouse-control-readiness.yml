@@ -1,0 +1,50 @@
+name: Mouse Control availability (no changes)
+on:
+  push:
+    branches: [mouse/control-id1-tiles-20261213]
+    paths: [.github/workflows/mouse-control-readiness.yml]
+permissions:
+  contents: read
+concurrency:
+  group: mouse-645-services
+  cancel-in-progress: false
+jobs:
+  check:
+    environment: osminog-reg
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Verify only the reserved account state and aggregate counter availability
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.OSMINOG_REG_SSH_KEY }}
+          SSH_USER: ${{ vars.OSMINOG_REG_SSH_USER }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test "${SSH_USER:-osminog}" = osminog
+          test -n "$SSH_PRIVATE_KEY"
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
+          mouse65_key=$(mktemp); mouse65_hosts=$(mktemp)
+          trap 'rm -f "$mouse65_key" "$mouse65_hosts"' EXIT
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$mouse65_key"
+          unset SSH_PRIVATE_KEY
+          ssh-keygen -y -f "$mouse65_key" >/dev/null
+          printf '%s\n' '151.248.113.177 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAwiP6mOUcqHc5+Xvih7YY0Ikc7TyNsIoLoFTVx1JcSV' > "$mouse65_hosts"
+          mouse65_ssh=(-i "$mouse65_key" -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=12 -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$mouse65_hosts" -o ServerAliveInterval=15 -o ServerAliveCountMax=2)
+          timeout 60 ssh "${mouse65_ssh[@]}" osminog@151.248.113.177 'python3 -B -' <<'PY'
+          import sqlite3, pathlib, os, pwd, time
+          assert pwd.getpwuid(os.getuid()).pw_name=='osminog'
+          p=pathlib.Path('/opt/osminog/mouse-services/identity/accounts.sqlite')
+          assert p.is_file() and p.resolve()==p and p.stat().st_uid==os.getuid()
+          with sqlite3.connect(p.as_uri()+'?mode=ro',uri=True) as db:
+              db.execute('pragma query_only=ON')
+              reserve = db.execute("SELECT count(*) FROM accounts WHERE id=1 AND status='reserved' AND name='' AND avatar IS NULL AND avatar_hash IS NULL AND password_salt IS NULL AND password_hash IS NULL AND recovery_hash IS NULL").fetchone()[0]
+              empty = not db.execute('SELECT count(*) FROM devices WHERE account_id=1').fetchone()[0]
+              empty = empty and not db.execute("SELECT count(*) FROM registrations WHERE account_id=1").fetchone()[0]
+              empty = empty and not db.execute("SELECT count(*) FROM meta WHERE key='control_owner_v1'").fetchone()[0]
+              new = not (p.parent/'control-owner.json').exists()
+              print('ID1_RESERVATION_CLEAR' if reserve==1 and empty and new else 'ID1_CHECK_REQUIRED')
+          stats=pathlib.Path('/var/www/mouse.black/metrics/download-stats.js')
+          print('COUNTERS_RECENT' if os.access(stats, os.R_OK) and 0<=time.time()-stats.stat().st_mtime<600 else 'COUNTERS_UNAVAILABLE')
+          PY
