@@ -29,7 +29,7 @@ async function setup(t,{timeout=45000,seed}={}){
     isDestroyed:()=>false,isLoadingMainFrame:()=>false};
   const tab=x.tab={id:'chosen',project,visible:true,view:{webContents:wc,getVisible:()=>true}};
   const other={...tab,id:'other',view:{...tab.view,webContents:{...wc,isFocused:()=>false}}};
-  const browser={session,project,tabs:new Map([[tab.id,tab],[other.id,other]]),
+  const browser=x.browser={session,project,tabs:new Map([[tab.id,tab],[other.id,other]]),
     mouseDesktops:{bank:{members:{chosen:'room',other:'room'},current:()=>({id:'room'})}}};
   const ipcMain={handle(channel,fn){assert.equal(channel,'mouse:voice-home');x.handle=fn;},
     removeHandler(){x.handle=null;}};
@@ -44,7 +44,7 @@ async function setup(t,{timeout=45000,seed}={}){
   const win=x.win=Object.assign(new EventEmitter(),{webContents:shell,isDestroyed:()=>false,
     isMinimized:()=>!!x.minimized,isFocused:()=>true,minimize(){x.minimized=true;}});
   x.power=new EventEmitter();
-  const electron={ipcMain,powerMonitor:x.power,app:Object.assign(new EventEmitter(),{getPath:()=>dir}),
+  const electron=x.electron={ipcMain,powerMonitor:x.power,app:Object.assign(new EventEmitter(),{getPath:()=>dir}),
     shell:{openPath:async file=>{x.launches.push(file);return '';}},
     dialog:{showOpenDialog:async()=>x.choice||{canceled:true}},
     clipboard:{},Notification:class{
@@ -69,7 +69,7 @@ async function setup(t,{timeout=45000,seed}={}){
     return p;
   }
   const actions={resetClipboard(){x.resets++;}};
-  for(const kind of ['activate','voice','copy','paste'])actions[kind]=async o=>{
+  for(const kind of ['activate','voice','copy','paste','media'])actions[kind]=async o=>{
     x.effects.push({kind,o,valid:o.valid(),paused:x.messages.at(-1).op==='pause'});
     if(x.action)return x.action(kind,o);
     return kind==='voice'?{ok:true,handedOff:true}:{ok:true};
@@ -77,7 +77,7 @@ async function setup(t,{timeout=45000,seed}={}){
   x.controller=install({electron,win,browser,actions,timeout,spawnChild,runtime:'fake-listener',
     show(){x.shown++;x.minimized=false;},available:()=>x.available,
     trusted(event){if(event!==x.trusted)throw Error('untrusted');},accountName:()=>'Антон',
-    providers:()=>[{origin:chat,blocked:!x.enabledAI},{origin:'https://claude.ai'},
+    providers:()=>[{origin:'https://chatgpt.com',blocked:!x.enabledAI},{origin:chat,blocked:!x.enabledAI},{origin:'https://claude.ai'},
       {origin:'https://assistant.test',custom:true,name:'Советник'}]});
   t.after(async()=>{x.controller.dispose();await fs.rm(dir,{recursive:true,force:true});});
   x.result=text=>x.helpers.at(-1).send({event:'result',text});
@@ -121,13 +121,13 @@ test('wake → open → activate → handoff, local recognition paused before ea
   assert.equal(x.spoken.length,0);assert.equal(x.requests.length,0);
   await x.wake();
   assert.deepEqual(x.spoken,['Привет, Антон! Я слушаю.']);
-  assert.ok(x.messages.at(-1).grammar.includes('активируйся'));
-  await x.command('Запусти Дипсик');
+  assert.ok(x.messages.at(-1).grammar.includes('маус активируйся'));
+  await x.command('Маус, Запусти Дипсик');
   assert.equal(x.requests[0].url,chat+'/');assert.equal(x.effects.length,0);
-  await x.command('активируйся');
+  await x.command('Маус, активируйся');
   assert.equal(x.requests.at(-1).pin,'chosen');
   assert.equal(x.effects.length,1);assert.equal(x.effects[0].valid,true);
-  await x.command('голос','handoff');
+  await x.command('Маус, голос','handoff');
   assert.deepEqual(x.effects.map(v=>v.kind),['activate','voice']);
   assert.ok(x.effects.every(e=>e.paused&&e.valid===true&&e.o.registeredOrigin===chat));
   assert.ok(x.helpers[0].killed);assert.equal(x.messages.at(-1).op,'stop');
@@ -136,47 +136,125 @@ test('wake → open → activate → handoff, local recognition paused before ea
   assert.equal(x.helpers.length,1);
   await x.request('resume');await until(()=>x.phase()==='waiting','manual return');
   assert.equal(x.helpers.length,2);
-  await x.command('выключи микрофон','off');
+  await x.command('Маус, выключи микрофон','off');
   await until(()=>x.states.at(-1).enabled===false,'persisted stop');
   assert.ok(x.helpers.at(-1).killed);
 });
-test('idle timeout restores the short grammar; no before-wake commands even from stale recognizer',async t=>{
+test('ChatGPT opt-in is local, typed, independent of listening and revocable',async t=>{
+  const x=await setup(t);
+  assert.equal((await x.request('state')).chatgptMic,false);
+  await assert.rejects(x.handle({},'chatgptMic',{enabled:true}),/untrusted/);
+  assert.ok((await x.request('chatgptMic',{enabled:'true'})).error);
+  assert.equal((await x.request('chatgptMic',{enabled:true})).chatgptMic,true);
+  const saved=profile(x.dir);await saved.load();
+  assert.equal(saved.data.chatgptMic,true);assert.equal(saved.data.enabled,false);
+  assert.equal(x.ask,0);assert.equal(x.helpers.length,0);
+  await x.request('chatgptMic',{enabled:false});await saved.load();
+  assert.equal(saved.data.chatgptMic,false);
+});
+test('addressed voice command links the ChatGPT document to one request after a successful click',async t=>{
+  const x=await setup(t),wc=x.tab.view.webContents;
+  x.origin='https://chatgpt.com';
+  wc.getURL=()=>x.origin+'/c/sample';wc.mainFrame={url:wc.getURL(),origin:x.origin};
+  x.win.isVisible=()=>true;x.browser.providers=new Map();
+  let prompts=0;
+  x.electron.dialog.showMessageBox=async()=>{prompts++;return {response:0};};
+  const mic=x.browser.mouseMicrophone=require('./mouse-microphone.cjs').createMicrophone({
+    electron:x.electron,browser:x.browser,win:x.win,available:()=>x.available});
+  const request=()=>mic.request(wc,{requestingUrl:wc.getURL(),isMainFrame:true,mediaTypes:['audio']});
+  let clicked=true,early=false,pending;
+  wc.executeJavaScriptInIsolatedWorld=async()=>{if(early)pending=request();return clicked;};
+  x.action=(kind,options)=>kind==='voice'?require('./mouse-voice-target.cjs').voice(options):{ok:true};
+  await x.enable();await x.wake();
+  await x.command('Маус, голос','handoff');assert.equal(await request(),false);
+  assert.equal(prompts,1);
+  await x.request('chatgptMic',{enabled:true});
+  async function resume(locked=false){
+    await x.request('resume');await until(()=>x.phase()===(locked?'waiting':'listening'),'resume');
+    if(locked)await x.wake();
+  }
+  await resume();await x.command('Маус, активируйся');assert.equal(await request(),false);
+  clicked=false;early=true;await x.command('Маус, голос');assert.equal(await pending,false);
+  clicked=true;await x.command('Маус, голос','handoff');assert.equal(await pending,true);
+  early=false;await resume();await x.command('Маус, включи голос','handoff');
+  assert.equal(await request(),true);assert.equal(prompts,2);
+  assert.equal(await request(),false);assert.equal(prompts,3);
+  await resume();await x.command('Маус, голос','handoff');x.power.emit('lock-screen');
+  x.power.emit('unlock-screen');assert.equal(await request(),false);
+  await resume(true);await x.command('Маус, голос','handoff');await x.request('chatgptMic',{enabled:false});
+  assert.equal(await request(),false);
+});
+test('long idle leaves addressed commands active until an explicit stop, bare speech does nothing',async t=>{
   const x=await setup(t,{timeout:90});
-  await x.request('rename',{name:'Мария'});await x.enable();await x.wake();
+  await x.request('rename',{name:'Мария'});await x.enable();
+  x.result('маус открой телеграм');assert.equal(x.requests.length,0);
+  await x.wake();
   assert.deepEqual(x.spoken,['Привет, Мария! Я слушаю.']);
   const resets=x.resets;
-  await until(()=>x.phase()==='waiting','automatic sleep');
-  assert.ok(x.resets>resets);assert.deepEqual(x.messages.at(-1).grammar,grammar(commands(),false));
-  x.result('активируйся');x.result('запусти гпт');
+  t.mock.timers.enable({apis:['setTimeout','setInterval','Date']});
+  x.result('Маус, разверни дом');
+  await new Promise(resolve=>setImmediate(resolve));
+  t.mock.timers.tick(3600000);
+  await new Promise(resolve=>setImmediate(resolve));
+  t.mock.timers.reset();
+  assert.equal(x.phase(),'listening');assert.equal(x.resets,resets);
+  for(const phrase of ['сверни дом','активируйся','выключи микрофон','открой телеграм','голос',
+    'сделай громче','Маус не сворачивай окно','а Маус сверни это','Маус','Маус, сверни это пожалуйста сейчас'])x.result(phrase);
   assert.equal(x.requests.length,0);assert.equal(x.effects.length,0);
+  assert.equal(x.phase(),'listening');assert.equal(x.messages.at(-1).op,'resume');
+  await x.command('Маус, сверни это');assert.equal(x.requests.at(-1).kind,'grid');
+  await x.command('Маус, стоп','waiting');
+  assert.ok(x.resets>resets);assert.deepEqual(x.messages.at(-1).grammar,grammar(commands(),false));
+  x.result('маус активируйся');x.result('маус запусти гпт');
+  assert.equal(x.requests.length,1);assert.equal(x.effects.length,0);
+});
+test('room/window qualifiers, view controls and named services are routed separately',async t=>{
+  const x=await setup(t);await x.enable();await x.wake();
+  await x.command('Маус, сверни это');
+  assert.equal(x.requests.at(-1).kind,'grid');assert.ok(!x.minimized);
+  await x.command('Маус, разверни второе окно в четвёртой комнате');
+  assert.equal(x.requests.at(-1).kind,'focus');
+  assert.equal(x.requests.at(-1).slot,2);assert.equal(x.requests.at(-1).room,4);
+  await x.command('Маус, запусти там телеграм в комнате четыре во втором окне');
+  assert.equal(x.requests.at(-1).url,'https://web.telegram.org/');
+  assert.equal(x.requests.at(-1).slot,2);assert.equal(x.requests.at(-1).room,4);
+  await x.command('Маус, открой погоду');
+  assert.equal(x.requests.at(-1).url,'https://yandex.ru/pogoda/');
+  await x.command('Маус, сделай громче');
+  assert.equal(x.effects.at(-1).o.operation,'louder');
+  assert.equal(x.effects.at(-1).kind,'media');
+  x.tab.view.webContents.getURL=()=>'https://vk.com/audios123';
+  await x.command('Маус, включи музыку ВК в четвёртой комнате');
+  assert.equal(x.requests.at(-1).origin,'https://vk.com');assert.equal(x.requests.at(-1).room,4);
+  assert.equal(x.effects.at(-1).o.operation,'play');assert.equal(x.effects.at(-1).o.origin,'https://vk.com');
 });
 test('blocked provider, wrong tab, changed origin and hidden tab cannot receive a command',async t=>{
   const x=await setup(t);await x.enable();await x.wake();
-  x.enabledAI=false;await x.command('открой дипсик');
+  x.enabledAI=false;await x.command('Маус, открой дипсик');
   assert.equal(x.requests.length,0);
-  x.enabledAI=true;await x.command('открой дипсик');
-  x.replyTab='other';await x.command('активируйся');
-  x.replyTab='chosen';x.origin='https://claude.ai';await x.command('голос');
-  x.origin=chat;x.enabledAI=false;await x.command('активируйся');
-  x.enabledAI=true;x.tab.visible=false;await x.command('голос');
+  x.enabledAI=true;await x.command('Маус, открой дипсик');
+  x.replyTab='other';await x.command('Маус, активируйся');
+  x.replyTab='chosen';x.origin='https://claude.ai';await x.command('Маус, голос');
+  x.origin=chat;x.enabledAI=false;await x.command('Маус, активируйся');
+  x.enabledAI=true;x.tab.visible=false;await x.command('Маус, голос');
   assert.equal(x.effects.length,0);
   x.tab.visible=true;x.action=()=>({ok:false,handedOff:false,message:'Нет кнопки.'});
-  await x.command('голос');
+  await x.command('Маус, голос');
   assert.equal(x.effects.length,1);assert.equal(x.phase(),'listening');
-  await x.command('стоп','waiting');
+  await x.command('Маус, стоп','waiting');
 });
 test('custom AI alias and window commands stay separate from AI activation; helper failures stop listening',async t=>{
   const x=await setup(t,{seed:dir=>profile(dir).save({enabled:true})});
   await x.request('state');await until(()=>x.phase()==='waiting','saved opt-in');
   await x.wake();
-  await x.command('сверни дом');assert.ok(x.minimized);
-  await x.command('активируйся');assert.equal(x.effects.length,0);
-  await x.command('разверни дом');assert.ok(!x.minimized);
-  await x.command('запусти советник');
+  await x.command('Маус, сверни дом');assert.ok(x.minimized);
+  await x.command('Маус, активируйся');assert.equal(x.effects.length,0);
+  await x.command('Маус, разверни дом');assert.ok(!x.minimized);
+  await x.command('Маус, запусти советник');
   assert.equal(x.requests.at(-1).url,'https://assistant.test/');
   assert.equal(x.effects.length,0);
-  await x.command('комната два');assert.equal(x.requests.at(-1).room,2);
-  await x.command('открой мне вк');
+  await x.command('Маус, комната два');assert.equal(x.requests.at(-1).room,2);
+  await x.command('Маус, открой мне вк');
   assert.equal(x.requests.at(-1).url,'https://vk.com/');assert.equal(x.requests.at(-1).ai,false);
   x.helpers.at(-1).send({event:'error'});await until(()=>x.phase()==='error','listener fault');
   assert.ok(x.helpers.at(-1).killed);
@@ -187,7 +265,7 @@ test('lock aborts outstanding page work; disable discards late route and stale s
   const x=await setup(t);await x.enable();await x.wake();
   let release;
   x.action=()=>new Promise(resolve=>{release=resolve;});
-  x.result('скопируй код');await until(()=>release,'page action');
+  x.result('маус скопируй код');await until(()=>release,'page action');
   const old=x.helpers[0],guard=x.effects[0].o,reset=x.resets;
   x.power.emit('lock-screen');
   assert.equal(guard.signal.aborted,true);assert.equal(guard.valid(),false);
@@ -198,7 +276,7 @@ test('lock aborts outstanding page work; disable discards late route and stale s
   old.send({event:'result',text:'маус я дома'});assert.equal(x.spoken.length,1);
   x.holdRoute=true;await x.wake();
   const count=x.requests.length;
-  x.result('активируйся');await until(()=>x.requests.length>count,'pending route');
+  x.result('маус активируйся');await until(()=>x.requests.length>count,'pending route');
   const q=x.requests.at(-1);
   await x.request('route',{id:'unrelated',ok:true,tabId:'chosen'});
   await x.request('disable');
@@ -241,15 +319,15 @@ test('alias requires picked .app bundle, native path never returned, replacement
   assert.equal(result.apps[0].name,'мой блокнот');
   assert.deepEqual(Object.keys(result.apps[0]).sort(),['id','name']);
   assert.ok((await x.request('addApp',{name:'ещё блокнот'})).error);
-  await x.enable();await x.wake();await x.command('запусти мой блокнот');
+  await x.enable();await x.wake();await x.command('Маус, запусти мой блокнот');
   assert.deepEqual(x.launches,[app]);
   await fs.rename(app,app+'.old');await make();
-  await x.command('открой мой блокнот');
+  await x.command('Маус, открой мой блокнот');
   assert.equal(x.launches.length,1);
   await x.request('removeApp',{id:result.apps[0].id});
-  await x.command('запусти мой блокнот');
+  await x.command('Маус, запусти мой блокнот');
   assert.equal(x.launches.length,1);
-  assert.ok(!x.messages.at(-1).grammar.includes('запусти мой блокнот'));
+  assert.ok(!x.messages.at(-1).grammar.includes('маус запусти мой блокнот'));
 });
 test('shell routing rejects ambiguity, overlays, private mode, expired commands and unavailable rooms',async()=>{
   const code=await fs.readFile(path.join(__dirname,'mouse','voice-route.js'),'utf8');
@@ -287,4 +365,21 @@ test('shell routing rejects ambiguity, overlays, private mode, expired commands 
   assert.deepEqual(opened,['main','https://assistant.test/']);
   assert.equal((await run({kind:'room',room:3})).ok,false);
   assert.equal((await run({kind:'room',room:2})).ok,true);assert.equal(m.desktopId,'other');
+});
+test('recognizer input fits the native pipe and rejects unknown words and mixed targets',()=>{
+ const {parseCommand,recognition}=require('./mouse-voice-commands.cjs');
+ const table=commands(),spec=recognition(table,true);
+ assert.ok(spec.grammar.length<=2048);
+ assert.ok(Buffer.byteLength(JSON.stringify({op:'resume',...spec}))+1<131072);
+ for(const s of ['Маус, не сверни это','Маус не включай музыку','Маус','Маус Маус открой Телеграм',
+  'Маус голос в комнате один','Маус вернись к окнам в окне три в окне два','Маус открой Телеграм в комнате девятнадцать',
+  'Маус открой Телеграм в окне тринадцать','Маус, открой там Телеграм и отправь','привет Маус голос']){
+  assert.equal(parseCommand(table,s,true),undefined,s);
+ }
+ for(const room of spec.targets.room)for(const slot of spec.targets.slot){
+  for(const tail of [room+' '+slot,slot+' '+room]){
+   const q=parseCommand(table,'Маус, открой Телеграм '+tail,true);
+   assert.equal(q?.kind,'open',tail);assert.ok(q.room>=1&&q.room<=18&&q.slot>=1&&q.slot<=12);
+  }
+ }
 });

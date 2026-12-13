@@ -1,0 +1,42 @@
+name: Mouse voice commands on Mac
+on:
+  push:
+    branches: [mouse/macos-voice-addressed]
+    paths:
+      - 'desktop/**'
+      - 'tools/mouse685-voice-check.cjs'
+      - '.github/workflows/mouse-voice-addressed.yml'
+permissions:
+  contents: read
+jobs:
+  voice:
+    name: Offline Mac voice and window controls
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Voice command and media permission checks
+        run: |
+          cd desktop
+          for f in mouse-voice-*.cjs mouse-microphone.cjs mouse/voice-*.js mouse/browser.js; do node --check "$f"; done
+          node --test mouse-voice-home.test.cjs mouse-voice-route.test.cjs mouse-microphone.test.cjs
+      - name: Compile signed helper with pinned Vosk and Russian model
+        if: ${{ !cancelled() }}
+        run: python3 -B desktop/mouse-voice-prepare.py
+      - name: Check synthetic recordings without opening the microphone
+        if: ${{ !cancelled() }}
+        run: node tools/mouse685-voice-check.cjs desktop/mouse-voice-runtime
+      - name: Exercise offline Chromium pages and settings
+        if: ${{ !cancelled() }}
+        run: |
+          npm install --prefix "$RUNNER_TEMP/voice-browser" --ignore-scripts --package-lock=false playwright@1.62.1
+          "$RUNNER_TEMP/voice-browser/node_modules/.bin/playwright" install chromium
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/voice-browser/node_modules/playwright"
+          export PLAYWRIGHT_EXECUTABLE="$(node -p 'require(process.env.PLAYWRIGHT_MODULE).chromium.executablePath()')"
+          cd desktop
+          node --test --test-concurrency=1 mouse-voice-target.test.cjs mouse-voice-ui.test.cjs

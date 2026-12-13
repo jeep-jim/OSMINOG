@@ -6,7 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const {execFileSync} = require('node:child_process');
 const {gunzipSync} = require('node:zlib');
-const {commands, grammar, normalize} = require('../desktop/mouse-voice-commands.cjs');
+const {commands, recognition, normalize, parseCommand} = require('../desktop/mouse-voice-commands.cjs');
 const {samples} = require('./fixtures/mouse685-voice.json');
 
 assert.equal(process.argv.length, 3, 'Expected packaged mouse-voice resource directory');
@@ -32,26 +32,56 @@ try {
   assert.deepEqual(run([], '{"op":"pause"}\n{"op":"stop"}\n'), [{event: 'paused'}]);
   assert.deepEqual(run([], ''), []);
   const pcm = path.join(temp, 'fixture.pcm');
-  for (const key of ['wake', 'negative', 'mother', 'open', 'activate', 'voice']) {
+  function sample(key) {
     const data = gunzipSync(Buffer.from(samples[key].pcm, 'base64'), {maxOutputLength: 160000});
     assert.ok(data.length > 0 && data.length % 2 === 0);
+    return data;
+  }
+  function check(label, data, config, expected, parse) {
     fs.writeFileSync(pcm, data);
-    const negative = key === 'negative' || key === 'mother';
-    const awake = key !== 'wake' && !negative;
-    const phrases = grammar(table, awake);
-    const input = JSON.stringify({op: 'start', grammar: phrases}) + '\n';
+    const input = JSON.stringify({op: 'start', ...config}) + '\n';
     const [ready, ...results] = run(['--test-pcm', pcm], input);
-    assert.deepEqual(ready, {event: 'ready'}, key);
-    assert.equal(results.length, negative ? 0 : 1, key);
+    assert.deepEqual(ready, {event: 'ready'}, label);
+    assert.equal(results.length, expected ? 1 : 0, label + ': ' + JSON.stringify(results));
     for (const event of results) {
-      assert.equal(event.event, 'result', key);
-      assert.ok(phrases.includes(event.text), key);
-      const action = table.get(normalize(event.text));
-      assert.equal(action?.kind, key, key);
-      if (key === 'open') assert.equal(action.url, 'https://chat.deepseek.com/');
+      assert.equal(event.event, 'result', label);
+      assert.ok(config.grammar.includes(event.text), label);
+      const action = parse(event.text);
+      assert.equal(action?.kind, expected, label + ': ' + event.text);
+      if (expected === 'open') assert.equal(action.url, 'https://chat.deepseek.com/');
     }
   }
+  const standby = recognition(table, false), active = recognition(table, true);
+  for (const {grammar: phrases} of [standby, active]) {
+    assert.ok(phrases.every(s => s === '[unk]' || s.startsWith('маус ')));
+    assert.ok(phrases.includes('маус я дома'));
+    assert.ok(phrases.includes('маус выключи микрофон'));
+  }
+  const wake = sample('wake');
+  check('wake', wake, standby, 'wake', text => parseCommand(table, text, false));
+  for (const key of ['negative', 'mother']) check(key, sample(key), standby, null);
+
+  // Only these acoustic controls use a bare vocabulary. They never dispatch actions.
+  const bare = {grammar: [...table.keys(), '[unk]']};
+  const keys = ['open', 'activate', 'voice'];
+  for (const key of keys) {
+    check('acoustic ' + key, sample(key), bare, key, text => table.get(normalize(text)));
+  }
+  // Mono s16le, 16 kHz. The synthetic wake clip's /s/ fades at 685 ms,
+  // before «я». Removing 300 ms of leading silence from the other clips
+  // leaves an 80–110 ms gap between «Маус» and the command.
+  const bytesPerMs = 16 * 2;
+  const prefix = wake.subarray(0, 685 * bytesPerMs);
+  const parseActive = text => parseCommand(table, text, true);
+  check('active wake', wake, active, 'wake', parseActive);
+  for (const key of keys) {
+    const data = sample(key);
+    check('rejected bare ' + key, data, active, null);
+    const prefixed = Buffer.concat([prefix, data.subarray(300 * bytesPerMs)]);
+    check('prefixed ' + key, prefixed, active, key, parseActive);
+  }
   console.log('MOUSE685_VOICE_PCM_OK wake negative mother open activate voice');
+  console.log('MOUSE_VOICE_PREFIX_PCM_OK active wake, three bare rejections, three prefixed commands');
 } finally {
   fs.rmSync(temp, {recursive: true, force: true});
 }

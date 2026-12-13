@@ -16,7 +16,7 @@
 static const double RATE = 16000.0;
 static VoskModel *model;
 static VoskRecognizer *decoder;
-static NSSet<NSString *> *allowed;
+static NSSet<NSString *> *allowed, *targetActions, *roomTails, *slotTails;
 static AVAudioEngine *engine;
 static id configurationObserver;
 static NSUInteger generation;
@@ -43,7 +43,43 @@ static NSDictionary *readCommand(void) {
     return [value isKindOfClass:NSDictionary.class] ? value : @{};
 }
 
-static void createDecoder(NSArray *commands) {
+static BOOL knownPhrase(NSString *s) {
+    if (![s isKindOfClass:NSString.class] || !s.length || s.length > 200) fail(@"grammar");
+    if ([s isEqualToString:@"[unk]"]) return NO;
+    for (NSString *word in [s componentsSeparatedByString:@" "])
+        if (!word.length || vosk_model_find_word(model, word.UTF8String) < 0) return NO;
+    return YES;
+}
+
+static NSSet *knownTails(NSArray *items, NSMutableOrderedSet *phrases) {
+    if (![items isKindOfClass:NSArray.class] || items.count > 100) fail(@"targets");
+    NSMutableSet *tails = [NSMutableSet set];
+    for (NSString *s in items) {
+        if (!knownPhrase(s) || [s componentsSeparatedByString:@" "].count != 3) continue;
+        [tails addObject:s];
+        [phrases addObject:s];
+    }
+    return [tails copy];
+}
+
+// Forward only complete commands with an optional room and window.
+static BOOL acceptsTarget(NSString *text) {
+    if (!targetActions.count || ![text hasPrefix:@"маус "]) return NO;
+    NSMutableArray *words = [[text componentsSeparatedByString:@" "] mutableCopy];
+    BOOL room = NO, slot = NO;
+    for (int i = 0; i < 2 && words.count >= 5; i++) {
+        NSRange last = NSMakeRange(words.count - 3, 3);
+        NSString *tail = [[words subarrayWithRange:last] componentsJoinedByString:@" "];
+        if (!room && [roomTails containsObject:tail]) room = YES;
+        else if (!slot && [slotTails containsObject:tail]) slot = YES;
+        else return NO;
+        [words removeObjectsInRange:last];
+        if ([targetActions containsObject:[words componentsJoinedByString:@" "]]) return YES;
+    }
+    return NO;
+}
+
+static void createDecoder(NSArray *commands, NSDictionary *targets) {
     if (![commands isKindOfClass:NSArray.class] || !commands.count || commands.count > 2048)
         fail(@"grammar");
     if (!model) {
@@ -61,24 +97,38 @@ static void createDecoder(NSArray *commands) {
     // A grammar containing only valid commands forces sound-alikes to match.
     // Give the recognizer common alternatives but never expose them to the parent.
     NSArray *alternatives = [@"мама я дома|мам я дома|макс я дома|маша я дома|мышь я дома|масса я дома|малыш я дома|марс я дома|мау я дома|папа я дома|привет я дома|да я дома|майя я дома|сегодня я дома|завтра я дома|можно я дома|миша я дома|маш я дома|пап я дома|все я дома|уже я дома|мария я дома|машка я дома|наташа я дома|мася я дома|мус я дома|нас я дома|вас я дома|моя я дома|мы я дома|тоже я дома|наш я дома|муж я дома|ты я дома|саша я дома|опять я дома|наша я дома|мы у себя дома|майя дома|я дома|ты дома|можно я останусь дома|я не дома|а у себя дома|маус|привет|я дома уже|я дома один|свой голос|мой голос|твой голос|голосом|голосовое|класс|сегодня|включайся|не активируй ся|активируй|активируется|вставь сюда|не вставь|встань|не открывай|поставь|спасибо|нет|остановись|продолжи|отправь|это не команда|продолжай говорить|сколько сейчас времени|покажи что ты умеешь|не надо|выключи голос|не включай|активировать|остановить|сейчас|маус я дома открой|маус я дома открой вэ ка|повтори|покажи|подскажи|запусти|открой|пожалуйста|не запускать|не открывать|не хочу|давай|колос|волос" componentsSeparatedByString:@"|"];
-    for (NSString *s in [commands arrayByAddingObjectsFromArray:alternatives]) {
-        if (![s isKindOfClass:NSString.class] || !s.length || s.length > 200) fail(@"grammar");
-        if ([s isEqualToString:@"[unk]"]) continue;
-        BOOL known = YES;
-        for (NSString *word in [s componentsSeparatedByString:@" "]) {
-            if (!word.length || vosk_model_find_word(model, word.UTF8String) < 0) {
-                known = NO;
-                break;
-            }
-        }
-        if (known) [phrases addObject:s];
-    }
+    for (NSString *s in [commands arrayByAddingObjectsFromArray:alternatives])
+        if (knownPhrase(s)) [phrases addObject:s];
     if (!phrases.count) fail(@"grammar");
     // Vosk's grammar can still combine parts of different phrases.
     // Forward complete allow-listed commands only, never partial matches.
     NSMutableSet *accepted = [NSMutableSet setWithArray:phrases.array];
     [accepted intersectSet:[NSSet setWithArray:commands]];
     allowed = [accepted copy];
+    targetActions = roomTails = slotTails = nil;
+    if (targets) {
+        if (![targets isKindOfClass:NSDictionary.class]) fail(@"targets");
+        NSArray *base = targets[@"base"];
+        if (![base isKindOfClass:NSArray.class] || base.count > commands.count) fail(@"targets");
+        NSMutableSet *actions = [NSMutableSet set];
+        for (NSNumber *index in base) {
+            if (![index isKindOfClass:NSNumber.class] || index.unsignedIntegerValue >= commands.count) fail(@"targets");
+            NSString *s = commands[index.unsignedIntegerValue];
+            if ([s hasPrefix:@"маус "] && [allowed containsObject:s]) [actions addObject:s];
+        }
+        targetActions = [actions copy];
+        roomTails = knownTails(targets[@"room"], phrases);
+        slotTails = knownTails(targets[@"slot"], phrases);
+        // Model speech without the call word and common negations as
+        // recognition alternatives only. These are never valid commands.
+        for (NSString *s in commands) {
+            if (![allowed containsObject:s] || ![s hasPrefix:@"маус "] || [s isEqualToString:@"маус я дома"]) continue;
+            [phrases addObject:[s substringFromIndex:[@"маус " length]]];
+        }
+        for (NSString *s in @[@"маус не открывай", @"маус не надо", @"маус не включай",
+                             @"маус не запускай", @"маус не сворачивай", @"маус не говори"])
+            if (knownPhrase(s)) [phrases addObject:s];
+    }
     [phrases addObject:@"[unk]"];
     NSData *data = [NSJSONSerialization dataWithJSONObject:phrases.array options:0 error:NULL];
     NSString *grammar = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding];
@@ -94,7 +144,7 @@ static void result(const char *json) {
     if (![root isKindOfClass:NSDictionary.class]) fail(@"decode");
     NSString *text = root[@"text"];
     if (![text isKindOfClass:NSString.class] || !text.length || text.length > 256 ||
-        ![allowed containsObject:text]) return;
+        (![allowed containsObject:text] && !acceptsTarget(text))) return;
     emit(@{@"event": @"result", @"text": text});
 }
 
@@ -128,11 +178,11 @@ static void convertBuffer(AVAudioConverter *converter, AVAudioPCMBuffer *source)
     if (out.frameLength) consume(out.int16ChannelData[0], (int)out.frameLength);
 }
 
-static void startInput(NSArray *grammar) {
+static void startInput(NSArray *grammar, NSDictionary *targets) {
     if (engine || decoder) fail(@"state");
     if ([AVCaptureDevice authorizationStatusForMediaType:AVMediaTypeAudio] != AVAuthorizationStatusAuthorized)
         fail(@"permission");
-    createDecoder(grammar);
+    createDecoder(grammar, targets);
     engine = [AVAudioEngine new];
     AVAudioInputNode *input = engine.inputNode;
     AVAudioFormat *source = [input outputFormatForBus:0];
@@ -188,7 +238,7 @@ static void pauseInput(void) {
     if (decoder) {
         vosk_recognizer_free(decoder);
         decoder = NULL;
-        allowed = nil;
+        allowed = targetActions = roomTails = slotTails = nil;
     }
 }
 
@@ -202,7 +252,7 @@ static void dispatchCommand(NSDictionary *command) {
             pauseInput();
             emit(@{@"event": @"paused"});
         } else if ([@"start" isEqual:op] || [@"resume" isEqual:op]) {
-            startInput(command[@"grammar"]);
+            startInput(command[@"grammar"], command[@"targets"]);
         } else {
             fail(@"command");
         }
@@ -214,7 +264,7 @@ static void dispatchCommand(NSDictionary *command) {
 static int checkPCM(const char *name) {
     NSDictionary *start = readCommand();
     if (![@"start" isEqual:start[@"op"]]) fail(@"command");
-    createDecoder(start[@"grammar"]);
+    createDecoder(start[@"grammar"], start[@"targets"]);
     FILE *file = fopen(name, "rb");
     if (!file) fail(@"fixture");
     emit(@{@"event": @"ready"});

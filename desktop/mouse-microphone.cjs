@@ -1,7 +1,7 @@
 'use strict';
 
-// macOS authorizes Mouse. Only a separate, local user decision authorizes a
-// particular HTTPS document. AI control sessions never confer either permission.
+// macOS authorizes Mouse. The user approves a document or opts into
+// one request per addressed ChatGPT voice launch. AI control sessions never confer either permission.
 const MICROPHONE_SETTINGS = 'x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone';
 function secureOrigin(value) {
   try {
@@ -61,6 +61,41 @@ function createMicrophone({electron, browser, win, available}) {
     } catch { return false; }
   }
 
+  // getUserMedia can arrive before the isolated voice click returns.
+  // The renderer and pages cannot issue or consume this decision directly.
+  let voice;
+  function cancelVoice() {
+    if (!voice) return;
+    const pending = voice;
+    voice = undefined;
+    clearTimeout(pending.timer);
+    pending.resolve(false);
+  }
+  win.on('blur', cancelVoice);
+  function prepareVoice(wc, allowed) {
+    cancelVoice();
+    const p = page(wc);
+    if (busy || p?.origin !== 'https://chatgpt.com' || same(grants.get(wc), p)) return;
+    const until = performance.now() + 8000;
+    function valid() {
+      try {
+        return performance.now() < until && win.isFocused() && status() === 'granted' &&
+          current(p) && allowed() === true;
+      } catch { return false; }
+    }
+    if (!valid()) return;
+    const pending = {p, valid};
+    pending.clicked = new Promise(resolve => { pending.resolve = resolve; });
+    voice = pending;
+    pending.timer = setTimeout(cancelVoice, 8000);
+    pending.timer.unref?.();
+    return clicked => {
+      if (voice !== pending) return;
+      if (clicked !== true || !valid()) return cancelVoice();
+      pending.resolve(true);
+    };
+  }
+
   async function ask(message, detail, action, cancel = tr('Отмена', 'Cancel')) {
     if (!ready()) return false;
     const result = await dialog.showMessageBox(win, {
@@ -111,6 +146,15 @@ function createMicrophone({electron, browser, win, available}) {
       const p = page(wc);
       if (!matches(p, details)) return false;
       if (same(grants.get(wc), p) && status() === 'granted') return true;
+      const pending = voice;
+      if (pending && same(pending.p, p)) {
+        try {
+          // Do not turn a single request into a reusable document grant.
+          return await pending.clicked && voice === pending && pending.valid();
+        } finally {
+          if (voice === pending) cancelVoice();
+        }
+      }
       const ok = await ask(
         tr('Разрешить сайту ' + p.origin + ' использовать микрофон?', 'Allow ' + p.origin + ' to use the microphone?'),
         tr('Сайт сможет включать микрофон в этой вкладке до перехода или перезагрузки. Для первого запуска macOS отдельно запросит доступ для Mouse.',
@@ -165,7 +209,7 @@ function createMicrophone({electron, browser, win, available}) {
     finally { busy = false; }
   }
 
-  return Object.freeze({settings, status, request, check});
+  return Object.freeze({settings, status, request, check, prepareVoice, cancelVoice});
 }
 
 module.exports = {createMicrophone};

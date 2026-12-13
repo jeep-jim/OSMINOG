@@ -18,7 +18,7 @@ function fixture(initial = 'not-determined', {platform = 'darwin', privateMode =
     allow: true, locale: 'ru', visible: true, room: {layout: {aiOpen: true, aiId: 'chat'}}
   };
   const win = {on() {}, webContents: {on() {}}, isDestroyed: () => false,
-    isVisible: () => f.visible, isMinimized: () => false};
+    isVisible: () => f.visible, isMinimized: () => false, isFocused: () => f.focused !== false};
   const session = {
     on() {},
     setPermissionCheckHandler(fn) { this.check = fn; },
@@ -103,6 +103,69 @@ test('a visible web chat requires site approval, then macOS, then the same live 
   f.tab.navigationEpoch++;
   assert.equal(f.check(), false);
   assert.equal(await f.request(), false);
+});
+
+test('verified voice covers a single audio request, in either event order', async () => {
+  for (const early of [false, true]) {
+    const f = fixture('granted');
+    const decide = f.mic.prepareVoice(f.wc, () => true);
+    assert.equal(f.check(), false);
+    if (!early) decide(true);
+    const request = f.request();
+    if (early) decide(true);
+    assert.equal(await request, true);
+    assert.deepEqual(f.questions, []);
+    assert.deepEqual(f.macRequests, []);
+    assert.equal(f.check(), false);
+    assert.equal(await f.request(), false);
+    assert.equal(f.questions.length, 1);
+  }
+});
+
+test('a racing microphone request fails on cancellation, failed click or changed context', async () => {
+  for (const change of [
+    f => f.mic.cancelVoice(), f => f.focused = false, f => f.optIn = false,
+    f => f.mac = 'denied', f => f.available = false, f => f.tab.visible = false,
+    f => f.tab.navigationEpoch++, f => f.wc.mainFrame = {...f.wc.mainFrame}, null
+  ]) {
+    const f = fixture('granted');
+    f.optIn = true;
+    const decide = f.mic.prepareVoice(f.wc, () => f.optIn);
+    const request = f.request();
+    change?.(f);
+    decide(change !== null);
+    assert.equal(await request, false);
+    assert.equal(f.check(), false);
+    assert.deepEqual(f.macRequests, []);
+  }
+});
+
+test('an unused voice decision expires', async t => {
+  t.mock.timers.enable({apis:['setTimeout']});
+  const f = fixture('granted');
+  f.mic.prepareVoice(f.wc, () => true)(true);
+  t.mock.timers.tick(8001);
+  assert.equal(await f.request(), false);
+  assert.equal(f.questions.length, 1);
+});
+
+test('voice permission cannot spread to other tabs, frames, devices or similar hosts', async () => {
+  const f = fixture('granted');
+  const other = {...f.wc};
+  f.browser.tabs.set('other', {...f.tab, id: 'other', view: {...f.tab.view, webContents: other}});
+  f.mic.prepareVoice(f.wc, () => true)(true);
+  assert.equal(await f.request({...audio, isMainFrame: false}), false);
+  assert.equal(await f.request({...audio, mediaTypes: ['audio', 'video']}), false);
+  assert.equal(await f.request(audio, other), false);
+  f.mic.cancelVoice();
+  for (const site of ['https://chatgpt.com.example.org', 'https://chatgpt.com:8443', 'https://chat.deepseek.com']) {
+    const x = fixture('granted');
+    x.wc.getURL = () => site + '/';
+    x.wc.mainFrame = {url: x.wc.getURL(), origin: site};
+    x.mic.prepareVoice(x.wc, () => true)?.(true);
+    assert.equal(await x.request({...audio, requestingUrl: x.wc.getURL(), securityOrigin: site}), false);
+    assert.equal(x.questions.length, 1);
+  }
 });
 
 test('ordinary HTTPS pages and interactive provider tabs also need explicit consent', async () => {
