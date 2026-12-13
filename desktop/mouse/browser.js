@@ -116,7 +116,10 @@
  createMouseLibraryGlass();
  const home=createMouseStart({N,overlays,navigate:navigateStart,locale:()=>m.locale,status:setStatus,currentTabs:mainTabs,chooseTab:placeHomeTab});
  const voiceHome=globalThis.createMouseVoiceHome?.({N,model:m,show:(d,opts)=>overlays.show(d,opts),status:setStatus});
- globalThis.installMouseVoiceRoute?.({N,m,tab,selected,openAI,openPage,activateDesktopTab,switchDesktop});
+ globalThis.installMouseVoiceRoute?.({N,m,tab,selected,openAI,openPage,activateDesktopTab,switchDesktop,
+  leaves:L.leaves,setActive,layoutNow,canChangeView:()=>!htmlFullscreen&&!aiFocusBusy,
+  returnToWindows:()=>m.focusAI?toggleAIFullscreen():action('return-to-grid'),
+  expandAI:toggleAIFullscreen});
  settingsUI=createMouseSettings({N,model:m,onVoiceHome:voiceHome?()=>voiceHome.open():undefined,onHomeAccess:configureHome,onOrchestration:globalThis.createAISwitches?()=>accessSwitches?.open():undefined,refreshHomeAccess:()=>aiPanel.refreshHomeAccess(),show:(d,options)=>overlays.show(d,options),action,openPage,setTheme,setLocale,setAppearance,changeLayout,applySide,save,zoom:(...args)=>zoomUI?.change(...args),onSidebar:open=>{if(open)roomTabsUI?.close();if(open&&!settingsOverlay.enabled)flashUI?.close(false);m.settingsOpen=open;applySide();},status:setStatus});
  flashUI=createMouseFlashSidebar({N,model:m,onSidebar:open=>{if(open)roomTabsUI?.close();m.flashOpen=open;applySide();},restore:requestLayout,status:setStatus});
  function setAppearance(changes){const previous=m.appearance,result=MouseAppearance.update(previous,changes,{privateMode:m.privateMode!==false});m.appearance=result.settings;roomSurfaceUI?.sync();if(JSON.stringify(previous.glass)!==JSON.stringify(m.appearance.glass))void glassUI.sync();settingsUI?.sync();toneUI?.sync();void N.appearance?.(MouseAppearance.pageTone(m.appearance,m.theme)).catch(e=>setStatus(e.message));if(previous.paneMode!==m.appearance.paneMode||JSON.stringify(previous.surfaces)!==JSON.stringify(m.appearance.surfaces)||JSON.stringify(previous.tones)!==JSON.stringify(m.appearance.tones)||JSON.stringify(previous.themeTones)!==JSON.stringify(m.appearance.themeTones)){chromeControls?.round();requestLayout();}if(result.persisted===false)setStatus(m.locale==='en'?'The appearance changed for this session, but could not be saved.':'Вид изменён для текущего сеанса, но сохранить настройку не удалось.');if(m.ready)save('appearance');return m.appearance;}
@@ -362,16 +365,19 @@
   }catch(error){restorePane();await N.window('pane-restore').catch(()=>{});throw error;}
   finally{aiFocusBusy=false;applySide();}
  }
- async function openPage(value,pane){
+ async function openPage(value,pane,placementValid){
   while(m.switching)await deskSwitch;
   const request=m.viewRequest=(m.viewRequest||0)+1,desk=m.desktopId,epoch=m.state.snapshot?.epoch,previous=m.classicTabId;
   const current=()=>!m.switching&&m.desktopId===desk&&m.state.desktopId===desk&&m.state.snapshot?.epoch===epoch;
   await rememberClassicPreview();if(!current()||(pane&&(request!==m.viewRequest||previous!==m.classicTabId)))return null;
   if(m.focusAI&&request===m.viewRequest){restorePane();await N.window('pane-restore');if(!current()||(pane&&request!==m.viewRequest))return null;}
+  // A voice request naming a window must never fall back to a neighbouring pane.
+  if(typeof placementValid==='function'&&!placementValid())return null;
   const place=pane&&pane!=='p0'?placementPane(pane):'',occupant=place?(m.slots[place]||''):'',result=await N.browser('open',{url:value,lane:'main'});
   if(!current())return result;
   const next=await N.browser('state');if(!current()||!stateReceiver.refresh(next,desk)||!tab(result.id))return result;
   if(place){
+   if(typeof placementValid==='function'&&!placementValid())return result;
    if(request!==m.viewRequest||!L.leaves(m.tree).includes(place)||Object.hasOwn(m.pinnedPanes,place)||(m.slots[place]||'')!==occupant)return result;
    m.classicTabId='';m.slots[place]=result.id;m.active=place;renderTree();applySide();save('place-tab');setStatus('');return result;
   }

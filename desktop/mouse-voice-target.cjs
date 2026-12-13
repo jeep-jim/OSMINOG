@@ -14,6 +14,7 @@ const CHANGED='Окно изменилось или команда отмене�
 const MESSAGES={
   activate:'Откройте поддерживаемый чат с пустым полем без вложений.',
   voice:'Не удалось однозначно найти кнопку начала голосового режима или диктовки.',
+  media:'Проверьте окно с музыкой или видео. Если воспроизведение ещё не началось, запустите его на сайте.',
   copy:'Выделите обычный текст или откройте один блок кода в последнем ответе ИИ.',
   paste:'Сначала скопируйте текст голосовой командой и поставьте курсор в обычное поле.'
 };
@@ -43,7 +44,7 @@ function safeText(s){
 }
 
 // Main frame only, isolated world. No returned HTML, draft or error detail.
-function pageAction({op,url,until,kind,token,text}){
+function pageAction({op,url,until,kind,token,text,operation,origin}){
   const current=()=>window===top&&location.href===url&&Date.now()<until&&document.body&&
     document.visibilityState==='visible'&&document.designMode!=='on'&&document.contentType==='text/html'&&
     !document.querySelector('input[type=password i],[autocomplete*=password i],[autocomplete*=one-time i],[autocomplete*="cc-" i]');
@@ -63,6 +64,44 @@ function pageAction({op,url,until,kind,token,text}){
   const sensitive=/passw|passcode|passkey|(?:^|[^a-z])(?:pin|otp|mfa|2fa|cvv|cvc|ssn|iban|cc|card|pay|code|auth|login|key)(?=$|[^a-z])|one[-_ ]?time|verif|security|two[-_ ]?factor|token|secret|payment|checkout|billing|credit.?card|card.?(?:number|holder)|sign.?in|парол|пин|код|плат[её]ж|оплат|кошел[её]к|банковск|номер карты|авторизац|подтвержд|войти/i;
   const references=n=>(n.getAttribute('aria-labelledby')||'').split(/\s+/).map(id=>document.getElementById(id)?.textContent||'');
   const meta=n=>['id','name','autocomplete','placeholder','aria-label','title','action','data-testid'].map(k=>n.getAttribute(k)||'').join(' ');
+  if(op==='media'){
+    if(origin!==undefined&&location.origin!==origin)return false;
+    // Never control a live call or guess between simultaneous players.
+    const vkMusic=origin==='https://vk.com'&&operation==='play';
+    const players=[...document.querySelectorAll(vkMusic?'audio':'audio,video')].filter(n=>
+      !n.srcObject&&!n.error&&(n.currentSrc||n.getAttribute('src')||n.querySelector('source[src]')));
+    const active=players.filter(n=>!n.paused&&!n.ended);
+    if(active.length>1||!current())return false;
+    const player=active[0]||(players.length===1&&players[0]);
+    if(!player){
+      // VK sometimes creates its audio element only after the player is started.
+      if(!vkMusic||active.length)return false;
+      const musicPage=/^\/(?:music|audio|audios-?\d+)(?:\/|$)/.test(location.pathname);
+      const controls=find('button,[role=button]');
+      const primary=controls.filter(b=>b.closest('.top_audio_player,.audio_page_player,[data-testid="audio_player"]'));
+      const choices=(primary.length?primary:musicPage?controls:[]).filter(b=>{
+        const names=[b.getAttribute('aria-label'),b.title,b.innerText,...references(b)]
+          .map(s=>(s||'').trim()).filter(s=>/\p{L}/u.test(s));
+        return names.length&&names.every(s=>/^(?:воспроизвести|слушать|включить музыку|play|play music)$/iu.test(s));
+      });
+      const b=choices[0];
+      if(choices.length!==1||!hit(b)||!enabled(b)||b.form||b.isContentEditable||
+         b.closest('form,[form],[role=form],label,[aria-pressed=true],[aria-busy=true],[data-state=playing]')||
+         !b.matches('button,div[role=button],span[role=button]')||b.matches('[popovertarget],[commandfor]')||
+         b.querySelector('a[href],input,button,select,textarea')||/submit|send|pause|stop|payment/i.test(meta(b))||!current())return false;
+      b.click();return 'requested';
+    }
+    switch(operation){
+      case 'pause':player.pause();return player.paused;
+      case 'play':return active.length===1||player.play().then(()=>current()&&!player.paused,()=>false);
+      case 'mute':case 'unmute':player.muted=operation==='mute';return player.muted===(operation==='mute');
+      case 'louder':case 'quieter':{
+        const next=Math.max(0,Math.min(1,player.volume+(operation==='louder'?0.1:-0.1)));
+        player.volume=next;return player.volume===next;
+      }
+      default:return false;
+    }
+  }
   function ordinary(n){
     if(!editable(n)||!hit(n)||!enabled(n)||
       n.matches('[inputmode=numeric i],[inputmode=decimal i],[inputmode=tel i],[autocomplete*=username i],[autocomplete*=webauthn i],[autocomplete*=transaction i]'))return false;
@@ -196,7 +235,7 @@ function pageAction({op,url,until,kind,token,text}){
   return true;
 }
 
-async function run(action,{wc,valid,signal,clipboard,registeredOrigin}={}){
+async function run(action,{wc,valid,signal,clipboard,registeredOrigin,operation,origin}={}){
   let dispatched=false;
   const fail=(message=MESSAGES[action])=>({ok:false,message,...(action==='voice'?{handedOff:dispatched}:{})});
   if(!wc||busy.has(wc))return fail(CHANGED);
@@ -209,11 +248,13 @@ async function run(action,{wc,valid,signal,clipboard,registeredOrigin}={}){
       wc.mainFrame===frame&&!frame.detached&&wc.getURL()===url&&(!['copy','paste'].includes(action)||version===epoch);
     if(!alive()||u.port||u.username||u.password||!eligibleReceiver(u)||
        /(?:^|[^\p{L}])(?:auth|oauth2?|otp|2fa|mfa|login|sign.?in|register|password|token|credentials|security|account|wallet|checkout|payment|pay|billing|card|bank|verify|pin|code|пароль|оплат\p{L}*|авторизац\p{L}*)(?=$|[^\p{L}])/iu.test(decodeURIComponent(u.host+u.pathname+u.search+u.hash)))return fail();
+    if(action==='media'&&((origin!==undefined&&origin!==u.origin)||
+       !['play','pause','louder','quieter','mute','unmute'].includes(operation)))return fail();
     const kind=chatKind(u,registeredOrigin);
     if((action==='activate'||action==='voice')&&!kind)return fail();
     async function step(op,text){
       if(!alive())return false;
-      const args=JSON.stringify({op,url,until:Date.now()+1100,kind,token,text}).replace(/</g,'\\u003c');
+      const args=JSON.stringify({op,url,until:Date.now()+1100,kind,token,text,...(op==='media'?{operation,origin}:{})}).replace(/</g,'\\u003c');
       const code='('+pageAction.toString()+')('+args+')';
       let timer,abort;
       try{
@@ -226,7 +267,13 @@ async function run(action,{wc,valid,signal,clipboard,registeredOrigin}={}){
         return await Promise.race([wc.executeJavaScriptInIsolatedWorld(WORLD,[{code}],false),timeout]);
       }finally{clearTimeout(timer);signal?.removeEventListener('abort',abort);}
     }
-    if(action==='copy'){
+    if(action==='media'){
+      const result=await step('media');
+      if(!alive())return fail(CHANGED);
+      if(result==='requested')return {ok:true,message:'Кнопка воспроизведения ВК нажата. Запуск музыки не подтверждён.'};
+      if(result!==true)return fail();
+      return {ok:true,message:''};
+    }else if(action==='copy'){
       if(!clipboard)return fail();
       const data=await step('copy');
       if(!alive()||!safeText(data))return fail();
@@ -252,4 +299,4 @@ async function run(action,{wc,valid,signal,clipboard,registeredOrigin}={}){
   }finally{busy.delete(wc);}
 }
 module.exports={activate:o=>run('activate',o),voice:o=>run('voice',o),
-  copy:o=>run('copy',o),paste:o=>run('paste',o),resetClipboard};
+  copy:o=>run('copy',o),paste:o=>run('paste',o),media:o=>run('media',o),resetClipboard};

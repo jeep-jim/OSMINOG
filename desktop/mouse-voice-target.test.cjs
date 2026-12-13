@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {activate,voice,copy,paste,resetClipboard}=require('./mouse-voice-target.cjs');
+const {activate,voice,copy,paste,media,resetClipboard}=require('./mouse-voice-target.cjs');
 const phrase='Я дома. Поздоровайся и спроси, чем помочь.';
 const gpt='https://chatgpt.com/c/sample';
 const ai='<section><textarea id="prompt-textarea"></textarea><button type=button aria-label="Send message">→</button></section>';
@@ -95,13 +95,75 @@ async function fixture(host,url=gpt,html=ai){
   o.page=page;o.wc.getURL=()=>page.url();
   o.wc.executeJavaScriptInIsolatedWorld=async(world,[{code}],gesture)=>{
     if(world!==1495||gesture!==false)errors.push('world or gesture');
-    const result=await cdp.send('Runtime.evaluate',{expression:code,contextId:executionContextId,returnByValue:true});
+    const result=await cdp.send('Runtime.evaluate',{expression:code,contextId:executionContextId,returnByValue:true,awaitPromise:true});
     if(result.exceptionDetails)errors.push(result.exceptionDetails.exception.description);
     return result.result.value;
   };
   o.done=async()=>{await page.close();assert.deepEqual(errors,[]);};
   return o;
 }
+test('media rejects stale commands, wrong origin and arbitrary operations before dispatch',async()=>{
+  const o=stub('https://vk.com/music'),options={...o,origin:'https://vk.com',operation:'play'};
+  for(const override of [{origin:'https://vk.com.evil.test'},{origin:''},{operation:'send'},{valid:()=>false},
+    {signal:AbortSignal.abort()},{...stub('https://vk.com/login')},{...stub('https://vk.com.evil.test/music')}]){
+    const target={...options,...override};
+    assert.equal((await media(target)).ok,false);
+    assert.equal(target.wc.calls,0);
+  }
+  o.wc.executeJavaScriptInIsolatedWorld=async()=>{o.wc.mainFrame={};return true;};
+  assert.equal((await media(options)).ok,false);
+});
+test('volume changes and playback affect only the single active HTML player',chromiumTest,async t=>{
+  // In-memory PCM silence permits real playback without a microphone, network or site account.
+  const wave=Buffer.alloc(8044,128);
+  wave.write('RIFF',0);wave.writeUInt32LE(wave.length-8,4);wave.write('WAVEfmt ',8);
+  wave.writeUInt32LE(16,16);wave.writeUInt16LE(1,20);wave.writeUInt16LE(1,22);
+  wave.writeUInt32LE(8000,24);wave.writeUInt32LE(8000,28);wave.writeUInt16LE(1,32);
+  wave.writeUInt16LE(8,34);wave.write('data',36);wave.writeUInt32LE(wave.length-44,40);
+  const host=await browser(t),url='https://music.example/player';
+  const o=await fixture(host,url,'<audio loop src="data:audio/wav;base64,'+wave.toString('base64')+'"></audio>');
+  const act=async operation=>(await media({...o,operation})).ok;
+  await o.page.evaluate(async()=>{
+    const a=document.querySelector('audio');a.volume=0.95;await a.play();
+    document.body.append(a.cloneNode());
+  });
+  assert.equal(await act('louder'),true);
+  assert.deepEqual(await o.page.evaluate(()=>[...document.querySelectorAll('audio')].map(a=>a.volume)),[1,1]);
+  assert.equal(await act('quieter'),true);
+  assert.deepEqual(await o.page.evaluate(()=>[...document.querySelectorAll('audio')].map(a=>a.volume)),[0.9,1]);
+  assert.equal(await act('mute'),true);
+  assert.equal(await o.page.evaluate(()=>document.querySelector('audio').muted),true);
+  assert.equal(await act('unmute'),true);
+  await o.page.evaluate(()=>document.querySelectorAll('audio')[1].play());
+  assert.equal(await act('pause'),false);
+  await o.page.evaluate(()=>document.querySelectorAll('audio')[1].remove());
+  assert.equal(await act('pause'),true);
+  assert.equal(await act('play'),true);
+  assert.equal(await o.page.evaluate(()=>document.querySelector('audio').paused),false);
+  await o.done();
+});
+test('VK Music clicks only a single visible play control without a form or link',chromiumTest,async t=>{
+  const host=await browser(t),origin='https://vk.com',control='<button aria-label="Воспроизвести"></button>';
+  const o=await fixture(host,origin+'/music',control);
+  const act=()=>media({...o,origin,operation:'play'});
+  assert.equal((await media({...o,operation:'play'})).ok,false);
+  assert.deepEqual(await act().then(r=>[r.ok,!!r.message]),[true,true]);
+  assert.deepEqual(await o.page.evaluate(()=>pressed),['Воспроизвести']);
+  await o.page.evaluate(()=>{
+    document.body.insertAdjacentHTML('beforeend','<div class="top_audio_player"><button aria-label="Play"></button></div>');
+    window.pressed=[];
+  });
+  assert.equal((await act()).ok,true);
+  assert.deepEqual(await o.page.evaluate(()=>pressed),['Play']);
+  for(const html of [control+control,'<form>'+control+'</form>','<a href="/login">'+control+'</a>',
+    '<button aria-label="Play">Send</button>',control.replace('button ','button disabled '),
+    control+'<input type=password>',control+'<div style="position:fixed;inset:0"></div>']){
+    await o.page.evaluate(s=>{document.body.innerHTML=s;window.pressed=[];},html);
+    assert.equal((await act()).ok,false,html);
+    assert.deepEqual(await o.page.evaluate(()=>[pressed,sent]),[[],[]]);
+  }
+  await o.done();
+});
 test('new and existing AI conversations receive exactly one fixed greeting',chromiumTest,async t=>{
   const host=await browser(t);
   for(const [url,html,registeredOrigin] of [

@@ -30,6 +30,7 @@ async function setup(t,platform='win32'){
     if(window.delay===action)return new Promise(resolve=>{window.reply=resolve;});
     if(window.failure)return {error:window.failure};
     if(action==='enable')Object.assign(state,{enabled:true,phase:'waiting'});
+    if(action==='chatgptMic')state.chatgptMic=args.enabled;
     if(action==='disable')Object.assign(state,{enabled:false,phase:'off'});
     if(action==='rename')state.name=args.name;
     if(action==='addDate')state.dates.push({...args,id:'d1'});
@@ -57,7 +58,7 @@ test('Voice UI requires opt-in, shows actual phases, resumes after chat and stop
  assert.equal(await indicator.isVisible(),false);assert.equal(await toggle.isChecked(),false);
  assert.ok(await page.evaluate(()=>calls.every(c=>c.action==='state')));
  await page.click('#voice-guide');
- for(const phrase of ['Маус, я дома!', '45 секунд','Активируйся','Голос','Стоп'])assert.ok((await page.innerText('#mouse-voice-home details')).includes(phrase));
+ for(const phrase of ['Маус, я дома!', 'Маус, сверни это','Маус, активируйся','Маус, голос','Маус, стоп'])assert.ok((await page.innerText('#mouse-voice-home details')).includes(phrase));
  await page.click('#voice-guide');
  await page.evaluate(()=>window.failure='Нет доступа к микрофону.');
  await toggle.click();
@@ -85,6 +86,20 @@ test('Voice UI requires opt-in, shows actual phases, resumes after chat and stop
  assert.equal(await page.evaluate(()=>calls.at(-1).action),'disable');assert.equal(await indicator.isVisible(),false);
 });
 
+test('ChatGPT voice switch is separate from listening and follows the saved profile on reopen',async t=>{
+ const page=await setup(t),mic=page.locator('#voice-chatgpt');
+ await page.click('#settings-voice-open');
+ assert.equal(await mic.isChecked(),false);
+ assert.match(await page.innerText('#voice-chatgpt-hint'),/chatgpt\.com/);
+ await mic.click();
+ assert.deepEqual(await page.evaluate(()=>calls.at(-1)),{action:'chatgptMic',args:{enabled:true}});
+ assert.equal(await page.isChecked('#voice-enable'),false);
+ await page.click('#voice-close');await page.evaluate(async()=>{model.locale='en';await voice.open();});
+ assert.equal(await mic.isChecked(),true);
+ assert.match(await page.innerText('#voice-chatgpt-label'),/ChatGPT microphone/);
+ await mic.click();assert.equal(await mic.isChecked(),false);
+ assert.ok(await page.evaluate(()=>calls.every(c=>['state','chatgptMic'].includes(c.action))));
+});
 test('Local profile preserves literal names, local wall time, annual flag and app aliases in both languages',async t=>{
  const page=await setup(t);
  await page.evaluate(async()=>{model.locale='en';settings.sync();await voice.sync();});

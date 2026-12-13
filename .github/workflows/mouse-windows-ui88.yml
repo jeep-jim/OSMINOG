@@ -1,0 +1,136 @@
+name: Mouse Windows 6.0.88 • Named Russian voice commands
+'on':
+  push:
+    branches:
+    - mouse/windows88-voice
+permissions:
+  contents: read
+jobs:
+  ui-contracts:
+    name: Windows shell, AI consent, voice, Home, translation and profiles
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 1
+        persist-credentials: false
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22.23.5
+    - name: Isolated Chromium and unit tests
+      working-directory: desktop
+      env:
+        PLAYWRIGHT_MODULE: ${{ runner.temp }}/mouse88-browser/node_modules/playwright
+      run: |
+        npm ci --ignore-scripts --no-audit --no-fund
+        npm run prepare:runtime
+        npm install --prefix "$RUNNER_TEMP/mouse88-browser" --package-lock=false --ignore-scripts playwright@1.62.1
+        "$RUNNER_TEMP/mouse88-browser/node_modules/.bin/playwright" install chromium
+        export PLAYWRIGHT_EXECUTABLE="$(node -e 'process.stdout.write(require(process.env.PLAYWRIGHT_MODULE).chromium.executablePath())')"
+        test -x "$PLAYWRIGHT_EXECUTABLE"
+        node --test --test-concurrency=1 mouse-{voice-ui,ai-switches,orchestration-ui,home-access-ui,home-access,home-chat-adapter,home-chat-runner,home-orchestra,home-rooms,context-menu,context-menu-ui,settings-ui,settings-overlay}.test.cjs
+        node --test --test-concurrency=1 mouse-{private,home-reader,home-controls,home-provider,home-signin,home-indicator,home-web,ai-address,home-session,home-dialogue,home-extras,microphone,page-translation,translation-language,translation-ui,update-burrow,profile-context,onboarding,665-workspace-restore,settings}.test.cjs
+        node --test --test-concurrency=1 mouse-messenger-watch.test.cjs mouse-figma-copy.test.cjs mouse-home-transfer.test.cjs mouse-home-capture.test.cjs mouse-home-room-flow.test.cjs
+        node --test mouse-voice-home.test.cjs mouse-voice-route.test.cjs mouse-voice-target.test.cjs
+        python3 -B ../tools/mouse688-windows-upgrade.py --self-test
+  mouse-windows-x64:
+    name: Windows x64 NSIS, offline voice and Settings 87 to 88
+    runs-on: windows-2022
+    timeout-minutes: 50
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      CI: 'true'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+      PYTHONIOENCODING: utf-8
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+    - name: Configure the installed verification path
+      run: '"MOUSE_665_WINDOWS_PROOF=$env:RUNNER_TEMP/mouse88-proof" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append'
+    - name: Preserve exact source bytes before Windows checkout
+      run: |
+        git config --global core.autocrlf false
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        git config --global core.longpaths true
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 1
+        persist-credentials: false
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22.23.5
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - name: Install exact dependencies and the locked VS2026-capable native toolchain
+      run: |
+        $ErrorActionPreference = 'Stop'
+        New-Item -ItemType Directory -Path $env:MOUSE_665_WINDOWS_PROOF | Out-Null
+        npm ci --prefix desktop --no-audit --no-fund *> "$env:MOUSE_665_WINDOWS_PROOF/dependencies.log"
+        if ($LASTEXITCODE -ne 0) { Get-Content "$env:MOUSE_665_WINDOWS_PROOF/dependencies.log"; exit $LASTEXITCODE }
+        npm ci --prefix tools/mouse-windows-native-toolchain --ignore-scripts --no-audit --no-fund *> "$env:MOUSE_665_WINDOWS_PROOF/native-toolchain.log"
+        if ($LASTEXITCODE -ne 0) { Get-Content "$env:MOUSE_665_WINDOWS_PROOF/native-toolchain.log"; exit $LASTEXITCODE }
+    - name: Native room 4 screenshot, staged PNG and isolated Google AI fixture
+      working-directory: desktop
+      run: node node_modules/electron/cli.js native87.cjs
+    - name: Prepare Windows runtime and compile actual native codec, input and material adapters
+      working-directory: desktop
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $env:npm_config_python = Join-Path $env:pythonLocation 'python.exe'
+        $env:npm_config_node_gyp = Join-Path $env:GITHUB_WORKSPACE 'tools/mouse-windows-native-toolchain/node_modules/node-gyp/bin/node-gyp.js'
+        npm run prepare:runtime
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        node mouse-native-build.cjs *> "$env:MOUSE_665_WINDOWS_PROOF/native-build.log"
+        if ($LASTEXITCODE -ne 0) { Get-Content "$env:MOUSE_665_WINDOWS_PROOF/native-build.log"; exit $LASTEXITCODE }
+        node --test mouse-windows-image-decoder.test.cjs mouse-heif-codec.test.cjs mouse-windows-color-picker.test.cjs *> "$env:MOUSE_665_WINDOWS_PROOF/native-components.log"
+        if ($LASTEXITCODE -ne 0) { Get-Content "$env:MOUSE_665_WINDOWS_PROOF/native-components.log"; exit $LASTEXITCODE }
+        node mouse-windows-icon.cjs
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Prepare SHA-pinned offline speech runtime
+      run: |
+        python -B mouse-voice-prepare.py
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      working-directory: desktop
+    - name: Package Windows 6.0.88 x64
+      run: |
+        npx --no-install electron-builder --config mouse688-windows-build.cjs --win nsis --x64 --publish never
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        Copy-Item 'dist-mouse-windows/Mouse-Browser-6.0.88-Windows-x64.exe' -Destination "$env:RUNNER_TEMP/Mouse-Browser-6.0.88-Windows-x64.exe"
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        $pkg = Get-Item "$env:RUNNER_TEMP/Mouse-Browser-6.0.88-Windows-x64.exe"
+        Write-Host ("MOUSE88_PACKAGE " + (@{size=$pkg.Length;sha256=(Get-FileHash $pkg.FullName -Algorithm SHA256).Hash.ToLowerInvariant()} | ConvertTo-Json -Compress))
+        Get-FileHash "$env:RUNNER_TEMP/Mouse-Browser-6.0.88-Windows-x64.exe" -Algorithm SHA256 | Format-List
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      working-directory: desktop
+    - uses: actions/upload-artifact@v4
+      with:
+        name: mouse88-windows-x64-candidate-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/Mouse-Browser-6.0.88-Windows-x64.exe
+        if-no-files-found: error
+        compression-level: 0
+        retention-days: 14
+    - name: Test packaged voice controls, prefixed commands and bare speech rejection
+      run: |
+        node tools/mouse688-voice-check.cjs desktop/dist-mouse-windows/win-unpacked/resources/mouse-voice
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Launch fresh packaged guest, verify Home, orchestration and disabled microphone
+      run: |
+        python -B tools/mouse688-windows-parity.py "desktop/dist-mouse-windows/win-unpacked/Mouse Browser.exe"
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Upgrade public 87 to candidate 88 through native Settings and verify retained profile
+      run: |
+        python -B tools/mouse688-windows-upgrade.py --package "$env:RUNNER_TEMP/Mouse-Browser-6.0.88-Windows-x64.exe" --output "$env:RUNNER_TEMP/win88-upgrade"
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: mouse88-windows-checks-${{ github.run_attempt }}
+        path: |
+          ${{ runner.temp }}/win88-upgrade
+          ${{ runner.temp }}/mouse88-proof
+        if-no-files-found: warn
+        retention-days: 14

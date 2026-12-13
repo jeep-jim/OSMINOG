@@ -16,12 +16,22 @@ internal static class Listen {
     static readonly IntPtr Zero = IntPtr.Zero;
     static IntPtr model, decoder;
     static readonly HashSet<string> Allowed = new HashSet<string>(StringComparer.Ordinal);
+    static readonly HashSet<string> TargetActions = new HashSet<string>(StringComparer.Ordinal);
+    static readonly HashSet<string> RoomTails = new HashSet<string>(StringComparer.Ordinal);
+    static readonly HashSet<string> SlotTails = new HashSet<string>(StringComparer.Ordinal);
+    const string Call = "маус ";
     static string failure = "command";
     const int Rate = 16000, Block = 3200;
 
     [DataContract] sealed class Command {
         [DataMember] public string op;
         [DataMember] public string[] grammar;
+        [DataMember] public Targets targets;
+    }
+    [DataContract] sealed class Targets {
+        [DataMember(Name="base")] public int[] Base;
+        [DataMember] public string[] room;
+        [DataMember] public string[] slot;
     }
     [DataContract] sealed class Result {
         [DataMember] public string text;
@@ -75,7 +85,43 @@ internal static class Listen {
     // Match the Mac vocabulary and confusables. Filter out a whole phrase if
     // any word is unknown to avoid turning it into a different command.
     const string Alternatives = "мама я дома|мам я дома|макс я дома|маша я дома|мышь я дома|масса я дома|малыш я дома|марс я дома|мау я дома|папа я дома|привет я дома|да я дома|майя я дома|сегодня я дома|завтра я дома|можно я дома|миша я дома|маш я дома|пап я дома|все я дома|уже я дома|мария я дома|машка я дома|наташа я дома|мася я дома|мус я дома|нас я дома|вас я дома|моя я дома|мы я дома|тоже я дома|наш я дома|муж я дома|ты я дома|саша я дома|опять я дома|наша я дома|мы у себя дома|майя дома|я дома|ты дома|можно я останусь дома|я не дома|а у себя дома|маус|привет|я дома уже|я дома один|свой голос|мой голос|твой голос|голосом|голосовое|класс|сегодня|включайся|не активируй ся|активируй|активируется|вставь сюда|не вставь|встань|не открывай|поставь|спасибо|нет|остановись|продолжи|отправь|это не команда|продолжай говорить|сколько сейчас времени|покажи что ты умеешь|не надо|выключи голос|не включай|активировать|остановить|сейчас|маус я дома открой|маус я дома открой вэ ка|повтори|покажи|подскажи|запусти|открой|пожалуйста|не запускать|не открывать|не хочу|давай|колос|волос";
-    static void Begin(string[] commands) {
+    const string Negations = "маус не открывай|маус не надо|маус не включай|маус не запускай|маус не сворачивай|маус не говори";
+    static bool KnownPhrase(string phrase) {
+        if (String.IsNullOrEmpty(phrase) || phrase.Length > 200 || phrase.IndexOf('\0') >= 0)
+            throw new InvalidDataException();
+        if (phrase == "[unk]") return false;
+        foreach (string word in phrase.Split(' ')) {
+            if (word.Length == 0 || vosk_model_find_word(model, Utf8.GetBytes(word+"\0")) < 0)
+                return false;
+        }
+        return true;
+    }
+    static void KnownTails(string[] items, HashSet<string> tails, Action<string> addPhrase) {
+        if (items == null || items.Length > 100) throw new InvalidDataException();
+        foreach (string tail in items) {
+            if (!KnownPhrase(tail) || tail.Split(' ').Length != 3) continue;
+            tails.Add(tail);
+            addPhrase(tail);
+        }
+    }
+    // Vosk may join any parts of the grammar. Strip at most one room and
+    // one window, in either order, and require an exact addressed base.
+    static bool AcceptsTarget(string text) {
+        if (TargetActions.Count == 0 || !text.StartsWith(Call, StringComparison.Ordinal)) return false;
+        string[] words = text.Split(' ');
+        bool room = false, slot = false;
+        int count = words.Length;
+        for (int i = 0; i < 2 && count >= 5; ++i) {
+            count -= 3;
+            string tail = String.Join(" ", words, count, 3);
+            if (!room && RoomTails.Contains(tail)) room = true;
+            else if (!slot && SlotTails.Contains(tail)) slot = true;
+            else return false;
+            if (TargetActions.Contains(String.Join(" ", words, 0, count))) return true;
+        }
+        return false;
+    }
+    static void Begin(string[] commands, Targets targets) {
         failure = "grammar";
         if (decoder != Zero || commands == null || commands.Length == 0 || commands.Length > 2048)
             throw new InvalidDataException();
@@ -87,27 +133,34 @@ internal static class Listen {
             if (model == Zero) throw new InvalidDataException();
         }
         failure = "grammar";
-        Allowed.Clear();
         var phrases = new List<string>();
         var seen = new HashSet<string>(StringComparer.Ordinal);
-        var all = new List<string>(commands);
-        all.AddRange(Alternatives.Split('|'));
-        for (int i = 0; i < all.Count; ++i) {
-            string phrase = all[i];
-            if (String.IsNullOrEmpty(phrase) || phrase.Length > 200 || phrase.IndexOf('\0') >= 0)
-                throw new InvalidDataException();
-            if (phrase == "[unk]" || !seen.Add(phrase)) continue;
-            bool known = true;
-            foreach (string word in phrase.Split(' ')) {
-                if (word.Length == 0 || vosk_model_find_word(model, Utf8.GetBytes(word+"\0")) < 0) {
-                    known = false; break;
-                }
-            }
-            if (!known) continue;
-            phrases.Add(phrase);
-            if (i < commands.Length) Allowed.Add(phrase);
+        Action<string> addPhrase = delegate(string s) { if (seen.Add(s)) phrases.Add(s); };
+        foreach (string phrase in commands) {
+            if (!KnownPhrase(phrase)) continue;
+            if (targets != null && !phrase.StartsWith(Call, StringComparison.Ordinal)) continue;
+            Allowed.Add(phrase);
+            addPhrase(phrase);
         }
         if (Allowed.Count == 0) throw new InvalidDataException();
+        foreach (string s in Alternatives.Split('|')) if (KnownPhrase(s)) addPhrase(s);
+        if (targets != null) {
+            failure = "targets";
+            if (targets.Base == null || targets.Base.Length > commands.Length) throw new InvalidDataException();
+            // Indices refer to the original array, including skipped words
+            // and the spellings with е/ё. Never expand a Cartesian product.
+            foreach (int index in targets.Base) {
+                if (index < 0 || index >= commands.Length) throw new InvalidDataException();
+                if (Allowed.Contains(commands[index])) TargetActions.Add(commands[index]);
+            }
+            KnownTails(targets.room, RoomTails, addPhrase);
+            KnownTails(targets.slot, SlotTails, addPhrase);
+            // Natural speech and negations are acoustic alternatives only.
+            foreach (string s in commands)
+                if (Allowed.Contains(s) && s != "маус я дома") addPhrase(s.Substring(Call.Length));
+            foreach (string s in Negations.Split('|')) if (KnownPhrase(s)) addPhrase(s);
+        }
+        failure = "grammar";
         phrases.Add("[unk]");
         byte[] grammar = Encode(phrases.ToArray());
         Array.Resize(ref grammar, grammar.Length + 1);
@@ -117,6 +170,9 @@ internal static class Listen {
     }
     static void End() {
         Allowed.Clear();
+        TargetActions.Clear();
+        RoomTails.Clear();
+        SlotTails.Clear();
         if (decoder != Zero) { vosk_recognizer_free(decoder); decoder = Zero; }
     }
     static void Accept(IntPtr ptr) {
@@ -127,7 +183,7 @@ internal static class Listen {
         byte[] bytes = new byte[n];
         Marshal.Copy(ptr, bytes, 0, n);
         string text = Parse<Result>(bytes).text;
-        if (!String.IsNullOrEmpty(text) && text.Length <= 256 && Allowed.Contains(text))
+        if (!String.IsNullOrEmpty(text) && text.Length <= 256 && (Allowed.Contains(text) || AcceptsTarget(text)))
             Emit("result",text);
     }
     static void Consume(byte[] pcm, int bytes) {
@@ -140,7 +196,7 @@ internal static class Listen {
     static void Fixture(string path) {
         Command cmd = ReadCommand();
         if (cmd == null || cmd.op != "start") throw new InvalidDataException();
-        Begin(cmd.grammar);
+        Begin(cmd.grammar, cmd.targets);
         failure = "fixture";
         using (var file = File.OpenRead(path)) {
             if (file.Length <= 0 || file.Length > 2 * Rate * 300 || file.Length % 2 != 0)
@@ -258,7 +314,7 @@ internal static class Listen {
                     End();
                     Emit("paused");
                 } else if ((cmd.op=="start" || cmd.op=="resume") && capture==null) {
-                    Begin(cmd.grammar);
+                    Begin(cmd.grammar, cmd.targets);
                     capture=new Capture();
                     capture.Open();
                     Emit("ready");

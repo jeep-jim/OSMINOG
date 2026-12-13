@@ -28,6 +28,11 @@ globalThis.createMouseVoiceHome=({N,model:m,show,status})=>{
     </label>
     <p id="voice-permission"></p>
     <p id="voice-external"></p>
+    <label class="voice-switch">
+     <strong id="voice-chatgpt-label"></strong>
+     <input id="voice-chatgpt" type="checkbox" role="switch" aria-labelledby="voice-chatgpt-label" aria-describedby="voice-chatgpt-hint" disabled autocomplete="off">
+    </label>
+    <p id="voice-chatgpt-hint"></p>
     <p id="voice-message" role="status" hidden></p>
     <button type="button" id="voice-resume" hidden></button>
    </section>
@@ -35,10 +40,10 @@ globalThis.createMouseVoiceHome=({N,model:m,show,status})=>{
     <summary id="voice-guide"></summary>
     <dl>
      <dt lang="ru">Маус, я дома!</dt><dd id="voice-wake"></dd>
-     <dt lang="ru">Открой GPT</dt><dd id="voice-open"></dd>
-     <dt lang="ru">Активируйся</dt><dd id="voice-activate"></dd>
-     <dt lang="ru">Голос</dt><dd id="voice-chat"></dd>
-     <dt lang="ru">Стоп</dt><dd id="voice-standby"></dd>
+     <dt lang="ru">Маус, открой GPT</dt><dd id="voice-open"></dd>
+     <dt lang="ru">Маус, активируйся</dt><dd id="voice-activate"></dd>
+     <dt lang="ru">Маус, голос</dt><dd id="voice-chat"></dd>
+     <dt lang="ru">Маус, стоп</dt><dd id="voice-standby"></dd>
     </dl>
     <p id="voice-more"></p>
    </details>
@@ -89,16 +94,18 @@ globalThis.createMouseVoiceHome=({N,model:m,show,status})=>{
   label(stop,text('Выключить голосовые команды Mouse','Turn off Mouse voice commands'));
   const captions={
    'enable-label':text('Слушать «Маус, я дома!»','Listen for “Маус, я дома!”'),
-   permission:N.platform==='win32'?text('В настройках конфиденциальности Windows разрешите классическим приложениям доступ к микрофону. Распознавание работает на этом ПК без интернета, даже когда Дом свёрнут.','Allow desktop apps to use the microphone in Windows privacy settings. Recognition runs offline on this PC, even when Home is minimised.'):text('После включения разрешите Mouse доступ к микрофону в macOS. Mouse слушает фразу на этом Mac без интернета, даже когда Дом свёрнут.','Once enabled, allow microphone access in macOS. Mouse listens for the phrase offline on this Mac, even when Home is minimised.'),
-   external:text('В чате ИИ команда «Активируйся» отправляет текст, а «Голос» может включить микрофон для сайта.','In an AI chat, “Активируйся” sends a message and “Голос” can enable the site’s microphone.'),
+   permission:text('После «Маус, я дома!» начинайте каждую команду со слова «Маус». Mouse слушает локально и в свёрнутом виде. Разрешите классическим приложениям доступ к микрофону в настройках Windows. Для паузы скажите «Маус, стоп».','After “Маус, я дома!” begin each command with “Маус”. Listening stays local even when minimised. Allow desktop apps to access the microphone in Windows Settings. Say “Маус, стоп” to return to standby.'),
+   external:text('В чате ИИ команда «Маус, активируйся» отправляет текст, а «Маус, голос» может включить микрофон для сайта.','In an AI chat, “Маус, активируйся” sends a message and “Маус, голос” can enable the site’s microphone.'),
+   'chatgpt-label':text('Микрофон для ChatGPT по команде «Маус, голос»','ChatGPT microphone on “Маус, голос”'),
+   'chatgpt-hint':text('По этой команде выбранная вкладка chatgpt.com получит разовый доступ к микрофону без подтверждения. Команду может произнести любой, кто рядом.','Allow one microphone request from the selected chatgpt.com tab per command without a prompt. Anyone nearby can say the command.'),
    resume:text('Снова слушать команды','Resume listening'),
    guide:text('Что сказать по-русски','What to say in Russian'),
-   wake:text('Mouse поздоровается и будет ждать команду 45 секунд.','Mouse greets you and waits 45 seconds for a command.'),
-   open:text('Откройте нужный чат. Можно сказать «Запусти Дипсик» или «Открой ВК».','Choose a chat. You can also say “Запусти Дипсик” or “Открой ВК”.'),
+   wake:text('После приветствия начинайте каждую команду со слова «Маус». Паузы между командами не ограничены.','After the greeting, start each command with “Маус”. There is no idle timeout.'),
+   open:text('Откройте нужный чат. Можно сказать «Маус, запусти Дипсик» или «Маус, открой ВК».','Choose a chat. You can also say “Маус, запусти Дипсик” or “Маус, открой ВК”.'),
    activate:text('В выбранном чате ИИ с пустым полем ввода Mouse отправит «Я дома. Поздоровайся и спроси, чем помочь.» Права на управление Домом задаются отдельно.','If the selected AI chat has no draft, Mouse sends “Я дома. Поздоровайся и спроси, чем помочь.” Home access is managed separately.'),
    chat:text('Mouse приостановит распознавание и нажмёт кнопку голосового ввода в чате ИИ. Сервис сможет получать звук с микрофона.','Mouse pauses local recognition and presses the voice button in the AI chat. The service can then receive audio from your microphone.'),
-   standby:text('Mouse снова ждёт фразу «Маус, я дома!». Чтобы выключить распознавание, скажите «Выключи микрофон» или нажмите квадрат в верхней панели.','Mouse goes back to waiting for the wake phrase. To stop recognition, say “Выключи микрофон” or press the square in the top bar.'),
-   more:text('Ещё команды — «Комната два», «Сверни Дом», «Разверни Дом», «Скопируй код», «Вставь в поле».','Other commands include “Комната два”, “Сверни Дом”, “Разверни Дом”, “Скопируй код” and “Вставь в поле”.'),
+   standby:text('Mouse снова ждёт фразу «Маус, я дома!». Чтобы выключить распознавание, скажите «Маус, выключи микрофон» или нажмите квадрат в верхней панели.','Mouse goes back to waiting for the wake phrase. To stop recognition, say “Маус, выключи микрофон” or press the square in the top bar.'),
+   more:text('«Маус, сверни это» вернёт сетку окон. «Маус, сверни Дом» свернёт весь браузер на панель задач. Ещё примеры — «Маус, разверни второе окно», «Маус, сделай громче», «Маус, открой Телеграм в четвёртой комнате».','“Маус, сверни это” returns to the grid. “Маус, сверни Дом” minimises Mouse to the taskbar. Try “Маус, разверни второе окно”, “Маус, сделай громче” or “Маус, открой Телеграм в четвёртой комнате”.'),
    'name-label':text('Как к вам обращаться?','What should Mouse call you?'),
    save:text('Сохранить','Save'),
    profile:N.platform==='win32'?text('Имя для приветствия, даты и список приложений хранятся на этом ПК.','Your greeting name, dates and app list stay on this PC.'):text('Имя для приветствия, даты и список приложений хранятся на этом Mac.','Your greeting name, dates and app list stay on this Mac.'),
@@ -106,7 +113,7 @@ globalThis.createMouseVoiceHome=({N,model:m,show,status})=>{
    repeat:text('Каждый год','Every year'),
    'add-date':text('Добавить','Add'),
    'apps-label':N.platform==='win32'?text('Приложения Windows','Windows apps'):text('Приложения на Mac','Mac apps'),
-   'app-hint':text('Дайте приложению имя из 1–3 русских слов без цифр. Скажите, например, «Запусти калькулятор».','Give the app a name of 1–3 Russian words without digits. Try saying “Запусти калькулятор”.'),
+   'app-hint':text('Дайте приложению имя из 1–3 русских слов без цифр. Скажите, например, «Маус, запусти калькулятор».','Give the app a name of 1–3 Russian words without digits. Try saying “Маус, запусти калькулятор”.'),
    'add-app':text('Выбрать приложение…','Choose app…')
   };
   for(const [id,value] of Object.entries(captions))get(id).textContent=value;
@@ -149,6 +156,8 @@ globalThis.createMouseVoiceHome=({N,model:m,show,status})=>{
   label(info,text('Голосовые команды Mouse · ','Mouse voice commands · ')+caption);
   stop.disabled=pending==='disable';
   toggle.checked=enabled;
+  get('chatgpt').checked=state?.chatgptMic===true;
+  get('chatgpt').disabled=!state||!!pending;
   toggle.disabled=!state||!!pending&&!(enabled&&pending==='enable');
   get('phase').textContent=caption;
   get('message').textContent=state?.message||'';get('message').hidden=!state?.message;
@@ -215,6 +224,10 @@ globalThis.createMouseVoiceHome=({N,model:m,show,status})=>{
  info.onclick=open;
  stop.onclick=()=>send('disable');
  toggle.onchange=()=>send(toggle.checked?'enable':'disable');
+ get('chatgpt').onchange=event=>{
+  if(!event.isTrusted||!dialog.open){render();return;}
+  send('chatgptMic',{enabled:get('chatgpt').checked});
+ };
  get('resume').onclick=()=>send('resume');
  name.oninput=()=>{dirty=true;get('save').disabled=!!pending||!state;};
  get('name-form').onsubmit=async e=>{

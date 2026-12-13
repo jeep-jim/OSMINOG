@@ -40,19 +40,20 @@
 #mouse-voice-home p { margin-top:6px }
 #mouse-voice-home .voice-intro { padding:13px 15px; border-radius:13px; background:color-mix(in srgb,var(--accent) 8%,var(--panel)) }
 #mouse-voice-home .voice-switch { flex-direction:row; align-items:center; justify-content:space-between; cursor:pointer }
+#mouse-voice-home #voice-external + .voice-switch { margin-top:12px; gap:10px }
 #mouse-voice-home #voice-phase { color:var(--accent); font-weight:500 }
 #mouse-voice-home #voice-message { color:var(--text) }
 #mouse-voice-home #voice-resume { margin-top:8px }
-#mouse-voice-home #voice-enable {
+#mouse-voice-home :is(#voice-enable,#voice-chatgpt) {
  appearance:none; display:flex; align-items:center; flex:none; height:23px; width:39px; min-height:0;
  background:#808591; border-radius:16px; padding:2px; margin:0; border:0; cursor:pointer;
 }
-#mouse-voice-home #voice-enable::before {
+#mouse-voice-home :is(#voice-enable,#voice-chatgpt)::before {
  content:""; width:19px; height:19px; border-radius:50%; background:#fff; box-shadow:0 1px 3px #0003;
 }
-#mouse-voice-home #voice-enable:checked { background:var(--mouse-switch-on,#26bc76); justify-content:flex-end }
-#mouse-voice-home #voice-enable:disabled { opacity:.55; cursor:default }
-#mouse-voice-home #voice-enable:focus-visible { outline-offset:2px }
+#mouse-voice-home :is(#voice-enable,#voice-chatgpt):checked { background:var(--mouse-switch-on,#26bc76); justify-content:flex-end }
+#mouse-voice-home :is(#voice-enable,#voice-chatgpt):disabled { opacity:.55; cursor:default }
+#mouse-voice-home :is(#voice-enable,#voice-chatgpt):focus-visible { outline-offset:2px }
 #mouse-voice-home details { margin-top:12px }
 #mouse-voice-home summary { color:var(--accent); cursor:pointer; font-weight:600; width:fit-content }
 #mouse-voice-home dl { display:grid; grid-template-columns:auto 1fr; gap:9px 12px; margin:12px 0 }
