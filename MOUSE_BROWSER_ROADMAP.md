@@ -1,8 +1,8 @@
 # Mouse — рабочая сводка
 
-**13.12. [Mac85](docs/desktop/2026-12-13-mouse85-voice-home.md)** «Маус, я дома!» локально, микрофон по выбору. ad9189affc5391968026d0dd65e219480e2182cb/49021601403. Сборка, 84→85 и записи прошли. Проверить живую речь. Сверка Windows Q завершена. Для выпуска Mac85 на сайте и через «Обновить» учесть новый канал Windows65 (56cd74ad).
+**13.12. [Mac85](docs/desktop/2026-12-13-mouse85-voice-home.md)** опубликован. «Маус, я дома!» по выбору. ad9189affc5391968026d0dd65e219480e2182cb/49021601403, ba2b7851f470cc27ad062679a6bc044e993e1af3/49050775319. 84→85, сайт, Win65 и обе загрузки проверены. Проверить живую речь.
 
-**13.12. [Win65 опубликована](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/49017721561)** [Сверка Q 0594f789](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/49033074874) и [аудит dcefa38d](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/49034727852) прошли. Без Authenticode. Проверить на ПК. Linux после тестов Mac и Windows. Сайт: 84/65/42 PASS; DNS.
+**13.12. [Win65 опубликована](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/49017721561)** [Сверка Q 0594f789](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/49033074874) и [аудит dcefa38d](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/49034727852) прошли. Без Authenticode. Проверить на ПК. Linux после тестов Mac и Windows. Сайт 85/65/42.
 
 13.12. [Голосовые](docs/desktop/2026-12-13-telegram-voice.md) Роли по беседам, голос у аватарок позже. Запись WebK и ответ проверены локально. Далее «Избранное» в Mouse, без отправки клиентам.
 
