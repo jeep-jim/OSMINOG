@@ -1,0 +1,39 @@
+name: Mouse85 Windows retained checks
+on:
+  push:
+    branches: [mouse/windows85-verify-retained]
+permissions: {contents: read}
+jobs:
+  retained:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    env:
+      CI: 'true'
+      PYTHONUTF8: '1'
+      PYTHONIOENCODING: utf-8
+    steps:
+      - run: |
+          git config --global core.autocrlf false
+          git config --global core.longpaths true
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22.23.5'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Exact dependencies
+        run: |
+          npm ci --prefix desktop --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run --prefix desktop prepare:runtime
+      - name: Core including native local socket transport
+        working-directory: desktop
+        run: npm test
+      - name: Settings, startup, vault, Flash, downloads and library
+        working-directory: desktop
+        run: node ../tools/mouse-unit-tests.cjs mouse-main-window.test.cjs mouse-onboarding.test.cjs mouse-startup-gate.test.cjs mouse-profile-context.test.cjs mouse-input-correction.test.cjs mouse-input-language.test.cjs mouse-password-account.test.cjs mouse-password-vault.test.cjs mouse-password-manager.test.cjs mouse-password-page.test.cjs mouse-passwords-ui.test.cjs mouse-flash-transfer.test.cjs mouse-flash-window.test.cjs mouse-flash-ui.test.cjs mouse-flash-requests.test.cjs mouse-flash-inbox.test.cjs mouse-account-connection-cache.test.cjs mouse-646-downloads.test.cjs mouse-library-ui.test.cjs
+      - name: Windows update drivers and appearance preservation
+        run: |
+          python -B -m unittest discover -s tools -p 'test_mouse665_windows_upgrade.py'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B -m unittest discover -s tools -p 'test_mouse665_windows_appearance_upgrade.py'
