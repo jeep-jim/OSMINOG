@@ -9,7 +9,18 @@ concurrency:
   group: mouse-control-test-mac-${{ github.sha }}
   cancel-in-progress: false
 jobs:
+  test-identity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - name: Run the complete identity HTTP suite on its Linux deployment platform
+        run: node --test --test-concurrency=2 services/mouse-identity/test/*.test.cjs desktop/mouse-account-control.test.cjs tools/mouse-control-issue.test.cjs
   test-mac:
+    needs: test-identity
     runs-on: macos-26
     timeout-minutes: 45
     defaults:
@@ -28,7 +39,7 @@ jobs:
         with: {node-version: '24'}
       - name: Check identity and country rules with ephemeral test fixtures
         working-directory: .
-        run: node --test --test-concurrency=2 services/mouse-identity/test/*.test.cjs desktop/mouse-account-control.test.cjs tools/mouse-control-issue.test.cjs
+        run: node --test --test-concurrency=2 services/mouse-identity/test/control*.test.cjs desktop/mouse-account-control.test.cjs tools/mouse-control-issue.test.cjs
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
       - name: Install locked Mac desktop dependencies
