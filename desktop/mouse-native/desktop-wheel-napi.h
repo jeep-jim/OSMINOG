@@ -104,6 +104,12 @@ static napi_value testScroll(napi_env e,napi_callback_info info){
  if(!std::strcmp(momentum,"began"))inertia=kCGMomentumScrollPhaseBegin;else if(!std::strcmp(momentum,"changed"))inertia=kCGMomentumScrollPhaseContinue;else if(!std::strcmp(momentum,"ended"))inertia=kCGMomentumScrollPhaseEnd;else if(std::strcmp(momentum,"none"))valid=false;
  if(!valid||!CGPreflightPostEventAccess()){napi_throw_error(e,nullptr,"Invalid scroll probe or event access unavailable");return nullptr;}
  if(CGWarpMouseCursorPosition(CGPointMake(values[0],values[1]))!=kCGErrorSuccess){napi_throw_error(e,nullptr,"Native scroll pointer unavailable");return nullptr;}
+ // A cursor warp alone does not deliver a mouse-moved event to the new
+ // page. Let WindowServer establish the hit before the CI calibration.
+ if(modernPhaseWheel&&(values[2]==2||values[3]==2)&&scroll!=kCGGesturePhaseChanged){
+  CGEventRef move=CGEventCreateMouseEvent(nullptr,kCGEventMouseMoved,CGPointMake(values[0],values[1]),kCGMouseButtonLeft);
+  if(move){CGEventPost(kCGHIDEventTap,move);CFRelease(move);}
+ }
  CGEventRef event=CGEventCreateScrollWheelEvent(nullptr,kCGScrollEventUnitPixel,2,(int32_t)std::round(values[3]),(int32_t)std::round(values[2]));
  if(!event){napi_throw_error(e,nullptr,"Native scroll event unavailable");return nullptr;}
  CGEventSetLocation(event,CGPointMake(values[0],values[1]));CGEventSetIntegerValueField(event,kCGScrollWheelEventIsContinuous,1);

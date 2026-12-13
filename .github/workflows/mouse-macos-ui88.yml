@@ -67,21 +67,6 @@ jobs:
           node --test tools/mouse688-account-upgrade.test.cjs tools/mouse688-update-button.test.cjs
           node --test desktop/mouse-macos-system-icon.test.cjs tools/mouse688-system-icon.test.cjs
           python3 -B -m unittest discover -s tools -p 'test_mouse688_*.py'
-      - name: Check AI permissions, orchestration, web exchanges, incognito, Home access, provider mocks, consent, page translation and the screenshot editor with Chromium
-        env:
-          PLAYWRIGHT_MODULE: ${{ runner.temp }}/mouse88-browser/node_modules/playwright
-          MOUSE_664_CAPTURE_UI_OUTPUT: ${{ runner.temp }}/mouse88-editor
-        run: |
-          npm install --prefix "$RUNNER_TEMP/mouse88-browser" --package-lock=false --ignore-scripts playwright@1.62.1
-          "$RUNNER_TEMP/mouse88-browser/node_modules/.bin/playwright" install chromium
-          export PLAYWRIGHT_EXECUTABLE="$(node -e 'process.stdout.write(require(process.env.PLAYWRIGHT_MODULE).chromium.executablePath())')"
-          test -x "$PLAYWRIGHT_EXECUTABLE"
-          node --test --test-concurrency=1 mouse-messenger-watch.test.cjs mouse-figma-copy.test.cjs mouse-home-transfer.test.cjs mouse-home-capture.test.cjs mouse-home-room-flow.test.cjs
-          node --test --test-concurrency=1 mouse-voice-home.test.cjs mouse-voice-route.test.cjs mouse-voice-ui.test.cjs mouse-voice-target.test.cjs
-          node --test --test-concurrency=1 mouse-home-orchestra.test.cjs mouse-home-chat-adapter.test.cjs mouse-home-chat-runner.test.cjs mouse-orchestration-ui.test.cjs mouse-ai-switches.test.cjs
-          node --test --test-concurrency=1 mouse-private.test.cjs mouse-home-access.test.cjs mouse-home-reader.test.cjs mouse-home-access-ui.test.cjs mouse-home-controls.test.cjs mouse-home-provider.test.cjs mouse-home-signin.test.cjs mouse-home-indicator.test.cjs mouse-home-web.test.cjs mouse-ai-address.test.cjs mouse-home-session.test.cjs mouse-home-dialogue.test.cjs mouse-home-extras.test.cjs mouse-home-rooms.test.cjs mouse-microphone.test.cjs
-          node --test --test-concurrency=1 mouse-page-translation.test.cjs mouse-translation-language.test.cjs mouse-translation-ui.test.cjs mouse-context-menu.test.cjs
-          node ../tools/mouse664-capture-ui-check.cjs
       - name: Prepare native runtime and package an unpublished arm64 candidate
         run: |
           npm run prepare:runtime
@@ -277,6 +262,21 @@ jobs:
           python3 ../tools/mouse688-account-upgrade.py "$PWD/dist-mouse/Mouse-Browser-6.0.88-mac-arm64.dmg"
           --output "$PWD/mouse88-proof/upgrades/account87" --source-tree "$GITHUB_WORKSPACE"
           --source "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
+      - name: Check AI permissions, orchestration, web exchanges, incognito, Home access, provider mocks, consent, page translation and the screenshot editor with Chromium
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/mouse88-browser/node_modules/playwright
+          MOUSE_664_CAPTURE_UI_OUTPUT: ${{ runner.temp }}/mouse88-editor
+        run: |
+          npm install --prefix "$RUNNER_TEMP/mouse88-browser" --package-lock=false --ignore-scripts playwright@1.62.1
+          "$RUNNER_TEMP/mouse88-browser/node_modules/.bin/playwright" install chromium
+          export PLAYWRIGHT_EXECUTABLE="$(node -e 'process.stdout.write(require(process.env.PLAYWRIGHT_MODULE).chromium.executablePath())')"
+          test -x "$PLAYWRIGHT_EXECUTABLE"
+          node --test --test-concurrency=1 mouse-messenger-watch.test.cjs mouse-figma-copy.test.cjs mouse-home-transfer.test.cjs mouse-home-capture.test.cjs mouse-home-room-flow.test.cjs
+          node --test --test-concurrency=1 mouse-voice-home.test.cjs mouse-voice-route.test.cjs mouse-voice-ui.test.cjs mouse-voice-target.test.cjs
+          node --test --test-concurrency=1 mouse-home-orchestra.test.cjs mouse-home-chat-adapter.test.cjs mouse-home-chat-runner.test.cjs mouse-orchestration-ui.test.cjs mouse-ai-switches.test.cjs
+          node --test --test-concurrency=1 mouse-private.test.cjs mouse-home-access.test.cjs mouse-home-reader.test.cjs mouse-home-access-ui.test.cjs mouse-home-controls.test.cjs mouse-home-provider.test.cjs mouse-home-signin.test.cjs mouse-home-indicator.test.cjs mouse-home-web.test.cjs mouse-ai-address.test.cjs mouse-home-session.test.cjs mouse-home-dialogue.test.cjs mouse-home-extras.test.cjs mouse-home-rooms.test.cjs mouse-microphone.test.cjs
+          node --test --test-concurrency=1 mouse-page-translation.test.cjs mouse-translation-language.test.cjs mouse-translation-ui.test.cjs mouse-context-menu.test.cjs
+          node ../tools/mouse664-capture-ui-check.cjs
       - name: Check native tools before binding
         run: python3 -B ../tools/mouse688-prepare.py --verify
       - name: Bind exact package bytes to both independently checked installed proofs

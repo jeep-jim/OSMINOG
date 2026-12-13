@@ -212,16 +212,33 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
    const previous=last;last=await place();
    return last&&previous&&last.x===previous.x&&last.y===previous.y&&last;
   },'stable hit '+kind);
-  async function post(value,phase){
+  async function post(value,phase,calibration=false){
    const before=native.wheelState();assert.ok(before.attached);
    assert.equal(native.testScroll(point.x,point.y,axis==='x'?value:0,axis==='y'?value:0,phase,'none'),true);
+   // WindowServer may drop the first calibration tick on a fresh runner.
+   // Never repeat an observed event or a real movement. Keep the same live
+   // hit, focus and native phase checks and require a trusted renderer wheel.
+   if(calibration)for(let attempt=1;attempt<=2;attempt++){
+    for(let i=0;i<40&&native.wheelState().serial===before.serial;i++)await sleep(30);
+    if(native.wheelState().serial!==before.serial)break;
+    assert.equal(sent.length,count);
+    assert.equal(await read('window.mouse668Wheels.length'),0);
+    assert.equal(await js('window.mouse668Wheels.length'),0);
+    assert.deepEqual(await place(),point);
+    if(native.wheelState().serial!==before.serial)break;
+    console.log('MAC88_REFOCUS_CALIBRATION',kind,attempt);
+    await focus(contents);await sleep(200);
+    assert.deepEqual(await place(),point);
+    if(native.wheelState().serial!==before.serial)break;
+    assert.equal(native.testScroll(point.x,point.y,axis==='x'?value:0,axis==='y'?value:0,phase,'none'),true);
+   }
    const ack=await until(()=>{const state=native.wheelState();return state.serial>before.serial&&state;},'AppKit '+kind+' '+phase);
    assert.equal(ack.phase,phase);
    console.log('MAC68_APPKIT',kind,phase,ack.serial,point.x,point.y);
   }
   await sleep(500);const count=sent.length;
   console.log('MAC68_BEFORE',kind,JSON.stringify({shellLast:win.contentView.children.at(-1)===win.mouseShellView,views:win.contentView.children.filter(c=>c.getVisible()).length,focused:contents.isFocused(),target:point,active:bank.active}));
-  await post(2,axis==='x'?'began':'none');
+  await post(2,axis==='x'?'began':'none',true);
   await sleep(100);
   console.log('MAC68_DELIVERY',kind,JSON.stringify({shell:await js('window.mouse668Wheels.slice(-3)'),target:await read('window.mouse668Wheels.slice(-3)'),events:sent.length}));
   const sample=await until(async()=>(await read('window.mouse668Wheels.slice()')).find(e=>e[0]&&e[axis==='x'?1:2]),'trusted calibration '+kind);
