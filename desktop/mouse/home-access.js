@@ -120,7 +120,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  const providers=new Map([['openai','OpenAI'],['claude','Claude'],['gemini','Gemini'],['deepseek','DeepSeek'],['alice','Алиса']]);
  const origins=new Map([['https://chatgpt.com','openai'],['https://claude.ai','claude'],['https://gemini.google.com','gemini'],
   ['https://chat.deepseek.com','deepseek'],['https://alice.yandex.ru','alice'],['https://alisa.yandex.ru','alice']]);
- const inspectRights=['6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83','6.0.84','6.0.85','6.0.86','6.0.87','6.0.88'].includes(N.version);
+ const inspectRights=['6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83','6.0.84','6.0.85','6.0.86','6.0.87','6.0.88','6.0.89'].includes(N.version);
  const hasDirect=inspectRights||N.version==='6.0.77';
  if(hasDirect)providers.set('chatgpt','ChatGPT');
  const supportsSession=inspectRights||['6.0.76','6.0.77'].includes(N.version);
@@ -149,7 +149,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  const telegram=$('telegram'),tgShow=$('telegram-open'),tgPick=$('telegram-window'),
   tgTopic=$('telegram-topic'),tgStart=$('telegram-start');
  const telegramLive=()=>liveTalk()?.telegram===true;
- const canChooseTelegram=()=>['6.0.81','6.0.82','6.0.83','6.0.84','6.0.85','6.0.86','6.0.87','6.0.88'].includes(N.version)&&chatSession()&&granted()&&!liveTalk()&&
+ const canChooseTelegram=()=>['6.0.81','6.0.82','6.0.83','6.0.84','6.0.85','6.0.86','6.0.87','6.0.88','6.0.89'].includes(N.version)&&chatSession()&&granted()&&!liveTalk()&&
   state.aiId===view.aiId&&state.control===true&&state.mode==='session'&&
   (state.unlimited===true||state.expiresAt>Date.now())&&Array.isArray(state.telegramWindows);
  // The native reader supplies the eligible windows. Choosing one never

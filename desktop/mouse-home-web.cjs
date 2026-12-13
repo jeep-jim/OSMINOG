@@ -6,6 +6,21 @@ const {createReader}=require('./mouse-home-reader.cjs');
 const {createControls,ControlError}=require('./mouse-home-controls.cjs');
 const {maybeURL}=require('./mouse-sync-schema.cjs');
 const WORLD=1491;
+// A search origin is shared with many unrelated pages. Never infer a chat
+// from a query string, a title or a domain suffix on its own.
+const googleDomains=new Set(('com ru kz by com.ua uz kg ge am az md co.uk de fr es it pl pt nl be '+
+  'at ch cz dk no se fi ie lt lv ee ro bg hu gr rs ca com.au co.nz co.in co.jp co.kr com.tr com.br com.mx com.sg co.il ae').split(' '));
+function googleSearchHost(url){
+  const host=url.hostname.replace(/^www\./,'');
+  return host.startsWith('google.')&&googleDomains.has(host.slice(7));
+}
+function googleAI(url){
+  if(!googleSearchHost(url)||url.protocol!=='https:'||url.port||url.username||url.password)return false;
+  const modes=url.searchParams.getAll('udm');
+  if(modes.length&&(modes.length!==1||modes[0]!=='50'))return false;
+  if([...url.searchParams.keys()].some(key=>/^tbm$/i.test(key)||/^udm$/i.test(key)&&key!=='udm'))return false;
+  return /^\/aimode\/?$/.test(url.pathname)||modes.length===1&&/^\/(?:search\/?)?$/.test(url.pathname);
+}
 function eligibleReceiver(url){
   return url.protocol==='https:'&&!!maybeURL(url.href)&&
     !/^(?:login|signin|auth|oauth|sso|accounts)\./i.test(url.hostname)&&
@@ -151,4 +166,4 @@ function createWeb({browser,source,options,valid,approve,t,extras}){
   }
   return {run,usable,refresh(){},status:()=>({phase:'connected',draft:true}),stop(){stopped=true;payload='';}};
 }
-module.exports={createWeb,eligibleReceiver,parseProposal};
+module.exports={createWeb,eligibleReceiver,googleSearchHost,googleAI,parseProposal};

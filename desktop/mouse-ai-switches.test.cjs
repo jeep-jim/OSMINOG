@@ -55,6 +55,50 @@ test('AI switches stay in shell chrome across tiled and classic layouts, revoke 
  assert.deepEqual(errors,[]);
 });
 
+test('Google AI Mode in a regular pane clears the strip synchronously on a same-origin SPA exit',async t=>{
+ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+ const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_EXECUTABLE,headless:true});
+ t.after(()=>browser.close());
+ const page=await browser.newPage(),errors=[];
+ page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(3000);
+ await page.route('**/*',route=>route.abort());
+ await page.setContent('<!doctype html><main id="stage"><section class="pane"><div class="page-slot"></div></section></main>');
+ for(const name of ['orchestration.js','ai-switches.js'])await page.addScriptTag({content:read(name)});
+ await page.evaluate(()=>{
+  const origin='https://www.google.com',url=origin+'/search?q=test',name='Google AI Mode';
+  const tab={id:'g',url},m={ready:true,locale:'ru',homeAccessEnabled:true,state:{tabs:[tab]}};
+  const data={enabled:true,windows:[],providers:[{origin,name}],chats:[]};
+  const show=async d=>{d.showModal();return true;};
+  window.calls=[];
+  const N={platform:'darwin',onHomeAccess(){},async homeAccess(_,args){
+   calls.push(args.op);
+   if(args.op==='strip'&&window.delayed)return new Promise(resolve=>{window.release=()=>resolve(structuredClone(data));});
+   return structuredClone(data);
+  }};
+  const strip=createAISwitches({N,model:m,paneTabId:()=>'g',layout(){},show,openPage:url=>window.opened=url,status:console.error});
+  window.catalog=()=>strip.open();
+  window.visit=(ai,active=false,delayed=false)=>{
+   window.delayed=delayed;
+   tab.url=ai?url+'&udm=50':url;
+   data.chats=ai?[{id:'g',origin,name,title:'Режим ИИ',pin:active?'old':'new',room:1,active,mode:'read'}]:[];
+   strip.sync();return !!document.querySelector('.mouse-ai-strip');
+  };
+  strip.sync();
+ });
+ await page.evaluate(()=>catalog());
+ await page.locator('.orch-provider').filter({hasText:'Google AI Mode'}).getByRole('button',{name:'Открыть'}).click();
+ assert.equal(await page.evaluate(()=>opened),'https://www.google.com/search?udm=50');
+ await page.evaluate(()=>visit(true,true));
+ await page.waitForSelector('.mouse-ai-share');
+ assert.equal(await page.evaluate(()=>visit(false,false,true)),false);
+ await page.waitForFunction(()=>!!window.release);
+ assert.equal(await page.locator('.mouse-ai-strip').count(),0);
+ await page.evaluate(()=>{release();visit(true);});
+ await page.waitForSelector('.mouse-ai-track[aria-checked=false]');
+ assert.equal(await page.locator('.mouse-ai-share').count(),0);
+ assert.equal(await page.evaluate(()=>calls.some(op=>!['list','strip'].includes(op))),false);
+ assert.deepEqual(errors,[]);
+});
 test('footer AI hides and restores the same chat and preview, keeping Home live only until revoke',async t=>{
  const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
  const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_EXECUTABLE,headless:true});
