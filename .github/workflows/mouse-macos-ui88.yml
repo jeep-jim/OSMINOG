@@ -102,44 +102,6 @@ jobs:
           finally:
               vosk.vosk_model_free(model)
           PY
-      - name: Exercise the grid command with the system Russian voice when installed
-        working-directory: .
-        run: |
-          if say -v '?' | grep -E '^Milena[[:space:]]' >/dev/null; then
-            say -v Milena -o "$RUNNER_TEMP/grid.aiff" "Маус, сверни это"
-            afconvert -f WAVE -d LEI16@16000 -c 1 "$RUNNER_TEMP/grid.aiff" "$RUNNER_TEMP/grid.wav"
-            python3 - <<'PY'
-          import os, pathlib, wave
-          root=pathlib.Path(os.environ['RUNNER_TEMP'])
-          with wave.open(str(root/'grid.wav'),'rb') as f:
-              assert (f.getnchannels(),f.getsampwidth(),f.getframerate())==(1,2,16000)
-              (root/'grid.pcm').write_bytes(f.readframes(f.getnframes()) + bytes(16000))
-          PY
-            say -v Milena -o "$RUNNER_TEMP/room.aiff" "Маус, открой Телеграм в четвёртой комнате"
-            afconvert -f WAVE -d LEI16@16000 -c 1 "$RUNNER_TEMP/room.aiff" "$RUNNER_TEMP/room.wav"
-            python3 - <<'PY'
-          import os, pathlib, wave
-          root=pathlib.Path(os.environ['RUNNER_TEMP'])
-          with wave.open(str(root/'room.wav'),'rb') as f:
-              assert (f.getnchannels(),f.getsampwidth(),f.getframerate())==(1,2,16000)
-              (root/'room.pcm').write_bytes(f.readframes(f.getnframes()) + bytes(16000))
-          PY
-            node <<'NODE'
-          const {commands,recognition,parseCommand}=require('./desktop/mouse-voice-commands.cjs');
-          const t=commands(),input=JSON.stringify({op:'start',...recognition(t,true)})+'\n';
-          const out=require('node:child_process').execFileSync('desktop/mouse-voice-runtime/mouse-voice',
-           ['--test-pcm',process.env.RUNNER_TEMP+'/grid.pcm'],{input,encoding:'utf8',timeout:30000});
-          const results=out.trim().split('\n').map(s=>JSON.parse(s)).filter(q=>q.event==='result');
-          console.log('MOUSE_GRID_AUDIO',results);
-          require('node:assert/strict').deepEqual(results.map(q=>parseCommand(t,q.text,true)?.kind),['grid']);
-          const room=require('node:child_process').execFileSync('desktop/mouse-voice-runtime/mouse-voice',
-           ['--test-pcm',process.env.RUNNER_TEMP+'/room.pcm'],{input,encoding:'utf8',timeout:30000});
-          const commandsHeard=room.trim().split('\n').map(s=>JSON.parse(s)).filter(q=>q.event==='result');
-          console.log('MOUSE_ROOM_AUDIO',JSON.stringify(commandsHeard.map(q=>[q.text,parseCommand(t,q.text,true)])));
-          NODE
-          else
-            echo 'MOUSE_GRID_AUDIO no Milena on this runner'
-          fi
       - name: Check the mounted DMG, identity, resources, room swipe, side panel, incognito, Home switch and session consent
         run: |
           set -euo pipefail
@@ -262,6 +224,44 @@ jobs:
           python3 ../tools/mouse688-account-upgrade.py "$PWD/dist-mouse/Mouse-Browser-6.0.88-mac-arm64.dmg"
           --output "$PWD/mouse88-proof/upgrades/account87" --source-tree "$GITHUB_WORKSPACE"
           --source "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
+      - name: Exercise the grid command with the system Russian voice when installed
+        working-directory: .
+        run: |
+          if say -v '?' | grep -E '^Milena[[:space:]]' >/dev/null; then
+            say -v Milena -o "$RUNNER_TEMP/grid.aiff" "Маус, сверни это"
+            afconvert -f WAVE -d LEI16@16000 -c 1 "$RUNNER_TEMP/grid.aiff" "$RUNNER_TEMP/grid.wav"
+            python3 - <<'PY'
+          import os, pathlib, wave
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])
+          with wave.open(str(root/'grid.wav'),'rb') as f:
+              assert (f.getnchannels(),f.getsampwidth(),f.getframerate())==(1,2,16000)
+              (root/'grid.pcm').write_bytes(f.readframes(f.getnframes()) + bytes(16000))
+          PY
+            say -v Milena -o "$RUNNER_TEMP/room.aiff" "Маус, открой Телеграм в четвёртой комнате"
+            afconvert -f WAVE -d LEI16@16000 -c 1 "$RUNNER_TEMP/room.aiff" "$RUNNER_TEMP/room.wav"
+            python3 - <<'PY'
+          import os, pathlib, wave
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])
+          with wave.open(str(root/'room.wav'),'rb') as f:
+              assert (f.getnchannels(),f.getsampwidth(),f.getframerate())==(1,2,16000)
+              (root/'room.pcm').write_bytes(f.readframes(f.getnframes()) + bytes(16000))
+          PY
+            node <<'NODE'
+          const {commands,recognition,parseCommand}=require('./desktop/mouse-voice-commands.cjs');
+          const t=commands(),input=JSON.stringify({op:'start',...recognition(t,true)})+'\n';
+          const out=require('node:child_process').execFileSync('desktop/mouse-voice-runtime/mouse-voice',
+           ['--test-pcm',process.env.RUNNER_TEMP+'/grid.pcm'],{input,encoding:'utf8',timeout:30000});
+          const results=out.trim().split('\n').map(s=>JSON.parse(s)).filter(q=>q.event==='result');
+          console.log('MOUSE_GRID_AUDIO',results);
+          require('node:assert/strict').deepEqual(results.map(q=>parseCommand(t,q.text,true)?.kind),['grid']);
+          const room=require('node:child_process').execFileSync('desktop/mouse-voice-runtime/mouse-voice',
+           ['--test-pcm',process.env.RUNNER_TEMP+'/room.pcm'],{input,encoding:'utf8',timeout:30000});
+          const commandsHeard=room.trim().split('\n').map(s=>JSON.parse(s)).filter(q=>q.event==='result');
+          console.log('MOUSE_ROOM_AUDIO',JSON.stringify(commandsHeard.map(q=>[q.text,parseCommand(t,q.text,true)])));
+          NODE
+          else
+            echo 'MOUSE_GRID_AUDIO no Milena on this runner'
+          fi
       - name: Check AI permissions, orchestration, web exchanges, incognito, Home access, provider mocks, consent, page translation and the screenshot editor with Chromium
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/mouse88-browser/node_modules/playwright

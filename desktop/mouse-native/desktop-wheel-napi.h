@@ -96,13 +96,24 @@ static napi_value testScroll(napi_env e,napi_callback_info info){
    [profile.stringByDeletingLastPathComponent.stringByStandardizingPath isEqualToString:[env[@"RUNNER_TEMP"] stringByStandardizingPath]];
  const bool mac65=nativeInputProbeAllowed()&&[NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"] isEqualToString:@"6.0.65"];
  if((!mac65&&!modernPhaseWheel)||!NSThread.isMainThread||!NSApp.active||!mouseWindow||!mouseWindow.keyWindow){napi_throw_error(e,nullptr,"Scroll probe requires a focused installed CI owner");return nullptr;}
- size_t n=6;napi_value args[6];napi_get_cb_info(e,info,&n,args,nullptr,nullptr);double values[4]={};char phase[20]={},momentum[20]={};size_t length=0;
- bool valid=n==6;for(size_t i=0;i<4&&valid;i++)valid=napi_get_value_double(e,args[i],&values[i])==napi_ok&&std::isfinite(values[i]);
+ size_t n=7;napi_value args[7];napi_get_cb_info(e,info,&n,args,nullptr,nullptr);double values[4]={};char phase[20]={},momentum[20]={};size_t length=0;
+ int32_t route=0;
+ bool valid=n==6||(modernPhaseWheel&&n==7&&napi_get_value_int32(e,args[6],&route)==napi_ok&&route>=0&&route<=2);
+ for(size_t i=0;i<4&&valid;i++)valid=napi_get_value_double(e,args[i],&values[i])==napi_ok&&std::isfinite(values[i]);
  valid=valid&&std::abs(values[2])<=256&&std::abs(values[3])<=256&&napi_get_value_string_utf8(e,args[4],phase,sizeof(phase),&length)==napi_ok&&length>0&&length<sizeof(phase)-1&&napi_get_value_string_utf8(e,args[5],momentum,sizeof(momentum),&length)==napi_ok&&length>0&&length<sizeof(momentum)-1;
  CGGesturePhase scroll=kCGGesturePhaseNone;CGMomentumScrollPhase inertia=kCGMomentumScrollPhaseNone;
  if(!std::strcmp(phase,"began"))scroll=kCGGesturePhaseBegan;else if(!std::strcmp(phase,"changed"))scroll=kCGGesturePhaseChanged;else if(!std::strcmp(phase,"ended"))scroll=kCGGesturePhaseEnded;else if(!std::strcmp(phase,"cancelled"))scroll=kCGGesturePhaseCancelled;else if(std::strcmp(phase,"none"))valid=false;
  if(!std::strcmp(momentum,"began"))inertia=kCGMomentumScrollPhaseBegin;else if(!std::strcmp(momentum,"changed"))inertia=kCGMomentumScrollPhaseContinue;else if(!std::strcmp(momentum,"ended"))inertia=kCGMomentumScrollPhaseEnd;else if(std::strcmp(momentum,"none"))valid=false;
  if(!valid||!CGPreflightPostEventAccess()){napi_throw_error(e,nullptr,"Invalid scroll probe or event access unavailable");return nullptr;}
+ // The fallback is scoped to this running CI app. macOS still has to
+ // deliver an actual scroll event to AppKit and the focused Chromium view.
+ if(modernPhaseWheel){
+  NSPoint screenPoint=NSMakePoint(values[0],NSMaxY(NSScreen.screens.firstObject.frame)-values[1]);
+  NSInteger hit=[NSWindow windowNumberAtPoint:screenPoint belowWindowWithWindowNumber:0];
+  fprintf(stderr,"MAC88_WHEEL route=%d ownHit=%d active=%d key=%d serial=%llu\n",
+          (int)route,(int)(hit==mouseWindow.windowNumber),(int)NSApp.active,(int)mouseWindow.keyWindow,(unsigned long long)mouseScrollSerial);
+  if(hit!=mouseWindow.windowNumber){napi_throw_error(e,nullptr,"The test point is not owned by the focused Mouse window");return nullptr;}
+ }
  if(CGWarpMouseCursorPosition(CGPointMake(values[0],values[1]))!=kCGErrorSuccess){napi_throw_error(e,nullptr,"Native scroll pointer unavailable");return nullptr;}
  // A cursor warp alone does not deliver a mouse-moved event to the new
  // page. Let WindowServer establish the hit before the CI calibration.
@@ -113,6 +124,12 @@ static napi_value testScroll(napi_env e,napi_callback_info info){
  CGEventRef event=CGEventCreateScrollWheelEvent(nullptr,kCGScrollEventUnitPixel,2,(int32_t)std::round(values[3]),(int32_t)std::round(values[2]));
  if(!event){napi_throw_error(e,nullptr,"Native scroll event unavailable");return nullptr;}
  CGEventSetLocation(event,CGPointMake(values[0],values[1]));CGEventSetIntegerValueField(event,kCGScrollWheelEventIsContinuous,1);
- CGEventSetIntegerValueField(event,kCGScrollWheelEventScrollPhase,scroll);CGEventSetIntegerValueField(event,kCGScrollWheelEventMomentumPhase,inertia);CGEventPost(kCGHIDEventTap,event);CFRelease(event);
+ CGEventSetIntegerValueField(event,kCGScrollWheelEventScrollPhase,scroll);CGEventSetIntegerValueField(event,kCGScrollWheelEventMomentumPhase,inertia);
+ if(route==2){
+  CGEventSetIntegerValueField(event,kCGMouseEventWindowUnderMousePointer,mouseWindow.windowNumber);
+  CGEventSetIntegerValueField(event,kCGMouseEventWindowUnderMousePointerThatCanHandleThisEvent,mouseWindow.windowNumber);
+  CGEventPostToPid(getpid(),event);
+ }else CGEventPost(route==1?kCGSessionEventTap:kCGHIDEventTap,event);
+ CFRelease(event);
  napi_value result;napi_get_boolean(e,true,&result);return result;
 }

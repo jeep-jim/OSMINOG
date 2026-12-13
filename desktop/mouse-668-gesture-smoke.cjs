@@ -166,7 +166,7 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
   response.setHeader('Content-Type','text/html; charset=utf-8');
   response.setHeader('Cache-Control','no-store');
   response.end(pageHTML(Number(match[1])).replace('</body>',
-   '<div id="gesture-pad" style="position:fixed;right:14px;top:180px;width:160px;height:70px;background:#d9e8df">Owned scroll target</div>'+
+   '<div id="gesture-pad" style="position:fixed;left:20px;top:94px;width:160px;height:70px;background:#d9e8df">Owned scroll target</div>'+
    '<script>window.mouse668Wheels=[];addEventListener("wheel",function(e){window.mouse668Wheels.push([e.isTrusted,e.deltaX,e.deltaY,e.target.id])},{capture:true,passive:true})</script></body>'));
  });
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
@@ -212,9 +212,11 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
    const previous=last;last=await place();
    return last&&previous&&last.x===previous.x&&last.y===previous.y&&last;
   },'stable hit '+kind);
+  let route=0;
   async function post(value,phase,calibration=false){
    const before=native.wheelState();assert.ok(before.attached);
-   assert.equal(native.testScroll(point.x,point.y,axis==='x'?value:0,axis==='y'?value:0,phase,'none'),true);
+   const sendWheel=()=>native.testScroll(point.x,point.y,axis==='x'?value:0,axis==='y'?value:0,phase,'none',route);
+   assert.equal(sendWheel(),true);
    // WindowServer may drop the first calibration tick on a fresh runner.
    // Never repeat an observed event or a real movement. Keep the same live
    // hit, focus and native phase checks and require a trusted renderer wheel.
@@ -226,11 +228,11 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
     assert.equal(await js('window.mouse668Wheels.length'),0);
     assert.deepEqual(await place(),point);
     if(native.wheelState().serial!==before.serial)break;
-    console.log('MAC88_REFOCUS_CALIBRATION',kind,attempt);
+    route=attempt;console.log('MAC88_REFOCUS_CALIBRATION',kind,attempt);
     await focus(contents);await sleep(200);
     assert.deepEqual(await place(),point);
     if(native.wheelState().serial!==before.serial)break;
-    assert.equal(native.testScroll(point.x,point.y,axis==='x'?value:0,axis==='y'?value:0,phase,'none'),true);
+    assert.equal(sendWheel(),true);
    }
    const ack=await until(()=>{const state=native.wheelState();return state.serial>before.serial&&state;},'AppKit '+kind+' '+phase);
    assert.equal(ack.phase,phase);
