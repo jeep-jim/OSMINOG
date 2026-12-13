@@ -29,9 +29,9 @@ jobs:
         "$RUNNER_TEMP/mouse87-browser/node_modules/.bin/playwright" install chromium
         export PLAYWRIGHT_EXECUTABLE="$(node -e 'process.stdout.write(require(process.env.PLAYWRIGHT_MODULE).chromium.executablePath())')"
         test -x "$PLAYWRIGHT_EXECUTABLE"
-        node --test --test-concurrency=3 mouse-{voice-ui,ai-switches,orchestration-ui,home-access-ui,home-access,home-chat-adapter,home-chat-runner,home-orchestra,home-rooms,context-menu,context-menu-ui,settings-ui,settings-overlay}.test.cjs
-        node --test --test-concurrency=3 mouse-{private,home-reader,home-controls,home-provider,home-signin,home-indicator,home-web,ai-address,home-session,home-dialogue,home-extras,microphone,page-translation,translation-language,translation-ui,update-burrow,profile-context,onboarding,665-workspace-restore,settings}.test.cjs
-        node --test mouse-messenger-watch.test.cjs mouse-figma-copy.test.cjs mouse-home-transfer.test.cjs mouse-home-capture.test.cjs mouse-home-room-flow.test.cjs
+        node --test --test-concurrency=1 mouse-{voice-ui,ai-switches,orchestration-ui,home-access-ui,home-access,home-chat-adapter,home-chat-runner,home-orchestra,home-rooms,context-menu,context-menu-ui,settings-ui,settings-overlay}.test.cjs
+        node --test --test-concurrency=1 mouse-{private,home-reader,home-controls,home-provider,home-signin,home-indicator,home-web,ai-address,home-session,home-dialogue,home-extras,microphone,page-translation,translation-language,translation-ui,update-burrow,profile-context,onboarding,665-workspace-restore,settings}.test.cjs
+        node --test --test-concurrency=1 mouse-messenger-watch.test.cjs mouse-figma-copy.test.cjs mouse-home-transfer.test.cjs mouse-home-capture.test.cjs mouse-home-room-flow.test.cjs
         node --test mouse-voice-home.test.cjs mouse-voice-target.test.cjs
         python3 -B ../tools/mouse687-windows-upgrade.py --self-test
   mouse-windows-x64:

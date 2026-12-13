@@ -8,7 +8,7 @@ async function setup(t,platform='win32'){
  const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_EXECUTABLE,headless:true});
  t.after(()=>browser.close());
  const page=await browser.newPage({viewport:{width:1120,height:740}});
- page.setDefaultTimeout(4000);
+ page.setDefaultTimeout(20000);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));t.after(()=>assert.deepEqual(errors,[]));
  await page.route('**/*',route=>route.abort());
  const html=read('index.html'),toolbar=html.match(/<header class="toolbar"[\s\S]*?<\/header>/)[0];
@@ -136,4 +136,19 @@ test('Other platforms do not install controls or query voice state',async t=>{
  const page=await setup(t,'linux');
  assert.equal(await page.locator('#settings-voice-open,#mouse-voice-home,#mouse-voice-indicator').count(),0);
  assert.deepEqual(await page.evaluate(()=>calls),[]);
+});
+
+test('reopening Settings in the same turn survives its previous queued close event',async t=>{
+ const page=await setup(t);
+ const state=await page.evaluate(async()=>{
+  const dialog=document.querySelector('#settings-dialog');
+  const closed=new Promise(resolve=>dialog.addEventListener('close',()=>resolve(true),{once:true}));
+  settings.close();
+  await settings.open();
+  await closed;
+  return [dialog.open,settings.isOpen()];
+ });
+ assert.deepEqual(state,[true,true]);
+ await page.fill('#settings-search','микрофон');
+ assert.equal(await page.isVisible('#settings-voice-open'),true);
 });

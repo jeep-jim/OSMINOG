@@ -376,7 +376,8 @@ globalThis.createMouseSettings=({N,model:m,action,openPage,setTheme,setLocale,se
   await accountUI.open({mode});return opened&&!m.privateMode;
  }
  function close(){opened=false;surfaceSettingsUI.cancel();serial++;profileSerial++;profileBusy=false;if(m.privateMode)profileEditing=false;avatarPicker?.close();accountUI?.close();renderProfile();clearTimeout(queryTimer);if(d.open)d.close();onSidebar(false);document.querySelector('#settings-button')?.setAttribute('aria-expanded','false');document.querySelector('#settings-button')?.focus({preventScroll:true});}
- d.querySelector('[data-close-dialog]').onclick=close;d.addEventListener('close',()=>{if(opened)close();});
+ d.querySelector('[data-close-dialog]').onclick=close;// A close event can arrive after a new open in the same frame.
+ d.addEventListener('close',()=>{if(opened&&!d.open)close();});
  d.addEventListener('click',e=>{const info=e.target.closest('a[data-settings-adblock-info]');if(info){e.preventDefault();const url=info.getAttribute('href');if(adBlockInfoUrls.has(url)&&typeof openPage==='function')void run(async()=>{close();return openPage(url);});}});
  d.addEventListener('click',e=>{const page=e.target.closest('[data-settings-page]');if(page){selectPage(page.dataset.settingsPage);if(page.dataset.settingsTarget)$('[data-settings-section='+page.dataset.settingsTarget+']')?.scrollIntoView({block:'start',behavior:'instant'});return;}const a=e.target.closest('[data-settings-action]');if(a)void run(async()=>{if(['privacy','desktops','new-desktop','history','bookmarks','downloads','captures','start-settings','website','fullscreen'].includes(a.dataset.settingsAction))close();return action(a.dataset.settingsAction);});});
  for(const button of d.querySelectorAll('[data-settings-theme]'))button.onclick=()=>{setTheme(button.dataset.settingsTheme);sync();};$('#settings-language').onchange=e=>{setLocale(e.target.value);sync();};
