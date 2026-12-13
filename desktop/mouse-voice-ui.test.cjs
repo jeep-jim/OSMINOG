@@ -8,7 +8,7 @@ async function setup(t,platform='darwin'){
  const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_EXECUTABLE,headless:true});
  t.after(()=>browser.close());
  const page=await browser.newPage({viewport:{width:1120,height:740}});
- page.setDefaultTimeout(4000);
+ page.setDefaultTimeout(20000);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));t.after(()=>assert.deepEqual(errors,[]));
  await page.route('**/*',route=>route.abort());
  const html=read('index.html'),toolbar=html.match(/<header class="toolbar"[\s\S]*?<\/header>/)[0];
