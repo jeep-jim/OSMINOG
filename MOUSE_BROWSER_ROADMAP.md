@@ -1,12 +1,16 @@
 # Mouse — рабочая сводка
 
-**13.12. [Mac85](docs/desktop/2026-12-13-mouse85-voice-home.md)** опубликован. «Маус, я дома!» по выбору. ad9189affc5391968026d0dd65e219480e2182cb/49021601403, ba2b7851f470cc27ad062679a6bc044e993e1af3/49050775319. 84→85, сайт, Win65 и обе загрузки проверены. Проверить живую речь. [Аудит сайта](docs/website/2026-11-22-mouse-black-launch.md#13-декабря-2026-0852-krat--публичная-выдача-mac-6085-подтверждена-наблюдением) 27/27.
+13.12. Далее чтение длинных бесед с конца и по частям, снимок разрешённых окон комнаты и отправка в указанный чат.
 
-**13.12. [Windows85](docs/desktop/2026-12-13-windows85.md)** c565249a7900a8d72a9d8f7a52d17d4d5e360fb4/49054763601, f560ba529ac4e86242f1c2ad5f42734fe50256ea/49055197097. Сайт 85/85/42, «Обновить» 56/65→85 OK 49055431694. ИИ по чатам, голос по выбору. Без Authenticode. Проверить речь на ПК. Linux позже. [Аудит](docs/website/2026-11-22-mouse-black-launch.md).
+**13.12. [Mac/Windows86](docs/desktop/2026-12-13-mouse86.md)** опубликованы. Перевод на месте, GTranslate из margeleT, ИИ в окнах, сворачивание, PNG, логотипы, мессенджеры. 85→86 и сайт прошли. Реальные чаты проверить.
+Mac 1a0257794647cd62c94c139936e199bca4243b25/49065407402 92bbb9b9e80de8e959bfbd961d82ded90c176d7b/49066534831
+Win 16f8b219813355cb491e204096552d511412a847/49064689693 22bbdadd398ae01e8010205cb5e485e33938db90/49067640583
+
+[Mac85](docs/desktop/2026-12-13-mouse85-voice-home.md) · [Windows85](docs/desktop/2026-12-13-windows85.md) · [Сайт](docs/website/2026-11-22-mouse-black-launch.md). «Маус, я дома!» по выбору. Проверить речь. Linux позже.
 
 13.12. [Голосовые](docs/desktop/2026-12-13-telegram-voice.md) Роли по беседам, голос у аватарок позже. Запись WebK и ответ проверены локально. Далее «Избранное» в Mouse, без отправки клиентам.
 
-[Mac84](docs/desktop/2026-12-13-mouse84-ai-switches.md) опубликован. Свитчи, ПКМ и права. Тест DeepSeek открыт.
+[Mac84](docs/desktop/2026-12-13-mouse84-ai-switches.md) опубликован. Свитчи, ПКМ и права.
 
 [Перевод страниц](docs/desktop/2026-12-12-google-page-translation.md) ПКМ, авто. Google запросил CAPTCHA. Mac83 опубликован. Установки [Win65 bc84f63d](https://github.com/jeep-jim/OSMINOG/actions/runs/48992136132). [Вход в ChatGPT](docs/desktop/2026-12-12-chatgpt-sign-in.md) и [автоответы](docs/desktop/2026-12-12-mac81-windows65-telegram.md).
 
