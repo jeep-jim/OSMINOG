@@ -90,6 +90,28 @@ function commands({apps=[],providers=[]}={}){
  }
  for(const a of apps)if(alias(a.name))add({kind:'app',id:a.id},normalize(a.name));
  for(const p of providers)if(p.custom&&alias(p.name))add({kind:'open',url:p.origin+'/',ai:true},normalize(p.name));
+ // Additional forms from the reviewed Russian dictionary. Local aliases win.
+ const expand=(key,...aliases)=>{
+  const action=table.get(key);
+  if(!['open','room','minimize','show'].includes(action?.kind))return;
+  for(const phrase of aliases)if(!table.has(phrase))table.set(phrase,action);
+ };
+ expand('сверни дом','убери браузер с экрана','сверни весь браузер','спрячь браузер',
+  'сверни пожалуйста дом','скрой маус','спрячь дом','сверни весь дом');
+ expand('разверни дом','верни браузер на экран','открой обратно маус','покажи маус',
+  'верни маус','покажи браузер','верни дом на экран');
+ for(const name of ['дипсик','клод','джи пи ти','джемини','алису','грок','ко пилот','гугл','вк','ви чат','инстаграм','телеграм']){
+  for(const prefix of ['покажи мне','открой пожалуйста','покажи','запусти мне','хочу открыть','перейди на сайт','открой сайт'])
+   expand('открой '+name,prefix+' '+name);
+ }
+ rooms.forEach((num,i)=>{
+  const {prep,roomTo}=forms(i),to=prep+' '+roomTo,where=to+' комнату';
+  expand('комната '+num,'перекинь меня в комнату номер '+num,'давай '+to,'переключи на комнату '+num,
+   'покажи '+roomTo+' комнату','переключись на '+roomTo+' комнату','перенеси меня '+where,
+   'комната номер '+num,'хочу '+where,'покажи мне комнату '+num,'переключи меня на комнату '+num,
+   'перекинь меня '+where,'давай в комнату '+num,'открой комнату номер '+num,'верни меня в комнату '+num,
+   'перейди в комнату номер '+num,'зайди '+where,'переключи меня '+where,'покажи комнату номер '+num);
+ });
  return table;
 }
 function grammar(table,awake){

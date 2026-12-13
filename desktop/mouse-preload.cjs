@@ -3,7 +3,7 @@ const {contextBridge,ipcRenderer,webUtils}=require('electron');
 const on=(channel,callback)=>{const listener=(_event,data)=>callback(data);ipcRenderer.on(channel,listener);return()=>ipcRenderer.removeListener(channel,listener)};
 if(process.isMainFrame)contextBridge.exposeInMainWorld('MouseNative',Object.freeze({
  platform:process.platform,arch:process.arch,
- ...(process.platform==='darwin'&&(process.argv.includes('--mouse-version=6.0.85')||process.argv.includes('--mouse-version=6.0.86')||process.argv.includes('--mouse-version=6.0.87'))?{
+ ...(process.platform==='darwin'&&(process.argv.includes('--mouse-version=6.0.85')||process.argv.includes('--mouse-version=6.0.86')||process.argv.includes('--mouse-version=6.0.87')||process.argv.includes('--mouse-version=6.0.88'))?{
    voiceHome:(action,args)=>ipcRenderer.invoke('mouse:voice-home',action,args),
    onVoiceHome:cb=>on('mouse:voice-state',cb),
    onVoiceHomeRequest:cb=>on('mouse:voice-route',cb)}:{}),

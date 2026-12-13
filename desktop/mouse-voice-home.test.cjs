@@ -383,3 +383,23 @@ test('recognizer input fits the native pipe and rejects unknown words and mixed 
   }
  }
 });
+
+test('extended Russian forms stay addressed and fit a single native request',()=>{
+ const {recognition,parseCommand}=require('./mouse-voice-commands.cjs');
+ const table=commands({apps:[{name:'мне телеграм',id:'personal'}]});
+ assert.equal(table.get('запусти мне телеграм').kind,'app');
+ for(let room=1;room<=18;room++)
+  assert.equal([...table.values()].filter(a=>a.kind==='room'&&a.room===room).length,24);
+ for(const [phrase,canonical] of [['перекинь меня в четвёртую комнату','комната четыре'],
+  ['перенеси меня во вторую комнату','комната два'],['покажи мне телеграм','открой телеграм'],
+  ['спрячь дом','сверни дом'],['верни браузер на экран','разверни дом']]){
+  assert.deepEqual(parseCommand(table,'маус '+phrase,true),table.get(canonical));
+  assert.equal(parseCommand(table,phrase,true),undefined);
+  assert.equal(parseCommand(table,'маус '+phrase,false),undefined);
+ }
+ for(const phrase of ['не открывай телеграм','давай в нулевую','отправь','открой пожалуйста микрофон'])
+  assert.equal(parseCommand(table,'маус '+phrase,true),undefined);
+ const active=recognition(table,true);
+ assert.ok(active.grammar.length<=2048);
+ assert.ok(Buffer.byteLength(JSON.stringify({op:'resume',...active})+'\n')<131071);
+});

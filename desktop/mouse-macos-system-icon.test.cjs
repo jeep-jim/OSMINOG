@@ -16,8 +16,13 @@ const frames=[['icp4',16],['icp5',32],['icp6',64],['ic07',128],['ic08',256],['ic
 test('packaging preserves exact PNG frames, uses the native encoder and preserves all bundle identities before signing',()=>{
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'mouse-system-icon-')),app=path.join(root,'Mouse Browser.app');
  try{
+  assert.equal(ICON,'MouseSystem-v88.icns');
   const source=icns(frames),canonical=icns([['ic04',Buffer.from('native16')],['ic05',Buffer.from('native32')]]),bundles=[[app,APP_ID],...HELPERS.map(([name,suffix])=>[path.join(app,'Contents/Frameworks',name),APP_ID+suffix])];
-  for(const [bundle,id] of bundles){fs.mkdirSync(path.join(bundle,'Contents/Resources'),{recursive:true});fs.writeFileSync(path.join(bundle,'Contents/Info.plist'),JSON.stringify({CFBundleIdentifier:id,CFBundleExecutable:path.basename(bundle,'.app'),CFBundleShortVersionString:'6.0.66',...(bundle===app?{CFBundleIconFile:'icon.icns'}:{})}));}
+  for(const [bundle,id] of bundles){
+   fs.mkdirSync(path.join(bundle,'Contents/Resources'),{recursive:true});
+   fs.writeFileSync(path.join(bundle,'Contents/Info.plist'),JSON.stringify({CFBundleIdentifier:id,CFBundleExecutable:path.basename(bundle,'.app'),CFBundleVersion:'6.0.88',...(bundle===app?{CFBundleIconFile:'icon.icns',CFBundleShortVersionString:'6.0.88'}:{CFBundleIconFile:'MouseSystem-v66.icns'})}));
+   fs.writeFileSync(path.join(bundle,'Contents/Resources/icon.icns'),Buffer.from('stale fallback'));
+  }
   fs.writeFileSync(path.join(app,'Contents/Resources/icon.icns'),source);
   const before=bundles.map(([bundle])=>JSON.parse(fs.readFileSync(path.join(bundle,'Contents/Info.plist'))));
   let conversions=0,temporary;
@@ -32,8 +37,12 @@ test('packaging preserves exact PNG frames, uses the native encoder and preserve
    assert.equal(command,'/usr/bin/plutil');assert.equal(conversions,1);const file=args.at(-1),info=JSON.parse(fs.readFileSync(file));if(args[0]==='-convert')return JSON.stringify(info);assert.equal(args[1],'CFBundleIconFile');assert.equal(args[2],'-string');assert.equal(args[0],Object.hasOwn(info,'CFBundleIconFile')?'-replace':'-insert');info.CFBundleIconFile=args[3];fs.writeFileSync(file,JSON.stringify(info));
   };
   brandMacSystemIcon({electronPlatformName:'darwin',appOutDir:root},{run});
-  for(let i=0;i<bundles.length;i++){const bundle=bundles[i][0];assert.deepEqual(fs.readFileSync(path.join(bundle,'Contents/Resources',ICON)),canonical);assert.deepEqual(JSON.parse(fs.readFileSync(path.join(bundle,'Contents/Info.plist'))),{...before[i],CFBundleIconFile:ICON});}
-  assert.deepEqual(fs.readFileSync(path.join(app,'Contents/Resources/icon.icns')),canonical);assert.equal(conversions,1);assert.equal(fs.existsSync(temporary),false);
+  for(let i=0;i<bundles.length;i++){
+   const bundle=bundles[i][0];
+   for(const name of [ICON,'icon.icns'])assert.deepEqual(fs.readFileSync(path.join(bundle,'Contents/Resources',name)),canonical);
+   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(bundle,'Contents/Info.plist'))),{...before[i],CFBundleIconFile:ICON});
+  }
+  assert.equal(conversions,1);assert.equal(fs.existsSync(temporary),false);
  }finally{fs.rmSync(root,{recursive:true,force:true});}
 });
 
@@ -52,8 +61,19 @@ test('missing or mismatched PNG frames and native encoder failures abort without
  }finally{fs.rmSync(root,{recursive:true,force:true});}
 });
 
+test('registration reports helper results and system selection separately from the running app, without paths',async()=>{
+ const app={isPackaged:true,getVersion:()=>'6.0.88'};
+ for(const [helperRegistrations,bundleSelectionBefore,bundleSelection] of [[4,'different','current'],[2,'current','different'],[0,'unresolved','unresolved']]){
+  const reports=[],native={attempted:true,registered:true,status:0,bundleId:APP_ID,iconFile:ICON,helperRegistrations,bundleSelectionBefore,bundleSelection,path:'/private/example.app'};
+  const result=await createRegistration()({app,platform:'darwin',loadNative:()=>({registerApplicationIcon:()=>native}),report:text=>reports.push(text)});
+  assert.equal(result.helperRegistrations,helperRegistrations);assert.equal(result.bundleSelectionBefore,bundleSelectionBefore);assert.equal(result.bundleSelection,bundleSelection);
+  assert.equal(result.registered,true);assert.equal(result.method,'LSRegisterURL');assert.equal(result.iconFile,ICON);
+  assert.deepEqual(reports,['MOUSE_666_SYSTEM_ICON_REGISTRATION '+JSON.stringify(result)]);assert.doesNotMatch(reports[0],/private/);
+ }
+});
+
 test('registration is asynchronous, once per launch and never blocks startup on native failure',async()=>{
- const register=createRegistration(),reports=[],app={isPackaged:true,getVersion:()=>'6.0.66'};
+ const register=createRegistration(),reports=[],app={isPackaged:true,getVersion:()=>'6.0.88'};
  let resolve,count=0;const native=new Promise(done=>{resolve=done;});
  const options={app,platform:'darwin',loadNative:()=>({registerApplicationIcon:()=>{count++;return native;}}),report:value=>reports.push(value)};
  const first=register(options),second=register(options);assert.equal(first,second);assert.equal(count,0);

@@ -3,12 +3,17 @@
 #include <string>
 
 namespace mouse_system_icon {
+static NSString* const iconName=@"MouseSystem-v88.icns";
+static NSString* const applicationId=@"com.osminog.desktop.preview";
 struct Work {
  napi_async_work work=nullptr;
  napi_deferred deferred=nullptr;
  std::string path,bundleId,iconFile;
  OSStatus status=paramErr;
  bool attempted=false;
+ int helperRegistrations=0;
+ const char* bundleSelectionBefore="unresolved";
+ const char* bundleSelection="unresolved";
 };
 static napi_value result(napi_env env,const Work& data){
  napi_value value,item;napi_create_object(env,&value);
@@ -17,15 +22,49 @@ static napi_value result(napi_env env,const Work& data){
  napi_create_int32(env,data.status,&item);napi_set_named_property(env,value,"status",item);
  napi_create_string_utf8(env,data.bundleId.c_str(),NAPI_AUTO_LENGTH,&item);napi_set_named_property(env,value,"bundleId",item);
  napi_create_string_utf8(env,data.iconFile.c_str(),NAPI_AUTO_LENGTH,&item);napi_set_named_property(env,value,"iconFile",item);
+ napi_create_int32(env,data.helperRegistrations,&item);napi_set_named_property(env,value,"helperRegistrations",item);
+ napi_create_string_utf8(env,data.bundleSelectionBefore,NAPI_AUTO_LENGTH,&item);napi_set_named_property(env,value,"bundleSelectionBefore",item);
+ napi_create_string_utf8(env,data.bundleSelection,NAPI_AUTO_LENGTH,&item);napi_set_named_property(env,value,"bundleSelection",item);
  return value;
+}
+// A system lookup by bundle ID can select another copy even if the icon for
+// the running PID is correct. Never log that path or change the other copy.
+static const char* selection(NSURL* current){
+ @try{
+  NSURL* selected=[NSWorkspace.sharedWorkspace URLForApplicationWithBundleIdentifier:applicationId];
+  if(!selected.isFileURL)return "unresolved";
+  return [selected.URLByResolvingSymlinksInPath.path isEqualToString:current.path]?"current":"different";
+ }@catch(NSException* exception){(void)exception;return "unresolved";}
+}
+static int registerHelpers(NSURL* current){
+ int count=0;
+ NSString* version=NSBundle.mainBundle.infoDictionary[@"CFBundleVersion"];
+ NSURL* frameworks=[current URLByAppendingPathComponent:@"Contents/Frameworks" isDirectory:YES];
+ for(NSString* kind in @[@"",@"Renderer",@"GPU",@"Plugin"]){
+  @try{
+   NSString* name=kind.length?[NSString stringWithFormat:@"Mouse Browser Helper (%@).app",kind]:@"Mouse Browser Helper.app";
+   NSString* suffix=kind.length?[NSString stringWithFormat:@".helper.%@",kind]:@".helper";
+   NSURL* url=[frameworks URLByAppendingPathComponent:name isDirectory:YES];
+   if(![url.URLByResolvingSymlinksInPath.path isEqualToString:url.path])continue;
+   NSBundle* helper=[NSBundle bundleWithURL:url];
+   if(![helper.bundleIdentifier isEqualToString:[applicationId stringByAppendingString:suffix]]||
+      ![helper.infoDictionary[@"CFBundleVersion"] isEqual:version]||
+      ![helper.infoDictionary[@"CFBundleIconFile"] isEqual:iconName])continue;
+   if(LSRegisterURL((__bridge CFURLRef)url,true)==noErr)++count;
+  }@catch(NSException* exception){(void)exception;} // A helper cannot block main registration.
+ }
+ return count;
 }
 static void execute(napi_env,void* pointer){
  auto* data=static_cast<Work*>(pointer);
  @autoreleasepool{@try{
   NSString* file=[[NSString alloc] initWithBytes:data->path.data() length:data->path.size() encoding:NSUTF8StringEncoding];
-  NSURL* url=[NSURL fileURLWithPath:file isDirectory:YES];
+  NSURL* url=[NSURL fileURLWithPath:file isDirectory:YES].URLByResolvingSymlinksInPath;
+  data->bundleSelectionBefore=selection(url);
+  data->helperRegistrations=registerHelpers(url);
   data->attempted=true;
   data->status=LSRegisterURL((__bridge CFURLRef)url,true);
+  data->bundleSelection=selection(url);
  }@catch(NSException* exception){(void)exception;data->status=kLSUnknownErr;}}
 }
 static void complete(napi_env env,napi_status status,void* pointer){
@@ -41,9 +80,9 @@ static napi_value registerApplicationIcon(napi_env env,napi_callback_info){
   NSBundle* bundle=NSBundle.mainBundle;
   NSString* icon=[bundle objectForInfoDictionaryKey:@"CFBundleIconFile"];
   // No caller-supplied path, shell command or external application is accepted.
-  if([bundle.bundleIdentifier isEqualToString:@"com.osminog.desktop.preview"]&&
+  if([bundle.bundleIdentifier isEqualToString:applicationId]&&
      [bundle.bundleURL.lastPathComponent isEqualToString:@"Mouse Browser.app"]&&
-     [icon isKindOfClass:NSString.class]&&[icon isEqualToString:@"MouseSystem-v66.icns"]){
+     [icon isKindOfClass:NSString.class]&&[icon isEqualToString:iconName]){
    data->path=bundle.bundlePath.UTF8String;data->bundleId=bundle.bundleIdentifier.UTF8String;data->iconFile=icon.UTF8String;
   }
  }@catch(NSException* exception){(void)exception;}}

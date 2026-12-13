@@ -1,7 +1,9 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),cp=require('node:child_process');
 
-const ICON='MouseSystem-v66.icns';
+// Use a new resource URL when upgrading a previously registered installation.
+// The bundle IDs (and hence the updater and profile) must stay unchanged.
+const ICON='MouseSystem-v88.icns';
 const APP_ID='com.osminog.desktop.preview';
 const HELPERS=[['Mouse Browser Helper.app','.helper'],['Mouse Browser Helper (Renderer).app','.helper.Renderer'],['Mouse Browser Helper (GPU).app','.helper.GPU'],['Mouse Browser Helper (Plugin).app','.helper.Plugin']];
 
@@ -44,14 +46,18 @@ function brandMacSystemIcon(context,{run=cp.execFileSync}={}){
  if(context.electronPlatformName!=='darwin')return;
  const application=path.join(context.appOutDir,'Mouse Browser.app'),resources=path.join(application,'Contents','Resources');
  const source=canonicalIcon(fs.readFileSync(path.join(resources,'icon.icns')),run);
- fs.writeFileSync(path.join(resources,'icon.icns'),source,{mode:0o644});
  for(const [bundle,id] of [[application,APP_ID],...HELPERS.map(([name,suffix])=>[path.join(application,'Contents','Frameworks',name),APP_ID+suffix])]){
   const info=path.join(bundle,'Contents','Info.plist'),values=JSON.parse(run('/usr/bin/plutil',['-convert','json','-o','-',info],{encoding:'utf8'}));
   if(values.CFBundleIdentifier!==id)throw Error('Unexpected Mouse bundle identity: '+path.basename(bundle));
   const destination=path.join(bundle,'Contents','Resources');fs.mkdirSync(destination,{recursive:true});
-  fs.writeFileSync(path.join(destination,ICON),source,{mode:0o644});
+  // Keep the conventional fallback identical even in the nested apps.
+  for(const name of [ICON,'icon.icns'])fs.writeFileSync(path.join(destination,name),source,{mode:0o644});
   run('/usr/bin/plutil',[Object.hasOwn(values,'CFBundleIconFile')?'-replace':'-insert','CFBundleIconFile','-string',ICON,info]);
  }
+}
+
+function selection(value){
+ return value==='current'||value==='different'?value:'unresolved';
 }
 
 function createRegistration(){
@@ -65,6 +71,8 @@ function createRegistration(){
    attempted:result?.attempted===true,registered:result?.registered===true,
    status:Number.isInteger(result?.status)?result.status:null,
    bundleId:result?.bundleId||'',iconFile:result?.iconFile||'',method:'LSRegisterURL',asynchronous:true,
+   helperRegistrations:Number.isInteger(result?.helperRegistrations)&&result.helperRegistrations>=0&&result.helperRegistrations<=HELPERS.length?result.helperRegistrations:0,
+   bundleSelectionBefore:selection(result?.bundleSelectionBefore),bundleSelection:selection(result?.bundleSelection),
    pid:process.pid,version:app.getVersion()
   }),()=>({attempted:true,registered:false,status:null,method:'LSRegisterURL',asynchronous:true,pid:process.pid,version:app.getVersion()})).then(result=>{
    try{report('MOUSE_666_SYSTEM_ICON_REGISTRATION '+JSON.stringify(result));}catch{}
