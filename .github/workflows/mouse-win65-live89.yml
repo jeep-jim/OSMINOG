@@ -1,0 +1,64 @@
+name: Mouse 6.0.56 and 6.0.65 directly to 6.0.89 via the public Windows update button
+on:
+  push:
+    branches: [mouse/verify-windows65-live89]
+    paths: ['.github/workflows/mouse-win65-live89.yml', 'tools/mouse-win65-live89.py']
+permissions:
+  contents: read
+jobs:
+  live-windows:
+    if: github.repository == 'jeep-jim/OSMINOG'
+    strategy:
+      fail-fast: false
+      matrix:
+        predecessor: ['56', '65']
+    runs-on: windows-latest
+    timeout-minutes: 35
+    env:
+      CI: 'true'
+      MOUSE_WIN89_FROM: '6.0.${{ matrix.predecessor }}'
+      MOUSE_WIN89_SOURCE: 'd52fb202a92fb6e3dc848a726d921b9445308ce7'
+      MOUSE_WIN89_SHA256: 'c31d16471534b9039903cbab3359fc8920d8ab4c7858f16e1d674de37b6a3596'
+      MOUSE_WIN89_SIZE: '168447507'
+      PYTHONUTF8: '1'
+      PYTHONIOENCODING: utf-8
+      PYTHONDONTWRITEBYTECODE: '1'
+    defaults:
+      run: {shell: pwsh}
+    steps:
+      - run: |
+          git config --global core.autocrlf false
+          git config --global core.longpaths true
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, sparse-checkout: tools/mouse-win65-*89.py, sparse-checkout-cone-mode: false}
+      - uses: actions/checkout@v4
+        with:
+          repository: jeep-jim/OSMINOG
+          ref: ${{ env.MOUSE_WIN89_SOURCE }}
+          persist-credentials: false
+          path: source
+      - uses: actions/setup-node@v4
+        with: {node-version: '22.23.5'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Prepare dependencies for the isolated driver
+        working-directory: source
+        run: |
+          npm ci --prefix desktop --ignore-scripts --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node desktop/node_modules/electron/install.js
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run --prefix desktop prepare:runtime
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Check both public channels, then use the installed ${{ env.MOUSE_WIN89_FROM }} app, live network and User32
+        run: python -B tools/mouse-win65-live89.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mouse-win${{ matrix.predecessor }}-live89
+          path: |
+            ${{ runner.temp }}/live-mouse-button/summary.json
+            ${{ runner.temp }}/live-mouse-button/mouse-637-update-button-ready.png
+            ${{ runner.temp }}/live-mouse-button/mouse-637-update-button-available.png
+          retention-days: 14
+          if-no-files-found: warn
