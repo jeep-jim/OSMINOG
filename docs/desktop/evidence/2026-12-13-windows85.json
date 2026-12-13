@@ -1,0 +1,164 @@
+{
+  "website": {
+    "pass": true,
+    "version": "6.0.85",
+    "windowsFeedSHA256": "0b35118eb6442af14202f8de9062ceb676b6a0038846d979b4f446f2e41f2165",
+    "pages": [
+      "/",
+      "/ru/",
+      "/en/"
+    ],
+    "catalogAndScript": true,
+    "installers": {
+      "windows": {
+        "url": "https://mouse.black/downloads/Mouse-Browser-6.0.85-Windows-x64.exe",
+        "size": 168362158,
+        "sha256": "18830c02d2d995034edf338488673ca0d36641a54f2d2c566f6a5f13fea19478",
+        "head": true,
+        "fullGet": true,
+        "range": true,
+        "elapsedSeconds": 9
+      },
+      "macos": {
+        "url": "https://mouse.black/downloads/Mouse-Browser-6.0.85-mac-arm64.dmg",
+        "size": 184757314,
+        "sha256": "7a27c413b42b01bba2deb49ae6147f8013d2e446dd8598d36bcd890457d2504d",
+        "head": true,
+        "fullGet": true,
+        "range": true,
+        "elapsedSeconds": 10.26
+      }
+    },
+    "preserved": [
+      "macos",
+      "linux",
+      "android",
+      "androidTv"
+    ],
+    "metadataRechecked": true
+  },
+  "publisherRun": 49055197097,
+  "registryCommit": "828718731b17a31a486c6d44ced1f13efcabb8fe",
+  "publicWindows": [
+    {
+      "artifact": 16652050197,
+      "archiveSHA256": "5cda7ca6af798587c5da16f9e6f6b6e674ab434723d77b09c57ec6de4c4a90db",
+      "summarySHA256": "b7aefd499933d65a1d8d8fe1f5c93404eb8e63c05a3cf5a0d4de789d8d3ee223",
+      "result": {
+        "ok": true,
+        "physicalUserDeviceVerified": false,
+        "source": "c565249a7900a8d72a9d8f7a52d17d4d5e360fb4",
+        "run": "49055431694",
+        "sha": "3c08f3bfe578e06861008a7bb0d0929bcc1e42ec",
+        "phase": "complete",
+        "fromVersion": "6.0.56",
+        "toVersion": "6.0.85",
+        "liveFeed": "https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/main/platforms/windows/mouse-x64/latest.json",
+        "feedBlob": "6db1c77acf0d8920250d1936f41e8200821fd848",
+        "website": {
+          "platform": "windows",
+          "version": "6.0.85",
+          "filename": "Mouse-Browser-6.0.85-Windows-x64.exe",
+          "url": "/downloads/Mouse-Browser-6.0.85-Windows-x64.exe",
+          "size": 168362158,
+          "sha256": "18830c02d2d995034edf338488673ca0d36641a54f2d2c566f6a5f13fea19478"
+        },
+        "nativeInputs": [
+          "#settings-button",
+          "#settings-sidebar-update",
+          "#update-download",
+          "#update-install"
+        ],
+        "download": {
+          "name": "Mouse-Browser-6.0.85-Windows-x64.exe",
+          "size": 168362158,
+          "sha256": "18830c02d2d995034edf338488673ca0d36641a54f2d2c566f6a5f13fea19478"
+        },
+        "publicChannelDownloadVerified": true,
+        "profileReadBack": true,
+        "preserved": {
+          "cookiePreserved": true,
+          "localStoragePreserved": true,
+          "bookmarkPreserved": true,
+          "tabPreserved": true,
+          "preferencesPreserved": true
+        },
+        "automaticRelaunch": true,
+        "mouse-637-update-button-native.json": {
+          "ok": true,
+          "stage": "complete",
+          "elapsedMs": 26106,
+          "fromVersion": "6.0.56",
+          "toVersion": "6.0.85"
+        },
+        "mouse-637-update-button.json": {
+          "ok": true,
+          "stage": null,
+          "elapsedMs": null,
+          "fromVersion": "6.0.56",
+          "toVersion": "6.0.85"
+        }
+      }
+    },
+    {
+      "artifact": 16651642153,
+      "archiveSHA256": "1192121d1447fb4c59116c3f7a130fee4825b2f516b093326f9bd8e782b3c96b",
+      "summarySHA256": "032c0ac542624889b030bf94c8287926d92712a4dd2884103c6fa36121689bb6",
+      "result": {
+        "ok": true,
+        "physicalUserDeviceVerified": false,
+        "source": "c565249a7900a8d72a9d8f7a52d17d4d5e360fb4",
+        "run": "49055431694",
+        "sha": "3c08f3bfe578e06861008a7bb0d0929bcc1e42ec",
+        "phase": "complete",
+        "fromVersion": "6.0.65",
+        "toVersion": "6.0.85",
+        "liveFeed": "https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/main/platforms/windows/mouse-x64/latest.json",
+        "feedBlob": "6db1c77acf0d8920250d1936f41e8200821fd848",
+        "website": {
+          "platform": "windows",
+          "version": "6.0.85",
+          "filename": "Mouse-Browser-6.0.85-Windows-x64.exe",
+          "url": "/downloads/Mouse-Browser-6.0.85-Windows-x64.exe",
+          "size": 168362158,
+          "sha256": "18830c02d2d995034edf338488673ca0d36641a54f2d2c566f6a5f13fea19478"
+        },
+        "nativeInputs": [
+          "#settings-button",
+          "#settings-sidebar-update",
+          "#update-download",
+          "#update-install"
+        ],
+        "download": {
+          "name": "Mouse-Browser-6.0.85-Windows-x64.exe",
+          "size": 168362158,
+          "sha256": "18830c02d2d995034edf338488673ca0d36641a54f2d2c566f6a5f13fea19478"
+        },
+        "publicChannelDownloadVerified": true,
+        "profileReadBack": true,
+        "preserved": {
+          "cookiePreserved": true,
+          "localStoragePreserved": true,
+          "bookmarkPreserved": true,
+          "tabPreserved": true,
+          "preferencesPreserved": true
+        },
+        "automaticRelaunch": true,
+        "mouse-637-update-button-native.json": {
+          "ok": true,
+          "stage": "complete",
+          "elapsedMs": 39405,
+          "fromVersion": "6.0.65",
+          "toVersion": "6.0.85"
+        },
+        "mouse-637-update-button.json": {
+          "ok": true,
+          "stage": null,
+          "elapsedMs": null,
+          "fromVersion": "6.0.65",
+          "toVersion": "6.0.85"
+        }
+      }
+    }
+  ]
+}
