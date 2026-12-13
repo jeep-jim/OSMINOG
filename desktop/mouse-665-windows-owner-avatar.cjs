@@ -9,7 +9,7 @@ const FLAGS=['--mouse-660-avatar-smoke','--mouse-660-avatar-read'];
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const summary=value=>({nameSha256:sha(Buffer.from(value.name||'')),avatarSha256:avatarHash(value.avatar),avatarPresetId:value.avatarPresetId||null,mouseId:value.mouseId,verified:value.verified,avatarChoicePending:value.avatarChoicePending});
 function check({app,win,profileService,profileContext,expectedVersion='6.0.65'}){
- assert.equal(process.env.CI,'true');assert.equal(process.platform,'win32');assert.equal(process.arch,'x64');assert.equal(app.isPackaged,true);assert.ok(['6.0.65','6.0.85','6.0.86'].includes(expectedVersion));assert.equal(app.getVersion(),expectedVersion);
+ assert.equal(process.env.CI,'true');assert.equal(process.platform,'win32');assert.equal(process.arch,'x64');assert.equal(app.isPackaged,true);assert.ok(['6.0.65','6.0.85','6.0.86','6.0.87'].includes(expectedVersion));assert.equal(app.getVersion(),expectedVersion);
  assert.ok(profileService&&profileContext&&path.isAbsolute(process.env.MOUSE_TEST_PROFILE||''));assert.equal(path.resolve(profileContext.base),path.resolve(process.env.MOUSE_TEST_PROFILE));
  assert.equal(win.webContents.getURL(),pathToFileURL(path.join(__dirname,'mouse/index.html')).href);
 }

@@ -400,3 +400,182 @@ test('isolated chat reader keeps the latest rendered turn, crosses open slots an
   assert.ok(long.truncated);
   assert.match(long.text, /последнее слово$/);
 });
+
+function pagedAccess(f,extra={}) {
+  const {grant} = require('./mouse-home-mcp.cjs');
+  const access = grant({browser:f.browser, options:{scope:'room',aiId:'chat',control:true},
+    valid:()=>f.grant.active, emit:()=>{}, approve:async()=>true, live:true, direct:true, ...extra});
+  return {access, list:()=>access.invoke('list_windows',{}), read:window=>access.invoke('read_window',{window})};
+}
+const tailName = text=>text.match(/\[read_window: конец (w\d+)\]/)[1];
+const bodyOf = result=>result.text.slice(result.text.indexOf('\n')+1);
+async function collectParts(read, name) {
+  let full='', count=0;
+  const seen=new Set();
+  while(name){
+    assert.ok(!seen.has(name)&&seen.size<50);
+    seen.add(name);
+    const result=await read(name);
+    assert.equal(result.failed,false);
+    const header=result.text.split('\n')[0], body=bodyOf(result);
+    assert.ok(result.text.length<9800&&body.length>0&&body.length<=8000);
+    assert.doesNotMatch(body,/^[\uDC00-\uDFFF]|[\uD800-\uDBFF]$/);
+    assert.ok(header.includes('часть '+(++count)+'/'));
+    name=header.match(/далее (w\d+)/)?.[1];
+    full+=body;
+  }
+  return full;
+}
+test('87 one row per window, direct tail, lossless Unicode parts, search and no control via aliases',async()=>{
+  const f=fixture();
+  const text='A'.repeat(7999)+'🚙'+('Данные на странице. '.repeat(900))+'В конце окна';
+  let calls=0;
+  f.wc.executeJavaScriptInIsolatedWorld=async()=>{calls++;return {text,truncated:false};};
+  f.add('second');
+  const {access,read,list}=pagedAccess(f);
+  const rows=await list();
+  assert.equal(calls,0);
+  assert.equal(rows.text.split('\n').length,2);
+  assert.match(rows.text,/^w1 · .*\nw2 · /);
+  const tail=tailName(rows.text);
+  assert.ok(rows.readHandles.includes(tail));
+  const last=await read(tail);
+  assert.match(last.text,/В конце окна$/);
+  const first=last.text.match(/начало (w\d+)/)[1];
+  assert.equal(await collectParts(read,first),text);
+  assert.equal(await collectParts(read,'w1'),text);
+  const fresh=await list();
+  assert.ok(fresh.text.includes('[части: '+first+' '));
+  for(const alias of [tail,first]){
+    const before=calls;
+    assert.equal((await access.invoke('window_controls',{window:alias})).failed,true);
+    assert.equal((await access.invoke('act_on_window',{window:alias,action:'reload'})).failed,true);
+    assert.equal(calls,before);
+  }
+  assert.match((await access.invoke('search_windows',{query:'В конце окна'})).text,/В конце окна/);
+  access.stop();
+  assert.equal((await read(tail)).failed,true);
+});
+
+test('87 stale text, scope loss and same-address reload invalidate continuation handles',async()=>{
+  const f=fixture();
+  let text='A'.repeat(25000)+' Вчера';
+  f.wc.executeJavaScriptInIsolatedWorld=async()=>({text,truncated:false});
+  const {access,read,list}=pagedAccess(f);
+  const tail=tailName((await list()).text);
+  const next=async()=> (await read('w1')).text.match(/далее (w\d+)/)[1];
+  const stale=await next();
+  text='B'.repeat(25000)+' Сегодня';
+  const denied=await read(stale);
+  assert.equal(denied.failed,true);
+  assert.match(denied.text,/изменился/);
+  assert.doesNotMatch(denied.text,/Сегодня/);
+  assert.match((await read(tail)).text,/Сегодня$/);
+  assert.equal((await read(stale)).failed,true);
+  const renewed=await next();
+  f.tab.navigationEpoch++;
+  assert.equal((await read(renewed)).failed,true);
+  assert.equal((await read(tail)).failed,true);
+  const replacement=tailName((await list()).text);
+  assert.notEqual(replacement,tail);
+  delete f.bank.current().layout.slots.car;
+  assert.equal((await read(replacement)).failed,true);
+  access.stop();
+});
+
+test('87 masking precedes slicing and each part rechecks live consent after extraction',async()=>{
+  const f=fixture();
+  let text='row '.repeat(1997)+' password: never-show-this-value '+('visible '.repeat(1500));
+  f.wc.executeJavaScriptInIsolatedWorld=async()=>({text,truncated:false});
+  const {access,read}=pagedAccess(f);
+  const full=await collectParts(read,'w1');
+  assert.equal(full,text.replace('password: never-show-this-value','[…]').trim());
+  const next=(await read('w1')).text.match(/далее (w\d+)/)[1];
+  f.wc.executeJavaScriptInIsolatedWorld=async()=>{f.grant.active=false;return {text,truncated:false};};
+  const cancelled=await read(next);
+  assert.equal(cancelled.failed,true);
+  assert.doesNotMatch(cancelled.text,/visible|never-show/);
+  access.stop();
+});
+
+test('87 real windows and read-only aliases stay disjoint across allocation blocks',async()=>{
+  const f=fixture();
+  const {access,list,read}=pagedAccess(f);
+  const seen=new Set();
+  for(let i=0;i<110;i++){
+    f.tab.navigationEpoch++;
+    const rows=await list(), names=[rows.text.split(' ')[0],tailName(rows.text)];
+    for(const name of names){
+      assert.ok(!seen.has(name));
+      seen.add(name);
+      assert.equal((await read(name)).failed,false);
+    }
+  }
+  access.stop();
+});
+
+test('87 Chromium: complete article and latest chat across two origins with hidden branches excluded',
+    {skip:!process.env.PLAYWRIGHT_EXECUTABLE},async t=>{
+  const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+  const host=await chromium.launch({executablePath:process.env.PLAYWRIGHT_EXECUTABLE,headless:true});
+  t.after(()=>host.close());
+  const f=fixture();
+  const lines=Array.from({length:620},(_,i)=>'Строка '+i+' • новый автомобиль 🚘, проверка чтения длинного текста');
+  const article=lines.map(s=>'<p>'+s+'</p>').join('');
+  const blocked='<div hidden>private</div><form>private</form><textarea>private</textarea>'+
+    '<div contenteditable>private</div><iframe srcdoc="private"></iframe>';
+  const cases=[
+    [f.tab,'https://article.test/story',article+blocked+'<p>Финиш статьи</p>'],
+    [f.add('chat2'),'https://chat.deepseek.com/a/chat/s/long',article+blocked+
+      '<article data-message-author-role="assistant">Последний ответ в чате</article>']
+  ];
+  const pages=[];
+  for(const [tab,url,html] of cases){
+    const page=await host.newPage();
+    await page.route('**/*',r=>r.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><body>'+html}));
+    await page.goto(url);
+    navigate(tab,url);
+    const cdp=await page.context().newCDPSession(page);
+    const {frameTree}=await cdp.send('Page.getFrameTree');
+    const {executionContextId}=await cdp.send('Page.createIsolatedWorld',{frameId:frameTree.frame.id,worldName:'read-parts'});
+    tab.view.webContents.executeJavaScriptInIsolatedWorld=async(world,[{code}],gesture)=>{
+      assert.equal(gesture,false);
+      const result=await cdp.send('Runtime.evaluate',{expression:code,contextId:executionContextId,returnByValue:true});
+      return result.result.value;
+    };
+    pages.push(page);
+  }
+  const {access,list,read}=pagedAccess(f);
+  const rows=(await list()).text.split('\n');
+  assert.equal(rows.length,2);
+  const tail=tailName(rows[0]), chatTail=tailName(rows[1]);
+  assert.match((await read(tail)).text,/Финиш статьи$/);
+  const expected=lines.join('\n');
+  assert.equal(await collectParts(read,'w1'),expected+'\nФиниш статьи');
+  const newest=await read(chatTail);
+  assert.match(newest.text,/Последний ответ в чате\n\[Конец блока\]$/);
+  assert.equal(bodyOf(await read('w2')),bodyOf(newest));
+  const start=newest.text.match(/начало (w\d+)/)[1];
+  assert.equal(await collectParts(read,start),expected+'\n[Последний видимый ответ по разметке чата]\nПоследний ответ в чате\n[Конец блока]');
+  for(const page of pages)assert.equal(await page.evaluate(()=>window.scrollY),0);
+  await pages[0].evaluate(()=>{document.body.textContent='row '.repeat(63000)+'Предел текста';});
+  const clipped=await read('w1');
+  assert.match(clipped.text,/конец не прочитан/);
+  const end=await read(tail);
+  assert.match(end.text,/начало не прочитано/);
+  assert.match(end.text,/Предел текста$/);
+  access.stop();
+});
+
+test('87 Google AI Mode defaults to the complete latest reply with lossless previous parts',async()=>{
+ const f=fixture(),url='https://www.google.com/search?q=demo&udm=50';
+ f.tab.siteColorDocument=url;f.wc.getURL=()=>url;
+ const last='Последняя реплика '+('世界'.repeat(3800))+' конец.';
+ const text='Строка из предыдущего ответа. '.repeat(300)+'\n'+last;
+ f.wc.executeJavaScriptInIsolatedWorld=async()=>({text,truncated:false});
+ const {read}=pagedAccess(f);
+ const result=await read('w1');
+ assert.ok(bodyOf(result).endsWith(last));
+ const start=result.text.match(/начало (w\d+)/)[1];
+ assert.equal(await collectParts(read,start),text);
+});

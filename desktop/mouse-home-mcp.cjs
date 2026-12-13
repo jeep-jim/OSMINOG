@@ -2,7 +2,7 @@
 // Reading is the default. Control requires a separate opt-in at connection
 // time. Local approvals and the timer are enforced by the desktop shell.
 // No native tab, room, profile or device IDs leave the process.
-const {randomInt,randomBytes} = require('node:crypto');
+const {randomInt,randomBytes,createHash} = require('node:crypto');
 const {createReader} = require('./mouse-home-reader.cjs');
 const failure = (text = 'Окно недоступно или доступ завершён.') => ({failed:true, text});
 const ok = text => ({failed:false, text});
@@ -10,6 +10,32 @@ const roomLabel = name => name.replace(/^Стол (\d+)$/, 'Комната $1');
 const denied = () => failure('У этого разговора нет доступа. Для подключения используйте переключатель Mouse на компьютере.');
 const codes = () => String(randomInt(1000000)).padStart(6,'0');
 const timeToPair = 5*60*1000;
+// Index only sanitized text. Keep all whitespace on exactly one side of the
+// boundary so concatenation reproduces the snapshot, including Unicode pairs.
+function partsOf(text,latest) {
+  // For a chat, allow the final reply to use the whole part, even if the
+  // preceding transcript happens to cross a regular pagination boundary.
+  if(latest&&text.length>8000){
+    let end=text.length-8000;
+    if(/[\uDC00-\uDFFF]/.test(text[end]))end++;
+    return [...partsOf(text.slice(0,end),false),text.slice(end)];
+  }
+  const parts=[], max=8000;
+  for(let start=0;start<text.length;){
+    let end=Math.min(text.length,start+max);
+    if(end<text.length){
+      // Avoid a tiny last part when the owner asks for recent messages.
+      if(text.length-end<max/2)end=start+Math.ceil((text.length-start)/2);
+      const sample=text.slice(start,end);
+      const last=Math.max(sample.lastIndexOf('\n'),sample.lastIndexOf(' '));
+      if(last>=sample.length*0.8)end=start+last+1;
+      if(/[\uD800-\uDBFF]/.test(text[end-1]))end--;
+    }
+    parts.push(text.slice(start,end));
+    start=end;
+  }
+  return parts;
+}
 function grant({browser, options, valid, emit, now=Date.now, live=false, direct=false, approve, extras, indicate, sessionConsent=()=>false,localOnly=()=>false}) {
   if(direct&&!live)throw Error('Direct chat requires a live grant');
   let end = now()+timeToPair, phase='waiting', code='', binding='', attempts=0;
@@ -22,6 +48,10 @@ function grant({browser, options, valid, emit, now=Date.now, live=false, direct=
   let commandSignal=null;
   const permitted=()=>usable()&&phase==='reading'&&!commandSignal?.aborted;
   const controls=controlModule?.createControls({extras,
+    // One browser grant is the sole source of candidate pixels. Never ask the
+    // renderer which tabs belong to a room or let an action supply a room ID.
+    roomCapture:extras?{browser,rows:()=>permitted()?reader.list():[],
+      valid:row=>permitted()&&reader.isCurrent(row)}:null,
     resolve:row=>permitted()&&reader.isCurrent(row)?browser.tabs.get(row.id)?.view?.webContents:null,
     approve:async details=>permitted()&&await approve(details,commandSignal)===true&&permitted()
   });
@@ -29,6 +59,13 @@ function grant({browser, options, valid, emit, now=Date.now, live=false, direct=
   // the document the caller saw. Never recycle one for a different page.
   let sequence=0, total=0, count=0;
   const handles=new Map();
+  // Alternate blocks of 100 names so the first real windows keep w1, w2,
+  // ... and read-only aliases start at w101. Neither stream is ever reused.
+  // Dropping a row revokes its entire index, even on a same-address reload.
+  let aliases=0;
+  const key=(n,offset)=>'w'+(Math.floor(n/100)*200+n%100+offset+1);
+  const fresh=()=>key(aliases++,100);
+  const tailOf=h=>h.tail ||= fresh();
   let picked=[], telegram=[];
   const selection=()=>picked.map(({id,title,site,room,roomId})=>({id,title,site,room,roomId}));
   // Local shell only. Build this picker from the actual reader, including
@@ -64,7 +101,7 @@ function grant({browser, options, valid, emit, now=Date.now, live=false, direct=
     for(const row of rows){
       const prior=handles.get(row.id);
       if(!prior||!reader.isCurrent(prior.row)){
-        handles.set(row.id,{name:'w'+(++sequence),row});
+        handles.set(row.id,{name:key(sequence++,0),row});
       }
     }
     if(options.scope==='selected')picked=rows;
@@ -95,6 +132,55 @@ function grant({browser, options, valid, emit, now=Date.now, live=false, direct=
     code='';end=now()+duration;update('connected');return true;
   };
   const label=row=>[handles.get(row.id)?.name,roomLabel(row.room),row.title,row.site].join(' · ');
+  function listing(rows){
+    const labels=rows.map(label), readHandles=[];
+    // Spend space on real rows first. An index is optional; the read header
+    // always carries its own adjacent handles even in a crowded Home.
+    let budget=9700-labels.join('\n').length;
+    for(const index of [false,true]){
+      for(const [i,row] of rows.entries()){
+        const h=handles.get(row.id);
+        if(index&&!h.book)continue;
+        const names=index?h.book.names:[tailOf(h)];
+        const suffix=index?' [части: '+names.join(' ')+']':' [read_window: конец '+names[0]+']';
+        if(suffix.length>budget)continue;
+        budget-=suffix.length;
+        readHandles.push(...names);
+        labels[i]+=suffix;
+      }
+    }
+    return {...ok(labels.join('\n')),readHandles};
+  }
+  function section(h,page,requestedName){
+    const tail=requestedName===h.tail;
+    const continuation=!tail&&requestedName!==h.name;
+    const digest=createHash('sha256').update(page.text,'utf16le').digest('hex');
+    const same=h.book?.digest===digest&&h.book.truncated===page.truncated;
+    if(continuation&&!same){
+      h.book=null;
+      return failure('Текст изменился. Начните чтение заново с '+h.name+' или запросите конец '+tailOf(h)+'.');
+    }
+    const parts=partsOf(page.text,same?h.book.latest:page.newest);
+    if(!same||parts.length<2)h.book=null;
+    const info=[], readHandles=[tailOf(h)];
+    if(parts.length>1){
+      // Store the digest and opaque names, never page text. Each continuation
+      // is a new, independently authorized read of the same document.
+      h.book ||= {digest,truncated:page.truncated,reverse:tail,latest:!!page.newest,names:parts.map(fresh)};
+      const names=h.book.names;
+      const i=continuation?names.indexOf(requestedName):page.newest?parts.length-1:0;
+      if(i<0)return failure();
+      info.push('часть '+(i+1)+'/'+parts.length);
+      if(i>0)info.push('начало '+names[0],'назад '+names[i-1]);
+      if(i<parts.length-1)info.push('далее '+names[i+1],'последняя часть '+names.at(-1));
+      readHandles.push(...names);
+      page={...page,text:parts[i]};
+    }
+    if(page.truncated)info.push(page.newest?'начало не прочитано':'конец не прочитан');
+    if(info.length)info.push('свежий конец '+h.tail);
+    const header=label(page)+(info.length?' [read_window: '+info.join(' · ')+']':'');
+    return {...ok(header+'\n'+page.text),readHandles};
+  }
   async function run(job,signal) {
     const {name,args={},binding:caller}=job;
     if(!usable()||typeof caller!=='string'||!/^[A-Za-z0-9+/]{43}=$/.test(caller))return denied();
@@ -127,10 +213,14 @@ function grant({browser, options, valid, emit, now=Date.now, live=false, direct=
       if(!rows.length)return failure('Сейчас нет доступных окон в выбранной области. Дождитесь загрузки страницы и обновите список.');
       if(name==='list_windows'){
         for(const row of rows)requested.add(row);
-        return {...ok(rows.map(label).join('\n')),eligible};
+        return {...listing(rows),eligible};
       }
       if(name==='read_window'||command){
-        const row=rows.find(item=>handles.get(item.id)?.name===args.window);
+        if(typeof args.window!=='string'||!/^w[1-9]\d{0,12}$/.test(args.window))return failure();
+        const row=rows.find(item=>{
+          const h=handles.get(item.id);
+          return h.name===args.window||(!command&&(h.tail===args.window||h.book?.names.includes(args.window)));
+        });
         if(!row)return failure('Окно изменилось или недоступно. Запросите список окон заново.');
         if(command){
           const pinned=handles.get(row.id).row;
@@ -157,11 +247,14 @@ function grant({browser, options, valid, emit, now=Date.now, live=false, direct=
           }catch(error){return failure(error instanceof controlModule.ControlError?error.message:undefined);}
         }
         notify(row);
-        const page=await reader.read(row.id,row);
+        const h=handles.get(row.id);
+        const tail=h.tail===args.window||(h.name!==args.window&&h.book?.reverse===true);
+        const page=await reader.read(row.id,row,{paged:true,tail});
+        if(!permitted()||handles.get(row.id)!==h||!reader.isCurrent(row))return failure();
         requested.add(page);
         if(!page.text)return {...failure(label(page)+'\nMouse не нашёл доступного текста на странице. '+
           'Проверьте, что нужное сообщение отображается в окне, и повторите чтение.'),eligible};
-        return {...ok(label(page)+'\n'+page.text+(page.truncated?'\n[Часть страницы не прочитана]':'')),eligible};
+        return {...section(h,page,args.window),eligible};
       }
       if(typeof args.query!=='string'||args.query.length>100||!args.query.trim())return failure();
       const term=args.query.trim().toLowerCase(), excerpts=[];
@@ -172,7 +265,7 @@ function grant({browser, options, valid, emit, now=Date.now, live=false, direct=
         if(excerpts.length>=16||now()-started>6500){limited=true;break;}
         let page;
         if(!announced)announced=notify(row);
-        try{page=await reader.read(row.id,row,{search:true});}catch{limited=true;continue;}
+        try{page=await reader.read(row.id,row,{search:true,paged:true});}catch{limited=true;continue;}
         if(!page.text){limited=true;continue;}
         read++;
         requested.add(page);
@@ -190,7 +283,7 @@ function grant({browser, options, valid, emit, now=Date.now, live=false, direct=
     if(!direct||name==='connect_mouse')return denied();
     const reply=await run({name,args,binding},signal);
     if(!usable()||signal?.aborted||(reply.eligible&&!reply.eligible()))return failure();
-    return {text:reply.text,failed:reply.failed};
+    return {text:reply.text,failed:reply.failed,...(reply.readHandles?{readHandles:reply.readHandles}:{})};
   }
   return Object.freeze({run,confirm,stop,usable,status,refresh,selection,invoke,telegramWindows,telegramWindow,localOnly});
 }
