@@ -95,6 +95,36 @@ def identity_unit(previous, release, root=ROOT):
     return previous.replace(working[0], 'WorkingDirectory=' + str(release)).replace(starts[0], f'ExecStart={release}/runtime/bin/node --max-old-space-size=96 {release}/services/mouse-identity/main.cjs')
 
 
+def verify_running_release(snapshot, expected_source, root, unit_directory):
+    require(re.fullmatch('[0-9a-f]{40}', expected_source or ''), 'Exact running identity source required')
+    release = root / 'releases' / expected_source
+    own_path(release, directory=True)
+    unit = (unit_directory / 'mouse-identity.service').read_text()
+    require('WorkingDirectory=' + str(release) in unit.splitlines(), 'Identity unit points to another release')
+    require(identity_unit(unit, release, root) == unit, 'Identity unit entry point differs')
+    pid = int(snapshot['units']['mouse-identity']['MainPID'])
+    require(os.readlink('/proc/' + str(pid) + '/exe') == str(release / 'runtime/bin/node'), 'Running identity executable differs')
+    arguments = Path('/proc/' + str(pid) + '/cmdline').read_bytes().rstrip(b'\0').split(b'\0')
+    require(arguments == [str(release / 'runtime/bin/node').encode(), b'--max-old-space-size=96', str(release / 'services/mouse-identity/main.cjs').encode()], 'Running identity arguments differ')
+    manifest_file = release / 'manifest.json'
+    own_path(manifest_file, private=True)
+    manifest = json.loads(manifest_file.read_text())
+    require(manifest.get('schema') == 1 and manifest.get('source') == expected_source and manifest.get('features') == FEATURES, 'Running release manifest differs')
+    files = manifest.get('files', {})
+    require(isinstance(files, dict) and 40 <= len(files) <= 91, 'Running release manifest size differs')
+    for name, expected in files.items():
+        require(isinstance(name, str) and re.fullmatch('[A-Za-z0-9._/-]+', name) and not name.startswith('/') and all(part not in ('', '.', '..') for part in name.split('/')), 'Running manifest path is invalid')
+        file = release / name
+        own_path(file)
+        require(file.resolve().is_relative_to(release) and file.stat().st_size == expected['bytes'] and digest(file.read_bytes()) == expected['sha256'], 'Running release member differs')
+    require(snapshot['public'].get('persistentDeviceSessions') == 1, 'Running persistent device sessions unavailable')
+    snapshot['identitySource'] = expected_source
+    snapshot['identityManifestSHA256'] = digest(manifest_file.read_bytes())
+    snapshot['identityVerifiedFiles'] = len(files)
+    snapshot['identityExecutableSHA256'] = files['runtime/bin/node']['sha256']
+    return snapshot
+
+
 def extract_bundle(bundle, target, source):
     with tarfile.open(bundle, 'r:gz') as archive:
         members = archive.getmembers()
@@ -219,6 +249,7 @@ def deploy(source, bundle_sha, root, unit_directory):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--inspect-only', action='store_true')
+    parser.add_argument('--expected-identity-source')
     parser.add_argument('--source')
     parser.add_argument('--sha256')
     args = parser.parse_args()
@@ -226,7 +257,10 @@ def main():
     os.umask(0o077)
     unit_directory = Path(pwd.getpwuid(os.getuid()).pw_dir) / '.config/systemd/user'
     if args.inspect_only:
-        print('MOUSE_665_IDENTITY_INSPECTION ' + json.dumps(inspect(ROOT, unit_directory), sort_keys=True))
+        snapshot = inspect(ROOT, unit_directory)
+        if args.expected_identity_source:
+            verify_running_release(snapshot, args.expected_identity_source, ROOT, unit_directory)
+        print('MOUSE_665_IDENTITY_INSPECTION ' + json.dumps(snapshot, sort_keys=True))
         return
     require(re.fullmatch('[0-9a-f]{40}', args.source or '') and re.fullmatch('[0-9a-f]{64}', args.sha256 or ''), 'Exact source and bundle hash required')
     own_path(ROOT, directory=True)

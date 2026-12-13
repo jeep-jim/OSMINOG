@@ -1,0 +1,207 @@
+name: Mouse Control — isolated identity service upgrade
+on:
+  push:
+    branches: ['mouse/control-service-20261213']
+    paths: ['.github/workflows/mouse-control-service.yml']
+permissions:
+  contents: read
+concurrency:
+  group: mouse-645-services
+  cancel-in-progress: false
+jobs:
+  service-tests:
+    outputs:
+      bundle_sha: ${{ steps.bundle.outputs.sha256 }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - name: Real SQLite, account proofs, HTTP limits and production STUN
+        run: node --test --test-concurrency=2 services/mouse-identity/test/*.test.cjs desktop/mouse-account-*.test.cjs desktop/mouse-flash-accounts.test.cjs desktop/mouse-password-account.test.cjs desktop/mouse-avatar-native.test.cjs desktop/mouse-config-sync.test.cjs desktop/mouse-profile-context.test.cjs tools/test-mouse-flash-broker.cjs tools/test-mouse-flash-stun-service.cjs
+      - name: Reject foreign service units and incomplete public readiness
+        run: python3 -B -m unittest discover -s infra/mouse-services -p 'test_*65*.py' -v
+      - name: Validate complete isolated service bundle without real accounts or credentials
+        id: bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          bundle="$RUNNER_TEMP/mouse-services.tar.gz"
+          python3 -B infra/mouse-services/make-bundle.py --source "$GITHUB_SHA" --node "$(command -v node)" --persistent-device-sessions --output "$bundle"
+          python3 -I -B - "$bundle" "$GITHUB_SHA" <<'PY'
+          import hashlib, importlib.util, json, os, pathlib, subprocess, sys, tempfile
+          Path = pathlib.Path
+          bundle, source = Path(sys.argv[1]), sys.argv[2]
+          assert bundle.stat().st_size <= 100 * 1024 * 1024
+          spec = importlib.util.spec_from_file_location('installer', 'infra/mouse-services/install65-identity.py')
+          installer = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(installer)
+          with tempfile.TemporaryDirectory() as directory:
+              target = Path(directory) / 'release'
+              target.mkdir(mode=0o700)
+              manifest = installer.extract_bundle(bundle, target, source)
+              files = manifest['files']
+              modules = {str(f) for f in Path('services/mouse-identity').glob('*.cjs') if '.test.' not in f.name}
+              assert all('services/mouse-identity/' + name + '.cjs' in modules for name in
+                         ['control','operations','recommendations','service','main','http','avatar-catalog','connections'])
+              deps = {'desktop/mouse-account-proof.cjs', 'desktop/mouse-flash-identity.cjs', 'desktop/mouse-flash-crypto.js',
+                      'desktop/mouse-sync-schema.cjs', 'desktop/mouse/layout.js', 'desktop/mouse/appearance.js',
+                      'tools/mouse-flash-broker.cjs', 'tools/mouse-flash-stun-service.cjs', 'infra/mouse-services/configure-https.py'}
+              catalog = Path('shared/mouse-avatars/manifest.json')
+              assets = {str(catalog)} | {str(catalog.parent / x['path']) for x in json.loads(catalog.read_text())['items']}
+              assert set(files) == modules | deps | assets | {'runtime/bin/node'}
+              assert all(not Path(f).is_symlink() and hashlib.sha256(Path(f).read_bytes()).hexdigest() == files[f]['sha256']
+                         for f in modules | deps | assets)
+              node = target / 'runtime/bin/node'
+              # Isolated temporary instance. No sockets, real users, service directory or Control verifier.
+              data = Path(directory) / 'test-data'
+              env = {'MOUSE_ID_DATA_DIR': str(data)}
+              info = json.loads(subprocess.check_output([str(node), 'services/mouse-identity/main.cjs', '--init'],
+                                                       env=env, cwd=target, timeout=30))
+              assert info['persistentDeviceSessions'] == 1 and info['avatarPresets'] == 1
+              assert not (data / 'control-owner.json').exists() and not (data / 'owner-bootstrap.txt').exists()
+              subprocess.run([str(node), '-e', '''
+              const assert = require('node:assert/strict');
+              const {generateKeyPairSync} = require('node:crypto');
+              const {IdentityService} = require('./services/mouse-identity/service.cjs');
+              const {validateSyncState} = require('./desktop/mouse-sync-schema.cjs');
+              assert.equal(typeof validateSyncState,'function');
+              const s = new IdentityService({directory:process.env.MOUSE_ID_DATA_DIR+'-check',issuerPrivateKey:generateKeyPairSync('ed25519').privateKey});
+              assert.equal(s.control.verifier, null);
+              assert.equal(s.get('SELECT status FROM accounts WHERE id=1').status,'reserved');
+              assert.deepEqual(s.recommendations.public('*'),{country:'*',scope:'*',revision:0,tiles:[]});
+              assert.equal(s.operations.blocked(1),true);
+              s.close();
+              '''], env=env, cwd=target, timeout=30, check=True)
+              print('Validated',len(files),'release members and a clean ID 1 reservation')
+          PY
+          printf 'sha256=%s\n' "$(sha256sum "$bundle" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mouse-control-identity-reviewed-bundle
+          path: ${{ runner.temp }}/mouse-services.tar.gz
+          retention-days: 7
+  own-identity-service:
+    needs: service-tests
+    if: github.repository == 'jeep-jim/OSMINOG' && github.ref == 'refs/heads/mouse/control-service-20261213'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    environment: osminog-reg
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: mouse-control-identity-reviewed-bundle
+          path: ${{ runner.temp }}
+      - name: Inspect and deploy only the existing Mouse identity user service
+        env:
+          EXPECTED_BUNDLE_SHA: ${{ needs.service-tests.outputs.bundle_sha }}
+          SSH_PRIVATE_KEY: ${{ secrets.OSMINOG_REG_SSH_KEY }}
+          SSH_USER: ${{ vars.OSMINOG_REG_SSH_USER }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test "${SSH_USER:-osminog}" = osminog
+          test -n "$SSH_PRIVATE_KEY"
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$EXPECTED_BUNDLE_SHA" =~ ^[0-9a-f]{64}$ ]]
+          bundle_sha=$(sha256sum "$RUNNER_TEMP/mouse-services.tar.gz" | cut -d ' ' -f 1)
+          test "$bundle_sha" = "$EXPECTED_BUNDLE_SHA"
+          key=$(mktemp); hosts=$(mktemp)
+          trap 'rm -f "$key" "$hosts"' EXIT
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$key"
+          unset SSH_PRIVATE_KEY
+          ssh-keygen -y -f "$key" >/dev/null
+          printf '%s\n' '151.248.113.177 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAwiP6mOUcqHc5+Xvih7YY0Ikc7TyNsIoLoFTVx1JcSV' > "$hosts"
+          ssh_args=(-i "$key" -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=12 -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$hosts" -o ServerAliveInterval=15 -o ServerAliveCountMax=2)
+          installer_sha=$(sha256sum infra/mouse-services/install65-identity.py | cut -d ' ' -f 1)
+          remote="/opt/osminog/mouse-identity65-install-$GITHUB_SHA.py"
+          ssh "${ssh_args[@]}" osminog@151.248.113.177 "set -e; umask 077; test \"\$(id -un)\" = osminog; test \"\$(id -u)\" -ne 0; test ! -L /opt/osminog; test ! -L '$remote'; temporary=\$(mktemp '/opt/osminog/.mouse-identity65-install-XXXXXXXX'); trap 'rm -f \"\$temporary\"' EXIT; cat > \"\$temporary\"; printf '%s  %s\\n' '$installer_sha' \"\$temporary\" | sha256sum --check --status; chmod 600 \"\$temporary\"; mv -T \"\$temporary\" '$remote'" < infra/mouse-services/install65-identity.py
+          baseline='9fdbe348c4dae889f26fcd107c74badefe4d00c4'
+          check_reservation() {
+            timeout 60 ssh "${ssh_args[@]}" osminog@151.248.113.177 "python3 -I -B - '$1'" <<'PY'
+          import os, pathlib, pwd, sqlite3, sys
+          assert os.getuid() != 0 and pwd.getpwuid(os.getuid()).pw_name == 'osminog'
+          path = pathlib.Path('/opt/osminog/mouse-services/identity/accounts.sqlite')
+          assert path.is_file() and path.resolve() == path and path.stat().st_uid == os.getuid()
+          assert path.stat().st_nlink == 1 and path.stat().st_mode & 0o077 == 0
+          assert not os.path.lexists(path.parent / 'control-owner.json'), 'Control already provisioned or linked'
+          with sqlite3.connect(path.as_uri() + '?mode=ro', uri=True) as db:
+              db.execute('PRAGMA query_only=ON')
+              db.execute('BEGIN')
+              free = db.execute('''SELECT count(*) FROM accounts
+                WHERE id=1 AND status='reserved' AND name='' AND avatar IS NULL AND avatar_hash IS NULL
+                AND password_salt IS NULL AND password_hash IS NULL AND recovery_hash IS NULL
+                AND NOT EXISTS(SELECT 1 FROM devices WHERE account_id=1)
+                AND NOT EXISTS(SELECT 1 FROM registrations WHERE account_id=1)
+                AND NOT EXISTS(SELECT 1 FROM sessions WHERE account_id=1)
+                AND NOT EXISTS(SELECT 1 FROM meta WHERE key='control_owner_v1')''').fetchone()[0]
+              assert free == 1, 'ID1_CHECK_REQUIRED'
+              if sys.argv[1] == 'after':
+                  assert not db.execute("SELECT 1 FROM meta WHERE key='bootstrap_hash'").fetchone()
+                  assert not db.execute("SELECT 1 FROM control_audit WHERE event='login'").fetchone()
+          print('ID1_RESERVATION_CLEAR', sys.argv[1])
+          PY
+          }
+          timeout 60 ssh "${ssh_args[@]}" osminog@151.248.113.177 "python3 -I -B '$remote' --inspect-only --expected-identity-source '$baseline'" > "$RUNNER_TEMP/mouse65-identity-inspection.txt"
+          check_reservation before
+          timeout 480 ssh "${ssh_args[@]}" osminog@151.248.113.177 "python3 -I -B '$remote' --source '$GITHUB_SHA' --sha256 '$bundle_sha'" < "$RUNNER_TEMP/mouse-services.tar.gz" > "$RUNNER_TEMP/mouse-services-receipt.txt"
+          timeout 60 ssh "${ssh_args[@]}" osminog@151.248.113.177 "python3 -I -B '$remote' --inspect-only --expected-identity-source '$GITHUB_SHA'" > "$RUNNER_TEMP/mouse-control-after.txt"
+          check_reservation after
+          python3 -I -B - "$RUNNER_TEMP" "$GITHUB_SHA" "$bundle_sha" "$baseline" <<'PY'
+          import json, pathlib, sys
+          root = pathlib.Path(sys.argv[1])
+          def record(filename, tag):
+              rows = [json.loads(r.split(' ',1)[1]) for r in (root / filename).read_text().splitlines() if r.startswith(tag + ' ')]
+              assert len(rows) == 1
+              return rows[0]
+          before = record('mouse65-identity-inspection.txt','MOUSE_665_IDENTITY_INSPECTION')
+          after = record('mouse-control-after.txt','MOUSE_665_IDENTITY_INSPECTION')
+          ready = record('mouse-services-receipt.txt','MOUSE_665_IDENTITY_READY')
+          assert before['identitySource'] == sys.argv[4] and after['identitySource'] == ready['source'] == sys.argv[2]
+          assert ready['bundleSHA256'] == sys.argv[3] and ready['public']['persistentDeviceSessions'] == 1
+          assert ready['backupCreated'] and not any(ready[x] for x in ('databaseRestored','brokerRestarted','stunRestarted'))
+          assert before['public']['issuerKeyId'] == after['public']['issuerKeyId']
+          assert before['public']['registryId'] == after['public']['registryId']
+          assert all(before['units'][key] == after['units'][key] for key in ('mouse-flash-broker','mouse-flash-stun'))
+          output = {key: ready[key] for key in ('source','bundleSHA256','backupCreated','databaseRestored','brokerRestarted','stunRestarted')}
+          output.update(previous=before['identitySource'], verifiedFiles=after['identityVerifiedFiles'], reserved=True, provisioned=False)
+          (root / 'mouse-control-install.json').write_text(json.dumps(output))
+          print('IDENTITY_CODE_VERIFIED',after['identitySource'])
+          PY
+      - name: Check public recommendations and anonymous Control denial
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          base=https://mouse.black/v1/accounts
+          trap 'rm -f "$RUNNER_TEMP/tiles.check" "$RUNNER_TEMP/denial.check"' EXIT
+          test "$(curl --silent --show-error --max-time 20 --proto '=https' --write-out '%{http_code}' -o "$RUNNER_TEMP/tiles.check" "$base/recommendations/global")" = 200
+          test "$(curl --silent --show-error --max-time 20 --proto '=https' --write-out '%{http_code}' -o "$RUNNER_TEMP/denial.check" "$base/control/dashboard")" = 401
+          python3 -I -B - "$RUNNER_TEMP" <<'PY'
+          import json, pathlib, sys
+          root = pathlib.Path(sys.argv[1])
+          data = json.loads((root / 'tiles.check').read_bytes())
+          assert data == {'country':'*','scope':'*','revision':0,'tiles':[]}, 'Unexpected initial global tiles'
+          assert json.loads((root / 'denial.check').read_bytes()) == {'error':'AUTH_REQUIRED'}, 'Unexpected anonymous response'
+          (root / 'mouse-control-http.json').write_text(json.dumps({'global':200,'anonymousDashboard':401}))
+          print('Public recommendations ready, anonymous Control denied')
+          PY
+      - name: Record public HTTPS and direct UDP reachability without account mutations
+        run: python3 -B infra/mouse-services/public-probe.py --require-ready --require-connections --require-avatars --require-persistent-device-sessions --output "$RUNNER_TEMP/mouse-services-public-probe.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mouse-control-identity-public-receipt
+          path: |
+            ${{ runner.temp }}/mouse-control-install.json
+            ${{ runner.temp }}/mouse-control-http.json
+            ${{ runner.temp }}/mouse-services-public-probe.json
+          if-no-files-found: ignore

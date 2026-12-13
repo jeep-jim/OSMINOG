@@ -30,12 +30,11 @@ function editManifest(directory, change) {
   change(value); fs.writeFileSync(filename, JSON.stringify(value));
 }
 function achievement(f, session) { return f.service.avatars(auth(f, session)).achievements[0]; }
-async function registerAvatar(f, image, {owner = false} = {}) {
+async function registerAvatar(f, image) {
   const dev = device(), context = f.context();
-  const c = challenge(f.service, dev, owner ? 'claim-owner' : 'register', {
+  const c = challenge(f.service, dev, 'register', {
     profile: {name: 'Avatar test', avatarHash: avatar(image).avatarHash}, context});
-  const value = await f.service.register({challengeId: c.challengeId, signature: c.signature, password: PASSWORD, avatar: image,
-    ...(owner ? {ownerBootstrapSecret: f.config.ownerBootstrapSecret} : {})}, context, {owner});
+  const value = await f.service.register({challengeId: c.challengeId, signature: c.signature, password: PASSWORD, avatar: image}, context);
   return {dev, ...value};
 }
 function verifyProfile(f, session, value, presetId) {
@@ -125,7 +124,8 @@ test('legacy PNG registration and profile cannot bypass rare grant; ordinary pho
     assert.equal(f.service.me(auth(f, a)).account.name, before.account.name);
     await assert.rejects(registerAvatar(f, entry(id).avatar), code('AVATAR_LOCKED'));
   }
-  await assert.rejects(registerAvatar(f, entry(LEV).avatar, {owner: true}), code('AVATAR_LOCKED'));
+  assert.throws(() => challenge(f.service, device(), 'claim-owner', {
+    profile: {name: 'Legacy', avatarHash: avatar(entry(LEV).avatar).avatarHash}}), code('AUTH_FAILED'));
   assert.equal(f.service.get('SELECT status FROM accounts WHERE id=1').status, 'reserved');
   assert.equal(f.service.get('SELECT count(*) AS count FROM accounts').count, 2);
   assert.equal((await registerAvatar(f, entry(COMMON).avatar)).account.avatar, entry(COMMON).avatar);

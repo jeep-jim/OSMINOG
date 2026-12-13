@@ -6,6 +6,7 @@ import json
 import secrets
 import socket
 import struct
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -52,41 +53,45 @@ def stun():
                         mapped = True
                     offset += 4 + (length + 3) // 4 * 4
                 assert offset == len(response) and mapped
+                result.pop('error', None)
+                result.pop('cause', None)
                 result.update(ok=True, responseBytes=len(response), attempts=attempt + 1)
                 return result
-            except (OSError, AssertionError, struct.error) as error:
-                result.update(error_details(error))
+            except (AssertionError, struct.error) as error:
+                details = error_details(error)
+                result.update(details, attempts=attempt + 1)
+                result.setdefault('failedAttempts', []).append({'attempt': attempt + 1, **details})
+                return result
+            except OSError as error:
+                details = error_details(error)
+                result.update(details, attempts=attempt + 1)
+                result.setdefault('failedAttempts', []).append({'attempt': attempt + 1, **details})
     return result
 
 
 def get(endpoint):
     url = 'https://mouse.black' + endpoint
     try:
-        response = urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'Mouse645-readonly-probe'}), timeout=15)
-    except urllib.error.HTTPError as error:
-        response = error
+        try:
+            response = urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'Mouse645-readonly-probe'}), timeout=15)
+        except urllib.error.HTTPError as error:
+            response = error
+        with response:
+            raw = response.read(8193)
+            status = response.status
+            if endpoint == '/':
+                return {'status': status, 'ok': status == 200}, None
+            try:
+                data = json.loads(raw) if len(raw) <= 8192 else None
+            except (ValueError, UnicodeError):
+                data = None
+            return {'status': status, 'json': isinstance(data, dict)}, data
     except (OSError, urllib.error.URLError) as error:
         return {'ok': False, **error_details(error)}, None
-    with response:
-        raw = response.read(8193)
-        status = response.status
-        if endpoint == '/':
-            return {'status': status, 'ok': status == 200}, None
-        try:
-            data = json.loads(raw) if len(raw) <= 8192 else None
-        except (ValueError, UnicodeError):
-            data = None
-        return {'status': status, 'json': isinstance(data, dict)}, data
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument('--require-ready', action='store_true')
-    parser.add_argument('--require-connections', action='store_true')
-    parser.add_argument('--require-avatars', action='store_true')
-    parser.add_argument('--require-persistent-device-sessions', action='store_true')
-    args = parser.parse_args()
+def observe(args):
+    """One complete observation; never combine endpoints from different attempts."""
     website, _ = get('/')
     identity, info = get('/v1/accounts/info')
     identity['ok'] = identity.get('status') == 200 and isinstance(info, dict) and info.get('serverPublicKey') == PIN
@@ -109,8 +114,50 @@ def main():
                        and (not args.require_connections or identity['connectionRequestsReady'])
                        and (not args.require_avatars or identity['avatarPresetsReady'])
                        and (not args.require_persistent_device_sessions or identity['persistentDeviceSessionsReady']))
-    args.output.write_text(json.dumps(result, indent=2) + '\n')
-    print(json.dumps(result))
+    return result
+
+
+def retryable_transport_timeout(result):
+    """Only observed timeouts may retry; protocol and issuer failures stop."""
+    if result.get('ready') is not False:
+        return False
+    identity = result.get('identity', {})
+    for required, ready in [('connectionRequestsRequired', 'connectionRequestsReady'),
+                            ('avatarPresetsRequired', 'avatarPresetsReady'),
+                            ('persistentDeviceSessionsRequired', 'persistentDeviceSessionsReady')]:
+        if result.get(required) is True and identity.get('ok') is True and identity.get(ready) is not True:
+            return False
+    failed = [result.get(name, {}) for name in ('website', 'identity', 'broker', 'stun')
+              if result.get(name, {}).get('ok') is not True]
+    errors = [error for item in failed for error in [item, *item.get('failedAttempts', [])]]
+    return bool(failed) and all(item.get('error') in ('URLError', 'TimeoutError')
+                                and item.get('cause', {}).get('type') == 'TimeoutError' for item in errors)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--require-ready', action='store_true')
+    parser.add_argument('--require-connections', action='store_true')
+    parser.add_argument('--require-avatars', action='store_true')
+    parser.add_argument('--require-persistent-device-sessions', action='store_true')
+    parser.add_argument('--attempts', type=int, choices=(1, 2, 3), default=1)
+    args = parser.parse_args()
+    attempts = []
+    for number in range(1, args.attempts + 1):
+        result = observe(args)
+        attempts.append({'attempt': number, 'result': result})
+        # Keep every complete original observation, including all failures.
+        # Existing callers retain their single-observation format by default.
+        written = result if args.attempts == 1 else {
+            **result, 'maxAttempts': args.attempts, 'retryDelaySeconds': 10,
+            'probeAttempts': attempts}
+        args.output.write_text(json.dumps(written, indent=2) + '\n')
+        print(json.dumps(written), flush=True)
+        if number == args.attempts or not retryable_transport_timeout(result):
+            break
+        time.sleep(10)
+    identity = result['identity']
     if args.require_ready and not result['ready']:
         raise SystemExit('Mouse HTTPS/STUN public readiness is incomplete.')
     if args.require_connections and not identity['connectionRequestsReady']:
