@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-**13.12. [Mac85](docs/desktop/2026-12-13-mouse85-voice-home.md)** опубликован. «Маус, я дома!» по выбору. ad9189affc5391968026d0dd65e219480e2182cb/49021601403, ba2b7851f470cc27ad062679a6bc044e993e1af3/49050775319. 84→85, сайт, Win65 и обе загрузки проверены. Проверить живую речь.
+**13.12. [Mac85](docs/desktop/2026-12-13-mouse85-voice-home.md)** опубликован. «Маус, я дома!» по выбору. ad9189affc5391968026d0dd65e219480e2182cb/49021601403, ba2b7851f470cc27ad062679a6bc044e993e1af3/49050775319. 84→85, сайт, Win65 и обе загрузки проверены. Проверить живую речь. [Аудит сайта](docs/website/2026-11-22-mouse-black-launch.md#13-декабря-2026-0852-krat--публичная-выдача-mac-6085-подтверждена-наблюдением) 27/27.
 
 **13.12. [Win65 опубликована](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/49017721561)** [Сверка Q 0594f789](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/49033074874) и [аудит dcefa38d](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/49034727852) прошли. Без Authenticode. Проверить на ПК. Linux после тестов Mac и Windows. Сайт 85/65/42.
 
