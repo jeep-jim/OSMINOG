@@ -31,6 +31,58 @@ jobs:
       - name: Check synthetic recordings without opening the microphone
         if: ${{ !cancelled() }}
         run: node tools/mouse685-voice-check.cjs desktop/mouse-voice-runtime
+      - name: Check named commands in the shipped Russian speech vocabulary
+        if: ${{ !cancelled() }}
+        run: |
+          python3 - <<'PY'
+          import ctypes as c
+          from pathlib import Path
+          root = Path('desktop/mouse-voice-runtime').resolve()
+          vosk = c.CDLL(str(root/'libvosk.dylib'))
+          vosk.vosk_model_new.argtypes = [c.c_char_p]
+          vosk.vosk_model_new.restype = c.c_void_p
+          vosk.vosk_model_find_word.argtypes = [c.c_void_p, c.c_char_p]
+          vosk.vosk_model_find_word.restype = c.c_int
+          vosk.vosk_model_free.argtypes = [c.c_void_p]
+          model = vosk.vosk_model_new(bytes(root/'model'))
+          assert model
+          try:
+              for phrase in ('маус сверни это', 'маус вернись к окнам', 'маус разверни окно', 'маус сверни дом',
+                             'маус разверни дом', 'маус сделай громче', 'маус открой погоду',
+                             'маус запусти там телеграм', 'маус в четвертой комнате во втором окне',
+                             'маус включи музыку вк', 'маус включи музыку вэ ка'):
+                  missing = [w for w in phrase.split() if vosk.vosk_model_find_word(model, w.encode()) < 0]
+                  print('MOUSE_WORDS', phrase, 'missing', missing, flush=True)
+                  if phrase == 'маус сверни это':
+                      assert not missing, 'The grid command must survive native vocabulary filtering'
+          finally:
+              vosk.vosk_model_free(model)
+          PY
+      - name: Exercise the grid command with the system Russian voice when installed
+        if: ${{ !cancelled() }}
+        run: |
+          if say -v '?' | grep -E '^Milena[[:space:]]' >/dev/null; then
+            say -v Milena -o "$RUNNER_TEMP/grid.aiff" "Маус, сверни это"
+            afconvert -f WAVE -d LEI16@16000 -c 1 "$RUNNER_TEMP/grid.aiff" "$RUNNER_TEMP/grid.wav"
+            python3 - <<'PY'
+          import os, pathlib, wave
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])
+          with wave.open(str(root/'grid.wav'),'rb') as f:
+              assert (f.getnchannels(),f.getsampwidth(),f.getframerate())==(1,2,16000)
+              (root/'grid.pcm').write_bytes(f.readframes(f.getnframes()) + bytes(16000))
+          PY
+            node <<'NODE'
+          const {commands,recognition,parseCommand}=require('./desktop/mouse-voice-commands.cjs');
+          const t=commands(),input=JSON.stringify({op:'start',...recognition(t,true)})+'\n';
+          const out=require('node:child_process').execFileSync('desktop/mouse-voice-runtime/mouse-voice',
+           ['--test-pcm',process.env.RUNNER_TEMP+'/grid.pcm'],{input,encoding:'utf8',timeout:30000});
+          const results=out.trim().split('\n').map(s=>JSON.parse(s)).filter(q=>q.event==='result');
+          console.log('MOUSE_GRID_AUDIO',results);
+          require('node:assert/strict').deepEqual(results.map(q=>parseCommand(t,q.text,true)?.kind),['grid']);
+          NODE
+          else
+            echo 'MOUSE_GRID_AUDIO no Milena on this runner'
+          fi
       - name: Exercise offline Chromium pages and settings
         if: ${{ !cancelled() }}
         run: |
