@@ -20,7 +20,10 @@ test('packaging preserves exact PNG frames, uses the native encoder and preserve
   const source=icns(frames),canonical=icns([['ic04',Buffer.from('native16')],['ic05',Buffer.from('native32')]]),bundles=[[app,APP_ID],...HELPERS.map(([name,suffix])=>[path.join(app,'Contents/Frameworks',name),APP_ID+suffix])];
   for(const [bundle,id] of bundles){
    fs.mkdirSync(path.join(bundle,'Contents/Resources'),{recursive:true});
-   fs.writeFileSync(path.join(bundle,'Contents/Info.plist'),JSON.stringify({CFBundleIdentifier:id,CFBundleExecutable:path.basename(bundle,'.app'),CFBundleVersion:'6.0.88',...(bundle===app?{CFBundleIconFile:'icon.icns',CFBundleShortVersionString:'6.0.88'}:{CFBundleIconFile:'MouseSystem-v66.icns'})}));
+   const values={CFBundleIdentifier:id,CFBundleExecutable:path.basename(bundle,'.app'),CFBundleVersion:'6.0.88'};
+   if(bundle===app)Object.assign(values,{CFBundleIconFile:'icon.icns',CFBundleShortVersionString:'6.0.88'});
+   if(id===APP_ID+'.helper')values.CFBundleIconFile='MouseSystem-v66.icns';
+   fs.writeFileSync(path.join(bundle,'Contents/Info.plist'),JSON.stringify(values));
    fs.writeFileSync(path.join(bundle,'Contents/Resources/icon.icns'),Buffer.from('stale fallback'));
   }
   fs.writeFileSync(path.join(app,'Contents/Resources/icon.icns'),source);
