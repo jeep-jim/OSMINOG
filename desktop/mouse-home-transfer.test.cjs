@@ -42,7 +42,8 @@ async function scenario(t){
       return r.result.value;
     }};
   browser.tabs.set(row.id,{id:row.id,view:{webContents:wc},navigationEpoch:1});
-  const list=()=>controls.list(row);
+  // Ensure the fixture is foregrounded before starting the bounded inventory.
+  const list=async()=>{await page.bringToFront();return controls.list(row);};
   const target=async match=>{
     const lines=await list();
     const found=lines.split('\n').filter(s=>match.test(s));

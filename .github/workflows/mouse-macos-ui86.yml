@@ -74,11 +74,11 @@ jobs:
           "$RUNNER_TEMP/mouse86-browser/node_modules/.bin/playwright" install chromium
           export PLAYWRIGHT_EXECUTABLE="$(node -e 'process.stdout.write(require(process.env.PLAYWRIGHT_MODULE).chromium.executablePath())')"
           test -x "$PLAYWRIGHT_EXECUTABLE"
-          node --test --test-concurrency=2 mouse-messenger-watch.test.cjs mouse-figma-copy.test.cjs mouse-home-transfer.test.cjs
-          node --test --test-concurrency=2 mouse-voice-home.test.cjs mouse-voice-ui.test.cjs mouse-voice-target.test.cjs
-          node --test --test-concurrency=2 mouse-home-orchestra.test.cjs mouse-home-chat-adapter.test.cjs mouse-home-chat-runner.test.cjs mouse-orchestration-ui.test.cjs mouse-ai-switches.test.cjs
-          node --test --test-concurrency=2 mouse-private.test.cjs mouse-home-access.test.cjs mouse-home-reader.test.cjs mouse-home-access-ui.test.cjs mouse-home-controls.test.cjs mouse-home-provider.test.cjs mouse-home-signin.test.cjs mouse-home-indicator.test.cjs mouse-home-web.test.cjs mouse-ai-address.test.cjs mouse-home-session.test.cjs mouse-home-dialogue.test.cjs mouse-home-extras.test.cjs mouse-home-rooms.test.cjs mouse-microphone.test.cjs
-          node --test --test-concurrency=2 mouse-page-translation.test.cjs mouse-translation-language.test.cjs mouse-translation-ui.test.cjs mouse-context-menu.test.cjs
+          node --test --test-concurrency=1 mouse-messenger-watch.test.cjs mouse-figma-copy.test.cjs mouse-home-transfer.test.cjs
+          node --test --test-concurrency=1 mouse-voice-home.test.cjs mouse-voice-ui.test.cjs mouse-voice-target.test.cjs
+          node --test --test-concurrency=1 mouse-home-orchestra.test.cjs mouse-home-chat-adapter.test.cjs mouse-home-chat-runner.test.cjs mouse-orchestration-ui.test.cjs mouse-ai-switches.test.cjs
+          node --test --test-concurrency=1 mouse-private.test.cjs mouse-home-access.test.cjs mouse-home-reader.test.cjs mouse-home-access-ui.test.cjs mouse-home-controls.test.cjs mouse-home-provider.test.cjs mouse-home-signin.test.cjs mouse-home-indicator.test.cjs mouse-home-web.test.cjs mouse-ai-address.test.cjs mouse-home-session.test.cjs mouse-home-dialogue.test.cjs mouse-home-extras.test.cjs mouse-home-rooms.test.cjs mouse-microphone.test.cjs
+          node --test --test-concurrency=1 mouse-page-translation.test.cjs mouse-translation-language.test.cjs mouse-translation-ui.test.cjs mouse-context-menu.test.cjs
           node ../tools/mouse664-capture-ui-check.cjs
       - name: Prepare native runtime and package an unpublished arm64 candidate
         run: |
