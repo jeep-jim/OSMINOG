@@ -75,7 +75,7 @@ async function main(){
   requests.push(request.url);
   return new Response(html,{headers:{
    'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store',
-   'Content-Security-Policy':"default-src 'none'; img-src blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'"
+   'Content-Security-Policy':"default-src 'none'; connect-src blob:; img-src blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'"
   }});
  });
  ses.protocol.handle('http',()=>new Response('Denied',{status:403}));
