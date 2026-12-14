@@ -30,9 +30,13 @@ async function connect(url){
   pending.set(id,{resolve,reject,timer});socket.send(JSON.stringify({id,method,params}));
  })};
 }
-async function evaluate(client,expression){
+async function evaluate(client,expression,sequence){
  const result=await client.send('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true});
- if(result.exceptionDetails)throw Error('Installed Control expression failed; contents withheld');
+ if(result.exceptionDetails){
+  const observed=result.exceptionDetails.exception?.className;
+  const kind=['Error','TypeError','ReferenceError','RangeError','SyntaxError','DOMException'].includes(observed)?observed:'Error';
+  throw Error('Installed Control expression #'+sequence+' failed ('+kind+'); contents withheld');
+ }
  return result.result.value;
 }
 function fileIdentity(file){const info=fs.lstatSync(file);assert.ok(info.isFile()&&!info.isSymbolicLink());return{size:info.size,sha256:hash(fs.readFileSync(file))};}
@@ -74,9 +78,9 @@ async function main(){
   installed:{executable:fileIdentity(executable),asar:fileIdentity(path.join(executable,'../../Resources/app.asar')),nativeAddon:fileIdentity(path.join(executable,'../../Resources/app.asar.unpacked/mouse-native-menu.node'))},
   requests,inputs:[],startedAt:Date.now()};
  const persist=()=>fs.writeFileSync(path.join(output,'control-native.json'),JSON.stringify(facts,null,2)+'\n',{mode:0o600});
- let child,shell,exited,appOutput='',nativeExit;
+ let child,shell,exited,appOutput='',nativeExit,operation='launch',evaluation=0;
  const targets=async()=>{try{const response=await fetch('http://127.0.0.1:'+debugPort+'/json/list',{signal:AbortSignal.timeout(1000)});return response.ok?response.json():[];}catch{return[];}};
- const js=expression=>evaluate(shell,expression);
+ const js=expression=>evaluate(shell,expression,++evaluation);
  const click=async(selector,label=selector)=>{
   const selected=JSON.stringify(selector);
   await until(()=>js('(()=>{const e=document.querySelector('+selected+');if(!e||e.disabled)return false;e.scrollIntoView({block:"center",inline:"center",behavior:"instant"});return true;})()'),'control '+label);
@@ -108,12 +112,16 @@ async function main(){
   exited=new Promise((resolve,reject)=>{child.once('error',reject);child.once('exit',(code,signal)=>{nativeExit={code,signal};resolve(nativeExit);});});
   const target=await until(async()=>(await targets()).find(row=>/\/mouse\/index\.html$/.test(row.url)),'installed shell',30000);
   shell=await connect(target.webSocketDebuggerUrl);
-  await until(()=>js('document.documentElement.dataset.mouseReady==="true"&&!!globalThis.MouseTest'),'shell initialized');
+  operation='await-ready';
+  // CDP may expose the file target before its document element exists.
+  await until(()=>js('globalThis.document?.documentElement?.dataset.mouseReady==="true"&&!!globalThis.MouseTest&&!!globalThis.MouseNative'),'shell initialized');
+  operation='native-identity';
   facts.native={pid:child.pid,identity:await js('({version:MouseNative.version,platform:MouseNative.platform,arch:MouseNative.arch,test:MouseNative.test})')};
   assert.deepEqual(facts.native.identity,{version:'6.0.91',platform:'darwin',arch:'arm64',test:true});
   const observed=cp.execFileSync('/bin/ps',['-p',String(child.pid),'-o','uid=','-o','comm=','-ww'],{encoding:'utf8'}).trim();
   const processInfo=/^(\d+)\s+(.+)$/.exec(observed);assert.ok(processInfo);
   assert.equal(Number(processInfo[1]),process.getuid());assert.equal(processInfo[2],executable);facts.native.sameOwnedExecutable=true;
+  operation='control-scenario';
   await until(()=>js('document.querySelector("#mouse-avatar-picker")?.open'),'fresh avatar');
   await click('#mouse-avatar-picker .avatar-picker-footer [data-avatar-action="cancel"]','initial-avatar-cancel');
   await until(()=>js('!document.querySelector("#mouse-avatar-picker").open'),'avatar dismissed');
@@ -198,7 +206,7 @@ async function main(){
   await until(()=>!!nativeExit,'native exit');assert.deepEqual(await exited,{code:0,signal:null});
   facts.native.exit=nativeExit;facts.passed=true;facts.completedAt=Date.now();persist();
   console.log('MOUSE_691_CONTROL_NATIVE_OK');
- }catch(error){facts.failure={type:error.name,stage:error.message.replaceAll(password,'[redacted]').replaceAll(key,'[redacted]').replaceAll(ordinaryPassword,'[redacted]').slice(0,500)};persist();throw error;}
+ }catch(error){facts.failure={type:error.name,operation,evaluation,stage:error.message.replaceAll(password,'[redacted]').replaceAll(key,'[redacted]').replaceAll(ordinaryPassword,'[redacted]').slice(0,500)};persist();throw error;}
  finally{
   shell?.close();
   if(child&&!nativeExit){child.kill('SIGTERM');await Promise.race([exited,sleep(5000)]);if(!nativeExit){child.kill('SIGKILL');await Promise.race([exited,sleep(5000)]);}}
