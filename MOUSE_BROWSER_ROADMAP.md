@@ -4,9 +4,9 @@
 
 14.12.2026 KRAT. Прямое решение владельца: вернуть рабочий путь ChatGPT → Mouse из 6.0.87; убрать независимые подключения других ИИ и экспериментальную оркестрацию. ChatGPT управляет разрешёнными окнами из окна 13. Другие ИИ остаются обычными сайтами. [Код, проверки и выпуск92](docs/desktop/2026-12-14-mouse92-chatgpt-restore.md).
 
-Эталон87 `e8a42bdb0d55753b353fbe7a0da48e41adc98f5a`; текущая база92 `622fb82908d426300bcfdd817d6d0b99083751fa`, ветка `mouse/header92-restore`. Сняты API/Web/draft-пути контроллеров; сохранены scope, pairing/binding, согласие на управление, private/lock guards. Control91, профили/vault, снимки92 и локальный голос сохранены. Новые source/native/upgrade проверки и публикация ещё не завершены; 92 пока не объявлять доступной.
+Эталон87 `e8a42bdb0d55753b353fbe7a0da48e41adc98f5a`; текущая база92 `4ce99d5634c12c3ae2ddc2616840b439f19d4705`, ветка `mouse/header92-restore`. Сняты API/Web/draft-пути контроллеров; сохранены scope, pairing/binding, согласие на управление, private/lock guards. Control91, профили/vault, снимки92 и локальный голос сохранены. Новые source/native/upgrade проверки и публикация ещё не завершены; 92 пока не объявлять доступной.
 
-Предыдущий run49250671335/1: native header/Control/room capture и90/91 updater PASS; signed-in91→92 FAIL на недоставленном первом клике тестовой формы. Исправляется готовность доверенного ввода, без отключения vault/keychain gates. Живые личные чаты и ChatGPT Voice не проверены этим CI.
+Предыдущий run49250671335/1: native header/Control/room capture и90/91 updater PASS; signed-in91→92 FAIL на недоставленном первом клике тестовой формы. Исправляется готовность доверенного ввода, без отключения vault/keychain gates. Следующий run49259281620/1 прошёл native ChatGPT/Control/capture, оба обновления и signed-in/vault; whole run FAIL на загрузке искусственной Alice-страницы. Тест уточняет readiness принадлежащего ему DOM; выпуск ещё не готов. Живые личные чаты и ChatGPT Voice отдельно.
 
 ## Последний опубликованный выпуск
 

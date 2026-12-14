@@ -259,12 +259,24 @@ test('Alice sends only through the matching composer, verifies a new echo and wa
  const host=await openBrowser(t);
  await Promise.all(['normal','wrong-echo','attachment','voice-only'].map(async mode=>{
   const page=await host.newPage(),address='https://alice.yandex.ru/chat/ordinary/';
-  await page.route('**/*',route=>route.fulfill({contentType:'text/html; charset=utf-8',body:
-   '<button aria-label="Отправить" id="other">↗</button><main data-testid="alice-chat"></main>'+
-   '<div class="AliceInput"><div class="AliceInput-TextareaWrapper"><div aria-hidden="true" data-touch-input-clone="true"></div>'+
-   '<textarea data-testid="inputbase-textarea" class="AliceInput-Textarea" placeholder="Спросите о чём угодно"></textarea></div>'+
-   '<div class="AliceInput-Controls"><button type="button" data-testid="oknyx" aria-label="Алиса, начни слушать">●</button></div></div>'}));
-  await page.goto(address);
+  let ownedDocuments=0;
+  await page.route('**/*',route=>{
+   const request=route.request();
+   if(request.url()!==address||!request.isNavigationRequest()||request.frame()!==page.mainFrame())return route.abort();
+   ownedDocuments++;
+   return route.fulfill({contentType:'text/html; charset=utf-8',body:
+    '<!doctype html><html data-mouse-fixture="alice-composer"><meta charset="utf-8"><body>'+
+    '<button aria-label="Отправить" id="other">↗</button><main data-testid="alice-chat"></main>'+
+    '<div class="AliceInput"><div class="AliceInput-TextareaWrapper"><div aria-hidden="true" data-touch-input-clone="true"></div>'+
+    '<textarea data-testid="inputbase-textarea" class="AliceInput-Textarea" placeholder="Спросите о чём угодно"></textarea></div>'+
+    '<div class="AliceInput-Controls"><button type="button" data-testid="oknyx" aria-label="Алиса, начни слушать">●</button></div></div></body></html>'});
+  });
+  // This fixture has no external resources. Its parsed composer is the
+  // readiness boundary; a later page load event adds no adapter coverage.
+  const response=await page.goto(address,{waitUntil:'commit'});
+  assert.equal(response.status(),200);assert.equal(ownedDocuments,1);
+  await page.locator('html[data-mouse-fixture="alice-composer"] .AliceInput textarea[data-testid="inputbase-textarea"]').waitFor({state:'visible'});
+  await page.locator('.AliceInput-Controls button[data-testid="oknyx"]').waitFor({state:'visible'});
   await page.evaluate(mode=>{
    window.sent=[];
    const input=document.querySelector('textarea'),send=document.querySelector('[data-testid=oknyx]');
