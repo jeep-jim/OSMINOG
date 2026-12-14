@@ -9,7 +9,7 @@ from pathlib import Path
 import re
 import subprocess
 
-BASE = '8b7f3503e8e60ddc91616027f6464971a6cdff25'
+BASE = 'e8d2cef656e4e5a1c416fc2e9f99657734eb994d'
 PREVIOUS = '122794300878394b1a8fcbdfb97f45c036af0160'
 DMG90_SHA = '017c84946b2d69a7082d87fe08bb7ae7851e9fa4b3e29243d9008eea7e5bc990'
 DMG90_SIZE = 185058976
@@ -160,7 +160,7 @@ def render(name, original):
                     'desktop/mouse/recommendation-cache.cjs', 'desktop/mouse/recommendations.js',
                     'desktop/mouse/recommendation-countries.js', 'desktop/mouse-recommendations.test.cjs',
                     'desktop/mouse-settings-overlay.cjs', 'desktop/mouse-start.cjs', 'desktop/mouse/start.js',
-                    'tools/mouse691-control-native.py', 'tools/mouse691-control-native.cjs',
+                    'tools/mouse691-control-native.py', 'tools/mouse691-control-native.cjs', 'tools/mouse691-control-native.test.cjs',
                     'tools/mouse691-control-evidence.py', 'tools/test_mouse691_control_evidence.py',
                     'services/mouse-identity/control.cjs', 'services/mouse-identity/http.cjs',
                     'services/mouse-identity/operations.cjs', 'services/mouse-identity/service.cjs',

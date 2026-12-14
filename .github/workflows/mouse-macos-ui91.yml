@@ -37,7 +37,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: '24'}
       - name: Complete identity HTTP and Control authorization tests on the deployment platform
-        run: node --test --test-concurrency=2 services/mouse-identity/test/*.test.cjs desktop/mouse-account-control.test.cjs tools/mouse-control-issue.test.cjs
+        run: node --test --test-concurrency=2 services/mouse-identity/test/*.test.cjs desktop/mouse-account-control.test.cjs tools/mouse-control-issue.test.cjs tools/mouse691-control-native.test.cjs
   mac-candidate:
     needs: [public-readiness, identity-contracts]
     runs-on: macos-26

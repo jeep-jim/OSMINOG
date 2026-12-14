@@ -4,10 +4,13 @@
 // fixtures. No production endpoint, user credential or renderer IPC is replaced.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const cp=require('node:child_process'),net=require('node:net');
+const {isDeepStrictEqual}=require('node:util');
 const {randomBytes,randomUUID,generateKeyPairSync,createHash}=require('node:crypto');
 const {IdentityService}=require('../services/mouse-identity/service.cjs');
 const {createIdentityServer}=require('../services/mouse-identity/http.cjs');
 const {device,challenge}=require('../services/mouse-identity/test/helpers.cjs');
+const accountProof=require('../desktop/mouse-account-proof.cjs');
+const {avatarHash}=require('../desktop/mouse-profile.cjs');
 const hash=value=>createHash('sha256').update(value).digest('hex');
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function until(read,label,ms=20000){
@@ -39,7 +42,99 @@ async function evaluate(client,expression,sequence){
  }
  return result.result.value;
 }
+async function settledPoint(read,move,trace){
+ let pointer='',previous='',stableAt=0;
+ // Native fullscreen chrome may release its inset after 700 ms away from
+ // the menu, sampled every 100 ms. Stay inside the existing 20 s hit budget.
+ return until(async()=>{
+  const sample=await read();trace.samples++;trace.geometry=sample;
+  if(!sample||!sample.hit){previous='';stableAt=0;return false;}
+  const nextPointer=JSON.stringify(sample.point);
+  if(pointer!==nextPointer){
+   await move(sample.point);pointer=nextPointer;trace.hoverMoves++;trace.phase='hover';
+   previous='';stableAt=0;return false;
+  }
+  if(!sample.focused||!sample.consistent){previous='';stableAt=0;return false;}
+  const signature=JSON.stringify(sample);
+  if(signature!==previous){previous=signature;stableAt=Date.now();return false;}
+  if(Date.now()-stableAt<900)return false;
+  const fresh=await read();trace.samples++;trace.geometry=fresh;
+  if(!fresh||JSON.stringify(fresh)!==signature){previous='';stableAt=0;return false;}
+  trace.phase='settled';trace.stableMilliseconds=Date.now()-stableAt;
+  return fresh.point;
+ },'stable hit '+trace.label);
+}
 function fileIdentity(file){const info=fs.lstatSync(file);assert.ok(info.isFile()&&!info.isSymbolicLink());return{size:info.size,sha256:hash(fs.readFileSync(file))};}
+function personalNeed(value,code){if(!value)throw Error('Ordinary profile continuity: '+code);}
+function privateRecord(file){
+ try{const stat=fs.lstatSync(file);personalNeed(stat.isFile()&&!stat.isSymbolicLink()&&stat.size>0&&stat.size<=1024*1024,'private file shape');
+  const bytes=fs.readFileSync(file);return{value:JSON.parse(bytes),identity:{size:bytes.length,sha256:hash(bytes)}};
+ }catch{throw Error('Ordinary profile continuity: private record unavailable');}
+}
+const recordDigest=value=>hash(JSON.stringify({account:value.account,certificate:value.certificate}));
+function issuedResponse(service,row,value,observations){
+ // These witnesses never leave process memory. They bind a persisted signed
+ // record to a real successful response without archiving a token or body.
+ const accessHash=hash('access:'+value.accessToken);
+ const session=service.get('SELECT * FROM sessions WHERE access_hash=?',accessHash);
+ personalNeed(session?.account_id===2,'issued response account');
+ observations.issued.set(recordDigest(value),{request:row,accessHash,refreshCount:session.refresh_count});
+}
+function ordinaryLedger(requests){
+ const registered=requests.filter(row=>row.path==='/v1/accounts/register'&&row.method==='POST');
+ personalNeed(registered.length===1&&registered[0].status===200,'registration count');
+ const forbidden=new Set(['/login','/recover','/logout','/claim-owner','/password','/recovery-code'].map(route=>'/v1/accounts'+route));
+ personalNeed(!requests.some(row=>forbidden.has(row.path)||row.method==='DELETE'&&/^\/v1\/accounts\/devices(?:\/|$)/.test(row.path)),'forbidden account transition');
+ return requests.filter(row=>row.method==='POST'&&row.path==='/v1/accounts/refresh'&&row.status===200).length;
+}
+function personalSnapshot(profile,service,requests,observations){
+ const directory=path.join(profile,'mouse-account'),saved=privateRecord(path.join(directory,'session.json'));
+ for(const name of ['registration.json','signed-out.json','session-rejected.json'])personalNeed(!fs.existsSync(path.join(directory,name)),'account intent marker');
+ const signing=privateRecord(path.join(profile,'mouse-flash/identity/mouse-flash-identity.json'));
+ const encryption=privateRecord(path.join(profile,'mouse-flash/identity/mouse-flash-encryption.json'));
+ const selected=privateRecord(path.join(directory,'active-profile.json'));
+ const record=saved.value;
+ personalNeed(isDeepStrictEqual(Object.keys(record).sort(),['account','certificate','ciphertext','recoveryPending','storage','v'])
+  &&record.v===1&&record.storage==='os'&&record.recoveryPending===false&&typeof record.ciphertext==='string'&&record.ciphertext.length>0,'persisted record shape');
+ let claims;
+ try{const deviceId=accountProof.publicKey(signing.value.publicKey).keyId.slice(0,32);
+  claims=accountProof.verifyAccountCertificate({certificate:record.certificate,serverPublicKey:service.serverPublicKey,deviceId,now:service.now()}).claims;
+ }catch{throw Error('Ordinary profile continuity: signed certificate rejected');}
+ personalNeed(claims.v===2&&claims.accountId===2&&claims.registryId===service.registryId
+  &&claims.publicKey===signing.value.publicKey&&claims.encryptionKey===encryption.value.publicKey
+  &&record.account?.id===claims.accountId&&record.account.name===claims.name
+  &&avatarHash(record.account.avatar??null)===claims.avatarHash
+  &&isDeepStrictEqual(record.account,service.publicAccount(service.account(2)))&&selected.value.accountId===2,'account certificate binding');
+ const sessions=service.all('SELECT * FROM sessions WHERE account_id=?',2),devices=service.all('SELECT * FROM devices WHERE account_id=?',2);
+ personalNeed(sessions.length===1&&devices.length===1,'single ordinary session and device');
+ const row=sessions[0],dev=devices[0];
+ personalNeed(row.revoked_at===null&&dev.revoked_at===null&&row.account_id===2&&row.device_id===claims.deviceId
+  &&dev.device_id===claims.deviceId&&dev.public_key===claims.publicKey&&dev.encryption_key===claims.encryptionKey
+  &&row.persistent===1&&row.refresh_expires===Number.MAX_SAFE_INTEGER&&row.access_expires>service.now()
+  &&Number.isSafeInteger(row.refresh_count)&&row.refresh_count>=0,'active ordinary family');
+ const issued=observations.issued.get(recordDigest(record)),successfulRefreshes=ordinaryLedger(requests);
+ personalNeed(!observations.error&&issued,'observed issued record');
+ const pick=(value,keys)=>Object.fromEntries(keys.map(key=>[key,value[key]]));
+ return{record:{v:record.v,account:record.account,storage:record.storage,recoveryPending:record.recoveryPending},
+  claims:pick(claims,['v','issuerKeyId','registryId','accountId','deviceId','publicKey','encryptionKey','name','avatarHash']),
+  protectedFiles:{signing:signing.identity,encryption:encryption.identity,selection:selected.identity},sessionBytes:saved.identity,
+  family:pick(row,['id','account_id','device_id','refresh_hash','created_at','refresh_expires','persistent']),
+  device:pick(dev,['account_id','device_id','public_key','encryption_key','name','created_at']),
+  accessHash:row.access_hash,updatedAt:row.updated_at,issuedAt:claims.issuedAt,refreshCount:row.refresh_count,successfulRefreshes,completedRequests:requests.length,
+  ready:issued.request.status===200&&issued.accessHash===row.access_hash&&issued.refreshCount===row.refresh_count&&successfulRefreshes===row.refresh_count};
+}
+function personalContinuity(baseline,previous,current){
+ personalNeed(current.ready,'persisted response is pending');
+ for(const field of ['record','claims','protectedFiles','family','device'])personalNeed(isDeepStrictEqual(current[field],baseline[field]),'changed '+field);
+ const refreshDelta=current.refreshCount-previous.refreshCount,successfulRefreshDelta=current.successfulRefreshes-previous.successfulRefreshes;
+ const sessionBytesChanged=!isDeepStrictEqual(current.sessionBytes,previous.sessionBytes);
+ personalNeed(refreshDelta>=0&&refreshDelta===successfulRefreshDelta&&current.updatedAt>=previous.updatedAt&&current.issuedAt>=previous.issuedAt,'refresh progression');
+ personalNeed(!sessionBytesChanged||refreshDelta>0,'unexplained persisted bytes');
+ personalNeed((current.accessHash===previous.accessHash)===(refreshDelta===0),'unexplained access rotation');
+ return{accountId:2,personalIdentityPreserved:true,sameSessionFamily:true,certificateVerified:true,protectedKeysUnchanged:true,
+  activeProfileUnchanged:true,activeSessionCount:1,activeDeviceCount:1,intentMarkersAbsent:true,latestIssuedRecordPersisted:true,
+  refreshCount:current.refreshCount,successfulRefreshes:current.successfulRefreshes,refreshDelta,successfulRefreshDelta,sessionBytesChanged,completedRequests:current.completedRequests};
+}
 function roomIdentity(value){return{active:value.active,items:value.items.map(row=>({id:row.id,name:row.name,tree:row.tree,slots:row.slots,aiOpen:row.aiOpen,aiId:row.aiId,tabs:row.tabs.map(tab=>({id:tab.id,url:tab.url,lane:tab.lane,placed:tab.placed}))}))};}
 async function main(){
  const [rootArgument,outputArgument]=process.argv.slice(2),root=path.resolve(rootArgument),output=path.resolve(outputArgument);
@@ -60,11 +155,18 @@ async function main(){
  fs.writeFileSync(path.join(directory,'control-owner.json'),JSON.stringify({v:1,passwordSalt:hashed.salt.toString('base64'),passwordHash:hashed.digest.toString('base64'),publicKey:owner.publicKey.export({format:'der',type:'spki'}).toString('base64')}),{mode:0o600,flag:'wx'});
  service.close();service=new IdentityService({directory,issuerPrivateKey});
  const server=createIdentityServer({service,allowInsecureLoopback:true});
- const requests=[],handlers=server.listeners('request');server.removeAllListeners('request');
+ const requests=[],observations={issued:new Map(),benefits:new WeakMap(),error:false},handlers=server.listeners('request');server.removeAllListeners('request');
  server.on('request',(req,res)=>{
   const pathname=new URL(req.url,'http://127.0.0.1').pathname;
   // Only status and route are archived, never a body, token, query or header.
   const row={method:req.method,path:pathname,status:0,at:Date.now()};
+  if(req.method==='GET'&&pathname==='/v1/accounts/benefits'&&typeof req.headers.authorization==='string')observations.benefits.set(row,hash('access:'+req.headers.authorization.slice(7)));
+  if(req.method==='POST'&&['/v1/accounts/register','/v1/accounts/refresh'].includes(pathname)){
+   const end=res.end;res.end=function(bytes,...args){
+    if(res.statusCode===200){try{personalNeed(Buffer.isBuffer(bytes)&&bytes.length<=1024*1024,'issued response size');issuedResponse(service,row,JSON.parse(bytes),observations);}catch{observations.error=true;}}
+    return end.call(this,bytes,...args);
+   };
+  }
   res.once('finish',()=>{row.status=res.statusCode;requests.push(row);});
   for(const handler of handlers)handler.call(server,req,res);
  });
@@ -76,36 +178,53 @@ async function main(){
  const facts={schema:1,version:'6.0.91',source:process.env.MOUSE_691_SOURCE||process.env.GITHUB_SHA,sourceRun:process.env.MOUSE_691_SOURCE_RUN||process.env.GITHUB_RUN_ID,sourceAttempt:process.env.MOUSE_691_SOURCE_ATTEMPT||process.env.GITHUB_RUN_ATTEMPT,
   execution:{source:process.env.GITHUB_SHA,run:process.env.GITHUB_RUN_ID,attempt:process.env.GITHUB_RUN_ATTEMPT},fixtureOnly:true,physicalUserDeviceVerified:false,passed:false,method:'Installed normal Mouse, trusted CDP input, real native IPC and loopback IdentityService',
   installed:{executable:fileIdentity(executable),asar:fileIdentity(path.join(executable,'../../Resources/app.asar')),nativeAddon:fileIdentity(path.join(executable,'../../Resources/app.asar.unpacked/mouse-native-menu.node'))},
-  requests,inputs:[],startedAt:Date.now()};
+  requests,inputs:[],dispatches:[],personal:{schema:1,checkpoints:[]},startedAt:Date.now()};
  const persist=()=>fs.writeFileSync(path.join(output,'control-native.json'),JSON.stringify(facts,null,2)+'\n',{mode:0o600});
  let child,shell,exited,appOutput='',nativeExit,operation='launch',evaluation=0;
  const targets=async()=>{try{const response=await fetch('http://127.0.0.1:'+debugPort+'/json/list',{signal:AbortSignal.timeout(1000)});return response.ok?response.json():[];}catch{return[];}};
  const js=expression=>evaluate(shell,expression,++evaluation);
  const click=async(selector,label=selector)=>{
   const selected=JSON.stringify(selector);
+  const trace={label,selector,phase:'locating',at:Date.now(),hoverMoves:0,samples:0};facts.dispatches.push(trace);
+  const geometry=()=>js('(async()=>{const chrome=await MouseNative.chrome(),e=document.querySelector('+selected+'),r=e?.getBoundingClientRect();if(!r||!r.width||!r.height||e.disabled)return null;const point={x:r.x+r.width/2,y:r.y+r.height/2},hit=document.elementFromPoint(point.x,point.y),inset=parseFloat(getComputedStyle(document.body).getPropertyValue("--chrome-inset")),zoom=e.matches(".traffic-space [data-window=zoom]"),pressed=e.getAttribute("aria-pressed"),icon=e.querySelector("[data-fullscreen-icon]")?.dataset.fullscreenIcon;return{point,bounds:{x:r.x,y:r.y,width:r.width,height:r.height},viewport:{width:innerWidth,height:innerHeight},chrome:{fullscreen:chrome.fullscreen,inset:chrome.inset,domInset:inset},focused:document.hasFocus(),hit:!!hit&&(e===hit||e.contains(hit)),consistent:Number.isFinite(inset)&&inset===Math.ceil(chrome.inset)&&(!zoom||(pressed===String(chrome.fullscreen)&&icon===(chrome.fullscreen?"restore":"expand")))};})()');
   await until(()=>js('(()=>{const e=document.querySelector('+selected+');if(!e||e.disabled)return false;e.scrollIntoView({block:"center",inline:"center",behavior:"instant"});return true;})()'),'control '+label);
   await js('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))');
-  const point=await until(()=>js('(()=>{const e=document.querySelector('+selected+'),r=e?.getBoundingClientRect();if(!r||!r.width||!r.height)return false;const p={x:r.x+r.width/2,y:r.y+r.height/2},hit=document.elementFromPoint(p.x,p.y);return hit&&(e===hit||e.contains(hit))?p:false;})()'),'hit '+label);
+  const point=await settledPoint(geometry,point=>shell.send('Input.dispatchMouseEvent',{type:'mouseMoved',...point}),trace);
   await js('(()=>{globalThis.__control91Input=[];const selector='+selected+';globalThis.__control91Observe=e=>{if(e.target.closest?.(selector))__control91Input.push({type:e.type,trusted:e.isTrusted});};document.addEventListener("click",__control91Observe,true);return true;})()');
   try{
-   await shell.send('Input.dispatchMouseEvent',{type:'mouseMoved',...point});
-   for(const type of ['mousePressed','mouseReleased'])await shell.send('Input.dispatchMouseEvent',{type,...point,button:'left',clickCount:1});
+   // Exactly one down/up pair after hover and the final fresh hit-test.
+   for(const type of ['mousePressed','mouseReleased']){trace.phase=type;await shell.send('Input.dispatchMouseEvent',{type,...point,button:'left',clickCount:1});}
    const events=await until(()=>js('__control91Input.some(e=>e.type==="click"&&e.trusted)?__control91Input:false'),'trusted click '+label);
-   facts.inputs.push({label,selector,events,at:Date.now()});
+   facts.inputs.push({label,selector,events,at:Date.now()});trace.phase='confirmed';
+  }catch(error){trace.failureAfterPhase=trace.phase;trace.phase='failed';trace.after=await geometry().catch(()=>null);throw error;
   }finally{await js('document.removeEventListener("click",__control91Observe,true);delete globalThis.__control91Observe;delete globalThis.__control91Input;true').catch(()=>{});}
  };
  const type=async(selector,value)=>{
   await js('(()=>{const e=document.querySelector('+JSON.stringify(selector)+');if(!e||e.disabled)throw Error();e.focus();e.select();return true;})()');
   await shell.send('Input.insertText',{text:value});
  };
- const state=()=>js('MouseNative.account("state").then(s=>({phase:s.phase,accountId:s.accountId,recoveryPending:s.recoveryPending}))');
+ const state=()=>js('MouseNative.account("state").then(s=>({phase:s.phase,accountId:s.accountId,recoveryPending:s.recoveryPending,networkAuthenticated:s.networkAuthenticated,sessionIssue:s.sessionIssue}))');
  const waitControl=()=>until(()=>js('!!document.querySelector("#mouse-control:not([hidden]) #mouse-control-exit")'),'Control mounted');
  const waitGraph=()=>until(async()=>{
   const value=await js('({count:document.querySelectorAll("#mouse-control-ops .ct-graph .ct-bar").length,failure:document.querySelector("#mouse-control-ops [data-failure]")?.dataset.failure||null})');
   if(value.failure)throw Error('Control overview '+value.failure+' failed in installed renderer');
   return value.count===7&&value;
  },'live chart');
- const assertPersonal=async()=>assert.deepEqual(await state(),{phase:'authenticated',accountId:2,recoveryPending:false});
+ const assertPersonal=async()=>personalNeed(isDeepStrictEqual(await state(),{phase:'authenticated',accountId:2,recoveryPending:false,networkAuthenticated:true,sessionIssue:''}),'native authenticated state');
+ let personalBaseline,personalPrevious;
+ const checkpoint=label=>until(async()=>{
+  const before=requests.length;
+  personalNeed(await js('MouseNative.account("benefits").then(value=>value.id===2)'),'native benefits account');
+  await assertPersonal();
+  const current=personalSnapshot(profile,service,requests,observations);
+  // A refresh response may precede its encrypted atomic write. Wait for its
+  // exact signed record and the accepted current bearer, never race a timer.
+  const currentBearerRequest=requests.findIndex((row,index)=>index>=before&&row.method==='GET'&&row.path==='/v1/accounts/benefits'&&row.status===200&&observations.benefits.get(row)===current.accessHash);
+  if(!current.ready||currentBearerRequest<0)return false;
+  const result=personalContinuity(personalBaseline||current,personalPrevious||current,current);
+  personalBaseline||=current;personalPrevious=current;
+  facts.personal.checkpoints.push({label,at:Date.now(),...result,currentBearerRequest,currentBearerAccepted:true,networkAuthenticated:true});return true;
+ },'ordinary profile checkpoint '+label);
  try{
   child=cp.spawn(executable,['--remote-debugging-port='+debugPort,'--remote-debugging-address=127.0.0.1'],{env,stdio:['ignore','pipe','pipe']});
   const collect=chunk=>{appOutput=(appOutput+chunk.toString()).slice(-512*1024);};child.stdout.on('data',collect);child.stderr.on('data',collect);
@@ -128,7 +247,7 @@ async function main(){
   const registered=await js('MouseNative.account("register",'+JSON.stringify({name:'Mouse91 owned Control fixture',password:ordinaryPassword,email:'control91@example.invalid'})+').then(r=>({phase:r.state.phase,id:r.state.accountId,recoveryPending:r.state.recoveryPending}))');
   assert.deepEqual(registered,{phase:'authenticated',id:2,recoveryPending:true});
   await js('MouseNative.account("ack-recovery").then(()=>true)');await assertPersonal();
-  const session=path.join(profile,'mouse-account/session.json'),personalSession=fileIdentity(session);
+  await checkpoint('baseline');
   const rooms=roomIdentity(await js('MouseNative.desktops("state")'));
   await click('#settings-button','settings-open');
   await click('#settings-profile-open','account-open');
@@ -152,8 +271,8 @@ async function main(){
    const after=await js('MouseNative.account("control-dashboard").then(d=>({accountId:d.accountId,role:d.role,expiresAt:d.expiresAt,accounts:d.accounts}))');
    assert.deepEqual(after,dashboard);
    assert.equal(await js('document.querySelector("#mouse-control-name").value'),'Unsaved native Control draft');
-   assert.deepEqual(fileIdentity(session),personalSession);
-   facts.fullscreen.push({fullscreen,sessionRetained:true,draftRetained:true,personalSessionUnchanged:true,at:Date.now()});
+   await checkpoint(fullscreen?'fullscreen-enter':'fullscreen-leave');
+   facts.fullscreen.push({fullscreen,sessionRetained:true,draftRetained:true,personalIdentityPreserved:true,sameSessionFamily:true,at:Date.now()});
   }
   assert.equal(requests.filter(r=>r.path==='/v1/accounts/control/login').length,loginsBefore);
   assert.equal(requests.filter(r=>r.path==='/v1/accounts/control/logout').length,logoutsBefore);
@@ -164,7 +283,7 @@ async function main(){
   assert.equal(granted.canViewControl,true);
   await click('#mouse-control-exit','owner-exit');
   await until(()=>js('document.querySelector("#mouse-control").hidden'),'owner closed');await assertPersonal();
-  assert.deepEqual(fileIdentity(session),personalSession);
+  await checkpoint('owner-exit');
   // Reopen the account section to refresh its public benefits/permission state.
   await click('#settings-dialog .settings-close','settings-close');
   await click('#settings-button','settings-reopen');await click('#settings-profile-open','account-reopen');
@@ -188,7 +307,7 @@ async function main(){
   await click('#mouse-control-tab-tiles','viewer-recommendations');
   await until(()=>js('!!document.querySelector("#mouse-control-tiles select")'),'viewer recommendations');
   assert.equal(await js('!document.querySelector("#mouse-control-tiles input, #mouse-control-tiles textarea")'),true);
-  await assertPersonal();assert.deepEqual(fileIdentity(session),personalSession);
+  await checkpoint('viewer-read');
   assert.deepEqual(roomIdentity(await js('MouseNative.desktops("state")')),rooms);
   await click('#mouse-control-tab-overview','viewer-overview');await waitGraph();
   // A second, independent owner session revokes the grant through real HTTP.
@@ -201,7 +320,8 @@ async function main(){
   assert.equal(revoked.status,200);assert.equal((await revoked.json()).canViewControl,false);
   await click('#mouse-control-refresh','viewer-refresh-after-revoke');
   await until(()=>js('document.querySelector("#mouse-control").hidden'),'revoked viewer closed');await assertPersonal();
-  facts.viewer={role:'viewer',viewerId:2,entryWithoutOwnerCredentials:true,mutationsDenied:denied,revokedOnNextRequest:true,ordinarySessionRetained:true};
+  await checkpoint('viewer-revoked');
+  facts.viewer={role:'viewer',viewerId:2,entryWithoutOwnerCredentials:true,mutationsDenied:denied,revokedOnNextRequest:true,personalIdentityPreserved:true,sameSessionFamily:true};
   await js('MouseNative.window("quit")').catch(()=>{});
   await until(()=>!!nativeExit,'native exit');assert.deepEqual(await exited,{code:0,signal:null});
   facts.native.exit=nativeExit;facts.passed=true;facts.completedAt=Date.now();persist();
@@ -215,4 +335,5 @@ async function main(){
   fs.writeFileSync(path.join(output,'control-native-app.log'),sanitized,{mode:0o600});
  }
 }
-main().catch(error=>{console.error('Control native fixture failed: '+error.name);process.exitCode=1;});
+module.exports={issuedResponse,ordinaryLedger,personalSnapshot,personalContinuity};
+if(require.main===module)main().catch(error=>{console.error('Control native fixture failed: '+error.name);process.exitCode=1;});
