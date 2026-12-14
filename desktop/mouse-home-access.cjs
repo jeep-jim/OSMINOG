@@ -382,6 +382,15 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     const t=(ru,en)=>locale==='en'?en:ru;
     if(api&&!['chatgpt','openai','gemini','deepseek','claude','alice'].includes(options.provider))return {phase:'off',api:true};
     const source=conversation(browser,aiId,api,draft,web);
+    if(web&&!source){
+      try{
+        const url=new URL(browser.tabs.get(aiId)?.view?.webContents.getURL());
+        const helper=require('./mouse-home-web.cjs');
+        if(helper.googleSearchHost(url)&&!helper.googleAI(url))return {phase:'error',error:t(
+          'Откройте Google в режиме ИИ в 13-м окне, затем включите доступ.',
+          'Open Google AI Mode in window 13, then enable access.')};
+      }catch{}
+    }
     if(draft&&(!source||source.path!==options.receiver))return {draft:true,error:t('Проверьте адрес чата и дождитесь загрузки.','Check the chat address and wait for it to load.')};
     if(api&&!source)return {phase:'error',api:true,error:t('Откройте панель ИИ и повторите.','Open the AI panel and try again.')};
     if(!source)return {phase:'error',error:web?t('Дождитесь загрузки беседы в 13-м окне.','Wait for the conversation to load in window 13.'):

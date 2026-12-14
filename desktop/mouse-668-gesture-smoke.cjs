@@ -46,7 +46,8 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
    assert.equal(legacy.phase,'off');assert.equal(legacy.providers,undefined);assert.equal(legacy.chats,undefined);
    const hub=await js('MouseNative.homeAccess("hub-state")');
    assert.deepEqual(hub.activity,[]);assert.equal(hub.peer,null);
-   assert.ok(await js('document.querySelectorAll("#home-access").length===1 && document.querySelectorAll("#home-access-toggle").length===1 && !document.querySelector(".mouse-ai-strip")'));
+   // The panel is attached only when window 13 is actually opened below.
+   assert.equal(await js('!!document.querySelector(".mouse-ai-strip")'),false);
   }else{
   // Verify that the packaged shell reaches the registry on its original IPC.
   // A provider in this fresh guest's list must not confer any window access.
@@ -63,7 +64,7 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
    assert.ok(await js('!!document.querySelector("#settings-voice-open") && !!document.querySelector("#mouse-voice-indicator[hidden]") && !document.querySelector("#voice-enable")?.checked'));
    console.log(app.getVersion()==='6.0.90'?'MOUSE_690_VOICE_OFF_OK':app.getVersion()==='6.0.89'?'MOUSE_689_VOICE_OFF_OK':app.getVersion()==='6.0.88'?'MOUSE_688_VOICE_OFF_OK':app.getVersion()==='6.0.87'?'MOUSE_687_VOICE_OFF_OK':app.getVersion()==='6.0.86'?'MOUSE_686_VOICE_OFF_OK':'MOUSE_685_VOICE_OFF_OK');
   }
-  console.log(app.getVersion()==='6.0.90'?'MOUSE_690_WINDOW13_OK':app.getVersion()==='6.0.89'?'MOUSE_689_ORCHESTRA_OK':app.getVersion()==='6.0.88'?'MOUSE_688_ORCHESTRA_OK':app.getVersion()==='6.0.87'?'MOUSE_687_ORCHESTRA_OK':app.getVersion()==='6.0.86'?'MOUSE_686_ORCHESTRA_OK':app.getVersion()==='6.0.85'?'MOUSE_685_ORCHESTRA_OK':'MOUSE_684_ORCHESTRA_OK');
+  if(app.getVersion()!=='6.0.90')console.log(app.getVersion()==='6.0.89'?'MOUSE_689_ORCHESTRA_OK':app.getVersion()==='6.0.88'?'MOUSE_688_ORCHESTRA_OK':app.getVersion()==='6.0.87'?'MOUSE_687_ORCHESTRA_OK':app.getVersion()==='6.0.86'?'MOUSE_686_ORCHESTRA_OK':app.getVersion()==='6.0.85'?'MOUSE_685_ORCHESTRA_OK':'MOUSE_684_ORCHESTRA_OK');
  }
  if(['6.0.69','6.0.70','6.0.71','6.0.72','6.0.73','6.0.74','6.0.75','6.0.76','6.0.77','6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83','6.0.84','6.0.85','6.0.86','6.0.87','6.0.88','6.0.89','6.0.90'].includes(app.getVersion()))assert.equal(available.api,true);
  assert.equal(await js(`(()=>{
@@ -92,7 +93,10 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
   await hit('#settings-home-switch');
   await until(()=>js('MouseTest.model.homeAccessEnabled===true&&MouseTest.model.aiOpen&&!MouseTest.settingsUI.isOpen()&&document.querySelector("#home-access-api-open")?.getClientRects().length>0'),'Open Home on a fresh profile');
   assert.equal((await store.get('mouseHomeEnabled')).mouseHomeEnabled,true);
-  if(app.getVersion()==='6.0.90')assert.equal(await js('document.querySelector("#home-access-toggle").getAttribute("aria-expanded")==="true" && /Оркестрация|Orchestration/.test(document.querySelector("#home-access-heading").textContent)'),true);
+  if(app.getVersion()==='6.0.90'){
+   assert.equal(await js('MouseTest.model.aiOpen===true && document.querySelectorAll("#home-access").length===1 && document.querySelectorAll("#home-access-toggle").length===1 && document.querySelector("#home-access-toggle").getClientRects().length>0 && document.querySelector("#home-access-toggle").getAttribute("aria-expanded")==="true" && /^(Оркестрация|Orchestration)$/.test(document.querySelector("#home-access-heading").textContent) && !document.querySelector(".mouse-ai-strip")'),true);
+   console.log('MOUSE_690_WINDOW13_OK');
+  }
   const idle=await js('MouseNative.homeAccess("state",{})');
   assert.equal(idle.phase,'off');
   assert.equal(await js('document.querySelector("#home-access-api-key").value'), '');

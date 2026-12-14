@@ -1053,3 +1053,18 @@ test('86 picker and auto-replies follow the chosen messenger and in-scope peer, 
   f.shell('disable');
  }
 });
+
+
+test('90 ordinary Google search explains AI Mode and grants no access',t=>{
+ const f=fixture();f.chat.getURL=()=> 'https://www.google.com/search?q=weather';
+ const win=Object.assign(new EventEmitter(),{isDestroyed:()=>false,webContents:Object.assign(new EventEmitter(),{isDestroyed:()=>false,send(){}})});
+ let request;
+ const service=install({electron:{powerMonitor:new EventEmitter(),ipcMain:{handle:(_,fn)=>{request=fn;},removeHandler(){}}},
+  browser:f.browser,win,trusted:event=>assert.equal(event,win),available:()=>true,webAvailable:true});
+ t.after(()=>service.dispose());
+ for(const locale of ['ru','en']){
+  const result=request(win,'enableWeb',{...opts,control:false,locale});
+  assert.equal(result.phase,'error');assert.match(result.error,locale==='ru'?/Google в режиме ИИ/:/Google AI Mode/);
+  assert.equal(request(win,'state',opts).phase,'off');
+ }
+});

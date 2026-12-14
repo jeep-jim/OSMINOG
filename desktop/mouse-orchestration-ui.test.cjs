@@ -50,6 +50,24 @@ test('90 any HTTPS AI in window 13 uses one disclosure and explicit web grant',a
   assert.equal(f.$('pair').hidden,true);assert.equal(f.$('command').hidden,true);
  }
 });
+test('90 ChatGPT fallback waits for a formed conversation before granting access or sending a task',async()=>{
+ for(const [locale,hint] of [['ru',/Начните беседу обычным сообщением/],['en',/Start the conversation with a normal message/]]){
+  const f=fixture({url:'https://chatgpt.com/'});f.model.locale=locale;f.ui.reveal();await tick();
+  assert.equal(f.model.homeConnectorConfigured,false);assert.equal(f.model.homeSideWebAvailable,true);
+  assert.equal(f.$('switch').disabled,true);assert.equal(f.$('hub-text').disabled,true);
+  assert.equal(f.$('hub-send').disabled,true);assert.match(f.$('hub-task-hint').textContent,hint);
+  assert.match(f.$('help').textContent,hint);assert.equal(f.$('hub-task-state').textContent,'');
+  f.$('switch').checked=true;f.$('switch').dispatch('change');
+  f.$('hub-text').value='Прочитай окна';f.$('hub-text').dispatch('input');f.$('hub-send').dispatch('click');await tick();
+  assert.equal(f.calls.some(c=>['enable','enableWeb','askWeb'].includes(c.action)),false);
+  f.tab.url='https://chatgpt.com/c/formed-conversation';f.ui.sync();f.ui.reveal();await tick();
+  assert.equal(f.$('switch').disabled,false);assert.equal(f.$('switch').checked,false);
+  f.$('switch').checked=true;f.$('switch').dispatch('change');await tick();
+  assert.deepEqual(f.calls.find(c=>c.action==='enableWeb'),{action:'enableWeb',args:{aiId:'side',scope:'room',ids:[],locale,control:false}});
+  assert.equal(f.calls.some(c=>c.action==='enable'),false);assert.equal(f.$('hub-text').disabled,false);
+  assert.equal(f.$('pair').hidden,true);assert.equal(f.$('command').hidden,true);
+ }
+});
 test('90 choosing a peer only saves a default; starting is separate and uses native eligible peers',async()=>{
  const f=fixture();await tick();f.hooks.event(base);f.ui.reveal();await tick();
  assert.doesNotMatch(f.$('hub-peer').textContent,/Article/);
