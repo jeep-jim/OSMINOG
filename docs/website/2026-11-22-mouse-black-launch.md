@@ -981,3 +981,19 @@ Publisher `4a2124bff14e0545bd1dd94a50027cc014919a80`, [run46934390137](https://g
 Прямой GET downloads.json из наблюдения curl6 (Could not resolve host: mouse.black), web-fetch недоступен. Свежий самостоятельный raw каталог и полный GET недоступны; публичная выдача подтверждена на момент оригинального внешнего аудита, а не в момент наблюдения. Доказательств дефекта сайта нет.
 
 Только документационный [skip ci] коммит на parent `b7844fa496ce6fc976687e3b8076a9a250eee6f2`, исходные blobs roadmap `c4cf088ec7dd30df87747cbed2ba5a68d8fb26ae`, журнал `606a87d05d1325d5181b9ee8b1cd8ce27152af53`; roadmap 7903→7970B. Чужие записи о Mac91 сохранены. Сервер, сайт, код, таймеры, CI, feeds/pins, DNS, права и АвтоЦена не меняются. Постоянный контроль сохраняется.
+
+
+### 14 декабря 2026, 17:52 KRAT — публичная выдача Mac 6.0.92 подтверждена наблюдением
+
+Свежие AGENTS.md, desktop/AGENTS.md, roadmap, журнал и [evidence92](../desktop/evidence/mouse692-home-header.json) прочитаны. Official desktop feeds: Mac darwin/arm64 6.0.92 blob `531b84c36b15a5949349b2f948daa9900984d553`, Windows win32/x64 6.0.90 blob `81469c1dea1d5362927ed3d0e71326ad1cc15dd9`, Linux x64 6.0.42 blob `a2785eb072ab4e564d063e5618c2f5fb8c516da6`. Все три совпадают с before/after blobs в evidence92; Windows/Linux неизменны относительно прошлого аудита. Mac feed commit `f0112e0465c85d6f9dd08ae73502e18a81e5fd3f` указан в evidence92.
+
+[Mac Release API](https://api.github.com/repos/jeep-jim/OSMINOG-Releases/releases/tags/quadro-macos-v6.0.92-arm64): release481457420, draft=false/prerelease=true, publishedAt 10:26:46 UTC (17:26:46 KRAT), asset879089137 uploaded. Имя Mouse-Browser-6.0.92-mac-arm64.dmg, URL, размер186358914B и SHA256 `0456360cf6a599076bb7a9fc5c7e77b6ba49cc94deb9c72d5819a02527475a8a` совпадают с feed.
+
+[Website job151568753528/run49262097815](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/49262097815/job/151568753528) — 5/5 jobs SUCCESS, оригинальный лог pass=true 10:36:43.6648562 UTC (17:36:43 KRAT, около 9м58с после выпуска). Прочитан [точный verifier](https://github.com/jeep-jim/OSMINOG-Releases/blob/ae4ee86f80585cfcaa4fbb35cec4c36c99325b09/tools/mouse692-macos-site.py): HTTPS без redirects, HEAD200/GET200/Range206, полный поток до EOF, размер, SHA256, Range prefix, сверка каталога и кнопок /downloads/<имя>, /, /ru/, /en/, downloads-current.js, Git blobs до/после. Evidence92 сообщает 16 начальных несовпадений схемы/версии каталога, разрешившихся автоматически; причина не установлена. Website artifact16740890843 size54000B/digest sha256:a9e4ab994b3a0a9daaa15724f44c81fadd0e2aa7ef665f6432915f23558e31ff совпадает с API и оригинальным логом; архив не распаковывался повторно наблюдением.
+
+- [Mac DMG](https://mouse.black/downloads/Mouse-Browser-6.0.92-mac-arm64.dmg) 186358914B, SHA256 выше, anonymousFullGet/sameOriginNoRedirect/headVerified/rangeVerified=true, 12.484с по evidence92.
+- Windows90 и Linux42: каталог и кнопки совпали; внешний verifier повторно проверил Windows90 (12.71с), Linux не скачивал. Наблюдение не скачивало установщики повторно.
+
+Прямой GET downloads.json из наблюдения curl6 (Could not resolve host: mouse.black), альтернативный web-fetch недоступен. Свежего самостоятельного raw каталога и полного GET нет; публичная выдача подтверждена на момент внешнего аудита по оригинальному логу, коду verifier, API и сохранённым evidence92, а не в момент наблюдения. Новых доказательств дефекта сайта нет.
+
+Только документационный [skip ci] коммит на parent `a5dbf60a3113b63151e76d1fa4ff23fdf70a4ef5`, исходные blobs roadmap `37849fc9a655aa4a268a817c1ca764ca4d158289`, журнал `5638e87a49c861d875e434d31653c0d0a3957b4f`; roadmap 7864→7959B. Чужая запись Mac92 и остальные записи сохранены. Сервер, сайт, код, таймеры, CI, feeds/pins, DNS, права и АвтоЦена не меняются. Постоянный контроль сохраняется.
