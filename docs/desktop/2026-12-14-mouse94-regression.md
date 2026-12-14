@@ -231,3 +231,13 @@ Generic Undo/Redo для произвольных веб-полей исключ
 В итоговом коде после объединения d6 native-input проверен повторно: 16/16 PASS, 0 SKIP, 20.979 s. Отдельно устранена гонка закрытия панелей: прежняя команда ждёт подтверждения native overlay и фактической раскладки, проверяя Stop до, между и после ожиданий. Shell-settings: 16/16 PASS, 0 SKIP; задержанные подтверждения, отзыв доступа и ошибка раскладки не дают преждевременного успеха. Python evidence suite: 193/193 PASS, 13.130 s; build-контракты: 3/3 PASS; генератор: 61/61. Синтаксис, shell/Python блоки workflow и git diff --check проверены. Эти группы пересекаются и не складываются в единый счётчик; установленный Mac gate остаётся отдельным обязательным результатом.
 
 Исходный файл требует живой приёмки каждой функции голосом и текстом и запрещает считать выпуск готовым при непроверенном блокирующем пункте. SUCCESS CI сам по себе не означает приёмку личного ChatGPT Voice. Publisher остаётся NOT_READY до review актуального кандидата; fullAcceptance:false не отменяет это условие владельца.
+
+### Source9: Mac job отменён без исполнителя; полный повтор
+
+Исходник `8d4f617978face2b4f661b5acba31f23f2acd213`, [run49325142084/1](https://github.com/jeep-jim/OSMINOG/actions/runs/49325142084), завершился FAILURE. Identity151778814334 и public-readiness151778813286 прошли. Mac151779614446 завершён CANCELLED с runner_id=0 и пустым списком steps после очереди 15:43:26–15:58:28 UTC (22:43:26–22:58:28 KRAT). Код Mac, новая установленная проверка editor и упаковка в этом запуске не выполнялись; кандидата source9 нет. Live Annotations подтверждают: «The job was not acquired by Runner of type hosted even after multiple attempts» и internal server error, correlation `1a10eef1-1233-46ee-8118-b764d80add37`; рядом уведомление об ограниченной доступности macOS arm64 runners. Глобальный outage этими данными не устанавливается.
+
+Предыдущий [source8 run49321108425/1](https://github.com/jeep-jim/OSMINOG/actions/runs/49321108425), commit `d6f1a415d449688a612aa3f05f5efc2d97d95632`, завершился SUCCESS. Он не содержит нового editor transfer bridge и его установленной проверки, поэтому не заменяет текущий кандидат.
+
+Полный повтор имеет прямую базу `8d4f617978face2b4f661b5acba31f23f2acd213`; production-код, тесты и workflow source9 сохраняются. Новые source/run/attempt и четыре артефакта должны пройти тот же полный gate. Успех прежнего исходника или отдельных Linux jobs не принимается вместо установленной проверки новой версии.
+
+После смены BASE: все 61 прежний generated-файл сверены побайтово с генератором source9 до пересоздания; новый набор 61/61 PASS, build-контракт 3/3 PASS, Python 193/193 PASS (22.199 s), diff-check PASS. Production и workflow в повторе не изменены.
