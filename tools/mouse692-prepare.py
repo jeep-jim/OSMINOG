@@ -10,7 +10,7 @@ from pathlib import Path
 import re
 import subprocess
 
-BASE = 'ab15720788c38f71d40424c84579e20ea9173ee1'
+BASE = 'b7475a775292fc0ec7d2ab026e7f9ebf0208f01f'
 PREVIOUS = '1a23ba367a62e8ce5e03a1b6e80b10335a3606ab'
 DMG91_SHA = 'a0afed38f1a5ff6c12d609168d35905d455810833646f1cd601b2315f4c8105d'
 DMG91_SIZE = 185098868
@@ -79,10 +79,315 @@ def supplemental_pins():
     return pins
 
 
+def account_hover(name, data):
+    """Require actual safe pointer delivery before the single installed click.
+
+    Run 49250671335 had focused/visible native flags but no observed event on
+    the owned controls. Preserve the historical templates and all account
+    gates; an observed trusted hover is an additional prerequisite, not a
+    substitute for the existing trusted click, credential and Save witnesses.
+    """
+    def replace(old, new):
+        nonlocal data
+        if data.count(old) != 1:
+            raise ValueError('The pinned signed account input boundary changed: ' + name)
+        data = data.replace(old, new)
+
+    if name == 'tools/mouse666-account-upgrade.cjs':
+        replace("globalThis.__mouse665PointerFocus.slice(0,32)", "globalThis.__mouse665PointerFocus.slice(0,64)")
+        replace("if(rows.length>=32||!ids.has(event.target?.id))return;",
+                "if(rows.length>=64)return;")
+        replace("rows.push({type:event.type,id:event.target.id,trusted:event.isTrusted,at:Date.now(),focused:document.hasFocus(),",
+                "rows.push({sequence:rows.length+1,type:event.type,id:ids.has(event.target?.id)?event.target.id:'other',trusted:event.isTrusted,at:Date.now(),focused:document.hasFocus(),\n"
+                "   buttons:Number.isInteger(event.buttons)?event.buttons:null,pointerType:event.pointerType==='mouse'?'mouse':null,")
+        replace("for(const type of ['pointerdown','pointerup','mousedown','mouseup','click','focusin','focusout'])",
+                "for(const type of ['pointermove','mousemove','pointerdown','pointerup','mousedown','mouseup','click','focusin','focusout'])")
+        replace(" const point=await evaluate(client,'(()=>{const e=document.querySelector('",
+                " const resolvePoint=async offset=>{const value=await evaluate(client,'(()=>{const e=document.querySelector('")
+        replace("return r.width>0&&r.height>0?{x:r.x+r.width/2,y:r.y+r.height/2}:null;})()');assert.ok(point,'Fixture control visible');",
+                "return r.width>0&&r.height>0?{x:r.x+r.width/2+Math.min(1,r.width/4)*'+offset+',y:r.y+r.height/2}:null;})()');\n"
+                "   return guard&&value?{x:Math.floor(value.x),y:Math.floor(value.y)}:value;};\n"
+                "  let point=await resolvePoint(0);assert.ok(point,'Fixture control visible');")
+        replace("  if(guard){Object.assign(guard.receipt,",
+                "  if(guard){\n   await guard.beforePress(point,'before-hover');\n"
+                "   assert.ok(Date.now()<guard.deadline,'Original form deadline expired before the single pointer press');\n"
+                "   if(guard.prepare)point=await guard.prepare(resolvePoint);\n   Object.assign(guard.receipt,")
+        replace("beforePress:async point=>{\n     const page=await readPage('before-single-pointer')",
+                "beforePress:async(point,stage='before-single-pointer')=>{\n     const page=await readPage(stage)")
+        anchor = "    }};\n   }\n   await click(entry.client,'#owned65-user',pointerGuard);"
+        replace(anchor, """     const hit=await evaluate(entry.client,'(()=>{const e=document.getElementById("owned65-user"),h=document.elementFromPoint('+point.x+','+point.y+');return !!e&&(h===e||e.contains(h));})()');
+     assert.equal(hit,true,'The fresh owned pointer point must still hit its username control');
+     if(presentation.hover?.complete){
+      assert.deepEqual(point,presentation.hover.moves.at(-1).point,'Fresh click coordinates retain the delivered hover');
+      assert.deepEqual({pid:n.pid,id:n.id,accountId:n.accountId,bounds:n.bounds,clip:n.clip},presentation.hover.native,'Delivered hover retains its native owner and geometry');
+      assert.deepEqual(page.viewport,presentation.hover.viewport,'Delivered hover retains its viewport');
+      assert.equal(page.timeOrigin,presentation.hover.documentTimeOrigin,'Delivered hover retains its document');
+     }
+    }};
+    pointerGuard.prepare=async resolvePoint=>{
+     const hover={schema:1,method:'trusted owned pointermove before single click',selector:'#owned65-user',startedAt:Date.now(),deadlineAt:deadline,maxMoves:8,moves:[]};
+     presentation.hover=hover;let nextMoveAt=0,last;
+     while(Date.now()<deadline){
+      if(!last||hover.moves.length<hover.maxMoves&&Date.now()>=nextMoveAt){
+       const offset=hover.moves.length===0?0:hover.moves.length%2?1:-1,point=await resolvePoint(offset);
+       assert.ok(point,'Owned hover control remains visible');await pointerGuard.beforePress(point,'before-hover');
+       assert.ok(Date.now()<deadline,'Original form deadline expired before the single pointer press');
+       const cursor=report.saveFormObservation.page.delivery?.at(-1)?.sequence||0;
+       last={number:hover.moves.length+1,point,offset,cursor,postedAt:Date.now()};hover.moves.push(last);
+       await entry.client.send('Input.dispatchMouseEvent',{type:'mouseMoved',...point,button:'none',buttons:0,pointerType:'mouse'});
+       last.acknowledgedAt=Date.now();nextMoveAt=Date.now()+500;
+      }
+      const page=await readPage('await-pointer-route'),value=await readNative(false);
+      assert.ok(presented(value,page,true),'Owned presentation must remain current while observing pointer delivery');
+      const event=page.delivery?.find(row=>row.sequence>last.cursor&&row.type==='pointermove'&&row.id==='owned65-user'&&row.trusted===true&&row.focused===true&&
+       row.buttons===0&&row.pointerType==='mouse'&&row.x===last.point.x&&row.y===last.point.y&&row.at>=last.postedAt&&row.at<=Date.now());
+      if(event){
+       const point=await resolvePoint(last.offset);assert.deepEqual(point,last.point,'Owned control geometry must remain stable after actual hover delivery');
+       assert.ok(Date.now()<deadline,'Original form deadline expired before the single pointer press');
+       const n=value.native;Object.assign(hover,{complete:true,verifiedAt:Date.now(),delivery:event,documentTimeOrigin:page.timeOrigin,viewport:page.viewport,
+        native:{pid:n.pid,id:n.id,accountId:n.accountId,bounds:n.bounds,clip:n.clip}});
+       return point;
+      }
+      const remaining=deadline-Date.now();if(remaining>0)await sleep(Math.min(100,remaining));
+     }
+     throw Error('trusted owned pointer delivery (not ready)');
+    };
+   }
+   await click(entry.client,'#owned65-user',pointerGuard);""")
+    if name == 'tools/mouse666-account-upgrade.test.cjs':
+        replace("getBoundingClientRect:()=>({x:20,y:20+index*50,width:200,height:32})",
+                "getBoundingClientRect:()=>options.fractionalRect&&index===0?({x:48.25,y:160.125,width:200.5,height:32.625}):({x:20,y:20+index*50,width:200,height:32})")
+        replace("const e=pageDocument.elementFromPoint(args.x,args.y),delivered=native.state.visible&&native.focused();",
+                "const e=pageDocument.elementFromPoint(args.x,args.y),delivered=native.state.visible&&native.focused()&&clock>=(options.routeAt??0);")
+        replace("if(!delivered)return;if(args.type==='mousePressed')",
+                """if(!delivered)return;
+  if(args.type==='mouseMoved'){
+   const id=options.hoverOther?'other':e.id,extra={clientX:args.x,clientY:args.y,button:-1,buttons:0,pointerId:1,pointerType:'mouse',isTrusted:options.untrustedHover!==true};
+   if(!options.dropHover){emitPage('pointermove',id,extra);emitPage('mousemove',id,extra);}await advance();options.afterHover?.({native,model,setClock:value=>{clock=value;}});
+   return;
+  }
+  if(args.type==='mousePressed')""")
+        replace("emitPage('click',e.id,{clientX:args.x,clientY:args.y,button:0})",
+                "emitPage('click',e.id,{clientX:Math.floor(args.x),clientY:Math.floor(args.y),button:0})")
+        replace("  vault:async()=>", "  sleep:async ms=>{assert.ok(ms>0&&ms<=100);clock+=ms;await advance();},\n  vault:async()=>")
+        replace("assert.equal(f.pointerCommands.length,6);assert.equal(f.pointerCommands[0].at,500);assert.equal(f.pointerCommands[0].type,'mousePressed');",
+                "assert.equal(f.pointerCommands.length,7);assert.equal(f.pointerCommands[0].at,500);assert.equal(f.pointerCommands[0].type,'mouseMoved');assert.equal(f.pointerCommands[1].type,'mousePressed');")
+        data += """
+
+test('installed92 chooses one checked integer point from a fractional owned control rect',async()=>{
+ const f=saveFixture({installed92:true,realManager:true,locked:true,fractionalRect:true});
+ const result=await f.run();assert.equal(result.saved,true);
+ const p=f.report.saveFormObservation.presentation;
+ assert.deepEqual(JSON.parse(JSON.stringify(p.pointer.point)),{x:148,y:176});
+ assert.deepEqual(JSON.parse(JSON.stringify(p.hover.moves[0].point)),{x:148,y:176});
+ for(const type of ['pointermove','pointerdown','pointerup','click']){
+  const rows=f.report.saveFormObservation.page.delivery.filter(row=>row.type===type&&row.id==='owned65-user');
+  assert.equal(rows.length,1);assert.equal(rows[0].trusted,true);assert.equal(rows[0].x,148);assert.equal(rows[0].y,176);
+ }
+ assert.equal(f.pointerCommands.filter(row=>row.type==='mousePressed').length,3);assert.equal(f.inputs,2);assert.equal(f.submits,1);
+});
+
+test('installed92 waits for actual delayed pointer routing despite already focused native flags',async()=>{
+ const f=saveFixture({installed92:true,realManager:true,locked:true,routeAt:700});
+ const result=await f.run();assert.equal(result.saved,true);assert.equal(f.inputs,2);assert.equal(f.submits,1);
+ const moves=f.pointerCommands.filter(row=>row.type==='mouseMoved'),presses=f.pointerCommands.filter(row=>row.type==='mousePressed');
+ assert.deepEqual(moves.map(row=>row.at),[0,500,1000]);assert.equal(presses.length,3);assert.equal(presses[0].at,1000);
+ const p=f.report.saveFormObservation.presentation;assert.equal(p.hover.complete,true);assert.equal(p.hover.delivery.type,'pointermove');
+ assert.equal(p.hover.delivery.trusted,true);assert.equal(p.hover.delivery.id,'owned65-user');assert.equal(p.pointer.pressedAt,1000);
+ assert.ok(f.waits.slice(0,-1).every(row=>row.deadline===20000));assert.equal(JSON.stringify(f.report).includes(f.secret),false);
+});
+
+test('installed92 refuses absent, off-target or untrusted hover without clicking or entering credentials',async()=>{
+ for(const options of [{routeAt:Infinity},{hoverOther:true},{dropHover:true},{untrustedHover:true}]){
+  const f=saveFixture({installed92:true,realManager:true,locked:true,...options});
+  await assert.rejects(f.run(),/trusted owned pointer delivery/);assert.equal(f.now,20000);
+  assert.equal(f.pointerCommands.length,8);assert.ok(f.pointerCommands.every(row=>row.type==='mouseMoved'));
+  assert.equal(f.inputs,0);assert.equal(f.submits,0);assert.equal(f.manager.pending.size,0);assert.deepEqual(f.pageClicks,[]);
+  assert.ok(f.report.saveFormObservation.page.delivery.length<=64);assert.equal(JSON.stringify(f.report).includes(f.secret),false);
+  if(options.hoverOther)assert.ok(f.report.saveFormObservation.page.delivery.every(row=>row.id==='other'));
+ }
+});
+
+test('installed92 rechecks owner, focus and the original deadline after safe hover before a press',async()=>{
+ for(const [options,message]of [
+  [{afterHover:({native})=>{native.state.windowFocused=false;}},/remain current/],
+  [{afterHover:({model})=>{model.classicTabId='another-owned-tab';}},/remain current/],
+  [{afterHover:({native})=>{native.context.profileContext.active=3;native.context.accountClient.snapshot=()=>({accountId:3});}},/original account/],
+  [{afterHover:({setClock})=>setClock(20000)},/expired before the single pointer press/]
+ ]){
+  const f=saveFixture({installed92:true,realManager:true,locked:true,...options});
+  await assert.rejects(f.run(),message);assert.equal(f.pointerCommands.length,1);assert.equal(f.pointerCommands[0].type,'mouseMoved');
+  assert.equal(f.inputs,0);assert.equal(f.submits,0);assert.equal(f.manager.pending.size,0);
+ }
+});
+"""
+    if name == 'tools/mouse666-account-upgrade-evidence.py':
+        replace("def no_secrets(value):", """def pointer_delivery(raw, origin, owner):
+    observation = raw.get('saveFormObservation', {})
+    presentation = observation.get('presentation', {})
+    hover, pointer = presentation.get('hover', {}), presentation.get('pointer', {})
+    before = presentation.get('beforePointer', {})
+    page, native_row = before.get('page', {}), before.get('native', {})
+    native, slot = native_row.get('native', {}), native_row.get('slot', {})
+    need(hover.get('schema') == 1 and hover.get('complete') is True
+         and hover.get('method') == 'trusted owned pointermove before single click'
+         and hover.get('selector') == pointer.get('selector') == '#owned65-user',
+         'actual owned hover prerequisite missing')
+    deadline = hover.get('deadlineAt')
+    times = [hover.get('startedAt'), hover.get('verifiedAt'), pointer.get('observedAt'),
+             pointer.get('pressedAt'), pointer.get('releasedAt')]
+    need(type(deadline) is int and deadline == observation.get('deadlineAt')
+         and all(type(at) is int for at in times) and times == sorted(times)
+         and raw['process']['observedAt'] <= times[0] <= times[-1] < min(deadline, raw['completedAt'])
+         and 0 < deadline - times[0] <= 20000, 'owned hover/press shared deadline or chronology differs')
+    moves = hover.get('moves', [])
+    need(type(hover.get('maxMoves')) is int and hover['maxMoves'] == 8
+         and isinstance(moves, list) and 1 <= len(moves) <= 8, 'owned hover move budget differs')
+    previous = times[0]
+    for index, move in enumerate(moves):
+        point = move.get('point', {})
+        need(move.get('number') == index + 1 and set(point) == {'x', 'y'}
+             and all(type(point[k]) is int and 0 <= point[k] < 100000 for k in point)
+             and type(move.get('cursor')) is int and 0 <= move['cursor'] <= 64
+             and type(move.get('postedAt')) is int and type(move.get('acknowledgedAt')) is int
+             and previous <= move['postedAt'] <= move['acknowledgedAt'] <= times[1],
+             'owned hover delivery attempts differ')
+        previous = move['acknowledgedAt'] + 500
+    last, event = moves[-1], hover.get('delivery', {})
+    need(event.get('type') == 'pointermove' and event.get('id') == 'owned65-user'
+         and event.get('trusted') is True and event.get('focused') is True and event.get('buttons') == 0
+         and event.get('pointerType') == 'mouse' and type(event.get('sequence')) is int
+         and last['cursor'] < event['sequence'] <= 64 and type(event.get('at')) is int
+         and last['postedAt'] <= event['at'] <= times[1]
+         and {'x': event.get('x'), 'y': event.get('y')} == last['point'] == pointer.get('point'),
+         'trusted owned hover does not precede the exact single press')
+    need(native.get('pid') == raw['process']['pid'] and native.get('accountId') == owner
+         and isinstance(native.get('id'), str) and native['id']
+         and native.get('url') == page.get('url') == origin + '/fixture/upgrade-login'
+         and native_row.get('selected') is True and native.get('minimized') is False
+         and all(native.get(key) is True for key in ('attached', 'visible', 'selected', 'windowVisible', 'windowFocused', 'pageFocused', 'focusPrepared'))
+         and hover.get('native') == {key: native.get(key) for key in ('pid', 'id', 'accountId', 'bounds', 'clip')}
+         and native.get('bounds') == slot and set(slot) == {'x', 'y', 'width', 'height'}
+         and all(type(slot[k]) in (int, float) for k in slot) and slot['width'] > 0 and slot['height'] > 0,
+         'hover/press native identity or presentation differs')
+    need(page.get('timeOrigin') == hover.get('documentTimeOrigin') and type(page.get('timeOrigin')) in (int, float) and page['timeOrigin'] > 0
+         and page.get('readyState') == 'complete' and page.get('visibility') == 'visible' and page.get('focused') is True
+         and page.get('viewport') == hover.get('viewport') == {'width': slot['width'], 'height': slot['height']},
+         'hover/press document or viewport differs')
+    clip, point = native.get('clip', {}), pointer['point']
+    need(set(clip) == {'x', 'y', 'width', 'height'} and all(type(clip[k]) in (int, float) for k in clip)
+         and 0 <= point['x'] < slot['width'] and 0 <= point['y'] < slot['height']
+         and clip['x'] <= slot['x'] + point['x'] < clip['x'] + clip['width']
+         and clip['y'] <= slot['y'] + point['y'] < clip['y'] + clip['height'],
+         'single press is outside its observed native clip')
+    rows, final_rows = page.get('delivery', []), observation.get('page', {}).get('delivery', [])
+    need(isinstance(rows, list) and isinstance(final_rows, list) and len(rows) <= 64 and len(final_rows) <= 64
+         and event in rows and event in final_rows, 'hover is missing from the observed document ledger')
+    for kind in ('pointerdown', 'pointerup', 'click'):
+        delivered = [row for row in final_rows if row.get('type') == kind and row.get('id') == 'owned65-user']
+        need(len(delivered) == 1 and delivered[0].get('trusted') is True
+             and delivered[0].get('focused') is True and type(delivered[0].get('at')) is int
+             and times[1] <= delivered[0]['at'] <= times[-1]
+             and {'x': delivered[0].get('x'), 'y': delivered[0].get('y')} == point,
+             'exactly one real owned click after hover is required')
+    return True
+
+
+def no_secrets(value):""")
+        anchor = "    save_offer(new['savedWhileLocked'], locked=True, origin=origin, username='mouse665-upgrade-new')"
+        replace(anchor, anchor + "\n    for raw in (old, new):\n        pointer_delivery(raw, origin, owner)")
+    if name == 'tools/test_mouse666_account_upgrade_evidence.py':
+        replace("def fixture():", """def hover_fixture(raw, origin, owner):
+    \"\"\"Synthetic hover contract only; never a native execution receipt.\"\"\"
+    at = raw['startedAt'] + 60
+    point = {'x': 148, 'y': 176}
+    bounds = {'x': 10, 'y': 80, 'width': 1000, 'height': 800}
+    native = {'pid': raw['process']['pid'], 'accountId': owner, 'id': 'owned-login-tab',
+              'url': origin + '/fixture/upgrade-login', 'bounds': bounds, 'clip': dict(bounds), 'minimized': False,
+              **{k: True for k in ('attached', 'visible', 'selected', 'windowVisible', 'windowFocused', 'pageFocused', 'focusPrepared')}}
+    event = {'sequence': 1, 'type': 'pointermove', 'id': 'owned65-user', 'trusted': True, 'focused': True,
+             'buttons': 0, 'pointerType': 'mouse', 'at': at + 2, **point}
+    page = {'url': native['url'], 'timeOrigin': at - 1, 'readyState': 'complete', 'visibility': 'visible', 'focused': True,
+            'viewport': {'width': 1000, 'height': 800}, 'delivery': [event]}
+    hover = {'schema': 1, 'complete': True, 'method': 'trusted owned pointermove before single click', 'selector': '#owned65-user',
+             'startedAt': at, 'deadlineAt': at + 20000, 'verifiedAt': at + 4, 'maxMoves': 8,
+             'moves': [{'number': 1, 'point': point, 'offset': 0, 'cursor': 0, 'postedAt': at + 1, 'acknowledgedAt': at + 3}],
+             'delivery': event, 'documentTimeOrigin': page['timeOrigin'], 'viewport': page['viewport'],
+             'native': {key: native[key] for key in ('pid', 'id', 'accountId', 'bounds', 'clip')}}
+    final = copy.deepcopy(page)
+    final['delivery'].extend({'sequence': i + 2, 'type': kind, 'id': 'owned65-user', 'trusted': True, 'focused': True, 'at': at + 6, **point}
+                            for i, kind in enumerate(('pointerdown', 'pointerup', 'click')))
+    raw['saveFormObservation'] = {'deadlineAt': at + 20000, 'page': final, 'presentation': {
+        'hover': hover, 'pointer': {'selector': '#owned65-user', 'point': point, 'observedAt': at + 5, 'pressedAt': at + 6, 'releasedAt': at + 7},
+        'beforePointer': {'page': page, 'native': {'native': native, 'selected': True, 'slot': bounds}}}}
+
+
+def fixture():""")
+        replace("    return values\n\n\ndef consent_fixture(values):",
+                "    for raw in (old, new):\n        hover_fixture(raw, origin, owner)\n    return values\n\n\ndef consent_fixture(values):")
+        replace("class SignedAccountUpgradeEvidenceTests(unittest.TestCase):",
+                """class SignedAccountUpgradeEvidenceTests(unittest.TestCase):
+    def test_hover_requires_exact_delivery_and_preserves_all_account_gates(self):
+        for which in (1, 2):
+            for change in (
+                lambda o: o['presentation'].pop('hover'),
+                lambda o: o['presentation']['hover'].__setitem__('complete', False),
+                lambda o: o['presentation']['hover']['delivery'].__setitem__('trusted', False),
+                lambda o: o['presentation']['hover']['delivery'].__setitem__('id', 'other'),
+                lambda o: o['presentation']['hover']['delivery'].__setitem__('type', 'mousemove'),
+                lambda o: o['presentation']['hover']['delivery'].__setitem__('buttons', 1),
+                lambda o: o['presentation']['hover']['delivery'].__setitem__('at', o['presentation']['hover']['startedAt'] - 1),
+                lambda o: o['presentation']['hover'].__setitem__('documentTimeOrigin', 1),
+                lambda o: o['presentation']['hover']['native'].__setitem__('accountId', 3),
+                lambda o: o['presentation']['beforePointer']['native']['native'].__setitem__('pageFocused', False),
+                lambda o: o['presentation']['pointer'].__setitem__('pressedAt', o['deadlineAt']),
+                lambda o: o['presentation']['hover'].__setitem__('maxMoves', 9),
+                lambda o: o['page']['delivery'].pop(),
+                lambda o: o['page']['delivery'].append(copy.deepcopy(o['page']['delivery'][-1])),
+            ):
+                values = fixture(); change(values[which]['saveFormObservation'])
+                with self.assertRaises((ValueError, KeyError, TypeError)):
+                    reader.verify_facts(*values)
+
+    def test_hover_and_each_pointer_or_mouse_event_require_the_exact_checked_integer_point(self):
+        values = fixture()
+        self.assertTrue(reader.verify_facts(*values))
+        for kind in ('pointerdown', 'pointerup', 'click'):
+            changed = fixture()
+            row = next(row for row in changed[2]['saveFormObservation']['page']['delivery'] if row['type'] == kind)
+            row['x'] = 148.5
+            with self.assertRaises(ValueError):
+                reader.verify_facts(*changed)
+
+    def test_consistently_fractional_hover_and_click_cannot_replace_the_integer_contract(self):
+        values = fixture()
+        def fractional(value):
+            if isinstance(value, dict):
+                if value.get('x') == 148 and value.get('y') == 176:
+                    value.update(x=148.5, y=176.4375)
+                for item in value.values():
+                    fractional(item)
+            elif isinstance(value, list):
+                for item in value:
+                    fractional(item)
+        observation = values[2]['saveFormObservation']
+        fractional(observation)
+        p = observation['presentation']
+        self.assertEqual(p['pointer']['point'], p['hover']['moves'][-1]['point'])
+        for row in observation['page']['delivery']:
+            self.assertEqual({key: row[key] for key in ('x', 'y')}, p['pointer']['point'])
+        with self.assertRaisesRegex(ValueError, 'hover delivery attempts'):
+            reader.verify_facts(*values)
+
+""")
+    return data
+
+
 def render(name, original, *, supplemental=False):
     pins = supplemental_pins() if supplemental else PINS
     tokens = re.compile('|'.join(map(re.escape, sorted(pins, key=len, reverse=True))))
     data = tokens.sub(lambda match: pins[match.group()], original)
+    data = account_hover(name, data)
     if name == 'tools/mouse666-update-button.cjs':
         # In run 48956321639 the first native pointer did not produce a
         # trusted event in the published 78 avatar sheet. Before choosing
