@@ -10,7 +10,7 @@ from pathlib import Path
 import re
 import subprocess
 
-BASE = 'b62dd232c96c2c8fe5e050b9e004e432b01cb5be'
+BASE = '46a6d7e7bf70103f2751190d89475e7787fcab40'
 PREVIOUS = 'b4baa1637c06eee0fc47db5c9b9577e27e0de3cd'
 DMG92_SHA = '0456360cf6a599076bb7a9fc5c7e77b6ba49cc94deb9c72d5819a02527475a8a'
 DMG92_SIZE = 186358914
@@ -498,7 +498,7 @@ def render(name, original, *, supplemental=None):
                     'desktop/mouse/home-access.css', 'desktop/mouse-native/desktop-wheel-napi.h',
                     'desktop/mouse-home-transport.cjs', 'desktop/mouse-home-transport.test.cjs', 'desktop/mouse-home-reader.cjs', 'desktop/mouse-home-access.cjs',
                     'desktop/mouse-home-controls.cjs', 'desktop/mouse-home-provider.cjs',
-                    'desktop/mouse-home-controls.test.cjs', 'desktop/mouse-home-provider.test.cjs',
+                    'desktop/mouse-home-controls.test.cjs', 'desktop/mouse-home-native-input.test.cjs', 'desktop/mouse-home-provider.test.cjs',
                     'desktop/mouse-home-signin.cjs', 'desktop/mouse-home-signin.test.cjs',
                     'desktop/mouse-home-indicator.cjs', 'desktop/mouse-home-indicator.test.cjs',
                     'desktop/mouse/extensions.js', 'desktop/mouse/extensions.css', 'desktop/mouse-extensions-ui.test.cjs',

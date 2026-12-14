@@ -21,10 +21,13 @@ async function scenario(t){
  const controls=createControls({extras,resolve:row=>lease.valid()&&!abort.signal.aborted&&browser.tabs.get(row.id)?.view.webContents,
    approve:async details=>{prompts.push(details);await state.onApprove?.(details);return !state.deny&&lease.allows(details.action);}});
  const ctx=await host.newContext();
- async function tab(address,body){
+ async function tab(address,body,resources={}){
   const page=await ctx.newPage();
-  await page.route('**/*',r=>r.fulfill(Buffer.isBuffer(body)?{contentType:'image/png',body}:
-    {contentType:'text/html; charset=utf-8',body:'<!doctype html><title>Test</title><body>'+body}));
+  await page.route('**/*',r=>{
+    const resource=resources[r.request().url()];
+    return r.fulfill(resource?{contentType:'image/png',body:resource}:Buffer.isBuffer(body)?{contentType:'image/png',body}:
+      {contentType:'text/html; charset=utf-8',body:'<!doctype html><title>Test</title><body>'+body});
+  });
   await page.goto(address);
   const cdp=await ctx.newCDPSession(page);
   const {frameTree}=await cdp.send('Page.getFrameTree');
@@ -53,7 +56,7 @@ async function scenario(t){
   };
   const run=(cmd,value='')=>controls.perform(row,{...cmd,value});
   const act=async(m,value)=>run(await target(m),value);
-  return {page,row,list,target,run,act};
+  return {page,row,wc,list,target,run,act};
  }
  const source=await tab('https://www.figma.com/design/test/drawing',
    '<button>Copy as PNG ⇧ ⌘ C</button><p>Привет, мир!</p><canvas width="120" height="90"></canvas><img alt="Sun">'+
@@ -242,6 +245,140 @@ button.onclick=()=>trace.clicks++;
 const googlePrompt=/Вставить PNG .* → Задайте вопрос · Google AI/;
 const googlePhoto=/Google AI · Отправить только это проверенное изображение/;
 const googleUrl='https://www.google.com/search?udm=50&q=weather';
+
+// The Google Images fixture uses ordinary result links and actual decoded PNGs.
+// Layout movement and a virtualized remount are deterministic; no live Google
+// DOM or physical user's browser is claimed by these regression checks.
+async function imageResults(f){
+ const image=await f.source.page.locator('canvas').evaluate(n=>n.toDataURL().split(',')[1]);
+ const gold=Buffer.from(image,'base64');
+ const full=await f.source.page.locator('canvas').evaluate(n=>{
+   const c=document.createElement('canvas');c.width=240;c.height=180;
+   c.getContext('2d').drawImage(n,0,0,240,180);return c.toDataURL().split(',')[1];
+ });
+ const tab=await f.tab('https://www.google.com/search?udm=2&q=sunflowers',
+   '<div id="results"><a href="/imgres?imgurl=https%3A%2F%2Fimages.invalid%2Fgold.png&amp;imgrefurl=https%3A%2F%2Fexample.invalid%2Fsun">'+
+   '<img alt="Sunflower result" width="120" height="90" src="https://thumbs.invalid/gold.png"></a></div>',
+   {'https://thumbs.invalid/gold.png':gold,'https://images.invalid/gold.png':Buffer.from(full,'base64')});
+ await tab.page.locator('img').evaluate(n=>n.decode());
+ return tab;
+}
+const imageResult=/Скопировать изображение .*Sunflower result/;
+
+test('94 Google image copy survives a grid reflow after a fresh list',opt,async t=>{
+ const f=await scenario(t),source=await imageResults(f),post=await f.tab('https://social.invalid/images',social);
+ const target=await source.target(imageResult);
+ await source.page.locator('#results').evaluate(n=>n.style.transform='translate(11.5px,7.25px)');
+ assert.match(await source.run(target),/PNG 119×89/); // inward rounding keeps the fractional crop inside the image
+ await post.act(/Вставить PNG .* → Post/);
+ assert.equal(await post.page.evaluate(()=>window.pastes[0][1]),'image/png');
+ assert.deepEqual(f.prompts.map(p=>p.action),['copy','type']);
+});
+
+test('94 Google image copy rebinds one remounted result and its known full-size resource during consent',opt,async t=>{
+ const f=await scenario(t),source=await imageResults(f);
+ const target=await source.target(imageResult);
+ f.onApprove=async()=>{
+   await source.page.locator('img').evaluate(async n=>{
+     const copy=n.cloneNode();n.replaceWith(copy);copy.src='https://images.invalid/gold.png';copy.width=240;copy.height=180;await copy.decode();
+     document.title='Sunflowers — Google Search';
+   });
+ };
+ assert.match(await source.run(target),/PNG 240×180/);
+ assert.deepEqual(f.prompts.map(p=>p.action),['copy']);
+});
+
+test('94 responsive image selection and a reflow during capture keep the selected resource and discard obsolete pixels',opt,async t=>{
+ const f=await scenario(t),source=await imageResults(f);
+ await source.page.locator('img').evaluate(async n=>{
+   const picture=document.createElement('picture'),media=document.createElement('source');
+   media.media='(min-width: 1000px)';media.srcset='https://images.invalid/gold.png';
+   n.replaceWith(picture);picture.append(media,n);await n.decode();
+ });
+ const target=await source.target(imageResult);
+ await source.page.setViewportSize({width:800,height:600});
+ await source.page.waitForFunction(()=>document.querySelector('img').currentSrc==='https://thumbs.invalid/gold.png');
+ const original=source.wc.capturePage;let captures=0;
+ source.wc.capturePage=async rect=>{
+   const image=await original(rect);
+   if(++captures===1)await source.page.locator('#results').evaluate(n=>n.style.transform='translateX(20px)');
+   return image;
+ };
+ assert.match(await source.run(target),/PNG 120×90/);
+ assert.equal(captures,2,'the screenshot from before the reflow must be discarded');
+ assert.deepEqual(f.prompts.map(p=>p.action),['copy']);
+});
+
+test('94 dynamic image identity rejects unrelated bytes, ambiguous remounts, changed context and obscured or revoked sources',opt,async t=>{
+ const f=await scenario(t),post=await f.tab('https://social.invalid/blocked',social);
+ for(const mode of ['source','ambiguous','context','hidden','overlay','navigation','revoked','deny']){
+   const source=await imageResults(f),target=await source.target(imageResult);
+   f.onApprove=async()=>{
+     if(mode==='revoked'){f.browser.tabs.delete(source.row.id);return;}
+     if(mode==='deny'){f.deny=true;return;}
+     await source.page.evaluate(mode=>{
+       const img=document.querySelector('img'),link=img.closest('a');
+       if(mode==='source'){
+         const c=document.createElement('canvas');c.width=120;c.height=90;
+         c.getContext('2d').fillStyle='blue';c.getContext('2d').fillRect(0,0,120,90);img.src=c.toDataURL();
+         return img.decode();
+       }
+       if(mode==='ambiguous'){const copy=img.cloneNode();img.replaceWith(copy);link.append(copy.cloneNode());}
+       if(mode==='context'){const copy=img.cloneNode();img.replaceWith(copy);link.href='/imgres?imgurl=https://images.invalid/other.png';}
+       if(mode==='hidden')img.hidden=true;
+       if(mode==='overlay'){
+         const cover=document.createElement('input');cover.type='password';
+         cover.style='position:fixed;left:0;top:0;width:300px;height:200px;z-index:100';document.body.append(cover);
+       }
+       if(mode==='navigation')history.replaceState(null,'','/search?udm=2&q=different');
+     },mode);
+   };
+   await assert.rejects(source.run(target),ControlError,mode);
+   assert.doesNotMatch(await post.list(),/Вставить PNG/,mode);
+   f.onApprove=null;f.deny=false;
+   await source.page.close();
+ }
+ assert.deepEqual(f.events,[]);
+});
+
+test('94 an image changed during native capture is never saved to the transfer buffer',opt,async t=>{
+ const f=await scenario(t),source=await imageResults(f),post=await f.tab('https://social.invalid/race',social);
+ const original=source.wc.capturePage;
+ source.wc.capturePage=async rect=>{
+   const image=await original(rect);
+   await source.page.locator('img').evaluate(async n=>{
+     const c=document.createElement('canvas');c.width=120;c.height=90;
+     c.getContext('2d').fillStyle='blue';c.getContext('2d').fillRect(0,0,120,90);n.src=c.toDataURL();await n.decode();
+   });
+   return image;
+ };
+ await assert.rejects(source.act(imageResult),ControlError);
+ assert.doesNotMatch(await post.list(),/Вставить PNG/);
+});
+
+test('94 a copied Google image crosses authorized room windows into messenger, AI and Figma without sending',opt,async t=>{
+ const f=await scenario(t),source=await imageResults(f);
+ source.row.roomId='images-room';
+ const messenger=await f.tab('https://web.telegram.org/k/#17',tg);
+ const ai=await f.tab(googleUrl,googleFixture());
+ const figma=await f.tab('https://www.figma.com/design/test/image',
+   '<canvas width="160" height="120" tabindex="0"></canvas><div id="layers"></div><script>window.pasted=[];'+
+   'document.querySelector("canvas").addEventListener("paste",e=>{e.preventDefault();'+
+   'window.pasted.push([e.target.tagName,e.clipboardData.files[0].type]);const row=document.createElement("div");'+
+   'row.setAttribute("role","treeitem");row.textContent="Mouse.png";document.querySelector("#layers").append(row);});</script>');
+ for(const [index,dest] of [messenger,ai,figma].entries())dest.row.roomId='destination-room-'+index;
+ await source.act(imageResult);
+ assert.match(await messenger.act(/Вставить PNG .* → Message/),/изображение|Изображение/);
+ await messenger.page.locator('.popup img').evaluate(n=>n.decode());
+ assert.equal(await messenger.page.evaluate(()=>window.sends),0);
+ assert.match(await ai.act(googlePrompt),/Отправка не выполнялась/);
+ await ai.page.waitForFunction(()=>document.querySelector('#preview img')?.naturalWidth===120);
+ assert.deepEqual(await ai.page.evaluate(()=>trace),{clicks:0,pastes:1,files:0});
+ assert.match(await figma.act(/Figma · Вставить PNG на/),/один новый слой/);
+ assert.deepEqual(await figma.page.evaluate(()=>window.pasted),[['CANVAS','image/png']]);
+ assert.deepEqual(f.prompts.map(p=>p.action),['copy','type','type','type']);
+ assert.deepEqual(f.events,[]);
+});
 
 test('87 Google AI supports exactly one in-memory PNG via a single route, then a separate one-use Send',opt,async t=>{
  const f=await scenario(t),{source,tab}=f;

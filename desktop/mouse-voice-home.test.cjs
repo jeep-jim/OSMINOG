@@ -200,26 +200,43 @@ test('a code received through site voice uses the pending 13th window, while del
 test('sleep and disable expire native pairing tickets without revoking the Home grant or interrupting handoff',async t=>{
  const x=await setup(t);x.origin='https://chatgpt.com';x.pendingPairId='chosen';
  const wc=x.tab.view.webContents;wc.getURL=()=>x.origin+'/c/current';
- let copied='',confirmed=0;
- const grant={source:{wc},valid:()=>true,access:{status:()=>({phase:'confirm'}),pairing:()=>({kind:'primary',phase:'confirm'}),matchesPair:code=>code==='123456',confirm:()=>{confirmed++;return true;}}};
- const pairing=createVoicePairing({current:()=>grant,clipboard:{readText:()=>copied,writeText:value=>{copied=value;}},read:async()=> '123456'});
+ // Use the shipped handshake so the local recognizer exercises both primary
+ // and additional-context pairing, rather than a stale access API double.
+ const bank=new (require('./mouse-desktops.cjs').DesktopBank)(null,{},'darwin');
+ x.browser.privateMode=false;x.browser.mouseDesktops.bank=bank;
+ bank.members.chosen=bank.active;bank.current().layout={aiOpen:true,aiId:'chosen',slots:{}};
+ const access=require('./mouse-home-mcp.cjs').grant({browser:x.browser,live:true,
+   options:{aiId:'chosen',scope:'home'},valid:()=>true,emit(){}});
+ const owner={source:{wc},valid:()=>true,access};
+ const original=Buffer.alloc(32,1).toString('base64'),voice=Buffer.alloc(32,2).toString('base64');
+ const primary=await access.run({name:'connect_mouse',binding:original});
+ let code=primary.text.match(/\d{6}/)[0],copied='',confirmed=0;
+ const pairing=createVoicePairing({current:()=>owner,clipboard:{readText:()=>copied,writeText:value=>{copied=value;}},
+   read:async()=>code,connected:()=>{confirmed++;}});
  x.pair=(kind,o)=>pairing.run(kind,o);x.pairReset=pairing.reset;
  await x.enable();await x.wake();await x.command('Маус, скопируй код');
- assert.equal(copied,'123456');assert.equal(confirmed,0,'Copy alone never confirms a pairing');
+ assert.equal(copied,code);assert.equal(confirmed,0,'Copy alone never confirms a pairing');assert.deepEqual(access.pairing(),{kind:'primary',phase:'confirm'});
  const resets=x.pairResets;
  await x.command('Маус, голос','handoff');assert.equal(x.pairResets,resets);
  await x.command('Маус, вставь код','handoff');assert.equal(confirmed,1);
+ assert.equal(access.status().phase,'connected');assert.equal(access.hasBinding(original),true);
+ assert.equal(access.beginContext(),true);
+ const extra=await access.run({name:'connect_mouse',binding:voice});code=extra.text.match(/\d{6}/)[0];
  await x.command('Маус, скопируй код','handoff');
+ assert.equal(copied,code);assert.deepEqual(access.pairing(),{kind:'context',phase:'confirm'});
  await x.command('Маус, стоп','waiting');assert.equal(x.pairResets,resets+1);
  await x.wake();await x.command('Маус, вставь код');
  assert.equal(confirmed,1);assert.match(x.states.at(-1).message,/Сначала скажите/);
+ assert.equal(access.hasBinding(original),true);assert.equal(access.hasBinding(voice),false);
  await x.command('Маус, скопируй код');
  const beforeDisable=x.pairResets;
  await x.request('disable');assert.equal(x.pairResets,beforeDisable+1);assert.equal(x.phase(),'off');
  await x.enable();await x.wake();await x.command('Маус, вставь код');
  assert.equal(confirmed,1);assert.match(x.states.at(-1).message,/Сначала скажите/);
+ assert.equal(access.hasBinding(original),true);assert.equal(access.hasBinding(voice),false);
  // The same Home grant accepts a fresh copy/paste; stale clipboard text alone cannot confirm it.
  await x.command('Маус, скопируй код');await x.command('Маус, вставь код');assert.equal(confirmed,2);
+ assert.equal(access.status().contextCount,2);assert.equal(access.hasBinding(original),true);assert.equal(access.hasBinding(voice),true);
  assert.equal(x.begins.length,0);assert.ok(x.effects.every(e=>e.kind==='voice'));
 });
 test('spoken connect leaves site voice once, waits for the text composer and sends one code request',async t=>{

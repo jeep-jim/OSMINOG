@@ -316,13 +316,21 @@ test('94 PNG ownership never follows a detached file picker or a picker replaced
   for(const timing of ['before-list','during-approval']){
     const page=await f.tab('https://chat.deepseek.com/a/chat/s/picker-'+timing,chat({picker:true}));
     assert.match(await page.act(paste),/PNG прикреплён/);
+    // File ownership is already verified, but the blob preview can still be
+    // loading. Pin Send after decode so this case exercises picker replacement
+    // rather than an image becoming ready between listing and approval.
+    await page.page.locator('form img').evaluate(image=>image.decode());
     const entry=await page.target(send);
     const detach=()=>page.page.evaluate(()=>{
       const picker=document.querySelector('input[type=file]');window.detached=picker;
       picker.replaceWith(picker.cloneNode());document.querySelectorAll('[data-attachment]').forEach(n=>n.remove());
     });
     if(timing==='before-list'){await detach();assert.doesNotMatch(await page.list(),send);}
-    else {f.onApprove=detach;await assert.rejects(page.run(entry),ControlError);f.onApprove=undefined;}
+    else {
+      let approvals=0;f.onApprove=async()=>{approvals++;await detach();};
+      await assert.rejects(page.run(entry),ControlError);f.onApprove=undefined;
+      assert.equal(approvals,1,'The picker must be replaced during approval, after the initial freshness check');
+    }
     assert.equal(await page.page.evaluate(()=>window.detached.files.length),1);assert.equal(await page.page.evaluate(()=>window.sends),0);
   }
   const changed=await f.tab('https://chat.deepseek.com/a/chat/s/changed-preview',chat({picker:true}));

@@ -90,6 +90,28 @@ jobs:
           node --test tools/mouse694-account-upgrade.test.cjs tools/mouse694-update-button.test.cjs
           node --test desktop/mouse-macos-system-icon.test.cjs tools/mouse694-system-icon.test.cjs
           python3 -B -m unittest discover -s tools -p 'test_mouse694_*.py'
+      - name: Check window 13 permissions, progress, web exchanges, incognito, Home access, provider mocks, consent, page translation and the screenshot editor with Chromium
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/mouse94-browser/node_modules/playwright
+          MOUSE_664_CAPTURE_UI_OUTPUT: ${{ runner.temp }}/mouse94-editor
+        run: |
+          npm install --prefix "$RUNNER_TEMP/mouse94-browser" --package-lock=false --ignore-scripts playwright@1.62.1
+          "$RUNNER_TEMP/mouse94-browser/node_modules/.bin/playwright" install chromium
+          export PLAYWRIGHT_EXECUTABLE="$(node -e 'process.stdout.write(require(process.env.PLAYWRIGHT_MODULE).chromium.executablePath())')"
+          test -x "$PLAYWRIGHT_EXECUTABLE"
+          node --test --test-concurrency=1 mouse-messenger-watch.test.cjs mouse-figma-copy.test.cjs mouse-home-transfer.test.cjs mouse-home-capture.test.cjs mouse-home-room-flow.test.cjs
+          node --test --test-concurrency=1 mouse-voice-home.test.cjs mouse-voice-route.test.cjs mouse-voice-ui.test.cjs mouse-voice-target.test.cjs mouse-home-voice-pair.test.cjs
+          node --test --test-concurrency=1 mouse-home-progress.test.cjs mouse-home-mcp.test.cjs mouse-home-chat-adapter.test.cjs mouse-home-chat-runner.test.cjs mouse-orchestration-ui.test.cjs
+          node --test --test-concurrency=1 mouse-private.test.cjs mouse-home-access.test.cjs mouse-home-transport.test.cjs mouse-home-reader.test.cjs mouse-home-access-ui.test.cjs mouse-home-controls.test.cjs mouse-home-native-input.test.cjs mouse-home-provider.test.cjs mouse-home-signin.test.cjs mouse-home-indicator.test.cjs mouse-home-web.test.cjs mouse-ai-address.test.cjs mouse-home-session.test.cjs mouse-home-dialogue.test.cjs mouse-home-extras.test.cjs mouse-home-shell.test.cjs mouse-home-shell-ui.test.cjs mouse-home-shell-settings.test.cjs mouse-home-composer.test.cjs mouse-home-rooms.test.cjs mouse-microphone.test.cjs
+          node --test --test-concurrency=1 mouse-page-translation.test.cjs mouse-translation-language.test.cjs mouse-translation-ui.test.cjs mouse-context-menu.test.cjs
+          node ../tools/mouse664-capture-ui-check.cjs
+      - name: Window 13 Home header and retained permissions
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/mouse94-browser/node_modules/playwright
+        run: |
+          export PLAYWRIGHT_EXECUTABLE="$(node -e 'process.stdout.write(require(process.env.PLAYWRIGHT_MODULE).chromium.executablePath())')"
+          test -x "$PLAYWRIGHT_EXECUTABLE"
+          node --test mouse-home-window13.test.cjs
       - name: Prepare native runtime and package an unpublished arm64 candidate
         run: |
           npm run prepare:runtime
@@ -363,28 +385,6 @@ jobs:
           else
             echo 'MOUSE_GRID_AUDIO no Milena on this runner'
           fi
-      - name: Check window 13 permissions, progress, web exchanges, incognito, Home access, provider mocks, consent, page translation and the screenshot editor with Chromium
-        env:
-          PLAYWRIGHT_MODULE: ${{ runner.temp }}/mouse94-browser/node_modules/playwright
-          MOUSE_664_CAPTURE_UI_OUTPUT: ${{ runner.temp }}/mouse94-editor
-        run: |
-          npm install --prefix "$RUNNER_TEMP/mouse94-browser" --package-lock=false --ignore-scripts playwright@1.62.1
-          "$RUNNER_TEMP/mouse94-browser/node_modules/.bin/playwright" install chromium
-          export PLAYWRIGHT_EXECUTABLE="$(node -e 'process.stdout.write(require(process.env.PLAYWRIGHT_MODULE).chromium.executablePath())')"
-          test -x "$PLAYWRIGHT_EXECUTABLE"
-          node --test --test-concurrency=1 mouse-messenger-watch.test.cjs mouse-figma-copy.test.cjs mouse-home-transfer.test.cjs mouse-home-capture.test.cjs mouse-home-room-flow.test.cjs
-          node --test --test-concurrency=1 mouse-voice-home.test.cjs mouse-voice-route.test.cjs mouse-voice-ui.test.cjs mouse-voice-target.test.cjs mouse-home-voice-pair.test.cjs
-          node --test --test-concurrency=1 mouse-home-progress.test.cjs mouse-home-mcp.test.cjs mouse-home-chat-adapter.test.cjs mouse-home-chat-runner.test.cjs mouse-orchestration-ui.test.cjs
-          node --test --test-concurrency=1 mouse-private.test.cjs mouse-home-access.test.cjs mouse-home-transport.test.cjs mouse-home-reader.test.cjs mouse-home-access-ui.test.cjs mouse-home-controls.test.cjs mouse-home-provider.test.cjs mouse-home-signin.test.cjs mouse-home-indicator.test.cjs mouse-home-web.test.cjs mouse-ai-address.test.cjs mouse-home-session.test.cjs mouse-home-dialogue.test.cjs mouse-home-extras.test.cjs mouse-home-shell.test.cjs mouse-home-shell-ui.test.cjs mouse-home-shell-settings.test.cjs mouse-home-composer.test.cjs mouse-home-rooms.test.cjs mouse-microphone.test.cjs
-          node --test --test-concurrency=1 mouse-page-translation.test.cjs mouse-translation-language.test.cjs mouse-translation-ui.test.cjs mouse-context-menu.test.cjs
-          node ../tools/mouse664-capture-ui-check.cjs
-      - name: Window 13 Home header and retained permissions
-        env:
-          PLAYWRIGHT_MODULE: ${{ runner.temp }}/mouse94-browser/node_modules/playwright
-        run: |
-          export PLAYWRIGHT_EXECUTABLE="$(node -e 'process.stdout.write(require(process.env.PLAYWRIGHT_MODULE).chromium.executablePath())')"
-          test -x "$PLAYWRIGHT_EXECUTABLE"
-          node --test mouse-home-window13.test.cjs
       - name: Check native tools before binding
         run: python3 -B ../tools/mouse694-prepare.py --verify
       - name: Bind exact package bytes to all independently checked installed proofs

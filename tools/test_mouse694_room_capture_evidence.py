@@ -50,6 +50,37 @@ def image(width, height, rows, filter_type=0):
     return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', header) + chunk(b'IDAT', zlib.compress(encoded)) + chunk(b'IEND', b'')
 
 
+def native_input_fixture():
+    """Synthetic proof shape for refusal tests; never an installed execution."""
+    state = {'clicks': 0, 'checkbox': False, 'radioAlpha': True, 'radioBeta': False,
+             'selected': 'first', 'selectedIndex': 0, 'edit': 'abcdef'}
+    steps = []
+
+    def event(target, kind, button=-1, detail=0, key=''):
+        return {'target': target, 'type': kind, 'trusted': True, 'button': button, 'detail': detail, 'key': key}
+
+    def click(target, detail=1):
+        return [event(target, kind, 0, detail) for kind in ('mousedown', 'mouseup', 'click')]
+
+    def add(name, events, **updates):
+        state.update(updates)
+        steps.append({'name': name, 'events': events, 'state': deepcopy(state), 'repeatedDenied': True})
+
+    add('click', click('native-click'), clicks=1)
+    add('checkbox-on', click('native-checkbox') + [event('native-checkbox', kind) for kind in ('input', 'change')], checkbox=True)
+    add('checkbox-off', click('native-checkbox') + [event('native-checkbox', kind) for kind in ('input', 'change')], checkbox=False)
+    add('radio', click('native-radio-beta') + [event('native-radio-beta', kind) for kind in ('input', 'change')],
+        radioAlpha=False, radioBeta=True)
+    add('select', [event('native-select', kind) for kind in ('input', 'change')], selected='second', selectedIndex=1)
+    add('hover', [event('native-hover', 'mouseenter', 0)])
+    add('context-menu', [event('native-menu', 'contextmenu', 2)])
+    add('double-click', click('native-double') + click('native-double', 2) + [event('native-double', 'dblclick', 0, 2)])
+    add('edit-end', [event('native-edit', kind, key='End') for kind in ('keydown', 'keyup')])
+    add('edit-backspace', [event('native-edit', 'keydown', key='Backspace'), event('native-edit', 'input'),
+                           event('native-edit', 'keyup', key='Backspace')], edit='abcde')
+    return {'fixtureSite': 'DeepSeek', 'steps': steps, 'sendsBefore': 3, 'sendsAfter': 3}
+
+
 class NativeRoomEvidence(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -121,7 +152,8 @@ class NativeRoomEvidence(unittest.TestCase):
                                  'textSha256': hashlib.sha256(long_text.encode()).hexdigest(),
                                  'textEcho': True, 'textAndImageEcho': True, 'imageOnlyEcho': True,
                                  'sends': 3, 'repeatedSendDenied': True, 'clearText': True,
-                                 'removeAttachment': True, 'clearAll': True}}
+                                 'removeAttachment': True, 'clearAll': True},
+                    'nativeInput': native_input_fixture()}
         self.witness = {**deepcopy(self.envelope),
                         'installed': {name: {'size': 1000, 'sha256': self.installed[field]} for name, field in
                                       [('executable', 'executableSha256'), ('asar', 'asarSha256'), ('nativeAddon', 'nativeAddonSha256')]},
@@ -156,7 +188,63 @@ class NativeRoomEvidence(unittest.TestCase):
         result = self.verify()
         self.assertTrue(result['passed'])
         self.assertFalse(result['physicalUserDeviceVerified'])
+        self.assertTrue(result['nativePageInputVerified'])
         self.assertEqual(result['preview'], self.preview_identity)
+
+    def test_native_input_ledger_cannot_be_omitted_from_an_otherwise_valid_installed_proof(self):
+        del self.raw['nativeInput']
+        self.persist()
+        with self.assertRaisesRegex(ValueError, 'Native page input'):
+            self.verify()
+
+    def test_native_input_requires_trusted_events_actual_effects_and_consumed_handles(self):
+        for mutation in ('untrusted', 'missing-events', 'missing-down', 'extra-click', 'checkbox-effect',
+                         'checkbox-change', 'radio-effect', 'select-effect', 'select-change', 'hover-click',
+                         'context-button', 'double-count', 'edit-key', 'edit-effect', 'edit-input',
+                         'replay', 'sent', 'missing-step', 'reordered'):
+            report = deepcopy(self.raw['nativeInput'])
+            rows = {row['name']: row for row in report['steps']}
+            if mutation == 'untrusted':
+                rows['click']['events'][0]['trusted'] = False
+            elif mutation == 'missing-events':
+                rows['click']['events'] = []
+            elif mutation == 'missing-down':
+                rows['click']['events'] = rows['click']['events'][1:]
+            elif mutation == 'extra-click':
+                rows['click']['events'].append(deepcopy(rows['click']['events'][-1]))
+            elif mutation == 'checkbox-effect':
+                rows['checkbox-on']['state']['checkbox'] = False
+            elif mutation == 'checkbox-change':
+                rows['checkbox-off']['events'] = [event for event in rows['checkbox-off']['events'] if event['type'] != 'change']
+            elif mutation == 'radio-effect':
+                rows['radio']['state']['radioAlpha'] = True
+            elif mutation == 'select-effect':
+                rows['select']['state']['selectedIndex'] = 0
+            elif mutation == 'select-change':
+                rows['select']['events'] = [event for event in rows['select']['events'] if event['type'] != 'change']
+            elif mutation == 'hover-click':
+                rows['hover']['events'].append({'target': 'native-hover', 'type': 'click', 'trusted': True,
+                                                'button': 0, 'detail': 1, 'key': ''})
+            elif mutation == 'context-button':
+                rows['context-menu']['events'][0]['button'] = 0
+            elif mutation == 'double-count':
+                rows['double-click']['events'][-1]['detail'] = 1
+            elif mutation == 'edit-key':
+                rows['edit-backspace']['events'][0]['key'] = 'Delete'
+            elif mutation == 'edit-effect':
+                rows['edit-backspace']['state']['edit'] = 'abcdef'
+            elif mutation == 'edit-input':
+                rows['edit-backspace']['events'] = [event for event in rows['edit-backspace']['events'] if event['type'] != 'input']
+            elif mutation == 'replay':
+                rows['click']['repeatedDenied'] = False
+            elif mutation == 'sent':
+                report['sendsAfter'] = 4
+            elif mutation == 'missing-step':
+                report['steps'].pop()
+            else:
+                report['steps'][0], report['steps'][1] = report['steps'][1], report['steps'][0]
+            with self.subTest(mutation=mutation), self.assertRaises(ValueError):
+                evidence.verify_native_input(report)
 
     def test_missing_denial_or_native_read_cannot_be_replaced_by_passed_flag(self):
         for mutation in ('guard', 'read', 'layout'):

@@ -41,7 +41,7 @@ function pageControls(op,makeComposer) {
     if (!/^image\/(?:png|jpe?g|gif|webp|avif|bmp)$/i.test(document.contentType)||
         document.body.childElementCount!==1||!(image instanceof HTMLImageElement)||image.src!==location.href)return null;
   }
-  const selectors = 'a[href],button,input,textarea,[role=button i],[role=link i],[role=menuitem i],[role=treeitem i],[role=option i],[role=tab i],[role=checkbox i],[contenteditable],.chatlist-chat,.ListItem.chat-item-clickable';
+  const selectors = 'a[href],button,input,textarea,select,[role=button i],[role=link i],[role=menuitem i],[role=menuitemcheckbox i],[role=menuitemradio i],[role=treeitem i],[role=option i],[role=tab i],[role=checkbox i],[role=radio i],[role=switch i],[role=row i],[role=listitem i],[contenteditable],[tabindex]:not([tabindex="-1"]),[draggable=true],.chatlist-chat,.ListItem.chat-item-clickable,.row-clickable,.btn-menu-item';
   const blocked = '[disabled],[inert],[hidden],[aria-disabled=true i],[aria-hidden=true i],[readonly],[aria-readonly=true i],fieldset:disabled,details:not([open]),iframe,object,embed';
   const privateFields = 'input[type=password i],input[type=file i],input[type=number i],input[type=tel i],' +
     'input[autocomplete*=password i],[autocomplete*=one-time i],[autocomplete^="cc-" i]';
@@ -86,8 +86,13 @@ function pageControls(op,makeComposer) {
     const tag=node.localName;
     const edit=(tag==='input' && ['search','text'].includes(node.type)) || tag==='textarea' ||
       (node.hasAttribute('contenteditable') && node.isContentEditable);
-    if (!edit && (tag==='input' || node.isContentEditable || node.querySelector('input,textarea,select,[contenteditable]'))) return null;
+    const toggle=tag==='input'&&['checkbox','radio'].includes(node.type);
+    const choose=tag==='select'&&!node.multiple&&node.options.length>0&&node.options.length<=80;
+    if (!edit && ((tag==='input'&&!toggle) || tag==='select'&&!choose || node.isContentEditable ||
+        !choose&&node.querySelector('input,textarea,select,[contenteditable]'))) return null;
     const form=node.form || node.closest('form,[role=form i]');
+    const modal=node.closest('dialog,[role=dialog i]');
+    if(modal&&modal.querySelector('input[type=password i],[autocomplete*=one-time i],[autocomplete^="cc-" i]'))return null;
     // A comment composer can share a form with an empty, hidden file picker.
     // Never target that picker, or compose over a pending local attachment.
     if (form && ([...form.querySelectorAll(privateFields)].some(field=>!edit||!field.matches('input[type=file i]')||
@@ -100,12 +105,14 @@ function pageControls(op,makeComposer) {
     const meta=['aria-label','placeholder','title','name','autocomplete','inputmode','id','class'].map(k=>node.getAttribute(k)||'');
     if (protectedField.test(meta.join(' ').replace(/([a-z])([A-Z])/g,'$1 $2')) ||
         (edit && /^(?:numeric|decimal|tel)$/i.test(meta[5]))) return null;
-    if (edit) {
+    let labelled='';
+    if (edit||toggle||choose) {
       const labels=[...(node.labels||[])];
       for (const id of (node.getAttribute('aria-labelledby')||'').split(/\s+/).slice(0,8)) {
         if (id) labels.push(document.getElementById(id));
       }
       if (labels.some(label=>label && protectedField.test(label.innerText||''))) return null;
+      labelled=labels.filter(Boolean).map(captionText).filter(Boolean).join(' ');
     }
     const rect=node.getBoundingClientRect();
     if (rect.bottom<=0 || rect.right<=0 || rect.top>=innerHeight || rect.left>=innerWidth || !visible(node)) return null;
@@ -115,9 +122,10 @@ function pageControls(op,makeComposer) {
     // Name only the actual send state. Never infer it from a child icon.
     const mode=telegram&&!edit&&sendMode(node);
     if(mode==='blocked')return null;
-    const caption=(mode==='send'?'Отправить':text || meta[0] || meta[1] || meta[2] || (edit?'Поле ввода':'')).replace(/\s+/g,' ').trim();
+    const caption=(mode==='send'?'Отправить':text || meta[0] || meta[1] || meta[2] || labelled || (edit?'Поле ввода':'')).replace(/\s+/g,' ').trim();
     if (!caption || caption.length>320 || protectedField.test(caption+' '+text)) return null;
-    return {kind:edit?'type':'click',caption,href:link?.href || '',tag,fieldType:node.type || '',formAction:form?.action||''};
+    return {kind:choose?'select':edit?'type':'click',caption,href:link?.href || '',tag,fieldType:node.type || '',formAction:form?.action||'',
+      ...(toggle?{checked:node.checked,indeterminate:node.indeterminate}:{})};
   }
   // Telegram alternates the page title while there are unread messages.
   // A title alone is neither a recipient nor a reason to relax other sites.
@@ -388,8 +396,8 @@ function pageControls(op,makeComposer) {
     const d=globalThis[draftKey];
     return !!d && d.id===op.draftId && d.url===location.href && same(d.pin,pin) && matchesDraft(pin,op.draftText);
   }
-  // The trusted process owns the transferable bytes. Each listing still pins
-  // concrete nodes in this isolated world. No renderer sees the OS clipboard.
+  // The trusted process owns the transferable bytes. Each listing pins nodes
+  // or exact image resources in this isolated world. No renderer sees the OS clipboard.
   const popup='.popup-new-media,.popup-send-photo';
   const mediaKey='__mouseStagedPhoto';
   function source(n){
@@ -399,6 +407,53 @@ function pageControls(op,makeComposer) {
     const r=n.getBoundingClientRect();
     if(Math.min(r.width,r.height)<16)return;
     return JSON.stringify([n.currentSrc||'',Number(n.width),Number(n.height),n.naturalWidth,n.naturalHeight,r.x,r.y,r.width,r.height]);
+  }
+  function imageIdentity(n){
+    if(!(n instanceof HTMLImageElement))return;
+    const link=n.closest('a[href]');
+    let context=link?.href||'',full='';
+    try{
+      const result=new URL(context);
+      if(['https://www.google.com','https://google.com'].includes(location.origin)&&
+         result.origin===location.origin&&result.pathname==='/imgres'){
+        const original=new URL(result.searchParams.get('imgurl')||'');
+        if(['https:','http:'].includes(original.protocol)){
+          full=original.href;
+          // Google can rewrite tracking parameters while a result is visible.
+          // Only the original image and its referring page identify this result.
+          context=JSON.stringify([full,result.searchParams.get('imgrefurl')||'']);
+        }
+      }
+    }catch{}
+    const picture=n.parentElement instanceof HTMLPictureElement?n.parentElement:null;
+    const inputs=JSON.stringify([n.src,n.getAttribute('srcset')||'',picture?
+      [...picture.querySelectorAll('source')].map(s=>[s.srcset,s.media,s.type]):[]]);
+    return {url:n.currentSrc||n.src,inputs,context,full,alt:n.alt};
+  }
+  function sameImage(pin,n,rebound=false){
+    if(!source(n))return false;
+    const now=imageIdentity(n);
+    if(!now||rebound&&(now.context!==pin.context||now.alt!==pin.alt))return false;
+    // Layout, decoded size and responsive resource selection are not identity.
+    // A changed src is accepted only for the exact original resource already
+    // named by this Google result; an unrelated replacement still fails closed.
+    return now.url===pin.url||now.inputs===pin.inputs||
+      !!pin.full&&now.full===pin.full&&now.context===pin.context&&now.url===pin.full;
+  }
+  function imageNode(entry){
+    const previous=entry.ref.deref();
+    if(previous?.isConnected)return sameImage(entry.image,previous)?previous:null;
+    let match=null,count=0;
+    // Virtualized results may replace the DOM node. Rebind only one visible
+    // image with the pinned resource and context, in this same document.
+    for(const n of document.images){
+      if(++count>4000||Date.now()>=op.until)return null;
+      if(!sameImage(entry.image,n,true))continue;
+      if(match)return null;
+      match=n;
+    }
+    if(match)entry.ref=new WeakRef(match);
+    return match;
   }
   function selection(){
     const s=getSelection();
@@ -438,7 +493,8 @@ function pageControls(op,makeComposer) {
     for(let i=0;i<5;i++)for(let j=0;j<5;j++){
       if(!n.contains(document.elementFromPoint(l+(width-1)*i/4,t+(height-1)*j/4)))return false;
     }
-    return {x:l,y:t,width,height};
+    return {x:l,y:t,width,height,...(n instanceof HTMLImageElement?{
+      imageSource:JSON.stringify([n.currentSrc,n.naturalWidth,n.naturalHeight])}: {})};
   }
   function pointerPlan(n,points){
     if(!(n instanceof HTMLCanvasElement)||!source(n)||!Array.isArray(points)||points.length<1||points.length>32||
@@ -465,6 +521,31 @@ function pageControls(op,makeComposer) {
     if(!nativePoints.every(p=>hit({x:p.x/op.zoom,y:p.y/op.zoom})))return false;
     return {points:path,nativePoints};
   }
+  function elementPoint(n){
+    if(!describe(n)||!Number.isFinite(op.zoom)||op.zoom<=0||op.zoom>5)return false;
+    const box=n.getBoundingClientRect(),left=Math.max(0,box.left),top=Math.max(0,box.top);
+    const width=Math.min(innerWidth,box.right)-left,height=Math.min(innerHeight,box.bottom)-top;
+    // A row can contain a separate mute/menu button. Pick an actual part of
+    // the requested control, never an independently actionable descendant.
+    for(const [a,b] of [[.5,.5],[.2,.5],[.8,.5],[.5,.2],[.5,.8]]){
+      const x=Math.round((left+width*a)*op.zoom),y=Math.round((top+height*b)*op.zoom);
+      const hit=document.elementFromPoint(x/op.zoom,y/op.zoom),inner=hit?.closest(selectors);
+      if(hit&&n.contains(hit)&&(!inner||inner===n||!n.contains(inner)))
+        return {x,y,box:[box.x,box.y,box.width,box.height,innerWidth,innerHeight]};
+    }
+    return false;
+  }
+  const selectState=n=>({nodes:[...n.options],signature:JSON.stringify([...n.options].map(o=>
+    [o.label,o.value,o.disabled,o.hidden,o.parentElement?.localName==='optgroup'&&o.parentElement.disabled,
+      getComputedStyle(o).display,getComputedStyle(o).visibility]))});
+  const sameSelect=(n,s)=>{
+    if(!s||!n?.isConnected||n.localName!=='select'||n.multiple)return false;
+    const now=selectState(n);
+    return now.signature===s.signature&&now.nodes.length===s.nodes.length&&now.nodes.every((o,i)=>o===s.nodes[i]);
+  };
+  const enabledOption=o=>!o.disabled&&!o.hidden&&!o.parentElement?.disabled&&
+    getComputedStyle(o).display!=='none'&&getComputedStyle(o).visibility==='visible';
+  const editValue=n=>typeof n?.value==='string'?n.value:n?.textContent;
   // Google Search and AI Mode share a host and can even share a path.
   // Authorize only a single, empty AI prompt, never an ordinary search,
   // a Lens upload, a result link, or a page-selected file.
@@ -697,7 +778,7 @@ function pageControls(op,makeComposer) {
     const pickers=selectors;
     const locked=aiLocked();
     const prompt=googlePage&&op.imageTransfer&&!locked&&aiPin();
-    const rows=[];
+    const rows=[],virtual=[];
     if(op.transfer)for(const item of composerBridge?.entries()||[]){state.nodes.push(item.target);rows.push(item.row);}
     let candidates=locked||telegram&&document.querySelector(popup)?[]:document.querySelectorAll(pickers);
     // Search results often consume the first 100 controls. Keep the one
@@ -706,7 +787,7 @@ function pageControls(op,makeComposer) {
     else{
       // Keep the composer reachable after a long transcript or chat list.
       // This changes ordering only; every element still passes describe().
-      const priority=[...candidates].filter(n=>n.matches('textarea,[contenteditable]')||telegram&&n.matches(mainButton));
+      const priority=[...candidates].filter(n=>n.matches('textarea,[contenteditable],[role=menuitem i],[role=menuitemcheckbox i],[role=menuitemradio i],.btn-menu-item,.row-clickable,.chatlist-chat,.ListItem.chat-item-clickable')||telegram&&n.matches(mainButton));
       const preferred=new Set(priority);
       candidates=[...priority,...Array.prototype.slice.call(candidates,0,3999).filter(n=>!preferred.has(n))];
     }
@@ -715,15 +796,38 @@ function pageControls(op,makeComposer) {
       const node=candidates[i], item=describe(node);
       if (!item) continue;
       if(op.transfer&&composerBridge?.owns(node))continue;
+      if(item.kind==='select'){
+        if(!op.nativeInput)continue;
+        const selection=selectState(node);
+        for(let index=0;index<node.options.length&&rows.length<100;index++){
+          const option=node.options[index],label=option.label.replace(/\s+/g,' ').trim();
+          if(!enabledOption(option)||!label||label.length>140||protectedField.test(label))continue;
+          state.nodes.push({ref:new WeakRef(node),signature:JSON.stringify(item),role:'selectOption',selection,
+            selectedIndex:node.selectedIndex,option:index});
+          rows.push({kind:'click',caption:'Выбрать «'+label+'» · '+item.caption,role:'selectOption'});
+        }
+        continue;
+      }
       const editor=telegram && item.kind==='type' && node.matches(compose);
       const send=telegram && item.kind==='click' && (node.matches(mainButton) || /^(?:отправить|send)$/iu.test(item.caption));
       if (editor && (node!==state.pin?.input || !matchesDraft(state.pin,''))) continue;
       if (send && (!bound || !onlySend(state.pin,node))) continue;
       const google=prompt&&prompt.input===node&&!aiOccupied(prompt.box)?prompt:null;
-      state.nodes.push({ref:new WeakRef(node),signature:JSON.stringify(item),editor,send,google});
+      const descriptor={ref:new WeakRef(node),signature:JSON.stringify(item),editor,send,google};
+      state.nodes.push(descriptor);
       rows.push(editor?{...item,telegramEditor:true}:googlePage?
-        {...item,googlePage:true,upload:google?(google.picker?'file':'paste'):''}:item);
+        {...item,googlePage:true,upload:google?(google.picker?'file':'paste'):''}:({...item,nativeClick:!!op.nativeInput&&!send&&item.kind==='click'}));
+      if(op.nativeInput&&!editor&&!send&&!google&&!composerBridge?.owns(node)){
+        const add=(role,caption,kind='click')=>virtual.push({target:{...descriptor,role,
+          ...(role==='elementKey'?{initialValue:editValue(node)}:{})},row:{kind,caption:caption+' · '+item.caption,role}});
+        // Keyboard editing never submits a chat or crosses to another field.
+        if(item.kind==='type')add('elementKey','Клавиша в поле','type');
+        else if(!['checkbox','radio'].includes(node.type)&&!node.matches('[type=submit],a[href]')){
+          add('elementHover','Навести на');add('elementMenu','Контекстное меню');add('elementDouble','Двойной клик');
+        }
+      }
     }
+    for(const item of virtual){state.nodes.push(item.target);rows.push(item.row);}
     // Diagnostic contains no draft, URL, chat name or peer ID.
     if(telegram&&op.draftId&&!state.nodes.some(n=>n.send)){
       state.nodes.push({diagnostic:true}); // Keep subsequent transfer target indices aligned.
@@ -743,16 +847,17 @@ function pageControls(op,makeComposer) {
         if(r.width<(n instanceof SVGSVGElement?48:16)||r.height<(n instanceof SVGSVGElement?48:16)||r.bottom<=0||r.right<=0||r.x>=innerWidth||r.y>=innerHeight)continue;
         const signature=source(n);
         if(!signature)continue;
-        const data={signature,ref:new WeakRef(n)},canvas=n instanceof HTMLCanvasElement;
+        const data={signature,ref:new WeakRef(n),image:imageIdentity(n)},canvas=n instanceof HTMLCanvasElement;
         const alt=(n.alt||n.getAttribute('title')||n.getAttribute('aria-label')||'').replace(/\s+/g,' ').trim().slice(0,36);
         const name=(canvas?'холст':'изображение')+' №'+(++count)+' '+Math.round(r.width)+'×'+Math.round(r.height)+(alt?' · '+alt:'');
         add('click','Скопировать '+name,'picture',data);
         if(canvas)add('type','Скопировать область · '+name+' · [x,y,w,h] %','crop',data);
         if(canvas&&figma&&op.imageTransfer)add('click','Figma · Вставить PNG на '+name,'canvasPaste',data);
-        if(canvas&&figma){
-          add('type','Figma · Нажать на '+name+' · [x,y] в %','canvasClick',data);
-          add('type','Figma · Меню '+name+' · [x,y] в %','canvasMenu',data);
-          add('type','Figma · Перетащить на '+name+' · [[x,y],[x,y]] в %','canvasDrag',data);
+        if(canvas&&op.nativeInput){
+          const prefix=figma?'Figma · ':'';
+          add('type',prefix+'Нажать на '+name+' · [x,y] в %','canvasClick',data);
+          add('type',prefix+'Меню '+name+' · [x,y] в %','canvasMenu',data);
+          add('type',prefix+'Перетащить на '+name+' · [[x,y],[x,y]] в %','canvasDrag',data);
         }
       }
       if((telegram||googlePage)&&op.photoId){
@@ -771,19 +876,25 @@ function pageControls(op,makeComposer) {
   }
   const state=globalThis[key];
   if (!state || state.token!==op.token || state.doc!==document || state.url!==location.href) return false;
-  const entry=state.nodes[op.index], node=entry?.ref?.deref();
+  const entry=state.nodes[op.index];
+  let node=entry?.ref?.deref();
   const valid=()=>{
     if (Date.now()>op.until || state.doc!==document || state.url!==location.href) return false;
     if(entry?.composer)return composerBridge?.matches(entry)===true;
     if(entry?.role==='photoSend')return entry.m.verified===true&&mediaReady(entry.m);
     if (state.pin && !same(state.pin,chat())) return false;
-    if (state.title!==document.title && !(state.pin && notification.test(state.title) && notification.test(document.title))) return false;
+    if (!entry?.image && state.title!==document.title && !(state.pin && notification.test(state.title) && notification.test(document.title))) return false;
     if (op.index===-1) return true;
     if (!entry) return false;
+    if(entry.role==='selectOption')return sameSelect(node,entry.selection)&&
+      (entry.nativeStarted||node.selectedIndex===entry.selectedIndex)&&
+      JSON.stringify(describe(node))===entry.signature&&enabledOption(node.options[entry.option]);
+    if(entry.role==='elementKey'&&!entry.nativeStarted&&editValue(node)!==entry.initialValue)return false;
     if(entry.role==='selection'){
       const s=selection();
       return !!s&&s.start===entry.sel.start&&s.end===entry.sel.end&&s.text===entry.sel.text;
     }
+    if(entry.role==='picture'&&entry.image){node=imageNode(entry);return !!node;}
     if(['picture','crop','canvasPaste','canvasClick','canvasMenu','canvasDrag'].includes(entry.role))return source(node)===entry.signature;
     if(op.googlePaste&&(!entry.google||!aiSame(entry.google)||aiOccupied(entry.google.box)))return false;
     if (entry.editor && !matchesDraft(state.pin,'')) return false;
@@ -793,6 +904,23 @@ function pageControls(op,makeComposer) {
   };
   if (!valid()) return false;
   if (op.command==='check') return true;
+  if(op.command==='native-point')return elementPoint(node);
+  if(op.command==='native-focus'&&['elementKey','selectOption'].includes(entry?.role)){
+    node.focus({preventScroll:true});
+    if(document.activeElement!==node||!valid()||!elementPoint(node))return false;
+    entry.nativeStarted=true;
+    if(entry.role==='elementKey')return true;
+    const enabled=[...node.options].map((o,i)=>enabledOption(o)?i:-1).filter(i=>i>=0);
+    const from=enabled.indexOf(node.selectedIndex),to=enabled.indexOf(entry.option);
+    if(to<0)return false;
+    if(from===to)return {keys:[]};
+    const keys=from<0?['Home',...Array(to).fill('Down')]:
+      Array(Math.abs(to-from)).fill(to>from?'Down':'Up');
+    return {keys:['Space',...keys,'Return']};
+  }
+  if(op.command==='native-focus-check')return document.activeElement===node&&!!elementPoint(node);
+  if(op.command==='native-select-result')return entry?.role==='selectOption'&&
+    document.activeElement===node&&node.selectedIndex===entry.option;
   if(op.command==='pointer-check'&&['canvasClick','canvasMenu','canvasDrag'].includes(entry?.role))return pointerPlan(node,op.points);
   if (op.command==='screen-check'&&(entry?.role==='crop'||entry?.role==='picture'))return capture(node);
   if (op.command!=='run') return false;
@@ -929,6 +1057,14 @@ async function invoke(wc, data) {
 }
 
 const NAMES={click:'Кнопка или ссылка',type:'Поле ввода',scroll:'Прокрутка',back:'Назад',forward:'Вперёд',reload:'Обновить',navigate:'Открыть сайт'};
+const EDIT_KEYS=Object.freeze({
+  ArrowLeft:{keyCode:'Left'},ArrowRight:{keyCode:'Right'},ArrowUp:{keyCode:'Up'},ArrowDown:{keyCode:'Down'},
+  Home:{keyCode:'Home'},End:{keyCode:'End'},Backspace:{keyCode:'Backspace'},Delete:{keyCode:'Delete'},
+  'Shift+ArrowLeft':{keyCode:'Left',modifiers:['shift']},'Shift+ArrowRight':{keyCode:'Right',modifiers:['shift']},
+  SelectAll:{keyCode:'A',modifiers:[process.platform==='darwin'?'meta':'control']},
+  Undo:{keyCode:'Z',modifiers:[process.platform==='darwin'?'meta':'control']},
+  Redo:{keyCode:'Z',modifiers:[process.platform==='darwin'?'meta':'control','shift']}
+});
 // Native-only entrypoint. A tool result, Telegram message, or page script
 // cannot create, retarget, or approve a subscription. A failed send is terminal.
 const watching=new WeakMap();
@@ -1125,9 +1261,81 @@ function createControls({resolve,approve,extras,roomCapture}) {
       if(JSON.stringify(await check())!==stamp)reject(UNAVAILABLE);
       await wc.sendInputEvent({type:'mouseUp',...last,button,clickCount:1});down=false;
       extras.record();
-      return 'Mouse передал '+(item.role==='canvasDrag'?'перетаскивание':item.role==='canvasMenu'?'правый клик':'клик')+' выбранному холсту Figma. Проверьте состояние редактора.';
+      return 'Mouse передал '+(item.role==='canvasDrag'?'перетаскивание':item.role==='canvasMenu'?'правый клик':'клик')+' выбранному холсту. Проверьте состояние редактора.';
     }finally{
       if(down)try{if(current(row,session)===wc)await wc.sendInputEvent({type:'mouseUp',...last,button,clickCount:1});}catch{}
+      sessions.delete(wc);
+    }
+  }
+  async function nativeElement(row,wc,session,item,op,value){
+    const zoom=wc.getZoomFactor(),expires=Math.min(op.until,Date.now()+7000);
+    const inputFrame=wc.mainFrame,inputURL=wc.getURL(),inputProcess=inputFrame?.processId,inputRoute=inputFrame?.routingId;
+    if(typeof wc.sendInputEvent!=='function'||!(zoom>0&&zoom<=5))reject(DENIED);
+    const fresh=()=>{current(row,session);if(Date.now()>=expires||wc.getZoomFactor()!==zoom)reject(UNAVAILABLE);};
+    // A release is cleanup for an event already dispatched. Revoking a grant
+    // cancels new input, but must not strand a pressed button/key in the same
+    // renderer. Never release into a replacement document or another view.
+    const sameInputDocument=()=>!wc.isDestroyed()&&!wc.isLoadingMainFrame()&&wc.getURL()===inputURL&&
+      wc.mainFrame===inputFrame&&!inputFrame.detached&&inputFrame.processId===inputProcess&&inputFrame.routingId===inputRoute;
+    const run=async command=>{fresh();const result=await invoke(wc,{...op,zoom,command});fresh();return result;};
+    const point=async()=>{
+      const p=await run('native-point');
+      if(!p||!Number.isInteger(p.x)||!Number.isInteger(p.y)||p.x<0||p.y<0||p.x>163840||p.y>163840||
+        !Array.isArray(p.box)||p.box.length!==6||p.box.some(v=>!Number.isFinite(v)))reject(UNAVAILABLE);
+      return p;
+    };
+    let down=false,button='left';
+    try{
+      const initial=await point(),stamp=JSON.stringify(initial);
+      wc.focus?.();
+      if(JSON.stringify(await point())!==stamp)reject(UNAVAILABLE);
+      if(['elementKey','selectOption'].includes(item.role)){
+        const focused=await run('native-focus');
+        const keys=item.role==='selectOption'?focused?.keys:[EDIT_KEYS[value]];
+        if(!focused||!Array.isArray(keys)||keys.length>82||keys.some(k=>item.role==='selectOption'?
+          !['Space','Home','Up','Down','Return'].includes(k):!k))reject(UNAVAILABLE);
+        for(const key of keys){
+          if(await run('native-focus-check')!==true)reject(UNAVAILABLE);
+          const input=typeof key==='string'?{keyCode:key}:key;
+          let pressed=false;
+          try{
+            await wc.sendInputEvent({type:'keyDown',...input});pressed=true;
+            if(await run('native-focus-check')!==true)reject(UNAVAILABLE);
+            await wc.sendInputEvent({type:'keyUp',...input});pressed=false;
+          }finally{
+            if(pressed)try{if(sameInputDocument())await wc.sendInputEvent({type:'keyUp',...input});}catch{}
+          }
+        }
+        if(item.role==='selectOption'&&await run('native-select-result')!==true)
+          reject('Выбор значения не подтверждён. Проверьте список; действие не повторяется.');
+        extras?.record();
+        return item.role==='selectOption'?'Выбранный вариант подтверждён в списке.':
+          'Клавиша передана выбранному полю. Проверьте состояние текста.';
+      }
+      await wc.sendInputEvent({type:'mouseMove',x:initial.x,y:initial.y});
+      if(item.role==='elementHover'){
+        fresh();extras?.record();return 'Наведение передано выбранному элементу. Запросите элементы появившегося меню заново.';
+      }
+      button=item.role==='elementMenu'?'right':'left';
+      for(let count=1;count<=(item.role==='elementDouble'?2:1);count++){
+        if(JSON.stringify(await point())!==stamp)reject(UNAVAILABLE);
+        await wc.sendInputEvent({type:'mouseDown',x:initial.x,y:initial.y,button,clickCount:count});down=true;
+        if(JSON.stringify(await point())!==stamp)reject(UNAVAILABLE);
+        await wc.sendInputEvent({type:'mouseUp',x:initial.x,y:initial.y,button,clickCount:count});down=false;
+      }
+      // sendInputEvent enqueues input. Flush the original renderer before
+      // the next controls request; the click may legitimately change its URL
+      // or replace the menu. This barrier performs no second input/action.
+      if(!wc.isDestroyed()&&wc.mainFrame===inputFrame)
+        await invoke(wc,{...op,zoom,command:'check'}).catch(()=>false);
+      extras?.record();
+      return 'Mouse передал '+(item.role==='elementDouble'?'двойной клик':item.role==='elementMenu'?'правый клик':'клик')+
+        ' выбранному элементу. Проверьте результат в окне или запросите его заново.';
+    }finally{
+      // Release only inside the original WebContents. If the page covered or
+      // replaced the target after mouseDown, cancel outside its content; a
+      // release at the old pixel could activate a different newly shown UI.
+      if(down)try{if(sameInputDocument())await wc.sendInputEvent({type:'mouseUp',x:-1,y:-1,button,clickCount:1});}catch{}
       sessions.delete(wc);
     }
   }
@@ -1183,21 +1391,29 @@ function createControls({resolve,approve,extras,roomCapture}) {
   }
   async function copyTarget(row,wc,session,op,role){
     clear();
-    const result=await invoke(wc,{...op,command:'run'});
-    current(row,session);
-    if(role==='selection')return store(row,wc,{text:result});
-    if(result?.png)return store(row,wc,{png:Buffer.from(result.png,'base64')});
-    if(!result||!['width','height','x','y'].every(k=>Number.isSafeInteger(result[k])&&result[k]>=0))reject(UNAVAILABLE);
-    const zoom=wc.getZoomFactor();
-    const rect=Object.fromEntries(['width','height','x','y'].map(k=>[k,Math.round(result[k]*zoom)]));
-    if(!rect.width||!rect.height||rect.width*rect.height>16000000||zoom<=0)reject(DENIED);
-    const image=await wc.capturePage(rect);
-    current(row,session);
-    if(image.isEmpty()||zoom!==wc.getZoomFactor())reject(UNAVAILABLE);
-    const confirm=await invoke(wc,{...op,command:'screen-check',screenOnly:true});
-    current(row,session);
-    if(!confirm||['width','height','x','y'].some(k=>confirm[k]!==result[k]))reject(UNAVAILABLE);
-    return store(row,wc,{png:image.toPNG()});
+    for(let attempt=0;attempt<3;attempt++){
+      const result=await invoke(wc,{...op,command:'run'});
+      current(row,session);
+      if(role==='selection')return store(row,wc,{text:result});
+      if(result?.png)return store(row,wc,{png:Buffer.from(result.png,'base64')});
+      if(!result||!['width','height','x','y'].every(k=>Number.isSafeInteger(result[k])&&result[k]>=0))reject(UNAVAILABLE);
+      const zoom=wc.getZoomFactor();
+      const rect=Object.fromEntries(['width','height','x','y'].map(k=>[k,Math.round(result[k]*zoom)]));
+      if(!rect.width||!rect.height||rect.width*rect.height>16000000||zoom<=0)reject(DENIED);
+      const image=await wc.capturePage(rect);
+      current(row,session);
+      if(image.isEmpty()||zoom!==wc.getZoomFactor())reject(UNAVAILABLE);
+      const confirm=await invoke(wc,{...op,command:'screen-check',screenOnly:true});
+      current(row,session);
+      if(confirm&&['width','height','x','y'].every(k=>confirm[k]===result[k])&&confirm.imageSource===result.imageSource)
+        return store(row,wc,{png:image.toPNG()});
+      // A reflow during an image read may be retried without another action or
+      // approval. Each attempt resolves the same image and verifies fresh pixels;
+      // no obsolete screenshot enters the transfer buffer.
+      if(!result.imageSource||!confirm?.imageSource||attempt===2)reject(UNAVAILABLE);
+      await new Promise(resolve=>setTimeout(resolve,40));
+      current(row,session);
+    }
   }
   async function exclusive(task) {
     if (busy) reject(BUSY);
@@ -1216,10 +1432,11 @@ function createControls({resolve,approve,extras,roomCapture}) {
       if (draft && draft.row!==row) drafts.delete(wc);
       const clip=held(),stage=photos.get(wc);
       if(stage&&(!clip||stage.clipId!==clip.id||stage.row!==row||Date.now()>=stage.until))photos.delete(wc);
-      const rows=await invoke(wc,{command:'list',token:session.token,transfer:!!extras,imageTransfer:!!clip?.png,photoId:photos.get(wc)?.id,...drafts.get(wc)?.binding});
+      const nativeInput=typeof wc.sendInputEvent==='function'&&typeof wc.getZoomFactor==='function';
+      const rows=await invoke(wc,{command:'list',token:session.token,transfer:!!extras,nativeInput,imageTransfer:!!clip?.png,photoId:photos.get(wc)?.id,...drafts.get(wc)?.binding});
       current(row,session);
       if (!Array.isArray(rows)) reject(UNAVAILABLE);
-      const lines=[];
+      const lines=[],optional=[];
       const capture=visibleRoom(row);
       if(capture){
         const roomName=clean(row.room,60).replace(/^Стол (\d+)$/, 'Комната $1')||'текущая комната';
@@ -1256,9 +1473,10 @@ function createControls({resolve,approve,extras,roomCapture}) {
         const figmaCopy=!!extras&&kind==='click'&&['www.figma.com','figma.com'].includes(row.site)&&
           /^(?:copy as png|с?копировать как png)(?:\s|$)/iu.test(label);
         if(item.role==='photoSend'&&!photos.has(wc)||item.composerPicture&&!photos.get(wc)?.composer)continue;
-        session.targets.set(name,{index,kind,description,role:item.role,composer:item.composer===true,composerPicture:item.composerPicture===true,figmaCopy,
+        session.targets.set(name,{index,kind,description,role:item.role,nativeClick:item.nativeClick===true,composer:item.composer===true,composerPicture:item.composerPicture===true,figmaCopy,
           ...(item.role==='canvasPaste'?{clipId:clip?.id}:{}),photoId:photos.get(wc)?.id});
-        lines.push(name+' · '+kind+' · '+description);
+        (['elementHover','elementMenu','elementDouble','elementKey'].includes(item.role)?optional:lines)
+          .push(name+' · '+kind+' · '+description);
         if(clip&&kind==='type'&&(!item.role||item.role==='composer-input')&&(!clip.png||item.tag!=='input'||item.fieldType==='text')&&
            (!clip.png||!['www.figma.com','figma.com'].includes(row.site))&&
            (!clip.png||row.site!=='web.telegram.org'||item.telegramEditor)&&(!clip.png||!item.googlePage||item.upload)){
@@ -1279,8 +1497,17 @@ function createControls({resolve,approve,extras,roomCapture}) {
         session.targets.set(name,{...extra,index:-1,extra:true});
         lines.push(name+' · '+extra.kind+' · '+extra.description);
       }
+      // The relay accepts at most 26 000 UTF-16 characters, including its
+      // trusted header. Preserve existing page/image/Mouse commands before
+      // optional pointer aliases, and never retain an undisclosed handle.
+      const output=[];let size=0,omitted=0;
+      for(const line of [...lines,...optional]){
+        if(size+line.length+1<=24000){output.push(line);size+=line.length+1;}
+        else{omitted++;const name=line.match(/^(c\d+) · /)?.[1];if(name)session.targets.delete(name);}
+      }
+      if(omitted)output.push('Mouse · Часть элементов не поместилась в ответ. Прокрутите нужную область или закройте лишнее меню и запросите элементы заново.');
       session.ready=true;
-      return lines.join('\n') || 'Нет доступных кнопок или полей на экране.';
+      return output.join('\n') || 'Нет доступных кнопок или полей на экране.';
     });
   }
   async function perform(row,{action,target='',value=''}={}) {
@@ -1290,6 +1517,7 @@ function createControls({resolve,approve,extras,roomCapture}) {
       current(row,session);
       if (typeof action!=='string'||!Object.hasOwn(NAMES,action)||typeof target!=='string'||typeof value!=='string') reject(DENIED);
       const item=session.targets.get(target);
+      if(item?.role==='elementKey'&&!Object.hasOwn(EDIT_KEYS,value))reject(DENIED);
       if (action==='click'||action==='type') {
         if (!item || item.kind!==action) reject(UNAVAILABLE);
         const multiline=item.composer&&item.role==='composer-input'||item.extra&&item.textPolicy==='note';
@@ -1326,7 +1554,10 @@ function createControls({resolve,approve,extras,roomCapture}) {
       current(row,session);
       session.ready=false;
       const pointerAction=['canvasClick','canvasMenu','canvasDrag'].includes(item?.role);
-      const approval=item?.telegramSend||sending||composerSending?'send':pointerAction?(item.role==='canvasDrag'?'draw':'click'):item?.composer||item?.paste||item?.role==='canvasPaste'?'type':item?.role||item?.figmaCopy?'copy':extra?item.action:action;
+      const elementAction=item?.nativeClick&&!item?.figmaCopy||['elementHover','elementMenu','elementDouble','elementKey','selectOption'].includes(item?.role);
+      const approval=item?.telegramSend||sending||composerSending?'send':pointerAction?(item.role==='canvasDrag'?'draw':'click'):
+        elementAction?(['elementKey','selectOption'].includes(item.role)?'type':'click'):
+        item?.composer||item?.paste||item?.role==='canvasPaste'?'type':item?.role||item?.figmaCopy?'copy':extra?item.action:action;
       const allowed=await approve({site:row.site,title:clean(row.title,140),action:approval,
         target:item?.description||NAMES[action],value:clip?.text||clip?.label||dest||value,...(extra&&item.proposal?{proposal:item.proposal}:{})});
       if (allowed!==true) reject(CANCELLED);
@@ -1336,6 +1567,7 @@ function createControls({resolve,approve,extras,roomCapture}) {
       if (destination(wc,action,value)!==dest) reject(UNAVAILABLE);
       if(clip&&held()!==clip)reject(UNAVAILABLE);
       if(pointerAction)return pointCanvas(row,wc,session,item,op,value);
+      if(elementAction)return nativeElement(row,wc,session,item,op,value);
       if(item?.composer){
         try{
           const receiptId=randomBytes(20).toString('hex');

@@ -21,6 +21,13 @@ ABA = ('moveABA', 'visibilityABA', 'maskABA', 'orderABA', 'detachABA')
 NEUTRAL = [242, 242, 242, 255]
 LIMITS = {'text': 26000, 'preview': 262144, 'side': 1024, 'pixels': 1048576,
           'plain': 393216, 'cipher': 524312, 'http': 525336}
+NATIVE_STEPS = ('click', 'checkbox-on', 'checkbox-off', 'radio', 'select',
+                'hover', 'context-menu', 'double-click', 'edit-end', 'edit-backspace')
+NATIVE_TARGETS = frozenset(('native-click', 'native-hover', 'native-menu', 'native-double',
+                            'native-checkbox', 'native-radio-alpha', 'native-radio-beta',
+                            'native-select', 'native-edit'))
+NATIVE_EVENTS = frozenset(('mousedown', 'mouseup', 'click', 'dblclick', 'contextmenu',
+                           'mouseenter', 'keydown', 'keyup', 'input', 'change'))
 
 
 def need(value, reason):
@@ -56,6 +63,78 @@ def execution_identity(raw, source, execution):
          (source['sha'], source['runId'], source['attempt']), 'Room capture source execution differs')
     need(raw.get('execution') == {'source': execution['sha'], 'run': execution['runId'],
                                   'attempt': execution['attempt']}, 'Room capture native execution differs')
+
+
+def verify_native_input(report):
+    """Require page-observed trusted input and effects from the installed app."""
+    need(isinstance(report, dict) and set(report) == {'fixtureSite', 'steps', 'sendsBefore', 'sendsAfter'}
+         and report['fixtureSite'] == 'DeepSeek' and integer(report['sendsBefore'], 3, 3)
+         and integer(report['sendsAfter'], 3, 3), 'Native page input or unchanged sent history is missing')
+    steps = report['steps']
+    need(isinstance(steps, list) and len(steps) == len(NATIVE_STEPS)
+         and all(isinstance(row, dict) for row in steps)
+         and [row.get('name') for row in steps] == list(NATIVE_STEPS),
+         'Native page input steps are missing, duplicated or reordered')
+    state = {'clicks': 0, 'checkbox': False, 'radioAlpha': True, 'radioBeta': False,
+             'selected': 'first', 'selectedIndex': 0, 'edit': 'abcdef'}
+    for row in steps:
+        name, events, observed = row['name'], row.get('events'), row.get('state')
+        need(set(row) == {'name', 'events', 'state', 'repeatedDenied'} and row['repeatedDenied'] is True,
+             'Native input handle replay was not rejected: ' + name)
+        need(isinstance(events, list) and 1 <= len(events) <= 60, 'Native input event ledger is missing: ' + name)
+        for event in events:
+            need(isinstance(event, dict) and set(event) == {'target', 'type', 'trusted', 'button', 'detail', 'key'}
+                 and event['target'] in NATIVE_TARGETS and event['type'] in NATIVE_EVENTS
+                 and event['trusted'] is True and integer(event['button'], -1, 2)
+                 and integer(event['detail'], 0, 4) and isinstance(event['key'], str) and len(event['key']) <= 32,
+                 'Native input contains an untrusted or invalid event: ' + name)
+
+        def matches(target, kind, **fields):
+            return [event for event in events if event['target'] == target and event['type'] == kind
+                    and all(event[key] == value for key, value in fields.items())]
+
+        if name in ('click', 'checkbox-on', 'checkbox-off', 'radio'):
+            target = {'click': 'native-click', 'checkbox-on': 'native-checkbox',
+                      'checkbox-off': 'native-checkbox', 'radio': 'native-radio-beta'}[name]
+            need(all(len(matches(target, kind, button=0, detail=1)) == 1 for kind in ('mousedown', 'mouseup', 'click')),
+                 'Native pointer press/release/click is missing or duplicated: ' + name)
+            if name == 'click':
+                state['clicks'] = 1
+            elif name.startswith('checkbox'):
+                state['checkbox'] = name == 'checkbox-on'
+                need(len(matches(target, 'input')) == len(matches(target, 'change')) == 1,
+                     'Native checkbox input/change events are missing: ' + name)
+            else:
+                state.update(radioAlpha=False, radioBeta=True)
+                need(len(matches(target, 'input')) == len(matches(target, 'change')) == 1,
+                     'Native radio input/change events are missing')
+        elif name == 'select':
+            state.update(selected='second', selectedIndex=1)
+            need(matches('native-select', 'input') and matches('native-select', 'change'),
+                 'Native select input/change events are missing')
+        elif name == 'hover':
+            need(matches('native-hover', 'mouseenter') and not any(event['type'] == 'click' for event in events),
+                 'Native hover was missing or replaced by a click')
+        elif name == 'context-menu':
+            need(len(matches('native-menu', 'contextmenu', button=2)) == 1,
+                 'Native context-menu event is missing or has the wrong button')
+        elif name == 'double-click':
+            need(len(matches('native-double', 'dblclick', button=0, detail=2)) == 1
+                 and len(matches('native-double', 'click', button=0, detail=1)) == 1
+                 and len(matches('native-double', 'click', button=0, detail=2)) == 1,
+                 'Native double click sequence is missing or duplicated')
+        else:
+            key = 'End' if name == 'edit-end' else 'Backspace'
+            need(len(matches('native-edit', 'keydown', key=key)) == 1
+                 and len(matches('native-edit', 'keyup', key=key)) == 1,
+                 'Native field editing key was not delivered once: ' + name)
+            if name == 'edit-backspace':
+                state['edit'] = 'abcde'
+                need(len(matches('native-edit', 'input')) == 1, 'Native Backspace input event is missing')
+        need(isinstance(observed, dict) and set(observed) == set(state)
+             and integer(observed['clicks'], 0, 1) and integer(observed['selectedIndex'], 0, 2)
+             and all(type(observed[key]) is bool for key in ('checkbox', 'radioAlpha', 'radioBeta'))
+             and observed == state, 'Native page input effect differs: ' + name)
 
 
 def png(path, maximum):
@@ -268,6 +347,7 @@ def verify_native(raw, witness, keychain, installed, source, execution, director
                                 'sends': 3, 'repeatedSendDenied': True, 'clearText': True,
                                 'removeAttachment': True, 'clearAll': True},
          'Native composer text, image, echo, duplicate or clear regression is missing')
+    verify_native_input(raw.get('nativeInput'))
     return preview
 
 
@@ -298,6 +378,7 @@ def verify(directory, installed, source, execution, tree):
     return {'passed': True, 'fixtureOnly': True, 'physicalUserDeviceVerified': False,
             'nativeRoomPixelsVerified': True, 'statusLayoutRaceVerified': True,
             'nativeRegionPixelsVerified': True, 'nativeComposerFixtureVerified': True,
+            'nativePageInputVerified': True,
             'relayImageContractVerified': True, 'preview': preview}
 
 

@@ -69,8 +69,31 @@ const deepseekBody=`<style>body{margin:12px;font:15px sans-serif}textarea{displa
 <main data-conversation-id="native94-owned"><div id="messages"></div>
 <form data-composer><textarea aria-label="Message DeepSeek" placeholder="Message DeepSeek"></textarea><div id="preview"></div>
 <button type="button" aria-label="Send message">Send</button></form></main>
+<section id="native-input-probes" hidden>
+<div><button id="native-click" type="button" aria-label="Native click probe">Native click probe</button>
+<button id="native-hover" type="button" aria-label="Native hover probe">Native hover probe</button>
+<button id="native-menu" type="button" aria-label="Native menu probe">Native menu probe</button>
+<button id="native-double" type="button" aria-label="Native double probe">Native double probe</button></div>
+<p><label><input id="native-checkbox" type="checkbox" aria-label="Native checkbox probe">Native checkbox probe</label></p>
+<p><label><input id="native-radio-alpha" type="radio" name="native-choice" aria-label="Native radio alpha" checked>Native radio alpha</label>
+<label><input id="native-radio-beta" type="radio" name="native-choice" aria-label="Native radio beta">Native radio beta</label></p>
+<p><label>Native select probe <select id="native-select" aria-label="Native select probe"><option value="first">First option</option><option value="second">Second option</option><option value="third">Third option</option></select></label></p>
+<p><label>Native edit probe <input id="native-edit" type="text" aria-label="Native edit probe" value="abcdef"></label></p>
+</section>
 <script>
  window.sent=0;window.pastes=0;window.sentReplies=[];
+ window.nativeInputEvents=[];window.nativeClickCount=0;
+ for(const node of document.querySelectorAll('#native-input-probes [id]')){
+  for(const type of ['mousedown','mouseup','click','dblclick','contextmenu','mouseenter','keydown','keyup','input','change']){
+   node.addEventListener(type,event=>{
+    window.nativeInputEvents.push({target:node.id,type:event.type,trusted:event.isTrusted,
+     button:Number.isInteger(event.button)?event.button:-1,detail:Number.isInteger(event.detail)?event.detail:0,
+     key:typeof event.key==='string'?event.key:''});
+    if(node.id==='native-menu'&&event.type==='contextmenu')event.preventDefault();
+   });
+  }
+ }
+ document.querySelector('#native-click').addEventListener('click',()=>window.nativeClickCount++);
  const input=document.querySelector('textarea'),preview=document.querySelector('#preview'),messages=document.querySelector('#messages');
  input.addEventListener('paste',event=>{
   const file=event.clipboardData.files[0];if(event.clipboardData.files.length!==1||file.type!=='image/png')return;
@@ -361,6 +384,61 @@ async function main(){
  facts.composer={fixtureSite:'DeepSeek',textLength:longText.length,textSha256:sha(Buffer.from(longText)),
   textEcho:true,textAndImageEcho:true,imageOnlyEcho:true,sends:3,repeatedSendDenied:true,
   clearText:true,removeAttachment:true,clearAll:true};
+ // Exercise ordinary page controls through the same MCP handles. The owned
+ // page records browser-delivered events; a DOM .click() or dispatchEvent()
+ // cannot substitute for trusted input from the installed WebContents.
+ facts.stage='native-input';
+ await deepseek.executeJavaScript(`document.querySelector('main').hidden=true;document.querySelector('#native-input-probes').hidden=false;true`);
+ await ready('deepseek');win.focus();
+ const nativeState=()=>deepseek.executeJavaScript(`({events:window.nativeInputEvents.slice(),state:{
+  clicks:window.nativeClickCount,checkbox:document.querySelector('#native-checkbox').checked,
+  radioAlpha:document.querySelector('#native-radio-alpha').checked,radioBeta:document.querySelector('#native-radio-beta').checked,
+  selected:document.querySelector('#native-select').value,selectedIndex:document.querySelector('#native-select').selectedIndex,
+  edit:document.querySelector('#native-edit').value}})`);
+ const nativeSteps=[];
+ facts.nativeInput={fixtureSite:'DeepSeek',steps:nativeSteps,
+  sendsBefore:await deepseek.executeJavaScript('window.sent'),sendsAfter:await deepseek.executeJavaScript('window.sent')};
+ const nativeStep=async(name,pattern,kind='click',value)=>{
+  facts.stage='native-input-'+name;
+  await deepseek.executeJavaScript('window.nativeInputEvents=[];true');
+  const step=await pick('deepseek',pattern,kind,value),reply=await invoke('act_on_window',step);
+  await ready('deepseek');
+  const observed=await nativeState();
+  const row={name,...observed,repeatedDenied:false};nativeSteps.push(row);
+  facts.nativeInput.sendsAfter=await deepseek.executeJavaScript('window.sent');save();
+  assert.equal(reply.failed,false,reply.text);
+  assert.ok(observed.events.length>0&&observed.events.every(event=>event.trusted===true),'Untrusted or missing native events');
+  assert.equal((await invoke('act_on_window',step)).failed,true);
+  assert.deepEqual(await nativeState(),observed,'A consumed input handle delivered a duplicate event');
+  row.repeatedDenied=true;save();return row;
+ };
+ const hasEvent=(row,target,type)=>row.events.some(event=>event.target===target&&event.type===type&&event.trusted===true);
+ const click=await nativeStep('click',/ · click · Native click probe$/);
+ assert.equal(click.state.clicks,1);
+ for(const type of ['mousedown','mouseup','click'])assert.ok(hasEvent(click,'native-click',type));
+ const checked=await nativeStep('checkbox-on',/ · click · Native checkbox probe$/);
+ assert.equal(checked.state.checkbox,true);assert.ok(hasEvent(checked,'native-checkbox','change'));
+ const unchecked=await nativeStep('checkbox-off',/ · click · Native checkbox probe$/);
+ assert.equal(unchecked.state.checkbox,false);assert.ok(hasEvent(unchecked,'native-checkbox','change'));
+ const radio=await nativeStep('radio',/ · click · Native radio beta$/);
+ assert.equal(radio.state.radioAlpha,false);assert.equal(radio.state.radioBeta,true);
+ assert.ok(hasEvent(radio,'native-radio-beta','change'));
+ const chosen=await nativeStep('select',/ · click · Mouse · Выбрать «Second option» · Native select probe$/);
+ assert.equal(chosen.state.selected,'second');assert.equal(chosen.state.selectedIndex,1);
+ assert.ok(hasEvent(chosen,'native-select','input'));assert.ok(hasEvent(chosen,'native-select','change'));
+ const hover=await nativeStep('hover',/ · click · Mouse · Навести на · Native hover probe$/);
+ assert.ok(hasEvent(hover,'native-hover','mouseenter'));
+ const context=await nativeStep('context-menu',/ · click · Mouse · Контекстное меню · Native menu probe$/);
+ assert.ok(hasEvent(context,'native-menu','contextmenu'));
+ const double=await nativeStep('double-click',/ · click · Mouse · Двойной клик · Native double probe$/);
+ assert.ok(hasEvent(double,'native-double','dblclick'));
+ const end=await nativeStep('edit-end',/ · type · Mouse · Клавиша в поле · Native edit probe$/,'type','End');
+ assert.ok(hasEvent(end,'native-edit','keydown'));assert.equal(end.state.edit,'abcdef');
+ const erase=await nativeStep('edit-backspace',/ · type · Mouse · Клавиша в поле · Native edit probe$/,'type','Backspace');
+ assert.ok(hasEvent(erase,'native-edit','keydown'));assert.ok(hasEvent(erase,'native-edit','input'));
+ assert.equal(erase.state.edit,'abcde');assert.equal(await deepseek.executeJavaScript('window.sent'),3);
+ facts.nativeInput.sendsAfter=await deepseek.executeJavaScript('window.sent');save();
+ console.log('MOUSE_694_NATIVE_INPUT_OK',{steps:nativeSteps.length,trusted:true});
  bank.active=room.id;layout(rectangles);await Promise.all(sources.map(ready));
  // Every rejection below happens around a genuine capturePage promise. No
  // replacement bitmap or successful negative action is manufactured.
