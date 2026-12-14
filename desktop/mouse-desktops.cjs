@@ -6,6 +6,7 @@ const Modes=require('./mouse/modes.js');
 const {DesktopPreviews}=require('./mouse-desktop-previews.cjs');
 const {DesktopSurfaces}=require('./mouse-surfaces.cjs');
 const {randomUUID,createHash}=require('node:crypto');
+const {homeShellGuard}=require('./mouse-home-native-guard.cjs');
 const KEY='mouseDesktopsV1',MAX_DESKS=5,HISTORY_LIMIT=30,HISTORY_BYTES=512*1024;
 const layoutKeys=['tree','slots','pinnedPanes','active','tabOrder','aiOpen','aiWidth','aiPreviewRatio','aiId','aiSessions','mode','presetTabs'];
 // Retired profile keys must never become global preferences when layout fields change.
@@ -447,12 +448,21 @@ async function install({browser,store,ipcMain,trusted,win,powerMonitor,screen,pl
   }
   if(action==='open-room-slot'){if(platform!=='darwin')throw Error('Unknown desktop action');return serial(()=>openRoomSlot(event,args,home));}
   if(!['switch','add','rename','apply-mode','previews','remember-preview','move-tab','detach-preview','close-tab','pin-pane','history-state','undo','redo','restore-layout'].includes(action))throw Error('Unknown desktop action');
+  if(args.homeShell!==undefined&&(action!=='pin-pane'||typeof args.pinned!=='boolean'))throw Error('Недопустимое действие Mouse');
+  const shellPinCheck=action==='pin-pane'?homeShellGuard(args,()=>browser.mouseDesktops?.homeShell,args.pinned?'window:pin':'window:unpin',{id:args.id,pane:args.pane}):null;
   // Validate a mode before accepting any accompanying preferences.
   const mode=action==='apply-mode'?Modes.get(args.mode):null;
   const run=async()=>{
    if(disposed||browser.disposed)throw Error('Рабочее пространство закрыто');
    home?.check();
+   shellPinCheck?.();
    if(args.from&&args.from!==bank.active)throw Error('Рабочий стол уже изменился');
+   if(shellPinCheck){
+    // The scoped native command may only change this pin. Do not apply any
+    // accompanying renderer layout, history or preferences to other panes.
+    bank.pinPane(args.pane,args.pinned,args.id);await persist();shellPinCheck();
+    browser.emit();return{state:state(),preferences:bank.preferences()};
+   }
    const tabs=rawLiveState().tabs;
    if(action==='history-state')return bank.historyState(bank.active,true);
    // An invalid history ID must not accept or checkpoint accompanying edits.

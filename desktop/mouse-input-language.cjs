@@ -2,6 +2,7 @@
 // Local OS input-source metadata and one-use, consent-bound page corrections.
 // Text is neither persisted nor logged. Guest documents get no callable API.
 const {randomUUID}=require('node:crypto');
+const {homeShellGuard}=require('./mouse-home-native-guard.cjs');
 const CONTROL='mouse:input-language',STATE='mouse:input-language-state',SUGGESTION='mouse:input-suggestion';
 const PROPOSAL='mouse:input-correction-proposal',GEOMETRY='mouse:input-correction-geometry',COMMAND='mouse:input-correction-command',RESULT='mouse:input-correction-result',FOCUS='mouse:input-focus';
 const TOKEN=/^[a-f\d]{8}-[a-f\d]{4}-4[a-f\d]{3}-[89ab][a-f\d]{3}-[a-f\d]{12}$/i;
@@ -28,18 +29,20 @@ function createAdapter({platform=process.platform,env=process.env,native,load=()
   if(platform==='linux'&&(env.WAYLAND_DISPLAY||env.XDG_SESSION_TYPE==='wayland'))return unavailable(platform,'wayland-unavailable');
   try{const addon=module();if(typeof addon?.inputLanguageState!=='function')return unavailable(platform,'native-service-unavailable');return cleanState(addon.inputLanguageState(windowHandle()),platform);}catch{return unavailable(platform,'input-sources-unavailable');}
  }
- async function select(id){
-  const before=state();if(!before.available)return{...before,ok:false};
+ async function select(id,{check=()=>{}}={}){
+  check();const before=state();check();if(!before.available)return{...before,ok:false};
   if(typeof id!=='string'||!before.layouts.some(item=>item.id===id))return{...before,ok:false,reason:'input-source-not-installed'};
   if(before.currentId===id)return{...before,ok:true};
-  let requested=false;try{requested=module()?.selectInputLanguage(windowHandle(),id)===true;}catch{}
+  check();let requested=false;try{requested=module()?.selectInputLanguage(windowHandle(),id)===true;}catch{}
   if(!requested)return{...state(),ok:false,reason:'input-source-selection-rejected'};
   // Windows posts to the focused UI thread; read back the actual OS result.
   // A successful request alone is never presented as a completed switch.
   for(let attempt=0;attempt<10;attempt++){
+   check();
    const value=state();if(value.available&&value.currentId===id)return{...value,ok:true};
    await wait(50);
   }
+  check();
   return{...state(),ok:false,reason:'input-source-selection-unconfirmed'};
  }
  return{state,select};
@@ -168,9 +171,12 @@ function install({win,ipcMain,trusted,getBrowser,isTransition=()=>false,platform
    return{ok:true};
   }
   if(action==='select'){
-   if(!plain(args)||Object.keys(args).some(key=>key!=='id')||typeof args.id!=='string'||args.id.length>512)throw Error('Invalid input source');
+   if(!plain(args)||Object.keys(args).some(key=>!['id','homeShell'].includes(key))||typeof args.id!=='string'||args.id.length>512)throw Error('Invalid input source');
+   const guard=homeShellGuard(args,()=>getBrowser()?.mouseDesktops?.homeShell,'input-language:select');
+   const check=guard?()=>{if(!live())throw Error('Input language is unavailable during a browser transition');guard();}:undefined;
    if(win.isFocused?.()===false)return{...adapter.state(),ok:false,reason:'native-window-unfocused'};
-   focusTarget();const value=await adapter.select(args.id);refresh();return value;
+   if(check)check();else focusTarget();
+   const value=await adapter.select(args.id,check?{check}:undefined);check?.();refresh();return value;
   }
   if(!['accept','reject'].includes(action)||!plain(args)||Object.keys(args).some(key=>key!=='token')||!TOKEN.test(args.token||''))throw Error('Invalid input correction action');
   const record=current;if(!record||record.token!==args.token||record.resolve)return{ok:false,reason:'stale-target'};

@@ -57,8 +57,40 @@ async function workspace({store=memory(),privateMode=false,inheritedEngine}={}){
  const browsing=await load('./mouse-browsing.cjs').install({app,win,browser,store,ipcMain,trusted,shell:{},dialog:{},searchEngine:inheritedEngine});
  if(privateMode)for(const method of ['visit','title','input','closed'])browsing.library[method]=()=>null;
  const start=await load('./mouse-start.cjs').install({app,win,browser,store,libraryService:browsing,ipcMain,trusted,dialog:{},privateMode});
- return{browser,browsing,start,store,sent,call:(action,args={})=>handlers.get('mouse:start')({sender:token},action,args)};
+ return{browser,browsing,start,store,sent,call:(action,args={})=>handlers.get('mouse:start')({sender:token},action,args),libraryCall:(action,args={})=>handlers.get('mouse:library')({sender:token},action,args)};
 }
+test('94 native bookmark checks the exact approved window and confirms persistence',async()=>{
+ const w=await workspace(),first=await w.browser.command('open',{url:'https://owned.test/one'}),other=await w.browser.command('open',{url:'https://owned.test/two'});
+ let valid=true;
+ w.browser.mouseDesktops={homeShell:{verify(ticket,command,detail){return valid&&ticket==='owned-ticket'&&command==='window:bookmark'&&detail?.id===first.id;}}};
+ const homeShell={ticket:'owned-ticket'};
+ await assert.rejects(w.libraryCall('bookmark',{id:other.id,homeShell}));
+ assert.equal(w.browsing.library.data.bookmarks.length,0);
+ const result=await w.libraryCall('bookmark',{id:first.id,homeShell});
+ assert.equal(result.url,'https://owned.test/one');assert.equal(w.store.snapshot().quadroLibrary.bookmarks[0].url,result.url);
+ valid=false;await assert.rejects(w.libraryCall('bookmark',{id:other.id,homeShell}));
+ assert.equal(w.browsing.library.data.bookmarks.length,1);
+ await w.browsing.flush();w.browser.dispose();
+});
+test('94 native reopen authorizes only the actual history row and refuses a second history mutation',async()=>{
+ const w=await workspace(),allowed=[];let live=true,registered=false;
+ w.browsing.library.closed('https://history.test/older','Older');w.browsing.library.closed('https://history.test/latest','Latest');
+ w.browser.mouseDesktops={homeShell:{verify:(ticket,id)=>live&&ticket==='reopen-ticket'&&id==='window:reopen',allowReopen(ticket,url){if(registered)return false;registered=true;allowed.push({ticket,url});return true;}}};
+ const args={homeShell:{ticket:'reopen-ticket'},url:'https://renderer.test/unapproved'};
+ const row=await w.libraryCall('reopen',args);assert.equal(row.url,'https://history.test/latest');assert.deepEqual(allowed,[{ticket:'reopen-ticket',url:row.url}]);
+ await assert.rejects(w.libraryCall('reopen',args));assert.deepEqual(w.browsing.library.data.closed.map(x=>x.url),['https://history.test/older']);
+ live=false;await assert.rejects(w.libraryCall('reopen',args));assert.equal(w.browsing.library.data.closed.length,1);
+ assert.equal((await w.libraryCall('reopen')).url,'https://history.test/older');assert.equal(w.browsing.library.data.closed.length,0);
+ await w.browsing.flush();w.browser.dispose();
+});
+test('94 native reopen invalidated during persistence never returns a usable history receipt',async()=>{
+ const w=await workspace();w.browsing.library.closed('https://history.test/latest','Latest');let live=true,allowed=0,release,entered;
+ w.browser.mouseDesktops={homeShell:{verify:()=>live,allowReopen(){allowed++;return true;}}};
+ const barrier=new Promise(resolve=>{release=resolve;}),waiting=new Promise(resolve=>{entered=resolve;}),flush=w.browsing.library.flush.bind(w.browsing.library);
+ w.browsing.library.flush=async()=>{entered();await barrier;return flush();};
+ const reopening=w.libraryCall('reopen',{homeShell:{ticket:'reopen-ticket'}});await waiting;live=false;release();await assert.rejects(reopening);assert.equal(allowed,1);
+ await flush();w.browser.dispose();
+});
 test('real start and browsing wrappers apply one preference to internal home and address navigation',async()=>{
  const w=await workspace();assert.equal((await w.call('get')).search.engine,'google');await w.call('preferences',{searchEngine:'bing'});
  const first=await w.browser.command('open',{url:'address marker'});assert.equal(w.browser.get(first.id).url,resolve('address marker','bing'));

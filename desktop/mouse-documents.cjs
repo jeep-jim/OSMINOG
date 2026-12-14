@@ -36,7 +36,7 @@ async function atomicWrite(file,bytes,before,check=()=>{},onCommit=()=>{}){
  finally{await handle?.close().catch(()=>{});await fs.unlink(temporary).catch(()=>{});}
 }
 class DocumentService{
- constructor({win,dialog,trusted,ipcMain,isPrivate=()=>false,codec,emit,readOnly=false,platform=process.platform,decodeImage}){Object.assign(this,{win,dialog,trusted,isPrivate,readOnly,platform,decodeImage});this.codec=codec;this.records=new Map();this.listeners=new Set();this.epoch=0;this.queue=Promise.resolve();this.disposed=false;this.emit=emit||(()=>{});if(ipcMain)ipcMain.handle('mouse:documents',(event,action,args)=>{trusted(event);return this.handle(action,args);});}
+ constructor({win,dialog,trusted,ipcMain,isPrivate=()=>false,codec,emit,readOnly=false,platform=process.platform,decodeImage,homeShell}){Object.assign(this,{win,dialog,trusted,isPrivate,readOnly,platform,decodeImage,homeShell});this.codec=codec;this.records=new Map();this.listeners=new Set();this.epoch=0;this.queue=Promise.resolve();this.disposed=false;this.emit=emit||(()=>{});if(ipcMain)ipcMain.handle('mouse:documents',(event,action,args)=>{trusted(event);return this.handle(action,args);});}
  zip(){return this.codec||(this.codec=require('./mouse-document-zip.cjs'));}
  describe(r){return{id:r.id,name:r.name,kind:r.kind,size:r.bytes.length,revision:r.revision,dirty:r.dirty,hasSavedCopy:!!r.savedPath,private:r.private,readOnly:this.readOnly||r.kind==='image'};}
  state(){return{documents:[...this.records.values()].map(r=>this.describe(r))};}
@@ -57,10 +57,18 @@ class DocumentService{
   if(used+data.bytes.length+(image?.converted?.length||0)>MAX_TOTAL)throw Error('Закройте другие документы: общий размер открытых файлов ограничен 96 МБ');check();
   return{id:crypto.randomUUID(),name:path.basename(file),kind,originalPath:file,originalHash:data.hash,bytes:data.bytes,archive,image,revision:0,editGeneration:0,dirty:false,draft:null,private:privateMode,savedPath:'',savedHash:''};
  }
- async open(){
-  if(this.disposed)throw Error('Редактор закрыт');if(this.records.size>=MAX_OPEN)throw Error('Сначала закройте один из шести документов');const check=this.openingGuard(),images=this.platform==='darwin'?Object.keys(require('./mouse-document-images.cjs').MIME).map(x=>x.slice(1)):[];
+ homeOpeningGuard(args){
+  if(!Object.hasOwn(args,'homeShell'))return()=>{};
+  const value=args.homeShell,fail=()=>{throw error('MOUSE_DOCUMENT_STALE','Разрешение на открытие документа изменилось.');};
+  if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(key=>key!=='ticket')||typeof value.ticket!=='string'||!value.ticket||value.ticket.length>100)fail();
+  const pending=this.homeShell?.(),ticket=value.ticket;
+  if(!pending||typeof pending.verify!=='function')fail();
+  return()=>{if(this.homeShell?.()!==pending)fail();try{if(pending.verify(ticket,'document:open')!==true)fail();}catch{fail();}};
+ }
+ async open(args={}){
+  if(this.disposed)throw Error('Редактор закрыт');if(this.records.size>=MAX_OPEN)throw Error('Сначала закройте один из шести документов');const check=this.openingGuard(this.homeOpeningGuard(args)),images=this.platform==='darwin'?Object.keys(require('./mouse-document-images.cjs').MIME).map(x=>x.slice(1)):[];check();
   const selected=await this.dialog.showOpenDialog(this.win,{title:'Открыть документ в Mouse',properties:['openFile'],filters:[{name:images.length?'Документы и изображения':'Документы',extensions:['pdf','docx','xlsx','txt','md','csv','tsv','json',...images]},{name:'PDF',extensions:['pdf']},{name:'Word',extensions:['docx']},{name:'Excel',extensions:['xlsx']},...(images.length?[{name:'Изображения',extensions:images}]:[])]});
-  if(selected.canceled||!selected.filePaths?.length)return null;check();const r=await this.selectedFile(selected.filePaths[0],check);check();if(!this.records.has(r.id)){this.records.set(r.id,r);this.changed();}return this.describe(r);
+  check();if(selected.canceled||!selected.filePaths?.length)return null;const r=await this.selectedFile(selected.filePaths[0],check);check();if(!this.records.has(r.id)){this.records.set(r.id,r);this.changed();}return this.describe(r);
  }
  // Host-only entry: never add a path-taking action to the renderer API. Both
  // callers obtain paths from real File objects in the isolated native preload.
@@ -118,7 +126,7 @@ class DocumentService{
   if(this.preparing&&!['state','read','draft'].includes(action))throw Error('Завершите выбор сохранения документов');
   if(action==='release'){const r=this.own(args.id);if(r.dirty)throw Error('Сначала сохраните или закройте документ через его вкладку');this.records.delete(args.id);this.changed();return true;}
   if(!['open','save','confirm-close'].includes(action))throw Error('Неизвестное действие документа');
-  const run=()=>action==='open'?this.open():action==='save'?this.save(args):this.confirmClose(args.id),result=this.queue.then(run);this.queue=result.catch(()=>{});return result;
+  const run=()=>action==='open'?this.open(args):action==='save'?this.save(args):this.confirmClose(args.id),result=this.queue.then(run);this.queue=result.catch(()=>{});return result;
  }
  clear(){this.epoch++;this.records.clear();this.changed();}
  dispose(){if(this.disposed)return;this.clear();this.disposed=true;this.listeners.clear();}

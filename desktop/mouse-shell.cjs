@@ -2,6 +2,8 @@
 // Privileged operations stay in the host. Webpages never receive this bridge.
 const {desktopCapturer,screen,systemPreferences,nativeImage,clipboard,ClipboardItem,dialog}=require('electron');
 const fs=require('node:fs/promises');
+const path=require('node:path'),{randomUUID}=require('node:crypto');
+const {homeShellGuard}=require('./mouse-home-native-guard.cjs');
 const {faviconData}=require('./mouse/favicon.js');
 const {layerGeometry}=require('./mouse/capture-core.js');
 const LIMIT=32*1024*1024;
@@ -81,13 +83,21 @@ async function boundedBody(response,limit){
  try{while(true){const {done,value}=await reader.read();if(done)break;total+=value.length;if(total>limit)throw Error('Icon too large');parts.push(Buffer.from(value))}}finally{await reader.cancel().catch(()=>{})}
  return Buffer.concat(parts);
 }
-async function exportPNG(action,args,parent){
+async function exportPNG(action,args,parent,{homeShell=()=>null}={}){
+  const check=homeShellGuard(args,homeShell,'capture:'+action);
   const data=pngBuffer(args.src),image=nativeImage.createFromBuffer(data);if(image.isEmpty())throw Error('Invalid PNG pixels');
   // Electron44 uses asynchronous MIME ClipboardItems, not removed writeImage().
-  if(action==='copy'){await clipboard.write([new ClipboardItem({'image/png':new Blob([new Uint8Array(data)],{type:'image/png'})})]);await require('./mouse-local-captures.cjs').recordExport(data);return{ok:true}}
+  if(action==='copy'){check?.();await clipboard.write([new ClipboardItem({'image/png':new Blob([new Uint8Array(data)],{type:'image/png'})})]);check?.();await require('./mouse-local-captures.cjs').recordExport(data);check?.();return{ok:true}}
+  check?.();
   const result=await dialog.showSaveDialog(parent,{title:'Сохранить скриншот',defaultPath:'Mouse-'+new Date().toISOString().replace(/[:.]/g,'-')+'.png',filters:[{name:'PNG',extensions:['png']}],properties:['showOverwriteConfirmation']});
+  check?.();
   if(result.canceled||!result.filePath)return{canceled:true};
-  await fs.writeFile(result.filePath,data);await require('./mouse-local-captures.cjs').recordExport(data);return{ok:true};
+  if(check){
+   const temp=path.join(path.dirname(result.filePath),'.mouse-capture-'+randomUUID()+'.tmp');let handle;
+   try{check();handle=await fs.open(temp,'wx',0o600);check();await handle.writeFile(data);check();await handle.sync();await handle.close();handle=null;check();await fs.rename(temp,result.filePath);check();}
+   finally{if(handle)await handle.close();await fs.rm(temp,{force:true}).catch(()=>{});}
+  }else await fs.writeFile(result.filePath,data);
+  check?.();await require('./mouse-local-captures.cjs').recordExport(data);check?.();return{ok:true};
 }
 function install({win,browser,ipcMain,trusted,send,test=false,captureScreen,reuseChrome=null}){
  let captureBusy=false;const icons=new Map();
@@ -125,7 +135,7 @@ function install({win,browser,ipcMain,trusted,send,test=false,captureScreen,reus
   trusted(e);
   if(action==='browser'||action==='screen')return capture(action);
   if(action!=='save'&&action!=='copy')throw Error('Unsupported screenshot action');
-  return exportPNG(action,args,win);
+  return exportPNG(action,args,win,{homeShell:()=>browser.mouseDesktops?.homeShell});
  });
  const isA=input=>input.code==='KeyA'||String(input.key).toLowerCase()==='a';
  const shortcut=(event,input)=>{

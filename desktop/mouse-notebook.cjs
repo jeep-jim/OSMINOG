@@ -2,6 +2,7 @@
 // Explicit, profile-local notes. Never participates in clipboard collection or cloud sync.
 const path=require('node:path'),fs=require('node:fs/promises'),nativeFS=require('node:fs'),{randomUUID}=require('node:crypto');
 const {readPrivateJSON,writePrivateJSON}=require('./mouse-profile-context.cjs');
+const {homeShellGuard}=require('./mouse-home-native-guard.cjs');
 const ID=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
 const MAX_TEXT=1024*1024,MAX_NOTES=200,MAX_BYTES=16*1024*1024;
 const object=value=>value&&typeof value==='object'&&!Array.isArray(value);
@@ -41,28 +42,39 @@ class Notebook{
  remove(id){return this.change(next=>{const found=next.notes.some(n=>n.id===id);next.notes=next.notes.filter(n=>n.id!==id);if(next.ui.active===id)next.ui.active=next.notes[0]?.id||'';return{removed:found};});}
  async flush(){await this.ready;await this.queue;if(this.writeFailure)throw this.writeFailure;}
 }
-async function install({app,win,e,ipcMain,trusted,archive,isPrivate=()=>false}){
+async function install({app,win,e,ipcMain,trusted,archive,isPrivate=()=>false,homeShell=()=>null}){
  const book=new Notebook({directory:app.getPath('userData')});await book.ready;let locked=false,epoch=0,closed=false;
  const available=()=>!closed&&!locked&&!isPrivate(),deny=()=>{if(!available())throw Error('Блокнот доступен в обычном режиме после разблокировки устройства');};
  const emit=type=>{if(!win.isDestroyed()&&!win.webContents.isDestroyed())win.webContents.send('mouse:notebook-event',{type});};
  const guard=()=>{const ticket=epoch;deny();return()=>{deny();if(ticket!==epoch)throw Error('Контекст блокнота изменился');};};
  async function action(command,args={}){
   const valid=guard();
+  const noteId=args.id,revision=args.revision;
+  const scope=homeShellGuard(args,homeShell,command==='copy'?'notebook:copy':command==='export'?'notebook:export-'+args.format:null,{id:noteId});
+  if(scope&&(!ID.test(noteId)||!Number.isSafeInteger(revision)||revision<1||command==='export'&&!['md','txt'].includes(args.format)))throw Error('Некорректная версия выбранной заметки');
+  const validExport=()=>{
+   valid();scope?.();
+   if(scope){
+    const current=book.value.notes.find(note=>note.id===noteId);
+    if(!current||current.revision!==revision)throw Error('Выбранная заметка изменилась. Запросите элементы заново.');
+    book.guardStorage();
+   }
+  };
   if(command==='state'){const result=await book.state();valid();return result;}
   if(command==='get'){const result=await book.get(args.id);valid();return result;}
   if(command==='create'){const result=await book.create({title:args.title||'',text:args.text||''});valid();return result;}
   if(command==='from-archive'){const copy=await archive.preview(args.id);valid();if(copy.type!=='text')throw Error('Для блокнота нужен текст');const result=await book.create({title:copy.title,text:copy.text,sourceId:args.id});valid();return result;}
   if(command==='save'){const result=await book.save(args);valid();return result;}
   if(command==='ui'){const result=await book.setUI(args);valid();return result;}
-  if(command==='copy'){const note=await book.get(args.id);valid();await e.clipboard.writeText(note.text);valid();return{ok:true};}
+  if(command==='copy'){const note=await book.get(noteId);validExport();await e.clipboard.writeText(note.text);validExport();return{ok:true};}
   if(command==='remove'){
    const note=await book.get(args.id);valid();const answer=await e.dialog.showMessageBox(win,{type:'question',message:'Удалить заметку «'+(note.title||'Без названия')+'»?',detail:'Исходная копия из архива останется на месте.',buttons:['Отмена','Удалить заметку'],defaultId:0,cancelId:0});valid();if(answer.response!==1)return{removed:false};const result=await book.remove(note.id);valid();return result;
   }
   if(command==='export'){
-   const note=await book.get(args.id);valid();const extension=args.format==='txt'?'txt':'md',name=(note.title||'Заметка').replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').slice(0,150);
-   const chosen=await e.dialog.showSaveDialog(win,{title:'Сохранить заметку',defaultPath:name+'.'+extension,filters:[{name:extension==='md'?'Markdown':'Текст',extensions:[extension]}],properties:['showOverwriteConfirmation']});valid();if(chosen.canceled||!chosen.filePath)return{canceled:true};
+   const note=await book.get(noteId);validExport();const extension=args.format==='txt'?'txt':'md',name=(note.title||'Заметка').replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').slice(0,150);
+   const chosen=await e.dialog.showSaveDialog(win,{title:'Сохранить заметку',defaultPath:name+'.'+extension,filters:[{name:extension==='md'?'Markdown':'Текст',extensions:[extension]}],properties:['showOverwriteConfirmation']});validExport();if(chosen.canceled||!chosen.filePath)return{canceled:true};
    const temp=path.join(path.dirname(chosen.filePath),'.mouse-note-'+randomUUID()+'.tmp');let handle;
-   try{handle=await fs.open(temp,'wx',0o600);await handle.writeFile(note.text,'utf8');await handle.sync();await handle.close();handle=null;valid();await fs.rename(temp,chosen.filePath);valid();return{ok:true};}finally{if(handle)await handle.close();await fs.rm(temp,{force:true}).catch(()=>{});}
+   try{validExport();handle=await fs.open(temp,'wx',0o600);validExport();await handle.writeFile(note.text,'utf8');validExport();await handle.sync();await handle.close();handle=null;validExport();await fs.rename(temp,chosen.filePath);validExport();return{ok:true};}finally{if(handle)await handle.close();await fs.rm(temp,{force:true}).catch(()=>{});}
   }
   throw Error('Неизвестное действие блокнота');
  }

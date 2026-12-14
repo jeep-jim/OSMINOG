@@ -12,7 +12,7 @@ test('94 candidate retains the application identity, predecessor resources and e
  }
  for(const name of previous.files)assert.ok(candidate.files.includes(name),'Retain packaged '+name);
  assert.equal(candidate.files.filter(name=>name==='native94.cjs').length,1);
- for(const name of ['mouse-home-shell.cjs','mouse-home-composer.cjs'])assert.ok(candidate.files.includes(name),'Package '+name);
+ for(const name of ['mouse-home-shell.cjs','mouse-home-composer.cjs','mouse-home-native-guard.cjs'])assert.ok(candidate.files.includes(name),'Package '+name);
  assert.ok(candidate.files.includes('mouse/**/*'),'Retain the trusted renderer script catalogue');
  assert.equal(candidate.extraMetadata.main,'mouse-main.cjs');
 });

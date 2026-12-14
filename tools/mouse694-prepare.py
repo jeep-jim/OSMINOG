@@ -10,7 +10,7 @@ from pathlib import Path
 import re
 import subprocess
 
-BASE = '04102230169b9534d38f856f273e862c016c488e'
+BASE = 'd09e741f7382c0e78ab330c90fc293f668cd0959'
 PREVIOUS = 'b4baa1637c06eee0fc47db5c9b9577e27e0de3cd'
 DMG92_SHA = '0456360cf6a599076bb7a9fc5c7e77b6ba49cc94deb9c72d5819a02527475a8a'
 DMG92_SIZE = 186358914
@@ -469,7 +469,7 @@ def render(name, original, *, supplemental=None):
                     'desktop/mouse/page-translation.js', 'desktop/mouse/page-translation.css', 'desktop/mouse/index.html',
                     'desktop/mouse-page-translation.test.cjs', 'desktop/mouse-translation-language.test.cjs',
                     'desktop/mouse-translation-ui.test.cjs', 'desktop/mouse-context-menu.test.cjs',
-                    'desktop/mouse-context-menu.cjs', 'desktop/browser.cjs', 'desktop/mouse-desktops.test.cjs',
+                    'desktop/mouse-context-menu.cjs', 'desktop/browser.cjs', 'desktop/browser-state.test.cjs', 'desktop/mouse-desktops.test.cjs',
                     'desktop/mouse/settings-panel.js', 'desktop/mouse/browser.js', 'desktop/mouse/notebook.js',
                     'desktop/mouse/settings-overlay.js', 'desktop/mouse/context-menu.js', 'desktop/mouse/overlays.js',
                     'desktop/mouse-settings.test.cjs', 'desktop/mouse-settings-ui.test.cjs',
@@ -481,6 +481,13 @@ def render(name, original, *, supplemental=None):
                     'desktop/mouse-home-shell-ui.test.cjs', 'desktop/mouse-home-shell-settings.test.cjs',
                     'desktop/mouse-settings.cjs',
                     'desktop/mouse-home-composer.cjs', 'desktop/mouse-home-composer.test.cjs',
+                    'desktop/mouse-home-native-guard.cjs', 'desktop/mouse-home-native-guard.test.cjs',
+                    'desktop/mouse-shell.cjs', 'desktop/mouse-notebook.cjs', 'desktop/mouse-notebook.test.cjs',
+                    'desktop/mouse-documents.cjs', 'desktop/mouse-home-document-guard.test.cjs', 'desktop/mouse-library.cjs',
+                    'desktop/mouse-browsing.cjs', 'desktop/mouse-input-language.cjs', 'desktop/mouse-input-language.test.cjs',
+                    'desktop/mouse-pane-pins.test.cjs', 'desktop/mouse-search.test.cjs',
+                    'desktop/mouse/capture.js',
+                    'desktop/mouse/chrome-surface-settings.js', 'desktop/mouse/documents.js', 'desktop/mouse/input-language-ui.js',
                     'desktop/mouse-home-rooms.cjs', 'desktop/mouse-home-rooms.test.cjs',
                     'desktop/mouse-microphone.cjs', 'desktop/mouse-microphone.test.cjs',
                     'desktop/mouse-668-gesture-smoke.cjs', 'desktop/mouse-home-native-smoke.cjs', 'desktop/mouse-desktops.cjs',

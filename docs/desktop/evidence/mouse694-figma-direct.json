@@ -1,0 +1,148 @@
+{
+  "schema": 1,
+  "version": "6.0.94",
+  "verifiedAt": "2026-12-14T12:50:49Z",
+  "execution": "direct Figma connector",
+  "fileUrl": "https://www.figma.com/design/v08UEnZA6UlJBYpwvc1c0m/AI?node-id=157-2",
+  "fileKey": "v08UEnZA6UlJBYpwvc1c0m",
+  "sessionId": "4e7af8ad-88ea-46c4-a732-e502fefffac7",
+  "beforeVersion": "2432250833145572820",
+  "afterVersion": "2432837375884689822",
+  "wrapperId": "157:2",
+  "createdIds": [
+    "157:2",
+    "157:3",
+    "157:4",
+    "157:5",
+    "157:6",
+    "157:7",
+    "157:8",
+    "157:9",
+    "157:10",
+    "157:11",
+    "157:12",
+    "157:13"
+  ],
+  "counts": {
+    "FRAME": 6,
+    "ELLIPSE": 1,
+    "RECTANGLE": 5
+  },
+  "images": [
+    {
+      "id": "157:5",
+      "parent": "157:3",
+      "name": "Mouse · фото 1",
+      "width": 320,
+      "height": 320,
+      "imageHash": "d2c54a850c94f1d2139386c6174ef138ea7821b6"
+    },
+    {
+      "id": "157:7",
+      "parent": "157:6",
+      "name": "Mouse · фото 2",
+      "width": 320,
+      "height": 320,
+      "imageHash": "69732e4e0b39cb102b63f18f11907e3ef69611ba"
+    },
+    {
+      "id": "157:9",
+      "parent": "157:8",
+      "name": "Mouse · фото 3",
+      "width": 320,
+      "height": 320,
+      "imageHash": "5446e26f3c84628c49d5079d18ad4214a2551d1d"
+    },
+    {
+      "id": "157:11",
+      "parent": "157:10",
+      "name": "Mouse · фото 4",
+      "width": 320,
+      "height": 320,
+      "imageHash": "1fa28539aeefa660d691c2b7670fb863670e6262"
+    },
+    {
+      "id": "157:13",
+      "parent": "157:12",
+      "name": "Mouse · фото 5",
+      "width": 320,
+      "height": 320,
+      "imageHash": "c254f60a94fef6f4d3cbaf95043a5c6036abaa3a"
+    }
+  ],
+  "distinctImages": 5,
+  "maskOkay": true,
+  "originalPreserved": [
+    {
+      "id": "20:2",
+      "unchanged": true
+    },
+    {
+      "id": "63:2",
+      "unchanged": true
+    },
+    {
+      "id": "67:3",
+      "unchanged": true
+    },
+    {
+      "id": "66:2",
+      "unchanged": true
+    },
+    {
+      "id": "67:2",
+      "unchanged": true
+    }
+  ],
+  "method": "direct Figma connector; Mouse and Google-page transfer not exercised",
+  "sources": [
+    {
+      "index": 1,
+      "url": "https://cdn.naturemapr.org/api/species/8696/images/4?height=800&width=800",
+      "mime": "image/jpeg",
+      "size": 511248,
+      "width": 800,
+      "height": 801,
+      "sha256": "d737496f798f54c484eb2e34b45d802c89b19aa0da38ed45c4e28f5c924b77c1"
+    },
+    {
+      "index": 2,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Close-up_of_a_white_mouse_in_an_enclosure.jpg/960px-Close-up_of_a_white_mouse_in_an_enclosure.jpg",
+      "mime": "image/jpeg",
+      "size": 212238,
+      "width": 960,
+      "height": 1280,
+      "sha256": "42fde37dd7da7f03c7bd77e7e8625dcefa9d19eb07e299eaa0dfefab3de2f7c6"
+    },
+    {
+      "index": 3,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/7/76/Mus_musculus_131536695.jpg",
+      "mime": "image/jpeg",
+      "size": 2045207,
+      "width": 2048,
+      "height": 1536,
+      "sha256": "871eb34bc036f7a8ee1eca5e2529a08dea24a898820960ef98af44b34280ada3"
+    },
+    {
+      "index": 4,
+      "url": "https://2.bp.blogspot.com/-7EBMSZAyh-c/VgAo8omijfI/AAAAAAAAKbA/eVeJ9m3khcI/s1600/IMG_6121.JPG",
+      "mime": "image/jpeg",
+      "size": 282468,
+      "width": 1600,
+      "height": 1066,
+      "sha256": "f97fa0151ae77e18478aff6b87ce10cd9aab5ca615fb1f9f5ac8458c8b53f410"
+    },
+    {
+      "index": 5,
+      "url": "https://supremepetfoods.com/wp-content/uploads/2015/08/shutterstock_427832815-1200px-1024x820.jpg",
+      "mime": "image/jpeg",
+      "size": 63618,
+      "width": 1024,
+      "height": 820,
+      "sha256": "9510f6062902f10148dd6ada19d5ba5352a41ee72db27f50a7dbe3dfb6818542"
+    }
+  ],
+  "googlePageTransferVerified": false,
+  "mouseInstalledPathVerified": false,
+  "notes": "Five different external photographs were imported through the direct Figma connector. Sources came from image search, not the user's open Google page. Existing red/green circles and original masked mouse image were read back unchanged. This is not a live Mouse or Voice acceptance."
+}

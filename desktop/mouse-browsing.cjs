@@ -1,6 +1,7 @@
 'use strict';
 const {Library,webURL}=require('./mouse-library.cjs');
 const {randomUUID}=require('node:crypto');
+const {homeShellGuard}=require('./mouse-home-native-guard.cjs');
 const path=require('node:path'),fs=require('node:fs/promises');
 async function install({app,win,browser,store,ipcMain,trusted,shell,dialog,test=false,searchEngine,isAvailable=()=>true}){
  const library=await new Library(store).init(),live=new Map(),retryURLs=new Map();
@@ -81,8 +82,22 @@ async function install({app,win,browser,store,ipcMain,trusted,shell,dialog,test=
    if(result.response!==1)return{cleared:false,count:0};
    const count=library.removeMany(args.kind,ids);await library.flush();notify();return{cleared:true,count};
   }
-  if(action==='bookmark'){const t=browser.get(args.id);const result=library.bookmark(t.view.webContents.getURL(),t.title);library.favicon(t.view.webContents.getURL(),t.favicon);notify();return result}
-  if(action==='reopen')return library.reopen();
+  if(action==='bookmark'){
+   const check=homeShellGuard(args,()=>browser.mouseDesktops?.homeShell,'window:bookmark',{id:args.id});
+   const t=browser.get(args.id),url=t.view.webContents.getURL();check?.();
+   const result=library.bookmark(url,t.title);library.favicon(url,t.favicon);
+   await library.flush();check?.();notify();return result;
+  }
+  if(action==='reopen'){
+   const check=homeShellGuard(args,()=>browser.mouseDesktops?.homeShell,'window:reopen');
+   const result=check?(library.data.closed[0]||null):library.reopen();
+   if(check&&result){
+    check();
+    if(browser.mouseDesktops.homeShell.allowReopen?.(args.homeShell.ticket,result.url)!==true)throw Error('Закрытое окно изменилось или уже восстанавливается');
+    library.reopen();
+   }
+   await library.flush();check?.();return result;
+  }
   if(action==='remove'){if(args.kind==='downloads')return download('remove',args.id);library.remove(args.kind,args.id);notify();return true}
   if(action==='clear'){
    if(!['history','searches','bookmarks','downloads'].includes(args.kind))throw Error('Unknown library');

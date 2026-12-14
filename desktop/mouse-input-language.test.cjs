@@ -43,6 +43,24 @@ test('only the trusted shell can request a native selection',async()=>{
  const f=fixture();await assert.rejects(f.handlers.get(I.CONTROL)(f.event,'select',{id:'ru'}),/Untrusted frame/);assert.equal(f.calls.length,0);
  const result=await f.command('select',{id:'ru'});assert.equal(result.ok,true);assert.equal(f.calls.filter(x=>x.kind==='select').length,1);f.service.dispose();
 });
+test('94 input selection requires an exact live shell ticket and does not focus an unrelated previous field',async()=>{
+ const f=fixture({platform:'darwin'});try{
+  let valid=true;
+  f.browser.mouseDesktops.homeShell={verify(key,id){return valid&&key==='owned-ticket'&&id==='input-language:select';}};
+  f.ipc.emit(I.FOCUS,f.event);
+  await assert.rejects(f.command('select',{id:'ru',homeShell:{ticket:'foreign'}}));assert.equal(f.calls.length,0);
+  const result=await f.command('select',{id:'ru',homeShell:{ticket:'owned-ticket'}});
+  assert.equal(result.ok,true);assert.deepEqual(f.calls,[{kind:'select',id:'ru'}]);
+  valid=false;await assert.rejects(f.command('select',{id:'en',homeShell:{ticket:'owned-ticket'}}));assert.equal(f.calls.length,1);
+ }finally{f.service.dispose();}
+});
+test('94 native layout adapter rechecks cancellation after asynchronous OS observation without resending input',async()=>{
+ let valid=true,requested=0,waits=0;
+ const check=()=>{if(!valid)throw Error('revoked fixture');};
+ const adapter=I.createAdapter({platform:'darwin',native:{inputLanguageState:()=>sources('en'),selectInputLanguage:()=>{requested++;return true;}},wait:async()=>{waits++;valid=false;}});
+ await assert.rejects(adapter.select('ru',{check}),/revoked fixture/);assert.equal(requested,1);assert.equal(waits,1);
+ await assert.rejects(adapter.select('ru',{check}),/revoked fixture/);assert.equal(requested,1);
+});
 test('native observation never steals focus, explicit select restores the current field only',async()=>{
  const f=fixture();f.ipc.emit(I.FOCUS,f.event);f.service.refresh();assert.equal(f.calls.length,0);
  await f.command('select',{id:'ru'});assert.deepEqual(f.calls.slice(0,2),[{kind:'focus',id:2},{kind:'select',id:'ru'}]);

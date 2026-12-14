@@ -4,6 +4,7 @@ globalThis.createMouseCapture=({N,show,restore,locale,priority})=>{
  document.body.append(d);const $=s=>d.querySelector(s),c=$('#capture-canvas'),ctx=c.getContext('2d'),core=MouseCaptureCore,mac=N.platform==='darwin';
  if(mac)d.dataset.captureMac='true';
  let full,base,ops=[],undo=[],redo=[],current=null,start=null,tool='select',busy=false,opened=false,selected=-1,moving=null,exporting=false,session=0;
+ let homeRevision=0,homeStamp='',homeBase=null;
  let textEdit=null,textFocusTimer=0,picking=false,pickerSource=null,pickerPreviousTool='move',pickerStatus='',releasePriority=null;
  const release=()=>{const end=releasePriority;releasePriority=null;end?.();};
  let archiveId='';const archiveSave=document.createElement('button');archiveSave.id='capture-save-copy';archiveSave.type='button';archiveSave.textContent='Сохранить копию';archiveSave.hidden=true;$('#capture-save').before(archiveSave);
@@ -61,7 +62,8 @@ globalThis.createMouseCapture=({N,show,restore,locale,priority})=>{
  c.addEventListener('pointerleave',()=>{if(mac&&!start)hideLens();});
  d.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{if(b.dataset.tool==='select')reset();else{selectTool(b.dataset.tool);if(tool==='text'&&!mac)$('#capture-text').focus();else c.focus();}});
  $('#capture-all').onclick=()=>crop({x:0,y:0,width:full.width,height:full.height});
- $('#capture-undo').onclick=()=>{stopPicking();if(mac)finishText();const change=undo.pop();if(change){redo.push(change);apply(change,false);}};$('#capture-redo').onclick=()=>{stopPicking();if(mac)finishText();const change=redo.pop();if(change){undo.push(change);apply(change,true);}};
+ function history(forward){stopPicking();if(mac)finishText();const change=(forward?redo:undo).pop();if(!change)return false;(forward?undo:redo).push(change);apply(change,forward);return true;}
+ $('#capture-undo').onclick=()=>history(false);$('#capture-redo').onclick=()=>history(true);
  const palette=$('#capture-palette'),color=$('#capture-color'),spectrum=$('#capture-spectrum'),thumb=$('#capture-spectrum-thumb'),hue=$('#capture-hue'),hex=$('#capture-hex'),colorError=$('#capture-color-error');
  let hsv={h:0,s:1,v:1},colorPointer=null,colorEdit=null;
  // The Mac editor keeps editing controls out of the bitmap. Pixel sampling
@@ -169,13 +171,15 @@ globalThis.createMouseCapture=({N,show,restore,locale,priority})=>{
  if(mac)setupMacEditor();setColor('#32c76a');color.onclick=()=>{if(picking){stopPicking();c.focus();return;}if(!palette.hidden){closePalette();return;}if((tool==='move'||mac&&ops[selected]?.tool==='text')&&ops[selected])setColor(ops[selected].color,undefined,false);palette.hidden=false;positionPalette();color.setAttribute('aria-expanded','true');spectrum.focus();};
  window.addEventListener('resize',positionPalette);
  d.addEventListener('pointerdown',e=>{if(!palette.contains(e.target)&&!color.contains(e.target))closePalette();});
- async function exportImage(action){
+ async function exportImage(action,{homeTicket,valid=()=>true}={}){
+  if(!valid())throw Error('Снимок или разрешение уже изменились.');
   if(exporting||!opened)return;if(mac){finishText();stopPicking();hideLens();}else if(tool==='select'){status('Сначала выделите область или нажмите «Весь снимок»');return;}
   const owner=session;exporting=true;visualFeedback.clear();$('#capture-copy').disabled=true;$('#capture-save').disabled=true;archiveSave.disabled=true;status(action==='copy'?'Копируем снимок…':'Сохраняем PNG…');
   try{
    // Export only bitmap pixels. The shutter is a separate DOM sibling and starts
    // after the main process has confirmed the actual clipboard/file operation.
-   render(false);const src=c.toDataURL('image/png');render();const result=action==='archive'?await N.archive('edited-copy',{id:archiveId,src}):await N.capture(action,{src});
+   render(false);const src=c.toDataURL('image/png');render();if(!valid())throw Error('Снимок или разрешение уже изменились.');
+   const result=action==='archive'?await N.archive('edited-copy',{id:archiveId,src}):await N.capture(action,{src,...(homeTicket?{homeShell:{ticket:homeTicket}}:{})});
    if(owner!==session||!opened||!d.open)return result;
    if(result?.canceled){status('Сохранение отменено');return result;}
    if(result?.ok!==true)throw Error('Не удалось подтвердить сохранение снимка');
@@ -193,7 +197,7 @@ globalThis.createMouseCapture=({N,show,restore,locale,priority})=>{
  d.addEventListener('close',()=>{if(mac){finishText(false);stopPicking();hideLens();}closePalette();visualFeedback.clear();session++;exporting=false;$('#capture-copy').disabled=false;$('#capture-save').disabled=false;archiveSave.disabled=false;opened=false;archiveId='';archiveSave.hidden=true;full=null;base=null;ops=[];undo=[];redo=[];start=null;current=null;moving=null;selected=-1;c.width=1;c.height=1;release();restore();});
  d.addEventListener('keydown',e=>{if(e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement)return;if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();closePalette();$(e.shiftKey?'#capture-redo':'#capture-undo').click();return;}if(!palette.hidden||picking||!ops[selected]||(tool!=='move'&&!(mac&&ops[selected].tool==='text')))return;const p={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(p){e.preventDefault();const step=e.shiftKey?10:1,before=ops[selected],after=core.translate(before,p[0]*step,p[1]*step);ops[selected]=after;remember({index:selected,before,after});render();}else if(['Delete','Backspace'].includes(e.key)){e.preventDefault();remember({index:selected,before:ops[selected],after:null});ops.splice(selected,1);selected=-1;render();}});
  function feedback(){if(!opened||!d.open)return;d.dataset.captured='true';visualFeedback.show('capture');status(mac?'Снимок готов · Выделите фрагмент или выберите инструмент':'Снимок готов — выделите область');}
- async function open(kind='browser'){if(busy||opened)return;busy=true;releasePriority=priority?.begin();try{const data=await N.capture(kind);full=await compose(data);await show(d);opened=true;reset();globalThis.MouseLocale?.apply(locale());c.focus();if(kind!=='initial')feedback();}finally{busy=false;if(!opened){release();full=null;}}}
+ async function open(kind='browser'){if(busy||opened)return;const owner=++session;busy=true;releasePriority=priority?.begin();try{const data=await N.capture(kind);if(owner!==session)return;const bitmap=await compose(data);if(owner!==session)return;full=bitmap;await show(d);if(owner!==session){if(d.open)d.close();return;}opened=true;reset();globalThis.MouseLocale?.apply(locale());c.focus();if(kind!=='initial')feedback();}finally{busy=false;if(!opened){release();full=null;}}}
  async function openImage(value){
   if(N.platform!=='darwin'||busy||opened)return;if(!value||typeof value.id!=='string'||!/^data:image\/png;base64,/.test(value.src||''))throw Error('Снимок недоступен');
   const owner=++session;busy=true;archiveId=value.id;releasePriority=priority?.begin();
@@ -203,5 +207,52 @@ globalThis.createMouseCapture=({N,show,restore,locale,priority})=>{
   }finally{busy=false;if(!opened){release();archiveId='';archiveSave.hidden=true;full=null;}}
  }
  N.onPreviewsCleared?.(()=>{if(archiveId){session++;if(d.open)d.close();}});
- const api={open,openImage,cancel,feedback,isOpen:()=>opened};if(N.test)api.test={compose,crop,render,getCanvas:()=>c,getOps:()=>ops,getFull:()=>full,selectTool,exportImage,getSelected:()=>selected,getTextEdit:()=>textEdit?{index:textEdit.index,value:textArea.value}:null,isPicking:()=>picking,finishText};return api;
+ // A connector sees only the local editor identity and bitmap dimensions. It
+ // cannot supply a script, read annotation text or export pixels in a receipt.
+ function homeTarget(){
+  if(!opened||!d.open||busy||!base||start||current||moving||textEdit||picking||colorPointer!==null||colorEdit||ops.length>1000)return null;
+  if(ops.reduce((n,op)=>n+op.points.length,0)>64000)return null;
+  const stamp=JSON.stringify([session,archiveId,tool,selected,c.width,c.height,ops,undo.length,redo.length,
+   color.value,$('#capture-width').value,$('#capture-font').value]);
+  if(base!==homeBase||stamp!==homeStamp){homeBase=base;homeStamp=stamp;homeRevision++;}
+  return {session,revision:homeRevision,width:c.width,height:c.height};
+ }
+ async function homeAction(kind,value='',{check=async()=>true,target,ticket:homeTicket}={}){
+  const pinned=target||homeTarget(),same=()=>{const next=homeTarget();return !!pinned&&!!next&&['session','revision','width','height'].every(k=>pinned[k]===next[k]);};
+  const permitted=async()=>{if(exporting||!same()||!await check()||!same())throw Error('Снимок или разрешение уже изменились.');};
+  if(!['tool','region','draw','all','undo','redo','copy','save'].includes(kind)||typeof value!=='string'||value.length>20000)throw Error('Неизвестная команда скриншотера.');
+  await permitted();
+  if(['all','undo','redo','copy','save'].includes(kind)&&value)throw Error('Лишние параметры скриншотера.');
+  if(kind==='tool'){
+   if(!['move','select','arrow','line','text','ellipse','rect','pencil','marker'].includes(value))throw Error('Неизвестный инструмент.');
+   if(value==='select')reset();else selectTool(value);c.focus();return true;
+  }
+  if(kind==='all'){crop({x:0,y:0,width:full.width,height:full.height});return true;}
+  if(kind==='undo'||kind==='redo')return history(kind==='redo');
+  if(kind==='region'){
+   let rect;try{rect=JSON.parse(value);}catch{throw Error('Нужна область [x,y,ширина,высота] в процентах.');}
+   if(!Array.isArray(rect)||rect.length!==4||!rect.every(n=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=100)||
+      rect[2]<=0||rect[3]<=0||rect[0]+rect[2]>100||rect[1]+rect[3]>100)throw Error('Область выходит за исходный снимок.');
+   const [x,y,w,h]=rect,r=core.rect({x:x*full.width/100,y:y*full.height/100},{x:(x+w)*full.width/100,y:(y+h)*full.height/100},full.width,full.height);
+   if(r.width<8||r.height<8)throw Error('Область меньше 8 пикселей.');crop(r);return true;
+  }
+  if(kind==='draw'){
+   let op;try{op=JSON.parse(value);}catch{throw Error('Нужны параметры разметки JSON.');}
+   const keys=['tool','points','color','width','font','text'],drawTools=['arrow','line','text','ellipse','rect','pencil','marker'];
+   if(!op||typeof op!=='object'||Array.isArray(op)||Object.keys(op).some(k=>!keys.includes(k))||!drawTools.includes(op.tool)||
+      !Array.isArray(op.points)||!op.points.every(p=>Array.isArray(p)&&p.length===2&&p.every(n=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=100)))throw Error('Недопустимая разметка.');
+   const count=op.points.length,free=['pencil','marker'].includes(op.tool);
+   if(op.tool==='text'?count!==1:free?count<2||count>64:count!==2)throw Error('Недопустимое число точек.');
+   const chosen=op.color===undefined?color.value:core.normalizeColor(op.color),width=op.width??Number($('#capture-width').value),font=op.font??Number($('#capture-font').value);
+   if(!chosen||!Number.isInteger(width)||width<1||width>16||!Number.isInteger(font)||font<12||font>96)throw Error('Недопустимый цвет или размер.');
+   if(op.tool==='text'?(typeof op.text!=='string'||!op.text.trim()||op.text.length>500||core.inlineText(op.text)!==op.text||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u.test(op.text)):op.text!==undefined)throw Error('Недопустимая подпись.');
+   const annotation={tool:op.tool,color:chosen,width,font,points:op.points.map(([x,y])=>({x:x*c.width/100,y:y*c.height/100})),...(op.tool==='text'?{text:op.text,inline:true}:{})};
+   selectTool(op.tool);setColor(chosen,undefined,false);$('#capture-width').value=String(width);$('#capture-font').value=String(font);sizeOutput();
+   add(annotation);selected=ops.length-1;render();return true;
+  }
+  const result=await exportImage(kind,{homeTicket,valid:same});
+  if(!await check()||!same())throw Error('Снимок или разрешение уже изменились.');
+  return result?.ok===true;
+ }
+ const api={open,openImage,cancel,feedback,homeTarget,homeAction,isOpen:()=>opened};if(N.test)api.test={compose,crop,render,getCanvas:()=>c,getOps:()=>ops,getFull:()=>full,selectTool,exportImage,getSelected:()=>selected,getTextEdit:()=>textEdit?{index:textEdit.index,value:textArea.value}:null,isPicking:()=>picking,finishText};return api;
 };

@@ -304,7 +304,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     if(item.options.control)item.talk=item.createTalk();
     async function approve({site,title,action,target,value,proposal},signal){
       if(!valid()||!item.options.control||signal?.aborted)return false;
-      if(['open_panel','open_capture','apply_setting','write_note'].includes(action)&&item.options.shell!==true)return false;
+      if(['open_panel','open_capture','apply_setting','write_note','native_clipboard','native_file'].includes(action)&&item.options.shell!==true)return false;
       if(item.talk?.active())return false;
       if(action==='talk')return !!item.talk&&item.talk.confirm(proposal,value,signal);
       if(item.lease.allows(action))return true;
@@ -318,7 +318,9 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
         click:t('Нажать','Click'),type:t('Ввод или вставка','Type or paste'),scroll:t('Прокрутить','Scroll'),
         navigate:t('Открыть адрес','Open URL'),back:t('Назад','Back'),forward:t('Вперёд','Forward'),reload:t('Обновить','Reload'),
         open_panel:t('Открыть панель Mouse','Open a Mouse panel'),apply_setting:t('Изменить настройку Mouse','Change a Mouse setting'),
-        write_note:t('Изменить блокнот Mouse','Edit a Mouse note'),open_capture:t('Открыть штатный скриншотер','Open the screenshot editor')
+        write_note:t('Изменить блокнот Mouse','Edit a Mouse note'),open_capture:t('Открыть штатный скриншотер','Open the screenshot editor'),
+        native_clipboard:t('Скопировать результат из Mouse в буфер обмена','Copy the Mouse result to the clipboard'),
+        native_file:t('Открыть диалог файла Mouse','Open a Mouse file dialog')
       };
       if(!Object.hasOwn(labels,action))return false;
       const clean=x=>String(x||'').replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,' ');

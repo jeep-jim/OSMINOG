@@ -8,11 +8,11 @@ const deferred=()=>{let resolve,reject;const promise=new Promise((yes,no)=>{reso
 async function directory(t){const value=await fs.mkdtemp(path.join(os.tmpdir(),'mouse-notebook-'));t.after(()=>fs.rm(value,{recursive:true,force:true}));return value;}
 const note=(text='retained')=>({id:randomUUID(),title:'Saved note',text,sourceId:'',revision:1,createdAt:10,updatedAt:10});
 async function seed(base,value){const folder=path.join(base,'mouse-notebook'),file=path.join(folder,'notes.json');await fs.mkdir(folder,{recursive:true,mode:0o700});await fs.writeFile(file,typeof value==='string'?value:JSON.stringify(value),{mode:0o600});return file;}
-async function fixture(t,{archive,directory:base,writeText,showSaveDialog,showMessageBox}={}){
+async function fixture(t,{archive,directory:base,writeText,showSaveDialog,showMessageBox,homeShell}={}){
  base??=await directory(t);const powerMonitor=new EventEmitter(),handlers=new Map(),events=[],copies=[],dialogs=[],sender={},foreign={};let privateMode=false;
  const win={isDestroyed:()=>false,webContents:{isDestroyed:()=>false,send:(channel,value)=>events.push({channel,value})}};
  const e={powerMonitor,clipboard:{writeText:writeText||((text)=>{copies.push(text);})},dialog:{showSaveDialog:showSaveDialog|| (async(...args)=>{dialogs.push(args);return{canceled:true};}),showMessageBox:showMessageBox||(async(...args)=>{dialogs.push(args);return{response:0};})}};
- const service=await install({app:{getPath:name=>{assert.equal(name,'userData');return base;}},win,e,ipcMain:{handle:(name,fn)=>handlers.set(name,fn)},trusted:event=>{if(event.sender!==sender)throw Error('untrusted notebook sender');},archive:archive||{preview:async()=>{throw Error('unexpected archive access');}},isPrivate:()=>privateMode});
+ const service=await install({app:{getPath:name=>{assert.equal(name,'userData');return base;}},win,e,ipcMain:{handle:(name,fn)=>handlers.set(name,fn)},trusted:event=>{if(event.sender!==sender)throw Error('untrusted notebook sender');},archive:archive||{preview:async()=>{throw Error('unexpected archive access');}},isPrivate:()=>privateMode,...(homeShell?{homeShell}:{})});
  t.after(()=>service.dispose());
  return{base,service,powerMonitor,events,copies,dialogs,e,ipc:(command,args={},source=sender)=>handlers.get('mouse:notebook')({sender:source},command,args),foreign,private(value){privateMode=value;service.privacyChanged();}};
 }
@@ -135,6 +135,55 @@ test('an already accepted edit completes in its original profile after lock, whi
  const f=await fixture(t),created=await f.ipc('create',{title:'Owned',text:'before'}),entered=deferred(),release=deferred(),write=f.service.book.write;
  f.service.book.write=async(...args)=>{entered.resolve();await release.promise;return write(...args);};const pending=f.ipc('save',{...created,text:'accepted before lock'});await entered.promise;f.powerMonitor.emit('lock-screen');release.resolve();await assert.rejects(pending,/разблокировки/);await f.service.flush();
  const restarted=new Notebook({directory:f.base});assert.equal((await restarted.get(created.id)).text,'accepted before lock');f.powerMonitor.emit('unlock-screen');
+});
+
+test('Home notebook copy requires the pinned native note and exact stored revision while ordinary copy remains available',async t=>{
+ let active=true,id,command='notebook:copy';
+ const pending={verify(ticket,expected,detail){if(!active||ticket!=='owned-note'||expected!==command||detail?.id!==id)throw Error('Native note grant changed');return true;}};
+ const f=await fixture(t,{homeShell:()=>pending}),created=await f.ipc('create',{title:'Owned',text:'Exact selected note'});id=created.id;
+ const args={id,revision:created.revision,homeShell:{ticket:'owned-note'}};
+ assert.deepEqual(await f.ipc('copy',args),{ok:true});assert.deepEqual(f.copies,[created.text]);
+ await assert.rejects(f.ipc('copy',{...args,revision:0}));await assert.rejects(f.ipc('copy',{...args,id:randomUUID()}));assert.equal(f.copies.length,1);
+ await f.ipc('save',{...created,text:'A newer revision'});await assert.rejects(f.ipc('copy',args),/изменилась/);assert.equal(f.copies.length,1);
+ active=false;await assert.rejects(f.ipc('copy',{...args,revision:2}));assert.equal(f.copies.length,1);
+ assert.deepEqual(await f.ipc('copy',{id}),{ok:true});assert.equal(f.copies.at(-1),'A newer revision');
+ command='notebook:export-txt';active=true;await assert.rejects(f.ipc('export',{id,revision:2,format:'md',homeShell:{ticket:'owned-note'}}));assert.equal(f.dialogs.length,0);
+});
+
+test('Home notebook export rejects revoked, replaced, locked, private or revised state after the save dialog without writing',async t=>{
+ for(const change of ['revoke','replace','lock','private','revision']){
+  const base=await directory(t),output=path.join(base,'selected.md'),entered=deferred(),release=deferred();let active=true,id;
+  const pending={verify(ticket,expected,detail){if(!active||ticket!=='owned-note'||expected!=='notebook:export-md'||detail?.id!==id)throw Error('Native note grant changed');return true;}};let owner=pending;
+  const f=await fixture(t,{directory:base,homeShell:()=>owner,showSaveDialog:async()=>{entered.resolve();await release.promise;return{canceled:false,filePath:output};}});
+  const created=await f.ipc('create',{title:'Owned',text:'Original selected note'});id=created.id;await fs.writeFile(output,'Retained chosen file');
+  const exporting=f.ipc('export',{id,revision:created.revision,format:'md',homeShell:{ticket:'owned-note'}});await entered.promise;
+  if(change==='revoke')active=false;
+  else if(change==='replace')owner={verify:()=>true};
+  else if(change==='lock')f.powerMonitor.emit('lock-screen');
+  else if(change==='private')f.private(true);
+  else await f.ipc('save',{...created,text:'A new note revision'});
+  release.resolve();await assert.rejects(exporting);
+  assert.equal(await fs.readFile(output,'utf8'),'Retained chosen file');assert.ok(!(await fs.readdir(base)).some(name=>name.startsWith('.mouse-note-')));
+ }
+});
+
+test('Home notebook export checks the revision again immediately before atomic rename',async t=>{
+ const base=await directory(t),output=path.join(base,'selected.md');let id;
+ const pending={verify(ticket,expected,detail){if(ticket!=='owned-note'||expected!=='notebook:export-md'||detail?.id!==id)throw Error('Native note grant changed');return true;}};
+ const f=await fixture(t,{directory:base,homeShell:()=>pending,showSaveDialog:async()=>({canceled:false,filePath:output})}),created=await f.ipc('create',{title:'Owned',text:'Approved first revision'});id=created.id;await fs.writeFile(output,'Retained chosen file');
+ const open=fs.open,mock=t.mock.method(fs,'open',async(...args)=>{
+  const handle=await open(...args);if(!path.basename(args[0]).startsWith('.mouse-note-'))return handle;
+  return{writeFile:(...values)=>handle.writeFile(...values),sync:()=>handle.sync(),close:async()=>{await handle.close();await f.ipc('save',{...created,text:'Changed before export commit'});}};
+ });
+ await assert.rejects(f.ipc('export',{id,revision:created.revision,format:'md',homeShell:{ticket:'owned-note'}}),/изменилась/);mock.mock.restore();
+ assert.equal(await fs.readFile(output,'utf8'),'Retained chosen file');assert.ok(!(await fs.readdir(base)).some(name=>name.startsWith('.mouse-note-')));assert.equal((await f.ipc('get',{id})).revision,2);
+});
+
+test('Home notebook export with an unchanged revision writes exact text to the chosen path',async t=>{
+ const base=await directory(t),output=path.join(base,'selected.txt');let id;
+ const pending={verify(ticket,expected,detail){if(ticket!=='owned-note'||expected!=='notebook:export-txt'||detail?.id!==id)throw Error('Native note grant changed');return true;}};
+ const f=await fixture(t,{directory:base,homeShell:()=>pending,showSaveDialog:async()=>({canceled:false,filePath:output})}),created=await f.ipc('create',{title:'Owned',text:'Exact exported text\nПривет'});id=created.id;
+ assert.deepEqual(await f.ipc('export',{id,revision:created.revision,format:'txt',homeShell:{ticket:'owned-note'}}),{ok:true});assert.equal(await fs.readFile(output,'utf8'),created.text);
 });
 
 test('export writes the selected Markdown or text bytes atomically and failed commit preserves the chosen original',async t=>{

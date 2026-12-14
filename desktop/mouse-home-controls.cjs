@@ -1308,7 +1308,7 @@ function createControls({resolve,approve,extras,roomCapture}) {
       }
       const extra=item?.extra===true;
       if(extra){
-        value=await extras.prepare(wc,item,value,safeURL);
+        value=await extras.prepare(wc,item,value,safeURL,row);
         if(typeof value!=='string')reject(DENIED);
       }
       const dest=destination(wc,action,value);

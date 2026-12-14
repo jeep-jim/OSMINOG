@@ -35,7 +35,7 @@ function createExtras({browser,win,electron,scope,lease,signal,rooms,talk,shellE
   const bank=browser.mouseDesktops.bank;
   const roomAction=rooms||require('./mouse-home-rooms.cjs').createRooms({browser,win,electron,scope,lease});
   const shell=require('./mouse-home-shell.cjs').createShell({browser,win,lease,signal,enabled:shellEnabled});
-  const shellActions=new Set(['open_panel','apply_setting','write_note','open_capture']);
+  const shellActions=new Set(['open_panel','apply_setting','write_note','open_capture','native_clipboard','native_file']);
   const deadline=()=>lease.deadline();
   // This only filters the control list exposed to an AI. The user can still
   // click the site's own buttons. Never offer an unguarded Send in parallel.
@@ -93,8 +93,8 @@ function createExtras({browser,win,electron,scope,lease,signal,rooms,talk,shellE
     controls.push(...shell.list());
     return controls;
   }
-  function prepare(wc,item,value,safeURL){
-    if(shellActions.has(item.action))return shell.prepare(item,value);
+  function prepare(wc,item,value,safeURL,row){
+    if(shellActions.has(item.action))return shell.prepare(item,value,row);
     if(item.action==='send'){
       const d=draft(wc);
       if(!d||d.requested)return null;

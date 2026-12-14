@@ -4,6 +4,7 @@
 const {webURL}=require('./mouse-library.cjs');
 const Layout=require('./mouse/layout.js');
 const {safeLink}=require('./mouse/context-menu.js');
+const {homeShellGuard}=require('./mouse-home-native-guard.cjs');
 const GRID=Object.freeze([{count:1},{count:2,axis:'x'},{count:2,axis:'y'},{count:3},{count:4},{count:6},{count:8},{count:9},{count:12}]);
 const EN=Object.freeze({'Открыть ссылку в новой вкладке':'Open link in new tab','Копировать адрес ссылки':'Copy link address','Сохранить файл по ссылке…':'Save linked file…','Копировать изображение':'Copy image','Копировать адрес изображения':'Copy image address','Сохранить изображение как…':'Save image as…','Копировать адрес медиа':'Copy media address','Сохранить медиа как…':'Save media as…','Добавить на рабочий стол':'Add to workspace','Прикрепить к чату':'Attach to chat','Отменить':'Undo','Повторить':'Redo','Вырезать':'Cut','Копировать':'Copy','Вставить':'Paste','Выделить всё':'Select all','Назад':'Back','Вперёд':'Forward','Обновить':'Reload'});
 function distance(x,y,line){const [a,b]=line,dx=b[0]-a[0],dy=b[1]-a[1],length=dx*dx+dy*dy,t=length?Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/length)):0;return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy);}
@@ -61,7 +62,7 @@ async function install({win,browser,store,library,ipcMain,trusted,notify=()=>{},
  if(tray)browser.mouseTrayNotifications=tray;
  // Keep callbacks, URLs and WebContents in the main process. The shell
  // paints a menu of labels/icons and returns a single opaque row number.
- let shellReady=false,popupLease=null;
+ let shellReady=false,popupLease=null,nativeOpen=null,nativeClosed=Promise.resolve();
  function clearPageMenu(){
   const old=popupLease;popupLease=null;
   if(old&&current())shellContents.send('mouse:context-action',{action:'page-menu-close',serial:old.serial});
@@ -108,6 +109,13 @@ async function install({win,browser,store,library,ipcMain,trusted,notify=()=>{},
   live.commands[value.command]();return true;
  }
  function invalidate(){clearPageMenu();generation++;try{lastMenu?.closePopup(win);}catch{}}
+ async function homeClose(value){
+  if(platform!=='darwin'||Object.keys(value).some(key=>!['kind','homeShell'].includes(key)))throw Error('Недопустимое действие Mouse');
+  const check=homeShellGuard(value,()=>browser.mouseDesktops?.homeShell,'panel:close');if(!check)throw Error('Разрешение на действие Mouse завершено или изменилось.');
+  const closed=nativeClosed;invalidate();
+  if(nativeOpen){let timer;try{await Promise.race([closed,new Promise(resolve=>{timer=setTimeout(resolve,2500);})]);}finally{clearTimeout(timer);}}
+  check();return{closed:!nativeOpen&&!popupLease};
+ }
  const navigating=(_event,_url,inPlace,mainFrame)=>{if(mainFrame===false||inPlace)return;shellReady=false;invalidate();};
  shellContents.on('did-start-navigation',navigating);
  function resolve(input,source,nativePage){
@@ -180,13 +188,14 @@ async function install({win,browser,store,library,ipcMain,trusted,notify=()=>{},
     lastMenu=null;return{shown:true,id:target.id,pane:target.pane};
    }
   }
-  const menu=Menu.buildFromTemplate(rows);lastMenu=menu;
+  const menu=Menu.buildFromTemplate(rows);lastMenu=menu;nativeOpen=menu;
+  nativeClosed=new Promise(resolve=>menu.once('menu-will-close',()=>{if(nativeOpen===menu)nativeOpen=null;resolve();}));
   const options={window:win};if(source==='shell'){options.x=input.x;options.y=input.y;}
   if(!layoutOnly){menu.popup(options);return{shown:true,id:target.id,pane:target.pane};}
   return new Promise(resolve=>{let settled=false;const closed=()=>{if(settled)return;settled=true;resolve({shown:true,closed:true});};menu.once('menu-will-close',closed);menu.popup({...options,callback:closed});});
  }
  const previousContext=browser.mouseContextMenu;browser.mouseContextMenu=(page,params,legacy)=>{try{return popup({id:page.id,pageActions:!!(params?.srcURL||params?.selectionText||params?.isEditable)},'guest',legacy,page,safeLink(params?.linkURL));}catch(error){report(error);return{shown:false};}};
- ipcMain.handle('mouse:context-menu',(event,value)=>{trusted(event);if(!current())throw Error('Окно закрыто');if(value?.kind==='page-menu-ready'||value?.kind==='page-menu')return pageReply(value);const input=args(value,win.getContentBounds());return popup(input,'shell');});
+ ipcMain.handle('mouse:context-menu',(event,value)=>{trusted(event);if(!current())throw Error('Окно закрыто');if(value?.kind==='home-close')return homeClose(value);if(value?.kind==='page-menu-ready'||value?.kind==='page-menu')return pageReply(value);const input=args(value,win.getContentBounds());return popup(input,'shell');});
  const originalDispose=browser.dispose.bind(browser);browser.dispose=(...values)=>{dispose();return originalDispose(...values);};
  function dispose(){if(disposed)return;disposed=true;invalidate();tray?.dispose();if(browser.mouseTrayNotifications===tray)delete browser.mouseTrayNotifications;shellContents.removeListener('did-start-navigation',navigating);if(browser.mouseContextMenu!==previousContext)browser.mouseContextMenu=previousContext;ipcMain.removeHandler?.('mouse:context-menu');}
  return{get lastMenu(){return lastMenu;},get lastTarget(){return lastTarget?{...lastTarget}:null;},flush:()=>tray?.flush()||Promise.resolve(),dispose};

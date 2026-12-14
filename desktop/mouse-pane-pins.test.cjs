@@ -56,3 +56,21 @@ test('production host rejects direct close, transfer, resize and mode replacemen
   await f.browser.command('navigate',{id:'one',url:'https://example.test/'});assert.equal(f.calls.at(-1).action,'navigate');await f.call('pin-pane',{pane:'p1',pinned:false,id:'one'});await f.browser.command('close',{id:'one'});assert.equal(f.browser.tabs.has('one'),false);
  }finally{f.browser.dispose();}
 });
+
+test('94 scoped native pin changes only the approved pane and rejects stale or foreign tickets',async()=>{
+ const f=await host();try{
+  let valid=true,expected='window:pin';
+  f.browser.mouseDesktops.homeShell={verify(ticket,command,detail){return valid&&ticket==='owned-ticket'&&command===expected&&detail?.id==='one'&&detail.pane==='p1';}};
+  const before=f.service.preferences(),homeShell={ticket:'owned-ticket'};
+  const result=await f.call('pin-pane',{homeShell,pane:'p1',pinned:true,id:'one',preferences:{...before,tree:L.preset(1),slots:{p1:'three'}}});
+  assert.deepEqual(result.preferences.tree,before.tree);assert.deepEqual(result.preferences.slots,before.slots);assert.deepEqual(result.preferences.pinnedPanes,{p1:'one'});
+  const snapshot=f.service.bank.snapshot();
+  await assert.rejects(f.call('pin-pane',{homeShell,pane:'p2',pinned:true,id:'two'}));
+  await assert.rejects(f.call('pin-pane',{homeShell:{ticket:'foreign'},pane:'p1',pinned:true,id:'one'}));
+  assert.deepEqual(f.service.bank.snapshot(),snapshot);
+  expected='window:unpin';valid=false;await assert.rejects(f.call('pin-pane',{homeShell,pane:'p1',pinned:false,id:'one'}));
+  assert.deepEqual(f.service.bank.snapshot(),snapshot);
+  valid=true;await f.call('pin-pane',{homeShell,pane:'p1',pinned:false,id:'one'});
+  assert.equal(Object.hasOwn(f.service.preferences(),'pinnedPanes'),false);
+ }finally{f.browser.dispose();}
+});

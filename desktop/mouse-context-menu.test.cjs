@@ -61,6 +61,19 @@ test('native pin command follows the selected pane and disables actions that wou
  f.open({id:'b',x:2,y:2});assert.equal(f.item('mouse-context-pin').enabled,false,'Unplaced tab has no pane to pin');f.guest('side');assert.equal(f.item('mouse-context-pin').enabled,false);
  assert.notDeepEqual(iconBitmap('pin').data,iconBitmap('pin',{filled:true}).data);
 });
+
+test('Home close requires its current ticket, waits for native menu closure and invalidates old menu commands',async t=>{
+ const f=await fixture(t);const opened=f.open({kind:'layout',x:40,y:560}),menu=f.service.lastMenu,stale=f.item('mouse-context-layout-4');
+ await assert.rejects(f.open({kind:'home-close'}));assert.equal(menu.shown,true);
+ let allowed=true;f.browser.mouseDesktops.homeShell={verify(ticket,id){if(ticket!=='owned-ticket'||id!=='panel:close'||!allowed)throw Error('Revoked');return true;}};
+ await assert.rejects(f.open({kind:'home-close',homeShell:{ticket:'wrong'}}),/Revoked/);assert.equal(menu.shown,true);
+ await assert.rejects(f.open({kind:'home-close',homeShell:{ticket:'owned-ticket'},command:'quit'}),/Недопустимое/);assert.equal(menu.shown,true);
+ const close=menu.closePopup.bind(menu);menu.closePopup=()=>setImmediate(close);
+ assert.deepEqual(await f.open({kind:'home-close',homeShell:{ticket:'owned-ticket'}}),{closed:true});assert.equal(menu.shown,false);assert.deepEqual(await opened,{shown:true,closed:true});
+ const before=f.sent.length;stale.click();await settle();assert.equal(f.sent.length,before);
+ const again=f.open({kind:'layout',x:40,y:560}),next=f.service.lastMenu;next.once('menu-will-close',()=>{allowed=false;});
+ await assert.rejects(f.open({kind:'home-close',homeShell:{ticket:'owned-ticket'}}),/Revoked/);await again;
+});
 test('closed native window cleanup avoids its destroyed getter and still closes every guest through BrowserWorkspace.dispose',async t=>{
  const fs=require('node:fs'),vm=require('node:vm'),module={exports:{}};
  vm.runInNewContext(fs.readFileSync(require.resolve('./browser.cjs'),'utf8'),{module,exports:module.exports,require:id=>id==='electron'?{}:require(id),clearTimeout});

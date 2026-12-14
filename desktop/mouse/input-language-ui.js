@@ -39,7 +39,7 @@ globalThis.createMouseInputLanguageUI=({N,model:m,layout,status,beforeOpen})=>{
   menu.querySelector('.input-language-note').textContent=state.available?(state.layouts.length<2?(en()?'Add another keyboard layout in your system settings.':'Добавьте ещё одну раскладку в настройках системы.'):(en()?'The language button switches back in one tap.':'Кнопка языка возвращает прежнюю раскладку одним нажатием.')):(en()?'System input layouts are unavailable in this session.':'Системные раскладки недоступны в этом сеансе.');
   renderProposal();position();
  }
- async function select(id,remember=false){if(busy)return;busy=true;renderState();try{const value=await N.inputLanguage('select',{id});renderState(value);if(value.ok!==true){status(en()?'The system could not switch the keyboard layout.':'Система не смогла переключить раскладку.');return false;}if(remember){preferred=id;if(m.privateMode===false)try{localStorage.setItem(key,id);}catch{}}renderState(value);closeMenu();}catch(error){status(error.message);}finally{busy=false;renderState();}}
+ async function select(id,remember=false,{check=async()=>true,ticket}={}){if(busy)return false;busy=true;renderState();try{if(!await check())return false;const value=await N.inputLanguage('select',{id,...(ticket?{homeShell:{ticket}}:{})});if(!await check())return false;renderState(value);if(value.ok!==true){status(en()?'The system could not switch the keyboard layout.':'Система не смогла переключить раскладку.');return false;}if(remember){preferred=id;if(m.privateMode===false)try{localStorage.setItem(key,id);}catch{}}renderState(value);closeMenu();return true;}catch(error){status(error.message);return false;}finally{busy=false;renderState();}}
  function renderProposal(){
   bubble.hidden=!proposal;if(!proposal){layout();return;}
   bubble.setAttribute('aria-label',en()?'Keyboard layout correction':'Исправление раскладки');bubble.querySelector('strong').textContent=en()?'Looks like the wrong layout':'Похоже, выбрана другая раскладка';bubble.querySelector('p').textContent=en()?(proposal.to==='ru'?'Replace with Russian text?':'Replace with English text?'):(proposal.to==='ru'?'Заменить на русский текст?':'Заменить на английский текст?');
@@ -57,7 +57,18 @@ globalThis.createMouseInputLanguageUI=({N,model:m,layout,status,beforeOpen})=>{
   event.preventDefault();event.stopImmediatePropagation();
   void N.inputLanguage('scroll',{token:current.token,x:event.clientX,y:event.clientY,deltaX:Math.max(-1024,Math.min(1024,event.deltaX*scale)),deltaY:Math.max(-1024,Math.min(1024,event.deltaY*scale))}).catch(()=>{});
  },{capture:true,passive:false});
- async function openMenu(){if(!menu.hidden||opening)return closeMenu();const epoch=++openEpoch;opening=true;try{if(proposal)await decide(false);if(epoch!==openEpoch)return;await beforeOpen?.();if(epoch!==openEpoch)return;const value=await N.inputLanguage('state');if(epoch!==openEpoch)return;renderState(value);menu.hidden=false;menu.show();position();more.setAttribute('aria-expanded','true');layout();}finally{if(epoch===openEpoch)opening=false;}}
+ async function openMenu({check=async()=>true}={}){if(!menu.hidden||opening)return closeMenu();const epoch=++openEpoch;opening=true;try{if(proposal)await decide(false);if(epoch!==openEpoch||!await check())return;await beforeOpen?.();if(epoch!==openEpoch||!await check())return;const value=await N.inputLanguage('state');if(epoch!==openEpoch||!await check())return;renderState(value);menu.hidden=false;menu.show();position();more.setAttribute('aria-expanded','true');layout();}finally{if(epoch===openEpoch)opening=false;}}
+ async function homeAction(kind,value='',{check=async()=>true,ticket}={}){
+  if(!await check())return false;
+  if(kind==='open'){if(menu.hidden)await openMenu({check});return await check()&&!menu.hidden&&menu.open&&more.getAttribute('aria-expanded')==='true';}
+  if(kind!=='select'||typeof value!=='string'||!value.trim()||value.length>200)return false;
+  const current=await N.inputLanguage('state');if(!await check()||current.available!==true)return false;
+  const exact=current.layouts.filter(item=>item.id===value||item.label===value);
+  const matches=exact.length?exact:current.layouts.filter(item=>item.language===value||item.language?.split(/[-_]/)[0]===value);
+  if(matches.length!==1)return false;const id=matches[0].id;
+  if(!await select(id,true,{check,ticket}))return false;
+  const after=await N.inputLanguage('state');return await check()&&after.available===true&&after.currentId===id;
+ }
  button.onpointerdown=e=>e.preventDefault();button.onclick=()=>{const target=next();if(state.available&&target)void select(target.id);else void openMenu().catch(error=>status(error.message));};button.oncontextmenu=e=>{e.preventDefault();void openMenu().catch(error=>status(error.message));};more.onclick=()=>void openMenu().catch(error=>status(error.message));
  menu.querySelector('.mouse-quick-close').onclick=()=>closeMenu({focus:true});menu.addEventListener('close',()=>closeMenu());
  document.addEventListener('click',e=>{
@@ -69,6 +80,6 @@ globalThis.createMouseInputLanguageUI=({N,model:m,layout,status,beforeOpen})=>{
  });document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(!menu.hidden||opening||proposal)){e.preventDefault();e.stopImmediatePropagation();if(!menu.hidden||opening)closeMenu({focus:true});if(proposal)void decide(false);}},true);
  const unsubscribe=N.onInputLanguage?.(renderState),unsubscribeSuggestion=N.onInputSuggestion?.(value=>suggest('page',value));N.onPreviewsCleared?.(()=>{closeMenu();shell?.invalidate('context');proposal=null;renderProposal();});window.addEventListener('resize',()=>{position();if(!bubble.hidden||!menu.hidden)layout();});window.addEventListener('beforeunload',()=>{shell?.dispose();unsubscribe?.();unsubscribeSuggestion?.();},{once:true});
  if(N.inputLanguage)void N.inputLanguage('state').then(renderState).catch(()=>renderState());else renderState();
- return{sync:()=>renderState(),close:async()=>{closeMenu();if(proposal)await decide(false);},bounds:()=>!bubble.hidden?bubble.getBoundingClientRect():!menu.hidden?menu.getBoundingClientRect():null,get state(){return state;},get suggestion(){return proposal;}};
+ return{homeAction,sync:()=>renderState(),close:async()=>{closeMenu();if(proposal)await decide(false);},bounds:()=>!bubble.hidden?bubble.getBoundingClientRect():!menu.hidden?menu.getBoundingClientRect():null,get state(){return state;},get suggestion(){return proposal;}};
 };
 if(typeof module==='object'&&module.exports)module.exports={placeMouseInputBubble};

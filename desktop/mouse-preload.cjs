@@ -53,7 +53,7 @@ if(process.isMainFrame)contextBridge.exposeInMainWorld('MouseNative',Object.free
  library:(action,args)=>ipcRenderer.invoke('mouse:library',action,args),onLibrary:cb=>on('mouse:library-changed',cb),
  overlay:state=>ipcRenderer.invoke('mouse:overlay',state),
  start:(action,args)=>ipcRenderer.invoke('mouse:start',action,args),onStart:cb=>on('mouse:start-changed',cb),
- window:action=>ipcRenderer.invoke('mouse:window',action),
+ window:(action,args)=>ipcRenderer.invoke('mouse:window',action,args),
  update:action=>ipcRenderer.invoke('mouse:update',action),
  onActivateTab:cb=>on('mouse:activate-tab',cb),onPageArrange:cb=>on('mouse:page-arrange',cb),pageArrange:(action,args)=>ipcRenderer.invoke('mouse:page-arrange-control',action,args),
  onState:cb=>on('browser:state',cb),onFocus:cb=>on('browser:focus',cb),onError:cb=>on('browser:error',cb),

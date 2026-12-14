@@ -6,6 +6,42 @@ Module._load=function(id,...args){if(id==='electron')return{View,WebContentsView
 const {BrowserWorkspace,address}=require('./browser.cjs');Module._load=load;
 const host=()=>Object.assign(new EventEmitter(),{webContents:Object.assign(new EventEmitter(),{send(){}}),contentView:{addChildView(){},removeChildView(){}},isDestroyed:()=>false,getContentSize:()=>[1440,900]});
 const storage=()=>{let data={};return{get:async()=>structuredClone(data),set:async x=>Object.assign(data,structuredClone(x))}};
+test('94 native reopen creates exactly the history-authorized URL once',async()=>{
+ const b=new BrowserWorkspace(host(),storage());await b.command('project',{id:'work'});
+ const calls=[],approved='https://history.example/saved?x=1';let taken=false;
+ b.mouseDesktops={homeShell:{verify:(ticket,id)=>ticket==='reopen-ticket'&&id==='window:reopen',takeReopen(ticket,url){calls.push({ticket,url});if(taken||ticket!=='reopen-ticket'||url!==approved)return false;taken=true;return true;}}};
+ const homeShell={ticket:'reopen-ticket'};
+ await assert.rejects(b.command('open',{url:'https://other.example/',lane:'main',homeShell}));assert.equal(b.tabs.size,0);
+ const result=await b.command('open',{url:approved,lane:'main',homeShell});assert.equal(b.get(result.id).url,approved);assert.equal(b.tabs.size,1);
+ await assert.rejects(b.command('open',{url:approved,lane:'main',homeShell}));assert.equal(b.tabs.size,1);
+ assert.deepEqual(calls.map(x=>x.url),['https://other.example/',approved,approved]);
+});
+test('94 native reopen checks Stop after an asynchronous wrapper and before creating a view',async()=>{
+ const b=new BrowserWorkspace(host(),storage());await b.command('project',{id:'work'});let live=true,receipts=0,release,entered;
+ b.mouseDesktops={homeShell:{verify:()=>live,takeReopen(){receipts++;return true;}}};
+ const waiting=new Promise(resolve=>{entered=resolve;}),barrier=new Promise(resolve=>{release=resolve;}),original=b.command.bind(b);
+ b.command=async(action,args)=>{entered();await barrier;return original(action,args);};
+ const opening=b.command('open',{url:'https://history.example/',lane:'main',homeShell:{ticket:'reopen-ticket'}});
+ await waiting;live=false;release();await assert.rejects(opening);assert.equal(b.tabs.size,0);assert.equal(receipts,0);
+});
+test('94 native reopen rejects malformed tickets and side panes while ordinary open stays available',async()=>{
+ const b=new BrowserWorkspace(host(),storage());await b.command('project',{id:'work'});let receipts=0;
+ b.mouseDesktops={homeShell:{verify:(ticket,id)=>ticket==='reopen-ticket'&&id==='window:reopen',takeReopen(){receipts++;return true;}}};
+ for(const args of [{homeShell:null},{homeShell:{ticket:'wrong'}},{homeShell:{ticket:'reopen-ticket',url:'https://other.example/'}},{homeShell:{ticket:'reopen-ticket'},lane:'side'}])await assert.rejects(b.command('open',{url:'https://history.example/',lane:'main',...args}));
+ assert.equal(b.tabs.size,0);assert.equal(receipts,0);
+ const ordinary=await b.command('open',{url:'https://manual.example/',lane:'side'});assert.equal(b.get(ordinary.id).lane,'side');assert.equal(receipts,0);
+});
+test('94 browser IPC rejects a scoped marker on unrelated commands before wrapper effects',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),source=fs.readFileSync(require.resolve('./mouse-main.cjs'),'utf8');
+ const start=source.indexOf(" ipcMain.handle('mouse:browser',"),end=source.indexOf(' if(signedUpgradeProbeAllowed())',start);assert.ok(start>=0&&end>start);
+ let handler;const calls=[],browser={mouseDesktops:{homeShell:{verify:(ticket,id)=>ticket==='reopen-ticket'&&id==='window:reopen'}},command:(action,args)=>{calls.push({action,args});return true;}};
+ vm.runInNewContext(source.slice(start,end),{ipcMain:{handle:(_name,fn)=>{handler=fn;}},trusted:event=>assert.equal(event.trusted,true),allowed:new Set(['open','navigate','reload']),browser,require});
+ const event={trusted:true},homeShell={ticket:'reopen-ticket'};
+ for(const action of ['navigate','reload'])assert.throws(()=>handler(event,action,{homeShell}));
+ assert.throws(()=>handler(event,'open',{url:'https://history.example/',lane:'side',homeShell}));assert.equal(calls.length,0);
+ assert.equal(handler(event,'open',{url:'https://history.example/',lane:'main',homeShell}),true);assert.equal(calls.length,1);
+ assert.equal(handler(event,'reload',{id:'manual'}),true);assert.equal(calls.length,2);
+});
 test('restores local browser lanes and provider conversations; rejects another project',async()=>{
  const store=storage(),b=new BrowserWorkspace(host(),store);await b.command('project',{id:'work'});const tab=b.open({url:'https://example.com'}),side=b.open({url:'https://example.org',lane:'side'});const ai=b.selectProvider('chatgpt','draft-1');await b.save();
  const restored=new BrowserWorkspace(host(),store);await restored.command('project',{id:'work'});assert.deepEqual(restored.state().tabs.map(t=>t.lane),['main','side']);assert.equal(restored.state().sessions.length,1);

@@ -5,6 +5,19 @@
 const assert=require('node:assert/strict');
 const {setTimeout:sleep}=require('node:timers/promises');
 
+// Read-only observation of the one native click. Synthetic DOM events and a
+// click elsewhere never acknowledge delivery to the selected shell control.
+function observeNativeClick(selector,token){
+ const key='__mouse694NativeClick',node=document.querySelector(selector);
+ globalThis[key]?.dispose();
+ if(!node)throw Error('Missing native fixture target');
+ const witness={token,clicks:0};
+ const clicked=event=>{if(event.isTrusted&&node.contains(event.target))witness.clicks++;};
+ witness.dispose=()=>document.removeEventListener('click',clicked,true);
+ document.addEventListener('click',clicked,true);globalThis[key]=witness;
+ return true;
+}
+
 module.exports=async function run({app,win,browser,store,privateMode,homeAccess,trusted,homeAvailable,js,until,focus,target}){
  const version=app.getVersion();assert.ok(['6.0.92','6.0.93','6.0.94'].includes(version));assert.equal(app.isPackaged,true);
  const proofCode=version==='6.0.94'?'694':version==='6.0.93'?'693':'692';
@@ -21,13 +34,32 @@ module.exports=async function run({app,win,browser,store,privateMode,homeAccess,
  assert.equal(voice.enabled,false);assert.equal(voice.phase,'off');
  assert.equal(await js('!!document.querySelector("#settings-voice-open") && !!document.querySelector("#mouse-voice-indicator[hidden]") && !document.querySelector("#voice-enable")?.checked'),true);
  console.log('MOUSE_'+proofCode+'_VOICE_OFF_OK');
+ let hitSequence=0;
  const hit=async selector=>{
   await focus(shell);
   await js('document.querySelector('+JSON.stringify(selector)+').scrollIntoView({block:"center",behavior:"instant"})');
   await sleep(120);
   const point=await target(selector);
-  shell.sendInputEvent({type:'mouseMove',...point});
-  for(const type of ['mouseDown','mouseUp'])shell.sendInputEvent({type,...point,button:'left',clickCount:1});
+  const token=++hitSequence;
+  await js('('+observeNativeClick.toString()+')('+JSON.stringify(selector)+','+token+')');
+  try{
+   shell.sendInputEvent({type:'mouseMove',...point});
+   for(const type of ['mouseDown','mouseUp'])shell.sendInputEvent({type,...point,button:'left',clickCount:1});
+   await until(()=>js('globalThis.__mouse694NativeClick?.token==='+token+'&&globalThis.__mouse694NativeClick.clicks===1'),'one trusted native click '+selector);
+  }catch(error){
+   try{console.error('MOUSE_'+proofCode+'_NATIVE_CLICK_DIAGNOSTIC '+JSON.stringify(await js('(()=>{const n=document.querySelector('+JSON.stringify(selector)+');return {targetId:n?.id||null,trustedClicks:globalThis.__mouse694NativeClick?.clicks??null,activeElementId:document.activeElement?.id||null,checked:n?.type==="checkbox"?n.checked:null,hidden:n?!n.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}):null,disabled:n?.disabled??null,rendererPhase:document.querySelector("#home-access")?.dataset.phase||null};})()')));}catch{}
+   throw error;
+  }finally{
+   await js('if(globalThis.__mouse694NativeClick?.token==='+token+'){globalThis.__mouse694NativeClick.dispose();delete globalThis.__mouse694NativeClick;}');
+  }
+ };
+ const hitChecked=async(selector,checked)=>{
+  await hit(selector);
+  try{await until(()=>js('document.querySelector('+JSON.stringify(selector)+')?.checked==='+checked),'native checkbox '+selector+' = '+checked);}
+  catch(error){
+   try{console.error('MOUSE_'+proofCode+'_NATIVE_CHECKBOX_DIAGNOSTIC '+JSON.stringify({expectedChecked:checked,trustedClicks:1,...await js('(()=>{const n=document.querySelector('+JSON.stringify(selector)+');return {targetId:n?.id||null,checked:n?.checked??null,disabled:n?.disabled??null,activeElementId:document.activeElement?.id||null,rendererPhase:document.querySelector("#home-access")?.dataset.phase||null};})()')}));}catch{}
+   throw error;
+  }
  };
  const state=()=>js('MouseNative.homeAccess("state",{})');
  const enterPairCode=async(inputSelector,confirmSelector,value,label)=>{
@@ -49,10 +81,10 @@ module.exports=async function run({app,win,browser,store,privateMode,homeAccess,
  const wasOpen=await js('MouseTest.model.aiOpen');
  await js('MouseTest.settingsUI.open().then(()=>true)');
  await until(()=>js('document.querySelector("#settings-home-switch")?.checked&&MouseTest.settingsUI.isOpen()'),'Home setting on Overview');
- await hit('#settings-home-switch');
+ await hitChecked('#settings-home-switch',false);
  await until(()=>js('MouseTest.model.homeAccessEnabled===false&&!document.querySelector("#settings-home-switch").disabled'),'Home off');
  assert.equal((await store.get('mouseHomeEnabled')).mouseHomeEnabled,false);
- await hit('#settings-home-switch');
+ await hitChecked('#settings-home-switch',true);
  await until(()=>js('MouseTest.model.homeAccessEnabled===true&&MouseTest.model.aiOpen&&!MouseTest.settingsUI.isOpen()&&document.querySelector("#home-access-toggle")?.getClientRects().length>0'),'Open ChatGPT Home setup on a fresh profile');
  assert.equal((await store.get('mouseHomeEnabled')).mouseHomeEnabled,true);
  assert.equal(await absent(),true);
@@ -110,17 +142,17 @@ module.exports=async function run({app,win,browser,store,privateMode,homeAccess,
   await until(()=>js('document.querySelector("#home-access-control")?.getClientRects().length>0&&!document.querySelector("#home-access-control").disabled'),'native control consent');
   assert.equal(await js('document.querySelector("#home-access-control").checked || document.querySelector("#home-access-session").checked'),false);
   assert.equal(bridges.length,0);
-  await hit('#home-access-control');
+  await hitChecked('#home-access-control',true);
   if(version==='6.0.94'){
    await until(()=>js('document.querySelector("#home-access-shell")?.getClientRects().length>0&&!document.querySelector("#home-access-shell").disabled'),'explicit Mouse shell consent');
    assert.equal(await js('document.querySelector("#home-access-shell").checked'),false);
-   await hit('#home-access-shell');
+   await hitChecked('#home-access-shell',true);
    assert.equal(await js('document.querySelector("#home-access-shell").checked'),true);
   }
   await until(()=>js('!document.querySelector("#home-access-session").disabled'),'session consent available');
-  await hit('#home-access-session');
+  await hitChecked('#home-access-session',true);
   assert.equal(await js('document.querySelector("#home-access-session").checked && !document.querySelector("#home-access-control-note").hidden'),true);
-  await hit('#home-access-switch');
+  await hitChecked('#home-access-switch',true);
   await until(async()=>bridges.length===1&&(await state()).phase==='waiting','explicit grant waiting for pairing');
   const bridge=bridges[0],binding=Buffer.alloc(32,92).toString('base64'),secondBinding=Buffer.alloc(32,93).toString('base64');
   const before=await bridge.access.run({name:'list_windows',binding});
@@ -186,7 +218,7 @@ module.exports=async function run({app,win,browser,store,privateMode,homeAccess,
    console.log('MOUSE_694_CONTEXT_CONTINUITY_OK');
    await hit('#home-access-rights');
    await until(()=>js('!document.querySelector("#home-access-shell").disabled&&!document.querySelector("#home-access-permission-actions").hidden'),'permission draft opened');
-   await hit('#home-access-shell');
+   await hitChecked('#home-access-shell',false);
    assert.equal(await js('document.querySelector("#home-access-shell").checked'),false);
    assert.equal((await state()).shell,true);
    await hit('#home-access-permission-cancel');
@@ -236,7 +268,7 @@ module.exports=async function run({app,win,browser,store,privateMode,homeAccess,
    const oldWindow=windowId;
    await hit('#home-access-rights');
    await until(()=>js('!document.querySelector("#home-access-shell").disabled'),'native permission editor reopened');
-   await hit('#home-access-shell');
+   await hitChecked('#home-access-shell',false);
    // The installed permission implementation and exact native dialog options
    // are real. These two local dialog answers are explicitly fixture-supplied;
    // this marker does not claim a physical click in a macOS NSAlert.
@@ -298,3 +330,4 @@ module.exports=async function run({app,win,browser,store,privateMode,homeAccess,
   await js('MouseFlush().then(()=>true)');
  }
 };
+module.exports.observeNativeClick=observeNativeClick;

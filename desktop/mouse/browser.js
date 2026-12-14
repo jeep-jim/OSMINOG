@@ -168,10 +168,10 @@
  function changeLayout(n,options={}){if(m.switching)return deskSwitch.then(()=>changeLayout(n,options));const ordered=L.leaves(m.tree).map(id=>m.slots[id]).filter(Boolean);if(options.firstTab&&tab(options.firstTab)){const at=ordered.indexOf(options.firstTab);if(at>=0)ordered.splice(at,1);ordered.unshift(options.firstTab);}const tree=L.preset(n);if(Number(n)===2&&options.axis==='y')tree.axis='y';const slots={};L.leaves(tree).forEach((id,i)=>{slots[id]=ordered[i]||''});L.assertPins(m,{tree,slots});m.viewRequest=(m.viewRequest||0)+1;m.classicTabId='';if(m.focusPane||m.focusAI){restorePane();void N.window('pane-restore').catch(e=>setStatus(e.message));}m.tree=tree;m.slots=slots;m.active=L.leaves(m.tree)[0];reconcile();renderTree();save('layout')}
  function split(axis,pane,id=''){if(m.switching)return deskSwitch.then(()=>split(axis,pane,id));pane??=m.active;if(!L.leaves(m.tree).includes(pane))throw Error('Окно уже изменилось');if(id&&(!tab(id)||tab(id).lane==='side'||Object.values(m.slots).includes(id)))throw Error('Вкладка уже изменилась');const r=L.split(m.tree,pane,axis),slots={...m.slots,[r.id]:id};L.assertPins(m,{tree:r.tree,slots});m.viewRequest=(m.viewRequest||0)+1;m.classicTabId='';if(m.focusPane||m.focusAI){restorePane();void N.window('pane-restore').catch(e=>setStatus(e.message));}m.tree=r.tree;m.slots=slots;m.active=r.id;reconcile();renderTree();applySide();save('split')}
  function acceptDesktopResult(result){const p=result.preferences;if(p.desktopId!==m.desktopId||!stateReceiver.accept(result.state))return false;m.desktopId=p.desktopId;m.mode=p.mode||'';m.presetTabs=p.presetTabs||{};m.tree=L.validate(p.tree);m.slots=p.slots||{};m.pinnedPanes=L.pins(p);m.active=p.active;m.tabOrder=p.tabOrder||[];m.aiOpen=p.aiOpen===true;m.aiWidth=p.aiWidth||360;m.aiPreviewRatio=L.previewRatio(p.aiPreviewRatio);m.aiId=p.aiId||'';m.aiSessions=p.aiSessions||{};return true;}
- async function pinPane(pane,pinned){
+ async function pinPane(pane,pinned,{homeShell}={}){
   while(m.switching)await deskSwitch;if(!L.leaves(m.tree).includes(pane))throw Error('Окно не найдено');
   arrangement?.cancel();endDrag();clearTimeout(m.saveTimer);m.switching=true;
-  const operation=(async()=>{const result=await N.desktops('pin-pane',{from:m.desktopId,pane,id:m.slots[pane]||'',pinned,preferences:prefs()});if(!acceptDesktopResult(result))return null;renderTree();desktopUI?.render(m.state.desktops);return result;})().finally(()=>{m.switching=false;requestLayout();});deskSwitch=operation.catch(()=>{});return operation;
+  const operation=(async()=>{const result=await N.desktops('pin-pane',{from:m.desktopId,pane,id:m.slots[pane]||'',pinned,preferences:prefs(),...(homeShell?{homeShell}:{})});if(!acceptDesktopResult(result))return null;renderTree();desktopUI?.render(m.state.desktops);return result;})().finally(()=>{m.switching=false;requestLayout();});deskSwitch=operation.catch(()=>{});return operation;
  }
  async function mutateDesktopTabs(action,args,override){
   while(m.switching)await deskSwitch;m.switching=true;clearTimeout(m.saveTimer);arrangement?.cancel();
@@ -331,17 +331,18 @@
   }catch(error){restorePane();await N.window('pane-restore').catch(()=>{});throw error;}
   finally{aiFocusBusy=false;applySide();}
  }
- async function openPage(value,pane,placementValid){
-  while(m.switching)await deskSwitch;
+ async function openPage(value,pane,placementValid,homeShell){
+  while(m.switching){await deskSwitch;if(homeShell&&!await homeShell.check())return null;}
+  if(homeShell&&!await homeShell.check())return null;
   const request=m.viewRequest=(m.viewRequest||0)+1,desk=m.desktopId,epoch=m.state.snapshot?.epoch,previous=m.classicTabId;
   const current=()=>!m.switching&&m.desktopId===desk&&m.state.desktopId===desk&&m.state.snapshot?.epoch===epoch;
-  await rememberClassicPreview();if(!current()||(pane&&(request!==m.viewRequest||previous!==m.classicTabId)))return null;
+  await rememberClassicPreview();if(homeShell&&!await homeShell.check()||!current()||(pane&&(request!==m.viewRequest||previous!==m.classicTabId)))return null;
   if(m.focusAI&&request===m.viewRequest){restorePane();await N.window('pane-restore');if(!current()||(pane&&request!==m.viewRequest))return null;}
   // A voice request naming a window must never fall back to a neighbouring pane.
   if(typeof placementValid==='function'&&!placementValid())return null;
-  const place=pane&&pane!=='p0'?placementPane(pane):'',occupant=place?(m.slots[place]||''):'',result=await N.browser('open',{url:value,lane:'main'});
-  if(!current())return result;
-  const next=await N.browser('state');if(!current()||!stateReceiver.refresh(next,desk)||!tab(result.id))return result;
+  const place=pane&&pane!=='p0'?placementPane(pane):'',occupant=place?(m.slots[place]||''):'',result=await N.browser('open',{url:value,lane:'main',...(homeShell?{homeShell:{ticket:homeShell.ticket}}:{})});
+  if(homeShell&&!await homeShell.check()||!current())return result;
+  const next=await N.browser('state');if(homeShell&&!await homeShell.check()||!current()||!stateReceiver.refresh(next,desk)||!tab(result.id))return result;
   if(place){
    if(typeof placementValid==='function'&&!placementValid())return result;
    if(request!==m.viewRequest||!L.leaves(m.tree).includes(place)||Object.hasOwn(m.pinnedPanes,place)||(m.slots[place]||'')!==occupant)return result;
@@ -528,11 +529,12 @@
  roomSurfaceUI=N.platform==='darwin'?MouseRoomSurface.create({document,model:m,appearance:MouseAppearance,holdsNative:()=>desktopUI.holdsNative}):null;
  documentsUI=createMouseDocumentsUI({N,layout:requestLayout,status:setStatus,active:()=>selected()?.documentId||'',activate:async(id,context)=>{
   const valid=()=>!context||(m.desktopId===context.desktopId&&!!m.privateMode===context.private);
-  while(m.switching){await deskSwitch;if(!valid())return false;}if(!valid())return false;
-  if(m.focusAI){restorePane();await N.window('pane-restore');if(!valid())return false;}
-  const from=m.desktopId,next=await N.browser('state');if(!valid()||!stateReceiver.refresh(next,from))return false;
+  const permitted=async()=>valid()&&(!context?.check||await context.check())&&valid();
+  while(m.switching){await deskSwitch;if(!await permitted())return false;}if(!await permitted())return false;
+  if(m.focusAI){restorePane();await N.window('pane-restore');if(!await permitted())return false;}
+  const from=m.desktopId,next=await N.browser('state');if(!await permitted()||!stateReceiver.refresh(next,from))return false;
   const desk=m.state.desktops?.items.find(d=>d.tabs.some(t=>t.id===id))?.id||(tab(id)?m.desktopId:'');if(!desk||context&&desk!==context.desktopId)return false;
-  await activateDesktopTab({desk,id});if(!valid())return false;requestLayout();return true;
+  await activateDesktopTab({desk,id});if(!await permitted())return false;requestLayout();return true;
  }});
  passwordsUI=createMousePasswordsUI({N,show:d=>overlays.show(d),status:setStatus,locale:()=>m.locale,onAccount:mode=>settingsUI.openAccount(mode),onManage:()=>action('passwords')});
  window.addEventListener('beforeunload',()=>{passwordsUI?.destroy();},{once:true});
@@ -586,7 +588,8 @@
    requestLayout();ok=true;
   }finally{await N.desktops('home-finished',{ticket,ok});}
  }
- Object.defineProperty(globalThis,'MouseHomeNoteTarget',{value:()=>notebookUI?.homeTarget()||null});
+ Object.defineProperty(globalThis,'MouseHomeNoteTarget',{value:(kind,value)=>notebookUI?.homeTarget(kind,value)||null});
+ Object.defineProperty(globalThis,'MouseHomeCaptureTarget',{value:()=>capture.homeTarget?.()||null});
  async function applyHomeShell({ticket,from}){
   let ok=false,taken=false;
   const ready=()=>m.ready&&!m.privateMode&&!m.switching&&!m.drag&&m.desktopId===from;
@@ -601,6 +604,20 @@
    await globalThis.MouseFlush();if(!ready())return;
    const command=await N.desktops('home-shell-take',{ticket});taken=true;
    if(!await check())return;
+   const sourceWindow=()=>{
+    const target=command.windowTarget;
+    if(!target||target.desk!==from||typeof target.id!=='string'||!tab(target.id)||tab(target.id).internal||tab(target.id).lane==='side')return null;
+    if(target.pane&&(!L.leaves(m.tree).includes(target.pane)||m.slots[target.pane]!==target.id))return null;
+    return target;
+   };
+   const appearance=async changes=>{
+    setAppearance(changes);
+    const expected=JSON.stringify(MouseAppearance.normalize(m.appearance));
+    if(!await check())return false;
+    await glassUI.sync();if(!await check())return false;
+    await N.appearance(MouseAppearance.pageTone(m.appearance,m.theme));
+    return persisted(p=>JSON.stringify(MouseAppearance.normalize(m.appearance))===expected&&JSON.stringify(MouseAppearance.normalize(p.appearance))===expected);
+   };
    ok=await MouseHomeShell.apply(command,{
     settings:async page=>{
      if(!settingsUI.isOpen())await action('settings');
@@ -626,13 +643,95 @@
      const state=await N.zoom('state');
      return await check()&&state.factor===factor;
     },
-    notebook:(kind,text)=>notebookUI?.homeAction(kind,text,{check,target:command.noteTarget}),
-    capture:async()=>{if(!capture.isOpen())await capture.open();return await check()&&capture.isOpen();},
+    inputLanguage:value=>inputLanguageUI?.homeAction('select',value,{check,ticket}),
+    tone:async(kind,value)=>{
+     const {theme,family,preset,...fields}=value;
+     const changes=kind==='set'?MouseAppearance.toneChanges(m.appearance,fields,theme):preset==='reset'?
+      MouseAppearance.toneChanges(m.appearance,family==='white'?{whiteTone:MouseAppearance.DEFAULTS.whiteTone,whiteTemperature:0}:{blackTone:MouseAppearance.TONE_DEFAULTS.blackTone,blackTemperature:0},theme):
+      MouseAppearance.tonePreset(m.appearance,family,preset,theme);
+     return appearance(changes);
+    },
+    surface:async(kind,value)=>{
+     const {theme,surface,preset,glass,...fields}=value;let changes={};
+     if(kind==='set'){
+      if(Object.keys(fields).length)changes=MouseAppearance.changeSurface(m.appearance,theme,surface,fields,{platform:N.platform});
+      if(typeof glass==='boolean')changes.glass={...MouseAppearance.glassSettings(m.appearance),[surface]:glass};
+     }else if(surface==='all')changes=preset==='standard'?MouseAppearance.resetSurfaces(m.appearance,theme):{surfaces:{...m.appearance.surfaces,[theme]:MouseChromeSurfaceSettings.lavenderSurfaces(theme)}};
+     else if(preset==='standard'){
+      const surfaces=MouseAppearance.normalizeSurfaces(m.appearance.surfaces);if(surfaces[theme]){delete surfaces[theme][surface];if(!Object.keys(surfaces[theme]).length)delete surfaces[theme];}changes={surfaces};
+     }else{
+      const palette=MouseChromeSurfaceSettings.presets.find(item=>item.id===preset)?.[theme];if(!palette)return false;
+      changes=MouseAppearance.changeSurface(m.appearance,theme,surface,{color:palette[0],endColor:palette[1]},{platform:N.platform});
+     }
+     return appearance(changes);
+    },
+    window:async kind=>{
+     if(kind==='reopen'){
+      if(m.focusAI||m.focusPane)return false;
+      const item=await N.library('reopen',{homeShell:{ticket}});if(!item||!await check())return false;
+      const guarded=async()=>await check()&&!m.focusAI&&!m.focusPane;
+      const result=await openPage(item.url,undefined,undefined,{check:guarded,ticket});return await check()&&!!result?.id&&!!tab(result.id);
+     }
+     if(kind==='app-fullscreen'||kind==='app-restore'){
+      const expected=kind==='app-fullscreen';await N.window(expected?'enter-fullscreen':'exit-fullscreen',{homeShell:{ticket}});
+      const until=Date.now()+2500;
+      do{const state=await N.chrome();if(!await check())return false;if(state.fullscreen===expected&&!state.htmlFullscreen)return true;await new Promise(resolve=>setTimeout(resolve,50));}while(Date.now()<until);
+      return false;
+     }
+     const target=sourceWindow();if(!target)return false;
+     const same=()=>sourceWindow()?.id===target.id&&sourceWindow()?.pane===target.pane;
+     if(kind==='bookmark'){
+      const url=tab(target.id).url,result=await N.library('bookmark',{id:target.id,homeShell:{ticket}});
+      return await check()&&same()&&result?.url===url;
+     }
+     if(!target.pane)return false;
+     if(kind==='pin'||kind==='unpin'){
+      const pinned=kind==='pin';await pinPane(target.pane,pinned,{homeShell:{ticket}});
+      return persisted(p=>same()&&(Object.hasOwn(m.pinnedPanes,target.pane)===pinned)&&(Object.hasOwn(L.pins(p),target.pane)===pinned));
+     }
+     if(kind==='split-x'||kind==='split-y'){
+      const before=L.leaves(m.tree),axis=kind==='split-x'?'x':'y';
+      if(m.focusPane||m.focusAI||before.length>=L.LIMIT||Object.hasOwn(L.pins(m),target.pane))return false;
+      if(m.classicTabId){await returnToGrid();if(!await check()||!same())return false;}
+      const expected=L.split(m.tree,target.pane,axis);split(axis,target.pane);
+      const tree=JSON.stringify(expected.tree),slots=JSON.stringify(L.leaves(expected.tree).map(id=>[id,m.slots[id]||'']));
+      if(L.leaves(m.tree).length!==before.length+1||JSON.stringify(m.tree)!==tree||(m.slots[expected.id]||'')!=='')return false;
+      return persisted(p=>same()&&JSON.stringify(p.tree)===tree&&JSON.stringify(m.tree)===tree&&
+       JSON.stringify(L.leaves(p.tree).map(id=>[id,p.slots?.[id]||'']))===slots&&JSON.stringify(L.leaves(m.tree).map(id=>[id,m.slots[id]||'']))===slots);
+     }
+     if(kind==='fullscreen'){
+      if(m.focusPane===target.pane||m.focusPane==='p0'&&m.classicTabId===target.id)return true;
+      if(m.focusPane||m.focusAI){restorePane();await N.window('pane-restore',{homeShell:{ticket},id:target.id,pane:target.pane});if(!await check()||!same())return false;}
+      if(m.classicTabId){await returnToGrid();if(!await check()||!same())return false;}
+      m.focusPane=target.pane;m.active=target.pane;renderTree();applySide();
+      try{await N.window('pane-fullscreen',{homeShell:{ticket},id:target.id,pane:target.pane});}catch(error){restorePane();throw error;}
+      return await check()&&same()&&m.focusPane===target.pane;
+     }
+     if(kind==='restore'){
+      if(m.focusAI||m.focusPane&&m.focusPane!==target.pane&&!(m.focusPane==='p0'&&m.classicTabId===target.id))return false;
+      restorePane();await N.window('pane-restore',{homeShell:{ticket},id:target.id,pane:target.pane});if(!await check()||!same())return false;
+      if(m.classicTabId===target.id){await returnToGrid();if(!await check())return false;}
+      return same()&&!m.focusPane&&!m.focusAI;
+     }
+     return false;
+    },
+    ai:async kind=>{
+     const show=kind==='show',visible=!$('#ai-panel').hidden;
+     if(m.focusPane||m.focusAI)return false;
+     if(visible!==show){await toggleAIPanel();if(!await check())return false;}
+     return persisted(p=>!$('#ai-panel').hidden===show&&p.aiOpen===m.aiOpen);
+    },
+    document:async()=>{const info=await documentsUI?.openFile({check,ticket,context:{desktopId:from,private:false,check}});return await check()&&!!info?.id&&documentsUI.records.has(info.id);},
+    notebook:(kind,text)=>notebookUI?.homeAction(kind,text,{check,target:command.noteTarget,ticket}),
+    capture:async(kind,value)=>{if(kind!=='editor')return capture.homeAction(kind,value,{check,target:command.captureTarget,ticket});if(!capture.isOpen())await capture.open();return await check()&&capture.isOpen();},
     panel:async name=>{
      if(name==='notebook'){if(!notebookUI?.isOpen())await notebookUI?.open(undefined,{valid:ready});return await check()&&notebookUI?.isOpen()===true;}
      if(name==='home'){if(!desktopUI.isOpen)await desktopUI.open();return await check()&&desktopUI.isOpen;}
      if(name==='flash'){if(!flashUI.isOpen())await action('flash');return await check()&&flashUI.isOpen();}
      if(name==='voice'){await voiceHome?.open();return await check()&&$('#mouse-voice-home')?.open===true;}
+     if(name==='tone'){if(!$('#temperature-panel')?.open)await toneUI?.open();return await check()&&$('#temperature-panel')?.open===true;}
+     if(name==='inputLanguage')return inputLanguageUI?.homeAction('open','',{check});
+     if(name==='startSettings'){if(!$('#start-settings-dialog')?.open)await home.customize();return await check()&&$('#start-settings-dialog')?.open===true;}
      if(name==='layout'){
       if($('#layout-menu-button').getAttribute('aria-expanded')!=='true')void openLayoutMenu().catch(e=>setStatus(e.message));
       await new Promise(resolve=>requestAnimationFrame(resolve));
@@ -640,9 +739,14 @@
      }
      if(name==='close'){
       settingsUI.close();browsing.close();flashUI.close(false);await desktopUI.close({immediate:true});
-      await notebookUI?.minimize();roomTabsUI?.close();toneUI?.close();await zoomUI?.close();await inputLanguageUI?.close();
-      $('#mouse-voice-home')?.close();if(capture.isOpen())capture.cancel();
-      return await check()&&!settingsUI.isOpen()&&!browsing.isOpen()&&!flashUI.isOpen()&&!desktopUI.isOpen&&!notebookUI?.isOpen();
+      if(!await check())return false;
+      await notebookUI?.minimize();if(!await check())return false;
+      roomTabsUI?.close();toneUI?.close();await zoomUI?.close();if(!await check())return false;
+      await inputLanguageUI?.close();if(!await check())return false;
+      for(const id of ['#mouse-voice-home','#start-settings-dialog'])if($(id)?.open)$(id).close();if(capture.isOpen())capture.cancel();
+      if($('#layout-menu-button')?.getAttribute('aria-expanded')==='true'){if(!await check()||(await N.contextMenu({kind:'home-close',homeShell:{ticket}}))?.closed!==true)return false;}
+      return await check()&&!settingsUI.isOpen()&&!browsing.isOpen()&&!flashUI.isOpen()&&!desktopUI.isOpen&&!notebookUI?.isOpen()&&!capture.isOpen()&&
+       !['#mouse-voice-home','#start-settings-dialog','#temperature-panel','#input-language-menu'].some(id=>$(id)?.open)&&$('#layout-menu-button')?.getAttribute('aria-expanded')!=='true';
      }
      if(['history','searches','bookmarks','downloads','captures'].includes(name)){
       await browsing.open(name);return await check()&&browsing.isOpen()&&$('#library-dialog')?.dataset.kind===name;

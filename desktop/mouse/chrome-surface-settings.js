@@ -161,6 +161,6 @@
   $('#surface-theme-reset').addEventListener('click',()=>{setAppearance(A.resetSurfaces(model.appearance,theme()));sync();});
   sync();return Object.freeze({sync,cancel(){revision++;}});
  }
- const api=Object.freeze({page,definitions,presets,markup,create,parseHex});
+ const api=Object.freeze({page,definitions,presets,themePresets,lavenderSurfaces,markup,create,parseHex});
  if(typeof module==='object'&&module.exports)module.exports=api;else root.MouseChromeSurfaceSettings=api;
 })(globalThis);

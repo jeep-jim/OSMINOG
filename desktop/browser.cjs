@@ -1,6 +1,7 @@
 'use strict';
 const {WebContentsView,View,session,dialog,clipboard,Menu}=require('electron');
 const {randomUUID}=require('node:crypto');
+const {homeShellGuard}=require('./mouse-home-native-guard.cjs');
 const PROVIDERS={chatgpt:'https://chatgpt.com/',claude:'https://claude.ai/',gemini:'https://gemini.google.com/',deepseek:'https://chat.deepseek.com/'};
 function address(value){
  const input=String(value||'').trim();if(!input)return 'https://www.google.com/';
@@ -115,7 +116,19 @@ class BrowserWorkspace{
   this.ai=this.providers.get(key);this.provider=provider;this.save();this.layout(this.panels);this.emit();return this.ai;
  }
  releaseService(thread){for(const [key,t] of this.providers)if(t.ephemeral&&t.thread===thread){this.providers.delete(key);this.destroy(t)}}
- open({url,lane,previewOf=''}){if(!this.project)throw Error('Сначала откройте проект');if(previewOf&&(!this.tabs.has(previewOf)||this.get(previewOf).lane!=='side'))throw Error('Чат предпросмотра уже закрыт');const t=this.make(address(url),this.project,false,{lane,previewOf});t.lane=lane==='side'?'side':'main';this.save();this.emit();return{id:t.id}}
+ open({url,lane,previewOf='',homeShell}){
+  if(!this.project)throw Error('Сначала откройте проект');
+  if(previewOf&&(!this.tabs.has(previewOf)||this.get(previewOf).lane!=='side'))throw Error('Чат предпросмотра уже закрыт');
+  const next=address(url),check=homeShellGuard({homeShell},()=>this.mouseDesktops?.homeShell,'window:reopen');
+  if(check){
+   if(lane!=='main'||previewOf)throw Error('Восстановление доступно только в основном окне');
+   check();
+   // The native history service alone authorizes this URL. Consume its receipt
+   // immediately before make(), with no asynchronous work between them.
+   if(this.mouseDesktops.homeShell.takeReopen?.(homeShell.ticket,next)!==true)throw Error('Закрытое окно изменилось или уже восстановлено');
+  }
+  const t=this.make(next,this.project,false,{lane,previewOf});t.lane=lane==='side'?'side':'main';this.save();this.emit();return{id:t.id};
+ }
  openManagedExtension({url,extensionId}){
   if(this.disposed||this.privateMode||!this.project||!/^[a-p]{32}$/.test(extensionId||'')||!this.session.extensions.getExtension(extensionId))throw Error('Расширение недоступно');
   const exact=new URL(url);

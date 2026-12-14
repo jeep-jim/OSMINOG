@@ -51,8 +51,8 @@ globalThis.createMouseDocumentsUI=({N,active,activate,status:browserStatus})=>{
    for(const r of [...records.values()])if(!wanted.has(r.id))disposeRecord(r);draw();
   });syncing=work.catch(()=>{});return work;
  }
- async function openFile(){
-  if(blocked())return;document.querySelector('#settings-dialog[open]')?.close();busy++;draw();try{const info=await N.documents('open');if(!info)return;const r=record(info);Object.assign(r,info);await activate(info.id);await ensureEditor(r);return info;}finally{busy--;draw();}
+ async function openFile({check=async()=>true,ticket,context}={}){
+  if(blocked())return;busy++;draw();try{if(!await check())return;document.querySelector('#settings-dialog[open]')?.close();const info=await N.documents('open',ticket?{homeShell:{ticket}}:undefined);if(!info||!await check())return;const r=record(info);Object.assign(r,info);const accepted=await activate(info.id,context);if(accepted===false||!await check()||ticket&&active()!==info.id)return;await ensureEditor(r);if(!await check()||ticket&&active()!==info.id||records.get(info.id)!==r)return;return info;}finally{busy--;draw();}
  }
  if(N.platform==='darwin'&&N.dropDocuments&&N.onDocumentsOpened){
   const accepts=event=>event.isTrusted&&!event.defaultPrevented&&!(event.composedPath?.()||[event.target]).some(node=>node?.isContentEditable||node?.matches?.('input[type="file"],[data-native-file-drop="ignore"]'));
