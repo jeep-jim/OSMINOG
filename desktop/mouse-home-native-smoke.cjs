@@ -114,6 +114,7 @@ module.exports=async function run({app,win,browser,store,privateMode,homeAccess,
   const list=await bridge.access.run({name:'list_windows',binding});assert.equal(list.failed,false);
   assert.match(list.text,/Owned native Home target/);
   const foreign=await bridge.access.run({name:'list_windows',binding:Buffer.alloc(32,93).toString('base64')});assert.equal(foreign.failed,true);
+  if(await js('document.querySelector("#home-access-toggle").getAttribute("aria-expanded")!=="true"'))await hit('#home-access-toggle');
   await until(()=>js('document.querySelector("#home-access-permissions")?.getClientRects().length>0 && document.querySelector("#home-access-permissions-rows")?.children.length>=4 && document.querySelector("#home-access-switch")?.checked'),'installed permission sheet');
   await hit('#home-access-toggle');
   await until(()=>js('document.querySelector("#home-access-hub").hidden'),'collapse native permissions');
