@@ -367,10 +367,6 @@
 #home-access-hub > * {flex:none}
 
 /* A permissions draft never changes the connected grant before confirmation. */
-#home-access-permission-actions,#home-access-contexts {margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}
-#home-access-contexts strong {display:block;font-size:11px}
-#home-access-contexts button,#home-access-permission-actions button {font:inherit;min-height:28px;padding:5px 8px;white-space:normal}
-#home-access-context-pair {margin-top:8px}
-#home-access-context-code {width:105px;min-width:80px;text-align:center;font:13px ui-monospace,monospace;letter-spacing:.13em}
-#home-access :is(#home-access-permission-actions,#home-access-contexts,#home-access-context-pair,#home-access-shell-choice)[hidden],
-#home-access-contexts [hidden] {display:none}
+#home-access-permission-actions {margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}
+#home-access-permission-actions button {font:inherit;min-height:28px;padding:5px 8px;white-space:normal}
+#home-access-permission-actions[hidden] {display:none}

@@ -34,6 +34,14 @@ function clean(text, max) {
 // This entire function runs in a separate, page-inaccessible JS world. Only
 // data arguments cross into it. Keep DOM nodes here, never in the tool result.
 function pageControls(op,makeComposer) {
+  const key='__mouseMacControls';
+  // Cleanup must survive an expired operation, navigation within this
+  // document or a newly blocked page. It can only dispose this token's hook.
+  if(op.command==='native-edit-release'){
+    const state=globalThis[key];
+    if(state?.token===op.token&&state.doc===document){state.nodes[op.index]?.nativeEdit?.dispose();return true;}
+    return false;
+  }
   if (window !== top || !document.body || document.designMode === 'on' || Date.now() > op.until) return null;
   if (!['text/html','application/xhtml+xml'].includes(document.contentType)) {
     // Chrome's standalone image document uses an inert body with one img.
@@ -535,16 +543,17 @@ function pageControls(op,makeComposer) {
     }
     return false;
   }
-  const selectState=n=>({nodes:[...n.options],signature:JSON.stringify([...n.options].map(o=>
-    [o.label,o.value,o.disabled,o.hidden,o.parentElement?.localName==='optgroup'&&o.parentElement.disabled,
+  const selectState=n=>({nodes:[...n.options],parents:[...n.options].map(o=>o.parentElement),signature:JSON.stringify([...n.options].map(o=>
+    [o.label,o.value,o.disabled,o.hidden,o.parentElement?.localName==='optgroup'&&
+      [o.parentElement.disabled,o.parentElement.hidden,getComputedStyle(o.parentElement).display,getComputedStyle(o.parentElement).visibility],
       getComputedStyle(o).display,getComputedStyle(o).visibility]))});
   const sameSelect=(n,s)=>{
     if(!s||!n?.isConnected||n.localName!=='select'||n.multiple)return false;
     const now=selectState(n);
-    return now.signature===s.signature&&now.nodes.length===s.nodes.length&&now.nodes.every((o,i)=>o===s.nodes[i]);
+    return now.signature===s.signature&&now.nodes.length===s.nodes.length&&now.nodes.every((o,i)=>o===s.nodes[i]&&now.parents[i]===s.parents[i]);
   };
-  const enabledOption=o=>!o.disabled&&!o.hidden&&!o.parentElement?.disabled&&
-    getComputedStyle(o).display!=='none'&&getComputedStyle(o).visibility==='visible';
+  const enabledOption=o=>!o.disabled&&!o.hidden&&!o.parentElement?.disabled&&!o.parentElement?.hidden&&
+    getComputedStyle(o).display!=='none'&&getComputedStyle(o).visibility==='visible'&&getComputedStyle(o.parentElement).display!=='none';
   const editValue=n=>typeof n?.value==='string'?n.value:n?.textContent;
   // Google Search and AI Mode share a host and can even share a path.
   // Authorize only a single, empty AI prompt, never an ordinary search,
@@ -767,8 +776,8 @@ function pageControls(op,makeComposer) {
   }
   const composerBridge=makeComposer?.({visible,blocked,protectedField,telegram});
   if(op.command==='composer-receipt')return composerBridge?.receipt(op.receiptId)||'unavailable';
-  const key='__mouseMacControls';
   if (op.command==='list') {
+    for(const previous of globalThis[key]?.nodes||[])previous.nativeEdit?.dispose();
     const state={token:op.token,doc:document,url:location.href,title:document.title,pin:chat(),nodes:[]};
     const bound=telegram&&prepared(state.pin);
     if(bound)globalThis[draftKey].settling=false;
@@ -909,30 +918,84 @@ function pageControls(op,makeComposer) {
   if(op.command==='native-focus'&&['elementKey','selectOption'].includes(entry?.role)){
     let selection;
     if(entry.role==='selectOption'){
-      const options=[...node.options],character=Array.from(node.options[entry.option].label.trimStart())[0];
-      // Blink's character search skips disabled options, but can select an
-      // option hidden from this catalogue. Refuse such a list before input.
-      if(options.some(o=>!o.disabled&&!o.parentElement?.disabled&&!enabledOption(o))||
-        !character||character.length!==1||/[\s\p{C}]/u.test(character))return false;
-      selection={character,limit:Math.min(options.length,80),index:node.selectedIndex,target:entry.option};
-      // Reset a previous human typeahead prefix without opening the native
-      // popup. Revalidate because a blur handler may replace the control.
-      if(document.activeElement===node){node.blur();if(!valid())return false;}
+      const options=[...node.options],index=node.selectedIndex;
+      const character=(node.options[entry.option].label.trimStart()[0]||'').toLowerCase();
+      // Arrow keys open a Cocoa popup that renderer input cannot drive.
+      // A single native character is safe only when it selects this exact
+      // option immediately. Never cycle through other actionable values.
+      // ASCII-only labels avoid differences in ICU's accent/prefix matching.
+      const labels=options.filter(o=>!o.matches(':disabled')).map(o=>o.label.trimStart());
+      const native=/^[a-z0-9]$/.test(character)&&labels.every(label=>/^[\x20-\x7e]*$/.test(label))&&
+        labels.filter(label=>label.toLowerCase().startsWith(character)).length===1;
+      selection={mode:index===entry.option?'unchanged':native?'native':'dom',character:native?character:'',index};
+      entry.nativeSelection=selection.mode;entry.nativeIndex=index;
+      // Blur only this pinned select to reset Chromium's previous typeahead
+      // buffer. A page reaction must pass the original guards before refocus.
+      if(selection.mode==='native'&&document.activeElement===node){node.blur();if(!valid()||!elementPoint(node))return false;}
     }
     node.focus({preventScroll:true});
     if(document.activeElement!==node||!valid()||!elementPoint(node))return false;
     entry.nativeStarted=true;
     if(entry.role==='elementKey')return true;
-    entry.nativeSelectedIndex=node.selectedIndex;
     return selection;
   }
-  if(op.command==='native-focus-check')return document.activeElement===node&&!!elementPoint(node)&&
-    (entry?.role!=='selectOption'||node.selectedIndex===entry.nativeSelectedIndex);
-  if(op.command==='native-select-result'){
-    if(entry?.role!=='selectOption'||document.activeElement!==node||!elementPoint(node)||
-      !node.options[node.selectedIndex]||!enabledOption(node.options[node.selectedIndex]))return false;
-    entry.nativeSelectedIndex=node.selectedIndex;
-    return {index:node.selectedIndex,matched:node.selectedIndex===entry.option};
+  if(op.command==='native-focus-check')return document.activeElement===node&&!!elementPoint(node);
+  if(op.command==='native-edit-prepare'&&entry?.role==='elementKey'){
+    if(!['SelectAll','Undo','Redo'].includes(op.editCommand)||document.activeElement!==node||!elementPoint(node)||
+       editValue(node)!==entry.initialValue||!document.queryCommandEnabled(op.editCommand))return false;
+    entry.nativeEdit?.dispose();
+    const fingerprint=()=>typeof node.value==='string'?node.value:node.innerHTML;
+    const expected={Undo:'historyUndo',Redo:'historyRedo'}[op.editCommand];
+    const witness={command:op.editCommand,before:fingerprint(),beforeInput:0,input:0,invalid:false};
+    const current=()=>valid()&&document.activeElement===node&&!!elementPoint(node);
+    const owns=event=>event.target===node||node.contains(event.target);
+    const before=event=>{
+      if(!expected)return;
+      // Chromium's undo stack is shared by the document. Its cancellable
+      // beforeinput names the actual undo step's field, which can differ from
+      // the focused field. Block that case before any history is applied.
+      if(event.inputType!==expected||!event.isTrusted||!event.cancelable||!owns(event)||
+         !current()||fingerprint()!==witness.before||witness.beforeInput++){
+        witness.invalid=true;event.preventDefault();
+      }
+    };
+    const input=event=>{
+      if(!expected||event.inputType!==expected||!event.isTrusted||!owns(event)||!current()||
+         witness.beforeInput!==1||witness.input++)witness.invalid=true;
+    };
+    const changed=event=>{if(!owns(event))witness.invalid=true;};
+    document.addEventListener('beforeinput',before,true);document.addEventListener('input',input,true);
+    document.addEventListener('focusin',changed,true);
+    witness.dispose=()=>{document.removeEventListener('beforeinput',before,true);document.removeEventListener('input',input,true);
+      document.removeEventListener('focusin',changed,true);};
+    entry.nativeEdit=witness;return true;
+  }
+  if(op.command==='native-edit-result'&&entry?.role==='elementKey'){
+    const w=entry.nativeEdit;if(!w||w.command!==op.editCommand||w.invalid||document.activeElement!==node||!elementPoint(node))return false;
+    const value=typeof node.value==='string'?node.value:node.innerHTML;
+    if(w.command!=='SelectAll')return w.beforeInput===1&&w.input===1&&value!==w.before;
+    if(value!==w.before)return false;
+    if(typeof node.selectionStart==='number')return node.selectionStart===0&&node.selectionEnd===node.value.length;
+    const selection=getSelection();if(!selection||selection.rangeCount!==1)return false;
+    const range=selection.getRangeAt(0),all=document.createRange();all.selectNodeContents(node);
+    return node.contains(range.startContainer)&&node.contains(range.endContainer)&&range.toString()===all.toString();
+  }
+  if(op.command==='native-select-index')return entry?.role==='selectOption'&&document.activeElement===node?
+    node.selectedIndex:false;
+  if(op.command==='native-select-result')return entry?.role==='selectOption'&&
+    document.activeElement===node&&node.selectedIndex===entry.option;
+  if(op.command==='native-select-dom'&&entry?.role==='selectOption'){
+    const ready=()=>valid()&&document.activeElement===node&&!!elementPoint(node);
+    if(entry.nativeSelection!=='dom'||entry.nativeApplied||!ready()||node.selectedIndex!==entry.nativeIndex)return false;
+    entry.nativeApplied=true;
+    // This fixed fallback sets only the approved option, never an intermediate
+    // value. Its receipt explicitly identifies programmatic input/change.
+    Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'selectedIndex').set.call(node,entry.option);
+    if(!ready()||node.selectedIndex!==entry.option)return false;
+    node.dispatchEvent(new Event('input',{bubbles:true,composed:true}));
+    if(!ready()||node.selectedIndex!==entry.option)return false;
+    node.dispatchEvent(new Event('change',{bubbles:true}));
+    return ready()&&node.selectedIndex===entry.option;
   }
   if(op.command==='pointer-check'&&['canvasClick','canvasMenu','canvasDrag'].includes(entry?.role))return pointerPlan(node,op.points);
   if (op.command==='screen-check'&&(entry?.role==='crop'||entry?.role==='picture'))return capture(node);
@@ -1073,11 +1136,9 @@ const NAMES={click:'Кнопка или ссылка',type:'Поле ввода'
 const EDIT_KEYS=Object.freeze({
   ArrowLeft:{keyCode:'Left'},ArrowRight:{keyCode:'Right'},ArrowUp:{keyCode:'Up'},ArrowDown:{keyCode:'Down'},
   Home:{keyCode:'Home'},End:{keyCode:'End'},Backspace:{keyCode:'Backspace'},Delete:{keyCode:'Delete'},
-  'Shift+ArrowLeft':{keyCode:'Left',modifiers:['shift']},'Shift+ArrowRight':{keyCode:'Right',modifiers:['shift']},
-  SelectAll:{keyCode:'A',modifiers:[process.platform==='darwin'?'meta':'control']},
-  Undo:{keyCode:'Z',modifiers:[process.platform==='darwin'?'meta':'control']},
-  Redo:{keyCode:'Z',modifiers:[process.platform==='darwin'?'meta':'control','shift']}
+  'Shift+ArrowLeft':{keyCode:'Left',modifiers:['shift']},'Shift+ArrowRight':{keyCode:'Right',modifiers:['shift']}
 });
+const EDIT_COMMANDS=Object.freeze({SelectAll:'selectAll',Undo:'undo',Redo:'redo'});
 // Native-only entrypoint. A tool result, Telegram message, or page script
 // cannot create, retarget, or approve a subscription. A failed send is terminal.
 const watching=new WeakMap();
@@ -1295,60 +1356,66 @@ function createControls({resolve,approve,extras,roomCapture}) {
     // renderer. Never release into a replacement document or another view.
     const sameInputDocument=()=>!wc.isDestroyed()&&!wc.isLoadingMainFrame()&&wc.getURL()===inputURL&&
       wc.mainFrame===inputFrame&&!inputFrame.detached&&inputFrame.processId===inputProcess&&inputFrame.routingId===inputRoute;
-    const run=async command=>{fresh();const result=await invoke(wc,{...op,zoom,command});fresh();return result;};
+    const run=async(command,details={})=>{fresh();const result=await invoke(wc,{...op,...details,zoom,command});fresh();return result;};
     const point=async()=>{
       const p=await run('native-point');
       if(!p||!Number.isInteger(p.x)||!Number.isInteger(p.y)||p.x<0||p.y<0||p.x>163840||p.y>163840||
         !Array.isArray(p.box)||p.box.length!==6||p.box.some(v=>!Number.isFinite(v)))reject(UNAVAILABLE);
       return p;
     };
-    let down=false,button='left';
+    let down=false,button='left',editing=false;
     try{
       const initial=await point(),stamp=JSON.stringify(initial);
       wc.focus?.();
       if(JSON.stringify(await point())!==stamp)reject(UNAVAILABLE);
-      if(item.role==='selectOption'){
-        const focused=await run('native-focus');
-        if(!focused||typeof focused.character!=='string'||focused.character.length!==1||
-          /[\s\p{C}]/u.test(focused.character)||!Number.isInteger(focused.limit)||focused.limit<1||focused.limit>80||
-          !Number.isInteger(focused.index)||focused.index< -1||!Number.isInteger(focused.target)||focused.target<0)reject(UNAVAILABLE);
-        const seen=new Set([focused.index]);
-        let matched=focused.index===focused.target;
-        // A trusted char invokes Blink typeahead on every platform. Repeating
-        // its first character cycles same-prefix and duplicate labels; native
-        // arrow/popup handling differs on macOS. Never send Return or Space.
-        for(let i=0;!matched&&i<focused.limit;i++){
+      if(['elementKey','selectOption'].includes(item.role)){
+        const focused=await run('native-focus'),selecting=item.role==='selectOption';
+        if(!focused||selecting&&(!['native','dom','unchanged'].includes(focused.mode)||
+          !Number.isInteger(focused.index)||focused.index< -1||focused.index>79||
+          typeof focused.character!=='string'||focused.mode==='native'&&!/^[a-z0-9]$/.test(focused.character)))reject(UNAVAILABLE);
+        if(!selecting&&Object.hasOwn(EDIT_COMMANDS,value)){
+          const method=EDIT_COMMANDS[value];
+          if(typeof wc[method]!=='function')reject(UNAVAILABLE);
+          editing=true;
+          if(await run('native-edit-prepare',{editCommand:value})!==true)reject(UNAVAILABLE);
           if(await run('native-focus-check')!==true)reject(UNAVAILABLE);
-          await wc.sendInputEvent({type:'char',keyCode:focused.character});
-          const result=await run('native-select-result');
-          if(!result||!Number.isInteger(result.index)||result.index<0)reject(UNAVAILABLE);
-          matched=result.matched===true&&result.index===focused.target;
-          if(!matched&&seen.has(result.index))break;
-          seen.add(result.index);
+          await wc[method]();
+          if(await run('native-edit-result',{editCommand:value})!==true)
+            reject('Команда редактирования не подтверждена в выбранном поле. Повтор не выполнялся.');
+          extras?.record();return 'Команда редактирования выполнена в выбранном поле; результат проверен.';
         }
-        if(!matched||(await run('native-select-result'))?.matched!==true)
-          reject('Выбор значения не подтверждён. Проверьте список; действие не повторяется.');
-        extras?.record();
-        return 'Выбранный вариант подтверждён в списке.';
-      }
-      if(item.role==='elementKey'){
-        const focused=await run('native-focus');
-        const keys=[EDIT_KEYS[value]];
-        if(!focused||keys.some(k=>!k))reject(UNAVAILABLE);
-        for(const key of keys){
+        const press=async(input,character='',index)=>{
           if(await run('native-focus-check')!==true)reject(UNAVAILABLE);
-          const input=typeof key==='string'?{keyCode:key}:key;
+          if(selecting&&await run('native-select-index')!==index)reject(UNAVAILABLE);
           let pressed=false;
           try{
             await wc.sendInputEvent({type:'keyDown',...input});pressed=true;
             if(await run('native-focus-check')!==true)reject(UNAVAILABLE);
+            if(selecting){
+              if(await run('native-select-index')!==index)reject(UNAVAILABLE);
+              await wc.sendInputEvent({type:'char',keyCode:character});
+              if(await run('native-focus-check')!==true)reject(UNAVAILABLE);
+            }
             await wc.sendInputEvent({type:'keyUp',...input});pressed=false;
           }finally{
             if(pressed)try{if(sameInputDocument())await wc.sendInputEvent({type:'keyUp',...input});}catch{}
           }
+        };
+        if(selecting){
+          if(focused.mode==='native')await press({keyCode:focused.character},focused.character,focused.index);
+          else if(focused.mode==='dom'&&await run('native-select-dom')!==true)
+            reject('Выбор значения не подтверждён. Проверьте список; действие не повторяется.');
+        }else{
+          const key=EDIT_KEYS[value];if(!key)reject(UNAVAILABLE);
+          await press(key);
         }
+        if(selecting&&await run('native-select-result')!==true)
+          reject('Выбор значения не подтверждён. Проверьте список; действие не повторяется.');
         extras?.record();
-        return 'Клавиша передана выбранному полю. Проверьте состояние текста.';
+        if(selecting&&focused.mode==='dom')return 'Выбранный вариант подтверждён в списке через DOM. События input/change отправлены программно.';
+        if(selecting&&focused.mode==='unchanged')return 'Этот вариант уже выбран; значение проверено.';
+        return item.role==='selectOption'?'Выбранный вариант подтверждён в списке.':
+          'Клавиша передана выбранному полю. Проверьте состояние текста.';
       }
       await wc.sendInputEvent({type:'mouseMove',x:initial.x,y:initial.y});
       if(item.role==='elementHover'){
@@ -1370,6 +1437,8 @@ function createControls({resolve,approve,extras,roomCapture}) {
       return 'Mouse передал '+(item.role==='elementDouble'?'двойной клик':item.role==='elementMenu'?'правый клик':'клик')+
         ' выбранному элементу. Проверьте результат в окне или запросите его заново.';
     }finally{
+      if(editing&&!wc.isDestroyed()&&wc.mainFrame===inputFrame)
+        await invoke(wc,{...op,zoom,command:'native-edit-release'}).catch(()=>false);
       // An outside mouseUp can still click the capture target or a common
       // ancestor. An outside move with no held buttons clears native capture,
       // including closed shadow roots, without activating anything. Do not
@@ -1560,7 +1629,7 @@ function createControls({resolve,approve,extras,roomCapture}) {
       current(row,session);
       if (typeof action!=='string'||!Object.hasOwn(NAMES,action)||typeof target!=='string'||typeof value!=='string') reject(DENIED);
       const item=session.targets.get(target);
-      if(item?.role==='elementKey'&&!Object.hasOwn(EDIT_KEYS,value))reject(DENIED);
+      if(item?.role==='elementKey'&&!Object.hasOwn(EDIT_KEYS,value)&&!Object.hasOwn(EDIT_COMMANDS,value))reject(DENIED);
       if (action==='click'||action==='type') {
         if (!item || item.kind!==action) reject(UNAVAILABLE);
         const multiline=item.composer&&item.role==='composer-input'||item.extra&&item.textPolicy==='note';

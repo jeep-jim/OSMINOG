@@ -51,10 +51,9 @@ test('an unrelated page and absent pending handshake return no local pairing ope
   f.access.stop();assert.equal(await f.run('copy'),null);assert.equal(f.clipboard.readText(),'');
 });
 
-test('94 additional-context voice copy only copies, and an explicit later paste confirms the armed context without replacing the first',async()=>{
+test('94 explicit connect_mouse reuses voice code copy and paste without replacing the first context',async()=>{
  const f=await fixture();assert.equal(f.access.confirm(f.code),true);
  const original=Buffer.alloc(32,7).toString('base64'),voice=Buffer.alloc(32,8).toString('base64');
- assert.equal(f.access.beginContext(),true);
  const reply=await f.access.run({name:'connect_mouse',binding:voice}),extra=reply.text.match(/\d{6}/)[0];
  f.read(extra);assert.equal((await f.run('copy')).ok,true);
  assert.equal(f.access.status().contextCount,1);assert.equal(f.access.hasBinding(original),true);assert.equal(f.access.hasBinding(voice),false);

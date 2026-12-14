@@ -1059,9 +1059,9 @@ test('an explicit local voice connection preserves an existing grant and never g
   assert.equal((await service.voiceBegin({wc:{},valid:()=>true})).ok,false);
   assert.equal(bridge,undefined);
   const initial=await service.voiceBegin({wc:chat,valid:()=>true});assert.equal(initial.ok,true);assert.equal(initial.phase,'waiting');
-  const before=handle(win,'state',{});assert.equal(before.scope,'room');assert.equal(before.control,false);
+  const before=handle(win,'state',{});assert.equal(before.scope,'room');assert.equal(before.control,false);assert.equal(before.shell,false);
   await service.voiceBegin({wc:chat,scope:'home',control:true,session:true,valid:()=>true});
-  const after=handle(win,'state',{});assert.equal(after.scope,'room');assert.equal(after.control,false,'A second command cannot silently expand an existing grant');
+  const after=handle(win,'state',{});assert.equal(after.scope,'room');assert.equal(after.control,false,'A second command cannot silently expand an existing grant');assert.equal(after.shell,false);
   assert.equal((await bridge.run({name:'list_windows',binding:a})).failed,true,'A voice request alone is not a completed handshake');
  }finally{service.dispose();}
 });
@@ -1074,7 +1074,7 @@ test('explicit whole Home voice control begins a pending session without reading
  try{
   const result=await service.voiceBegin({wc:chat,scope:'home',control:true,session:true,valid:()=>true});
   assert.equal(result.ok,true);assert.equal(result.phase,'waiting');
-  const state=handle(win,'state',{});assert.equal(state.scope,'home');assert.equal(state.control,true);assert.equal(state.mode,'session');assert.equal(state.unlimited,true);
+  const state=handle(win,'state',{});assert.equal(state.scope,'home');assert.equal(state.control,true);assert.equal(state.shell,true);assert.equal(state.mode,'session');assert.equal(state.unlimited,true);
   assert.equal((await bridge.run({name:'list_windows',binding:a})).failed,true);
  }finally{service.dispose();}
 });
@@ -1101,7 +1101,7 @@ test('92 an unpaired Voice-like context cannot adopt the text grant and returnin
  assert.equal(f.shell('confirm',{code}).phase,'connected');
  const baseline=f.shell('state'),windows=await f.run(a);
  assert.equal(windows.failed,false);
- for(const name of ['list_windows','read_window','window_controls','act_on_window','connect_mouse']){
+ for(const name of ['list_windows','read_window','window_controls','act_on_window']){
   // Same visible URL and invented context hints are not proof of the bound
   // caller. A remote header adapter must supply the already-authorized binding.
   const reply=await f.bridge.run({binding:b,name,args:{window:'w1',action:'click',target:'c1',value:'',binding:a,conversationId:f.chat.getURL()},
@@ -1113,6 +1113,7 @@ test('92 an unpaired Voice-like context cannot adopt the text grant and returnin
  }
  const after=f.shell('state');
  for(const field of ['phase','aiId','scope','ids','control','mode','expiresAt'])assert.deepEqual(after[field],baseline[field]);
+ assert.equal(after.contextPairPhase,'','An unpaired data or action request cannot begin pairing');
  assert.equal((await f.run(a)).text,windows.text);
  assert.match((await f.run(a,'read_window',{window:'w1'})).text,/Permitted fixture text/);
  assert.equal(f.reads,1);
@@ -1137,10 +1138,11 @@ test('92 missing context, pending confirmation, cancellation and ended access ha
  assert.equal(JSON.stringify(stopped).includes(a),false);
 });
 
-test('92 changing the external context requires owner switch-off and a new exact confirmation',async t=>{
+test('94 owner switch-off discards an unconfirmed context and replacement still needs a new exact confirmation',async t=>{
  const f=bindingFixture(t);f.shell('enable');
  const first=await f.run(a,'connect_mouse');f.shell('confirm',{code:first.text.match(/\d{6}/)[0]});
- assert.equal((await f.run(b,'connect_mouse')).reason,'unbound_binding');
+ const extra=await f.run(b,'connect_mouse');assert.equal(extra.failed,false);
+ assert.equal((await f.run(b)).reason,'unbound_binding');
  assert.equal((await f.run(a)).failed,false);
  f.shell('disable');f.shell('enable');
  const second=await f.run(b,'connect_mouse'),code=second.text.match(/\d{6}/)[0];
@@ -1160,19 +1162,22 @@ test('92 a local conversation pause is not reported as a missing Voice/Text bind
  assert.equal(reply.reason,'relay_busy');assert.doesNotMatch(reply.text,/код|контекст/);
 });
 
-test('94 a shell-invited additional context requires its own code and preserves both bindings, scope and expiry',async t=>{
+test('94 explicit connect_mouse uses the existing local confirmation and preserves both bindings, scope and expiry',async t=>{
  const f=bindingFixture(t);f.shell('enable',{control:true,mode:'session',minutes:5});
  const first=await f.run(a,'connect_mouse');f.shell('confirm',{code:first.text.match(/\d{6}/)[0]});
  const before=f.shell('state'),original=await f.run(a);
- assert.throws(()=>f.untrusted('context-begin',opts));
- assert.equal((await f.run(b,'connect_mouse')).reason,'unbound_binding');
- assert.equal(f.shell('context-begin').contextPairPhase,'waiting');
+ assert.equal((await f.run(b)).reason,'unbound_binding');assert.equal(f.shell('state').contextPairPhase,'');
  const extra=await f.run(b,'connect_mouse'),code=extra.text.match(/\d{6}/)[0];
  assert.match(extra.text,/дополнительного контекста/);assert.equal(f.reads,0);
+ assert.equal((await f.run(b,'connect_mouse')).text,extra.text,'A retry returns the same pending code');
+ const stranger=Buffer.alloc(32,9).toString('base64');
+ assert.equal((await f.run(stranger,'connect_mouse')).reason,'unbound_binding','Another binding cannot replace a pending code');
+ assert.equal((await f.run(b,'connect_mouse')).text,extra.text);assert.equal(f.shell('state').phase,'connected');
+ assert.throws(()=>f.untrusted('confirm',{...opts,code}));
  assert.equal((await f.run(b)).failed,true);assert.equal(f.shell('state').contextCount,1);
  assert.equal((await f.run(a)).text,original.text);
- f.shell('context-confirm',{code:'wrong'});assert.equal((await f.run(b)).failed,true);
- const connected=f.shell('context-confirm',{code});assert.equal(connected.contextCount,2);assert.equal(connected.phase,'connected');
+ f.shell('confirm',{code:'wrong'});assert.equal((await f.run(b)).failed,true);
+ const connected=f.shell('confirm',{code});assert.equal(connected.contextCount,2);assert.equal(connected.phase,'connected');
  for(const key of ['scope','ids','control','shell','mode','expiresAt'])assert.deepEqual(connected[key],before[key]);
  assert.equal((await f.run(b)).text,original.text);assert.equal((await f.run(a)).text,original.text);
  for(const value of [a,b,code])assert.equal(JSON.stringify(connected).includes(value),false);
@@ -1185,27 +1190,27 @@ test('94 cancellation, bad codes, expiry and context cap never replace or renew 
  const first=await f.run(a,'connect_mouse');f.shell('confirm',{code:first.text.match(/\d{6}/)[0]});
  const expires=f.shell('state').expiresAt;
  for(const how of ['cancel','bad','expiry']){
-  f.shell('context-begin');const other=await f.run(b,'connect_mouse'),code=other.text.match(/\d{6}/)[0];
+  const other=await f.run(b,'connect_mouse'),code=other.text.match(/\d{6}/)[0];
   if(how==='cancel')f.shell('context-cancel');
-  if(how==='bad')for(let i=0;i<3;i++)f.shell('context-confirm',{code:'wrong'});
+  if(how==='bad')for(let i=0;i<3;i++)f.shell('confirm',{code:'wrong'});
   if(how==='expiry')now+=300001;
-  assert.notEqual(f.shell('context-confirm',{code}).contextCount,2);
+  assert.notEqual(f.shell('confirm',{code}).contextCount,2);
   assert.equal((await f.run(b)).failed,true);assert.equal((await f.run(a)).failed,false);
   assert.equal(f.shell('state').expiresAt,expires);
  }
  for(let i=0;i<3;i++){
-  const binding=Buffer.alloc(32,6+i).toString('base64');f.shell('context-begin');
-  const reply=await f.run(binding,'connect_mouse');f.shell('context-confirm',{code:reply.text.match(/\d{6}/)[0]});
+  const binding=Buffer.alloc(32,6+i).toString('base64');
+  const reply=await f.run(binding,'connect_mouse');f.shell('confirm',{code:reply.text.match(/\d{6}/)[0]});
   assert.equal((await f.run(binding)).failed,false);
  }
  assert.equal(f.shell('state').contextCount,4);assert.equal(f.shell('context-begin').contextPairPhase,'');
  assert.equal((await f.run(b,'connect_mouse')).failed,true);assert.equal(f.shell('state').expiresAt,expires);
 });
 
-test('94 confirmed permission edits preserve both contexts and expiry, invalidate every old handle and require separate Mouse rights',async t=>{
+test('94 only a confirmed permission edit grants Mouse functions and preserves both contexts and expiry',async t=>{
  const f=bindingFixture(t);f.shell('enable',{scope:'home',ids:[],control:true,mode:'session',minutes:5});
  const pair=await f.run(a,'connect_mouse');f.shell('confirm',{code:pair.text.match(/\d{6}/)[0]});
- f.shell('context-begin');const second=await f.run(b,'connect_mouse');f.shell('context-confirm',{code:second.text.match(/\d{6}/)[0]});
+ const second=await f.run(b,'connect_mouse');f.shell('confirm',{code:second.text.match(/\d{6}/)[0]});
  const before=f.shell('state'),old=await f.run(a,'read_window',{window:'w1'});assert.equal(old.eligible(),true);
  assert.equal(before.shell,false);
  const changed=await f.shell('change-permissions',{scope:'selected',ids:['second'],control:true,shell:true,mode:'session',minutes:5});

@@ -529,7 +529,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
       if(active.source.wc!==wc||!active.valid())return failed('Закройте предыдущее подключение к Дому.');
       return {ok:true,phase:active.access.status().phase};
     }
-    const result=enable({aiId:tab.id,scope,control,locale:'ru',mode:session?'session':'each',...(session?{unlimited:true}:{minutes:5})});
+    const result=enable({aiId:tab.id,scope,control,shell:control,locale:'ru',mode:session?'session':'each',...(session?{unlimited:true}:{minutes:5})});
     if(!['waiting','confirm','connected'].includes(result.phase))return failed(result.error||'Не удалось начать подключение к Дому.');
     return {ok:true,phase:result.phase};
   }

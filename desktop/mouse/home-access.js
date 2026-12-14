@@ -39,7 +39,6 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    </fieldset>
    <div id="home-access-windows" hidden></div>
    <label id="home-access-control-choice"><input id="home-access-control" type="checkbox" autocomplete="off"><span id="home-access-control-label"></span></label>
-   <label id="home-access-shell-choice" hidden><input id="home-access-shell" type="checkbox" autocomplete="off"><span id="home-access-shell-label"></span></label>
    <div id="home-access-lease" hidden>
     <label id="home-access-session-choice" hidden><span id="home-access-session-label"></span><input id="home-access-session" type="checkbox" role="switch" autocomplete="off" aria-describedby="home-access-control-note home-access-disclosure" disabled></label>
     <label id="home-access-unlimited-choice" hidden><span id="home-access-unlimited-label"></span><input id="home-access-unlimited" type="checkbox" role="switch" autocomplete="off" aria-describedby="home-access-control-note" disabled></label>
@@ -69,16 +68,6 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
     <button id="home-access-permission-apply" type="button" class="primary"></button>
     <button id="home-access-permission-cancel" type="button"></button>
    </div>
-   <section id="home-access-contexts" hidden aria-labelledby="home-access-context-title">
-    <strong id="home-access-context-title"></strong>
-    <p id="home-access-context-note"></p>
-    <button id="home-access-context-add" type="button"></button>
-    <div id="home-access-context-pair" class="home-access-hub-actions" hidden>
-     <input id="home-access-context-code" type="text" inputmode="numeric" maxlength="6" autocomplete="off" spellcheck="false" placeholder="000000">
-     <button id="home-access-context-confirm" type="button" class="primary"></button>
-     <button id="home-access-context-cancel" type="button"></button>
-    </div>
-   </section>
    <p id="home-access-control-note" hidden></p>
    <p id="home-access-disclosure" hidden></p>
    <button type="button" id="home-access-setup" hidden></button>
@@ -92,7 +81,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  const $=id=>panel.querySelector('#home-access-'+id),switcher=$('switch'),toggle=$('toggle'),options=$('options'),
   picker=$('windows'),code=$('code'),confirm=$('confirm'),setup=$('setup'),radios=panel.querySelectorAll('input[type=radio]');
  const t=(ru,en)=>m.locale==='en'?en:ru;
- const control=$('control'),shell=$('shell');
+ const control=$('control');
  // These names describe target windows; only ChatGPT can control the Home.
  const peerNames=new Map([['chatgpt.com','ChatGPT'],['claude.ai','Claude'],['gemini.google.com','Gemini'],
   ['chat.deepseek.com','DeepSeek'],['alice.yandex.ru','Алиса'],['alisa.yandex.ru','Алиса']]);
@@ -357,10 +346,10 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  $('hub-stop').addEventListener('click',()=>{if(!$('hub-stop').disabled)void request('stop-talk');});
  $('hub-clear').addEventListener('click',()=>{if(!$('hub-clear').disabled)void hubRequest('hub-clear');});
  function resetControl(){
-  control.checked=false;shell.checked=false;session.checked=false;timed.checked=false;unlimited.checked=false;minutes.value='5';
+  control.checked=false;session.checked=false;timed.checked=false;unlimited.checked=false;minutes.value='5';
  }
  function clearLocal(){
-  clearTelegram();resetControl();code.value='';editing=false;$('context-code').value='';
+  clearTelegram();resetControl();code.value='';editing=false;
  }
  function place(){
   if(view.aiId)slot.before(panel);else start.append(panel);
@@ -456,6 +445,8 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  function controlSummary(live){
   if(!control.checked)return t('Только чтение','Read only');
   if(!actions)return t('Перед каждым действием Mouse спросит разрешение. Вы сможете отказаться.','Mouse will ask before each action. You can decline.');
+  const native=editRights&&(!live||state.shell===true)?t('Управление Mouse также включает панели, настройки оформления и языка, блокнот и скриншотер. ',
+   'Mouse control also includes panels, appearance and language settings, notes and the screenshot editor. '):'';
   const duration=!validTime()?t('Введите от 1 до 60 минут. ','Enter 1 to 60 minutes. '):
    noLimit()?t('До закрытия чата или остановки. ','Until you close the chat or stop. '):
    live&&state.expiresAt?t('Команд за сеанс — ','Commands this session — ')+(state.actions||0)+'. ':
@@ -463,10 +454,10 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   if(sessionMode())return duration+
    t('В разрешённых окнах ИИ сможет без подтверждений Mouse нажимать кнопки, вводить текст, отправлять сообщения от вашего имени, загружать файлы, копировать, рисовать и закрывать окна. ',
      'In shared windows AI can click, type, send messages on your behalf, download files, copy, draw and close windows without further Mouse prompts. ')+
-   (chatSession()?t('По запросу ИИ также получит снимок видимых разрешённых окон. ','On request, AI can also receive a screenshot of visible shared windows. '):'')+
+   native+(chatSession()?t('По запросу ИИ также получит снимок видимых разрешённых окон. ','On request, AI can also receive a screenshot of visible shared windows. '):'')+
    (chatSession()?t('По вашей просьбе Mouse также запустит диалог двух ИИ. ','On request, Mouse can also start a conversation between two AIs. '):'')+
    t('«Стоп» отключит доступ. Сам ИИ или сайт может запросить подтверждение.','Stop revokes access. The AI or site may still ask for confirmation.');
-  return duration+[
+  return duration+native+[
    chatSession()?t('Снимок видимых разрешённых окон можно передать ИИ после вашего согласия. ','A screenshot of visible shared windows can be sent to AI with your approval. '):'',
    chatSession()?t('По запросу два ИИ могут поговорить. После одного подтверждения Mouse по очереди отправляет новые ответы в оба чата от вашего имени. ','On request, two AIs can talk. After one approval Mouse sends new replies to the two chats in turn on your behalf. '):'',
    timed.checked?t('Без запроса — прокрутка, назад, вперёд, обновление, показ окна и смена комнаты. ','Without asking — scrolling, history, reload, focusing windows and switching rooms. '):
@@ -515,7 +506,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   }
   const hasControl=state.control===true;
   const mode=state.mode,unlimitedNow=state.unlimited===true;
-  const access=hasControl?(editRights?t('Полное управление разрешёнными окнами','Full control of shared windows'):
+  const access=hasControl?(editRights?(state.shell===true?t('Управление Mouse','Mouse control'):t('Управление разрешёнными окнами','Control of shared windows')):
     t('Чтение и управление','Read and control')):t('Только чтение','Read only');
   const approvals=mode==='session'?t('Без повторных подтверждений Mouse','No repeat approvals in Mouse'):
    mode==='timed'?t('Без запроса только для прокрутки и навигации','Scroll and navigate without asking'):
@@ -527,7 +518,6 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    [t('Область','Scope'),target],
    [t('Доступ','Access'),access],
    ...(hasControl?[[t('Подтверждение','Approval'),approvals]]:[]),
-   ...(editRights?[[t('Функции Mouse','Mouse functions'),state.shell===true?t('Разрешены','Allowed'):t('Не разрешены','Not allowed')]]:[]),
    [t('Срок','Duration'),duration],
    ...(available?[[t('Окна','Windows'),state.count+t(' из ',' of ')+state.total]]:[])
   ];
@@ -551,35 +541,10 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    items.append(entry);
   }
  }
- function contextsUI(){
-  const panel=$('contexts'),pending=state.contextPairPhase;
-  panel.hidden=!editRights||!granted()||!!liveTalk()||editing;
-  if(panel.hidden)return;
-  $('context-title').textContent=t('Текст и голос · подключено контекстов: ','Text and voice · connected contexts: ')+(state.contextCount||1);
-  $('context-note').textContent=pending==='waiting'?
-    t('Перейдите в нужный режим этой беседы и попросите «@Mouse дай код подключения». Основное подключение продолжает работать.',
-      'Switch to the other mode of this conversation and request a Mouse pairing code. Your original connection stays active.'):
-    pending==='confirm'?t('Введите новый код ниже. Дополнительный контекст получит те же окна, права и срок. Mouse не может определить по этому коду, относится ли запрос к тексту или голосу.',
-      'Enter the new code below. The additional context shares the same windows, permissions and expiry. The code does not identify whether the request comes from text or voice.'):
-    t('Если ChatGPT использует отдельное подключение для голоса, подтвердите его один раз. Действующие подключения сохранятся; «Стоп» отключит их все.',
-      'If ChatGPT uses a separate connection for voice, confirm it once. Existing connections stay active; Stop revokes all of them.');
-  $('context-add').textContent=t('Подключить другой контекст ChatGPT','Connect another ChatGPT context');
-  $('context-add').hidden=!!pending;
-  $('context-add').disabled=!!busy||state.phase!=='connected'||state.contextCount>=state.contextLimit;
-  $('context-pair').hidden=!pending;
-  $('context-code').hidden=pending!=='confirm';
-  $('context-code').disabled=!!busy;
-  $('context-code').setAttribute('aria-label',t('Код дополнительного контекста ChatGPT','Additional ChatGPT context code'));
-  if(pending!=='confirm')$('context-code').value='';
-  $('context-confirm').hidden=pending!=='confirm';
-  $('context-confirm').textContent=t('Подтвердить контекст','Confirm context');
-  $('context-confirm').disabled=!!busy||state.phase!=='connected'||!/^\d{6}$/.test($('context-code').value);
-  $('context-cancel').textContent=t('Отменить подключение','Cancel pairing');
-  $('context-cancel').disabled=!!busy;
- }
  function render(){
   if(!view)return;
-  const enabling=busy==='enable',live=started()||enabling,open=granted(),pairing=state.phase==='confirm',startPage=!view.aiId;
+  const additionalPair=editRights&&state.contextPairPhase==='confirm';
+  const enabling=busy==='enable',live=started()||enabling,open=granted(),pairing=state.phase==='confirm'||additionalPair,startPage=!view.aiId;
   $('head').hidden=false;switcher.hidden=false;
   toolsUI(live);telegramUI();
   const local=m.state.desktops?.items?.find(room=>room.id===m.desktopId);
@@ -633,27 +598,25 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   const locked=live&&!editing||!!busy;
   $('control-choice').hidden=live&&!editing||!view.chat||!view.configured;
   control.disabled=locked||!view.chat||!view.configured;
-  $('control-label').textContent=t('Разрешить управление комнатами и окнами?','Allow control of rooms and windows?');
+  $('control-label').textContent=editRights?t('Управление Mouse','Mouse control'):t('Разрешить управление комнатами и окнами?','Allow control of rooms and windows?');
   $('control-note').hidden=!live&&!control.checked;
   $('control-note').textContent=controlSummary(live&&!editing);
-  $('shell-choice').hidden=!editRights||live&&!editing||!view.chat||!view.configured;
-  $('shell-label').textContent=t('Функции Mouse: панели, оформление, язык, блокнот и скриншотер',
-    'Mouse functions: panels, appearance, language, notes and screenshot editor');
-  shell.disabled=locked||!control.checked;
   $('scopes').disabled=locked;$('scopes').hidden=live&&!editing;
   for(const radio of radios)radio.checked=radio.value===scope;
   picker.hidden=live&&!editing||scope!=='selected';
   for(const input of picker.querySelectorAll('input'))input.disabled=locked;
   $('pair').hidden=!pairing;
   if(!pairing)code.value='';
-  code.setAttribute('aria-label',t('Код из ChatGPT','Code from ChatGPT'));
-  confirm.textContent=t('Подтвердить','Confirm');confirm.disabled=!!busy||!/^\d{6}$/.test(code.value);
+  code.setAttribute('aria-label',additionalPair?t('Код дополнительного подключения ChatGPT','Additional ChatGPT connection code'):t('Код из ChatGPT','Code from ChatGPT'));
+  confirm.textContent=t('Подтвердить','Confirm');confirm.disabled=!!busy||!/^\d{6}$/.test(code.value)||additionalPair&&state.phase!=='connected';
   const waiting=phase==='waiting';
   $('note').hidden=false;
   $('help').textContent=!view.configured?
    t('Для управления из ChatGPT подключите личный коннектор Mouse. После подключения откройте беседу ChatGPT в этом окне и включите доступ.',
      'To control Home from ChatGPT, connect your personal Mouse connector. Then open a ChatGPT conversation in this window and turn on access.'):
    waiting?t('Скажите «Маус, дай код» или отправьте в этой беседе сообщение','Say “Маус, дай код” or send this message in this chat'):
+   additionalPair?t('Введите 6 цифр из ответа нужной беседы ChatGPT. Это дополнительное подключение получит те же окна, права и срок; текущее продолжает работать. «Стоп» отключит их все. На подтверждение — 5 минут после запроса кода.',
+    'Enter the 6 digits from the intended ChatGPT conversation. This additional connection shares the same windows, permissions and expiry; your existing connection stays active. Stop revokes all connections. Confirm within 5 minutes of requesting the code.'):
    pairing?t('Введите 6 цифр из ответа ChatGPT или скажите «Маус, скопируй код», затем «Маус, вставь код». Это подтверждает выбранный доступ. На подключение — 5 минут после включения.','Enter the 6 digits from ChatGPT’s reply, or say “Маус, скопируй код”, then “Маус, вставь код”. This confirms the selected access. Pair within 5 minutes of switching on access.'):
    open?(control.checked?t('Назовите окно и действие в этом чате.','Name the window and action in this chat.'):t('Спросите об открытом окне прямо в этом чате.','Ask about an open window here.')):
    !view.chat?t('Откройте беседу в ChatGPT или отправьте первое сообщение. Затем включите доступ.','Open a ChatGPT conversation or send your first message. Then turn on access.'):
@@ -699,7 +662,6 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   $('error').hidden=!message;$('error').textContent=message;
   setup.hidden=live||!view.configured||state.needsLogin!==true;setup.disabled=!!busy||setup.hidden;
   setup.textContent=t('Войти в коннектор','Sign in to connector');
-  contextsUI();
   hubUI();
   if(view.aiId)layout();
  }
@@ -713,7 +675,6 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    clearLocal();
   }else if(active&&!editing&&typeof next.control==='boolean'){
    control.checked=next.control;
-   shell.checked=next.control&&next.shell===true;
    session.checked=sessionAvailable()&&next.mode==='session';
   }
   if(inspectRights&&active&&!editing&&typeof next.control==='boolean'){
@@ -824,14 +785,13 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   scope=radio.value;render();if(scope==='selected')void request('state');
  });
  const accessOptions=()=>({scope,locale:m.locale,ids:scope==='selected'?[...chosen]:[],control:control.checked===true,
-  ...(editRights?{shell:control.checked===true&&shell.checked===true}:{}),
+  ...(editRights?{shell:control.checked===true}:{}),
   ...(actions&&control.checked?{...(noLimit()?{unlimited:true}:{minutes:+minutes.value}),mode:sessionMode()?'session':timed.checked?'timed':'each'}:{})});
  control.addEventListener('change',()=>{
   if(busy||started()&&!editing)return;
-  if(!control.checked){shell.checked=false;unlimited.checked=false;session.checked=false;timed.checked=false;}
+  if(!control.checked){unlimited.checked=false;session.checked=false;timed.checked=false;}
   render();
  });
- shell.addEventListener('change',()=>{if(!shell.disabled)render();});
  switcher.addEventListener('change',()=>{
   if(started()||busy==='enable'){void request('disable');return;}
   if(!view?.chat||!view.configured||current()?.key!==view.key||switcher.disabled){sync();render();return;}
@@ -885,29 +845,12 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   if(!editRights||!editing||$('permission-apply').disabled||current()?.key!==view?.key)return;
   void request('change-permissions',accessOptions());
  });
- $('context-add').addEventListener('click',()=>{
-  if(!editRights||$('context-add').hidden||$('context-add').disabled||current()?.key!==view?.key)return;
-  void request('context-begin');
- });
- $('context-cancel').addEventListener('click',()=>{
-  if(!editRights||busy||!state.contextPairPhase||current()?.key!==view?.key)return;
-  void request('context-cancel');
- });
- const confirmContext=()=>{
-  if(!editRights||$('context-confirm').hidden||$('context-confirm').disabled||current()?.key!==view?.key)return;
-  const value=$('context-code').value;$('context-code').value='';void request('context-confirm',{code:value});
- };
- $('context-code').addEventListener('input',()=>{
-  $('context-code').value=$('context-code').value.replace(/\D/g,'').slice(0,6);contextsUI();
- });
- $('context-code').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();confirmContext();}});
- $('context-confirm').addEventListener('click',confirmContext);
  const pair=()=>{
-  if(!confirm.disabled&&state.phase==='confirm'&&current()?.key===view?.key){
+  if(!confirm.disabled&&(state.phase==='confirm'||editRights&&state.phase==='connected'&&state.contextPairPhase==='confirm')&&current()?.key===view?.key){
    const value=code.value;code.value='';void request('confirm',{code:value});
   }
  };
- code.addEventListener('input',()=>{code.value=code.value.replace(/\D/g,'').slice(0,6);confirm.disabled=!!busy||code.value.length!==6;});
+ code.addEventListener('input',()=>{code.value=code.value.replace(/\D/g,'').slice(0,6);confirm.disabled=!!busy||code.value.length!==6||editRights&&state.contextPairPhase==='confirm'&&state.phase!=='connected';});
  code.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();pair();}});
  confirm.addEventListener('click',pair);
  setup.addEventListener('click',()=>{if(!setup.disabled&&!setup.hidden)void request('setup',{locale:m.locale});});

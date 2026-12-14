@@ -18,27 +18,43 @@ async function fixture(t,html,url='https://controls.invalid/current'){
   await page.goto(url);
   const cdp=await page.context().newCDPSession(page),{frameTree}=await cdp.send('Page.getFrameTree');
   const worlds=new Map(),abort=new AbortController();
-  const state={page,abort,events:[],prompts:[],deny:false};
+  const state={page,abort,events:[],commands:[],prompts:[],deny:false};
+  const edit=async command=>{
+    state.commands.push(command);
+    await cdp.send('Input.dispatchKeyEvent',{type:'rawKeyDown',key:'Unidentified',code:'',windowsVirtualKeyCode:0,commands:[command]});
+  };
   const row={id:'owned',site:new URL(url).hostname,title:'Owned native input fixture'};
   const wc={getURL:()=>page.url(),isDestroyed:()=>false,isLoadingMainFrame:()=>false,getZoomFactor:()=>1,
     mainFrame:{processId:1,routingId:1},focus:()=>{},
+    selectAll:()=>edit('SelectAll'),undo:()=>edit('Undo'),redo:()=>edit('Redo'),
     async sendInputEvent(event){
       state.events.push(event);
-      if(event.type==='char'){
-        await cdp.send('Input.dispatchKeyEvent',{type:'char',key:event.keyCode,text:event.keyCode,unmodifiedText:event.keyCode});
-      }else if(event.type.startsWith('key')){
+      if(event.type.startsWith('key')||event.type==='char'){
         const key=({Left:'ArrowLeft',Right:'ArrowRight',Up:'ArrowUp',Down:'ArrowDown',Return:'Enter',Space:' '})[event.keyCode]||event.keyCode;
-        const code=key===' '?'Space':key==='Enter'?'Enter':/^[AZ]$/.test(key)?'Key'+key:key;
-        const virtual=({ArrowLeft:37,ArrowRight:39,ArrowUp:38,ArrowDown:40,Home:36,End:35,Backspace:8,Delete:46,Enter:13,' ':32,A:65,Z:90})[key];
+        const code=key===' '?'Space':key==='Enter'?'Enter':/^[a-z]$/i.test(key)?'Key'+key.toUpperCase():key.length===1?'':key;
+        const virtual=({ArrowLeft:37,ArrowRight:39,ArrowUp:38,ArrowDown:40,Home:36,End:35,Backspace:8,Delete:46,Enter:13,' ':32})[key]||
+          (/^[a-z0-9]$/i.test(key)?key.toUpperCase().charCodeAt(0):0);
         const modifiers=(event.modifiers||[]).reduce((m,s)=>m+({alt:1,control:2,meta:4,shift:8}[s]||0),0);
-        await cdp.send('Input.dispatchKeyEvent',{type:event.type==='keyDown'?'rawKeyDown':'keyUp',key,code,
-          windowsVirtualKeyCode:virtual,nativeVirtualKeyCode:virtual,modifiers});
+        // Electron 44.5 converts keyDown to rawKeyDown and forwards Blink
+        // input, with no native macOS key code or NSEvent. Do not substitute
+        // a Windows virtual key number for a physical Cocoa key code.
+        await cdp.send('Input.dispatchKeyEvent',{type:event.type==='keyDown'?'rawKeyDown':event.type,key,code,
+          windowsVirtualKeyCode:virtual,modifiers,...(event.type==='char'?{text:key,unmodifiedText:key}:{})});
       }else await cdp.send('Input.dispatchMouseEvent',{type:{mouseMove:'mouseMoved',mouseDown:'mousePressed',mouseUp:'mouseReleased'}[event.type],
         x:event.x,y:event.y,button:event.button||'none',buttons:event.type==='mouseDown'||event.modifiers?.some(s=>s.endsWith('buttondown'))?(event.button==='right'?2:1):0,clickCount:event.clickCount||0});
       await state.onInput?.(event);
     },
     async executeJavaScriptInIsolatedWorld(world,[{code}]){
-      if(!worlds.has(world))worlds.set(world,(await cdp.send('Page.createIsolatedWorld',{frameId:frameTree.frame.id,worldName:'owned-'+world})).executionContextId);
+      if(code.includes('"command":"native-edit-release"')){
+        if(state.editRelease==='lost')return false;
+        if(state.editRelease==='expired')code=code.replace(/"until":\d+/g,'"until":1');
+      }
+      if(!worlds.has(world)){
+        worlds.set(world,(await cdp.send('Page.createIsolatedWorld',{frameId:frameTree.frame.id,worldName:'owned-'+world})).executionContextId);
+        if(state.forbidSelectSetters)await cdp.send('Runtime.evaluate',{contextId:worlds.get(world),expression:`
+          for(const name of ['value','selectedIndex']){const d=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,name);
+            Object.defineProperty(HTMLSelectElement.prototype,name,{...d,set(){document.documentElement.dataset.selectAssignment='attempted';throw Error('Selection must use native input');}});}`});
+      }
       const r=await cdp.send('Runtime.evaluate',{expression:code,contextId:worlds.get(world),returnByValue:true,awaitPromise:true});
       assert.equal(r.exceptionDetails,undefined,JSON.stringify(r.exceptionDetails));return r.result.value;
     }};
@@ -85,44 +101,79 @@ test('94 implicit, explicit and associated form submit buttons have no double-cl
 });
 
 test('94 native select chooses an explicit current option and refuses disabled or changed choices',opt,async t=>{
-  const f=await fixture(t,`<label>Native choice<select id="select"><option>First option</option><option disabled>Disabled option</option><option>Second option</option><option>Third option</option></select></label>
-    <script>window.ledger=[];for(const type of ['input','change'])document.querySelector('select').addEventListener(type,e=>ledger.push([e.type,e.isTrusted,e.target.selectedIndex]));</script>`);
+  const f=await fixture(t,`<form onsubmit="window.submits++;return false"><label>Native choice<select id="select"><option>First option</option><option disabled>Disabled option</option><option>Second option</option><option>Third option</option></select></label><button>Submit</button></form>
+    <script>window.ledger=[];window.submits=0;
+    for(const type of ['keydown','keypress','keyup','input','change'])document.querySelector('select').addEventListener(type,e=>ledger.push([e.type,e.isTrusted,e.target.selectedIndex,e.key||'']));</script>`);
+  f.forbidSelectSetters=true;
   assert.doesNotMatch(await f.list(),/Выбрать «Disabled option»/);
   assert.match(await f.act(/ · click · Mouse · Выбрать «Second option» · Native choice$/),/подтверждён/);
   assert.equal(await f.page.locator('#select').evaluate(n=>n.selectedIndex),2);
   assert.match(await f.act(/ · click · Mouse · Выбрать «Third option» · Native choice$/),/подтверждён/);
   assert.equal(await f.page.locator('#select').evaluate(n=>n.selectedIndex),3);
-  const ledger=await f.page.evaluate(()=>ledger);assert.ok(ledger.length>=2);assert.ok(ledger.every(row=>row[1]===true));
+  const ledger=await f.page.evaluate(()=>ledger);assert.ok(ledger.length>=10);assert.ok(ledger.every(row=>row[1]===true));
+  assert.deepEqual(ledger.filter(row=>row[0]==='keypress').map(row=>row[3]),['s','t']);
+  assert.equal(f.events.some(event=>['Space','Up','Down','Home','Return'].includes(event.keyCode)),false,'Renderer input never opens an OS select popup');
+  assert.equal(await f.page.evaluate(()=>submits),0);
+  assert.equal(await f.page.evaluate(()=>document.documentElement.dataset.selectAssignment),undefined);
+  await f.page.keyboard.type('zz'); // Earlier user typeahead must not redirect the one native character.
+  await f.act(/ · click · Mouse · Выбрать «First option» · Native choice$/);
+  assert.equal(await f.page.locator('#select').evaluate(n=>n.selectedIndex),0);
   const stale=await f.target(/ · click · Mouse · Выбрать «First option» · Native choice$/),count=f.events.length;
   f.onApprove=()=>f.page.locator('option').first().evaluate(n=>n.textContent='Changed option');
   await assert.rejects(f.run(stale),ControlError);assert.equal(f.events.length,count);
+  f.onApprove=undefined;
+  const changedNative=await f.target(/ · click · Mouse · Выбрать «Second option» · Native choice$/),nativeBefore=f.events.length;
+  f.onInput=event=>event.type==='char'?f.page.locator('option').last().evaluate(n=>n.label='Changed during native input'):undefined;
+  await assert.rejects(f.run(changedNative),ControlError);
+  assert.equal(f.events.slice(nativeBefore).filter(event=>event.type==='char').length,1,'An uncertain native selection never retries or falls back');
+  assert.equal(await f.page.locator('#select').evaluate(n=>n.selectedIndex),2);
+  assert.equal(await f.page.evaluate(()=>document.documentElement.dataset.selectAssignment),undefined);
+
+  const shared=await fixture(t,`<label>Shared choice<select><option>Start</option><option disabled>Second disabled</option><option>Second first</option><option label="Second wanted">Different option text</option></select></label>
+    <script>window.choices=[];for(const type of ['input','change'])document.querySelector('select').addEventListener(type,e=>choices.push([e.type,e.target.selectedIndex,e.isTrusted]));</script>`);
+  const exact=await shared.target(/ · click · Mouse · Выбрать «Second wanted» · Shared choice$/);
+  assert.match(await shared.run(exact),/через DOM.*input\/change.*программно/);
+  assert.deepEqual(await shared.page.evaluate(()=>choices),[['input',3,false],['change',3,false]],'A shared prefix applies only the exact target once, with an honest programmatic receipt');
+  assert.equal(shared.events.length,0,'No intermediate typeahead or OS popup');
+  await assert.rejects(shared.run(exact),ControlError);
+  const changed=await shared.target(/ · click · Mouse · Выбрать «Start» · Shared choice$/);
+  await shared.page.locator('select').evaluate(n=>n.addEventListener('input',()=>{
+    const option=n.options[n.options.length-1];option.replaceWith(option.cloneNode(true));
+  },{once:true}));
+  await assert.rejects(shared.run(changed),ControlError);
+  assert.deepEqual(await shared.page.evaluate(()=>choices),[['input',3,false],['change',3,false],['input',0,false]],'An option replaced during input prevents change and is never retried');
+  assert.equal(await shared.page.locator('select').evaluate(n=>n.selectedIndex),0);
+  await shared.page.locator('option').last().evaluate(n=>n.hidden=true);
+  assert.match(await shared.act(/ · click · Mouse · Выбрать «Second first» · Shared choice$/),/через DOM/);
+  assert.deepEqual(await shared.page.evaluate(()=>choices.filter(row=>row[0]==='change').map(row=>row[1])),[3,2],'A foreign hidden option is never selected');
 });
 
-test('94 native select typeahead reaches duplicate, same-prefix and Russian options without submitting',opt,async t=>{
-  const f=await fixture(t,`<form><label>Cycle choice<select id="select"><option selected disabled hidden>Initial</option><option>Alpha</option><option disabled>Alpha disabled</option><option>Alpine</option><option>Alpha</option><optgroup disabled label="Disabled"><option>Alpha group disabled</option></optgroup><option>Бета</option><option>Белый</option><option>Бета</option></select></label><button>Submit form</button></form>
-    <script>window.ledger=[];window.submits=0;document.querySelector('form').onsubmit=e=>{e.preventDefault();submits++;};for(const type of ['keypress','input','change'])document.querySelector('select').addEventListener(type,e=>ledger.push([e.type,e.isTrusted,e.target.selectedIndex,e.key||'']));</script>`);
+test('94 exact select reaches duplicate, same-prefix and Russian options with one final change and no submit',opt,async t=>{
+  const f=await fixture(t,`<form><label>Atomic choice<select id="select"><option selected disabled hidden>Initial</option><option>Alpha</option><option disabled>Alpha disabled</option><option>Alpine</option><option>Alpha</option><optgroup disabled label="Disabled"><option>Alpha group disabled</option></optgroup><option>Бета</option><option>Белый</option><option>Бета</option></select></label><button>Submit form</button></form>
+    <script>window.ledger=[];window.submits=0;document.querySelector('form').onsubmit=e=>{e.preventDefault();submits++;};for(const type of ['input','change'])document.querySelector('select').addEventListener(type,e=>ledger.push([e.type,e.isTrusted,e.target.selectedIndex]));</script>`);
   const duplicate=async(label,position)=>{
-    const rows=(await f.list()).split('\n').filter(line=>line.endsWith(' · Mouse · Выбрать «'+label+'» · Cycle choice'));
+    const rows=(await f.list()).split('\n').filter(line=>line.endsWith(' · Mouse · Выбрать «'+label+'» · Atomic choice'));
     assert.equal(rows.length,2);const [target,action]=rows[position].split(' · ');
-    assert.match(await f.run({target,action}),/подтверждён/);
+    assert.match(await f.run({target,action}),/через DOM.*input\/change.*программно/);
   };
   await duplicate('Alpha',1);assert.equal(await f.page.locator('#select').evaluate(n=>n.selectedIndex),4);
-  assert.deepEqual(await f.page.evaluate(()=>ledger.filter(row=>row[0]==='change').map(row=>row[2])),[1,3,4]);
-  await f.act(/ · click · Mouse · Выбрать «Белый» · Cycle choice$/);
+  assert.deepEqual(await f.page.evaluate(()=>ledger),[['input',false,4],['change',false,4]]);
+  assert.match(await f.act(/ · click · Mouse · Выбрать «Белый» · Atomic choice$/),/через DOM/);
   assert.equal(await f.page.locator('#select').evaluate(n=>n.selectedIndex),7);
   await duplicate('Бета',1);assert.equal(await f.page.locator('#select').evaluate(n=>n.selectedIndex),8);
-  // A pre-existing human prefix must not be appended to the requested cycle.
   await f.page.keyboard.type('zz');
   await duplicate('Alpha',0);assert.equal(await f.page.locator('#select').evaluate(n=>n.selectedIndex),1);
   const ledger=await f.page.evaluate(()=>ledger);
-  assert.ok(ledger.every(row=>row[1]===true));assert.equal(await f.page.evaluate(()=>submits),0);
-  assert.ok(f.events.length>0&&f.events.every(e=>e.type==='char'&&['A','Б'].includes(e.keyCode)));
+  assert.deepEqual(ledger,[["input",false,4],["change",false,4],["input",false,7],["change",false,7],
+    ["input",false,8],["change",false,8],["input",false,1],["change",false,1]]);
+  assert.equal(await f.page.evaluate(()=>submits),0);
+  assert.equal(f.events.length,0,'No cycling through other actionable values or popup keys');
   assert.doesNotMatch(await f.list(),/Выбрать «Alpha (?:group )?disabled»/);
 });
 
-test('94 native select stops after revoked, mutated or consumed input and refuses hidden options before input',opt,async t=>{
-  for(const phase of ['revoke','mutate','refocus','consume','hidden']){
-    const f=await fixture(t,`<label>Guard choice<select id="select"><option>Initial</option><option>Alpha</option><option>Alpine</option>${phase==='hidden'?'<option hidden>Alpha hidden</option>':''}</select></label><input id="other" aria-label="Other field">`);
+test('94 native select stops after revoked, mutated, refocused or consumed input and avoids hidden-prefix options',opt,async t=>{
+  for(const phase of ['revoke','mutate','refocus','consume']){
+    const f=await fixture(t,`<label>Guard choice<select id="select"><option>Initial</option><option>Alpha</option><option>Beta</option></select></label><input id="other" aria-label="Other field">`);
     if(phase==='consume')await f.page.locator('#select').evaluate(n=>n.addEventListener('keypress',e=>e.preventDefault()));
     f.onInput=async e=>{
       if(e.type!=='char')return;
@@ -130,22 +181,36 @@ test('94 native select stops after revoked, mutated or consumed input and refuse
       if(phase==='mutate')await f.page.locator('option').last().evaluate(n=>n.textContent='Changed choice');
       if(phase==='refocus')await f.page.locator('#other').focus();
     };
-    await assert.rejects(f.act(/ · click · Mouse · Выбрать «Alpine» · Guard choice$/),ControlError);
-    assert.equal(f.events.length,phase==='hidden'?0:1,phase);
-    assert.ok(f.events.every(e=>e.type==='char'&&e.keyCode==='A'),phase);
-    assert.equal(await f.page.locator('#select').evaluate(n=>n.selectedIndex),['hidden','consume'].includes(phase)?0:1,phase);
+    await assert.rejects(f.act(/ · click · Mouse · Выбрать «Alpha» · Guard choice$/),ControlError);
+    assert.deepEqual(f.events.map(e=>e.type),['keyDown','char','keyUp'],phase);
+    assert.ok(f.events.every(e=>e.keyCode==='a'),phase);
+    assert.equal(await f.page.locator('#select').evaluate(n=>n.selectedIndex),phase==='consume'?0:1,phase);
   }
+  const hidden=await fixture(t,`<label>Guard choice<select id="select"><option>Initial</option><option>Alpha</option><option hidden>Alpha hidden</option></select></label>
+    <script>window.ledger=[];for(const type of ['input','change'])document.querySelector('select').addEventListener(type,e=>ledger.push([e.type,e.target.selectedIndex,e.isTrusted]));</script>`);
+  assert.doesNotMatch(await hidden.list(),/Выбрать «Alpha hidden»/);
+  assert.match(await hidden.act(/ · click · Mouse · Выбрать «Alpha» · Guard choice$/),/через DOM.*программно/);
+  assert.deepEqual(await hidden.page.evaluate(()=>ledger),[['input',1,false],['change',1,false]]);
+  assert.equal(hidden.events.length,0,'A hidden prefix match must never receive native typeahead');
 });
 
 test('94 hover, context menu, double click and bounded editing keys use native Chromium input',opt,async t=>{
   const f=await fixture(t,`<button id="hover">Hover probe</button><button id="menu">Menu probe</button><button id="double">Double probe</button><input id="edit" aria-label="Edit probe" value="abcdef">
-    <script>window.ledger=[];for(const type of ['mouseenter','contextmenu','dblclick','keydown','keyup','input'])document.addEventListener(type,e=>{if(type==='contextmenu')e.preventDefault();ledger.push([e.type,e.target.id,e.isTrusted,e.key||'']);},true);</script>`);
+    <script>window.ledger=[];for(const type of ['mouseenter','contextmenu','dblclick','keydown','keyup','beforeinput','input'])document.addEventListener(type,e=>{if(type==='contextmenu')e.preventDefault();ledger.push([e.type,e.target.id,e.isTrusted,e.key||'',e.inputType||'']);},true);</script>`);
   await f.act(/ · click · Mouse · Навести на · Hover probe$/);
   await f.act(/ · click · Mouse · Контекстное меню · Menu probe$/);
   await f.act(/ · click · Mouse · Двойной клик · Double probe$/);
   await f.act(/ · type · Mouse · Клавиша в поле · Edit probe$/,'End');
   await f.act(/ · type · Mouse · Клавиша в поле · Edit probe$/,'Backspace');
   assert.equal(await f.page.locator('#edit').inputValue(),'abcde');
+  await f.act(/ · type · Mouse · Клавиша в поле · Edit probe$/,'Undo');
+  assert.equal(await f.page.locator('#edit').inputValue(),'abcdef');
+  await f.act(/ · type · Mouse · Клавиша в поле · Edit probe$/,'Redo');
+  assert.equal(await f.page.locator('#edit').inputValue(),'abcde');
+  await f.act(/ · type · Mouse · Клавиша в поле · Edit probe$/,'SelectAll');
+  assert.deepEqual(await f.page.locator('#edit').evaluate(n=>[n.selectionStart,n.selectionEnd]),[0,5]);
+  assert.deepEqual(f.commands,['Undo','Redo','SelectAll']);
+  assert.equal(f.events.some(e=>['A','Z'].includes(e.keyCode)),false,'Editor commands do not rely on platform shortcut translation');
   const ledger=await f.page.evaluate(()=>ledger);
   for(const [kind,id] of [['mouseenter','hover'],['contextmenu','menu'],['dblclick','double'],['keydown','edit'],['keyup','edit'],['input','edit']])
     assert.ok(ledger.some(row=>row[0]===kind&&row[1]===id&&row[2]===true),JSON.stringify(ledger));
@@ -156,6 +221,25 @@ test('94 hover, context menu, double click and bounded editing keys use native C
   const stale=await f.target(/ · type · Mouse · Клавиша в поле · Edit probe$/);
   await f.page.locator('#edit').fill('Keep this');
   await assert.rejects(f.run(stale,'Backspace'),ControlError);assert.equal(await f.page.locator('#edit').inputValue(),'Keep this');
+
+  const scoped=await fixture(t,'<input id="chosen" aria-label="Chosen edit" value="one"><input id="other" aria-label="Other edit" value="two">');
+  await scoped.page.locator('#other').focus();await scoped.page.keyboard.press('End');await scoped.page.keyboard.type('B');
+  await assert.rejects(scoped.act(/ · type · Mouse · Клавиша в поле · Chosen edit$/,'Undo'),ControlError);
+  assert.deepEqual(await scoped.page.evaluate(()=>[chosen.value,other.value]),['one','twoB'],'Undo must not apply another field’s history');
+  await scoped.act(/ · type · Mouse · Клавиша в поле · Other edit$/,'Undo');
+  assert.equal(await scoped.page.locator('#other').inputValue(),'two');
+  await scoped.act(/ · type · Mouse · Клавиша в поле · Other edit$/,'Redo');
+  assert.equal(await scoped.page.locator('#other').inputValue(),'twoB');
+  for(const release of ['expired','lost']){
+    scoped.editRelease=release;
+    await scoped.act(/ · type · Mouse · Клавиша в поле · Other edit$/,'Undo');
+    assert.equal(await scoped.page.locator('#other').inputValue(),'two');
+    scoped.editRelease=undefined;
+    if(release==='lost')await scoped.list();
+    await scoped.wc.redo();
+    assert.equal(await scoped.page.locator('#other').inputValue(),'twoB',
+      'Expired cleanup, or the next list after lost cleanup, must release the temporary edit guard');
+  }
 });
 
 test('94 native input rejects replaced, covered, moved or revoked targets without clicking a replacement',opt,async t=>{

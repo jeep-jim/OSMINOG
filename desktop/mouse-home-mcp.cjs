@@ -13,7 +13,7 @@ const roomLabel = name => name.replace(/^Стол (\d+)$/, 'Комната $1');
 // The encrypted bridge may also carry a bounded, explicitly captured preview.
 const connectionMessages=Object.freeze({
   invalid_binding:'ChatGPT не передал корректный контекст беседы. Доступ к окнам не открыт. Повторите запрос из подключённой беседы.',
-  unbound_binding:'Этот контекст ChatGPT не подключён к Mouse. Текущий доступ не изменён. Вернитесь в подключённый режим или выберите «Подключить другой контекст ChatGPT» в разрешениях Mouse и подтвердите отдельный код. Одинаковый аккаунт сам по себе не открывает доступ.',
+  unbound_binding:'Этот контекст ChatGPT не подключён к Mouse. Текущий доступ не изменён. Запросите код подключения Mouse в этой беседе и подтвердите его в прежней строке кода панели «Показать мой Дом ИИ» на Mac. Одинаковый аккаунт сам по себе не открывает доступ.',
   pending_pair:'Подключение этой беседы ещё не подтверждено. Введите полученный код в панели «Показать мой Дом ИИ» на Mac.',
   inactive_grant:'Доступ к Дому завершён или недоступен. Включите «Показать мой Дом ИИ» в 13-м окне и подтвердите новое подключение.',
   relay_busy:'Идёт разрешённый разговор между окнами. Остальные запросы к Дому временно приостановлены.',
@@ -148,22 +148,23 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
   const hasBinding=caller=>usable()&&typeof caller==='string'&&!!binding&&
     (caller===binding||contextBindings.has(caller));
   // The relay's opaque context cannot prove that a new caller is Voice.
-  // Only an invitation in the trusted shell followed by its own code can
-  // add it. The original binding, scope and deadline are never replaced.
+  // An explicit connect_mouse may request its own code; only confirmation
+  // in the trusted shell adds it. Never replace the original grant or a
+  // pending code for another caller.
   const canPairContext=caller=>{
     const pending=pendingContext();
-    return !direct&&live&&usable()&&phase==='connected'&&!!pending&&
+    return !direct&&live&&usable()&&phase==='connected'&&!extras?.talking?.()&&contextBindings.size<maxContexts-1&&
       !hasBinding(caller)&&typeof caller==='string'&&/^[A-Za-z0-9+/]{43}=$/.test(caller)&&
-      (pending.phase==='waiting'||pending.binding===caller);
+      (!pending||pending.phase==='waiting'||pending.binding===caller);
   };
   const beginContext=()=>{
-    if(direct||!live||!usable()||phase!=='connected'||extras?.talking?.()||contextBindings.size>=maxContexts-1)return false;
+    if(direct||!live||!usable()||phase!=='connected'||extras?.talking?.()||pendingContext()||contextBindings.size>=maxContexts-1)return false;
     contextPair={phase:'waiting',binding:'',code:'',attempts:0,until:now()+timeToPair};emit();return true;
   };
   const cancelContext=()=>{if(!contextPair)return false;contextPair=null;emit();return true;};
   const confirmContext=input=>{
     const pending=pendingContext();
-    if(!usable()||phase!=='connected'||!pending||pending.phase!=='confirm')return false;
+    if(!usable()||phase!=='connected'||!pending||pending.phase!=='confirm'||contextBindings.size>=maxContexts-1||hasBinding(pending.binding))return false;
     if(typeof input!=='string'||input!==pending.code){
       if(++pending.attempts>=3){contextPair=null;emit();}
       return false;
@@ -294,11 +295,11 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
     if(name==='connect_mouse'&&!direct){
       if(phase==='connected'&&!hasBinding(caller)){
         if(!canPairContext(caller))return connectionFailure('unbound_binding');
-        const pending=pendingContext();
+        const pending=pendingContext()||(contextPair={phase:'waiting',binding:'',code:'',attempts:0,until:now()+timeToPair});
         if(pending.phase==='waiting'){
           pending.binding=caller;pending.code=codes();pending.phase='confirm';emit();
         }
-        return ok('Код дополнительного контекста Mouse — '+pending.code+'. Введите эти 6 цифр в разделе «Подключить другой контекст ChatGPT» на Mac. Основное подключение сохранено.');
+        return ok('Код дополнительного контекста Mouse — '+pending.code+'. Введите эти 6 цифр в прежней строке кода панели «Показать мой Дом ИИ» на Mac. Основное подключение, права и срок сохранены.');
       }
       if(phase==='waiting'){
         binding=caller;code=codes();update('confirm');

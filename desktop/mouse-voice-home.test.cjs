@@ -220,7 +220,6 @@ test('sleep and disable expire native pairing tickets without revoking the Home 
  await x.command('Маус, голос','handoff');assert.equal(x.pairResets,resets);
  await x.command('Маус, вставь код','handoff');assert.equal(confirmed,1);
  assert.equal(access.status().phase,'connected');assert.equal(access.hasBinding(original),true);
- assert.equal(access.beginContext(),true);
  const extra=await access.run({name:'connect_mouse',binding:voice});code=extra.text.match(/\d{6}/)[0];
  await x.command('Маус, скопируй код','handoff');
  assert.equal(copied,code);assert.deepEqual(access.pairing(),{kind:'context',phase:'confirm'});

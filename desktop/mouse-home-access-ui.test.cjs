@@ -69,19 +69,20 @@ test('explicit window selection, pairing, read indicator, language and revoke us
  f.toggle();await flush();assert.equal(f.calls.at(-1).action,'disable');assert.equal(f.$('switch').checked,false);
 });
 
-test('94 native Mouse rights are a separate default-off choice and connected permissions remain visible',async()=>{
+test('94 the existing control choice grants Mouse functions on new pairing without additional visible controls',async()=>{
  const f=fixture({version:'6.0.94',configured:true}),$=f.$;await flush();
  $('toggle').dispatch('click');await flush();
- assert.equal($('shell').checked,false);assert.equal($('shell').disabled,true);
- $('control').checked=true;$('control').dispatch('change');assert.equal($('shell').disabled,false);
- assert.match($('shell-label').textContent,/панели, оформление, язык, блокнот и скриншотер/);
- $('shell').checked=true;$('shell').dispatch('change');f.toggle();await flush();
+ for(const name of ['shell','shell-choice','context-add','context-code','context-confirm'])assert.equal($(name),null);
+ assert.equal($('control').checked,false);assert.equal($('control-label').textContent,'Управление Mouse');
+ $('control').checked=true;$('control').dispatch('change');
+ assert.match($('control-note').textContent,/панели, настройки оформления и языка, блокнот и скриншотер/);
+ f.toggle();await flush();
  const enable=f.calls.find(call=>call.action==='enable');assert.equal(enable.args.shell,true);assert.equal(enable.args.control,true);
  f.hooks.changed({phase:'connected',aiId:'chat',scope:'room',control:true,shell:true,mode:'each',minutes:5,count:1,total:1,contextCount:1,contextLimit:4});
  assert.equal($('options').hidden,false);assert.equal($('permissions').hidden,false);assert.equal($('rights').hidden,false);
- assert.match($('permissions-rows').textContent,/Полное управление разрешёнными окнами/);
- assert.match($('permissions-rows').textContent,/Функции MouseРазрешены/);
- assert.equal($('shell-choice').hidden,true);assert.equal($('shell').disabled,true);
+ assert.match($('permissions-rows').textContent,/Управление Mouse/);
+ assert.doesNotMatch($('permissions-rows').textContent,/Функции Mouse/);
+ assert.equal($('control-choice').hidden,true);assert.equal($('control').disabled,true);
 });
 
 test('94 editing rights leaves the active grant visible, retains a draft across reads and applies only through explicit review',async()=>{
@@ -99,11 +100,12 @@ test('94 editing rights leaves the active grant visible, retains a draft across 
  assert.ok(f.calls.slice(prior).every(call=>['state','hub-state'].includes(call.action)));
  f.choose('selected');await flush();
  const check=$('windows').querySelector('input');check.checked=true;check.dispatch('change');
- $('shell').checked=true;$('shell').dispatch('change');
  f.hooks.changed({...native,phase:'reading'});assert.equal($('permission-apply').disabled,true);
  f.hooks.changed({...native,phase:'connected'});
- assert.equal($('shell').checked,true);assert.equal(f.document.querySelector('input[value=selected]').checked,true);
- assert.match($('permissions-rows').textContent,/Весь Дом/);assert.match($('permissions-rows').textContent,/Функции MouseНе разрешены/);
+ assert.equal($('control').checked,true);assert.equal(f.document.querySelector('input[value=selected]').checked,true);
+ assert.match($('permissions-rows').textContent,/Весь Дом/);assert.match($('permissions-rows').textContent,/Управление разрешёнными окнами/);
+ assert.doesNotMatch($('permissions-rows').textContent,/Управление Mouse/);
+ assert.equal(native.shell,false);assert.equal(f.calls.some(call=>call.action==='change-permissions'),false);
  assert.equal($('permission-apply').disabled,false);$('permission-apply').dispatch('click');await flush();
  const update=f.calls.find(call=>call.action==='change-permissions');assert.equal(update.args.scope,'selected');
  assert.deepEqual(update.args.ids,['alpha']);assert.equal(update.args.shell,true);assert.equal(update.args.mode,'session');
@@ -114,34 +116,36 @@ test('94 editing rights leaves the active grant visible, retains a draft across 
 test('94 canceling a permissions draft restores current values without revoking or changing access',async()=>{
  const native={phase:'connected',aiId:'chat',scope:'room',control:true,shell:false,mode:'each',minutes:5,count:1,total:1};
  const f=fixture({version:'6.0.94',configured:true,onCall:action=>action==='state'?native:undefined}),$=f.$;await flush();
- $('rights').dispatch('click');await flush();f.choose('home');$('shell').checked=true;$('shell').dispatch('change');
+ $('rights').dispatch('click');await flush();f.choose('home');$('control').checked=false;$('control').dispatch('change');
  $('permission-cancel').dispatch('click');await flush();
- assert.equal($('shell').checked,false);assert.equal(f.document.querySelector('input[value=room]').checked,true);
+ assert.equal($('control').checked,true);assert.equal(f.document.querySelector('input[value=room]').checked,true);
+ assert.equal(native.shell,false);assert.match($('permissions-rows').textContent,/Управление разрешёнными окнами/);
+ assert.doesNotMatch($('control-note').textContent,/Управление Mouse также включает/);
  assert.equal($('switch').checked,true);assert.equal($('permission-actions').hidden,true);
  assert.ok(f.calls.every(call=>['state','hub-state'].includes(call.action)));
 });
 
-test('94 an additional context uses a separate explicit code and never toggles the primary connection',async()=>{
+test('94 an additional context uses the existing code and confirmation without toggling or widening the primary grant',async()=>{
  let native={phase:'connected',aiId:'chat',scope:'selected',ids:['alpha'],control:true,shell:false,mode:'session',unlimited:true,
   count:1,total:1,contextCount:1,contextLimit:4,contextPairPhase:''};
  const f=fixture({version:'6.0.94',configured:true,onCall:(action,args)=>{
   if(action==='state')return native;
-  if(action==='context-begin'){native={...native,contextPairPhase:'waiting'};return native;}
-  if(action==='context-confirm'){assert.equal(args.code,'012345');native={...native,contextPairPhase:'',contextCount:2};return native;}
+  if(action==='confirm'){assert.equal(args.code,'012345');native={...native,contextPairPhase:'',contextCount:2};return native;}
  }}),$=f.$;await flush();
- assert.equal($('context-code').hidden,true);assert.equal($('context-add').hidden,false);
- $('context-add').dispatch('click');await flush();assert.equal($('switch').checked,true);
- assert.match($('context-note').textContent,/Основное подключение продолжает работать/);
+ assert.equal($('pair').hidden,true);assert.equal($('context-add'),null);
  native={...native,contextPairPhase:'confirm'};f.hooks.changed(native);
- assert.equal($('context-code').hidden,false);assert.equal($('context-confirm').disabled,true);
- $('context-code').value='01x2345';$('context-code').dispatch('input');assert.equal($('context-code').value,'012345');
- $('context-confirm').dispatch('click');await flush();
- assert.equal($('context-code').value,'');assert.equal($('context-code').hidden,true);assert.equal($('switch').checked,true);
- assert.match($('context-title').textContent,/контекстов: 2/);
- assert.ok(f.calls.every(call=>!['enable','disable','confirm'].includes(call.action)));
+ assert.equal($('pair').hidden,false);assert.equal($('confirm').disabled,true);assert.equal($('switch').checked,true);
+ assert.match($('help').textContent,/те же окна, права и срок; текущее продолжает работать/);
+ $('code').value='01x2345';$('code').dispatch('input');assert.equal($('code').value,'012345');
+ f.hooks.changed({...native,phase:'reading'});assert.equal($('confirm').disabled,true);
+ f.hooks.changed(native);assert.equal($('confirm').disabled,false);
+ $('confirm').dispatch('click');await flush();
+ assert.equal($('code').value,'');assert.equal($('pair').hidden,true);assert.equal($('switch').checked,true);
+ assert.equal(native.contextCount,2);assert.equal(native.shell,false);
+ assert.deepEqual(f.calls.filter(call=>!['state','hub-state'].includes(call.action)),[{action:'confirm',args:{aiId:'chat',code:'012345'}}]);
 });
 
-test('94 Chromium keeps additional-context native input focused across reads and clears it on cancellation',
+test('94 Chromium keeps the reused pairing input focused across reads and clears it when the pending request ends',
  {skip:!process.env.PLAYWRIGHT_EXECUTABLE},async t=>{
  const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
  const host=await chromium.launch({executablePath:process.env.PLAYWRIGHT_EXECUTABLE,headless:true});
@@ -167,50 +171,46 @@ test('94 Chromium keeps additional-context native input focused across reads and
     if(action==='hub-state')return{activity:[]};
     if(action==='state')return native;
     contextOperations.push({action,args});
-    if(action==='context-begin')native={...native,contextPairPhase:'waiting'};
-    else if(action==='context-cancel')native={...native,contextPairPhase:''};
-    else if(action==='context-confirm'&&args.code==='012345')native={...native,contextPairPhase:'',contextCount:2};
+    if(action==='confirm'&&args.code==='012345')native={...native,contextPairPhase:'',contextCount:2};
     else throw Error('Unexpected context fixture operation');
     return native;
    }};
    createMouseHomeAccess({N,model,selected:()=>tab,layout(){}}).sync();
   },initial);
-  const node=id=>page.locator('#home-access-'+id),code=node('context-code');
+  const node=id=>page.locator('#home-access-'+id),code=node('code');
   const enter=async text=>{
    await code.scrollIntoViewIfNeeded();const box=await code.boundingBox();assert.ok(box);
    await page.mouse.click(box.x+box.width/2,box.y+box.height/2);
    assert.equal(await code.evaluate(el=>document.activeElement===el),true);
    await page.keyboard.insertText(text);
   };
-  await node('context-add').click();
+  assert.equal(await node('context-add').count(),0);assert.equal(await node('shell').count(),0);
   await page.evaluate(()=>contextState({contextPairPhase:'confirm'}));
   await enter('012');
   for(const phase of ['reading','connected','reading','connected']){
    await page.evaluate(phase=>contextState({phase}),phase);
    assert.equal(await code.evaluate(el=>document.activeElement===el),true);
    assert.equal(await code.inputValue(),'012');
-   assert.equal(await node('context-confirm').isDisabled(),true);
+   assert.equal(await node('confirm').isDisabled(),true);
    assert.equal(await node('switch').isChecked(),true);
   }
   await page.keyboard.insertText('345');
   assert.equal(await code.inputValue(),'012345');
-  assert.equal(await node('context-confirm').isDisabled(),false);
+  assert.equal(await node('confirm').isDisabled(),false);
   await page.evaluate(()=>{contextState({phase:'reading'});contextState({phase:'connected'});});
   assert.equal(await code.evaluate(el=>document.activeElement===el),true);
   assert.equal(await code.inputValue(),'012345');
-  assert.equal(await node('context-confirm').isDisabled(),false);
-  await node('context-cancel').click();
+  assert.equal(await node('confirm').isDisabled(),false);
+  await page.evaluate(()=>contextState({contextPairPhase:''}));
   await code.waitFor({state:'hidden'});assert.equal(await code.inputValue(),'');
   assert.equal(await node('switch').isChecked(),true);
-  await node('context-add').click();
   await page.evaluate(()=>contextState({contextPairPhase:'confirm'}));
   assert.equal(await code.inputValue(),'');
-  await enter('012345');await node('context-confirm').click();
+  await enter('012345');await node('confirm').click();
   await code.waitFor({state:'hidden'});assert.equal(await code.inputValue(),'');
-  assert.match(await node('context-title').textContent(),/контекстов: 2/);
   assert.equal(await node('switch').isChecked(),true);
   assert.deepEqual(await page.evaluate(()=>contextOperations.map(op=>op.action)),
-   ['context-begin','context-cancel','context-begin','context-confirm']);
+   ['confirm']);
   await page.close();
  }
 });
