@@ -91,16 +91,22 @@ def snapshot(m):
 
 def write_new(path, payload):
     descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
-    with os.fdopen(descriptor, 'wb') as f:
-        identity = os.fstat(f.fileno()).st_ino
-        f.write(payload)
-        f.flush()
-        os.fsync(f.fileno())
-    parent = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+    identity = os.fstat(descriptor).st_ino
     try:
-        os.fsync(parent)
-    finally:
-        os.close(parent)
+        with os.fdopen(descriptor, 'wb') as f:
+            f.write(payload)
+            f.flush()
+            os.fsync(f.fileno())
+        parent = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(parent)
+        finally:
+            os.close(parent)
+    except BaseException:
+        info = path.lstat()
+        if info.st_ino == identity and stat.S_ISREG(info.st_mode) and info.st_uid == os.getuid() and info.st_nlink == 1:
+            path.unlink()
+        raise
     return identity
 
 def show_public(transport):
@@ -186,11 +192,16 @@ def apply(m, args, transport, target):
             info = owned(target)
             if info.st_ino == inode and digest(target.read_bytes()) == args.digest:
                 m.systemctl('stop','mouse-identity.service')
-                info = owned(target)
-                need(info.st_ino == inode and digest(target.read_bytes()) == args.digest, 'ROLLBACK_VERIFIER_CHANGED')
-                target.unlink()
-                m.systemctl('start','mouse-identity.service')
-                print('CONTROL_PROVISIONING_ROLLED_BACK', flush=True)
+                removed = False
+                try:
+                    info = owned(target)
+                    need(info.st_ino == inode and digest(target.read_bytes()) == args.digest, 'ROLLBACK_VERIFIER_CHANGED')
+                    if reservation(active_allowed=True) == 'reserved':
+                        target.unlink()
+                        removed = True
+                finally:
+                    m.systemctl('start','mouse-identity.service')
+                print('CONTROL_PROVISIONING_ROLLED_BACK' if removed else 'CONTROL_VERIFIER_KEPT_AFTER_OWNER_LOGIN', flush=True)
         raise
     (transport / 'private.pem').unlink()
     (transport / 'state.json').unlink()
