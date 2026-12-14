@@ -235,22 +235,16 @@ test('Google Translate page command follows Mouse locale, the actual right-click
  }
 });
 
-test('connector switch in a live context menu belongs only to the clicked chat and one current navigation',async t=>{
+test('ordinary context menus cannot grant AI access even if a legacy callback remains on the browser',async t=>{
  const f=await fixture(t);
  f.win.mouseShellView={};
  assert.equal(await f.open({kind:'page-menu-ready'}),true);
- let enabled=false;
- f.browser.mouseAIContextItem=id=>id==='a'?{id:'mouse-context-ai-access',label:'Доступ коннектора ИИ',type:'checkbox',checked:enabled,click:()=>{enabled=!enabled;}}:null;
- const menu=id=>{
+ let calls=0;
+ f.browser.mouseAIContextItem=()=>{calls++;throw Error('Removed AI grant path');};
+ for(const id of ['a','side']){
   f.browser.mouseContextMenu(f.browser.tabs.get(id),{},[]);
-  const msg=f.sent.at(-1)[1],row=msg.rows.find(r=>r.aiSwitch);
-  return row&&{checked:row.checked,run:()=>f.open({kind:'page-menu',serial:msg.serial,command:row.command})};
- };
- assert.equal(menu('side'),undefined);
- const a=menu('a');assert.equal(a.checked,false);assert.equal(await a.run(),true);
- assert.equal(enabled,true);assert.equal(await a.run(),false);
- const stale=menu('a');assert.equal(stale.checked,true);
- f.browser.tabs.get('a').navigationEpoch=5;
- assert.equal(await stale.run(),false);assert.equal(enabled,true);
- assert.equal(await menu('a').run(),true);assert.equal(enabled,false);
+  const msg=f.sent.at(-1)[1];
+  assert.equal(msg.rows.some(r=>r.aiSwitch||r.label==='Доступ коннектора ИИ'),false);
+ }
+ assert.equal(calls,0);
 });

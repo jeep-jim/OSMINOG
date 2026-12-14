@@ -524,8 +524,8 @@ function homeSettings(t,{data={},get,set,configured=true,createProvider,accounts
  return Object.assign(f,{events,writes,powerMonitor,service,call:(action,args)=>handle(win,action,args),
   toggle:enabled=>handle(win,'set-enabled',{enabled}),untrusted:()=>handle({},'set-enabled',{enabled:false})});
 }
-const readyHome={configured:true,api:true,enabled:true},disabledHome={...readyHome,enabled:false};
-const unavailableHome={configured:false,api:false};
+const readyHome={configured:true,api:true,enabled:true,sideWeb:true},disabledHome={...readyHome,enabled:false};
+const unavailableHome={configured:false,api:false,sideWeb:false};
 
 test('Home preference is local, trusted, enabled by default and separate from personal enrollment',async t=>{
  const data={mouseHomeConnectorOrigin:'https://wrong.chatgpt.site'};

@@ -7,7 +7,7 @@ const {createReader} = require('./mouse-home-reader.cjs');
 const failure = (text = 'Окно недоступно или доступ завершён.') => ({failed:true, text});
 const ok = text => ({failed:false, text});
 const roomLabel = name => name.replace(/^Стол (\d+)$/, 'Комната $1');
-const denied = () => failure('У этого разговора нет доступа. Для подключения используйте переключатель Mouse на компьютере.');
+const denied = () => failure('У этого разговора нет доступа. Для подключения откройте «Оркестрацию» в 13-м окне Mouse.');
 const codes = () => String(randomInt(1000000)).padStart(6,'0');
 const timeToPair = 5*60*1000;
 // Index only sanitized text. Keep all whitespace on exactly one side of the
@@ -36,7 +36,7 @@ function partsOf(text,latest) {
   }
   return parts;
 }
-function grant({browser, options, valid, emit, now=Date.now, live=false, direct=false, approve, extras, indicate, sessionConsent=()=>false,localOnly=()=>false}) {
+function grant({browser, options, valid, emit, progress, now=Date.now, live=false, direct=false, approve, extras, indicate, sessionConsent=()=>false,localOnly=()=>false}) {
   if(direct&&!live)throw Error('Direct chat requires a live grant');
   let end = now()+timeToPair, phase='waiting', code='', binding='', attempts=0;
   const duration=live?Infinity:30*60*1000;
@@ -89,6 +89,15 @@ function grant({browser, options, valid, emit, now=Date.now, live=false, direct=
     const row=telegram.find(r=>r.id===id);
     if(row&&reader.isCurrent(row))return row;
   }
+  // Sidebar-only dialogue picker. Reuse the active reader's scope and exact
+  // document pins; a title or caller-supplied id never widens that grant.
+  function peerRows(){
+    if(!canControl||phase!=='connected'||!usable()||extras?.talking?.())return [];
+    try{return reader.list().filter(row=>row.placed&&row.id!==options.aiId&&reader.isCurrent(row));}
+    catch{return [];}
+  }
+  const peerWindows=()=>peerRows().map(({id,title,room,roomId,site,placed})=>({id,title,room,roomId,site,placed}));
+  const peerWindow=id=>peerRows().find(row=>row.id===id);
   // This is a one-way visual cue, never a source of permission or page input.
   function notify(row){
     if(!indicate||!permitted()||!reader.isCurrent(row))return false;
@@ -181,7 +190,7 @@ function grant({browser, options, valid, emit, now=Date.now, live=false, direct=
     const header=label(page)+(info.length?' [read_window: '+info.join(' · ')+']':'');
     return {...ok(header+'\n'+page.text),readHandles};
   }
-  async function run(job,signal) {
+  async function perform(job,signal) {
     const {name,args={},binding:caller}=job;
     if(!usable()||typeof caller!=='string'||!/^[A-Za-z0-9+/]{43}=$/.test(caller))return denied();
     // During a native conversation only the two bound chat editors participate.
@@ -279,12 +288,29 @@ function grant({browser, options, valid, emit, now=Date.now, live=false, direct=
     }catch{return failure();}
     finally{commandSignal=null;if(usable())update('connected');}
   }
+  const operations=new Set(['list_windows','read_window','search_windows','window_controls','act_on_window']);
+  function report(action,phase){
+    try{if(typeof progress==='function')Promise.resolve(progress({action,phase})).catch(()=>{});}catch{}
+  }
+  async function run(job,signal){
+    // Log only fixed operation names for this paired caller, never arguments,
+    // contents, identifiers, receipt text or an unauthenticated request.
+    const tracked=operations.has(job?.name)&&usable()&&phase==='connected'&&binding===job?.binding&&!signal?.aborted;
+    if(tracked)report(job.name,'working');
+    let result;
+    try{result=await perform(job,signal);}catch{result=failure();}
+    if(tracked){
+      if(!usable()||signal?.aborted||binding!==job.binding||result.eligible&&!result.eligible())result=failure();
+      report(job.name,result.failed?'error':'done');
+    }
+    return result;
+  }
   async function invoke(name,args,signal){
     if(!direct||name==='connect_mouse')return denied();
     const reply=await run({name,args,binding},signal);
     if(!usable()||signal?.aborted||(reply.eligible&&!reply.eligible()))return failure();
     return {text:reply.text,failed:reply.failed,...(reply.readHandles?{readHandles:reply.readHandles}:{})};
   }
-  return Object.freeze({run,confirm,stop,usable,status,refresh,selection,invoke,telegramWindows,telegramWindow,localOnly});
+  return Object.freeze({run,confirm,stop,usable,status,refresh,selection,invoke,telegramWindows,telegramWindow,peerWindows,peerWindow,localOnly});
 }
 module.exports={grant};

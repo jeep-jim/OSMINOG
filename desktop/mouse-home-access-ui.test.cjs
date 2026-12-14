@@ -36,12 +36,12 @@ function fixture({platform='win32',privateMode=false,url=initial,onCall,configur
 test('only a conversation in the desktop side panel can request access, even if an unsupported host mimics the chat URL',async()=>{
  for(const options of [{platform:'linux'},{privateMode:true},{url:'https://chatgpt.com.untrusted.invalid/c/some-id'},{url:'https://chatgpt.com@other.invalid/c/id'}]){
   const f=fixture(options);
-  assert.equal(f.$('switch'),null);assert.deepEqual(f.calls,[]);
+  assert.equal(f.$('switch'),null);assert.deepEqual(f.calls.filter(c=>c.action!=='hub-state'),[]);
  }
  const f=fixture({url:''});
  assert.equal(f.$('switch').disabled,true);assert.equal(f.$('switch').checked,false);assert.equal(f.$('options').hidden,false);
  assert.equal(f.document.querySelector('input[value=room]').checked,true);
- assert.equal(f.$('setup').hidden,true);f.$('setup').dispatch('click');await flush();assert.deepEqual(f.calls,[]);
+ assert.equal(f.$('setup').hidden,true);f.$('setup').dispatch('click');await flush();assert.deepEqual(f.calls.filter(c=>c.action!=='hub-state'),[]);
  f.model.aiId='chat';f.tab.url='https://chatgpt.com/';f.ui.sync();
  assert.equal(f.$('switch').disabled,true);assert.match(f.$('note').textContent,/первое сообщение/);
  f.tab.url=initial;f.ui.sync();await flush();assert.equal(f.$('switch').disabled,false);
@@ -96,7 +96,7 @@ test('an ungranted picker selection follows the launcher into its first chat but
  assert.equal(f.$('windows').querySelector('input').checked,false);
  assert.equal(f.document.querySelector('input[value=room]').checked,true);
  assert.equal(f.$('switch').checked,false);
- assert.ok(f.calls.every(call=>call.action==='state'));
+ assert.ok(f.calls.every(call=>['state','hub-state'].includes(call.action)));
 });
 
 test('an outstanding connection can be cancelled and its late response cannot re-enable the switch',async()=>{
@@ -122,7 +122,7 @@ test('collapsing the flat picker names the scope without granting access',async(
  assert.equal(f.$('label').textContent,'Показать ИИ 1 окно');
  f.model.locale='en';f.hooks.locale();
  assert.equal(f.$('label').textContent,'Share 1 window');
- assert.ok(f.calls.every(call=>call.action==='state'));
+ assert.ok(f.calls.every(call=>['state','hub-state'].includes(call.action)));
 });
 
 test('the two pairing steps show the exact prompt, code instructions and live scope before confirmation',async()=>{
@@ -192,7 +192,7 @@ test('an unenrolled desktop can deliberately open a separate API chat only in th
   {url:'https://fake@chat.deepseek.com/'},{url:'https://example.org/'},{api:false},{platform:'linux'},{privateMode:true}]){
   const f=apiFixture(options);
   assert.equal(f.$('api-open'),null);
-  assert.deepEqual(f.calls,[]);
+  assert.deepEqual(f.calls.filter(c=>c.action!=='hub-state'),[]);
  }
  for(const [url,id] of [['','openai'],[initial,'openai'],['https://claude.ai/chat/demo','claude'],
    ['https://gemini.google.com/app','gemini'],['https://chat.deepseek.com/','deepseek'],
@@ -211,7 +211,7 @@ test('an unenrolled desktop can deliberately open a separate API chat only in th
   f.$('api-key').value='synthetic-fixture';f.$('api-key').dispatch('input');
   f.$('api-back').dispatch('click');
   assert.equal(f.$('api-key').value,'');
-  assert.deepEqual(f.calls,[]);
+  assert.deepEqual(f.calls.filter(c=>c.action!=='hub-state'),[]);
  }
 });
 
@@ -270,7 +270,8 @@ test('live availability includes zero, refreshes without granting new scope, and
  f.hooks.changed(active);
  assert.equal(f.$('count').hidden,false);
  assert.equal(f.$('count').textContent,'5 из 11');
- assert.match(f.$('toggle').getAttribute('aria-label'),/Комната 3 · Доступно окон — 5 из 11/);
+ assert.equal(f.$('toggle').getAttribute('aria-label'),'Оркестрация');
+ assert.match(f.$('label').textContent,/Комната 3/);assert.match(f.$('count').title,/5 из 11/);
  f.hooks.changed({...active,phase:'reading',count:11});
  assert.equal(f.$('count').textContent,'11 из 11');
  f.hooks.changed({...active,count:0});
@@ -287,7 +288,7 @@ test('live availability includes zero, refreshes without granting new scope, and
  f.hooks.changed({phase:'off',aiId:'chat'});
  assert.equal(f.$('count').hidden,true);
  assert.equal(f.$('count').textContent,'');
- assert.ok(f.calls.every(call=>call.action==='state'));
+ assert.ok(f.calls.every(call=>['state','hub-state'].includes(call.action)));
 });
 
 test('same live receiver preserves a pending code and a connected room across desktop room changes',async()=>{
@@ -316,7 +317,7 @@ test('desktop website flow requires a user choice, a preview and a separate inse
  f.$('snapshot-toggle').dispatch('click');await flush();
  assert.equal(f.$('inspect').disabled,true);
  f.$('source').value='page';f.$('source').dispatch('change');f.$('inspect').dispatch('click');await flush();
- assert.deepEqual(f.calls.map(c=>c.action),['draft-list','draft-prepare']);
+ assert.deepEqual(f.calls.filter(c=>c.action!=='hub-state').map(c=>c.action),['draft-list','draft-prepare']);
  assert.equal(f.$('preview').value,'<test>Only this window');
  assert.match(f.$('notice').textContent,/chat.deepseek.com/);
  f.$('insert').dispatch('click');await flush();assert.equal(f.$('insert').hidden,true);
@@ -350,7 +351,7 @@ test('72 Home has no peer picker, no setup link after pairing, no manual snapsho
  for(const id of ['snapshot','api-open','setup','rights'])assert.equal($(id).hidden,true,id);
  $('api-open').dispatch('click');$('snapshot-toggle').dispatch('click');$('setup').dispatch('click');
  assert.equal($('api-config').hidden,true);
- assert.ok(f.calls.every(c=>c.action==='state'));
+ assert.ok(f.calls.every(c=>['state','hub-state'].includes(c.action)));
  f.toggle();await flush();assert.equal(f.calls.at(-1).args.control,false);
  f.hooks.changed({phase:'connected',aiId:'chat',count:2,total:2,control:false,scope:'room'});
  assert.equal($('quick').hidden,true);
@@ -433,7 +434,7 @@ test('73 unlimited pairing and a live exchange follow the same panel. Stop revok
   assert.match($('status').textContent,/DeepSeek/);
   assert.match($('target').textContent,label);
   assert.equal($('count').textContent,'↑ 4');
-  assert.match($('toggle').getAttribute('aria-label'),/Отправлено реплик — 4/);
+  assert.equal($('toggle').getAttribute('aria-label'),'Оркестрация');assert.match($('count').title,/Отправлено реплик — 4/);
   assert.match($('disclosure').textContent,/приостановлен/);
   assert.match($('help').textContent,/не прервёт разговор/);
   assert.doesNotMatch($('toggle').title,/Доступно окон/);
@@ -462,7 +463,7 @@ test('73 timed conversations keep their deadline. Peer labels and stop notices a
  f.hooks.changed({phase:'off',aiId:'chat',notice:'Чат закрыт <script>test</script>'});
  assert.equal($('options').hidden,true);assert.equal($('quick').hidden,true);
  assert.equal($('status').querySelector('script'),null);assert.match($('status').textContent,/Чат закрыт/);
- assert.match($('toggle').title,/Чат закрыт/);
+ assert.equal($('toggle').title,'Оркестрация');
  assert.equal($('switch').checked,false);assert.equal($('clock').hidden,true);
  $('toggle').dispatch('click');await flush();
  assert.equal($('status').textContent,'Показать мой Дом ИИ');
@@ -528,11 +529,11 @@ test('an ordinary profile can start from Settings without enrollment, automatic 
   assert.equal(f.$('head').hidden,false);assert.equal(f.$('status').textContent,'Подключить ИИ к Дому');
   assert.equal(f.$('api-open').hidden,false);assert.equal(f.$('switch').checked,false);
   assert.equal(f.$('snapshot').hidden,!url);assert.equal(f.$('scopes').hidden,true);
-  assert.deepEqual(f.calls,[]);
+  assert.deepEqual(f.calls.filter(c=>c.action!=='hub-state'),[]);
   f.$('api-open').dispatch('click');assert.equal(f.$('api-config').hidden,false);
   assert.equal(f.$('api-key').value,'');assert.equal(f.$('api-connect').disabled,true);
   f.$('api-key').value='not-a-secret';f.model.homeAccessEnabled=false;f.ui.sync();
-  assert.equal(f.$('api-key').value,'');assert.deepEqual(f.calls,[]);
+  assert.equal(f.$('api-key').value,'');assert.deepEqual(f.calls.filter(c=>c.action!=='hub-state'),[]);
  }
 });
 
@@ -546,7 +547,7 @@ test('77 web ChatGPT room preview needs explicit choice and insertion, never inh
   if(action==='draft-insert')return {inserted:true};
  }});
  f.model.homeAccessEnabled=true;f.model.state.followPanel=true;
- assert.ok(f.ui.reveal());assert.equal(f.calls.length,0);
+ assert.ok(f.ui.reveal());assert.equal(f.calls.filter(c=>c.action!=='hub-state').length,0);
  const $=f.$;
  assert.match($('snapshot-toggle').textContent,/комнаты/);
  $('snapshot-toggle').dispatch('click');await flush();
@@ -555,14 +556,14 @@ test('77 web ChatGPT room preview needs explicit choice and insertion, never inh
  assert.match(room.textContent,/2$/);
  $('allow').checked=true;$('source').value=room.value;$('source').dispatch('change');
  assert.equal($('allow').checked,false);assert.equal($('allow').disabled,true);
- assert.deepEqual(f.calls.map(c=>c.action),['draft-list']);
+ assert.deepEqual(f.calls.filter(c=>c.action!=='hub-state').map(c=>c.action),['draft-list']);
  $('inspect').dispatch('click');await flush();
  assert.deepEqual(f.calls.at(-1),{action:'draft-prepare',args:{aiId:'chat',receiver:initial,locale:'ru',
   scope:'room',ids:['a','b'],roomId:'desk-1',control:false}});
  assert.equal($('preview').value,'A + B');assert.match($('notice').textContent,/сокращена/);
  $('insert').dispatch('click');await flush();
  assert.equal($('act').hidden,true);assert.equal($('insert').hidden,true);
- assert.deepEqual(f.calls.map(c=>c.action),['draft-list','draft-prepare','draft-insert']);
+ assert.deepEqual(f.calls.filter(c=>c.action!=='hub-state').map(c=>c.action),['draft-list','draft-prepare','draft-insert']);
  f.model.desktopId='desk-2';f.ui.sync();await flush();
  assert.equal($('preview').value,'');assert.equal(f.calls.filter(c=>c.action==='draft-stop').length,1);
  const enrolled=fixture({version:'6.0.77',configured:true,api:true});await flush();
@@ -599,7 +600,7 @@ test('76 session actions need a separate opt-in, disclose consequences, preserve
  assert.equal($('unlimited').checked,false);
  assert.equal($('unlimited').disabled,false);
  assert.equal($('switch').checked,false);
- assert.ok(f.calls.every(c=>c.action==='state'));
+ assert.ok(f.calls.every(c=>['state','hub-state'].includes(c.action)));
  const note=$('control-note').textContent;
  for(const term of ['от вашего имени','загружать файлы','диалог двух ИИ','Стоп','сайт'])assert.ok(note.includes(term),term);
  assert.doesNotMatch(note,/каждый раз|одного подтверждения/);
@@ -618,7 +619,7 @@ test('76 session actions need a separate opt-in, disclose consequences, preserve
  assert.equal($('status').textContent,'Без подтверждений');assert.match($('target').textContent,/Моя комната/);
  assert.equal($('stop').hidden,false);assert.equal($('clock').hidden,false);
  f.model.locale='en';f.hooks.locale();
- assert.match($('toggle').getAttribute('aria-label'),/No repeat approvals in Mouse/);
+ assert.equal($('toggle').getAttribute('aria-label'),'Orchestration');assert.equal($('status').textContent,'No prompts');
  assert.match($('control-note').textContent,/on your behalf/);
  $('stop').dispatch('click');await flush();
  assert.deepEqual(f.calls.at(-1),{action:'disable',args:{aiId:'chat'}});
@@ -757,7 +758,7 @@ test('78 permission details reflect the locked native selection and remain inspe
  for(const phase of ['waiting','confirm','connected','reading']){
   f.hooks.changed({...initialGrant,phase});
   if($('options').hidden)$('toggle').dispatch('click');
-  const calls=f.calls.length;
+  const calls=f.calls.filter(c=>c.action!=='hub-state').length;
   assert.equal($('permissions').hidden,false);
   assert.equal($('switch').checked,true);assert.equal($('rights').hidden,true);
   assert.match($('permissions-title').textContent,/После подключения|Действующие разрешения/);
@@ -767,7 +768,7 @@ test('78 permission details reflect the locked native selection and remain inspe
   if(phase==='confirm'){$('code').value='234';$('code').dispatch('input');}
   $('toggle').dispatch('click');$('toggle').dispatch('click');await flush();
   if(phase==='confirm')assert.equal($('code').value,'234');
-  assert.equal(f.calls.length,calls);assert.equal($('switch').checked,true);
+  assert.equal(f.calls.filter(c=>c.action!=='hub-state').length,calls);assert.equal($('switch').checked,true);
  }
  f.hooks.changed({...initialGrant,phase:'connected',selectedWindows:[],count:0});
  assert.equal($('permissions-list').hidden,true);assert.doesNotMatch($('permissions').textContent,/My post/);
@@ -832,14 +833,14 @@ test('81 only an active web session can offer Telegram auto-replies, with no imp
   assert.equal($('telegram').hidden,true);assert.equal($('telegram-open').hidden,true);
   $('telegram-open').dispatch('click');$('telegram-start').dispatch('click');
  }
- assert.equal(f.calls.length,count);
+ assert.equal(f.calls.filter(c=>c.action!=='hub-state').length,count);
  f.hooks.changed(tgGrant);assert.equal($('telegram-open').hidden,false);
  $('telegram-open').dispatch('click');assert.equal($('options').hidden,false);
  const choice=$('telegram-window');
  assert.equal(choice.value,'');assert.equal($('telegram-start').disabled,true);
  assert.equal(choice.querySelector('img'),null);assert.match(choice.textContent,/<img/);
  assert.match($('telegram-note').textContent,/ChatGPT.*новые входящие.*от вашего имени.*окнам/);
- $('telegram-start').dispatch('click');assert.equal(f.calls.length,count);
+ $('telegram-start').dispatch('click');assert.equal(f.calls.filter(c=>c.action!=='hub-state').length,count);
  selectTelegram(f);
  $('telegram-topic').value='пробная тема';
  f.hooks.changed({...tgGrant,phase:'reading',telegramWindows:undefined});
@@ -856,7 +857,7 @@ test('81 only an active web session can offer Telegram auto-replies, with no imp
  assert.equal($('telegram-start').disabled,true);
  f.hooks.changed({...tgGrant,telegramWindows:[{...tgRow,site:'not.telegram.org'}]});
  assert.equal($('telegram-picker').hidden,true);assert.match($('telegram-note').textContent,/Откройте/);
- assert.equal(f.calls.length,count);
+ assert.equal(f.calls.filter(c=>c.action!=='hub-state').length,count);
  const old=fixture({version:'6.0.80'});await flush();
  old.hooks.changed(tgGrant);assert.equal(old.$('telegram').hidden,true);
  const api=fixture({version:'6.0.65',configured:false,api:true});await flush();
@@ -924,12 +925,12 @@ test('81 Telegram topic never crosses a receiver change and late confirmation ca
  assert.equal($('telegram-topic').value,'');assert.equal($('telegram-window').value,'');
 });
 
-test('81 Chromium keeps the active Telegram phase and stop buttons visible in the collapsed shell',
+test('81 Chromium keeps native Telegram controls inspectable in the unified orchestration panel',
  {skip:!process.env.PLAYWRIGHT_EXECUTABLE},async t=>{
  const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
  const host=await chromium.launch({executablePath:process.env.PLAYWRIGHT_EXECUTABLE,headless:true});
  t.after(()=>host.close());
- const page=await host.newPage();
+ const page=await host.newPage();page.setDefaultTimeout(3500);
  await page.route('**/*',route=>route.abort());
  await page.setContent(`<!doctype html>
   <style>*{box-sizing:border-box} [hidden]{display:none!important} body{margin:0;font:12px sans-serif;--text:#123;--bg:white;--line:#ddd;--accent:blue;--muted:#456}
@@ -952,16 +953,17 @@ test('81 Chromium keeps the active Telegram phase and stop buttons visible in th
  const node=name=>page.locator('#home-access-'+name);
  for(const width of [228,460]){
   await page.setViewportSize({width,height:620});
-  await node('telegram-open').click();
+  if(await node('hub').isHidden())await node('toggle').click();
+  if(await node('telegram-open').isVisible())await node('telegram-open').click();
   assert.equal(await node('telegram-start').isDisabled(),true);
   assert.equal(await node('options').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
   await node('telegram-window').selectOption(tgRow.id);
   await node('telegram-topic').fill('Краткие ответы');
   await node('telegram-start').click();
-  await node('options').waitFor({state:'hidden'});
+  await node('hub').waitFor({state:'hidden'});await node('toggle').click();
   for(const id of ['status','count','dialog-report','end-dialog','stop']){
-   const box=await node(id).boundingBox();
-   assert.ok(box&&box.width>0&&box.x>=0&&box.x+box.width<=width+1&&box.height>0&&box.y+box.height<210,id);
+   await node(id).scrollIntoViewIfNeeded();const box=await node(id).boundingBox();
+   assert.ok(box&&box.width>0&&box.x>=0&&box.x+box.width<=width+1&&box.height>0&&box.y+box.height<=620,id+' '+JSON.stringify(box));
   }
   assert.equal(await node('label').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
   await node('end-dialog').click();
@@ -1143,14 +1145,15 @@ test('86 messenger dropdown displays local icons, title and room, supports keybo
    {id:'other',url:'https://chat.example.org/',favicon:png}]}};
   window.ops=[];
   const N={platform:'win32',version:'6.0.86',onHomeAccess:cb=>window.pushForTest=cb,homeAccess:async(action,args)=>{
-   if(action!=='state')ops.push({action,args});return grant;
+   if(!['state','hub-state'].includes(action))ops.push({action,args});return grant;
   }};
   window.createMouseHomeAccess({N,model,selected:()=>tab,layout(){}}).sync();
  },{url:initial,grant:{...tgGrant,telegramWindows:[tgRow,{...tgRow,site:'wx.qq.com',id:'wx',title:'WeChat'},
   {...tgRow,site:'chat.example.org',id:'other',title:'Long title '.repeat(16)}]}});
  const node=name=>page.locator('#home-access-'+name);
  const choose=node('messenger-choose'),list=node('messenger-list');
- await node('telegram-open').click();
+ if(await node('hub').isHidden())await node('toggle').click();
+  if(await node('telegram-open').isVisible())await node('telegram-open').click();
  assert.equal(await choose.innerText(),'Выберите окно мессенджера…');
  await choose.click();
  assert.equal(await list.getByRole('option').count(),3);
