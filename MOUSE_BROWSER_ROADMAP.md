@@ -6,7 +6,7 @@
 
 Эталон87 `e8a42bdb0d55753b353fbe7a0da48e41adc98f5a`; база93 `a3f19d60aba187c3d68afbfffe6e9e991131d88b`, ветка `mouse/chatgpt93-restore`. Сняты API/Web/draft-пути контроллеров; сохранены scope, pairing/binding, согласие на управление, private/lock guards. Control91, профили/vault, снимки92 и локальный голос сохранены.
 
-Параллельный чат опубликовал92 без этого восстановления: source `b4baa1637c06eee0fc47db5c9b9577e27e0de3cd`, publisher `ae4ee86f80585cfcaa4fbb35cec4c36c99325b09`/run49262097815. Immutable92 не переписывать. Восстановление получает93 и настоящий переход92→93, включая signed-in/vault;91/90 проверки сохраняются. Source93/native/публикация ещё не завершены. [История неуспешных проверок92](docs/desktop/2026-12-14-mouse92-chatgpt-restore.md); личные чаты и ChatGPT Voice отдельно.
+Параллельный чат опубликовал92 без этого восстановления: source `b4baa1637c06eee0fc47db5c9b9577e27e0de3cd`, publisher `ae4ee86f80585cfcaa4fbb35cec4c36c99325b09`/run49262097815. Immutable92 не переписывать. Восстановление получает93 и настоящий переход92→93, включая signed-in/vault;91/90 проверки сохраняются. Source39a07603/run49266599114: установленный ChatGPT pairing/control/Stop PASS; whole run FAIL — native wheel whitelist не включал93. Исправляются оба точных native списка; guards сохраняются. Следующая проверка и публикация ещё не завершены. [История неуспешных проверок92](docs/desktop/2026-12-14-mouse92-chatgpt-restore.md); личные чаты и ChatGPT Voice отдельно.
 
 ## Опубликованные выпуски
 

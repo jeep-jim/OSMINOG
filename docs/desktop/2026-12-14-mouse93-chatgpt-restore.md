@@ -31,3 +31,11 @@ Run49262469383/1 для sourcea3 прошёл native ChatGPT pairing/session/Sto
 Текущая задача: собрать отдельный93, пройти все source gates, привязать точные артефакты/пакеты и повторить установленную проверку на свежем Mac в publisher. Публикация93 пока не выполнена. Перед окончательным отчётом закрепить source/publisher SHA, run/attempt, artifact IDs/хеши и публичные URL/bytes, обновить сводку.
 
 Проверки используют изолированные страницы и учётные записи CI. Живые VK/Telegram/Figma, физический микрофон и ChatGPT Voice не заявляются проверенными. Сообщения реальным адресатам в рамках сборки не отправлялись.
+
+## Первый source93 и исправление native version gate
+
+[Run49266599114/1](https://github.com/jeep-jim/OSMINOG/actions/runs/49266599114), source `39a07603a6f297c3c313aacd67321aadf80d25a0`: public-readiness и identity-contracts SUCCESS; Mac пакет собран, но весь run FAILURE. Установленный native ChatGPT-сценарий прошёл pairing, получение control handle, отказ чужому binding, один click и отказ после Stop. Реальный runtime marker `MOUSE_693_CHATGPT_ONLY_OK` получен в17:42:39 KRAT.
+
+Следующая проверка wheel остановилась с `Scroll probe requires a focused installed CI owner`. В `desktop/mouse-native/desktop-wheel-napi.h` списки `phaseOnly` и `modernPhaseWheel` заканчивались92; для версии93 второй предикат неизбежно false. Добавлена только93 в оба точных списка. Независимый просмотр остальных runtime version gates не нашёл других недостающих допусков93. Требования CI/disposable profile/точного флага/foreground/keyWindow и реальные события AppKit сохраняются. Первое изменение также сохраняет для93 прежнюю обработку физических scroll phases. Native-успех полного wheel-сценария должен подтвердить следующий запуск. Из-за ранней остановки verification/editor архивы не созданы; это не успешный publication anchor.
+
+Проверка исправления: весь `mouse-665-native-input.test.cjs`22/22 PASS без пропусков, включая новый отказ неподдержанной94 и сохранённые owner/focus условия. Этот набор добавлен перед упаковкой93 в source workflow.

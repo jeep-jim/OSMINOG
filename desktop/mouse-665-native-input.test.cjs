@@ -49,6 +49,31 @@ test('each installed Mac typing driver enables only its matching native version 
  for(const retained of ['nativeInputProbeAllowed()','std::strcmp(typing,"1")==0','--mouse-662-notebook-smoke','NSThread.isMainThread','NSApp.isActive','mouseWindow.isKeyWindow','NSApp.keyWindow==mouseWindow'])assert.ok(guard.includes(retained),'Retain native typing restriction: '+retained);
 });
 
+test('93 native wheel gates retain installed phase routing, exact versions and focused CI ownership',()=>{
+ const source=fs.readFileSync(path.join(__dirname,'mouse-native/desktop-wheel-napi.h'),'utf8');
+ // Replay only the exact array membership from the shipped Objective-C
+ // gates. This checks release wiring without claiming native event delivery.
+ for(const name of ['phaseOnly','modernPhaseWheel']){
+  const line=source.split('\n').find(line=>line.includes('const bool '+name+'='));
+  const array=line?.match(/=\[@(\[[^\n]+?\]) containsObject:NSBundle\.mainBundle\.infoDictionary\[@"CFBundleShortVersionString"\]\]/)?.[1];
+  assert.ok(array,'Actual native version gate: '+name);
+  const select=new vm.Script(array.replace(/@"/g,'"')+'.includes(version)');
+  for(let minor=68;minor<=93;minor++)assert.equal(select.runInNewContext({version:'6.0.'+minor}),true,name+' supports installed '+minor);
+  for(const version of ['6.0.65','6.0.67','6.0.94','6.0.930','6.0.93-beta',''])assert.equal(select.runInNewContext({version}),false,name+' rejects '+version);
+ }
+ const probe=source.slice(source.indexOf('static napi_value testScroll('));
+ for(const restriction of ['[env[@"CI"] isEqualToString:@"true"]&&[env[@"GITHUB_ACTIONS"] isEqualToString:@"true"]&&',
+  '[NSProcessInfo.processInfo.arguments containsObject:@"--mouse-668-gesture-smoke"]&&',
+  '[profile isAbsolutePath]&&[profile.lastPathComponent hasPrefix:@"mouse-gesture-profile."]&&',
+  '[profile.stringByDeletingLastPathComponent.stringByStandardizingPath isEqualToString:[env[@"RUNNER_TEMP"] stringByStandardizingPath]]'])assert.ok(probe.includes(restriction),'Retain installed CI scope: '+restriction);
+ const denial=probe.match(/if\(([^\n]+)\)\{napi_throw_error\(e,nullptr,"Scroll probe requires a focused installed CI owner"\)/)?.[1];
+ assert.ok(denial,'Actual native owner rejection gate');
+ const reject=new vm.Script(denial.replace(/NSThread\.isMainThread/g,'mainThread').replace(/NSApp\.active/g,'active').replace(/mouseWindow\.keyWindow/g,'keyWindow'));
+ const owner={mac65:false,modernPhaseWheel:true,mainThread:true,active:true,mouseWindow:true,keyWindow:true};
+ assert.equal(reject.runInNewContext(owner),false);
+ for(const flag of ['modernPhaseWheel','mainThread','active','mouseWindow','keyWindow'])assert.equal(reject.runInNewContext({...owner,[flag]:false}),true,'Reject missing '+flag);
+});
+
 function installedSingleGrid(){
  const fs=require('node:fs'),filename=require.resolve('./mouse-665-gesture-smoke.cjs'),source=fs.readFileSync(filename,'utf8'),module={exports:{}};
  // Native-only top-level imports are unused by these exported actual guards.

@@ -71,6 +71,7 @@ jobs:
       - name: Retained profiles and input, rooms, neutral tab paint and screenshot tools
         run: |
           npm test
+          node --test mouse-665-native-input.test.cjs
           for file in mouse/voice-home.js mouse/voice-route.js mouse-voice-*.cjs mouse/settings-overlay.js mouse/context-menu.js mouse/overlays.js mouse-home-progress.cjs mouse-home-chat-adapter.cjs mouse-home-chat-runner.cjs mouse-page-translation.cjs mouse-translation-language.cjs mouse-context-menu.cjs mouse/page-translation.js mouse-home-access.cjs mouse-home-reader.cjs mouse-home-mcp.cjs mouse-home-transport.cjs mouse-home-controls.cjs mouse-home-provider.cjs mouse-home-signin.cjs mouse-home-indicator.cjs mouse-home-web.cjs mouse-home-session.cjs mouse-home-dialogue.cjs mouse-home-extras.cjs mouse-home-rooms.cjs mouse-microphone.cjs browser.cjs mouse/home-access.js mouse/extensions.js mouse/browser.js mouse/settings-panel.js mouse/mouse-612-ui.js mouse-main.cjs mouse-preload.cjs native93.cjs; do
             node --check "$file"
           done
