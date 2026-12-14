@@ -1,0 +1,278 @@
+{
+  "schema": 1,
+  "version": "6.0.91",
+  "platform": "macos-arm64",
+  "published": true,
+  "source": {
+    "repository": "jeep-jim/OSMINOG",
+    "sha": "1a23ba367a62e8ce5e03a1b6e80b10335a3606ab",
+    "run": 49221671329,
+    "attempt": 1,
+    "conclusion": "success",
+    "jobs": [
+      "identity-contracts",
+      "public-readiness",
+      "mac-candidate"
+    ],
+    "url": "https://github.com/jeep-jim/OSMINOG/actions/runs/49221671329"
+  },
+  "publisher": {
+    "repository": "jeep-jim/OSMINOG-Releases",
+    "sha": "850aaeb0d1f3df9b4c75df92f2e9c7a453072b19",
+    "run": 49224562513,
+    "attempt": 1,
+    "conclusion": "success",
+    "completedAt": "2026-12-14T06:26:19Z",
+    "jobs": [
+      "preflight",
+      "prepare",
+      "fresh-macos",
+      "publish",
+      "website"
+    ],
+    "url": "https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/49224562513"
+  },
+  "server": {
+    "sha": "333b3b2674f98eead99991ca949ea76b0a9886c2",
+    "run": 49212126274,
+    "conclusion": "success",
+    "url": "https://github.com/jeep-jim/OSMINOG/actions/runs/49212126274",
+    "existingOwnerVerifierPreserved": true,
+    "ownerLoginVerifiedInDeployment": false,
+    "publicInfoAndRecommendationsStatus": 200,
+    "anonymousControlEndpointCount": 14,
+    "anonymousControlStatus": 401
+  },
+  "release": {
+    "releaseID": 481186993,
+    "releaseURL": "https://github.com/jeep-jim/OSMINOG-Releases/releases/tag/quadro-macos-v6.0.91-arm64",
+    "releaseDraft": false,
+    "releasePrerelease": true,
+    "releaseTag": "quadro-macos-v6.0.91-arm64",
+    "publicAssetsCount": 12
+  },
+  "feed": {
+    "path": "channels/mouse/macos-arm64.json",
+    "commit": "47adb3a3db2b2212b623e0157b8770acfd7f5997",
+    "blob": "5020b573cf4a4dbf74f879041b3f6d470d5d5dc7",
+    "version": "6.0.91"
+  },
+  "installer": {
+    "assetID": 878159252,
+    "releaseURL": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.91-arm64/Mouse-Browser-6.0.91-mac-arm64.dmg",
+    "url": "https://mouse.black/downloads/Mouse-Browser-6.0.91-mac-arm64.dmg",
+    "size": 185098868,
+    "sha256": "a0afed38f1a5ff6c12d609168d35905d455810833646f1cd601b2315f4c8105d",
+    "anonymousFullGet": true,
+    "sameOriginNoRedirect": true,
+    "headVerified": true,
+    "rangeVerified": true,
+    "elapsedSeconds": 8.616
+  },
+  "installedControl": {
+    "passed": true,
+    "source": "1a23ba367a62e8ce5e03a1b6e80b10335a3606ab",
+    "execution": {
+      "source": "850aaeb0d1f3df9b4c75df92f2e9c7a453072b19",
+      "run": "49224562513",
+      "attempt": "1"
+    },
+    "owner": {
+      "loginCount": 1,
+      "unintendedLogoutCount": 0,
+      "ordinaryId": 2,
+      "accountId": 1,
+      "role": "owner"
+    },
+    "viewer": {
+      "role": "viewer",
+      "viewerId": 2,
+      "entryWithoutOwnerCredentials": true,
+      "mutationsDenied": [
+        "control-profile",
+        "control-revoke-others",
+        "control-operate",
+        "control-edit"
+      ],
+      "revokedOnNextRequest": true,
+      "personalIdentityPreserved": true,
+      "sameSessionFamily": true
+    },
+    "fullscreen": [
+      {
+        "fullscreen": true,
+        "sessionRetained": true,
+        "draftRetained": true,
+        "personalIdentityPreserved": true,
+        "sameSessionFamily": true,
+        "at": 1797228700425
+      },
+      {
+        "fullscreen": false,
+        "sessionRetained": true,
+        "draftRetained": true,
+        "personalIdentityPreserved": true,
+        "sameSessionFamily": true,
+        "at": 1797228701862
+      }
+    ],
+    "ownerChart": {
+      "count": 7,
+      "failure": null
+    },
+    "viewerChart": {
+      "count": 7,
+      "failure": null
+    },
+    "checkpoints": [
+      {
+        "label": "baseline",
+        "refreshCount": 0,
+        "sessionBytesChanged": false,
+        "sameSessionFamily": true,
+        "personalIdentityPreserved": true
+      },
+      {
+        "label": "fullscreen-enter",
+        "refreshCount": 0,
+        "sessionBytesChanged": false,
+        "sameSessionFamily": true,
+        "personalIdentityPreserved": true
+      },
+      {
+        "label": "fullscreen-leave",
+        "refreshCount": 0,
+        "sessionBytesChanged": false,
+        "sameSessionFamily": true,
+        "personalIdentityPreserved": true
+      },
+      {
+        "label": "owner-exit",
+        "refreshCount": 0,
+        "sessionBytesChanged": false,
+        "sameSessionFamily": true,
+        "personalIdentityPreserved": true
+      },
+      {
+        "label": "viewer-read",
+        "refreshCount": 0,
+        "sessionBytesChanged": false,
+        "sameSessionFamily": true,
+        "personalIdentityPreserved": true
+      },
+      {
+        "label": "viewer-revoked",
+        "refreshCount": 0,
+        "sessionBytesChanged": false,
+        "sameSessionFamily": true,
+        "personalIdentityPreserved": true
+      }
+    ],
+    "trustedInputCount": 17,
+    "httpResponses": 39,
+    "keychainRestored": true
+  },
+  "refreshEvidence": {
+    "observedInNativeScenario": false,
+    "nativeCheckpointRefreshCounts": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "separateRealIdentityServiceTestsPassed": 5,
+    "readerTestsPassed": 10,
+    "coldRestorationEvidence": "Separate actual signed-in 6.0.90 to 6.0.91 upgrade gate, not the warm Control checkpoints."
+  },
+  "publicationReceipt": {
+    "size": 3064036,
+    "sha256": "b8e6c85d5c1f1d84c890e30e449680ac22ff2703fec8c943aba1ab4986c0ec42"
+  },
+  "publicationArtifact": {
+    "id": 16723441073,
+    "name": "mouse91-publication-1",
+    "size": 672002,
+    "sha256": "3dd3204b9854e2bf5b213305b75d38f4bfc48a562f72b890589750c4e1ad0b4e"
+  },
+  "freshNativeArtifact": {
+    "id": 16721649635,
+    "name": "mouse91-publisher-macos-1",
+    "size": 914077,
+    "sha256": "ee37d706e192812f15a5afef413797c43f589a0bc609ad36fdd8384d92d236a7"
+  },
+  "website": {
+    "receiptSHA256": "ecb8e666138cd82dded3be3c99b92da807137c77d5bb17f512b934953a49a6b1",
+    "receiptSize": 3335,
+    "pass": true,
+    "publicFeedsVerified": true,
+    "catalogVerified": true,
+    "visibleLinksVerified": true,
+    "downloadScriptVerified": true,
+    "selectedInstallersVerified": true,
+    "metadataRecheckedAfterFullDownloads": true,
+    "otherPlatformsPreserved": true,
+    "androidTvPreserved": true,
+    "pages": [
+      {
+        "url": "https://mouse.black/",
+        "sha256": "14658f5251d8b5b8c7530c4c7425746528a774c5cd0c32f01ddabbc842f920a8",
+        "visibleDownloadsVerified": true
+      },
+      {
+        "url": "https://mouse.black/ru/",
+        "sha256": "14658f5251d8b5b8c7530c4c7425746528a774c5cd0c32f01ddabbc842f920a8",
+        "visibleDownloadsVerified": true
+      },
+      {
+        "url": "https://mouse.black/en/",
+        "sha256": "ab7f1a7389c4f9c3a944fc0b38ddbb318c9838e602fb5f37c280619278e3555f",
+        "visibleDownloadsVerified": true
+      }
+    ]
+  },
+  "preserved": {
+    "windows": "6.0.90",
+    "android": "6.0.68",
+    "linux": "6.0.42",
+    "androidTv": "1.0.1",
+    "previousPackagesAndFeeds": true,
+    "windowsFullDownload": {
+      "url": "https://mouse.black/downloads/Mouse-Browser-6.0.90-Windows-x64.exe",
+      "size": 168417900,
+      "sha256": "3cd4d36e31e8eb30216460fca3d3603489251e8acf683ccdd9cbbccc29aca0ed",
+      "anonymousFullGet": true,
+      "sameOriginNoRedirect": true,
+      "headVerified": true,
+      "rangeVerified": true,
+      "elapsedSeconds": 7.908
+    }
+  },
+  "evidenceAssets": {
+    "verification-evidence.json": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.91-arm64/verification-evidence.json",
+    "mouse91-macos-source-evidence.zip": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.91-arm64/mouse91-macos-source-evidence.zip",
+    "mouse91-macos-publisher-evidence.zip": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.91-arm64/mouse91-macos-publisher-evidence.zip",
+    "mouse91-editor-source-evidence.zip": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.91-arm64/mouse91-editor-source-evidence.zip",
+    "mouse91-public-readiness-source-evidence.zip": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.91-arm64/mouse91-public-readiness-source-evidence.zip"
+  },
+  "limits": {
+    "physicalOwnerMacMicrophoneWithChatGPTVoiceVerified": false,
+    "originalTest89OwnerChartFailureReproduced": false,
+    "nativeScenarioObservedTokenRefresh": false,
+    "all72LanguagesAndCulturesCompleted": false,
+    "fullAcceptance": false,
+    "physicalPhoneVerified": false
+  },
+  "notes": [
+    "All account fixtures use disposable accounts and isolated storage. No real user was granted guest access without a selected ID.",
+    "Owner credentials were not regenerated. Existing password and access key remain required at each Control login.",
+    "Future work: adapt all Mouse UI, Control, help and voice scenarios to 72 languages and cultural forms."
+  ],
+  "websiteArtifact": {
+    "id": 16723855027,
+    "name": "mouse91-website-1",
+    "size": 53882,
+    "sha256": "15ac047eddf982760f8a2a5f8adc55994c983eac708012505db11b792fc478be"
+  }
+}
