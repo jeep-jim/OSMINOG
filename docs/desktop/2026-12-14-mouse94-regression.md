@@ -241,3 +241,11 @@ Generic Undo/Redo для произвольных веб-полей исключ
 Полный повтор имеет прямую базу `8d4f617978face2b4f661b5acba31f23f2acd213`; production-код, тесты и workflow source9 сохраняются. Новые source/run/attempt и четыре артефакта должны пройти тот же полный gate. Успех прежнего исходника или отдельных Linux jobs не принимается вместо установленной проверки новой версии.
 
 После смены BASE: все 61 прежний generated-файл сверены побайтово с генератором source9 до пересоздания; новый набор 61/61 PASS, build-контракт 3/3 PASS, Python 193/193 PASS (22.199 s), diff-check PASS. Production и workflow в повторе не изменены.
+
+### Стандартный macOS26 arm64 как резерв для полного gate
+
+Следующий повтор source10 `ccce3a2083373764865ee6aedb438bd6488d2743`, [run49329611533/1](https://github.com/jeep-jim/OSMINOG/actions/runs/49329611533), снова прошёл обе Linux jobs, но Mac151795602008 остаётся queued без исполнителя на 16:07:57 UTC. После подтверждённых отказов выдачи Mac15 в source7/source9 выбран стандартный фиксированный label `macos-26` для следующего полного запуска. Наличие отдельного capacity pool и ускорение не доказаны и не обещаются.
+
+Продуктовый код, Electron44.5.0, arm64 и minimum macOS13.0 сохраняются: четыре native addons и голосовой helper уже задают `-mmacosx-version-min=13.0`. Меняются среда CI и SDK/компилятор; весь установленный native/Keychain/Control/PNG/upgrade gate обязателен заново. Проверки не пропускаются. Publisher должен проверять точный новый label вместо прежнего; старые artifacts не смешиваются с новым source/run/attempt. Прямая база следующего source — `ccce3a2083373764865ee6aedb438bd6488d2743`.
+
+Стандартный arm64 label подтверждён [GitHub Hosted Runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners); это не larger runner. После смены BASE старые generated61 сверены с точным source10 до удаления; regenerate/verify61 PASS, build-контракт3/3 PASS, Python193/193 PASS (21.000 s), diff-check PASS. Новый SHA-256 workflow: `89482a3c8e918877e6a94a5d73f31eea45959c784fbcb39f9de1e49d70ee427e`.
