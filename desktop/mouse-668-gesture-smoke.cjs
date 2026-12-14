@@ -100,7 +100,7 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
    }else{
     assert.equal(await js('/^(Оркестрация|Orchestration)$/.test(document.querySelector("#home-access-heading").textContent)'),true);
    }
-   console.log(app.getVersion()==='6.0.91'?'MOUSE_691_WINDOW13_OK':'MOUSE_690_WINDOW13_OK');
+   console.log(app.getVersion()==='6.0.92'?'MOUSE_692_WINDOW13_OK':app.getVersion()==='6.0.91'?'MOUSE_691_WINDOW13_OK':'MOUSE_690_WINDOW13_OK');
   }
   const idle=await js('MouseNative.homeAccess("state",{})');
   assert.equal(idle.phase,'off');
