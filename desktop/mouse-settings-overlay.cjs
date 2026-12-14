@@ -43,7 +43,10 @@ function install({win,ipcMain,trusted,theme=()=> 'light',material=()=>false,pain
   if(value.open){
    if(navigatingMain)throw Error('Settings document is navigating');
    const {x,y}=value.anchor||{},[width,height]=win.getContentSize();
-   if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||y<0||x>=width||y>=height)throw Error('Invalid settings anchor');
+   // The opening anchor must belong to this window. Once raised, a queued
+   // layout can still contain the previous viewport during fullscreen/resize;
+   // it does not grant a new surface and must not close an active account UI.
+   if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||y<0||!opened&&(x>=width||y>=height))throw Error('Invalid settings anchor');
    if(!root.children.includes(shell))throw Error('Settings shell is not attached');
    const firstOpen=!opened;
    if(firstOpen)originalIndex=root.children.indexOf(shell);

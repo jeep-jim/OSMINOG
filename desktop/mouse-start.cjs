@@ -6,21 +6,26 @@ const START='mouse://start';
 const BACKGROUNDS=new Set(['dusk','sea','aurora','plain','custom']);
 function recentSites(history,limit=12){const seen=new Set(),out=[];for(const item of history){const url=webURL(item.url);if(!url)continue;const host=new URL(url).origin;if(seen.has(host))continue;seen.add(host);out.push({id:item.id,url,title:item.title||new URL(url).hostname,favicon:require('./mouse-library-icons.cjs').iconURL(item.favicon)});if(out.length===limit)break;}return out;}
 function bookmarkURL(value){const input=String(value||'').trim();if(!input||input.length>8192||/\s/.test(input))throw Error('Укажите адрес сайта');const url=webURL(/^[a-z][a-z\d+.-]*:/i.test(input)?input:'https://'+input);if(!url)throw Error('Нужен адрес HTTP или HTTPS без пароля');return url;}
-async function install({app,win,browser,store,libraryService,ipcMain,trusted,dialog,test=false,privateMode=false}){
+async function install({app,win,browser,store,libraryService,ipcMain,trusted,dialog,test=false,privateMode=false,recommendationsOrigin=null,isAvailable=()=>true}){
  const {nativeImage}=require('electron'),{faviconData}=require('./mouse/favicon.js'),library=libraryService.library;
  const search=libraryService.search||browser.mouseSearch,shellContents=win.webContents;
  const testSuggestions=test&&process.env.CI==='true'&&typeof process.env.MOUSE_TEST_PROFILE==='string'&&path.isAbsolute(process.env.MOUSE_TEST_PROFILE)&&path.resolve(app.getPath('userData'))===path.resolve(process.env.MOUSE_TEST_PROFILE)&&process.argv.includes('--mouse-643-polish-smoke');
  const suggestions=require('./mouse-search-suggestions.cjs').create({search,privateMode,isAvailable:()=>!browser.disposed&&!win.isDestroyed(),allowTestTransport:testSuggestions});
+ let catalog;
  const cancelSuggestions=()=>suggestions.cancelAll();
  shellContents.on?.('did-start-navigation',cancelSuggestions);shellContents.on?.('render-process-gone',cancelSuggestions);
  // BrowserWorkspace disposes from 'closed'; do not dereference that window.
- const dispose=browser.dispose?.bind(browser);if(dispose)browser.dispose=(...args)=>{suggestions.dispose();shellContents.removeListener?.('did-start-navigation',cancelSuggestions);shellContents.removeListener?.('render-process-gone',cancelSuggestions);return dispose(...args);};
+ const dispose=browser.dispose?.bind(browser);if(dispose)browser.dispose=(...args)=>{suggestions.dispose();catalog?.dispose();shellContents.removeListener?.('did-start-navigation',cancelSuggestions);shellContents.removeListener?.('render-process-gone',cancelSuggestions);return dispose(...args);};
  const saved=await store.get(['quadroStartTabs','quadroStartPage']);
  const tabs=new Map((Array.isArray(saved.quadroStartTabs)?saved.quadroStartTabs:[]).filter(t=>t&&/^[a-f0-9-]{36}$/.test(t.id)).map(t=>[t.id,{id:t.id}]));
  let preferences={background:BACKGROUNDS.has(saved.quadroStartPage?.background)?saved.quadroStartPage.background:'dusk',showRecent:saved.quadroStartPage?.showRecent!==false};
  const wallpaper=path.join(app.getPath('userData'),'quadro-start-background.jpg');let backgroundData='',queue=Promise.resolve(),lastPersisted='';
  if(preferences.background==='custom'){try{const stat=await fs.stat(wallpaper);if(stat.size<=8*1024*1024)backgroundData='data:image/jpeg;base64,'+(await fs.readFile(wallpaper)).toString('base64');}catch{}if(!backgroundData)preferences.background='dusk';}
  const notify=()=>{if(!win.isDestroyed())win.webContents.send('mouse:start-changed');};
+ if(!privateMode&&!test&&recommendationsOrigin){
+  catalog=await require('./mouse/recommendation-cache.cjs').createCatalog({app,store,origin:recommendationsOrigin,
+   request:require('./mouse-account-client.cjs').nativeJSON,notify,isAvailable:()=>isAvailable()&&!browser.disposed&&!win.isDestroyed()});
+ }
  function persist(){const value={quadroStartTabs:[...tabs.values()],quadroStartPage:{...preferences}},signature=JSON.stringify(value);if(signature===lastPersisted)return queue;lastPersisted=signature;queue=queue.catch(()=>{}).then(()=>store.set(value)).catch(error=>{if(lastPersisted===signature)lastPersisted='';throw error;});return queue;}
  const state=browser.state.bind(browser);
  browser.state=()=>{const s=state();return{...s,tabs:[...s.tabs,...[...tabs.keys()].map(id=>({id,lane:'main',url:START,title:'Новая вкладка',internal:true,loading:false,back:false,forward:false,favicon:''}))]};};
@@ -49,7 +54,9 @@ async function install({app,win,browser,store,libraryService,ipcMain,trusted,dia
  }
  ipcMain.handle('mouse:start',async(e,action,args={})=>{
   trusted(e);if(!args||typeof args!=='object'||JSON.stringify(args).length>16000)throw Error('Invalid start-page request');
-  if(action==='get')return{preferences:{...preferences},search:search.state(),backgroundData,bookmarks:library.list('bookmarks',args.query,args.offset),recent:recentSites(library.data.history)};
+  if(action==='recommendations'&&args.action==='refresh'){if(catalog)void catalog.update();return true;}
+  if(action==='recommendations')return catalog?.change(args.action,args)??false;
+  if(action==='get')return{...(catalog?{recommendations:catalog.state()}:{}),preferences:{...preferences},search:search.state(),backgroundData,bookmarks:library.list('bookmarks',args.query,args.offset),recent:recentSites(library.data.history)};
   if(action==='suggest'){
    const frame=e.senderFrame,result=await suggestions.suggest(args);
    return frame&&e.sender.mainFrame!==frame?{engine:search.state().engine,suggestions:[]}:result;
@@ -79,6 +86,6 @@ async function install({app,win,browser,store,libraryService,ipcMain,trusted,dia
   }
   throw Error('Unsupported start-page action');
  });
- return{tabs,flush:()=>persist(),setBackground:test?setBackground:undefined,getPreferences:()=>({...preferences}),...(testSuggestions?{withSuggestionTransportForTest:suggestions.withTransportForTest}:{})};
+ return{tabs,refreshRecommendations:()=>catalog?.update(true),flush:()=>persist(),setBackground:test?setBackground:undefined,getPreferences:()=>({...preferences}),...(testSuggestions?{withSuggestionTransportForTest:suggestions.withTransportForTest}:{})};
 }
 module.exports={install,START,bookmarkURL,recentSites};

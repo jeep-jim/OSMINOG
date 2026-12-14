@@ -10,10 +10,13 @@ const {eligibleReceiver}=require('./mouse-home-web.cjs');
 const {thread,unsafe}=require('./mouse-home-dialogue.cjs');
 const WORLD=1495;
 const GREETING='Я дома. Поздоровайся и спроси, чем помочь.';
+const REQUEST_CODE='@Mouse дай код подключения';
 const CHANGED='Окно изменилось или команда отменена.';
 const MESSAGES={
   activate:'Откройте поддерживаемый чат с пустым полем без вложений.',
   voice:'Не удалось однозначно найти кнопку начала голосового режима или диктовки.',
+  endVoice:'Команды Mouse доступны. Не удалось однозначно найти кнопку завершения голосового чата.',
+  requestCode:'Откройте беседу ChatGPT с пустым полем без вложений.',
   media:'Проверьте окно с музыкой или видео. Если воспроизведение ещё не началось, запустите его на сайте.',
   copy:'Выделите обычный текст или откройте один блок кода в последнем ответе ИИ.',
   paste:'Сначала скопируйте текст голосовой командой и поставьте курсор в обычное поле.'
@@ -64,6 +67,19 @@ function pageAction({op,url,until,kind,token,text,operation,origin}){
   const sensitive=/passw|passcode|passkey|(?:^|[^a-z])(?:pin|otp|mfa|2fa|cvv|cvc|ssn|iban|cc|card|pay|code|auth|login|key)(?=$|[^a-z])|one[-_ ]?time|verif|security|two[-_ ]?factor|token|secret|payment|checkout|billing|credit.?card|card.?(?:number|holder)|sign.?in|парол|пин|код|плат[её]ж|оплат|кошел[её]к|банковск|номер карты|авторизац|подтвержд|войти/i;
   const references=n=>(n.getAttribute('aria-labelledby')||'').split(/\s+/).map(id=>document.getElementById(id)?.textContent||'');
   const meta=n=>['id','name','autocomplete','placeholder','aria-label','title','action','data-testid'].map(k=>n.getAttribute(k)||'').join(' ');
+  if(op==='endVoice'){
+    if(location.origin!=='https://chatgpt.com'||kind!=='known')return false;
+    // Voice can occupy a dialog. Only its explicit, uniquely named end
+    // control is allowed here; generic Close/Stop/Send controls never match.
+    const names=n=>[n.getAttribute('aria-label'),n.title,n.innerText,...references(n)].map(s=>(s||'').replace(/\s+/g,' ').trim()).filter(s=>/\p{L}/u.test(s));
+    const end=/^(?:end voice (?:chat|conversation)|exit voice mode|close voice (?:chat|mode)|(?:завершить|закончить) голосовой (?:чат|разговор|режим)|выйти из голосового режима)$/iu;
+    const choices=[...document.querySelectorAll('button')].filter(n=>n.isConnected&&n.checkVisibility({checkOpacity:true,checkVisibilityCSS:true})&&
+      n.getClientRects().length&&!n.closest('[hidden],[inert],[aria-hidden=true],aside,nav')&&names(n).length&&names(n).every(s=>end.test(s)));
+    const button=choices[0];if(choices.length!==1||!enabled(button)||button.form||button.isContentEditable||button.querySelector('input,textarea,select,a[href]'))return false;
+    const r=button.getBoundingClientRect(),x=Math.max(0,r.left)+(Math.min(innerWidth,r.right)-Math.max(0,r.left))/2,y=Math.max(0,r.top)+(Math.min(innerHeight,r.bottom)-Math.max(0,r.top))/2;
+    if(r.width<3||r.height<3||!button.contains(document.elementFromPoint(x,y))||!current())return false;
+    button.click();return true;
+  }
   if(op==='media'){
     if(origin!==undefined&&location.origin!==origin)return false;
     // Never control a live call or guess between simultaneous players.
@@ -163,6 +179,7 @@ function pageAction({op,url,until,kind,token,text,operation,origin}){
       active.localName==='input'&&/[\n\r]/.test(text))return false;
     return current()&&document.activeElement===active&&document.execCommand('insertText',false,text);
   }
+  if(op==='ready'&&generating)return 'busy';
   if(!verified||generating)return false;
   const editors=find('textarea,[contenteditable=true],[contenteditable=""],[contenteditable=plaintext-only]')
     .filter(n=>!n.parentElement?.isContentEditable&&!n.closest('aside,nav,[role=search],[role=searchbox],'+turns));
@@ -178,7 +195,8 @@ function pageAction({op,url,until,kind,token,text,operation,origin}){
       !box.querySelector('[aria-busy=true],[data-uploading=true]');
   }
   const value=()=>input.isContentEditable?input.textContent:input.value;
-  if(!clear())return false;
+  if(!clear())return op==='ready'?'draft':false;
+  if(op==='ready')return value()===''?'ready':'draft';
   const buttons=find('button,[role=button]').filter(n=>box.contains(n)&&!n.closest(turns+',aside,nav,[contenteditable]'));
   const labels=n=>[n.getAttribute('aria-label'),n.title,n.innerText,...references(n)]
     .map(s=>(s||'').replace(/\s+/g,' ').trim()).filter(s=>/\p{L}/u.test(s));
@@ -251,7 +269,9 @@ async function run(action,{wc,valid,signal,clipboard,registeredOrigin,operation,
     if(action==='media'&&((origin!==undefined&&origin!==u.origin)||
        !['play','pause','louder','quieter','mute','unmute'].includes(operation)))return fail();
     const kind=chatKind(u,registeredOrigin);
-    if((action==='activate'||action==='voice')&&!kind)return fail();
+    if(['activate','voice','requestCode','endVoice','ready'].includes(action)&&!kind)return fail();
+    if(['requestCode','endVoice'].includes(action)&&u.origin!=='https://chatgpt.com')return fail();
+    if(action==='requestCode'&&!thread(u.href))return fail();
     async function step(op,text){
       if(!alive())return false;
       const args=JSON.stringify({op,url,until:Date.now()+1100,kind,token,text,...(op==='media'?{operation,origin}:{})}).replace(/</g,'\\u003c');
@@ -263,11 +283,14 @@ async function run(action,{wc,valid,signal,clipboard,registeredOrigin,operation,
           timer=setTimeout(abort,1300);
           signal?.addEventListener('abort',abort,{once:true});
         });
-        if(op==='voice'||op==='send')dispatched=true;
+        if(op==='voice'||op==='send'||op==='endVoice')dispatched=true;
         return await Promise.race([wc.executeJavaScriptInIsolatedWorld(WORLD,[{code}],false),timeout]);
       }finally{clearTimeout(timer);signal?.removeEventListener('abort',abort);}
     }
-    if(action==='media'){
+    if(action==='ready'){
+      const result=await step('ready');if(!alive())return fail(CHANGED);
+      return result==='ready'?{ok:true}:{ok:false,reason:['busy','draft'].includes(result)?result:'unavailable'};
+    }else if(action==='media'){
       const result=await step('media');
       if(!alive())return fail(CHANGED);
       if(result==='requested')return {ok:true,message:'Кнопка воспроизведения ВК нажата. Запуск музыки не подтверждён.'};
@@ -286,10 +309,13 @@ async function run(action,{wc,valid,signal,clipboard,registeredOrigin,operation,
       if(!safeText(data)||ticket.hash!==digest(data)){resetClipboard();return fail();}
       ticket=undefined;
       if(await step('paste',data)!==true)return fail();
-    }else if(action==='activate'){
-      if(await step('prepare',GREETING)!==true)return fail();
+    }else if(action==='endVoice'){
+      if(await step('endVoice')!==true)return fail();
+    }else if(action==='activate'||action==='requestCode'){
+      const message=action==='requestCode'?REQUEST_CODE:GREETING;
+      if(await step('prepare',message)!==true)return fail();
       await sleep(180,undefined,{signal});
-      if(!alive()||await step('send',GREETING)!==true)return fail('Проверьте черновик. Отправка не подтверждена.');
+      if(!alive()||await step('send',message)!==true)return fail('Проверьте черновик. Отправка не подтверждена.');
     }else if(await step('voice')!==true){
       dispatched=false;return fail();
     }
@@ -299,4 +325,5 @@ async function run(action,{wc,valid,signal,clipboard,registeredOrigin,operation,
   }finally{busy.delete(wc);}
 }
 module.exports={activate:o=>run('activate',o),voice:o=>run('voice',o),
+  requestCode:o=>run('requestCode',o),endVoice:o=>run('endVoice',o),ready:o=>run('ready',o),
   copy:o=>run('copy',o),paste:o=>run('paste',o),media:o=>run('media',o),resetClipboard};

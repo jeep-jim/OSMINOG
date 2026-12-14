@@ -20,26 +20,15 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    <button id="home-access-api-back" type="button"></button>
    <strong id="home-access-api-title"></strong>
   </div>
-   <section id="home-access-hub-summary">
-    <label for="home-access-hub-ai" id="home-access-hub-ai-label"></label>
-    <div class="home-select"><select id="home-access-hub-ai"></select></div>
-    <p id="home-access-hub-current"></p>
-    <strong id="home-access-hub-peer-label"></strong>
-    <div class="home-select"><select id="home-access-hub-peer" disabled></select></div>
-    <input id="home-access-hub-topic" type="text" maxlength="240" autocomplete="off" spellcheck="false">
-    <div class="home-access-hub-actions"><button type="button" id="home-access-hub-start" disabled></button><button type="button" id="home-access-hub-stop" hidden></button></div>
-    <p id="home-access-hub-peer-note"></p>
-   </section>
+   <p id="home-access-hub-current"></p>
+   <p id="home-access-hub-guide"></p>
+   <div id="home-access-hub-dialogue" hidden><span id="home-access-hub-dialogue-status"></span><button type="button" id="home-access-hub-stop"></button></div>
    <section id="home-access-hub-task" hidden>
     <label for="home-access-hub-text" id="home-access-hub-task-label"></label>
     <p id="home-access-hub-task-hint"></p>
     <textarea id="home-access-hub-text" rows="2" maxlength="1500" autocomplete="off" spellcheck="false"></textarea>
     <button type="button" id="home-access-hub-send" class="primary" disabled></button>
     <p id="home-access-hub-task-state" role="status"></p>
-   </section>
-   <section id="home-access-hub-progress">
-    <div class="home-access-hub-actions"><strong id="home-access-hub-progress-label"></strong><button type="button" id="home-access-hub-clear"></button></div>
-    <div id="home-access-hub-activity" role="log" aria-live="polite"></div>
    </section>
    <div id="home-access-head" class="home-access-head">
     <label id="home-access-access-choice" for="home-access-switch"><input id="home-access-switch" type="checkbox" role="switch" aria-describedby="home-access-note home-access-control-note home-access-disclosure" disabled><span id="home-access-access-label"></span></label>
@@ -110,6 +99,10 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    <button type="button" id="home-access-setup" hidden></button>
    <button type="button" class="primary" id="home-access-api-connect" aria-describedby="home-access-billing home-access-disclosure home-access-control-note" disabled hidden></button>
   </div>
+   <details id="home-access-hub-progress" hidden>
+    <summary id="home-access-hub-progress-label"></summary><div class="home-access-hub-actions"><button type="button" id="home-access-hub-clear"></button></div>
+    <div id="home-access-hub-activity" role="log" aria-live="polite"></div>
+   </details>
   <section id="home-access-snapshot" hidden>
    <button type="button" id="home-access-snapshot-toggle" aria-controls="home-access-snapshot-box"></button>
    <div id="home-access-snapshot-box" hidden>
@@ -143,7 +136,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  const providers=new Map([['openai','OpenAI'],['claude','Claude'],['gemini','Gemini'],['deepseek','DeepSeek'],['alice','Алиса']]);
  const origins=new Map([['https://chatgpt.com','openai'],['https://claude.ai','claude'],['https://gemini.google.com','gemini'],
   ['https://chat.deepseek.com','deepseek'],['https://alice.yandex.ru','alice'],['https://alisa.yandex.ru','alice']]);
- const inspectRights=['6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83','6.0.84','6.0.85','6.0.86','6.0.87','6.0.88','6.0.89','6.0.90'].includes(N.version);
+ const inspectRights=['6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83','6.0.84','6.0.85','6.0.86','6.0.87','6.0.88','6.0.89','6.0.90','6.0.91'].includes(N.version);
  const hasDirect=inspectRights||N.version==='6.0.77';
  if(hasDirect)providers.set('chatgpt','ChatGPT');
  const supportsSession=inspectRights||['6.0.76','6.0.77'].includes(N.version);
@@ -161,7 +154,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  const roomName=(id,name)=>globalThis.MouseLocale?.roomName?.({id,name},{platform:N.platform,locale:m.locale})||name||'';
  const granted=()=>['connected','reading'].includes(state.phase);
  const started=()=>granted()||state.phase==='waiting'||state.phase==='confirm';
- let hub={activity:[],peer:null},hubSerial=0,hubTimer,hubKey='',peerKey='';
+ let hub={activity:[]},hubSerial=0,hubTimer;
  let view=null,state={phase:'off'},scope='room',chosen=new Set(),windows=[],expanded=false,busy='',message='',events=0,serial=0;
  const sideSession=()=>!api&&view?.sideWeb===true&&!view.web;
  const awaitingSideChat=()=>sideSession()&&view.newChat;
@@ -177,7 +170,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  const telegram=$('telegram'),tgShow=$('telegram-open'),tgPick=$('telegram-window'),
   tgTopic=$('telegram-topic'),tgStart=$('telegram-start');
  const telegramLive=()=>liveTalk()?.telegram===true;
- const canChooseTelegram=()=>['6.0.81','6.0.82','6.0.83','6.0.84','6.0.85','6.0.86','6.0.87','6.0.88','6.0.89','6.0.90'].includes(N.version)&&chatSession()&&granted()&&!liveTalk()&&
+ const canChooseTelegram=()=>['6.0.81','6.0.82','6.0.83','6.0.84','6.0.85','6.0.86','6.0.87','6.0.88','6.0.89','6.0.90','6.0.91'].includes(N.version)&&chatSession()&&granted()&&!liveTalk()&&
   state.aiId===view.aiId&&state.control===true&&state.mode==='session'&&
   (state.unlimited===true||state.expiresAt>Date.now())&&Array.isArray(state.telegramWindows);
  // The native reader supplies the eligible windows. Choosing one never
@@ -464,8 +457,8 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   }catch{return t('ИИ','AI');}
  }
  function resetHub(){
-  ++hubSerial;globalThis.clearTimeout?.(hubTimer);hub={activity:[],peer:null};hubKey=peerKey='';
-  $('hub-text').value=$('hub-topic').value='';$('hub-task-state').textContent='';
+  ++hubSerial;globalThis.clearTimeout?.(hubTimer);hub={activity:[]};
+  $('hub-text').value='';$('hub-task-state').textContent='';
  }
  async function refreshHub(){
   if(!view?.aiId||m.privateMode)return;
@@ -484,7 +477,6 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  async function hubRequest(action,args={}){
   if(!view||busy||current()?.key!==view.key)return;
   const owner=view;
-  if(action==='start-peer')return request(action,args);
   try{
    const result=await N.homeAccess(action,{aiId:owner.aiId,...args});
    if(owner!==view||current()?.key!==owner.key)return;
@@ -499,41 +491,14 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   $('heading').textContent=t('Оркестрация','Orchestration');
   $('hub').hidden=!expanded;
   $('access-label').textContent=t('Доступ к Дому','Home access');
-  $('hub-ai-label').textContent=t('ИИ в 13-м окне','AI in window 13');
-  const service=document.querySelector('#ai-select'),chooseAI=$('hub-ai');
-  const services=service?Array.from(service.options||service.children).filter(o=>o.value).map(o=>[o.value,o.textContent]):[];
-  const aiKey=JSON.stringify([services,m.locale,view.aiId,sideName()]);
-  if(hubKey!==aiKey){
-   hubKey=aiKey;chooseAI.replaceChildren();
-   for(const [value,label] of services){const option=document.createElement('option');option.value=value;option.textContent=label;chooseAI.append(option);}
-   if(!services.length){const option=document.createElement('option');option.value='';option.textContent=sideName();chooseAI.append(option);}
-  }
-  chooseAI.disabled=!services.length||!!busy||asking;
-  if(service)chooseAI.value=service.value;
-  chooseAI.setAttribute('aria-label',$('hub-ai-label').textContent);
-  $('hub-current').textContent=api?providerName(provider.value)+' · API':view.aiId?cleanTitle(selected()?.title):t('Выберите сервис ИИ.','Choose an AI service.');
-  $('hub-peer-label').textContent=t('Собеседник','Conversation partner');
-  const peers=(state.peerWindows||[]).filter(w=>w.id!==view.aiId),select=$('hub-peer');
-  const key=JSON.stringify([peers.map(w=>[w.id,w.title,w.site,w.roomId]),hub.peer?.id,m.locale]);
-  if(key!==peerKey){
-   peerKey=key;select.replaceChildren();
-   const first=document.createElement('option');first.value='';first.textContent=t('Выберите открытый чат','Choose an open chat');select.append(first);
-   for(const peer of peers){const option=document.createElement('option');option.value=peer.id;option.textContent=[cleanTitle(peer.title)||peer.site,roomName(peer.roomId,peer.room)].filter(Boolean).join(' · ');select.append(option);}
-   select.value=peers.some(w=>w.id===hub.peer?.id)?hub.peer.id:'';
-  }
-  select.setAttribute('aria-label',t('Собеседник по умолчанию','Default conversation partner'));
-  select.disabled=!!busy||!open||!!liveTalk()||!peers.length;
-  const talk=liveTalk(),name=cleanTitle(talk?.peerName||talk?.site||hub.peer?.title||hub.peer?.site);
-  $('hub-peer-note').textContent=talk?t('Сейчас ведётся диалог с ','Currently talking to ')+name:
-   name?t('Выбран собеседник — ','Selected partner — ')+name+t('. Выбор не отправляет сообщений.','. Selecting a partner sends no messages.'):
-    !open?t('Выберите чат после подключения. Диалог начнётся по кнопке и с подтверждением.','Choose a chat after connecting. Start the conversation with the button and confirmation.'):
-    peers.length?t('Выберите собеседника и тему. Диалог начнётся по кнопке и с подтверждением.','Choose a partner and topic. Start the conversation with the button and confirmation.'):
-     t('В выбранной области пока нет доступных собеседников. Для диалога нужен доступ с управлением и открытый чат.','No conversation partner is available in the selected scope. Conversations need control access and an open chat.');
-  const topic=$('hub-topic');topic.placeholder=t('Тема диалога','Conversation topic');topic.setAttribute('aria-label',topic.placeholder);
-  topic.disabled=!!busy||!open||!!talk||!select.value;
-  $('hub-start').textContent=t('Начать диалог','Start conversation');
-  $('hub-start').disabled=!!busy||!open||!!talk||!select.value||!topic.value.trim()||state.control!==true;
-  $('hub-stop').hidden=!talk;$('hub-stop').disabled=!!busy;$('hub-stop').textContent=t('Остановить диалог','Stop conversation');
+  $('hub-current').textContent=api?providerName(provider.value)+' · API':sideName()+
+   (cleanTitle(selected()?.title)?' · '+cleanTitle(selected()?.title):'');
+  $('hub-guide').textContent=t('Подключите Дом и задавайте поручения в чате ниже — голосом или текстом.',
+   'Connect Home and give tasks in the chat below, by voice or text.');
+  const talk=liveTalk(),name=cleanTitle(talk?.peerName||talk?.site);
+  $('hub-dialogue').hidden=!talk;
+  $('hub-dialogue-status').textContent=talk?t('Диалог: ','Conversation: ')+name:'';
+  $('hub-stop').disabled=!!busy;$('hub-stop').textContent=t('Остановить диалог','Stop conversation');
   if(m.homeSideWebAvailable===true){tgShow.hidden=true;telegram.hidden=true;$('end-dialog').hidden=true;}
   const task=$('hub-task');task.hidden=!sideSession();
   const field=$('hub-text'),submit=$('hub-send');
@@ -547,6 +512,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   $('hub-progress-label').textContent=t('Ход задач','Progress');$('hub-clear').textContent=t('Очистить','Clear');
   $('hub-clear').disabled=!!busy||!hub.activity?.length;
   const events=(hub.activity||[]).slice(-40),log=$('hub-activity');
+  $('hub-progress').hidden=!events.length;
   const stamp=JSON.stringify([events,m.locale]);
   if(log.dataset.key!==stamp){
    log.dataset.key=stamp;log.replaceChildren();
@@ -571,20 +537,6 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    if(m.aiFolded&&open)footer.title=t('Развернуть ИИ · Доступ к Дому активен','Expand AI · Home access is active');
   }
  }
- $('hub-ai').addEventListener('change',()=>{
-  const service=document.querySelector('#ai-select');
-  if(!service||busy||!Array.from(service.options||service.children).some(o=>o.value===$('hub-ai').value))return;
-  service.value=$('hub-ai').value;service.dispatchEvent(new Event('change',{bubbles:true}));
- });
- $('hub-peer').addEventListener('change',()=>{
-  $('hub-topic').value='';
-  const id=$('hub-peer').value;void hubRequest('select-peer',{id});
- });
- $('hub-topic').addEventListener('input',hubUI);
- $('hub-start').addEventListener('click',()=>{
-  if($('hub-start').disabled)return;
-  void hubRequest('start-peer',{id:$('hub-peer').value,topic:$('hub-topic').value.trim()});
- });
  $('hub-stop').addEventListener('click',()=>{if(!$('hub-stop').disabled)void request('stop-talk');});
  $('hub-clear').addEventListener('click',()=>{if(!$('hub-clear').disabled)void hubRequest('hub-clear');});
  $('hub-text').addEventListener('input',hubUI);
@@ -1019,11 +971,11 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    t('Для @Mouse откройте личную ссылку коннектора в обычном окне Mouse. Без неё можно передать текст одного окна или открыть чат со своим API-ключом.','To use @Mouse, open your personal connector link in a regular Mouse window. You can also share text from one window or use your own API key.')):
    setupOnly?
    (view.receiver?t('Для этой беседы доступна передача текста одного окна. Для работы с комнатами откройте чат через API со своим ключом.','Share text from one window here, or use your own API key for room access.'):
-    hasDirect?t('Выберите ИИ выше или начните отдельный чат с ChatGPT.','Choose an AI above or start a separate ChatGPT chat.'):t('Выберите ИИ выше или откройте чат через API со своим ключом.','Choose an AI above or open an API chat with your own key.')):waiting?t('Отправьте в этой беседе сообщение','Send this message in this chat'):
-   pairing?t('Введите 6 цифр из ответа ChatGPT и подтвердите доступ в течение 5 минут после включения.','Enter the 6 digits from ChatGPT’s reply within 5 minutes of switching on access.'):
+    hasDirect?t('Выберите ИИ выше или начните отдельный чат с ChatGPT.','Choose an AI above or start a separate ChatGPT chat.'):t('Выберите ИИ выше или откройте чат через API со своим ключом.','Choose an AI above or open an API chat with your own key.')):waiting?t('Скажите «Маус, дай код» или отправьте в этой беседе сообщение','Say “Маус, дай код” or send this message in this chat'):
+   pairing?t('Введите 6 цифр из ответа ChatGPT или скажите «Маус, скопируй код», затем «Маус, вставь код». Это подтверждает выбранный доступ. На подключение — 5 минут после включения.','Enter the 6 digits from ChatGPT’s reply, or say “Маус, скопируй код”, then “Маус, вставь код”. This confirms the selected access. Pair within 5 minutes of switching on access.'):
    open?(control.checked?t('Назовите окно и действие в этом чате.','Name the window and action in this chat.'):t('Спросите об открытом окне прямо в этом чате.','Ask about an open window here.')):
    !view.chat?t('Откройте беседу в ChatGPT или отправьте первое сообщение. Затем включите доступ.','Open a ChatGPT conversation or send your first message. Then turn on access.'):
-   t('Включите переключатель сверху. Затем напишите в этой беседе «@Mouse дай код подключения».','Turn on the switch above. Then send “@Mouse give me a pairing code” in this chat.');
+   t('Включите переключатель сверху и напишите «@Mouse дай код подключения». Голосом: «Маус, подключи весь Дом с управлением» — затем скопируйте и вставьте код командами Маусу.','Turn on the switch above and send “@Mouse give me a pairing code”. By voice: “Маус, подключи весь Дом с управлением”, then ask Mouse to copy and paste the code.');
   $('command').hidden=!waiting;
   $('command').textContent=waiting?t('@Mouse дай код подключения','@Mouse give me a pairing code'):'';
   const coverage=scope==='selected'?
@@ -1197,7 +1149,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   if(planTask||planRetry)resetPlan();
   resetHub();view=next;state={phase:'off'};busy='';message='';api=false;clearLocal();panel.dataset.api='false';
   panel.hidden=!view;code.value='';switcher.checked=false;switcher.disabled=true;
-  if(!view){globalThis.clearTimeout?.(hubTimer);hub={activity:[],peer:null};hubKey='';layout();return;}
+  if(!view){globalThis.clearTimeout?.(hubTimer);hub={activity:[]};layout();return;}
   expanded=!view.aiId||scope!=='room';
   place();
   render();

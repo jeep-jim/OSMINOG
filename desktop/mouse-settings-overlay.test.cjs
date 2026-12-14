@@ -88,6 +88,15 @@ test('a failed compositor elevation is reported and never leaves a transparent b
 test('closing after a shrink or crash ignores an obsolete footer coordinate',()=>{
  const f=fixture();f.call(open);f.win.getContentSize=()=>[640,480];f.wc.emit('render-process-gone');assert.equal(f.api.opened,false);assert.deepEqual(f.root.children,[f.shell,f.first,f.second]);assert.equal(f.colors.at(-1),'#f3f5f9');
 });
+test('an existing overlay survives a queued layout from before fullscreen exit; a new opening still validates its viewport',()=>{
+ const f=fixture();f.call(open);f.win.getContentSize=()=>[640,480];
+ assert.equal(f.call(open),true);assert.equal(f.api.opened,true);
+ assert.deepEqual(f.root.children,[f.first,f.second,f.shell]);
+ f.call({open:false});assert.throws(()=>f.call(open),/Invalid settings anchor/);
+ assert.equal(f.api.opened,false);
+ f.call({open:true,anchor:{x:620,y:460}});assert.equal(f.api.opened,true);
+ assert.throws(()=>f.call({open:true,anchor:{x:NaN,y:460}}),/Invalid settings anchor/);
+});
 test('detached shell is rejected before the window background can change',()=>{
  const f=fixture();f.root.removeChildView(f.shell);assert.throws(()=>f.call(open),/not attached/);assert.deepEqual(f.colors,[]);
 });

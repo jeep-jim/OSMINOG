@@ -111,6 +111,7 @@
  const home=createMouseStart({N,overlays,navigate:navigateStart,locale:()=>m.locale,status:setStatus,currentTabs:mainTabs,chooseTab:placeHomeTab});
  const voiceHome=globalThis.createMouseVoiceHome?.({N,model:m,show:(d,opts)=>overlays.show(d,opts),status:setStatus});
  globalThis.installMouseVoiceRoute?.({N,m,tab,selected,openAI,openPage,activateDesktopTab,switchDesktop,
+  prepareCompanion:async()=>{roomTabsUI?.close();if(m.flashOpen)flashUI?.close(false);if(m.libraryOpen)browsing.close();},
   leaves:L.leaves,setActive,layoutNow,canChangeView:()=>!htmlFullscreen&&!aiFocusBusy,
   returnToWindows:()=>m.focusAI?toggleAIFullscreen():action('return-to-grid'),
   expandAI:toggleAIFullscreen});
@@ -612,6 +613,9 @@
   const target=event.target;if(!target?.closest||target.closest('#library-divider,#settings-divider'))return;
   const kind=m.settingsOpen?'settings':m.flashOpen?'flash':'';
   if(!kind||target.closest(kind==='settings'?'#settings-dialog,#settings-button':'#flash-dialog,#flash-button'))return;
+  // Window presentation does not leave Settings. In particular the green
+  // button must not revoke Control on pointerdown before its fullscreen click.
+  if(kind==='settings'&&target.closest('[data-window="zoom"],[data-window="maximize"],[data-window="fullscreen"],[data-window="exit-fullscreen"],[data-action="fullscreen"]'))return;
   const chromeAction=target.closest('.toolbar,#statusbar')&&target.closest('button,a,input,select,textarea,[role=button]');
   // A chrome control owns its own action. In particular a modal update must
   // temporarily cover Flash and restore it afterwards, not act as blank space.

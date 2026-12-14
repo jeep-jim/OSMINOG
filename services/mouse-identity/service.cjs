@@ -7,6 +7,9 @@ const {randomBytes, createHash, createPublicKey, sign, timingSafeEqual} = requir
 const {IdentityError, fail, record, integer} = require('./errors.cjs');
 const {PasswordHasher} = require('./passwords.cjs');
 const {RateLimiter} = require('./limits.cjs');
+const {Control} = require('./control.cjs');
+const {Recommendations} = require('./recommendations.cjs');
+const {Operations} = require('./operations.cjs');
 const {avatar} = require('./avatar.cjs');
 const {AvatarCatalog, COLLECTION: AVATAR_COLLECTION, ACHIEVEMENT: AVATAR_ACHIEVEMENT, TARGET: AVATAR_TARGET} = require('./avatar-catalog.cjs');
 const {ConnectionRequests, sealedEnvelope, capabilities, PURPOSES} = require('./connections.cjs');
@@ -55,7 +58,7 @@ function cleanError(error) {
 }
 
 class IdentityService {
-  constructor({directory, issuerPrivateKey, ownerBootstrapSecret, now = Date.now, maxAccounts = 4096,
+  constructor({directory, issuerPrivateKey, now = Date.now, maxAccounts = 4096,
     passwordHasher, avatarCatalogDirectory} = {}) {
     if (!issuerPrivateKey || issuerPrivateKey.type !== 'private' || issuerPrivateKey.asymmetricKeyType !== 'ed25519') fail('ISSUER_UNAVAILABLE', 503);
     this.now = now; this.signer = issuerPrivateKey; this.maxAccounts = integer(maxAccounts, 2, 1000000);
@@ -124,28 +127,28 @@ class IdentityService {
         const version = this.get('SELECT value FROM meta WHERE key=?', 'schema_version');
         if (version && version.value !== '1') fail('STORAGE_SCHEMA_UNSUPPORTED', 503);
         if (!version) {
-          if (!ownerBootstrapSecret) fail('BOOTSTRAP_UNAVAILABLE', 503);
-          proof.token(ownerBootstrapSecret);
           const registryId = token();
           this.run('INSERT INTO meta(key,value) VALUES(?,?)', 'schema_version', '1');
           this.run('INSERT INTO meta(key,value) VALUES(?,?)', 'registry_id', registryId);
           this.run('INSERT INTO meta(key,value) VALUES(?,?)', 'issuer_key_id', this.issuerKeyId);
-          this.run('INSERT INTO meta(key,value) VALUES(?,?)', 'bootstrap_hash', digest('MouseOwnerBootstrap:v1:' + registryId, ownerBootstrapSecret));
           this.run('INSERT INTO accounts(id,status,created_at,updated_at) VALUES(1,?,?,?)', 'reserved', this.now(), this.now());
         }
         if (this.get('SELECT value FROM meta WHERE key=?', 'issuer_key_id')?.value !== this.issuerKeyId) fail('ISSUER_MISMATCH', 503);
         this.registryId = proof.token(this.get('SELECT value FROM meta WHERE key=?', 'registry_id')?.value);
-        const bootstrapHash = this.get('SELECT value FROM meta WHERE key=?', 'bootstrap_hash')?.value;
-        if (bootstrapHash && ownerBootstrapSecret !== undefined
-          && !equal(bootstrapHash, digest('MouseOwnerBootstrap:v1:' + this.registryId, proof.token(ownerBootstrapSecret)))) fail('BOOTSTRAP_MISMATCH', 503);
+        // Never leave a public claim token usable after rollback. The reserved
+        // row is retained; only the separate control protocol can activate it.
+        this.run("DELETE FROM meta WHERE key='bootstrap_hash'");
         // Additive migration: grant existing accounts with two currently active
         // registered device keys. No profile, credential or older table changes.
         this.run(`INSERT OR IGNORE INTO avatar_achievements(account_id,achievement_id,earned_at)
           SELECT a.id,?,? FROM accounts a JOIN devices d ON d.account_id=a.id
-          WHERE a.status='active' AND d.revoked_at IS NULL GROUP BY a.id HAVING count(*)>=?`,
+          WHERE a.id>1 AND a.status='active' AND d.revoked_at IS NULL GROUP BY a.id HAVING count(*)>=?`,
         AVATAR_ACHIEVEMENT, this.now(), AVATAR_TARGET);
       });
       this.connections = new ConnectionRequests(this);
+      this.control = new Control(this, directory);
+      this.operations = new Operations(this);
+      this.recommendations = new Recommendations(this);
       // SQLite creates sidecars using the database's permissions. Recheck now as
       // well as at open, independently of the process umask.
       privateDatabase(directory);
@@ -178,7 +181,7 @@ class IdentityService {
   }
   prune() {
     const now = this.now();
-    this.connections?.prune(now);
+    this.connections?.prune(now); this.control.prune(now);
     for (const [key, value] of this.challenges) if (value.expiresAt <= now) this.challenges.delete(key);
     for (const [key, value] of this.presence) if (value.expiresAt <= now) this.presence.delete(key);
     for (const [key, value] of this.invitations) if (value.expiresAt <= now) this.invitations.delete(key);
@@ -192,7 +195,8 @@ class IdentityService {
     this.available(); record(body, ['action', 'identity', 'encryptionKey'], ['accountId', 'registrationId', 'profile']);
     this.rate(context); this.rates.take('challenge-ip', context?.ip || 'internal', 30, 60000); this.prune();
     if (this.challenges.size >= MAX_CHALLENGES) fail('AUTH_BUSY', 503);
-    const registration = ['register', 'claim-owner'].includes(body.action);
+    if (body.action === 'claim-owner') fail('AUTH_FAILED', 401);
+    const registration = body.action === 'register';
     const profile = registration ? proof.normalizeAccountProfile(body.profile) : null;
     if (registration && body.accountId !== undefined || !registration && (body.profile !== undefined || body.registrationId !== undefined)) fail('INVALID_REQUEST');
     const now = this.now();
@@ -213,9 +217,17 @@ class IdentityService {
     catch { fail('AUTH_FAILED', 401); }
     return challenge;
   }
-  account(id) { return this.get("SELECT * FROM accounts WHERE id=? AND status='active'", id); }
+  // All ordinary sessions, persistent refresh, recovery, connection requests
+  // and profile operations resolve through this boundary, even on legacy DBs.
+  account(id) {
+    if (id > 1 && !this.operations.blocked(id)) return this.get("SELECT * FROM accounts WHERE id=? AND status='active'", id);
+  }
   publicAccount(account) { return {id: account.id, name: account.name, avatar: account.avatar}; }
-  device(accountId, deviceId) { return this.get('SELECT * FROM devices WHERE account_id=? AND device_id=? AND revoked_at IS NULL', accountId, deviceId); }
+  device(accountId, deviceId) {
+    if (accountId > 1 && !this.operations.blocked(accountId)) {
+      return this.get('SELECT * FROM devices WHERE account_id=? AND device_id=? AND revoked_at IS NULL', accountId, deviceId);
+    }
+  }
   putDevice(accountId, challenge) {
     const existing = this.get('SELECT * FROM devices WHERE account_id=? AND device_id=?', accountId, challenge.identity.deviceId);
     if (existing && existing.public_key !== challenge.identity.publicKey) fail('DEVICE_KEY_MISMATCH', 409);
@@ -242,6 +254,7 @@ class IdentityService {
     return {claims, signature: sign(null, proof.certificateSigningBytes(claims), this.signer).toString('base64')};
   }
   issueSession(account, device, recoveryCode) {
+    if (!account || account.id <= 1 || !device || this.operations.blocked(account.id)) fail('AUTH_FAILED', 401);
     const accessToken = token(), refreshToken = token(), now = this.now();
     // A fresh password login supersedes this device's old family. Its hashes
     // are no longer useful for replay detection once the entire family ends.
@@ -249,19 +262,20 @@ class IdentityService {
     this.run(`INSERT INTO sessions(id,account_id,device_id,access_hash,refresh_hash,access_expires,refresh_expires,created_at,updated_at,persistent)
       VALUES(?,?,?,?,?,?,?,?,?,1)`, token(), account.id, device.device_id, digest('access', accessToken), digest('refresh', refreshToken),
     now + ACCESS_TTL_MS, DEVICE_SESSION_EXPIRES_AT, now, now);
+    this.operations.activity(account.id, 'login');
     return {account: this.publicAccount(account), certificate: this.certificate(account, device), accessToken, refreshToken,
       accessExpiresAt: now + ACCESS_TTL_MS, refreshExpiresAt: DEVICE_SESSION_EXPIRES_AT, ...(recoveryCode ? {recoveryCode} : {})};
   }
-  async register(body, context, {owner = false} = {}) {
-    this.available(); record(body, ['challengeId', 'signature', 'password', 'avatar'], owner ? ['ownerBootstrapSecret'] : []);
-    const challenge = this.consumeChallenge(body, owner ? 'claim-owner' : 'register'); this.rate(context, 'auth');
+  async register(body, context) {
+    this.available(); record(body, ['challengeId', 'signature', 'password', 'avatar']);
+    const challenge = this.consumeChallenge(body, 'register'); this.rate(context, 'auth');
     const image = avatar(body.avatar);
     if (image.avatarHash !== challenge.profile.avatarHash) fail('AVATAR_MISMATCH');
     const requestHash = digest('registration', challenge.registrationId), profileHash = digest('registration-profile', JSON.stringify(challenge.profile));
     const registered = this.get('SELECT * FROM registrations WHERE request_hash=?', requestHash);
     if (registered) {
       if (registered.device_id !== challenge.identity.deviceId || registered.public_key !== challenge.identity.publicKey
-        || registered.encryption_key !== challenge.encryptionKey || registered.profile_hash !== profileHash || registered.owner !== Number(owner)) fail('AUTH_FAILED', 401);
+        || registered.encryption_key !== challenge.encryptionKey || registered.profile_hash !== profileHash || registered.owner !== 0 || registered.account_id <= 1) fail('AUTH_FAILED', 401);
       const account = this.account(registered.account_id);
       if (!await this.passwords.verify(body.password, account)) fail('AUTH_FAILED', 401);
       this.available();
@@ -275,37 +289,20 @@ class IdentityService {
       });
     }
     this.rate(context, 'register');
-    if (owner) {
-      let supplied = '';
-      try { supplied = digest('MouseOwnerBootstrap:v1:' + this.registryId, proof.token(body.ownerBootstrapSecret)); } catch {}
-      const stored = this.get('SELECT value FROM meta WHERE key=?', 'bootstrap_hash')?.value;
-      if (!stored || !equal(stored, supplied)) fail('AUTH_FAILED', 401);
-    }
     const hashed = await this.passwords.hash(body.password); this.available();
     const recoveryCode = token(), now = this.now();
     try {
       return this.transaction(() => {
         if (this.get('SELECT request_hash FROM registrations WHERE request_hash=?', requestHash)) fail('REGISTRATION_RETRY', 409);
         // A newly registered account has no earned achievement. This also
-        // closes the raw-PNG bypass through legacy clients and owner activation.
+        // closes the raw-PNG bypass through legacy clients.
         this.authorizeAvatarHash(image.avatarHash, null);
-        let id;
-        if (owner) {
-          const stored = this.get('SELECT value FROM meta WHERE key=?', 'bootstrap_hash')?.value;
-          if (!stored || !equal(stored, digest('MouseOwnerBootstrap:v1:' + this.registryId, body.ownerBootstrapSecret))) fail('AUTH_FAILED', 401);
-          const result = this.run(`UPDATE accounts SET status='active',name=?,avatar=?,avatar_hash=?,password_salt=?,password_hash=?,
-            recovery_hash=?,updated_at=? WHERE id=1 AND status='reserved'`, challenge.profile.name, image.avatar, image.avatarHash,
-          hashed.salt, hashed.digest, digest('recovery', recoveryCode), now);
-          if (result.changes !== 1) fail('AUTH_FAILED', 401);
-          this.run('DELETE FROM meta WHERE key=?', 'bootstrap_hash'); id = 1;
-        } else {
-          if (this.get('SELECT count(*) AS count FROM accounts').count >= this.maxAccounts) fail('ACCOUNT_CAPACITY', 503);
-          id = Number(this.run(`INSERT INTO accounts(status,name,avatar,avatar_hash,password_salt,password_hash,recovery_hash,created_at,updated_at)
-            VALUES('active',?,?,?,?,?,?,?,?)`, challenge.profile.name, image.avatar, image.avatarHash, hashed.salt, hashed.digest,
-          digest('recovery', recoveryCode), now, now).lastInsertRowid);
-        }
+        if (this.get('SELECT count(*) AS count FROM accounts').count >= this.maxAccounts) fail('ACCOUNT_CAPACITY', 503);
+        const id = Number(this.run(`INSERT INTO accounts(status,name,avatar,avatar_hash,password_salt,password_hash,recovery_hash,created_at,updated_at)
+          VALUES('active',?,?,?,?,?,?,?,?)`, challenge.profile.name, image.avatar, image.avatarHash, hashed.salt, hashed.digest,
+        digest('recovery', recoveryCode), now, now).lastInsertRowid);
         this.run('INSERT INTO registrations(request_hash,account_id,device_id,public_key,encryption_key,profile_hash,owner) VALUES(?,?,?,?,?,?,?)',
-          requestHash, id, challenge.identity.deviceId, challenge.identity.publicKey, challenge.encryptionKey, profileHash, Number(owner));
+          requestHash, id, challenge.identity.deviceId, challenge.identity.publicKey, challenge.encryptionKey, profileHash, 0);
         return this.issueSession(this.account(id), this.putDevice(id, challenge), recoveryCode);
       });
     } finally { hashed.digest.fill(0); hashed.salt.fill(0); }
@@ -381,6 +378,8 @@ class IdentityService {
       || device.encryption_key !== challenge.encryptionKey) fail('AUTH_FAILED', 401);
     const accessToken = token(), refreshToken = body.refreshToken;
     return this.transaction(() => {
+      if (this.operations.blocked(account.id)) fail('AUTH_FAILED', 401);
+      this.operations.activity(account.id, 'refresh');
       // The refresh secret is device-bound by the freshly signed challenge.
       // Keeping it stable makes a lost response recoverable without accepting
       // an expired/revoked session, replayed challenge or another device key.
@@ -583,7 +582,7 @@ class IdentityService {
   connectionPolicy(auth) { const {account} = this.current(auth); return {policy: this.connections.policy(account.id), serverTime: this.now()}; }
   close() {
     if (this.closed) return;
-    this.closed = true; this.passwords.close(); this.challenges.clear(); this.presence.clear(); this.invitations.clear();
+    this.closed = true; this.control.close(); this.passwords.close(); this.challenges.clear(); this.presence.clear(); this.invitations.clear();
     this.db.close();
   }
 }

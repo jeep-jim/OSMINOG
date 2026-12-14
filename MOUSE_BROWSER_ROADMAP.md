@@ -1,16 +1,10 @@
 # Mouse — рабочая сводка
 
-08.12.2026 KRAT. **Поручение65: сохранять вход/живые страницы/пароли; исправить fullscreen, вкладки, превью, жесты и открытие Дома; выпустить Mac→Windows.** [Задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Публичные Mac64/Win56 сохранены; отдельный Windows64 не публиковать.
+14.12.2026 KRAT. **Активная задача: основной Mouse 91 с Control, гостевым просмотром по ID и голосовым подключением Дома.** [Решение, причины, проверки и ограничения](docs/desktop/2026-12-14-mouse91-control.md). Владелец подтвердил вход в отдельный Test89; fullscreen сбрасывал вход, графики показали ошибку. Код 91 готовится на опубликованном Mac90 `122794300878394b1a8fcbdfb97f45c036af0160`; старые обычные AI-switches из90 не возвращать. Проверка обновления90→91 и публикация ещё впереди.
 
-Mac65 Source9 af03b3c6/[47987376220/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47987376220): FAIL; public/contracts PASS, native: Glass/ESC/signed64. Новая вкладка, capture,12 окон, ручное восстановление объединены; local275 Node/156 reader PASS, native pending. Source6–9 FAIL сохранены. Pin NOT_READY.
+Пароль и ключ ID1 привязаны14.12; повторный выпуск не нужен. Существующий verifier и issuer при обновлении сервера сохранять. Owner Control — отдельный сеанс внутри личного профиля. Гостевой просмотр — обычный Mouse ID с выданным правом, проверяемым каждым серверным запросом; без мутаций и без ключей владельца.
 
-**Опубликованный Mac64 и сохранённая подготовка Windows64.** [Mac: изменения и проверки](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [audit](docs/desktop/evidence/mouse664-macos-publication.json), [Windows: перенос и история](docs/desktop/2026-12-07-windows64-parity.md).
-
-Mac source e5c7d8a/run47779692131: весь source/native SUCCESS. Publisher e7189de4/[47783699273/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47783699273):5/5 SUCCESS. Чистая установка,63→64, кнопка Update, independent readers, полные GitHub/site GET и HEAD/Range PASS. Release472043820; feed13ed6ddd. [DMG](https://mouse.black/downloads/Mouse-Browser-6.0.64-mac-arm64.dmg). Ad-hoc; физический Mac не проверен.
-
-Windows65 Source1 ff96e4b0/[47987054655/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47987054655): IN_PROGRESS; signed56 gate добавляется.16 правок3a309c15 на review-ветке:198 Python PASS, Node recovery. История Source35 FAIL сохранена; публичный Win56, pin NOT_READY.
-
-[Предыдущий Mac63](docs/desktop/2026-12-07-macos-input-correction-stability.md).
+История65 и прежние ошибки: [задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). [Mac64](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [Windows64](docs/desktop/2026-12-07-windows64-parity.md), [Mac63](docs/desktop/2026-12-07-macos-input-correction-stability.md). Старые результаты не заменяют приёмку91.
 
 ## Android62 — опубликован
 
@@ -30,7 +24,7 @@ Mac/Android6.0.59, TV1.0.1. [Хеши, подписи, проверки и ис�
 
 - Сайт без $3 опубликован: [PR240](https://github.com/jeep-jim/OSMINOG/pull/240), mergeaf7cce7, run47327400290 SUCCESS. 72 перевода; сейчас 5 комнат/12 окон, 18 комнат/Сыр обозначены разработкой. Public HTML/5 загрузок проверены, визуально — RU desktop/light. [Доказательства](docs/desktop/evidence/mouse-free-site-publication.json).
 - Подготовлены 12 вариантов поиска: прежние4 + Baidu/Naver/Seznam/Cốc Cốc/Ecosia/Brave/Yahoo US/Yahoo JP. Новые8 ID локальные, syncv1 сохранён. Android: 11 адаптеров подсказок проверены на fixture; YahooJP — ручной поиск; native preview ещё открыт. Глазик входа/регистрации: пароль скрыт по умолчанию, сохранение курсора, remask в фоне, FLAG_SECURE.
-- [Control в 91](docs/desktop/2026-12-14-mouse91-control.md) — сначала тест89 владельцем, затем 90→91. Личный профиль и ID 1 в одном приложении. Каждый вход в панель с паролем и ключом.
+- [Control в 91](docs/desktop/2026-12-14-mouse91-control.md) — Test89 проверен владельцем. Перенос90→91, сохранение fullscreen-входа, гостевой просмотр по ID. Каждый новый вход владельца с паролем и ключом. Оркестрация без формы собеседника; голосовой старт ChatGPT и локальная подстановка кода. Перевод всех сценариев на72 языка остаётся следующим поручением.
 - Новая вкладка: страна/категории/сайты; личные закладки и выбор поиска сохранять; детали в поручении выше.
 - Экономика: 5 бесплатных/18 максимум, до одной дополнительной комнаты в день; earned/purchased/admin Сыр отдельно, idempotency/day cap; рейтинг earned. Покупка в обход дневного ограничения не решена. Billing/18 комнат пока не работают.
 - Метрики: показывать подтверждённые данные со свежестью; отсутствие — «—».

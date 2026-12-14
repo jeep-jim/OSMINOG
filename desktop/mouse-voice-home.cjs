@@ -8,13 +8,13 @@ const {commands,parseCommand,recognition}=require('./mouse-voice-commands.cjs');
 const {profile,identify,clean,due}=require('./mouse-voice-profile.cjs');
 const target=require('./mouse-voice-target.cjs');
 
-function install({electron,win,browser,show,trusted,available,accountName,providers,spawnChild=spawn,actions=target,
+function install({electron,win,browser,show,trusted,available,accountName,providers,homeAccess,spawnChild=spawn,actions=target,
   runtime=path.join(process.resourcesPath,'mouse-voice','mouse-voice')}){
  const {ipcMain,powerMonitor,app,shell,systemPreferences:permissions,Notification,dialog,clipboard}=electron;
  const prefs=profile(app.getPath('userData'));
  let ready=false,unreadable=false,closed=false,locked=false,suspended=false,shellReady=false;
  let phase='off',message='',generation=0,serial=Promise.resolve(),stopping=false,handed=false;
- let helper,speech,awaiting,pending,session,awake=false,busy=false,pin=null,table;
+ let helper,speech,awaiting,pending,session,awake=false,busy=false,pin=null,pairPin=null,table;
  const can=()=>!closed&&!locked&&!suspended&&!win.isDestroyed()&&!win.webContents.isDestroyed()&&available();
  const live=()=>can()&&shellReady&&ready&&!unreadable;
  const current=n=>n===generation&&live()&&!stopping;
@@ -32,9 +32,9 @@ function install({electron,win,browser,show,trusted,available,accountName,provid
  function queue(fn){const job=serial.then(fn);serial=job.catch(()=>{});return job;}
  const loaded=prefs.load().then(()=>{ready=true;},()=>{unreadable=true;phase='error';message='Не удалось прочитать профиль голосовых команд.';});
  function finish(p='paused',msg=''){
-  if(p!=='handoff')browser.mouseMicrophone?.cancelVoice?.();
+  browser.mouseMicrophone?.cancelVoice?.();handed=false;
   generation++;session?.abort();session=null;pending?.resolve(null);
-  awaiting?.done(false);busy=false;awake=false;pin=null;actions.resetClipboard();
+  awaiting?.done(false);busy=false;awake=false;pin=null;pairPin=null;actions.resetClipboard();homeAccess?.voicePairReset?.();
   const proc=helper;helper=null;
   if(proc){proc.stdin.end('{"op":"stop"}\n');proc.kill();}
   speech?.kill();speech=null;
@@ -53,7 +53,7 @@ function install({electron,win,browser,show,trusted,available,accountName,provid
   });
  }
  async function start(continuing=false){
-  if(!live()||!prefs.data.enabled||stopping||handed||helper||busy)return;
+  if(!live()||!prefs.data.enabled||stopping||helper||busy)return;
   if(permissions.getMediaAccessStatus('microphone')!=='granted')return fault();
   const n=++generation;
   session=new AbortController();busy=true;awake=continuing;set('loading');
@@ -66,7 +66,7 @@ function install({electron,win,browser,show,trusted,available,accountName,provid
     let data;try{data=JSON.parse(line);}catch{return fail();}
     if(data.event==='error')return fail();
     if(awaiting&&awaiting.event===data.event)return awaiting.done(true);
-    if(data.event==='result'&&current(n)&&!busy&&['listening','waiting'].includes(phase)){
+    if(data.event==='result'&&current(n)&&!busy&&['listening','waiting','handoff'].includes(phase)){
      const command=parseCommand(table,data.text,awake);
      if(command)void run(command,n);
     }
@@ -106,11 +106,76 @@ function install({electron,win,browser,show,trusted,available,accountName,provid
   }catch{return false;}
  }
  function registered(origin){return providers().some(p=>p.origin===origin&&!p.blocked);}
+ async function companion(n){
+  if(!registered('https://chatgpt.com'))return null;
+  show();const result=await route({kind:'companion'},n);guard(n);
+  const tab=browser.tabs.get(result?.tabId);if(!result?.ok||!tab||tab.lane!=='side')return null;
+  const wc=tab.view.webContents,until=performance.now()+6000;
+  while(current(n)&&performance.now()<until&&browser.tabs.get(tab.id)===tab&&!wc.isDestroyed()&&
+        (!visible(tab)||wc.isLoading?.()))await sleep(100,undefined,{signal:session.signal});
+  guard(n);
+  if(!visible(tab)||new URL(wc.getURL()).origin!=='https://chatgpt.com')return null;
+  pin={id:tab.id,origin:'https://chatgpt.com'};return tab;
+ }
+ async function connect(command,n){
+  if(typeof homeAccess?.voiceBegin!=='function'||typeof actions.requestCode!=='function')return 'Подключение Mouse сейчас недоступно.';
+  const tab=await companion(n);if(!tab)return 'Откройте ChatGPT в 13-м окне и дождитесь загрузки.';
+  const wc=tab.view.webContents;
+  const here=()=>current(n)&&win.isFocused()&&!win.isMinimized()&&visible(tab)&&registered('https://chatgpt.com')&&new URL(wc.getURL()).origin==='https://chatgpt.com';
+  const isThread=url=>/^https:\/\/chatgpt\.com\/(?:g\/[^/]+\/)?c\/[\w-]+\/?$/.test(url);
+  let composerGrace=0;
+  if(handed){
+   const url=wc.getURL(),frame=wc.mainFrame;
+   const stopped=await actions.endVoice({wc,valid:()=>here()&&wc.getURL()===url&&wc.mainFrame===frame,signal:session.signal,registeredOrigin:'https://chatgpt.com'});guard(n);
+   if(!stopped.ok)return stopped.message||'Сначала завершите голосовой чат его отдельной кнопкой.';
+   handed=false;composerGrace=performance.now()+4000;
+  }
+  const start=wc.getURL(),startFrame=wc.mainFrame;
+  if(!isThread(start)){
+   let empty;
+   do{
+    empty=await actions.ready({wc,valid:()=>here()&&wc.getURL()===start&&wc.mainFrame===startFrame,signal:session.signal,registeredOrigin:'https://chatgpt.com'});guard(n);
+    if(empty.ok||empty.reason==='draft'||performance.now()>=composerGrace)break;
+    await sleep(100,undefined,{signal:session.signal});
+   }while(current(n));
+   if(!empty.ok)return 'Откройте пустой чат ChatGPT без черновика и вложений.';
+   const greeting=await actions.activate({wc,valid:()=>here()&&wc.getURL()===start&&wc.mainFrame===startFrame,signal:session.signal,registeredOrigin:'https://chatgpt.com'});guard(n);
+   if(!greeting.ok)return greeting.message||'Приветствие не отправлено. Проверьте чат.';
+  }
+  const until=performance.now()+30000;let accepted=isThread(start)?start:'',frame=accepted?startFrame:null,readyForCode=false;
+  while(current(n)&&performance.now()<until&&browser.tabs.get(tab.id)===tab&&!wc.isDestroyed()){
+   const url=wc.getURL();
+   if(new URL(url).origin!=='https://chatgpt.com'||accepted&&(url!==accepted||wc.mainFrame!==frame)||!accepted&&url!==start&&!isThread(url))return 'Беседа изменилась. Повторите команду в нужном чате.';
+   if(isThread(url)&&here()){
+    if(!accepted){accepted=url;frame=wc.mainFrame;}
+    const check=await actions.ready({wc,valid:()=>here()&&wc.getURL()===accepted&&wc.mainFrame===frame,signal:session.signal,registeredOrigin:'https://chatgpt.com'});guard(n);
+    if(check.ok){readyForCode=true;break;}
+    if(check.reason!=='busy'&&!(check.reason==='unavailable'&&performance.now()<composerGrace))return 'Освободите поле чата от черновика и вложений перед запросом кода.';
+   }
+   await sleep(250,undefined,{signal:session.signal});
+  }
+  guard(n);if(!readyForCode)return 'Дождитесь завершения ответа ChatGPT и скажите: «Маус, дай код».';
+  const valid=()=>here()&&wc.getURL()===accepted&&wc.mainFrame===frame;
+  const connection=await homeAccess.voiceBegin({wc,scope:command.scope,control:command.control===true,session:command.session===true,valid});guard(n);
+  if(!connection?.ok)return connection?.message||'Проверьте подключение Mouse в Оркестрации.';
+  if(connection.phase==='connected')return 'Этот чат уже подключён к Дому. Действующие права сохранены.';
+  if(!['waiting','confirm'].includes(connection.phase))return 'Не удалось начать подключение Mouse. Проверьте Оркестрацию.';
+  pairPin={...pin};
+  const response=await actions.requestCode({wc,valid,signal:session.signal,registeredOrigin:'https://chatgpt.com'});guard(n);
+  return response.ok?'Запрос кода отправлен. После ответа скажите: «Маус, скопируй код», затем «Маус, вставь код».':response.message;
+ }
  async function inPage(kind,n){
   if(!win.isFocused()||win.isMinimized())return 'Вернитесь в Дом и выберите окно.';
-  const ai=kind==='activate'||kind==='voice';
   const focused=[...browser.tabs.values()].find(t=>visible(t)&&t.view.webContents.isFocused());
-  const pinned=ai?pin:null;
+  const clipboardAction=['copy','paste'].includes(kind);
+  const pendingPair=clipboardAction?homeAccess?.voicePairTarget?.():null;
+  const wanted=clipboardAction&&(pendingPair?{id:pendingPair,origin:'https://chatgpt.com'}:pairPin);
+  // A pending handshake in the 13th window remains selectable when the chat
+  // voice overlay leaves focus in the shell. Explicit focus elsewhere keeps
+  // ordinary copy/paste on that other page.
+  const pairing=wanted&&(!focused||focused.id===wanted.id)?wanted:null;
+  const ai=kind==='activate'||kind==='voice'||kind==='endVoice'||!!pairing;
+  const pinned=ai?(pairing||pin):null;
   const desired=pinned?.id||(ai&&focused&&!registered(new URL(focused.view.webContents.getURL()).origin)?'':focused?.id)||'';
   const result=await route({kind:'select',ai,pin:desired,origins:ai?providers().filter(p=>!p.blocked).map(p=>p.origin):[]},n);
   guard(n);
@@ -122,8 +187,12 @@ function install({electron,win,browser,show,trusted,available,accountName,provid
     (!ai||registered(origin))&&(!focused||!!pinned||!desired||wc.isFocused());
   const valid=()=>current(n)&&selected();
   if(!valid())return 'Окно изменилось.';
-  // A handoff ends the listener generation before the service may request
-  // audio. Continue validating the chosen page independently of the listener.
+  if(['copy','paste'].includes(kind)&&typeof homeAccess?.voicePair==='function'){
+   const paired=await homeAccess.voicePair(kind,{wc,valid,signal:session.signal});guard(n);
+   if(paired!==null){if(kind==='paste'&&paired?.ok)pairPin=null;return paired?.message||'Подключение Mouse изменилось. Проверьте код в чате.';}
+  }
+  // The native recognizer resumes after the click and retains addressed
+  // local commands. A site's microphone still uses its own permission gate.
   const permitted=()=>live()&&!stopping&&prefs.data.enabled&&prefs.data.chatgptMic===true&&selected();
   const decide=kind==='voice'&&origin==='https://chatgpt.com'&&permitted()
    ?browser.mouseMicrophone?.prepareVoice?.(wc,permitted):undefined;
@@ -134,8 +203,8 @@ function install({electron,win,browser,show,trusted,available,accountName,provid
   }finally{
    decide?.(response?.ok===true&&response.handedOff===true&&current(n));
   }
-  if(response.handedOff){handed=true;finish('handoff',response.message||'Чтобы вернуться к командам, нажмите «Снова слушать команды».');}
-  return response.ok?({activate:'Команда отправлена в чат.',copy:'Скопировано.',paste:'Вставлено.'}[kind]||''):response.message;
+  if(response.handedOff)handed=true;
+  return response.ok?({activate:'Команда отправлена в чат.',copy:'Скопировано.',paste:'Вставлено.',endVoice:'Голосовой чат завершён. Команды Mouse доступны.',voice:'Кнопка голоса нажата. Команды со словом «Маус» продолжают работать.'}[kind]||''):response.message;
  }
  async function media(command,n){
   const {operation,origin,slot,room,music}=command;
@@ -176,12 +245,19 @@ function install({electron,win,browser,show,trusted,available,accountName,provid
  async function execute(command,n){
   const {kind}=command;
   if(kind==='wake'){
-   awake=true;pin=null;show();emit({awakened:true});
+   awake=true;pin=null;pairPin=null;show();emit({awakened:true});
+   const opening=companion(n).catch(()=>null);
    const name=clean(prefs.data.name||accountName(),48).replace(/[^\p{L} -]/gu,'').trim();
    const text='Привет'+(name?', '+name:'')+'! Я слушаю.';
-   await say(text,n);return text;
+   await say(text,n);const opened=await opening;return text+(opened?'':' Откройте ChatGPT в 13-м окне, когда он будет доступен.');
   }
-  if(kind==='sleep'){awake=false;pin=null;actions.resetClipboard();return '';}
+  if(kind==='sleep'){awake=false;handed=false;pin=null;pairPin=null;actions.resetClipboard();homeAccess?.voicePairReset?.();return '';}
+  if(kind==='connect')return connect(command,n);
+  if(kind==='commands'){
+   const wasHanded=handed;handed=false;awake=true;browser.mouseMicrophone?.cancelVoice?.();
+   if(wasHanded&&typeof actions.endVoice==='function')return inPage('endVoice',n);
+   return 'Команды Mouse доступны. Начинайте команду со слова «Маус».';
+  }
   if(kind==='minimize'){win.minimize();return '';}
   if(kind==='show'){show();return '';}
   if(kind==='app'){
@@ -193,7 +269,7 @@ function install({electron,win,browser,show,trusted,available,accountName,provid
   }
   if(kind==='media')return media(command,n);
   if(['room','open','focus','grid'].includes(kind)){
-   pin=null;
+   pin=null;pairPin=null;
    if(command.ai&&!registered(new URL(command.url).origin))return 'Проверьте список ИИ и ограничения в Оркестрации.';
    show();
    const answer=await route(command,n);guard(n);
@@ -214,7 +290,7 @@ function install({electron,win,browser,show,trusted,available,accountName,provid
    guard(n);
    table=commands({apps:prefs.data.apps,providers:providers()});
    if(!await rpc('resume'))throw Error();
-   guard(n);busy=false;set(awake?'listening':'waiting',msg);
+   guard(n);busy=false;set(handed?'handoff':awake?'listening':'waiting',msg);
    if(msg&&command.kind!=='wake')emit({reminder:msg});
   }catch{if(current(n))fault();}
  }
@@ -247,7 +323,8 @@ function install({electron,win,browser,show,trusted,available,accountName,provid
   try{
    if(action==='enable'||action==='resume'){
     if(action==='resume'&&!prefs.data.enabled)return state();
-    if(helper||stopping)return state();
+    if(stopping)return state();
+    if(helper){if(action==='resume'&&handed&&!busy)void run({kind:'commands'},n);return state();}
     browser.mouseMicrophone?.cancelVoice?.();
     if(permissions.getMediaAccessStatus('microphone')!=='granted'){
      if(action==='resume'||!await permissions.askForMediaAccess('microphone'))return {...state(),error:'Разрешите Mouse доступ к микрофону в настройках macOS.'};
@@ -295,7 +372,7 @@ function install({electron,win,browser,show,trusted,available,accountName,provid
    });
   }catch{}finally{checking=false;}
  }
- function resume(){if(live()&&!handed){void start();void remind();}}
+ function resume(){if(live()){void start();void remind();}}
  const tick=setInterval(()=>{if(helper&&!live())pause();void remind();},15000);
  tick.unref?.();
  function reload(){shellReady=false;pause();if(!handed)phase='off';}

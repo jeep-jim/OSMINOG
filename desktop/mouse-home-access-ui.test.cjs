@@ -1151,3 +1151,16 @@ test('86 messenger dropdown displays local icons, title and room, supports keybo
  assert.deepEqual(await page.evaluate(()=>ops),[{action:'start-telegram',args:{aiId:'chat',id:'wx',topic:'Кратко'}}]);
  assert.deepEqual(errors,[]);assert.deepEqual(requests,[]);
 });
+
+test('91 orchestration has one connection flow and progress without a peer or topic form',async()=>{
+ const f=fixture({version:'6.0.91'});await flush();f.ui.reveal();await flush();
+ for(const id of ['hub-peer','hub-topic','hub-start','hub-ai'])assert.equal(f.$(id),null);
+ assert.match(f.$('hub-guide').textContent,/в чате ниже/);
+ assert.equal(f.$('hub-progress').hidden,true,'Empty activity does not occupy the chat panel');
+ assert.equal(f.$('switch').checked,false);
+ assert.ok(!f.calls.some(c=>['enable','start-peer','select-peer'].includes(c.action)));
+ f.toggle();await flush();assert.equal(f.calls.at(-1).action,'enable');
+ assert.equal(f.calls.at(-1).args.control,false,'Opening Orchestration never enables control implicitly');
+ f.hooks.changed({phase:'confirm',aiId:'chat'});assert.equal(f.$('pair').hidden,false);
+ assert.equal(f.$('code').value,'');
+});

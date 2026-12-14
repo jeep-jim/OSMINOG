@@ -1,0 +1,51 @@
+/* The regular Mouse ID panel keeps its original width and layout. */
+#settings-dialog .settings-main:has(#mouse-control:not([hidden])) .settings-page-heading,
+#settings-dialog #mouse-control[hidden],
+#settings-dialog #mouse-control [hidden],
+#settings-dialog #mouse-login-extra[hidden] {display:none!important}
+#settings-dialog .mouse-account:has(#mouse-control:not([hidden])) {max-width:none;min-width:0}
+#settings-dialog #mouse-control {container-type:inline-size;min-width:0;color:var(--settings-ink);font-size:12px;line-height:1.5}
+#settings-dialog #mouse-control .mc-header,
+#settings-dialog #mouse-control .mc-row,
+#settings-dialog #mouse-control-audit li {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+#settings-dialog #mouse-control .mc-header h2 {margin:0 auto 0 0;font-size:21px;line-height:1.2;letter-spacing:-.45px;outline:none}
+#settings-dialog #mouse-control .mc-time {font-size:11px;white-space:nowrap;color:var(--settings-secondary)}
+#settings-dialog #mouse-control-time {font-variant-numeric:tabular-nums;color:var(--settings-selected-ink);font-size:13px}
+#settings-dialog #mouse-control .mc-sections {display:flex;flex-wrap:wrap;padding:3px;gap:3px;margin:16px 0;background:var(--settings-rule);border-radius:13px}
+#settings-dialog #mouse-control .mc-sections button {flex:1 1 auto;background:transparent;border:0;min-height:32px;padding:7px 10px;color:var(--settings-secondary);font-weight:550}
+#settings-dialog #mouse-control .mc-sections button:hover {background:var(--settings-control)}
+#settings-dialog #mouse-control .mc-sections [aria-pressed=true] {color:var(--settings-selected-ink);background:var(--settings-control-hover);box-shadow:var(--settings-shadow)}
+#settings-dialog #mouse-control .mc-summary {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#settings-dialog #mouse-control .mc-stat {display:flex;flex-direction:column;gap:6px;padding:12px 14px;background:var(--settings-card);border:1px solid var(--settings-card-line);border-radius:14px;box-shadow:var(--settings-shadow);overflow-wrap:anywhere}
+#settings-dialog #mouse-control .mc-stat span {color:var(--settings-secondary);font-size:11px;font-weight:550}
+#settings-dialog #mouse-control .mc-stat strong {margin-top:auto;font-size:clamp(18px,4cqi,25px);font-weight:650;letter-spacing:-.6px;line-height:1.1;font-variant-numeric:tabular-nums}
+#settings-dialog #mouse-control .mc-stat:first-child {background:var(--settings-selected);border-color:transparent;color:var(--settings-selected-ink)}
+#settings-dialog #mouse-control .mc-caption {font-size:11px;line-height:1.5;margin:10px 0 6px}
+#settings-dialog #mouse-control-overview>.mouse-account-card,
+#settings-dialog #mouse-control-ops {margin-top:14px}
+#settings-dialog #mouse-control-ops,
+#settings-dialog #mouse-control-tiles,
+#settings-dialog #mouse-control-people {min-width:0;max-width:100%;overflow-wrap:anywhere}
+#settings-dialog #mouse-control-profile {display:flex;align-items:flex-end;flex-direction:row;flex-wrap:wrap;gap:8px}
+#settings-dialog #mouse-control-profile label {min-width:0;flex:1 1 180px}
+#settings-dialog #mouse-control-profile button {min-height:40px}
+#settings-dialog #mouse-control-status {margin-top:8px;color:var(--settings-selected-ink)}
+#settings-dialog #mouse-control-revoke {margin-top:10px}
+#settings-dialog #mouse-control-confirm {padding:12px;border-radius:12px;background:var(--settings-rule)}
+#settings-dialog #mouse-control-confirm .mc-row {justify-content:flex-end;margin-top:8px}
+#settings-dialog #mouse-control-audit {padding:0;margin:0;list-style:none}
+#settings-dialog #mouse-control-audit li {padding:9px 0;border-bottom:1px solid var(--settings-rule)}
+#settings-dialog #mouse-control-audit li:last-child {border-bottom:0;padding-bottom:0}
+#settings-dialog #mouse-control-audit time {font-size:11px;font-variant-numeric:tabular-nums;color:var(--settings-secondary)}
+@container (max-width:540px){
+ #settings-dialog #mouse-control .mc-summary {grid-template-columns:repeat(2,minmax(0,1fr))}
+ #settings-dialog #mouse-control .mc-stat {padding:10px}
+}
+@container (max-width:338px){
+ #settings-dialog #mouse-control .mc-header h2 {width:100%}
+ #settings-dialog #mouse-control .mc-sections button {flex-basis:100%}
+}
+#settings-dialog #mouse-account-benefits h3 {font-variant-numeric:tabular-nums;color:var(--settings-selected-ink);white-space:pre-wrap}
+#settings-dialog #mouse-account-benefits h4 {margin:14px 0 6px;color:var(--settings-ink);font-size:13px}
+#settings-dialog #mouse-account-benefits>div {padding:9px 0;border-top:1px solid var(--settings-rule)}
+#settings-dialog #mouse-account-benefits p {white-space:pre-wrap}

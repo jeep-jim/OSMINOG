@@ -1,0 +1,363 @@
+name: Mouse 6.0.91 Mac Control and guest access
+on:
+  push:
+    branches: [mouse/control91-id1]
+    paths: ['desktop/**', 'services/mouse-identity/**', 'tools/**', '.github/workflows/mouse-macos-ui91.yml']
+env:
+  PYTHONDONTWRITEBYTECODE: "1"
+permissions:
+  contents: read
+concurrency:
+  group: mouse-macos-ui91-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  public-readiness:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - name: Require live identity, rendezvous, avatar and persistent-device services
+        run: |
+          python3 -B -m unittest discover -s infra/mouse-services -p 'test_public_probe65.py'
+          python3 infra/mouse-services/public-probe.py --output "$RUNNER_TEMP/mouse91-public-readiness.json" --require-ready --require-connections --require-avatars --require-persistent-device-sessions --attempts 3
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mouse91-public-readiness-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/mouse91-public-readiness.json
+          if-no-files-found: error
+          retention-days: 14
+  identity-contracts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - name: Complete identity HTTP and Control authorization tests on the deployment platform
+        run: node --test --test-concurrency=2 services/mouse-identity/test/*.test.cjs desktop/mouse-account-control.test.cjs tools/mouse-control-issue.test.cjs
+  mac-candidate:
+    needs: [public-readiness, identity-contracts]
+    runs-on: macos-26
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: desktop
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      CSC_FOR_PULL_REQUEST: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - name: Mac owner proof and main-process Control isolation
+        working-directory: .
+        run: node --test --test-concurrency=2 services/mouse-identity/test/control*.test.cjs desktop/mouse-account-control.test.cjs tools/mouse-control-issue.test.cjs
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Install locked desktop dependencies
+        run: |
+          test "$(uname -m)" = arm64
+          npm ci --no-audit --no-fund
+      - name: Native room 4 screenshot, staged PNG and isolated Google AI fixture
+        run: node node_modules/electron/cli.js native87.cjs
+      - name: Retained profiles and input, rooms, neutral tab paint and screenshot tools
+        run: |
+          npm test
+          for file in mouse/voice-home.js mouse/voice-route.js mouse-voice-*.cjs mouse/settings-overlay.js mouse/context-menu.js mouse/overlays.js mouse-home-progress.cjs mouse-home-chat-adapter.cjs mouse-home-chat-runner.cjs mouse-page-translation.cjs mouse-translation-language.cjs mouse-context-menu.cjs mouse/page-translation.js mouse-home-access.cjs mouse-home-reader.cjs mouse-home-mcp.cjs mouse-home-transport.cjs mouse-home-controls.cjs mouse-home-provider.cjs mouse-home-signin.cjs mouse-home-indicator.cjs mouse-home-web.cjs mouse-home-session.cjs mouse-home-dialogue.cjs mouse-home-extras.cjs mouse-home-rooms.cjs mouse-microphone.cjs browser.cjs mouse/home-access.js mouse/extensions.js mouse/browser.js mouse/settings-panel.js mouse/mouse-612-ui.js mouse-main.cjs mouse-preload.cjs; do
+            node --check "$file"
+          done
+          node --test mouse-extensions-ui.test.cjs
+          node --test mouse-settings.test.cjs mouse-settings-ui.test.cjs mouse-adblock-subscriptions-ui.test.cjs
+          node --test --test-concurrency=2 mouse-control-lifecycle.test.cjs mouse-control-view-ui.test.cjs mouse-control-ops.test.cjs mouse-account-ui.test.cjs mouse-account-client.test.cjs mouse-recommendations.test.cjs mouse-home-voice-pair.test.cjs
+          node --test mouse-gesture.test.cjs mouse-desktop-slide.test.cjs mouse-burrow.test.cjs mouse-desktop-previews.test.cjs mouse-workspace-gestures.test.cjs mouse-media-metadata.test.cjs mouse-665-tab-accent.test.cjs mouse-665-site-accent-smoke.test.cjs mouse-665-glass-tabs.test.cjs mouse-665-theme-tones.test.cjs mouse-665-workspace-restore.test.cjs mouse-665-capture-preservation.test.cjs mouse-662-archive-edit.test.cjs mouse-664-capture.test.cjs mouse-capture.test.cjs
+          python3 -B -m unittest discover -s ../tools -p 'test_mouse665_site_accent.py'
+          python3 -B -m unittest discover -s ../tools -p 'test_mouse665_gestures_evidence.py'
+      - name: Check installed account, vault, updater and acceptance contracts
+        working-directory: .
+        run: |
+          python3 -B tools/mouse691-prepare.py
+          node --test tools/mouse691-account-upgrade.test.cjs tools/mouse691-update-button.test.cjs
+          node --test desktop/mouse-macos-system-icon.test.cjs tools/mouse691-system-icon.test.cjs
+          python3 -B -m unittest discover -s tools -p 'test_mouse691_*.py'
+      - name: Prepare native runtime and package an unpublished arm64 candidate
+        run: |
+          npm run prepare:runtime
+          python3 -B mouse-voice-prepare.py
+          node mouse-native-build.cjs
+          node mouse-icon.cjs
+          npx --no-install electron-builder --config mouse691-build.cjs --mac dmg zip --arm64 --publish never
+      - name: Check named commands in the shipped Russian speech vocabulary
+        working-directory: .
+        run: |
+          python3 - <<'PY'
+          import ctypes as c
+          from pathlib import Path
+          root = Path('desktop/mouse-voice-runtime').resolve()
+          vosk = c.CDLL(str(root/'libvosk.dylib'))
+          vosk.vosk_model_new.argtypes = [c.c_char_p]
+          vosk.vosk_model_new.restype = c.c_void_p
+          vosk.vosk_model_find_word.argtypes = [c.c_void_p, c.c_char_p]
+          vosk.vosk_model_find_word.restype = c.c_int
+          vosk.vosk_model_free.argtypes = [c.c_void_p]
+          model = vosk.vosk_model_new(bytes(root/'model'))
+          assert model
+          try:
+              # listen.m discards the whole phrase if any word is absent.
+              # Require the real pinned model to retain every bootstrap step;
+              # parser-only fixtures cannot prove this native vocabulary gate.
+              required = ('маус я дома', 'маус голос', 'маус дай код',
+                          'маус подключи весь дом с управлением', 'маус скопируй код',
+                          'маус вставь код', 'маус верни команды',
+                          'маус сверни это', 'маус в комнате четыре', 'маус в окне два')
+              for phrase in required + ('маус вернись к окнам', 'маус разверни окно', 'маус сверни дом',
+                             'маус разверни дом', 'маус сделай громче', 'маус открой погоду',
+                             'маус запусти там телеграм', 'маус в четвертой комнате во втором окне', 'маус в четвёртой комнате во втором окне',
+                             'маус четвёртое окно', 'маус четвёртую комнату',
+                             'маус включи музыку вк', 'маус включи музыку вэ ка'):
+                  missing = [w for w in phrase.split() if vosk.vosk_model_find_word(model, w.encode()) < 0]
+                  print('MOUSE_WORDS', phrase, 'missing', missing, flush=True)
+                  if phrase in required and missing:
+                      raise RuntimeError('Required speech command would be removed by native vocabulary filtering: '
+                                         + phrase + '; missing: ' + ', '.join(missing))
+              print('MOUSE_691_REQUIRED_VOICE_WORDS_OK', len(required), flush=True)
+          finally:
+              vosk.vosk_model_free(model)
+          PY
+      - name: Check the mounted DMG, identity, resources, room swipe, side panel, incognito, Home switch and session consent
+        run: |
+          set -euo pipefail
+          build="dist-mouse/Mouse-Browser-6.0.91-mac-arm64.dmg"
+          mount="$RUNNER_TEMP/mouse91-volume"
+          mkdir -p "$mount"
+          hdiutil attach "$build" -readonly -nobrowse -mountpoint "$mount"
+          trap 'hdiutil detach "$mount"' EXIT
+          app="$mount/Mouse Browser.app"
+          codesign --verify --strict --deep "$app"
+          node ../tools/mouse685-voice-check.cjs "$app/Contents/Resources/mouse-voice"
+          test "$(lipo -archs "$app/Contents/MacOS/Mouse Browser")" = arm64
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" = '6.0.91'
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Contents/Info.plist")" = 'com.osminog.desktop.preview'
+          test "$(/usr/libexec/PlistBuddy -c 'Print :NSMicrophoneUsageDescription' "$app/Contents/Info.plist")" = 'Mouse использует микрофон для локальных голосовых команд после включения в настройках, а также для голосового ввода и звонков на разрешённых сайтах.'
+          codesign --display --entitlements - --xml "$app" > "$RUNNER_TEMP/mouse91-signed.plist"
+          python3 - "$RUNNER_TEMP/mouse91-signed.plist" <<'PY'
+          import plistlib, sys
+          with open(sys.argv[1], 'rb') as stream:
+              permissions = plistlib.load(stream)
+          if permissions.get('com.apple.security.device.audio-input') is not True:
+              raise RuntimeError('No microphone entitlement in the signed app')
+          print('MOUSE_691_AUDIO_PERMISSION_OK')
+          PY
+          export ASAR="$app/Contents/Resources/app.asar"
+          node <<'JS'
+          const fs=require('node:fs'),assert=require('node:assert/strict'),asar=require('@electron/asar');
+          const archive=process.env.ASAR, metadata=JSON.parse(asar.extractFile(archive,'package.json'));
+          assert.equal(metadata.main,'mouse-main.cjs');
+          assert.equal(metadata.version,'6.0.91');
+          assert(!Object.hasOwn(metadata,'mousePreview'));
+          assert(!asar.listPackage(archive).some(name => /^\/(mouse-home-share|mouse-home-preview|(?:mouse-figma-copy|mouse-messenger-watch|mouse-voice-.*|mouse-home-.*|mouse-orchestration-ui|mouse-ai-switches|mouse-extensions-ui|mouse-microphone|mouse-private|mouse-settings(?:-ui)?|mouse-ai-address|mouse-page-translation|mouse-translation-language|mouse-translation-ui|mouse-context-menu)\.test\.cjs|mcp-host\.cjs)/.test(name)));
+          for(const name of ['mouse-home-orchestra.cjs','mouse/orchestration.js','mouse/orchestration.css','mouse/ai-switches.js','mouse/ai-switches.css'])assert(!asar.listPackage(archive).includes('/'+name),name+' must not be shipped');
+          for(const name of asar.listPackage(archive))assert.doesNotMatch(name, /\/(?:mouse-control-smoke-main\.cjs|control-owner\.json|password\.txt|key\.txt)$/i);
+          const additions = require('./mouse691-build.cjs').files.filter(name => /^mouse-(voice-|home-|668-)/.test(name));
+          for(const name of new Set([...additions,'mouse-control-lifecycle.cjs','mouse-account-control.cjs','mouse-account-client.cjs','mouse/account-ui.js','mouse/control-ops.js','mouse/control-tiles.js','mouse/mouse-control.css','mouse/control-tools.css','mouse/start.js','mouse-start.cjs','mouse/recommendation-cache.cjs','mouse/recommendation-countries.js','mouse/recommendations.js','mouse-settings-overlay.cjs','mouse-messenger-watch.cjs','mouse-figma-copy.cjs','mouse/voice-home.js','mouse/voice-home.css','mouse/voice-route.js','mouse/settings-overlay.js','mouse/context-menu.js','mouse/overlays.js','mouse-home-progress.cjs','mouse-home-chat-adapter.cjs','mouse-home-chat-runner.cjs','mouse-page-translation.cjs','mouse-translation-language.cjs','mouse-context-menu.cjs','mouse/page-translation.js','mouse/page-translation.css','mouse-home-transport.cjs','mouse-home-session.cjs','mouse-home-access.cjs','mouse-home-dialogue.cjs','mouse-home-controls.cjs','mouse-home-mcp.cjs','mouse-home-indicator.cjs','mouse/extensions.js','mouse/extensions.css','browser.cjs','mouse-private.cjs','mouse/start.css','mouse-microphone.cjs','mouse-preload.cjs','mouse/home-access.js','mouse/home-access.css','mouse/settings-panel.js','mouse/mouse-612-ui.js','mouse/mouse-634-ai.css','mouse-desktops.cjs','mouse-main.cjs','mouse-macos-system-icon.cjs','mouse-gesture.cjs','mouse-gesture-feedback.cjs','mouse/desktop-gesture.js','mouse/index.html','mouse/browser.js','mouse/mac-workspace-polish.css','mouse/icon-contrast.js','mouse/capture.js','mouse/capture-editor.css','mouse/capture-eyedropper.svg','mouse-665-workspace-restore.cjs'])){
+            assert.deepEqual(asar.extractFile(process.env.ASAR,name),fs.readFileSync(name),name);
+          }
+          JS
+          export MOUSE_TEST_PROFILE="$(mktemp -d "$RUNNER_TEMP/mouse-gesture-profile.XXXXXXXX")"
+          export MAC_EXE="$app/Contents/MacOS/Mouse Browser"
+          python3 - "$build" <<'PY'
+          import hashlib, json, os, pathlib, subprocess, sys
+          result = subprocess.run([os.environ['MAC_EXE'], '--mouse-668-gesture-smoke'],
+                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                  text=True, errors='replace', timeout=240)
+          print(result.stdout, flush=True)
+          result.check_returncode()
+          log = pathlib.Path(os.environ['MOUSE_TEST_PROFILE'], 'mouse-startup.log').read_text()
+          if 'MOUSE_READY 6.0.91' not in log or 'STARTUP_FAILED' in log or 'PRELOAD_ERROR' in log:
+              raise RuntimeError('Gesture fixture startup failed')
+          if 'MOUSE_668_WELCOME_OK' not in result.stdout.splitlines():
+              raise RuntimeError('No first-run gesture fixture confirmation')
+          if result.stdout.splitlines().count('MOUSE_691_VOICE_OFF_OK') != 1:
+              raise RuntimeError('Fresh profile did not expose the opt-in voice controls in the OFF state')
+          if result.stdout.splitlines().count('MOUSE_691_WINDOW13_OK') != 1:
+              raise RuntimeError('Missing or ambiguous installed window 13 orchestration receipt')
+          if not any(line.startswith('MOUSE_668_GESTURES_OK') for line in result.stdout.splitlines()):
+              raise RuntimeError('No packaged gesture acceptance')
+          if 'MOUSE_691_PANEL_OK' not in result.stdout.splitlines():
+              raise RuntimeError('No installed side panel continuity receipt')
+          if 'MOUSE_691_LOCAL_DIALOGUE_OK' not in result.stdout.splitlines():
+              raise RuntimeError('No installed local dialogue receipt')
+          if result.stdout.splitlines().count('MOUSE_691_GRID_OK') != 1:
+              raise RuntimeError('Missing or ambiguous installed grid receipt')
+          if result.stdout.splitlines().count('MOUSE_691_HOME_SWITCH_OK') != 1:
+              raise RuntimeError('Missing or ambiguous installed Home switch receipt')
+          if result.stdout.splitlines().count('MOUSE_691_LOCAL_PLAN_OK') != 1:
+              raise RuntimeError('Missing or ambiguous direct ChatGPT startup')
+          if result.stdout.splitlines().count('MOUSE_691_SESSION_CONSENT_OK') != 1:
+              raise RuntimeError('Missing or ambiguous installed session consent receipt')
+          if result.stdout.splitlines().count('MOUSE_691_MASCOT_OK') != 1:
+              raise RuntimeError('Missing or ambiguous first-access mascot receipt')
+          if result.stdout.splitlines().count('MOUSE_691_PERMISSIONS_OK') != 1:
+              raise RuntimeError('Missing or ambiguous permission sheet receipt')
+          if result.stdout.splitlines().count('MOUSE_691_PRIVATE_OK') != 1:
+              raise RuntimeError('Missing or ambiguous installed incognito receipt')
+          with open(sys.argv[1], 'rb') as stream:
+              package_hash = hashlib.file_digest(stream, 'sha256').hexdigest()
+          proof = pathlib.Path('mouse91-proof')
+          proof.mkdir()
+          (proof / 'room-swipe.json').write_text(json.dumps({
+              'schema': 1, 'version': '6.0.91', 'source': os.environ['GITHUB_SHA'],
+              'runId': os.environ['GITHUB_RUN_ID'], 'attempt': os.environ['GITHUB_RUN_ATTEMPT'],
+              'packageSha256': package_hash, 'marker': 'MOUSE_668_GESTURES_OK', 'panelMarker': 'MOUSE_691_PANEL_OK',
+              'audioMarker': 'MOUSE_691_AUDIO_PERMISSION_OK', 'dialogueMarker': 'MOUSE_691_LOCAL_DIALOGUE_OK',
+              'privateMarker': 'MOUSE_691_PRIVATE_OK', 'gridMarker': 'MOUSE_691_GRID_OK',
+              'homeSwitchMarker': 'MOUSE_691_HOME_SWITCH_OK',
+              'sessionConsentMarker': 'MOUSE_691_SESSION_CONSENT_OK',
+              'localPlanMarker': 'MOUSE_691_LOCAL_PLAN_OK',
+              'permissionsMarker': 'MOUSE_691_PERMISSIONS_OK',
+              'mascotMarker': 'MOUSE_691_MASCOT_OK',
+              'passed': True, 'physicalUserDeviceVerified': False,
+          }, indent=2) + '\n')
+          PY
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - name: Installed Control owner, fullscreen, live graphs and revocable viewer access
+        run: |
+          set -euo pipefail
+          mount="$(mktemp -d "$RUNNER_TEMP/mouse91-control-volume.XXXXXXXX")"
+          hdiutil attach "dist-mouse/Mouse-Browser-6.0.91-mac-arm64.dmg" -readonly -nobrowse -mountpoint "$mount"
+          trap 'hdiutil detach "$mount"' EXIT
+          python3 -B ../tools/mouse691-control-native.py --app "$mount/Mouse Browser.app" --output "$PWD/mouse91-proof/control"
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Verify real published 90 to 91 profile replacement and Settings update
+        run: |
+          set -euo pipefail
+          dmg="$PWD/dist-mouse/Mouse-Browser-6.0.91-mac-arm64.dmg"
+          mkdir -p mouse91-proof/upgrades/mac90
+          cd mouse91-proof/upgrades/mac90
+          python3 "$GITHUB_WORKSPACE/tools/mouse691-upgrade.py" "$dmg" --from-version 6.0.90
+          python3 "$GITHUB_WORKSPACE/tools/mouse691-update-button.py" "$dmg" --from-version 6.0.90
+          python3 "$GITHUB_WORKSPACE/tools/mouse691-upgrade-evidence.py" --directory "$PWD" --platform darwin --previous 6.0.90 --package "$dmg" --output "$PWD/upgrade-acceptance.json"
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          for mode in ('upgrade', 'update-button'):
+              report = json.loads(Path('mouse-637-' + mode + '.json').read_text())
+              registration = report['newRead']['result']['systemIcon']['registration']
+              count = registration['helperRegistrations']
+              before, after = registration['bundleSelectionBefore'], registration['bundleSelection']
+              allowed = {'current', 'different', 'unresolved'}
+              if type(count) is not int or not 0 <= count <= 4 or before not in allowed or after not in allowed:
+                  raise RuntimeError('Invalid Launch Services diagnostics for ' + mode)
+              print('MOUSE_691_ICON_REGISTRATION', mode, 'helpers', count, 'before', before, 'after', after)
+              if count < 4 or after != 'current':
+                  print('::warning::Inspect the Launch Services selection and helper registrations for ' + mode)
+          PY
+      - name: Verify signed-in 90 to 91 with the original base profile, live tabs and encrypted vault
+        run: >-
+          python3 ../tools/mouse691-account-upgrade.py "$PWD/dist-mouse/Mouse-Browser-6.0.91-mac-arm64.dmg"
+          --output "$PWD/mouse91-proof/upgrades/account90" --source-tree "$GITHUB_WORKSPACE"
+          --source "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
+      - name: Exercise the grid command with the system Russian voice when installed
+        working-directory: .
+        run: |
+          if say -v '?' | grep -E '^Milena[[:space:]]' >/dev/null; then
+            say -v Milena -o "$RUNNER_TEMP/grid.aiff" "Маус, сверни это"
+            afconvert -f WAVE -d LEI16@16000 -c 1 "$RUNNER_TEMP/grid.aiff" "$RUNNER_TEMP/grid.wav"
+            python3 - <<'PY'
+          import os, pathlib, wave
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])
+          with wave.open(str(root/'grid.wav'),'rb') as f:
+              assert (f.getnchannels(),f.getsampwidth(),f.getframerate())==(1,2,16000)
+              (root/'grid.pcm').write_bytes(f.readframes(f.getnframes()) + bytes(16000))
+          PY
+            say -v Milena -o "$RUNNER_TEMP/room.aiff" "Маус, открой Телеграм в четвёртой комнате"
+            afconvert -f WAVE -d LEI16@16000 -c 1 "$RUNNER_TEMP/room.aiff" "$RUNNER_TEMP/room.wav"
+            python3 - <<'PY'
+          import os, pathlib, wave
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])
+          with wave.open(str(root/'room.wav'),'rb') as f:
+              assert (f.getnchannels(),f.getsampwidth(),f.getframerate())==(1,2,16000)
+              (root/'room.pcm').write_bytes(f.readframes(f.getnframes()) + bytes(16000))
+          PY
+            node <<'NODE'
+          const {commands,recognition,parseCommand}=require('./desktop/mouse-voice-commands.cjs');
+          const t=commands(),input=JSON.stringify({op:'start',...recognition(t,true)})+'\n';
+          const out=require('node:child_process').execFileSync('desktop/mouse-voice-runtime/mouse-voice',
+           ['--test-pcm',process.env.RUNNER_TEMP+'/grid.pcm'],{input,encoding:'utf8',timeout:30000});
+          const results=out.trim().split('\n').map(s=>JSON.parse(s)).filter(q=>q.event==='result');
+          console.log('MOUSE_GRID_AUDIO',results);
+          require('node:assert/strict').deepEqual(results.map(q=>parseCommand(t,q.text,true)?.kind),['grid']);
+          const room=require('node:child_process').execFileSync('desktop/mouse-voice-runtime/mouse-voice',
+           ['--test-pcm',process.env.RUNNER_TEMP+'/room.pcm'],{input,encoding:'utf8',timeout:30000});
+          const commandsHeard=room.trim().split('\n').map(s=>JSON.parse(s)).filter(q=>q.event==='result');
+          console.log('MOUSE_ROOM_AUDIO',JSON.stringify(commandsHeard.map(q=>[q.text,parseCommand(t,q.text,true)])));
+          NODE
+          else
+            echo 'MOUSE_GRID_AUDIO no Milena on this runner'
+          fi
+      - name: Check window 13 permissions, progress, web exchanges, incognito, Home access, provider mocks, consent, page translation and the screenshot editor with Chromium
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/mouse91-browser/node_modules/playwright
+          MOUSE_664_CAPTURE_UI_OUTPUT: ${{ runner.temp }}/mouse91-editor
+        run: |
+          npm install --prefix "$RUNNER_TEMP/mouse91-browser" --package-lock=false --ignore-scripts playwright@1.62.1
+          "$RUNNER_TEMP/mouse91-browser/node_modules/.bin/playwright" install chromium
+          export PLAYWRIGHT_EXECUTABLE="$(node -e 'process.stdout.write(require(process.env.PLAYWRIGHT_MODULE).chromium.executablePath())')"
+          test -x "$PLAYWRIGHT_EXECUTABLE"
+          node --test --test-concurrency=1 mouse-messenger-watch.test.cjs mouse-figma-copy.test.cjs mouse-home-transfer.test.cjs mouse-home-capture.test.cjs mouse-home-room-flow.test.cjs
+          node --test --test-concurrency=1 mouse-voice-home.test.cjs mouse-voice-route.test.cjs mouse-voice-ui.test.cjs mouse-voice-target.test.cjs mouse-home-voice-pair.test.cjs
+          node --test --test-concurrency=1 mouse-home-progress.test.cjs mouse-home-mcp.test.cjs mouse-home-chat-adapter.test.cjs mouse-home-chat-runner.test.cjs mouse-orchestration-ui.test.cjs
+          node --test --test-concurrency=1 mouse-private.test.cjs mouse-home-access.test.cjs mouse-home-reader.test.cjs mouse-home-access-ui.test.cjs mouse-home-controls.test.cjs mouse-home-provider.test.cjs mouse-home-signin.test.cjs mouse-home-indicator.test.cjs mouse-home-web.test.cjs mouse-ai-address.test.cjs mouse-home-session.test.cjs mouse-home-dialogue.test.cjs mouse-home-extras.test.cjs mouse-home-rooms.test.cjs mouse-microphone.test.cjs
+          node --test --test-concurrency=1 mouse-page-translation.test.cjs mouse-translation-language.test.cjs mouse-translation-ui.test.cjs mouse-context-menu.test.cjs
+          node ../tools/mouse664-capture-ui-check.cjs
+      - name: Window 13 orchestration
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/mouse91-browser/node_modules/playwright
+        run: |
+          export PLAYWRIGHT_EXECUTABLE="$(node -e 'process.stdout.write(require(process.env.PLAYWRIGHT_MODULE).chromium.executablePath())')"
+          test -x "$PLAYWRIGHT_EXECUTABLE"
+          node --test mouse-home-window13.test.cjs
+      - name: Check native tools before binding
+        run: python3 -B ../tools/mouse691-prepare.py --verify
+      - name: Bind exact package bytes to both independently checked installed proofs
+        run: >-
+          python3 ../tools/mouse691-install-acceptance.py --bind --package "$PWD/dist-mouse/Mouse-Browser-6.0.91-mac-arm64.dmg"
+          --proof "$PWD/mouse91-proof" --source-tree "$GITHUB_WORKSPACE"
+          --source "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
+      - name: Report hashes of the exact bound files
+        run: |
+          python3 - <<'PYCODE'
+          from pathlib import Path
+          import json, hashlib
+          names=['Mouse-Browser-6.0.91-mac-arm64.dmg','Mouse-Browser-6.0.91-mac-arm64.zip','SHA256SUMS','mouse-build.json']
+          print('MOUSE91_CANDIDATE_FILES '+json.dumps({p.name:dict(size=p.stat().st_size,sha256=hashlib.sha256(p.read_bytes()).hexdigest()) for p in (Path('dist-mouse')/n for n in names)}))
+          PYCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mouse91-macos-arm64-verification-${{ github.run_attempt }}
+          path: desktop/mouse91-proof/
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mouse91-editor-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/mouse91-editor/
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mouse91-macos-arm64-candidate-${{ github.run_attempt }}
+          path: |
+            desktop/dist-mouse/Mouse-Browser-6.0.91-mac-arm64.dmg
+            desktop/dist-mouse/Mouse-Browser-6.0.91-mac-arm64.zip
+            desktop/dist-mouse/SHA256SUMS
+            desktop/dist-mouse/mouse-build.json
+          if-no-files-found: error
+          compression-level: 0

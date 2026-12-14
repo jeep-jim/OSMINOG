@@ -51,6 +51,11 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
   const {ipcMain,powerMonitor,BrowserWindow}=electron;
   let active=null,setup=null,loginRequired=null,locked=false,disposed=false,origin='';
   const key='mouseHomeConnectorOrigin',setting='mouseHomeEnabled',seen=new WeakSet();
+  const voicePairing=require('./mouse-home-voice-pair.cjs').createVoicePairing({
+    clipboard:electron.clipboard,current:()=>safe()&&enabled&&active&&!active.provider&&!active.web&&!active.draft&&active.valid()?active:null,
+    connected:()=>{closeLogin();progress.record({action:'access',phase:'done'});emit();}
+  });
+
   const profile=!!store&&webAvailable;
   // The current 13th-window conversation owns the authenticated poller and
   // its owner-confirmed handshake. Ordinary windows cannot acquire a grant.
@@ -320,6 +325,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     if(!win.isDestroyed()&&!win.webContents.isDestroyed())win.webContents.send('mouse:home-access-state',data);
   }
   function off(error,needsLogin=false,notice=''){
+    voicePairing.reset();
     const old=active;
     if(!old)return state();
     active=null;
@@ -674,13 +680,31 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     }
     return {phase:'off'};
   }
+  // Called only by the native local recognizer after an addressed voice
+  // command. Wake/open by itself never enables Home access.
+  async function voiceBegin({wc,scope='room',control=false,session=false,valid=()=>false}={}){
+    await availability();
+    const failed=message=>({ok:false,message});
+    if(!safe()||!enabled||!configured()||valid()!==true)return failed('Проверьте подключение Mouse в Оркестрации.');
+    if(!['home','room'].includes(scope)||typeof control!=='boolean'||typeof session!=='boolean'||session&&!control)
+      return failed('Уточните область доступа к Дому.');
+    const tab=[...browser.tabs.values()].find(t=>t.view?.webContents===wc),source=tab&&conversation(browser,tab.id);
+    if(!source||valid()!==true)return failed('Откройте беседу ChatGPT в 13-м окне и дождитесь загрузки.');
+    if(active){
+      if(active.source.wc!==wc||active.web||active.draft||active.provider||!active.valid())return failed('Закройте предыдущее подключение к Дому.');
+      return {ok:true,phase:active.access.status().phase};
+    }
+    const result=enable({aiId:tab.id,scope,control,locale:'ru',mode:session?'session':'each',...(session?{unlimited:true}:{minutes:5})});
+    if(!['waiting','confirm','connected'].includes(result.phase))return failed(result.error||'Не удалось начать подключение к Дому.');
+    return {ok:true,phase:result.phase};
+  }
   ipcMain.handle('mouse:home-access',request);
   const lock=()=>{locked=true;cancel();},unlock=()=>{locked=false;void refreshAvailability();};
   const events=[[powerMonitor,'lock-screen',lock],[powerMonitor,'unlock-screen',unlock],[powerMonitor,'suspend',cancel],
     [win.webContents,'render-process-gone',cancel],[win.webContents,'did-start-navigation',(_e,_url,_same,main)=>{if(_e?.isMainFrame??main)cancel();}],
     [win,'closed',cancel]];
   for(const [target,event,fn] of events)target.on(event,fn);
-  return {voiceProviders:()=>initialized&&safe()?[...sideOrigins].map(origin=>({origin,name:new URL(origin).hostname,blocked:false})):[],track,cancel,closeFocusedLogin,refreshAvailability,dispose(){disposed=true;cancel();ipcMain.removeHandler('mouse:home-access');
+  return {voicePairReset:()=>voicePairing.reset(),voicePairTarget:()=>safe()&&enabled&&active&&!active.provider&&!active.web&&!active.draft&&active.valid()&&active.access.status().phase==='confirm'?active.options.aiId:null,voicePair:(action,args)=>voicePairing.run(action,args),voiceBegin,voiceProviders:()=>initialized&&safe()?[...sideOrigins].map(origin=>({origin,name:new URL(origin).hostname,blocked:false})):[],track,cancel,closeFocusedLogin,refreshAvailability,dispose(){disposed=true;cancel();ipcMain.removeHandler('mouse:home-access');
     for(const [target,event,fn] of events)target.removeListener(event,fn);}};
 }
 module.exports={install,conversation,makeLoginWindow};

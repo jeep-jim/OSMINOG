@@ -21,7 +21,8 @@ globalThis.createMouseStart=({N,overlays,navigate,locale,status,currentTabs=()=>
  for(const [key,ru,en] of presets){const b=button(ru,async()=>{await N.start('preferences',{background:key});await refresh();},'background-preset');b.dataset.background=key;b.title=en;settings.querySelector('.background-presets').append(b);}
  settings.querySelector('#start-background-file').onclick=()=>run(async()=>{try{await N.start('background');await refresh();settings.querySelector('#start-background-error').textContent='';}catch(e){settings.querySelector('#start-background-error').textContent=e.message;}});
  settings.querySelector('#start-recent-visible').onchange=e=>run(async()=>{await N.start('preferences',{showRecent:e.target.checked});await refresh();});
- async function customize(){await refresh();settings.querySelector('#start-recent-visible').checked=data.preferences.showRecent;await overlays.show(settings);}
+ const recommendationView=globalThis.createMouseRecommendations?.({N,navigate,tr,locale,make,button,settings});
+ async function customize(){await refresh();recommendationView?.preferences(data.recommendations);settings.querySelector('#start-recent-visible').checked=data.preferences.showRecent;await overlays.show(settings);}
  const searchPicker=make('dialog','choice-dialog home-search-engine-dialog');searchPicker.id='start-search-engine-dialog';searchPicker.setAttribute('aria-label',tr('Поисковик','Search engine'));document.body.append(searchPicker);
  let searchAnchor=null,searchOpening=false,searchChoosing=false;
  searchPicker.addEventListener('close',()=>{const anchor=searchAnchor;searchAnchor=null;anchor?.setAttribute('aria-expanded','false');if(anchor?.isConnected)anchor.focus();});
@@ -84,13 +85,14 @@ globalThis.createMouseStart=({N,overlays,navigate,locale,status,currentTabs=()=>
   startIcons.provider(data.search?.engine,engineButton.querySelector('.home-search-provider-icon'));
   root.querySelector('.home-query').setAttribute('aria-label',tr('Поиск или адрес сайта','Search or enter website'));root.querySelector('.home-search-submit').setAttribute('aria-label',tr('Открыть','Open'));info.suggestions?.sync();
   const more=root.querySelector('.home-more');more.hidden=items.length>=data.bookmarks.total;more.textContent=tr('Показать ещё','Show more');info.items=items;
+  if(data.recommendations)recommendationView?.paint(root,info,data.recommendations);
   const recentKey=JSON.stringify([locale(),data.recent.map(({id,url,title,favicon})=>({id,url,title,favicon}))]);
   if(info.recentKey!==recentKey){const recent=root.querySelector('.recent-grid');recent.replaceChildren();for(const item of data.recent)recent.append(tile(item,info.pane,true));info.recentKey=recentKey;}
   const section=root.querySelector('.home-recent');section.hidden=!pref.showRecent||!data.recent.length;root.querySelector('.home-recent-title').textContent=tr('Недавно посещённые','Recently visited');
   root.querySelector('.home-customize').textContent=tr('⚙ Настроить страницу','⚙ Customize start page');
   startIcons.refresh(root.querySelectorAll('.home-site-icon,.home-search-provider-icon'));
  }
- async function refresh(){const id=++generation;const value=await N.start('get');if(id!==generation)return;data=value;for(const [root,info] of roots){if(!root.isConnected){info.suggestions?.destroy();roots.delete(root);continue;}paint(root,info);}if(settings.open)settings.querySelector('#start-recent-visible').checked=data.preferences.showRecent;}
+ async function refresh(){const id=++generation;const value=await N.start('get');if(id!==generation)return;data=value;for(const [root,info] of roots){if(!root.isConnected){info.suggestions?.destroy();roots.delete(root);continue;}paint(root,info);}if(settings.open)recommendationView?.preferences(data.recommendations);if(settings.open)settings.querySelector('#start-recent-visible').checked=data.preferences.showRecent;}
  function mount(slot,pane,enabled){
   let root=slot.querySelector('.home-page');const empty=slot.querySelector('.empty');
   if(!enabled){if(root){roots.get(root)?.suggestions?.destroy();roots.delete(root);root.remove();}if(empty)empty.hidden=false;return;}
@@ -105,6 +107,7 @@ globalThis.createMouseStart=({N,overlays,navigate,locale,status,currentTabs=()=>
   const searchButton=root.querySelector('.home-search-engine');searchButton.onclick=()=>run(()=>chooseSearch(searchButton));searchButton.onkeydown=e=>{if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();void run(()=>chooseSearch(searchButton));}};
   root.querySelector('.home-more').onclick=()=>run(async()=>{const result=await N.start('get',{offset:info.items.length});paint(root,info,[...info.items,...result.bookmarks.items]);});
   if(data)paint(root,info);else void run(refresh);
+  if(recommendationView)void N.start('recommendations',{action:'refresh'}).catch(()=>{});
  }
  const later=()=>{clearTimeout(refreshTimer);refreshTimer=setTimeout(()=>run(refresh),100);};N.onStart(later);N.onLibrary(later);
  // Retry only failed, still-visible icons when connectivity returns. Ordinary

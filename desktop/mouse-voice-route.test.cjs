@@ -35,6 +35,8 @@ function setup(){
   },
   returnToWindows:async()=>{calls.push('grid');restore();m.afterReturn?.();},
   expandAI:async()=>{calls.push('expand AI');m.focusAI=true;},
+  prepareCompanion:async()=>{calls.push('prepare companion');m.libraryOpen=false;m.flashOpen=false;},
+  openAI:async url=>{calls.push('open AI '+url);const item={id:'new-side',url,lane:'side'};m.state.tabs.push(item);m.aiId=item.id;m.aiOpen=true;m.aiFolded=null;},
   openPage:async(url,slot,available)=>{
    if(slot&&!available())return null;
    calls.push('open '+url+' '+(slot||''));const item={url,id:'new'};m.state.tabs.push(item);
@@ -106,4 +108,51 @@ test('room, private, dialog, placement, and deadline checks reject stale command
  assert.deepEqual(b.calls,['grid']);
  const c=setup();c.m.afterLayout=()=>{c.m.desktopId='other';};
  assert.equal((await c.run('locate',{slot:1})).ok,false);
+});
+test('companion restores the saved 13th-window ChatGPT without navigating either chat or touching the room grid',async()=>{
+ const f=setup(),before=JSON.stringify([f.m.tree,f.m.slots]);f.m.state.tabs.push({id:'other-ai',url:'https://claude.ai/new',lane:'side'},{id:'ordinary-chat',url:ai+'/c/ordinary'});
+ f.m.aiId='other-ai';f.m.aiSessions={[ai+'/']:'side'};f.m.classicTabId='ordinary-chat';f.m.libraryOpen=true;f.m.flashOpen=true;
+ assert.equal((await f.run('companion')).tabId,'side');assert.equal(f.m.aiId,'side');assert.equal(f.tab('side').url,ai+'/c/1');assert.equal(f.tab('ordinary-chat').url,ai+'/c/ordinary');
+ assert.equal(JSON.stringify([f.m.tree,f.m.slots]),before);assert.deepEqual(f.calls,['prepare companion','grid','show home side']);
+ assert.equal(f.m.libraryOpen,false);assert.equal(f.m.flashOpen,false);
+});
+test('companion refuses ambiguous side chats and never adopts an ordinary ChatGPT or a mismatched saved service',async()=>{
+ const qualified=setup();for(const options of [{room:2},{slot:1},{origin:ai},{pin:'side'}])assert.equal((await qualified.run('companion',options)).ok,false);assert.deepEqual(qualified.calls,[]);
+ const ambiguous=setup();ambiguous.m.state.tabs.push({id:'side-two',url:ai+'/c/two',lane:'side'});ambiguous.m.aiId='';
+ assert.equal((await ambiguous.run('companion')).ok,false);assert.deepEqual(ambiguous.calls,[]);
+ ambiguous.m.aiSessions={[ai+'/']:'side-two'};assert.equal((await ambiguous.run('companion')).tabId,'side-two');
+ const fresh=setup();fresh.m.state.tabs=fresh.m.state.tabs.filter(t=>t.lane!=='side');fresh.m.state.tabs.push({id:'ordinary-chat',url:ai+'/c/ordinary'});fresh.m.aiId='';
+ assert.equal((await fresh.run('companion')).tabId,'new-side');assert.equal(fresh.tab('ordinary-chat').url,ai+'/c/ordinary');assert.ok(fresh.calls.includes('open AI https://chatgpt.com/'));
+ const mismatch=setup();mismatch.tab('side').url='https://claude.ai/new';mismatch.m.aiSessions={[ai+'/']:'side'};
+ assert.equal((await mismatch.run('companion')).ok,false);assert.deepEqual(mismatch.calls,[]);
+});
+test('real DOM and shipped openAI/activateDesktopTab preserve the saved conversation when another AI is selected',
+ {skip:!process.env.PLAYWRIGHT_EXECUTABLE},async t=>{
+ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright'),browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_EXECUTABLE});t.after(()=>browser.close());
+ const page=await browser.newPage(),errors=[];page.on('pageerror',error=>errors.push(error.message));await page.route('**/*',route=>route.abort());
+ await page.setContent('<!doctype html><html><body><select id="ai-select"></select><section id="side"></section></body></html>');await page.addScriptTag({content:source});
+ const shell=fs.readFileSync(require.resolve('./mouse/browser.js'),'utf8'),a=shell.indexOf(' async function openAI('),b=shell.indexOf('\n const aiIcons=',a),activate=shell.match(/ async function activateDesktopTab\([^\n]+/)[0];assert.ok(a>=0&&b>a);
+ await page.evaluate(({openCode,activate})=>{
+  window.events=[];window.reply=null;window.handler=null;
+  window.m={ready:true,locale:'ru',desktopId:'room',aiOpen:true,aiId:'claude',aiSessions:{'https://chatgpt.com/':'saved'},aiSites:[],tree:{id:'p1'},slots:{p1:'ordinary'},classicTabId:'ordinary',libraryOpen:true,flashOpen:true,state:{tabs:[
+   {id:'saved',lane:'side',url:'https://chatgpt.com/c/keep-this-conversation'},{id:'claude',lane:'side',url:'https://claude.ai/new'},{id:'ordinary',url:'https://chatgpt.com/c/ordinary'}],desktops:{items:[{id:'room'}]}}};
+  window.tab=id=>m.state.tabs.find(t=>t.id===id);window.$=s=>document.querySelector(s);window.presets=[];
+  window.desktopUI={close(){}};window.setStatus=()=>{};window.renderAISites=()=>{};window.renderTree=()=>{};window.syncAIIcon=()=>{};window.save=()=>{};
+  window.applySide=()=>{$('#side').textContent=tab(m.aiId)?.url||'';};
+  window.returnToGrid=async()=>{m.classicTabId='';m.focusPane='';m.focusAI=false;};window.switchDesktop=()=>{throw Error('unexpected room switch');};window.showClassic=()=>{throw Error('unexpected ordinary chat selection');};
+  window.stateReceiver={refresh:()=>true};window.N={onVoiceHomeRequest:fn=>handler=fn,voiceHome:async(_action,value)=>{reply=value;},browser:async(action,args)=>{
+   events.push({action,args});if(action==='state')return m.state;
+   if(action!=='open')throw Error('Unexpected navigation');const item={id:'new-side',url:args.url,lane:args.lane};m.state.tabs.push(item);return item;
+  }};
+  (0,eval)(openCode);(0,eval)(activate);
+  installMouseVoiceRoute({N,m,tab,selected:()=>tab(m.slots.p1),openAI,activateDesktopTab,switchDesktop,leaves:()=>['p1'],setActive(){},layoutNow:async()=>{},canChangeView:()=>true,returnToWindows:returnToGrid,prepareCompanion:async()=>{m.libraryOpen=false;m.flashOpen=false;}});
+  window.voiceRoute=async()=>{reply=null;await handler({id:'fixture',kind:'companion',until:Date.now()+5000});return reply;};
+ },{openCode:shell.slice(a,b),activate});
+ const before=await page.evaluate(()=>JSON.stringify([m.tree,m.slots]));assert.equal((await page.evaluate(()=>voiceRoute())).tabId,'saved');
+ assert.equal(await page.locator('#side').innerText(),'https://chatgpt.com/c/keep-this-conversation');assert.equal(await page.evaluate(()=>events.length),0);
+ await page.evaluate(async()=>{m.aiId='claude';await openAI('https://chatgpt.com/');});assert.equal(await page.locator('#side').innerText(),'https://chatgpt.com/c/keep-this-conversation');assert.equal(await page.evaluate(()=>events.length),0);
+ await page.evaluate(()=>{m.aiId='claude';m.aiSessions={};m.state.tabs.push({id:'duplicate',lane:'side',url:'https://chatgpt.com/c/another'});});assert.equal((await page.evaluate(()=>voiceRoute())).ok,false);assert.equal(await page.evaluate(()=>m.aiId),'claude');
+ await page.evaluate(()=>{m.state.tabs=m.state.tabs.filter(t=>!['saved','duplicate'].includes(t.id));});assert.equal((await page.evaluate(()=>voiceRoute())).tabId,'new-side');
+ assert.equal(await page.evaluate(()=>tab('ordinary').url),'https://chatgpt.com/c/ordinary');assert.equal(await page.evaluate(()=>events.filter(e=>e.action==='open').length),1);
+ assert.equal(await page.evaluate(()=>JSON.stringify([m.tree,m.slots])),before);assert.deepEqual(errors,[]);
 });

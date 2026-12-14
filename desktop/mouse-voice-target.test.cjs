@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {activate,voice,copy,paste,media,resetClipboard}=require('./mouse-voice-target.cjs');
+const {activate,voice,copy,paste,media,ready,requestCode,endVoice,resetClipboard}=require('./mouse-voice-target.cjs');
 const phrase='Я дома. Поздоровайся и спроси, чем помочь.';
 const gpt='https://chatgpt.com/c/sample';
 const ai='<section><textarea id="prompt-textarea"></textarea><button type=button aria-label="Send message">→</button></section>';
@@ -62,6 +62,12 @@ test('late cancellation, duplicate invocation, uncertain dispatch, no implicit r
   assert.equal((await activate(other)).ok,false);
   assert.equal(other.wc.calls,1);
 });
+test('requesting a Mouse code accepts only a live existing ChatGPT conversation',async()=>{
+ for(const url of ['https://chatgpt.com/','https://chatgpt.com/login','https://claude.ai/new','https://chatgpt.com.evil.test/c/demo']){
+  const o=stub(url);assert.equal((await requestCode(o)).ok,false);assert.equal(o.wc.calls,0);
+ }
+ const o={...stub(),signal:AbortSignal.abort()};assert.equal((await requestCode(o)).ok,false);assert.equal(o.wc.calls,0);
+});
 
 // As in mouse-home-chat-adapter.test.cjs, every URL is fulfilled locally.
 // These pages exercise real Chromium events and isolated worlds, not accounts.
@@ -102,6 +108,23 @@ async function fixture(host,url=gpt,html=ai){
   o.done=async()=>{await page.close();assert.deepEqual(errors,[]);};
   return o;
 }
+test('readiness distinguishes a streaming reply and a draft, while a fixed pairing prompt sends exactly once',chromiumTest,async t=>{
+ const host=await browser(t),o=await fixture(host,gpt,transcript+ai);
+ assert.equal((await ready(o)).ok,true);assert.deepEqual(await o.page.evaluate(()=>sent),[]);
+ await o.page.fill('#prompt-textarea','Personal unsent draft');assert.equal((await ready(o)).reason,'draft');assert.equal((await requestCode(o)).ok,false);
+ assert.equal(await o.page.inputValue('#prompt-textarea'),'Personal unsent draft');
+ await o.page.fill('#prompt-textarea','');await o.page.evaluate(()=>{const b=document.createElement('button');b.dataset.testid='stop-button';b.textContent='Stop';document.body.append(b);});
+ assert.equal((await ready(o)).reason,'busy');assert.equal((await requestCode(o)).ok,false);await o.page.locator('[data-testid=stop-button]').evaluate(b=>b.remove());
+ assert.equal((await requestCode(o)).ok,true);assert.deepEqual(await o.page.evaluate(()=>sent),['@Mouse дай код подключения']);
+ assert.equal((await requestCode(o)).ok,false);assert.equal((await o.page.evaluate(()=>sent)).length,1);await o.done();
+});
+test('return to local commands clicks only one explicit end-voice control, including inside a voice dialog',chromiumTest,async t=>{
+ const host=await browser(t),o=await fixture(host,gpt,'<dialog open><button type="button" aria-label="End voice conversation">End voice conversation</button></dialog>');
+ assert.equal((await endVoice(o)).ok,true);assert.deepEqual(await o.page.evaluate(()=>pressed),['End voice conversation']);
+ await o.page.evaluate(()=>{const b=document.querySelector('button');b.ariaLabel='Close';b.textContent='Close';});assert.equal((await endVoice(o)).ok,false);
+ await o.page.evaluate(()=>{const b=document.querySelector('button');b.ariaLabel='End voice conversation';b.textContent='End voice conversation';b.parentElement.append(b.cloneNode(true));});assert.equal((await endVoice(o)).ok,false);
+ assert.equal((await o.page.evaluate(()=>pressed)).length,1);await o.done();
+});
 test('media rejects stale commands, wrong origin and arbitrary operations before dispatch',async()=>{
   const o=stub('https://vk.com/music'),options={...o,origin:'https://vk.com',operation:'play'};
   for(const override of [{origin:'https://vk.com.evil.test'},{origin:''},{operation:'send'},{valid:()=>false},

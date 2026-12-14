@@ -8,6 +8,7 @@ const {EventEmitter}=require('node:events');
 const {PassThrough,Writable}=require('node:stream');
 const {setTimeout:wait}=require('node:timers/promises');
 const {install}=require('./mouse-voice-home.cjs');
+const {createVoicePairing}=require('./mouse-home-voice-pair.cjs');
 const {profile,stamp,due}=require('./mouse-voice-profile.cjs');
 const {commands,grammar}=require('./mouse-voice-commands.cjs');
 const chat='https://chat.deepseek.com';
@@ -22,12 +23,12 @@ async function until(predicate,label){
 async function setup(t,{timeout=45000,seed}={}){
   const dir=await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(),'mouse-voice-test-')));
   if(seed)await seed(dir);
-  const x={dir,trusted:{},access:'granted',ask:0,available:true,requests:[],states:[],helpers:[],spoken:[],
-    notices:[],launches:[],messages:[],effects:[],resets:0,shown:0,enabledAI:true,origin:chat,focused:true};
+  const x={dir,trusted:{},access:'granted',ask:0,available:true,requests:[],companions:[],begins:[],pairs:[],states:[],helpers:[],spoken:[],
+    notices:[],launches:[],messages:[],effects:[],resets:0,pairResets:0,shown:0,enabledAI:true,origin:chat,focused:true};
   const session={},project='home';
   const wc={session,mainFrame:{},getURL:()=>x.origin+'/a/chat/s/fixture',isFocused:()=>x.focused,
     isDestroyed:()=>false,isLoadingMainFrame:()=>false};
-  const tab=x.tab={id:'chosen',project,visible:true,view:{webContents:wc,getVisible:()=>true}};
+  const tab=x.tab={id:'chosen',project,lane:'side',visible:true,view:{webContents:wc,getVisible:()=>true}};
   const other={...tab,id:'other',view:{...tab.view,webContents:{...wc,isFocused:()=>false}}};
   const browser=x.browser={session,project,tabs:new Map([[tab.id,tab],[other.id,other]]),
     mouseDesktops:{bank:{members:{chosen:'room',other:'room'},current:()=>({id:'room'})}}};
@@ -38,8 +39,8 @@ async function setup(t,{timeout=45000,seed}={}){
   shell.isDestroyed=()=>false;
   shell.send=(channel,q)=>{
     if(channel==='mouse:voice-state'){x.states.push(q);return;}
-    assert.equal(channel,'mouse:voice-route');x.requests.push(q);
-    if(!x.holdRoute)queueMicrotask(()=>x.request('route',{id:q.id,ok:true,tabId:x.replyTab||tab.id}));
+    assert.equal(channel,'mouse:voice-route');(q.kind==='companion'?x.companions:x.requests).push(q);
+    if(!(q.kind==='companion'?x.holdCompanion:x.holdRoute))queueMicrotask(()=>x.request('route',{id:q.id,ok:!x.routeFailed,tabId:x.replyTab||tab.id}));
   };
   const win=x.win=Object.assign(new EventEmitter(),{webContents:shell,isDestroyed:()=>false,
     isMinimized:()=>!!x.minimized,isFocused:()=>true,minimize(){x.minimized=true;}});
@@ -69,12 +70,13 @@ async function setup(t,{timeout=45000,seed}={}){
     return p;
   }
   const actions={resetClipboard(){x.resets++;}};
-  for(const kind of ['activate','voice','copy','paste','media'])actions[kind]=async o=>{
+  for(const kind of ['activate','voice','copy','paste','media','ready','requestCode','endVoice'])actions[kind]=async o=>{
     x.effects.push({kind,o,valid:o.valid(),paused:x.messages.at(-1).op==='pause'});
     if(x.action)return x.action(kind,o);
     return kind==='voice'?{ok:true,handedOff:true}:{ok:true};
   };
-  x.controller=install({electron,win,browser,actions,timeout,spawnChild,runtime:'fake-listener',
+  const homeAccess={voicePairReset(){x.pairResets++;x.pairReset?.();},voicePairTarget:()=>x.pendingPairId||null,voiceBegin:async o=>{x.begins.push(o);return x.connection?x.connection(o):{ok:true,phase:'waiting'};},voicePair:async(kind,o)=>{x.pairs.push({kind,o});return x.pair?x.pair(kind,o):null;}};
+  x.controller=install({electron,win,browser,actions,homeAccess,timeout,spawnChild,runtime:'fake-listener',
     show(){x.shown++;x.minimized=false;},available:()=>x.available,
     trusted(event){if(event!==x.trusted)throw Error('untrusted');},accountName:()=>'Антон',
     providers:()=>[{origin:'https://chatgpt.com',blocked:!x.enabledAI},{origin:chat,blocked:!x.enabledAI},{origin:'https://claude.ai'},
@@ -114,7 +116,7 @@ test('profile and settings are silent until opt-in, reject untrusted and late pe
   const persisted=profile(x.dir);await persisted.load();
   assert.equal(persisted.data.name,'Пользователь');assert.equal(persisted.data.enabled,false);
 });
-test('wake → open → activate → handoff, local recognition paused before each action, explicit return',async t=>{
+test('wake → open → activate → chat voice keeps addressed local commands and allows a spoken return',async t=>{
   const x=await setup(t);await x.enable();
   assert.deepEqual(x.messages[0].grammar,grammar(commands(),false));
   for(const text of ['открой дипсик','маус я дома открой дипсик','я дома','голос'])x.result(text);
@@ -130,11 +132,11 @@ test('wake → open → activate → handoff, local recognition paused before ea
   await x.command('Маус, голос','handoff');
   assert.deepEqual(x.effects.map(v=>v.kind),['activate','voice']);
   assert.ok(x.effects.every(e=>e.paused&&e.valid===true&&e.o.registeredOrigin===chat));
-  assert.ok(x.helpers[0].killed);assert.equal(x.messages.at(-1).op,'stop');
-  x.result('маус я дома');
-  x.power.emit('suspend');x.power.emit('resume');await wait(10);
-  assert.equal(x.helpers.length,1);
-  await x.request('resume');await until(()=>x.phase()==='waiting','manual return');
+  assert.ok(!x.helpers[0].killed);assert.equal(x.messages.at(-1).op,'resume');
+  const before=x.effects.length;x.result('скопируй код');await wait(10);assert.equal(x.effects.length,before);
+  await x.command('Маус, скопируй код','handoff');assert.equal(x.effects.at(-1).kind,'copy');
+  await x.command('Маус, верни команды');assert.equal(x.effects.at(-1).kind,'endVoice');assert.equal(x.helpers.length,1);
+  x.power.emit('suspend');x.power.emit('resume');await until(()=>x.phase()==='waiting','resume after suspend');
   assert.equal(x.helpers.length,2);
   await x.command('Маус, выключи микрофон','off');
   await until(()=>x.states.at(-1).enabled===false,'persisted stop');
@@ -151,6 +153,80 @@ test('ChatGPT opt-in is local, typed, independent of listening and revocable',as
   assert.equal(x.ask,0);assert.equal(x.helpers.length,0);
   await x.request('chatgptMic',{enabled:false});await saved.load();
   assert.equal(saved.data.chatgptMic,false);
+});
+test('wake opens the companion without a grant; explicit connection requests code and keeps pairing separate from ordinary copy',async t=>{
+ const x=await setup(t);x.origin='https://chatgpt.com';x.tab.view.webContents.getURL=()=>x.origin+'/c/current';
+ await x.enable();await x.wake();assert.equal(x.companions.length,1);assert.equal(x.begins.length,0);assert.equal(x.effects.length,0);
+ await x.command('Маус, дай код');assert.equal(x.begins.length,1);
+ const {scope,control,session,valid}=x.begins[0];assert.deepEqual({scope,control,session},{scope:'room',control:false,session:false});assert.equal(valid(),true);
+ assert.deepEqual(x.effects.map(e=>e.kind),['ready','requestCode']);
+ x.focused=false;x.pair=async kind=>({ok:true,message:kind==='copy'?'Code copied':'Connected'});
+ await x.command('Маус, скопируй код');await x.command('Маус, вставь код');
+ assert.deepEqual(x.pairs.map(e=>e.kind),['copy','paste']);assert.ok(x.pairs.every(e=>e.o.valid()));assert.equal(x.effects.length,2);
+ x.focused=true;x.pair=async()=>({ok:false,message:'Expected code is unavailable'});await x.command('Маус, скопируй код');assert.equal(x.effects.length,2,'A denied pairing never falls back to ordinary clipboard copying');
+ x.pair=async()=>null;await x.command('Маус, скопируй код');assert.equal(x.effects.at(-1).kind,'copy');
+});
+test('only the explicit whole-Home control phrase requests a control session; an existing connection stays unchanged',async t=>{
+ const x=await setup(t);x.origin='https://chatgpt.com';x.tab.view.webContents.getURL=()=>x.origin+'/c/current';await x.enable();await x.wake();
+ await x.command('Маус, подключи Дом');assert.equal(x.begins.at(-1).scope,'home');assert.equal(x.begins.at(-1).control,false);assert.equal(x.begins.at(-1).session,false);
+ x.connection=()=>({ok:true,phase:'connected'});const sends=x.effects.filter(e=>e.kind==='requestCode').length;
+ await x.command('Маус, подключи весь Дом с управлением');assert.equal(x.begins.at(-1).scope,'home');assert.equal(x.begins.at(-1).control,true);assert.equal(x.begins.at(-1).session,true);
+ assert.equal(x.effects.filter(e=>e.kind==='requestCode').length,sends);assert.match(x.states.at(-1).message,/права сохранены/);
+ x.connection=()=>({ok:false,message:'Connect Mouse first'});await x.command('Маус, дай код');assert.equal(x.effects.filter(e=>e.kind==='requestCode').length,sends);assert.equal(x.states.at(-1).message,'Connect Mouse first');
+});
+test('explicit connect starts one empty ChatGPT conversation, waits for its reply and then requests the pairing code',async t=>{
+ const x=await setup(t);x.origin='https://chatgpt.com';let url=x.origin+'/',checks=0;x.tab.view.webContents.getURL=()=>url;
+ x.action=(kind)=>{if(kind==='activate'){url=x.origin+'/c/new-thread';return{ok:true};}if(kind==='ready'&&url.endsWith('new-thread')&&checks++===0)return{ok:false,reason:'busy'};return{ok:true};};
+ await x.enable();await x.wake();await x.command('Маус, дай код');
+ assert.equal(x.effects.filter(e=>e.kind==='activate').length,1);assert.equal(x.effects.filter(e=>e.kind==='requestCode').length,1);assert.equal(x.begins.length,1);assert.equal(x.begins[0].valid(),true);
+ assert.equal(url,'https://chatgpt.com/c/new-thread');
+});
+test('new-chat drafts, changed conversations and cancellation never create a grant or resend a message',async t=>{
+ const draft=await setup(t);draft.origin='https://chatgpt.com';draft.tab.view.webContents.getURL=()=>draft.origin+'/';draft.action=()=>({ok:false,reason:'draft'});
+ await draft.enable();await draft.wake();await draft.command('Маус, дай код');assert.equal(draft.begins.length,0);assert.deepEqual(draft.effects.map(e=>e.kind),['ready']);
+ const changed=await setup(t);changed.origin='https://chatgpt.com';let url=changed.origin+'/c/old';changed.tab.view.webContents.getURL=()=>url;
+ changed.action=kind=>{if(kind==='ready'){url=changed.origin+'/c/unrelated';return{ok:false,reason:'busy'};}return{ok:true};};
+ await changed.enable();await changed.wake();await changed.command('Маус, дай код');assert.equal(changed.begins.length,0);assert.ok(changed.effects.every(e=>e.kind==='ready'));
+ const cancel=await setup(t);cancel.origin='https://chatgpt.com';cancel.tab.view.webContents.getURL=()=>cancel.origin+'/c/old';cancel.action=()=>({ok:false,reason:'busy'});
+ await cancel.enable();await cancel.wake();cancel.result('Маус, дай код');await until(()=>cancel.effects.length>0,'pending ready');await cancel.request('disable');await wait(20);assert.equal(cancel.begins.length,0);assert.equal(cancel.phase(),'off');assert.ok(cancel.effects.every(e=>e.kind==='ready'));
+});
+test('a code received through site voice uses the pending 13th window, while deliberate focus elsewhere retains ordinary copy',async t=>{
+ const x=await setup(t);x.origin='https://chatgpt.com';x.tab.view.webContents.getURL=()=>x.origin+'/c/current';await x.enable();await x.wake();await x.command('Маус, голос','handoff');
+ x.pendingPairId='chosen';x.focused=false;x.pair=async(_kind,o)=>o.wc===x.tab.view.webContents?{ok:true,message:'Paired code'}:null;
+ await x.command('Маус, скопируй код','handoff');assert.equal(x.requests.at(-1).ai,true);assert.equal(x.requests.at(-1).pin,'chosen');assert.equal(x.effects.filter(e=>e.kind==='copy').length,0);
+ const other=x.browser.tabs.get('other');other.view.webContents.isFocused=()=>true;x.replyTab='other';
+ await x.command('Маус, скопируй код','handoff');assert.equal(x.requests.at(-1).ai,false);assert.equal(x.requests.at(-1).pin,'other');assert.equal(x.effects.at(-1).kind,'copy');assert.equal(x.effects.at(-1).o.wc,other.view.webContents);
+});
+test('sleep and disable expire native pairing tickets without revoking the Home grant or interrupting handoff',async t=>{
+ const x=await setup(t);x.origin='https://chatgpt.com';x.pendingPairId='chosen';
+ const wc=x.tab.view.webContents;wc.getURL=()=>x.origin+'/c/current';
+ let copied='',confirmed=0;
+ const grant={source:{wc},valid:()=>true,access:{status:()=>({phase:'confirm'}),matchesPair:code=>code==='123456',confirm:()=>{confirmed++;return true;}}};
+ const pairing=createVoicePairing({current:()=>grant,clipboard:{readText:()=>copied,writeText:value=>{copied=value;}},read:async()=> '123456'});
+ x.pair=(kind,o)=>pairing.run(kind,o);x.pairReset=pairing.reset;
+ await x.enable();await x.wake();await x.command('Маус, скопируй код');
+ const resets=x.pairResets;
+ await x.command('Маус, голос','handoff');assert.equal(x.pairResets,resets);
+ await x.command('Маус, вставь код','handoff');assert.equal(confirmed,1);
+ await x.command('Маус, скопируй код','handoff');
+ await x.command('Маус, стоп','waiting');assert.equal(x.pairResets,resets+1);
+ await x.wake();await x.command('Маус, вставь код');
+ assert.equal(confirmed,1);assert.match(x.states.at(-1).message,/Сначала скажите/);
+ await x.command('Маус, скопируй код');
+ const beforeDisable=x.pairResets;
+ await x.request('disable');assert.equal(x.pairResets,beforeDisable+1);assert.equal(x.phase(),'off');
+ await x.enable();await x.wake();await x.command('Маус, вставь код');
+ assert.equal(confirmed,1);assert.match(x.states.at(-1).message,/Сначала скажите/);
+ // The same Home grant accepts a fresh copy/paste; stale clipboard text alone cannot confirm it.
+ await x.command('Маус, скопируй код');await x.command('Маус, вставь код');assert.equal(confirmed,2);
+ assert.equal(x.begins.length,0);assert.ok(x.effects.every(e=>e.kind==='voice'));
+});
+test('spoken connect leaves site voice once, waits for the text composer and sends one code request',async t=>{
+ const x=await setup(t);x.origin='https://chatgpt.com';x.tab.view.webContents.getURL=()=>x.origin+'/c/current';await x.enable();await x.wake();await x.command('Маус, голос','handoff');
+ let checks=0;x.action=kind=>kind==='voice'?{ok:true,handedOff:true}:kind==='ready'&&checks++===0?{ok:false,reason:'unavailable'}:{ok:true};
+ await x.command('Маус, дай код');assert.deepEqual(x.effects.map(e=>e.kind),['voice','endVoice','ready','ready','requestCode']);assert.equal(x.begins.length,1);assert.ok(!x.helpers[0].killed);
+ await x.command('Маус, голос','handoff');x.action=()=>({ok:false,message:'No unambiguous end-voice button'});const begins=x.begins.length;
+ await x.command('Маус, дай код','handoff');assert.equal(x.begins.length,begins);assert.equal(x.effects.at(-1).kind,'endVoice');
 });
 test('addressed voice command links the ChatGPT document to one request after a successful click',async t=>{
   const x=await setup(t),wc=x.tab.view.webContents;

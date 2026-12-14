@@ -43,6 +43,10 @@ globalThis.createMouseVoiceHome=({N,model:m,show,status})=>{
      <dt lang="ru">Маус, открой GPT</dt><dd id="voice-open"></dd>
      <dt lang="ru">Маус, активируйся</dt><dd id="voice-activate"></dd>
      <dt lang="ru">Маус, голос</dt><dd id="voice-chat"></dd>
+     <dt lang="ru">Маус, верни команды</dt><dd id="voice-return"></dd>
+     <dt lang="ru">Маус, дай код</dt><dd id="voice-pair"></dd>
+     <dt lang="ru">Маус, подключи весь Дом с управлением</dt><dd id="voice-connect"></dd>
+     <dt lang="ru">Маус, скопируй код · Маус, вставь код</dt><dd id="voice-pair-confirm"></dd>
      <dt lang="ru">Маус, стоп</dt><dd id="voice-standby"></dd>
     </dl>
     <p id="voice-more"></p>
@@ -100,10 +104,14 @@ globalThis.createMouseVoiceHome=({N,model:m,show,status})=>{
    'chatgpt-hint':text('По этой команде выбранная вкладка chatgpt.com получит разовый доступ к микрофону без подтверждения. Команду может произнести любой, кто рядом.','Allow one microphone request from the selected chatgpt.com tab per command without a prompt. Anyone nearby can say the command.'),
    resume:text('Снова слушать команды','Resume listening'),
    guide:text('Что сказать по-русски','What to say in Russian'),
-   wake:text('После приветствия начинайте каждую команду со слова «Маус». Паузы между командами не ограничены.','After the greeting, start each command with “Маус”. There is no idle timeout.'),
+   wake:text('Открывает сохранённый ChatGPT в 13-м окне и приветствует. Доступ к Дому включается отдельной командой. Каждую следующую команду начинайте со слова «Маус».','Opens your saved ChatGPT conversation in window 13 and greets you. Home access uses a separate command. Start each following command with “Маус”.'),
    open:text('Откройте нужный чат. Можно сказать «Маус, запусти Дипсик» или «Маус, открой ВК».','Choose a chat. You can also say “Маус, запусти Дипсик” or “Маус, открой ВК”.'),
    activate:text('В выбранном чате ИИ с пустым полем ввода Mouse отправит «Я дома. Поздоровайся и спроси, чем помочь.» Права на управление Домом задаются отдельно.','If the selected AI chat has no draft, Mouse sends “Я дома. Поздоровайся и спроси, чем помочь.” Home access is managed separately.'),
-   chat:text('Mouse приостановит распознавание и нажмёт кнопку голосового ввода в чате ИИ. Сервис сможет получать звук с микрофона.','Mouse pauses local recognition and presses the voice button in the AI chat. The service can then receive audio from your microphone.'),
+   chat:text('Нажимает кнопку голоса в чате и возобновляет локальные команды со словом «Маус». Микрофон сайта требует отдельного разрешения.','Presses the chat voice button and resumes local commands beginning with “Маус”. The site microphone has its own permission.'),
+   return:text('Возвращает режим команд Mouse и пытается завершить голосовой чат по его отдельной кнопке.','Returns to Mouse commands and tries the chat’s explicit end-voice button.'),
+   pair:text('Запрашивает код Mouse в ChatGPT. Сохраняет уже выданные права; для нового подключения предлагает чтение текущей комнаты. Пустую беседу начинает с приветствия.','Requests a Mouse code in ChatGPT. Keeps existing permissions; a new connection starts with read access to this room. Starts an empty conversation with a greeting.'),
+   connect:text('Явно включает доступ ко всему Дому с управлением на сеанс. Уже выданные права не расширяет. «Маус, подключи Дом» включает только чтение всего Дома.','Explicitly enables whole-Home control for the session. Does not expand an existing grant. “Маус, подключи Дом” enables read-only access to the whole Home.'),
+   'pair-confirm':text('Копирует только ожидаемый код подключения Mouse из последнего ответа ChatGPT и подтверждает его в Mouse. Не вставляет коды входа в сторонние поля.','Copies only the expected Mouse pairing code from ChatGPT’s latest response and confirms it in Mouse. Does not paste login codes into other fields.'),
    standby:text('Mouse снова ждёт фразу «Маус, я дома!». Чтобы выключить распознавание, скажите «Маус, выключи микрофон» или нажмите квадрат в верхней панели.','Mouse goes back to waiting for the wake phrase. To stop recognition, say “Маус, выключи микрофон” or press the square in the top bar.'),
    more:text('«Маус, сверни это» вернёт сетку окон. «Маус, сверни Дом» отправит весь браузер в Dock. Ещё примеры — «Маус, разверни второе окно», «Маус, сделай громче», «Маус, открой Телеграм в четвёртой комнате».','“Маус, сверни это” returns to the grid. “Маус, сверни Дом” minimises Mouse to the Dock. Try “Маус, разверни второе окно”, “Маус, сделай громче” or “Маус, открой Телеграм в четвёртой комнате”.'),
    'name-label':text('Как к вам обращаться?','What should Mouse call you?'),
@@ -147,7 +155,7 @@ globalThis.createMouseVoiceHome=({N,model:m,show,status})=>{
   const phases={
    off:text('Выключено','Off'),loading:text('Подготовка…','Starting…'),
    waiting:text('Жду фразу','On standby'),listening:text('Слушаю','Listening'),
-   speaking:text('Говорю','Speaking'),handoff:text('Голос в чате','Chat voice'),
+   speaking:text('Говорю','Speaking'),handoff:text('Голос чата · команды','Chat voice · commands'),
    paused:text('Пауза','Paused'),error:text('Ошибка','Error')
   };
   const caption=phases[phase]||phases.error;

@@ -1,6 +1,6 @@
 'use strict';
 globalThis.installMouseVoiceRoute=({N,m,tab,selected,openAI,openPage,activateDesktopTab,switchDesktop,
- leaves,setActive,layoutNow,canChangeView,returnToWindows,expandAI})=>{
+ leaves,setActive,layoutNow,canChangeView,returnToWindows,expandAI,prepareCompanion})=>{
  const usable=t=>!!t&&!t.previewOf&&!t.internal;
  const urlOf=t=>{try{const u=new URL(t.url);if(!u.username&&!u.password)return u;}catch{}};
  const origin=t=>urlOf(t)?.origin||'';
@@ -15,7 +15,8 @@ globalThis.installMouseVoiceRoute=({N,m,tab,selected,openAI,openPage,activateDes
    !document.querySelector('dialog[open]')&&(!canChangeView||canChangeView());
   let id='',success=false,missing=false;
   try{
-   if(!ok()||!['room','open','select','focus','grid','locate'].includes(q.kind))return;
+   if(!ok()||!['room','open','select','focus','grid','locate','companion'].includes(q.kind))return;
+   if(q.kind==='companion'&&(q.room!==undefined||q.slot!==undefined||q.origin!==undefined||q.pin))return;
    if(q.slot!==undefined&&(!Number.isInteger(q.slot)||q.slot<1||q.slot>12))return;
    if(q.origin!==undefined&&(!q.origin||new URL(q.origin).origin!==q.origin||!q.origin.startsWith('https://')))return;
    const url=q.kind==='open'?new URL(q.url):null;
@@ -36,7 +37,26 @@ globalThis.installMouseVoiceRoute=({N,m,tab,selected,openAI,openPage,activateDes
    if(q.slot&&!slot)return;
    const matches=t=>usable(t)&&(!q.pin||t.id===q.pin)&&(!q.origin||origin(t)===q.origin)&&
     (!q.music||vkMusic(t))&&(!slot||slot===pane()&&m.slots[slot]===t.id);
-   if(q.kind==='room'){
+   if(q.kind==='companion'){
+    const chat=t=>usable(t)&&t.lane==='side'&&origin(t)==='https://chatgpt.com';
+    const existing=chat(tab(m.aiId))?tab(m.aiId):chat(tab(m.aiSessions?.['https://chatgpt.com/']))?tab(m.aiSessions['https://chatgpt.com/']):null;
+    const choices=m.state.tabs.filter(chat);
+    if(!existing&&choices.length>1)return;
+    id=existing?.id||choices[0]?.id||'';
+    if(!id&&tab(m.aiSessions?.['https://chatgpt.com/']))return;
+    await prepareCompanion?.();
+    if(!current())return;
+    if(!grid())await returnToWindows();
+    if(!current()||!grid())return;
+    if(id){if(!chat(tab(id)))return;await activateDesktopTab({desk,id});}
+    else{
+     // openAI reuses its saved service session. Never pass fromAddress or
+     // navigate an existing chat to the service home page.
+     await openAI('https://chatgpt.com/');id=m.aiId;
+    }
+    if(!current())return;
+    await layoutNow?.();success=current()&&chat(tab(id))&&m.aiId===id&&visible(id);
+   }else if(q.kind==='room'){
     success=true;
    }else if(q.kind==='grid'){
     id=expanded()||selected()?.id||'';

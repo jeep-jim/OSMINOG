@@ -58,7 +58,7 @@ test('Voice UI requires opt-in, shows actual phases, resumes after chat and stop
  assert.equal(await indicator.isVisible(),false);assert.equal(await toggle.isChecked(),false);
  assert.ok(await page.evaluate(()=>calls.every(c=>c.action==='state')));
  await page.click('#voice-guide');
- for(const phrase of ['Маус, я дома!', 'Маус, сверни это','Маус, активируйся','Маус, голос','Маус, стоп'])assert.ok((await page.innerText('#mouse-voice-home details')).includes(phrase));
+ for(const phrase of ['Маус, я дома!', 'Маус, сверни это','Маус, активируйся','Маус, голос','Маус, стоп','Маус, верни команды','Маус, дай код','Маус, подключи весь Дом с управлением','Маус, вставь код'])assert.ok((await page.innerText('#mouse-voice-home details')).includes(phrase));
  await page.click('#voice-guide');
  await page.evaluate(()=>window.failure='Нет доступа к микрофону.');
  await toggle.click();
@@ -75,7 +75,7 @@ test('Voice UI requires opt-in, shows actual phases, resumes after chat and stop
  await page.evaluate(()=>push({...state,phase:'listening'}));
  assert.equal(await page.inputValue('#voice-name'),'Мой выбор');
  assert.equal(await page.innerText('#voice-phase'),'Слушаю');
- await page.evaluate(()=>push({...state,phase:'handoff'}));await page.click('#voice-resume');
+ await page.evaluate(()=>push({...state,phase:'handoff'}));assert.match(await page.innerText('#voice-phase'),/команды/);await page.click('#voice-resume');
  assert.equal(await page.evaluate(()=>calls.at(-1).action),'resume');
  assert.equal(await page.innerText('#voice-phase'),'Жду фразу');
  await page.press('#voice-enable','Escape');await page.waitForSelector('#mouse-voice-home',{state:'hidden'});

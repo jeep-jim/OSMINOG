@@ -37,6 +37,10 @@ function commands({apps=[],providers=[]}={}){
  put({kind:'disable'},'выключи микрофон');
  put({kind:'activate'},'активируйся','активируй ся','активируй чат');
  put({kind:'voice'},'голос','включи голос');
+ put({kind:'commands'},'верни команды','верни голосовые команды','выключи голосовой чат');
+ put({kind:'connect',scope:'room'},'дай код','дай код подключения','подключи комнату');
+ put({kind:'connect',scope:'home'},'подключи дом','подключи весь дом');
+ put({kind:'connect',scope:'home',control:true,session:true},'подключи весь дом с управлением');
  put({kind:'copy'},'скопируй код');
  put({kind:'paste'},'вставь в поле','вставь код');
  put({kind:'minimize'},'сверни дом','сверни маус','сверни браузер','сверни дом в док');

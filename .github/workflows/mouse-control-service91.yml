@@ -1,0 +1,334 @@
+name: Mouse Control 91 — preserve owner and deploy read-only access
+on:
+  push:
+    branches: ['mouse/control-service91-20261214']
+    paths: ['.github/workflows/mouse-control-service91.yml', 'services/mouse-identity/**']
+permissions:
+  contents: read
+concurrency:
+  group: mouse-645-services
+  cancel-in-progress: false
+jobs:
+  service-tests:
+    outputs:
+      bundle_sha: ${{ steps.bundle.outputs.sha256 }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - name: Real SQLite, account proofs, HTTP limits and production STUN
+        run: node --test --test-concurrency=2 services/mouse-identity/test/*.test.cjs desktop/mouse-account-*.test.cjs desktop/mouse-flash-accounts.test.cjs desktop/mouse-password-account.test.cjs desktop/mouse-avatar-native.test.cjs desktop/mouse-config-sync.test.cjs desktop/mouse-profile-context.test.cjs tools/test-mouse-flash-broker.cjs tools/test-mouse-flash-stun-service.cjs
+      - name: Reject foreign service units and incomplete public readiness
+        run: python3 -B -m unittest discover -s infra/mouse-services -p 'test_*65*.py' -v
+      - name: Validate complete isolated service bundle without real accounts or credentials
+        id: bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          bundle="$RUNNER_TEMP/mouse-services.tar.gz"
+          python3 -B infra/mouse-services/make-bundle.py --source "$GITHUB_SHA" --node "$(command -v node)" --persistent-device-sessions --output "$bundle"
+          python3 -I -B - "$bundle" "$GITHUB_SHA" <<'PY'
+          import hashlib, importlib.util, json, os, pathlib, subprocess, sys, tempfile
+          Path = pathlib.Path
+          bundle, source = Path(sys.argv[1]), sys.argv[2]
+          assert bundle.stat().st_size <= 100 * 1024 * 1024
+          spec = importlib.util.spec_from_file_location('installer', 'infra/mouse-services/install65-identity.py')
+          installer = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(installer)
+          with tempfile.TemporaryDirectory() as directory:
+              target = Path(directory) / 'release'
+              target.mkdir(mode=0o700)
+              manifest = installer.extract_bundle(bundle, target, source)
+              files = manifest['files']
+              modules = {str(f) for f in Path('services/mouse-identity').glob('*.cjs') if '.test.' not in f.name}
+              assert all('services/mouse-identity/' + name + '.cjs' in modules for name in
+                         ['control','operations','recommendations','service','main','http','avatar-catalog','connections'])
+              deps = {'desktop/mouse-account-proof.cjs', 'desktop/mouse-flash-identity.cjs', 'desktop/mouse-flash-crypto.js',
+                      'desktop/mouse-sync-schema.cjs', 'desktop/mouse/layout.js', 'desktop/mouse/appearance.js',
+                      'tools/mouse-flash-broker.cjs', 'tools/mouse-flash-stun-service.cjs', 'infra/mouse-services/configure-https.py'}
+              catalog = Path('shared/mouse-avatars/manifest.json')
+              assets = {str(catalog)} | {str(catalog.parent / x['path']) for x in json.loads(catalog.read_text())['items']}
+              assert set(files) == modules | deps | assets | {'runtime/bin/node'}
+              assert all(not Path(f).is_symlink() and hashlib.sha256(Path(f).read_bytes()).hexdigest() == files[f]['sha256']
+                         for f in modules | deps | assets)
+              node = target / 'runtime/bin/node'
+              # Isolated temporary instance. No sockets, real users, service directory or Control verifier.
+              data = Path(directory) / 'test-data'
+              env = {'MOUSE_ID_DATA_DIR': str(data)}
+              info = json.loads(subprocess.check_output([str(node), 'services/mouse-identity/main.cjs', '--init'],
+                                                       env=env, cwd=target, timeout=30))
+              assert info['persistentDeviceSessions'] == 1 and info['avatarPresets'] == 1
+              assert not (data / 'control-owner.json').exists() and not (data / 'owner-bootstrap.txt').exists()
+              subprocess.run([str(node), '-e', '''
+              const assert = require('node:assert/strict');
+              const {generateKeyPairSync} = require('node:crypto');
+              const {IdentityService} = require('./services/mouse-identity/service.cjs');
+              const {validateSyncState} = require('./desktop/mouse-sync-schema.cjs');
+              assert.equal(typeof validateSyncState,'function');
+              const s = new IdentityService({directory:process.env.MOUSE_ID_DATA_DIR+'-check',issuerPrivateKey:generateKeyPairSync('ed25519').privateKey});
+              assert.equal(s.control.verifier, null);
+              assert.equal(s.get('SELECT status FROM accounts WHERE id=1').status,'reserved');
+              assert.deepEqual(s.recommendations.public('*'),{country:'*',scope:'*',revision:0,tiles:[]});
+              assert.equal(s.operations.blocked(1),true);
+              s.close();
+              '''], env=env, cwd=target, timeout=30, check=True)
+              print('Validated',len(files),'release members and a clean ID 1 reservation')
+          PY
+          printf 'sha256=%s\n' "$(sha256sum "$bundle" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mouse-control91-identity-reviewed-bundle
+          path: ${{ runner.temp }}/mouse-services.tar.gz
+          retention-days: 7
+  own-identity-service:
+    needs: service-tests
+    if: github.repository == 'jeep-jim/OSMINOG' && github.ref == 'refs/heads/mouse/control-service91-20261214'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    environment: osminog-reg
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: mouse-control91-identity-reviewed-bundle
+          path: ${{ runner.temp }}
+      - name: Preserve the active owner and upgrade only the Mouse identity user service
+        env:
+          EXPECTED_BUNDLE_SHA: ${{ needs.service-tests.outputs.bundle_sha }}
+          SSH_PRIVATE_KEY: ${{ secrets.OSMINOG_REG_SSH_KEY }}
+          SSH_USER: ${{ vars.OSMINOG_REG_SSH_USER }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test "${SSH_USER:-osminog}" = osminog
+          test -n "$SSH_PRIVATE_KEY"
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$EXPECTED_BUNDLE_SHA" =~ ^[0-9a-f]{64}$ ]]
+          bundle_sha=$(sha256sum "$RUNNER_TEMP/mouse-services.tar.gz" | cut -d ' ' -f 1)
+          test "$bundle_sha" = "$EXPECTED_BUNDLE_SHA"
+          key=$(mktemp); hosts=$(mktemp)
+          trap 'rm -f "$key" "$hosts" "$RUNNER_TEMP/control91-deploy.py"' EXIT
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$key"
+          unset SSH_PRIVATE_KEY
+          ssh-keygen -y -f "$key" >/dev/null
+          printf '%s\n' '151.248.113.177 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAwiP6mOUcqHc5+Xvih7YY0Ikc7TyNsIoLoFTVx1JcSV' > "$hosts"
+          ssh_args=(-i "$key" -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=12 -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$hosts" -o ServerAliveInterval=15 -o ServerAliveCountMax=2)
+          baseline='195c5a9a2b0416c8bd27c9d268cf19e78c089d5e'
+          installer_sha=$(sha256sum infra/mouse-services/install65-identity.py | cut -d ' ' -f 1)
+          remote="/opt/osminog/mouse-identity65-install-$GITHUB_SHA.py"
+          wrapper="/opt/osminog/mouse-control91-deploy-$GITHUB_SHA.py"
+          cat > "$RUNNER_TEMP/control91-deploy.py" <<'PY'
+          import contextlib, fcntl, hashlib, importlib.util, io, json, os, pathlib, pwd, re, signal, sqlite3, stat, subprocess, sys, time
+          Path = pathlib.Path
+          ROOT = Path('/opt/osminog/mouse-services')
+          BASELINE = '195c5a9a2b0416c8bd27c9d268cf19e78c089d5e'
+          PROBE = """const {Control}=require('./services/mouse-identity/control.cjs');
+          const c=new Control({issuerKeyId:process.argv[1],db:{exec(){}}},process.argv[2]);
+          try{if(!c.verifier)process.exitCode=1;else process.stdout.write('ACCEPTED');}finally{c.close();}"""
+          def need(value, code):
+              if not value:
+                  raise RuntimeError(code)
+          def owner_snapshot(m):
+              m.own_path(ROOT / 'identity', directory=True, private=True)
+              verifier = ROOT / 'identity/control-owner.json'
+              fd = os.open(verifier, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+              try:
+                  s = os.fstat(fd)
+                  need(stat.S_ISREG(s.st_mode) and s.st_nlink == 1 and s.st_uid == os.getuid() and
+                       stat.S_IMODE(s.st_mode) == 0o600 and 1 <= s.st_size <= 2048, 'CONTROL91_VERIFIER_UNSAFE')
+                  with os.fdopen(fd, 'rb', closefd=False) as stream:
+                      raw = stream.read(2049)
+                  need(len(raw) == s.st_size, 'CONTROL91_VERIFIER_SIZE')
+                  # The digest and ID 1 row remain in RAM on this server only.
+                  verifier_state = (s.st_dev, s.st_ino, s.st_uid, s.st_gid, s.st_mode, s.st_nlink,
+                                    s.st_size, s.st_mtime_ns, hashlib.sha256(raw).digest())
+                  del raw
+              finally:
+                  os.close(fd)
+              database = ROOT / 'identity/accounts.sqlite'
+              m.own_path(database, private=True)
+              with sqlite3.connect(database.as_uri() + '?mode=ro', uri=True) as db:
+                  db.execute('PRAGMA query_only=ON')
+                  db.execute('BEGIN')
+                  row = db.execute('SELECT status,name,avatar,avatar_hash,password_salt,password_hash,recovery_hash,'
+                                   'created_at,updated_at FROM accounts WHERE id=1').fetchone()
+                  marker = db.execute("SELECT value FROM meta WHERE key='control_owner_v1'").fetchone()
+                  need(row is not None and row[0] == 'active' and isinstance(row[1], str) and row[1] and
+                       all(x is None for x in row[2:7]) and marker == ('1',), 'CONTROL91_OWNER_NOT_ACTIVATED')
+                  for table in ('devices', 'sessions', 'registrations'):
+                      need(db.execute('SELECT count(*) FROM ' + table + ' WHERE account_id=1').fetchone()[0] == 0,
+                           'CONTROL91_OWNER_ORDINARY_CREDENTIALS')
+              return verifier_state, row, marker
+          def loader(m, source, issuer):
+              release = ROOT / 'releases' / source
+              p = subprocess.run([str(release / 'runtime/bin/node'), '-e', PROBE, issuer, str(ROOT / 'identity')],
+                                 cwd=release, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30)
+              need(p.returncode == 0 and p.stdout == b'ACCEPTED', 'CONTROL91_NATIVE_LOADER_REJECTED')
+          def interrupted(_signum, _frame):
+              raise RuntimeError('CONTROL91_INTERRUPTED')
+          def wait_running(m, source, units):
+              deadline = time.monotonic() + 15
+              while True:
+                  try:
+                      return m.verify_running_release(m.inspect(ROOT, units), source, ROOT, units)
+                  except (OSError, RuntimeError, ValueError):
+                      if time.monotonic() >= deadline:
+                          raise
+                      time.sleep(0.25)
+          def main():
+              source, bundle_sha, baseline, installer, installer_sha = sys.argv[1:]
+              need(os.getuid() != 0 and pwd.getpwuid(os.getuid()).pw_name == 'osminog', 'CONTROL91_OWN_USER_REQUIRED')
+              need(baseline == BASELINE and re.fullmatch('[a-f0-9]{40}', source) and
+                   re.fullmatch('[a-f0-9]{64}', bundle_sha) and re.fullmatch('[a-f0-9]{64}', installer_sha), 'CONTROL91_ARGUMENTS')
+              os.umask(0o077)
+              script = Path(installer)
+              need(script == Path('/opt/osminog/mouse-identity65-install-' + source + '.py'), 'CONTROL91_INSTALLER_PATH')
+              s = script.lstat()
+              need(stat.S_ISREG(s.st_mode) and s.st_nlink == 1 and s.st_uid == os.getuid() and
+                   stat.S_IMODE(s.st_mode) == 0o600 and hashlib.sha256(script.read_bytes()).hexdigest() == installer_sha,
+                   'CONTROL91_INSTALLER_CHANGED')
+              spec = importlib.util.spec_from_file_location('installer91', script)
+              m = importlib.util.module_from_spec(spec)
+              spec.loader.exec_module(m)
+              m.own_path(ROOT, directory=True)
+              units = Path(pwd.getpwuid(os.getuid()).pw_dir) / '.config/systemd/user'
+              lock = os.open(ROOT / 'identity65-deploy.lock', os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+              try:
+                  m.own_path(ROOT / 'identity65-deploy.lock', private=True)
+                  fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                  before = m.verify_running_release(m.inspect(ROOT, units), baseline, ROOT, units)
+                  protected = owner_snapshot(m)
+                  loader(m, baseline, before['public']['issuerKeyId'])
+                  unit = units / 'mouse-identity.service'
+                  previous_unit = unit.read_bytes()
+                  print('CONTROL91_ACTIVE_OWNER_VERIFIED', flush=True)
+                  signal.signal(signal.SIGTERM, interrupted)
+                  signal.signal(signal.SIGHUP, interrupted)
+                  try:
+                      # Retain installer backup/rollback; never emit its full snapshots.
+                      with contextlib.redirect_stdout(io.StringIO()):
+                          m.deploy(source, bundle_sha, ROOT, units)
+                      after = m.verify_running_release(m.inspect(ROOT, units), source, ROOT, units)
+                      need(owner_snapshot(m) == protected, 'CONTROL91_OWNER_STATE_CHANGED')
+                      need(before['current'] == after['current'], 'CONTROL91_SHARED_RELEASE_CHANGED')
+                      need(all(before['public'][key] == after['public'][key] for key in
+                               ('registryId', 'issuerKeyId', 'serverPublicKey')), 'CONTROL91_ISSUER_CHANGED')
+                      need(all(before['units'][key] == after['units'][key] for key in
+                               ('mouse-flash-broker', 'mouse-flash-stun')), 'CONTROL91_TRANSPORT_CHANGED')
+                      loader(m, source, after['public']['issuerKeyId'])
+                      with sqlite3.connect((ROOT / 'identity/accounts.sqlite').as_uri() + '?mode=ro', uri=True) as db:
+                          db.execute('PRAGMA query_only=ON')
+                          need('can_view_control' in {x[1] for x in db.execute('PRAGMA table_info(mouse_rights)')},
+                               'CONTROL91_VIEW_GRANT_MIGRATION_MISSING')
+                  except BaseException:
+                      # Post-check failure also restores code, never a verifier or database.
+                      restored = False
+                      try:
+                          try:
+                              need(unit.read_bytes() == previous_unit, 'CONTROL91_PREVIOUS_UNIT_REQUIRED')
+                              wait_running(m, baseline, units)
+                          except BaseException:
+                              m.atomic_private(unit, previous_unit)
+                              m.systemctl('daemon-reload')
+                              m.systemctl('restart', 'mouse-identity.service')
+                              wait_running(m, baseline, units)
+                          restored = True
+                      finally:
+                          print('CONTROL91_CODE_ROLLBACK ' + ('VERIFIED' if restored else 'FAILED'), flush=True)
+                      raise
+                  print('CONTROL91_INSTALLED ' + json.dumps({'source':source, 'previous':baseline, 'bundleSHA256':bundle_sha,
+                      'verifiedFiles':after['identityVerifiedFiles'], 'backupCreated':True, 'databaseRestored':False,
+                      'ownerPreserved':True, 'verifierPreserved':True, 'loaderVerified':True, 'ownerLoginVerified':False,
+                      'issuerPreserved':True, 'registryPreserved':True, 'brokerRestarted':False, 'stunRestarted':False,
+                      'viewGrantMigration':True}), flush=True)
+              finally:
+                  os.close(lock)
+          if __name__ == '__main__':
+              try:
+                  main()
+              except BaseException as e:
+                  code = str(e) if isinstance(e, RuntimeError) and re.fullmatch('CONTROL91_[A-Z_]+', str(e)) else 'CONTROL91_INSTALL_FAILED'
+                  print(code, file=sys.stderr)
+                  sys.exit(1)
+          PY
+          wrapper_sha=$(sha256sum "$RUNNER_TEMP/control91-deploy.py" | cut -d ' ' -f 1)
+          upload_script() {
+            local path="$1" sha="$2" input="$3"
+            ssh "${ssh_args[@]}" osminog@151.248.113.177 "set -e; umask 077; test \"\$(id -un)\" = osminog; test \"\$(id -u)\" -ne 0; test ! -L /opt/osminog; test ! -L '$path'; temporary=\$(mktemp '/opt/osminog/.mouse-control91-XXXXXXXX'); trap 'rm -f \"\$temporary\"' EXIT; cat > \"\$temporary\"; printf '%s  %s\\n' '$sha' \"\$temporary\" | sha256sum --check --status; chmod 600 \"\$temporary\"; mv -T \"\$temporary\" '$path'" < "$input"
+          }
+          upload_script "$remote" "$installer_sha" infra/mouse-services/install65-identity.py
+          upload_script "$wrapper" "$wrapper_sha" "$RUNNER_TEMP/control91-deploy.py"
+          timeout 480 ssh "${ssh_args[@]}" osminog@151.248.113.177 "python3 -I -B '$wrapper' '$GITHUB_SHA' '$bundle_sha' '$baseline' '$remote' '$installer_sha'" < "$RUNNER_TEMP/mouse-services.tar.gz" > "$RUNNER_TEMP/mouse-control91-install.txt"
+          python3 -I -B - "$RUNNER_TEMP" "$GITHUB_SHA" "$bundle_sha" "$baseline" <<'PY'
+          import json, pathlib, sys
+          root = pathlib.Path(sys.argv[1])
+          rows = [json.loads(line.split(' ',1)[1]) for line in (root / 'mouse-control91-install.txt').read_text().splitlines()
+                  if line.startswith('CONTROL91_INSTALLED ')]
+          assert len(rows) == 1
+          result = rows[0]
+          assert result['source'] == sys.argv[2] and result['bundleSHA256'] == sys.argv[3] and result['previous'] == sys.argv[4]
+          assert all(result[key] is True for key in ('backupCreated','ownerPreserved','verifierPreserved','loaderVerified',
+                     'issuerPreserved','registryPreserved','viewGrantMigration'))
+          assert all(result[key] is False for key in ('databaseRestored','ownerLoginVerified','brokerRestarted','stunRestarted'))
+          (root / 'mouse-control91-install.json').write_text(json.dumps(result))
+          print('CONTROL91_INSTALL_VERIFIED', result['source'])
+          PY
+      - name: Check public information, recommendations and anonymous owner and viewer denial
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          python3 -I -B - "$RUNNER_TEMP/mouse-control91-http.json" <<'PY'
+          import importlib.util, json, pathlib, urllib.error, urllib.request, sys
+          spec = importlib.util.spec_from_file_location('public_probe', 'infra/mouse-services/public-probe.py')
+          m = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(m)
+          base = 'https://mouse.black/v1/accounts'
+          def request(method, path):
+              body = b'{}' if method in ('POST','PUT') else None
+              q = urllib.request.Request(base + path, data=body, method=method,
+                    headers={'Content-Type':'application/json'} if body else {})
+              try:
+                  response = urllib.request.urlopen(q, timeout=20)
+              except urllib.error.HTTPError as error:
+                  response = error
+              with response:
+                  assert response.geturl() == base + path
+                  raw = response.read(1048577)
+                  assert len(raw) <= 1048576
+                  return response.status, json.loads(raw)
+          status, info = request('GET','/info')
+          assert status == 200 and info['serverPublicKey'] == m.PIN and info['persistentDeviceSessions'] == 1
+          status, tiles = request('GET','/recommendations/global')
+          assert status == 200 and tiles['country'] == tiles['scope'] == '*' and type(tiles['revision']) is int and tiles['revision'] >= 0
+          assert isinstance(tiles['tiles'], list) and set(tiles) == {'country','scope','revision','tiles'}
+          results = {'info':200, 'pinnedIssuerMatches':True, 'globalRecommendations':200, 'anonymous':{}}
+          for prefix in ('/control','/control-view'):
+              for method, path in [('GET','/dashboard'),('GET','/overview'),('POST','/user'),
+                                   ('PUT','/profile'),('POST','/operate'),('POST','/revoke-others'),
+                                   ('GET','/recommendations/global')]:
+                  status, result = request(method, prefix + path)
+                  assert status == 401 and result == {'error':'AUTH_REQUIRED'}
+                  results['anonymous'][method + ' ' + prefix + path] = status
+          pathlib.Path(sys.argv[1]).write_text(json.dumps(results))
+          print('CONTROL91_PUBLIC_AND_ANONYMOUS_CHECKS_PASSED')
+          PY
+      - name: Record public HTTPS and direct UDP reachability without account mutations
+        run: python3 -B infra/mouse-services/public-probe.py --require-ready --require-connections --require-avatars --require-persistent-device-sessions --output "$RUNNER_TEMP/mouse-services-public-probe.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mouse-control91-identity-public-receipt
+          path: |
+            ${{ runner.temp }}/mouse-control91-install.json
+            ${{ runner.temp }}/mouse-control91-http.json
+            ${{ runner.temp }}/mouse-services-public-probe.json
+          if-no-files-found: ignore

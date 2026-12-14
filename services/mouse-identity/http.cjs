@@ -38,7 +38,8 @@ function clientContext(req, {trustLoopbackProxy, allowInsecureLoopback}) {
 }
 function bodyLimit(route) {
   if (route === 'PUT /v1/accounts/sync') return SYNC_BODY_LIMIT;
-  if (['POST /v1/accounts/register', 'POST /v1/accounts/claim-owner', 'PUT /v1/accounts/profile'].includes(route)) return AVATAR_BODY_LIMIT;
+  if (['POST /v1/accounts/register', 'PUT /v1/accounts/profile'].includes(route)) return AVATAR_BODY_LIMIT;
+  if (route !== 'POST /v1/accounts/control/login' && /^(?:POST|PUT) \/v1\/accounts\/control\//.test(route)) return 64 * 1024;
   if (route === 'POST /v1/accounts/flash/invitations' || route === 'POST /v1/accounts/connections/requests'
     || /^POST \/v1\/accounts\/connections\/requests\/[A-Za-z0-9_-]{43}\/decision$/.test(route)) return 20 * 1024;
   return DEFAULT_BODY_LIMIT;
@@ -95,16 +96,59 @@ async function dispatch(service, route, req, body, context) {
     case 'GET /v1/accounts/info': return service.info();
     case 'POST /v1/accounts/challenge': return service.challenge(body, context);
     case 'POST /v1/accounts/register': return service.register(body, context);
-    case 'POST /v1/accounts/claim-owner': return service.register(body, context, {owner: true});
+    case 'POST /v1/accounts/control/login': return service.control.login(body, context);
     case 'POST /v1/accounts/login': return service.login(body, context);
     case 'POST /v1/accounts/recover': return service.recover(body, context);
     case 'POST /v1/accounts/refresh': return service.refresh(body, context);
     default: break;
   }
+  const tiles = /^(GET|POST|PUT) \/v1\/accounts\/(control\/)?recommendations\/(global|[a-z]{2})(\/click)?$/.exec(route);
+  const country = tiles && (tiles[3] === 'global' ? '*' : tiles[3].toUpperCase());
+  if (tiles && !tiles[2]) {
+    if (tiles[1] === 'GET' && !tiles[4]) return service.recommendations.public(country);
+    if (tiles[1] === 'POST' && tiles[4]) return service.recommendations.click(country, body, context);
+    fail('NOT_FOUND', 404);
+  }
   const authorization = oneHeader(req, 'authorization');
   if (typeof authorization !== 'string' || !/^Bearer [A-Za-z0-9_-]{43}$/.test(authorization)) fail('AUTH_REQUIRED', 401);
+  if (req.url.startsWith('/v1/accounts/control/')) {
+    const session = service.control.authenticate(authorization.slice(7), context);
+    switch (route) {
+      case 'GET /v1/accounts/control/overview': return service.operations.overview();
+      case 'POST /v1/accounts/control/user': return service.operations.user(body);
+      case 'POST /v1/accounts/control/operate': return service.operations.operate(body, session);
+      case 'GET /v1/accounts/control/dashboard': return service.control.dashboard(session);
+      case 'PUT /v1/accounts/control/profile': return service.control.rename(session, body);
+      case 'POST /v1/accounts/control/revoke-others': return service.control.revokeOthers(session, body);
+      case 'POST /v1/accounts/control/logout': return service.control.logout(session, body);
+    }
+    if (tiles && !tiles[4]) {
+      if (tiles[1] === 'GET') return service.recommendations.read(country);
+      if (tiles[1] === 'PUT') return service.transaction(() => {
+        const reply = service.recommendations.edit(country, body);
+        service.control.audit('recommendations');
+        return reply;
+      });
+    }
+    fail('NOT_FOUND', 404);
+  }
   const auth = service.authenticate(authorization.slice(7), context);
+  if (req.url.startsWith('/v1/accounts/control-view/')) {
+    // This is ordinary account authorization plus a fresh persisted grant.
+    // A view grant never creates an owner token or reaches owner mutations.
+    service.operations.requireView(auth);
+    switch (route) {
+      case 'GET /v1/accounts/control-view/dashboard': return service.control.viewDashboard(auth);
+      case 'GET /v1/accounts/control-view/overview': return service.operations.overview();
+      case 'POST /v1/accounts/control-view/user': return service.operations.user(body);
+    }
+    const viewTiles = /^GET \/v1\/accounts\/control-view\/recommendations\/(global|[a-z]{2})$/.exec(route);
+    if (viewTiles) return service.recommendations.read(viewTiles[1] === 'global' ? '*' : viewTiles[1].toUpperCase());
+    if (req.method !== 'GET') fail('CONTROL_READ_ONLY',403);
+    fail('NOT_FOUND',404);
+  }
   switch (route) {
+    case 'GET /v1/accounts/benefits': return service.operations.benefits(auth);
     case 'GET /v1/accounts/me': return service.me(auth);
     case 'GET /v1/accounts/avatars': return service.avatars(auth);
     case 'PUT /v1/accounts/profile': return service.updateProfile(auth, body);

@@ -47,7 +47,7 @@ function dom(){
  document.body.innerHTML='<main id="workspace"></main><button id="settings-button"></button><dialog id="settings-dialog"><header></header><div class="dialog-content"></div></dialog>';
  return document;
 }
-function fixture({home,settings={},readState,settingsSet,profile,account,openFlash,withoutAdBlock=false,withAvatarPicker=false,appearance=MouseAppearance.DEFAULTS}={}){
+function fixture({home,settings={},readState,settingsSet,profile,account,openFlash,action=()=>{},withoutAdBlock=false,withAvatarPicker=false,appearance=MouseAppearance.DEFAULTS}={}){
  const document=dom(),model={theme:'dark',locale:'ru',appearance:MouseAppearance.normalize(appearance),tree:MouseLayout.preset(1),aiWidth:300,privateMode:false,controlSettings:{...settings}},calls=[],toneCalls=[],errors=[],stored=new Map(),storage={getItem:key=>stored.get(key)||null,setItem:(key,value)=>stored.set(key,value)};let changed;
  const N={version:'6.0.38',platform:'darwin',zoom:async()=>({factor:1}),update:async()=>({phase:'idle'}),archive:async()=>({enabled:false,count:0}),import:async()=>({bookmarksCount:0,passwords:{available:true,count:0}}),onZoom(){},onUpdate(){},onSettings(){},onLibrary(){},settings:async(action,args)=>{calls.push({action,args:{...args}});if(settingsSet)return settingsSet(action,args);return{...model.controlSettings,...args};}};
  if(home){model.homeAccessEnabled=home.enabled;N.platform=home.platform||'darwin';N.homeAccess=async()=>{};N.onHomeAccess=()=>{};}
@@ -58,7 +58,7 @@ function fixture({home,settings={},readState,settingsSet,profile,account,openFla
  // Exercise the shipped controller so synchronization is not reimplemented by
  // the fixture. Native pages and geometry have their own installed-app gate.
  vm.runInContext(fs.readFileSync(path.join(__dirname,'mouse/browser.js'),'utf8').match(/ function setAppearance\(changes\)\{[^\n]+/)[0],context);
- const setAppearance=changes=>context.setAppearance(changes),ui=context.createMouseSettings({N,model,onHomeAccess:home?.change,refreshHomeAccess:home?.refresh,show:async dialog=>dialog.showModal(),action(){},setTheme(){},setLocale(){},setAppearance,changeLayout(){},applySide(){},save(){},zoom(){},onSidebar(){},status:message=>errors.push(message)});context.settingsUI=ui;
+ const setAppearance=changes=>context.setAppearance(changes),ui=context.createMouseSettings({N,model,onHomeAccess:home?.change,refreshHomeAccess:home?.refresh,show:async dialog=>dialog.showModal(),action,setTheme(){},setLocale(){},setAppearance,changeLayout(){},applySide(){},save(){},zoom(){},onSidebar(){},status:message=>errors.push(message)});context.settingsUI=ui;
  function quickControls(){const container=document.createElement('div');container.innerHTML=context.MouseToneControls.markup('quick');document.body.append(container);const controls=context.MouseToneControls.create({container,prefix:'quick',model,setAppearance});context.toneUI=controls;return controls;}
  return{ui,model,calls,toneCalls,errors,document,storage,quickControls,click:selector=>{const target=document.querySelector(selector);for(const callback of document.querySelector('#settings-dialog').events.get('click')||[])callback({target});},$:selector=>document.querySelector(selector),emit:state=>changed(state),locale:value=>context.MouseLocale.apply(value)};
 }
@@ -125,6 +125,13 @@ test('settings open on a visible ad control and navigation isolates each categor
  assert.equal(f.$('[data-settings-section=scale]').hidden,false);
  assert.equal(f.$('[data-settings-section=capture]').hidden,true);
  f.ui.close();await f.ui.open();assert.equal(f.$('[data-settings-section=privacy]').hidden,false);
+});
+test('the Settings fullscreen action preserves the open panel; explicit privacy still closes it',async()=>{
+ const actions=[],f=fixture({action:name=>actions.push(name)});await f.ui.open();
+ f.click('[data-settings-action=fullscreen]');await Promise.resolve();
+ assert.equal(f.ui.isOpen(),true);assert.equal(f.$('#settings-dialog').open,true);assert.deepEqual(actions,['fullscreen']);
+ f.click('[data-settings-action=privacy]');await Promise.resolve();
+ assert.equal(f.ui.isOpen(),false);assert.equal(f.$('#settings-dialog').open,false);assert.deepEqual(actions,['fullscreen','privacy']);
 });
 test('global search finds familiar words, has an empty state and restores the chosen section',async()=>{
  const f=fixture();await f.ui.open();f.click('.settings-nav-item[data-settings-page=appearance]');

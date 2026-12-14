@@ -1068,3 +1068,35 @@ test('90 ordinary Google search explains AI Mode and grants no access',t=>{
   assert.equal(request(win,'state',opts).phase,'off');
  }
 });
+
+test('an explicit local voice connection preserves an existing grant and never grants on wake or invalid context',async()=>{
+ const {browser,chat}=fixture();let handle,bridge;
+ const win=Object.assign(new EventEmitter(),{isDestroyed:()=>false,webContents:Object.assign(new EventEmitter(),{isDestroyed:()=>false,send(){}})});
+ const powerMonitor=new EventEmitter();
+ const service=install({electron:{powerMonitor,ipcMain:{handle:(_,fn)=>{handle=fn;},removeHandler(){}}},win,browser,
+  trusted:e=>assert.equal(e,win),available:()=>true,transport:async(_session,signal,access)=>{bridge=access;await new Promise(resolve=>signal.addEventListener('abort',resolve,{once:true}));}});
+ try{
+  assert.equal(handle(win,'state',{}).phase,'off');assert.equal(bridge,undefined);
+  assert.equal((await service.voiceBegin({wc:chat})).ok,false);
+  assert.equal((await service.voiceBegin({wc:{},valid:()=>true})).ok,false);
+  assert.equal(bridge,undefined);
+  const initial=await service.voiceBegin({wc:chat,valid:()=>true});assert.equal(initial.ok,true);assert.equal(initial.phase,'waiting');
+  const before=handle(win,'state',{});assert.equal(before.scope,'room');assert.equal(before.control,false);
+  await service.voiceBegin({wc:chat,scope:'home',control:true,session:true,valid:()=>true});
+  const after=handle(win,'state',{});assert.equal(after.scope,'room');assert.equal(after.control,false,'A second command cannot silently expand an existing grant');
+  assert.equal((await bridge.run({name:'list_windows',binding:a})).failed,true,'A voice request alone is not a completed handshake');
+ }finally{service.dispose();}
+});
+
+test('explicit whole Home voice control begins a pending session without reading windows or changing ordinary account state',async()=>{
+ const {browser,chat}=fixture();let handle,bridge;
+ const win=Object.assign(new EventEmitter(),{isDestroyed:()=>false,webContents:Object.assign(new EventEmitter(),{isDestroyed:()=>false,send(){}})});
+ const service=install({electron:{powerMonitor:new EventEmitter(),ipcMain:{handle:(_,fn)=>{handle=fn;},removeHandler(){}}},win,browser,
+  trusted:e=>assert.equal(e,win),available:()=>true,transport:async(_session,signal,access)=>{bridge=access;await new Promise(resolve=>signal.addEventListener('abort',resolve,{once:true}));}});
+ try{
+  const result=await service.voiceBegin({wc:chat,scope:'home',control:true,session:true,valid:()=>true});
+  assert.equal(result.ok,true);assert.equal(result.phase,'waiting');
+  const state=handle(win,'state',{});assert.equal(state.scope,'home');assert.equal(state.control,true);assert.equal(state.mode,'session');assert.equal(state.unlimited,true);
+  assert.equal((await bridge.run({name:'list_windows',binding:a})).failed,true);
+ }finally{service.dispose();}
+});

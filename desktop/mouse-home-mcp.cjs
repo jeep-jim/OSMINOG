@@ -132,6 +132,7 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
   }
   const update=next=>{phase=next;emit();};
   const stop=()=>{end=0;phase='off';code=binding='';handles.clear();picked=[];telegram=[];};
+  const matchesPair=input=>usable()&&phase==='confirm'&&typeof input==='string'&&!!code&&input===code;
   const confirm=input=>{
     if(!usable()||phase!=='confirm')return false;
     if(typeof input!=='string'||!code||input!==code){
@@ -311,6 +312,6 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
     if(!usable()||signal?.aborted||(reply.eligible&&!reply.eligible()))return failure();
     return {text:reply.text,failed:reply.failed,...(reply.readHandles?{readHandles:reply.readHandles}:{})};
   }
-  return Object.freeze({run,confirm,stop,usable,status,refresh,selection,invoke,telegramWindows,telegramWindow,peerWindows,peerWindow,localOnly});
+  return Object.freeze({run,confirm,matchesPair,stop,usable,status,refresh,selection,invoke,telegramWindows,telegramWindow,peerWindows,peerWindow,localOnly});
 }
 module.exports={grant};
