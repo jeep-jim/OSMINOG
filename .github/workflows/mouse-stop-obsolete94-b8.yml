@@ -1,0 +1,23 @@
+name: Stop superseded Mouse94 source run
+on:
+  push:
+    branches: [mouse/stop-obsolete94-b8]
+    paths: ['.github/workflows/mouse-stop-obsolete94-b8.yml']
+permissions:
+  contents: read
+# Exact concurrency group of source b8/run49312363089. The completed source
+# is preserved in its descendant 5d; no latest-source or publisher group matches.
+concurrency:
+  group: mouse-macos-ui94-refs/heads/mouse/regression94-tests-b8c85d05a946288df52be5990c01d6a5feb871b8
+  cancel-in-progress: true
+jobs:
+  record:
+    if: github.repository == 'jeep-jim/OSMINOG' && github.ref == 'refs/heads/mouse/stop-obsolete94-b8' && github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Record the preserved replacement
+        run: |
+          echo 'Superseded source b8c85d05a946288df52be5990c01d6a5feb871b8 / run49312363089 cancelled.'
+          echo 'All corrections are preserved in descendant 5d999d0a26d56b0c675c8b682368cd7a9fffe537 / run49313651946.'
+          echo 'The current source branch and publication branches are unchanged.'
