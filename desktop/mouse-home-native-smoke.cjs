@@ -30,6 +30,21 @@ module.exports=async function run({app,win,browser,store,privateMode,homeAccess,
   for(const type of ['mouseDown','mouseUp'])shell.sendInputEvent({type,...point,button:'left',clickCount:1});
  };
  const state=()=>js('MouseNative.homeAccess("state",{})');
+ const enterPairCode=async(inputSelector,confirmSelector,value,label)=>{
+  try{
+   await hit(inputSelector);
+   await until(()=>js('(()=>{const n=document.querySelector('+JSON.stringify(inputSelector)+');return !!n&&document.activeElement===n&&!n.disabled&&n.checkVisibility({checkOpacity:true,checkVisibilityCSS:true});})()'),label+' native input focus');
+   await shell.insertText(value);
+   await until(()=>js('!document.querySelector('+JSON.stringify(confirmSelector)+').disabled'),label+' code entered');
+  }catch(error){
+   try{
+    const detail=await js('(()=>{const input=document.querySelector('+JSON.stringify(inputSelector)+'),confirm=document.querySelector('+JSON.stringify(confirmSelector)+');return {activeElementId:document.activeElement?.id||null,inputLength:input?.value.length??null,inputHidden:input?!input.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}):null,inputDisabled:input?.disabled??null,confirmDisabled:confirm?.disabled??null,rendererPhase:document.querySelector("#home-access")?.dataset.phase||null};})()');
+    const main=await state();
+    console.error('MOUSE_'+proofCode+'_PAIR_INPUT_DIAGNOSTIC '+JSON.stringify({...detail,mainPhase:main.phase,mainContextPairPhase:main.contextPairPhase||''}));
+   }catch{console.error('MOUSE_'+proofCode+'_PAIR_INPUT_DIAGNOSTIC unavailable');}
+   throw error;
+  }
+ };
  const absent=()=>js('!["api-open","api-key","provider","plan-open","plan-switch","draft-prepare","hub-text","hub-send","hub-peer","hub-start"].some(id=>document.querySelector("#home-access-"+id))');
  const wasOpen=await js('MouseTest.model.aiOpen');
  await js('MouseTest.settingsUI.open().then(()=>true)');
@@ -114,9 +129,7 @@ module.exports=async function run({app,win,browser,store,privateMode,homeAccess,
   assert.equal(pair.failed,false);
   const code=pair.text.match(/\b\d{6}\b/)?.[0];assert.ok(code);
   await until(()=>js('document.querySelector("#home-access-code")?.getClientRects().length>0'),'local pairing input');
-  await hit('#home-access-code');
-  await shell.insertText(code);
-  await until(()=>js('!document.querySelector("#home-access-confirm").disabled'),'native pairing text entered');
+  await enterPairCode('#home-access-code','#home-access-confirm',code,'primary pairing');
   await hit('#home-access-confirm');
   await until(async()=>{const value=await state();return value.phase==='connected'&&value.aiId===id&&value.control===true&&value.mode==='session'&&value.expiresAt>Date.now();},'confirmed native session grant');
   const granted=await state();assert.equal(granted.actions,0);assert.equal(granted.api,undefined);
@@ -164,8 +177,7 @@ module.exports=async function run({app,win,browser,store,privateMode,homeAccess,
    const contextCode=contextPair.text.match(/\b\d{6}\b/)?.[0];assert.ok(contextCode);
    await until(async()=>{const v=await state();return v.phase==='connected'&&v.contextPairPhase==='confirm'&&v.contextCount===1;},'new code while primary context stays connected');
    assert.equal((await bridge.access.run({name:'list_windows',binding})).failed,false);
-   await hit('#home-access-context-code');await shell.insertText(contextCode);
-   await until(()=>js('!document.querySelector("#home-access-context-confirm").disabled'),'additional code entered');
+   await enterPairCode('#home-access-context-code','#home-access-context-confirm',contextCode,'additional pairing');
    await hit('#home-access-context-confirm');
    await until(async()=>{const v=await state();return v.phase==='connected'&&v.contextCount===2&&v.contextPairPhase==='';},'both confirmed contexts retained');
    for(const caller of [binding,secondBinding,binding,secondBinding])assert.equal((await bridge.access.run({name:'list_windows',binding:caller})).failed,false);

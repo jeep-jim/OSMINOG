@@ -141,6 +141,80 @@ test('94 an additional context uses a separate explicit code and never toggles t
  assert.ok(f.calls.every(call=>!['enable','disable','confirm'].includes(call.action)));
 });
 
+test('94 Chromium keeps additional-context native input focused across reads and clears it on cancellation',
+ {skip:!process.env.PLAYWRIGHT_EXECUTABLE},async t=>{
+ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+ const host=await chromium.launch({executablePath:process.env.PLAYWRIGHT_EXECUTABLE,headless:true});
+ t.after(()=>host.close());
+ for(const width of [228,460]){
+  const page=await host.newPage({viewport:{width,height:620}});page.setDefaultTimeout(3500);
+  await page.route('**/*',route=>route.abort());
+  await page.setContent(`<!doctype html>
+   <style>*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;font:12px sans-serif;--text:#123;--bg:white;--line:#ddd;--accent:blue;--muted:#456}
+   #ai-chat-pane{display:flex;flex-direction:column;height:620px}button{font:inherit}</style>
+   <section id="ai-chat-pane"><div id="ai-slot"><div class="empty"></div></div></section>`);
+  await page.addStyleTag({content:fs.readFileSync(require.resolve('./mouse/home-access.css'),'utf8')});
+  await page.addScriptTag({content:source});
+  await page.evaluate(url=>{
+   const tab={id:'chat',lane:'side',url},model={aiOpen:true,aiId:'chat',homeConnectorConfigured:true,
+    locale:'ru',desktopId:'desk-1',state:{desktops:{items:[{id:'desk-1',name:'Моя комната'}]}}};
+   let native={phase:'connected',aiId:'chat',scope:'room',control:true,shell:true,mode:'session',minutes:60,
+    expiresAt:Date.now()+3600000,count:1,total:1,contextCount:1,contextLimit:4,contextPairPhase:'',telegramWindows:[]};
+   globalThis.contextOperations=[];
+   const N={platform:'darwin',version:'6.0.94',onHomeAccess:cb=>{globalThis.contextState=changes=>{
+    native={...native,...changes};cb(native);
+   };},homeAccess:async(action,args)=>{
+    if(action==='hub-state')return{activity:[]};
+    if(action==='state')return native;
+    contextOperations.push({action,args});
+    if(action==='context-begin')native={...native,contextPairPhase:'waiting'};
+    else if(action==='context-cancel')native={...native,contextPairPhase:''};
+    else if(action==='context-confirm'&&args.code==='012345')native={...native,contextPairPhase:'',contextCount:2};
+    else throw Error('Unexpected context fixture operation');
+    return native;
+   }};
+   createMouseHomeAccess({N,model,selected:()=>tab,layout(){}}).sync();
+  },initial);
+  const node=id=>page.locator('#home-access-'+id),code=node('context-code');
+  const enter=async text=>{
+   await code.scrollIntoViewIfNeeded();const box=await code.boundingBox();assert.ok(box);
+   await page.mouse.click(box.x+box.width/2,box.y+box.height/2);
+   assert.equal(await code.evaluate(el=>document.activeElement===el),true);
+   await page.keyboard.insertText(text);
+  };
+  await node('context-add').click();
+  await page.evaluate(()=>contextState({contextPairPhase:'confirm'}));
+  await enter('012');
+  for(const phase of ['reading','connected','reading','connected']){
+   await page.evaluate(phase=>contextState({phase}),phase);
+   assert.equal(await code.evaluate(el=>document.activeElement===el),true);
+   assert.equal(await code.inputValue(),'012');
+   assert.equal(await node('context-confirm').isDisabled(),true);
+   assert.equal(await node('switch').isChecked(),true);
+  }
+  await page.keyboard.insertText('345');
+  assert.equal(await code.inputValue(),'012345');
+  assert.equal(await node('context-confirm').isDisabled(),false);
+  await page.evaluate(()=>{contextState({phase:'reading'});contextState({phase:'connected'});});
+  assert.equal(await code.evaluate(el=>document.activeElement===el),true);
+  assert.equal(await code.inputValue(),'012345');
+  assert.equal(await node('context-confirm').isDisabled(),false);
+  await node('context-cancel').click();
+  await code.waitFor({state:'hidden'});assert.equal(await code.inputValue(),'');
+  assert.equal(await node('switch').isChecked(),true);
+  await node('context-add').click();
+  await page.evaluate(()=>contextState({contextPairPhase:'confirm'}));
+  assert.equal(await code.inputValue(),'');
+  await enter('012345');await node('context-confirm').click();
+  await code.waitFor({state:'hidden'});assert.equal(await code.inputValue(),'');
+  assert.match(await node('context-title').textContent(),/контекстов: 2/);
+  assert.equal(await node('switch').isChecked(),true);
+  assert.deepEqual(await page.evaluate(()=>contextOperations.map(op=>op.action)),
+   ['context-begin','context-cancel','context-begin','context-confirm']);
+  await page.close();
+ }
+});
+
 test('hiding native views for an overlay does not revoke. Switching chats, changing rooms or closing AI revokes a pending grant',async()=>{
  for(const change of [f=>{f.tab.url='https://chatgpt.com/c/another';},f=>{f.model.aiOpen=false;},f=>{f.model.desktopId='desk-3';},f=>{f.tab.url='https://claude.ai/';}]){
   let complete;
