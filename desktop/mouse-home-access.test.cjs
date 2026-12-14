@@ -1100,3 +1100,83 @@ test('explicit whole Home voice control begins a pending session without reading
   assert.equal((await bridge.run({name:'list_windows',binding:a})).failed,true);
  }finally{service.dispose();}
 });
+
+function bindingFixture(t){
+ const f=fixture();let handle,bridge,reads=0;
+ const win=Object.assign(new EventEmitter(),{isDestroyed:()=>false,webContents:Object.assign(new EventEmitter(),{isDestroyed:()=>false,send(){}})});
+ f.page.executeJavaScriptInIsolatedWorld=async()=>{reads++;return {text:'Permitted fixture text',truncated:false};};
+ const service=install({electron:{powerMonitor:new EventEmitter(),ipcMain:{handle:(_,fn)=>{handle=fn;},removeHandler(){}}},win,browser:f.browser,
+  trusted:e=>assert.equal(e,win),available:()=>true,transport:async(_session,signal,access)=>{
+   bridge=access;await new Promise(resolve=>signal.addEventListener('abort',resolve,{once:true}));
+  }});
+ t.after(()=>service.dispose());
+ const shell=(action,extra={})=>handle(win,action,{...opts,...extra});
+ const run=(binding,name='list_windows',args={},signal)=>bridge.run({binding,name,args},signal);
+ return {...f,service,shell,run,get bridge(){return bridge;},get reads(){return reads;}};
+}
+
+test('92 an unpaired Voice-like context cannot adopt the text grant and returning to text needs no new pairing',async t=>{
+ const f=bindingFixture(t);
+ f.shell('enable',{control:true,mode:'session',minutes:5});
+ const pair=await f.run(a,'connect_mouse'),code=pair.text.match(/\d{6}/)[0];
+ assert.equal(f.shell('confirm',{code}).phase,'connected');
+ const baseline=f.shell('state'),windows=await f.run(a);
+ assert.equal(windows.failed,false);
+ for(const name of ['list_windows','read_window','window_controls','act_on_window','connect_mouse']){
+  // Same visible URL and invented context hints are not proof of the bound
+  // caller. A remote header adapter must supply the already-authorized binding.
+  const reply=await f.bridge.run({binding:b,name,args:{window:'w1',action:'click',target:'c1',value:'',binding:a,conversationId:f.chat.getURL()},
+   conversationId:f.chat.getURL(),headers:{'x-openai-conversation-id':a}});
+  assert.equal(reply.failed,true);assert.equal(reply.reason,'unbound_binding');
+  assert.doesNotMatch(reply.text,/\d{6}/);
+  for(const secret of [a,b,f.chat.getURL(),'Permitted fixture text'])assert.equal(JSON.stringify(reply).includes(secret),false);
+  assert.equal(f.reads,0);
+ }
+ const after=f.shell('state');
+ for(const field of ['phase','aiId','scope','ids','control','mode','expiresAt'])assert.deepEqual(after[field],baseline[field]);
+ assert.equal((await f.run(a)).text,windows.text);
+ assert.match((await f.run(a,'read_window',{window:'w1'})).text,/Permitted fixture text/);
+ assert.equal(f.reads,1);
+});
+
+test('92 missing context, pending confirmation, cancellation and ended access have distinct nonidentifying failures',async t=>{
+ const f=bindingFixture(t);f.shell('enable');
+ for(const binding of [undefined,'',a.slice(0,-1),'not-a-binding']){
+  const reply=await f.run(binding,'connect_mouse');
+  assert.equal(reply.reason,'invalid_binding');assert.equal(f.shell('state').phase,'waiting');
+ }
+ const pair=await f.run(a,'connect_mouse'),code=pair.text.match(/\d{6}/)[0];
+ assert.equal((await f.run(a)).reason,'pending_pair');
+ assert.equal(f.shell('state').phase,'confirm');assert.equal(f.reads,0);
+ assert.equal(f.shell('confirm',{code}).phase,'connected');
+ const cancelled=new AbortController();cancelled.abort();
+ assert.equal((await f.run(a,'read_window',{window:'w1'},cancelled.signal)).reason,'cancelled');
+ assert.equal(f.reads,0);assert.equal((await f.run(a)).failed,false);
+ const old=f.bridge;f.shell('disable');
+ const stopped=await old.run({binding:a,name:'read_window',args:{window:'w1'}});
+ assert.equal(stopped.reason,'inactive_grant');assert.equal(f.reads,0);
+ assert.equal(JSON.stringify(stopped).includes(a),false);
+});
+
+test('92 changing the external context requires owner switch-off and a new exact confirmation',async t=>{
+ const f=bindingFixture(t);f.shell('enable');
+ const first=await f.run(a,'connect_mouse');f.shell('confirm',{code:first.text.match(/\d{6}/)[0]});
+ assert.equal((await f.run(b,'connect_mouse')).reason,'unbound_binding');
+ assert.equal((await f.run(a)).failed,false);
+ f.shell('disable');f.shell('enable');
+ const second=await f.run(b,'connect_mouse'),code=second.text.match(/\d{6}/)[0];
+ assert.equal((await f.run(b)).reason,'pending_pair');
+ f.shell('confirm',{code:'not the confirmed code'});
+ assert.equal((await f.run(b)).reason,'pending_pair');assert.equal(f.reads,0);
+ assert.equal(f.shell('confirm',{code}).phase,'connected');
+ assert.equal((await f.run(a)).reason,'unbound_binding');
+ assert.equal((await f.run(b)).failed,false);
+ assert.equal(f.shell('state').scope,'selected');assert.deepEqual(f.shell('state').ids,['first']);
+});
+
+test('92 a local conversation pause is not reported as a missing Voice/Text binding',async t=>{
+ const f=await telegramSession(t);f.start();await flushTalk();
+ assert.equal(f.access.localOnly(),true);
+ const reply=await f.job('list_windows');
+ assert.equal(reply.reason,'relay_busy');assert.doesNotMatch(reply.text,/код|контекст/);
+});

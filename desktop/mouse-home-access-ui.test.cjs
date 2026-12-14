@@ -270,7 +270,7 @@ test('live availability includes zero, refreshes without granting new scope, and
  f.hooks.changed(active);
  assert.equal(f.$('count').hidden,false);
  assert.equal(f.$('count').textContent,'5 из 11');
- assert.equal(f.$('toggle').getAttribute('aria-label'),'Оркестрация');
+ assert.match(f.$('toggle').getAttribute('aria-label'),/Комната 3.*5 из 11/);
  assert.match(f.$('label').textContent,/Комната 3/);assert.match(f.$('count').title,/5 из 11/);
  f.hooks.changed({...active,phase:'reading',count:11});
  assert.equal(f.$('count').textContent,'11 из 11');
@@ -434,7 +434,7 @@ test('73 unlimited pairing and a live exchange follow the same panel. Stop revok
   assert.match($('status').textContent,/DeepSeek/);
   assert.match($('target').textContent,label);
   assert.equal($('count').textContent,'↑ 4');
-  assert.equal($('toggle').getAttribute('aria-label'),'Оркестрация');assert.match($('count').title,/Отправлено реплик — 4/);
+  assert.match($('toggle').getAttribute('aria-label'),/DeepSeek/);assert.match($('count').title,/Отправлено реплик — 4/);
   assert.match($('disclosure').textContent,/приостановлен/);
   assert.match($('help').textContent,/не прервёт разговор/);
   assert.doesNotMatch($('toggle').title,/Доступно окон/);
@@ -463,7 +463,7 @@ test('73 timed conversations keep their deadline. Peer labels and stop notices a
  f.hooks.changed({phase:'off',aiId:'chat',notice:'Чат закрыт <script>test</script>'});
  assert.equal($('options').hidden,true);assert.equal($('quick').hidden,true);
  assert.equal($('status').querySelector('script'),null);assert.match($('status').textContent,/Чат закрыт/);
- assert.equal($('toggle').title,'Оркестрация');
+ assert.match($('toggle').title,/Чат закрыт/);
  assert.equal($('switch').checked,false);assert.equal($('clock').hidden,true);
  $('toggle').dispatch('click');await flush();
  assert.equal($('status').textContent,'Показать мой Дом ИИ');
@@ -619,7 +619,7 @@ test('76 session actions need a separate opt-in, disclose consequences, preserve
  assert.equal($('status').textContent,'Без подтверждений');assert.match($('target').textContent,/Моя комната/);
  assert.equal($('stop').hidden,false);assert.equal($('clock').hidden,false);
  f.model.locale='en';f.hooks.locale();
- assert.equal($('toggle').getAttribute('aria-label'),'Orchestration');assert.equal($('status').textContent,'No prompts');
+ assert.match($('toggle').getAttribute('aria-label'),/No repeat approvals in Mouse/);assert.equal($('status').textContent,'No prompts');
  assert.match($('control-note').textContent,/on your behalf/);
  $('stop').dispatch('click');await flush();
  assert.deepEqual(f.calls.at(-1),{action:'disable',args:{aiId:'chat'}});
@@ -925,7 +925,7 @@ test('81 Telegram topic never crosses a receiver change and late confirmation ca
  assert.equal($('telegram-topic').value,'');assert.equal($('telegram-window').value,'');
 });
 
-test('81 Chromium keeps native Telegram controls inspectable in the unified orchestration panel',
+test('81 Chromium keeps native Telegram controls inspectable under the Home access header',
  {skip:!process.env.PLAYWRIGHT_EXECUTABLE},async t=>{
  const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
  const host=await chromium.launch({executablePath:process.env.PLAYWRIGHT_EXECUTABLE,headless:true});
@@ -965,7 +965,7 @@ test('81 Chromium keeps native Telegram controls inspectable in the unified orch
    await node(id).scrollIntoViewIfNeeded();const box=await node(id).boundingBox();
    assert.ok(box&&box.width>0&&box.x>=0&&box.x+box.width<=width+1&&box.height>0&&box.y+box.height<=620,id+' '+JSON.stringify(box));
   }
-  assert.equal(await node('label').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+  assert.equal(await node('head').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
   await node('end-dialog').click();
   assert.equal(await node('switch').isChecked(),true);
  }
@@ -1152,15 +1152,32 @@ test('86 messenger dropdown displays local icons, title and room, supports keybo
  assert.deepEqual(errors,[]);assert.deepEqual(requests,[]);
 });
 
-test('91 orchestration has one connection flow and progress without a peer or topic form',async()=>{
- const f=fixture({version:'6.0.91'});await flush();f.ui.reveal();await flush();
+test('92 the visible Home switch and one disclosure preserve pairing and progress without peer forms',async()=>{
+ const f=fixture({version:'6.0.92'});await flush();
+ assert.equal(f.$('status').textContent,'Показать мой Дом ИИ');
+ assert.equal(f.$('switch').parentElement,f.$('head'));
+ assert.equal(f.$('toggle').parentElement,f.$('head'));
+ assert.equal(f.$('switch').closest('#home-access-hub'),null);
+ assert.equal(f.$('head').hidden,false);assert.equal(f.$('hub').hidden,true);
+ assert.equal(f.$('switch').disabled,false);assert.equal(f.$('switch').checked,false);
+ assert.equal(f.$('toggle').getAttribute('aria-controls'),'home-access-hub');
+ assert.equal(f.$('toggle').getAttribute('aria-expanded'),'false');
+ assert.equal(f.$('heading'),null);assert.equal(f.$('access-choice'),null);
+ f.ui.reveal();await flush();
  for(const id of ['hub-peer','hub-topic','hub-start','hub-ai'])assert.equal(f.$(id),null);
  assert.match(f.$('hub-guide').textContent,/в чате ниже/);
  assert.equal(f.$('hub-progress').hidden,true,'Empty activity does not occupy the chat panel');
  assert.equal(f.$('switch').checked,false);
  assert.ok(!f.calls.some(c=>['enable','start-peer','select-peer'].includes(c.action)));
  f.toggle();await flush();assert.equal(f.calls.at(-1).action,'enable');
- assert.equal(f.calls.at(-1).args.control,false,'Opening Orchestration never enables control implicitly');
+ assert.equal(f.calls.at(-1).args.control,false,'Opening connection settings never enables control implicitly');
  f.hooks.changed({phase:'confirm',aiId:'chat'});assert.equal(f.$('pair').hidden,false);
  assert.equal(f.$('code').value,'');
+ f.hooks.changed({phase:'connected',aiId:'chat',scope:'home',control:true,mode:'session',unlimited:true,count:2,total:3});
+ assert.equal(f.$('hub').hidden,true);assert.equal(f.$('switch').checked,true);
+ const calls=f.calls.filter(c=>!['state','hub-state'].includes(c.action)).length;
+ f.$('toggle').dispatch('click');f.$('toggle').dispatch('click');f.ui.sync();await flush();
+ assert.equal(f.$('switch').checked,true);assert.equal(f.$('head').hidden,false);
+ assert.equal(f.calls.filter(c=>!['state','hub-state'].includes(c.action)).length,calls);
+ f.toggle();await flush();assert.equal(f.calls.at(-1).action,'disable');
 });

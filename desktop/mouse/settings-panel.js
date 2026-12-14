@@ -205,9 +205,9 @@ globalThis.createMouseSettings=({N,model:m,action,openPage,setTheme,setLocale,se
   const manager=$('#settings-orchestration');
   if(manager&&onOrchestration){
    manager.hidden=!enabled;manager.disabled=homeBusy;
-   manager.textContent=profileText('Оркестрация','Orchestration');
+   manager.textContent=profileText('Доступ ИИ к Дому','AI access to Home');
    manager.onclick=()=>{if(enabled&&!m.privateMode){close();onOrchestration();}};
-   $('#settings-home-hint').textContent=profileText('ИИ, собеседник, доступ к Дому и ход задач находятся в «Оркестрации» 13-го окна. Выключение завершит сеанс.','AI, the conversation partner, Home access and progress are in Orchestration in window 13. Turning off ends the session.');
+   $('#settings-home-hint').textContent=profileText('В 13-м окне выберите область и права, затем включите «Показать мой Дом ИИ» в шапке чата. Выключение завершит сеанс.','In window 13, choose the scope and permissions, then turn on “Show my Home to AI” in the chat header. Turning off ends the session.');
   }
   homeOpen.hidden=known?!enabled:typeof refreshHomeAccess!=='function';
   homeOpen.disabled=homeBusy||homeOpen.hidden;

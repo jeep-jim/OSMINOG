@@ -13,7 +13,7 @@ function fixture({lane='side',url='https://chat.deepseek.com/a/chat/s/test',side
  const model={aiOpen:true,aiId:'side',homeAccessEnabled:true,homeConnectorConfigured:false,homeSideWebAvailable:sideWeb,
   locale:'ru',desktopId:'desk-1',state:{desktops:{items:[{id:'desk-1',name:'Дом'}]}}};
  const tab={id:'side',lane,url},calls=[],hooks={},hub={activity:[],peer:null};
- const N={platform:'darwin',version:'6.0.91',onHomeAccess:cb=>hooks.event=cb,homeAccess:async(action,args)=>{
+ const N={platform:'darwin',version:'6.0.92',onHomeAccess:cb=>hooks.event=cb,homeAccess:async(action,args)=>{
   calls.push({action,args:structuredClone(args)});
   if(onCall){const result=await onCall(action,args);if(result!==undefined)return result;}
   if(action==='state')return {phase:'off',windows:[...peers,{id:'article',title:'Article',site:'example.org',room:'Дом',roomId:'desk-1'}]};
@@ -35,17 +35,18 @@ test('91 ordinary source windows have no access UI or per-window controller',asy
  assert.doesNotMatch(fs.readFileSync(require.resolve('./mouse/index.html'),'utf8'),/ai-switches\.(?:js|css)|src="orchestration\.js"|href="orchestration\.css"/);
  assert.doesNotMatch(fs.readFileSync(require.resolve('./mouse/browser.js'),'utf8'),/createMouseAISwitches|accessSwitches/);
 });
-test('91 any HTTPS AI in window 13 uses one disclosure and explicit web grant',async()=>{
+test('92 any HTTPS AI in window 13 keeps the Home switch in the header and an explicit web grant',async()=>{
  for(const url of ['https://chat.deepseek.com/a/chat/s/test','https://aistudio.google.com/prompts/test','https://custom-ai.example/chat/test']){
   const f=fixture({url});await tick();
-  assert.equal(f.$('heading').textContent,'Оркестрация');assert.equal(f.$('hub').hidden,true);
-  assert.equal(f.$('switch').closest('#home-access-hub'),f.$('hub'));
+  assert.equal(f.$('heading'),null);assert.equal(f.$('hub').hidden,true);
+  assert.equal(f.$('status').textContent,'Показать мой Дом ИИ');
+  assert.equal(f.$('switch').parentElement,f.$('head'));assert.equal(f.$('switch').closest('#home-access-hub'),null);
   assert.equal(f.calls.some(c=>c.action==='enableWeb'),false);
   f.$('toggle').dispatch('click');await tick();
   assert.equal(f.$('hub').hidden,false);assert.equal(f.$('switch').disabled,false);
   assert.equal(f.$('hub-send').disabled,true);assert.equal(f.$('switch').checked,false);assert.equal(f.$('control').checked,false);
   for(const id of ['hub-ai','hub-peer','hub-peer-note','hub-topic','hub-start'])assert.equal(f.$(id),null);
-  assert.equal(f.$('access-label').textContent,'Доступ к Дому');
+  assert.equal(f.$('access-label'),null);
   assert.equal(f.$('control-label').textContent,'Разрешить управление комнатами и окнами?');
   assert.ok(f.calls.every(c=>['state','hub-state'].includes(c.action)));
   f.$('switch').checked=true;f.$('switch').dispatch('change');await tick();
@@ -75,7 +76,7 @@ test('91 ChatGPT fallback waits for a formed conversation before granting access
 test('91 compact hub reflects the current provider and actual rights without peer forms or implicit actions',async()=>{
  const f=fixture();f.tab.title='Исследование <img src=x>';f.ui.sync();f.ui.reveal();await tick();
  assert.equal(f.$('hub-current').textContent,'DeepSeek · Исследование <img src=x>');assert.equal(f.$('hub-current').querySelector('img'),null);
- assert.match(f.$('hub-guide').textContent,/поручения в чате ниже — голосом или текстом/);
+ assert.match(f.$('hub-guide').textContent,/поручения в чате ниже/);
  for(const id of ['hub-ai','hub-peer','hub-peer-note','hub-topic','hub-start'])assert.equal(f.$(id),null);
  f.hooks.event({...base,scope:'home',control:false,mode:'each',unlimited:false});
  assert.equal(f.$('permissions').hidden,false);assert.equal(f.$('permissions-title').textContent,'Действующие разрешения');
@@ -121,7 +122,7 @@ test('91 progress is native, literal and local, clear does not revoke or send',a
  f.model.privateMode=true;f.ui.sync();await tick();assert.equal(f.$('hub-text').value,'');
 });
 const chromiumTest=(name,fn)=>test(name,{skip:!process.env.PLAYWRIGHT_EXECUTABLE},fn);
-chromiumTest('91 saved providers stay in the main header, rights are explicit and the compact hub fits narrow windows',async t=>{
+chromiumTest('92 saved providers and the Home switch stay in the header, with accessible narrow permission details',async t=>{
  const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
  const shell=fs.readFileSync(require.resolve('./mouse/browser.js'),'utf8');
  const openStart=shell.indexOf(' async function openAI('),openEnd=shell.indexOf('\n const aiIcons=',openStart);
@@ -136,7 +137,8 @@ chromiumTest('91 saved providers stay in the main header, rights are explicit an
  #ai-chat-pane{display:flex;flex-direction:column;height:700px}#ai-slot{flex:1}button{font:inherit}#ai-select{max-width:100%}
  </style><section id="ai-chat-pane"><select id="ai-select"><option value="https://chat.deepseek.com/">DeepSeek</option><option value="https://aistudio.google.com/">Google AI Studio</option><option value="custom">Другой ИИ по ссылке…</option></select><div id="ai-slot"><div class="empty"></div></div></section><button id="ai-toggle">ИИ</button>`);
  await page.addStyleTag({content:fs.readFileSync(require.resolve('./mouse/browser.css'),'utf8')});
- await page.addStyleTag({content:'body{display:block}'});await page.evaluate(()=>document.documentElement.dataset.theme='dark');
+ await page.addStyleTag({content:fs.readFileSync(require.resolve('./mouse/settings-glass.css'),'utf8')});
+ await page.addStyleTag({content:'body{display:block}'});await page.evaluate(()=>{document.documentElement.dataset.theme='dark';document.documentElement.dataset.platform='darwin';});
  await page.addStyleTag({content:fs.readFileSync(require.resolve('./mouse/home-access.css'),'utf8')});await page.addScriptTag({content:source});
  await page.evaluate(({grant})=>{
   window.ops=[];window.browserOps=[];window.saved=[];
@@ -152,7 +154,7 @@ chromiumTest('91 saved providers stay in the main header, rights are explicit an
   window.syncAIIcon=()=>ui.sync();window.applySide=()=>ui.sync();
   window.save=()=>saved.push(structuredClone({aiId:m.aiId,aiSessions:m.aiSessions}));
   window.hub={activity:[],peer:null};window.active={phase:'off',windows:grant.peerWindows};
-  window.N={platform:'darwin',version:'6.0.91',onHomeAccess:cb=>window.push=cb,
+  window.N={platform:'darwin',version:'6.0.92',onHomeAccess:cb=>window.push=cb,
    browser:async(action,args)=>{browserOps.push({action,args});throw Error('A saved service must not be opened or navigated again');},
    homeAccess:async(action,args)=>{
    ops.push({action,args});
@@ -172,7 +174,9 @@ chromiumTest('91 saved providers stay in the main header, rights are explicit an
  const header=page.locator('#ai-select');
  assert.equal(await header.count(),1);assert.equal(await header.evaluate(el=>!!el.closest('#home-access')),false);
  for(const id of ['hub-ai','hub-peer','hub-peer-note','hub-topic','hub-start'])assert.equal(await node(id).count(),0);
- assert.equal(await node('toggle').innerText(),'Оркестрация');assert.equal(await node('switch').isVisible(),false);
+ assert.equal(await node('toggle').innerText(),'Показать мой Дом ИИ');assert.equal(await node('switch').isVisible(),true);
+ const switchBox=await node('switch').boundingBox();assert.ok(switchBox&&switchBox.width===32&&switchBox.height===18);
+ if(process.env.MOUSE_HEADER_SCREENSHOT)await page.screenshot({path:process.env.MOUSE_HEADER_SCREENSHOT});
  assert.equal(await header.inputValue(),'https://chat.deepseek.com/');
  assert.equal(await page.evaluate(()=>ops.some(c=>!['state','hub-state'].includes(c.action))),false);
  for(const width of [228,470]){
@@ -204,7 +208,14 @@ chromiumTest('91 saved providers stay in the main header, rights are explicit an
   if(width===470&&process.env.MOUSE_HUB_SCREENSHOT){await node('hub').evaluate(el=>{el.scrollTop=0;});await page.screenshot({path:process.env.MOUSE_HUB_SCREENSHOT});}
   await node('toggle').click();assert.equal(await node('hub').isVisible(),false);
   const box=await page.locator('#home-access').boundingBox();assert.ok(box&&box.height<=40&&box.width<=width);
-  await node('toggle').click();await node('switch').uncheck();await node('toggle').click();
+  assert.equal(await node('switch').isVisible(),true);assert.equal(await node('switch').isChecked(),true);
+  const beforeResize=await page.evaluate(()=>ops.filter(c=>!['state','hub-state'].includes(c.action)).length);
+  await page.setViewportSize({width:1100,height:860});await page.evaluate(()=>ui.sync());
+  await page.setViewportSize({width,height:720});await page.evaluate(()=>ui.sync());
+  assert.equal(await node('switch').isChecked(),true);assert.equal(await node('hub').isVisible(),false);
+  assert.equal(await page.evaluate(()=>ops.filter(c=>!['state','hub-state'].includes(c.action)).length),beforeResize);
+  await node('switch').uncheck();
+  if(await node('hub').isVisible())await node('toggle').click();
  }
  assert.deepEqual(await page.evaluate(()=>browserOps),[]);
  assert.deepEqual(await page.evaluate(()=>m.aiSessions),{'https://chat.deepseek.com/':'side','https://aistudio.google.com/':'google'});

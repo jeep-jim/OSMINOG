@@ -82,8 +82,10 @@ test('87 Room 4 -> exact Google AI attachment -> separate owner-authorized send;
   const matches=r.text.split('\n').filter(s=>re.test(s));assert.equal(matches.length,1,r.text);
   return {window:handles[id],action:'click',target:matches[0].split(' · ')[0]};
  };
+ let returnedPreview;
  const run=async (id,re)=>{
   const r=await access.invoke('act_on_window',await pick(id,re));
+  if(r.preview)returnedPreview=r.preview;
   assert.equal(r.failed,false,r.text);return r.text;
  };
  const shot=/Снимок комнаты · Комната 4/;
@@ -94,6 +96,15 @@ test('87 Room 4 -> exact Google AI attachment -> separate owner-authorized send;
  const stale=await pick('left',shot);browser.tabs.get('right').navigationEpoch=1;
  assert.equal((await access.invoke('act_on_window',stale)).failed,true);assert.deepEqual(seen,[]);
  assert.match(await run('left',shot),/PNG 360×80/);
+ assert.equal(returnedPreview?.mimeType,'image/png');
+ const png=Buffer.from(returnedPreview.data,'base64');
+ assert.ok(png.length<=262144);assert.equal(png.readUInt32BE(16),360);assert.equal(png.readUInt32BE(20),80);
+ assert.deepEqual(await google.evaluate(async base64=>{
+   const img=new Image();img.src='data:image/png;base64,'+base64;await img.decode();
+   const canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
+   const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0);
+   return [sent,...[30,150,270].map(x=>ctx.getImageData(x,25,1,1).data[0])];
+ },returnedPreview.data),[0,0,242,120]);
  assert.deepEqual(seen.sort(),['left','right']);
  assert.match(await run('google',/Вставить PNG .*Google AI/),/Отправка не выполнялась/);
  await google.waitForFunction(()=>document.querySelector('#preview img')?.naturalWidth===360,null,{timeout:5000});

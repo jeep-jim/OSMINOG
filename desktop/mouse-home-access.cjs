@@ -1,5 +1,5 @@
 'use strict';
-const {grant}=require('./mouse-home-mcp.cjs');
+const {grant,connectionFailure}=require('./mouse-home-mcp.cjs');
 const {availableWindows}=require('./mouse-home-reader.cjs');
 const {listen,pinnedOrigin}=require('./mouse-home-transport.cjs');
 
@@ -81,18 +81,21 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
       const ctrl=listening=new AbortController();
       const alive=()=>listening===ctrl&&!ctrl.signal.aborted&&safe()&&links.size>0;
       const localOnly=()=>[...links].some(x=>x.access.localOnly?.());
-      const deny=()=>({failed:true,text:'У этой беседы нет доступа. Запросите код @Mouse в 13-м окне и введите его в «Оркестрации».'});
       const run=async(job,cancel)=>{
-        if(!alive()||localOnly()||cancel?.aborted||typeof job?.binding!=='string'||!/^[A-Za-z0-9+/]{43}=$/.test(job.binding))return deny();
+        if(!alive())return connectionFailure('inactive_grant');
+        if(localOnly())return connectionFailure('relay_busy');
+        if(cancel?.aborted)return connectionFailure('cancelled');
+        if(typeof job?.binding!=='string'||!/^[A-Za-z0-9+/]{43}=$/.test(job.binding))return connectionFailure('invalid_binding');
         let dest=[...links].find(x=>x.binding===job.binding);
         if(!dest&&job.name==='connect_mouse'){
           dest=nextLink();
           if(dest)dest.binding=job.binding;
         }
-        if(!dest||!dest.access.usable())return deny();
+        if(!dest)return connectionFailure('unbound_binding');
+        if(!dest.access.usable())return connectionFailure('inactive_grant');
         const valid=()=>alive()&&links.has(dest)&&dest.access.usable()&&dest.binding===job.binding;
         const answer=await dest.access.run(job,AbortSignal.any([dest.signal,ctrl.signal,...(cancel?[cancel]:[])]));
-        if(!valid()||!answer)return deny();
+        if(!valid()||!answer)return connectionFailure('inactive_grant');
         return {...answer,eligible:()=>valid()&&(!answer.eligible||answer.eligible())};
       };
       const end=error=>{
@@ -685,7 +688,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
   async function voiceBegin({wc,scope='room',control=false,session=false,valid=()=>false}={}){
     await availability();
     const failed=message=>({ok:false,message});
-    if(!safe()||!enabled||!configured()||valid()!==true)return failed('Проверьте подключение Mouse в Оркестрации.');
+    if(!safe()||!enabled||!configured()||valid()!==true)return failed('Проверьте подключение Mouse в разделе «Показать мой Дом ИИ» в шапке 13-го окна.');
     if(!['home','room'].includes(scope)||typeof control!=='boolean'||typeof session!=='boolean'||session&&!control)
       return failed('Уточните область доступа к Дому.');
     const tab=[...browser.tabs.values()].find(t=>t.view?.webContents===wc),source=tab&&conversation(browser,tab.id);

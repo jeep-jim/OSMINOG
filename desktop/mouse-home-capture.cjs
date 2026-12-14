@@ -3,12 +3,43 @@
 // webContents. Surfaces supplies the same bounds, clipping and readback budget
 // as a room transition; these one-shot images do not enter its preview cache.
 const {MAX_PIXELS,MAX_PAGES,MAX_CAPTURES,CAPTURE_MS}=require('./mouse-surfaces.cjs');
-const MAX_OUTPUT=1950000,MAX_PNG=8*1024*1024;
-const pending=new WeakSet();
-const denied=()=>{throw Error('Room capture unavailable');};
+const MAX_OUTPUT=1950000,MAX_PNG=8*1024*1024,MAX_PREVIEW=262144,PREVIEW_SIDE=1024;
+const pending=new WeakMap();
+class CaptureError extends Error {constructor(reason){super('Room capture unavailable');this.reason=reason;}}
+const denied=(reason='unavailable')=>{throw new CaptureError(reason);};
 const sameBox=(a,b)=>a&&b&&['x','y','width','height'].every(k=>a[k]===b[k]);
 const intersects=(a,b)=>a.x<b.x+b.width&&a.y<b.y+b.height&&a.x+a.width>b.x&&a.y+a.height>b.y;
 const box=r=>r&&['x','y','width','height'].every(k=>Number.isSafeInteger(r[k]))&&r.width>0&&r.height>0;
+// Track actual presentation only while a readback is pending. Home status
+// updates request layout even when every native rectangle is identical. Those
+// are safe; a real move and restoration (ABA) between capture callbacks is not.
+// Native references stay in this process and never enter an image or receipt.
+function presentation(browser){
+ const {win}=browser,values=[...win.getContentSize(),browser.mouseSurfaceHold];
+ const roots=win.contentView.children;
+ values.push(roots.length,...roots);
+ for(const page of browser.layoutPages){
+  const {view,clipView}=page;
+  values.push(page,view,clipView,view.webContents,page.visible,view.getVisible(),
+   clipView?.getVisible(),JSON.stringify([page.bounds,page.captureGeometry,view.getBounds(),clipView?.getBounds()]));
+  if(clipView)values.push(clipView.children.length,...clipView.children);
+ }
+ return values;
+}
+function presentationWitness(browser){
+ let previous=presentation(browser),epoch=0;
+ const observe=()=>{
+  try{
+   const next=presentation(browser);
+   if(next.length!==previous.length||next.some((value,i)=>value!==previous[i]))epoch++;
+   previous=next;
+  }catch{epoch++;}
+ };
+ return {observe,current:()=>{observe();return epoch===0;}};
+}
+// The common BrowserWorkspace has only an optional callback, so platforms
+// which do not ship Home capture gain no dependency on this macOS feature.
+function observeRoomPresentation(browser){pending.get(browser)?.observe();}
 function attached(win,page,pin){
  const {view,clipView}=page,root=clipView||view,{clip,bounds}=pin.geometry;
  if(!page.visible||!win.contentView.children.includes(root)||!view.getVisible()||!root.getVisible())return false;
@@ -16,27 +47,27 @@ function attached(win,page,pin){
  return clipView.children.includes(view)&&sameBox(clipView.getBounds(),clip)&&
   sameBox(view.getBounds(),{...bounds,x:bounds.x-clip.x,y:bounds.y-clip.y});
 }
-function plan({browser,rows,valid,signal,roomId}){
+function plan({browser,rows,valid,authorized=valid,signal,roomId}){
  const {win,mouseDesktops:desks,project,session}=browser;
  const {bank,surfaces}=desks,desk=bank.active;
  if(!desk||roomId!==undefined&&roomId!==desk||!project||!session||!Array.isArray(rows)||typeof valid!=='function')denied();
  const room=()=>bank.items.find(r=>r.id===desk);
  const signature=()=>JSON.stringify([room().layout.tree,room().layout.slots]);
- const layout=signature(),generation=surfaces.generation,calls=browser.mouseLayoutCalls;
+ const layout=signature(),generation=surfaces.generation;
  const allowed=()=>!signal?.aborted&&browser.privateMode===false&&!browser.disposed&&browser.project===project&&
   browser.session===session&&browser.win===win&&!win.isDestroyed()&&browser.mouseDesktops===desks&&desks.bank===bank&&
   desks.surfaces===surfaces&&!surfaces.disposed&&!surfaces.locked&&!desks.previews?.locked&&!desks.previews?.disposed&&
   !!room()&&signature()===layout;
- const visible=()=>allowed()&&bank.active===desk&&surfaces.generation===generation&&browser.mouseLayoutCalls===calls&&
+ const visible=()=>allowed()&&bank.active===desk&&surfaces.generation===generation&&
   !browser.mouseSurfaceHold&&!surfaces.held&&!browser.mouseHtmlFullscreen?.active&&browser.mouseCanCaptureRoom()===true&&
   win.isVisible()&&!win.isMinimized();
  if(!visible())denied();
  const [w,h]=win.getContentSize(),scale=surfaces.scaleFactor();
  if(!box({x:0,y:0,width:w,height:h})||w>32768||h>32768||!(scale>=1))denied();
  const pins=[],seen=new Set();
- function authorised(pin){
+ function authorised(pin,check=valid){
   const {row,id,page,wc,frame}=pin;
-  return row.id===id&&row.roomId===desk&&valid(row)===true&&bank.members[id]===desk&&
+  return row.id===id&&row.roomId===desk&&check(row)===true&&bank.members[id]===desk&&
    Object.values(room().layout.slots).includes(id)&&page.id===id&&browser.tabs.get(id)===page&&
    page.project===project&&!page.internal&&!page.ephemeral&&!page.privateMode&&!page.managedExtension&&
    !page.provider&&!page.previewOf&&(!page.lane||page.lane==='main')&&!page.loading&&!page.error&&
@@ -68,9 +99,10 @@ function plan({browser,rows,valid,signal,roomId}){
   seen.add(row.id);pins.push(pin);
  }
  if(!pins.length)denied();
+ const witness=presentationWitness(browser);
  const current=()=>{
   try{
-   if(!visible()||!pins.every(p=>authorised(p)&&presented(p)))return false;
+   if(!witness.current()||!visible()||!pins.every(p=>authorised(p)&&presented(p)))return false;
    // A second guest, including a non-shared guest, may obscure a pane. Never
    // recover content from behind it or guess a native stacking order.
    for(const other of browser.layoutPages){
@@ -84,8 +116,8 @@ function plan({browser,rows,valid,signal,roomId}){
  if(!current())denied();
  // Delivery may be to a chat in another room. No further pixels are read
  // after capture. Revalidate the exact original documents and grant there.
- const eligible=()=>{try{return allowed()&&browser.mouseCanCaptureRoom()===true&&pins.every(authorised);}catch{return false;}};
- return {pins,current,eligible,surfaces,scale};
+ const eligible=()=>{try{return allowed()&&browser.mouseCanCaptureRoom()===true&&pins.every(pin=>authorised(pin,authorized));}catch{return false;}};
+ return {pins,current,eligible,surfaces,scale,witness};
 }
 function canCaptureRoom(options){
  try{return !pending.has(options.browser)&&!!plan(options);}catch{return false;}
@@ -102,14 +134,14 @@ function canvas(pins){
  return {data,width,height,x,y,sx:width/w,sy:height/h};
 }
 function draw(out,pin,image,scale){
- if(!image||image.isEmpty())denied();
+ if(!image||image.isEmpty())denied('empty-readback');
  const scaleFactor=Math.max(...image.getScaleFactors());
- if(!Number.isFinite(scaleFactor)||scaleFactor<=0||scaleFactor>scale)denied();
+ if(!Number.isFinite(scaleFactor)||scaleFactor<=0||scaleFactor>scale)denied('readback-scale');
  const {width:w,height:h}=image.getSize(scaleFactor),{clip:c,roundBottom,roundTop}=pin.geometry;
  if(!box({x:0,y:0,width:w,height:h})||w*h>pin.pixels||w<c.width-1||h<c.height-1||
-    Math.abs(w/c.width-h/c.height)>.02)denied();
+    Math.abs(w/c.width-h/c.height)>.02)denied('readback-size');
  const bitmap=image.toBitmap({scaleFactor});
- if(!Buffer.isBuffer(bitmap)||bitmap.length!==w*h*4)denied();
+ if(!Buffer.isBuffer(bitmap)||bitmap.length!==w*h*4)denied('readback-bitmap');
  const left=Math.round((c.x-out.x)*out.sx),right=Math.round((c.x+c.width-out.x)*out.sx);
  const top=Math.round((c.y-out.y)*out.sy),bottom=Math.round((c.y+c.height-out.y)*out.sy);
  if(right<=left||bottom<=top)denied();
@@ -128,16 +160,36 @@ function draw(out,pin,image,scale){
   }
  }
 }
+function preview(image,full,width,height,current){
+ // Re-encode only the composed, already authorised bitmap. No extra page or
+ // system screenshot, clipboard read, remote upload or source-chat DOM read.
+ let png=full,factor=Math.min(1,PREVIEW_SIDE/Math.max(width,height)),w=width,h=height;
+ for(let attempt=0;attempt<5;attempt++){
+  if(!current())denied('presentation-changed');
+  if(factor<1){
+   w=Math.max(1,Math.floor(width*factor));h=Math.max(1,Math.floor(height*factor));
+   png=image.resize({width:w,height:h,quality:'good'}).toPNG();
+  }
+  if(!Buffer.isBuffer(png)||png.length<45||png.toString('hex',0,8)!=='89504e470d0a1a0a'||
+     png.readUInt32BE(16)!==w||png.readUInt32BE(20)!==h)denied('preview-format');
+  if(png.length<=MAX_PREVIEW&&Math.max(w,h)<=PREVIEW_SIDE)
+   return {mimeType:'image/png',data:png.toString('base64')};
+  factor*=Math.min(.75,Math.sqrt(MAX_PREVIEW/png.length)*.9);
+ }
+ denied('preview-budget');
+}
 async function captureRoom(options,nativeImage=require('electron').nativeImage){
  const {browser,signal}=options;
  if(pending.has(browser))denied();
- const {pins,current,eligible,surfaces,scale}=plan(options);
- pending.add(browser);
+ const {pins,current,eligible,surfaces,scale,witness}=plan(options);
+ pending.set(browser,witness);
+ const priorObserver=browser.mouseRoomPresentationObserver;
+ browser.mouseRoomPresentationObserver=witness.observe;
  let timer,abort,stopped=false;
  try{
   const expires=performance.now()+CAPTURE_MS;
   const interrupted=new Promise((_,reject)=>{
-   abort=()=>reject(Error('Room capture cancelled'));
+   abort=()=>reject(new CaptureError(signal?.aborted?'cancelled':'readback-timeout'));
    timer=setTimeout(abort,CAPTURE_MS);
    signal?.addEventListener('abort',abort,{once:true});
   });
@@ -147,32 +199,42 @@ async function captureRoom(options,nativeImage=require('electron').nativeImage){
    const region={x:clip.x-bounds.x,y:clip.y-bounds.y,width:clip.width,height:clip.height};
    // Reserve until native completion even if the caller stops waiting.
    const read=Promise.resolve().then(()=>{
-    if(stopped||!current()||performance.now()>=expires)denied();
-    return pin.wc.capturePage(region,{stayHidden:true,stayAwake:false});
+    if(stopped||!current())denied('presentation-changed');
+    if(performance.now()>=expires)denied('readback-timeout');
+    return pin.wc.capturePage(region,{stayHidden:true,stayAwake:false}).catch(()=>denied('native-readback'));
    }).finally(release);
    const image=await Promise.race([read,interrupted]);
-   if(stopped||!current()||performance.now()>=expires)denied();
+   if(stopped||!current())denied('presentation-changed');
+   if(performance.now()>=expires)denied('readback-timeout');
    draw(out,pin,image,scale);
   }
   // Bound parallel reads by both the shared native pixel budget and count.
   for(let i=0;i<pins.length;){
-   if(!current()||performance.now()>=expires)denied();
+   if(!current())denied('presentation-changed');
+   if(performance.now()>=expires)denied('readback-timeout');
    const batch=[];
    while(i<pins.length&&batch.length<MAX_CAPTURES){
     const release=surfaces.reserveCapture(pins[i].pixels);
     if(!release)break;
     batch.push(sample(pins[i++],release));
    }
-   if(!batch.length)denied();
+   if(!batch.length)denied('readback-capacity');
    await Promise.all(batch);
   }
   const {width,height}=out;
-  const png=nativeImage.createFromBitmap(out.data,{width,height,scaleFactor:1}).toPNG();
+  const image=nativeImage.createFromBitmap(out.data,{width,height,scaleFactor:1}),png=image.toPNG();
   if(!Buffer.isBuffer(png)||png.length<24||png.length>MAX_PNG||png.toString('hex',0,8)!=='89504e470d0a1a0a'||
-     png.readUInt32BE(16)!==width||png.readUInt32BE(20)!==height||performance.now()>=expires||!current())denied();
-  return {png,width,height,ids:pins.map(p=>p.id),eligible};
+     png.readUInt32BE(16)!==width||png.readUInt32BE(20)!==height)denied('encoding');
+  const boundedPreview=options.preview===true?preview(image,png,width,height,current):undefined;
+  if(performance.now()>=expires)denied('readback-timeout');
+  if(!current())denied('presentation-changed');
+  return {png,width,height,ids:pins.map(p=>p.id),eligible,...(boundedPreview?{preview:boundedPreview}:{})};
  }finally{
   stopped=true;clearTimeout(timer);signal?.removeEventListener('abort',abort);pending.delete(browser);
+  if(browser.mouseRoomPresentationObserver===witness.observe){
+   if(priorObserver===undefined)delete browser.mouseRoomPresentationObserver;
+   else browser.mouseRoomPresentationObserver=priorObserver;
+  }
  }
 }
-module.exports={canCaptureRoom,captureRoom};
+module.exports={canCaptureRoom,captureRoom,observeRoomPresentation,CaptureError};

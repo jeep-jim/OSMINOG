@@ -1017,14 +1017,14 @@ function createControls({resolve,approve,extras,roomCapture}) {
   function visibleRoom(row){
     if(!roomCapture||!extras||!row.placed||!row.roomId||extras.signal?.aborted)return null;
     try{
-      const {browser,valid}=roomCapture;
+      const {browser,valid,authorized}=roomCapture;
       if(!valid(row)||!browser.tabs.get(row.id)?.visible||browser.mouseDesktops.bank.active!==row.roomId)return null;
       const rows=roomCapture.rows().filter(other=>{
         if(!other.placed||other.roomId!==row.roomId||!browser.tabs.get(other.id)?.visible)return false;
         try{return valid(other)&&!!current(other);}catch{return false;}
       });
       if(!rows.some(x=>x.id===row.id))return null;
-      const options={browser,rows,roomId:row.roomId,valid,signal:extras.signal};
+      const options={browser,rows,roomId:row.roomId,valid,authorized,signal:extras.signal};
       return require('./mouse-home-capture.cjs').canCaptureRoom(options)?options:null;
     }catch{return null;}
   }
@@ -1045,12 +1045,21 @@ function createControls({resolve,approve,extras,roomCapture}) {
       current(row,session);
       if(!unchanged())reject(UNAVAILABLE);
       clear();
-      const image=await require('./mouse-home-capture.cjs').captureRoom(plan).catch(()=>null);
+      const {captureRoom,CaptureError}=require('./mouse-home-capture.cjs');
+      let image;
+      try{image=await captureRoom({...plan,preview:true});}
+      catch(error){
+        // Fixed diagnostic only: never expose a native exception, page URL,
+        // title, document content, image bytes or credentials in an error.
+        const reason=error instanceof CaptureError?error.reason:'native-failure';
+        reject('Снимок недоступен ('+reason+'). Проверьте видимость комнаты и повторите действие.');
+      }
       current(row,session);
       if(!image||!image.eligible()||!image.ids.includes(row.id)||!unchanged())reject('Снимок недоступен. Проверьте видимость комнаты и права на окна.');
       const receipt=store(row,wc,{png:image.png,room:true,roomName:item.roomName,eligible:image.eligible});
       extras.record();
-      return receipt+' В кадре окон: '+image.ids.length+'. Отправка не выполнялась.';
+      return {text:receipt+' В кадре окон: '+image.ids.length+'. Отправка сообщения не выполнялась.',
+        preview:image.preview,eligible:image.eligible};
     }finally{sessions.delete(wc);}
   }
   async function copyTarget(row,wc,session,op,role){

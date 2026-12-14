@@ -8,9 +8,12 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  panel.id='home-access';panel.hidden=true;panel.setAttribute('data-mouse-literal-text','');
  panel.setAttribute('data-mouse-input-correction','off');
  panel.innerHTML=`
-  <div class="home-access-hub-head">
+  <div id="home-access-head" class="home-access-head">
+   <input id="home-access-switch" type="checkbox" role="switch" aria-describedby="home-access-note home-access-control-note home-access-disclosure" disabled>
    <button type="button" id="home-access-toggle" aria-controls="home-access-hub" aria-expanded="false">
-    <span class="home-access-dot" aria-hidden="true"></span><span id="home-access-heading"></span>
+    <span class="home-access-dot" aria-hidden="true"></span>
+    <span id="home-access-label" role="status" aria-live="polite" aria-atomic="true"><span id="home-access-status"></span><span id="home-access-target"></span></span>
+    <span id="home-access-count" hidden></span>
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
    </button>
   </div>
@@ -30,10 +33,6 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
     <button type="button" id="home-access-hub-send" class="primary" disabled></button>
     <p id="home-access-hub-task-state" role="status"></p>
    </section>
-   <div id="home-access-head" class="home-access-head">
-    <label id="home-access-access-choice" for="home-access-switch"><input id="home-access-switch" type="checkbox" role="switch" aria-describedby="home-access-note home-access-control-note home-access-disclosure" disabled><span id="home-access-access-label"></span></label>
-   </div>
-   <p id="home-access-label" role="status" aria-live="polite" aria-atomic="true"><span id="home-access-status"></span><span id="home-access-target"></span><span id="home-access-count" hidden></span></p>
   <div id="home-access-quick" hidden>
    <button id="home-access-rights" type="button"></button>
    <button id="home-access-telegram-open" type="button" aria-controls="home-access-options" hidden></button>
@@ -136,7 +135,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  const providers=new Map([['openai','OpenAI'],['claude','Claude'],['gemini','Gemini'],['deepseek','DeepSeek'],['alice','Алиса']]);
  const origins=new Map([['https://chatgpt.com','openai'],['https://claude.ai','claude'],['https://gemini.google.com','gemini'],
   ['https://chat.deepseek.com','deepseek'],['https://alice.yandex.ru','alice'],['https://alisa.yandex.ru','alice']]);
- const inspectRights=['6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83','6.0.84','6.0.85','6.0.86','6.0.87','6.0.88','6.0.89','6.0.90','6.0.91'].includes(N.version);
+ const inspectRights=['6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83','6.0.84','6.0.85','6.0.86','6.0.87','6.0.88','6.0.89','6.0.90','6.0.91','6.0.92'].includes(N.version);
  const hasDirect=inspectRights||N.version==='6.0.77';
  if(hasDirect)providers.set('chatgpt','ChatGPT');
  const supportsSession=inspectRights||['6.0.76','6.0.77'].includes(N.version);
@@ -158,8 +157,8 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  let view=null,state={phase:'off'},scope='room',chosen=new Set(),windows=[],expanded=false,busy='',message='',events=0,serial=0;
  const sideSession=()=>!api&&view?.sideWeb===true&&!view.web;
  const awaitingSideChat=()=>sideSession()&&view.newChat;
- const newChatHint=()=>t('Начните беседу обычным сообщением, затем включите доступ в «Оркестрации».',
-  'Start the conversation with a normal message, then enable access in Orchestration.');
+ const newChatHint=()=>t('Начните беседу обычным сообщением, затем включите «Показать мой Дом ИИ» в шапке чата.',
+  'Start the conversation with a normal message, then turn on “Show my Home to AI” in the chat header.');
  const chatSession=()=>(supportsSession||['6.0.73','6.0.74','6.0.75'].includes(N.version))&&!api&&view?.web===true&&view.chat;
  const sessionAvailable=()=>supportsSession&&control.checked&&(api||chatSession()||sideSession());
  const sessionMode=()=>sessionAvailable()&&session.checked;
@@ -170,7 +169,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  const telegram=$('telegram'),tgShow=$('telegram-open'),tgPick=$('telegram-window'),
   tgTopic=$('telegram-topic'),tgStart=$('telegram-start');
  const telegramLive=()=>liveTalk()?.telegram===true;
- const canChooseTelegram=()=>['6.0.81','6.0.82','6.0.83','6.0.84','6.0.85','6.0.86','6.0.87','6.0.88','6.0.89','6.0.90','6.0.91'].includes(N.version)&&chatSession()&&granted()&&!liveTalk()&&
+ const canChooseTelegram=()=>['6.0.81','6.0.82','6.0.83','6.0.84','6.0.85','6.0.86','6.0.87','6.0.88','6.0.89','6.0.90','6.0.91','6.0.92'].includes(N.version)&&chatSession()&&granted()&&!liveTalk()&&
   state.aiId===view.aiId&&state.control===true&&state.mode==='session'&&
   (state.unlimited===true||state.expiresAt>Date.now())&&Array.isArray(state.telegramWindows);
  // The native reader supplies the eligible windows. Choosing one never
@@ -488,13 +487,11 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  function hubUI(){
   if(!view)return;
   const open=granted();
-  $('heading').textContent=t('Оркестрация','Orchestration');
   $('hub').hidden=!expanded;
-  $('access-label').textContent=t('Доступ к Дому','Home access');
   $('hub-current').textContent=api?providerName(provider.value)+' · API':sideName()+
    (cleanTitle(selected()?.title)?' · '+cleanTitle(selected()?.title):'');
-  $('hub-guide').textContent=t('Подключите Дом и задавайте поручения в чате ниже — голосом или текстом.',
-   'Connect Home and give tasks in the chat below, by voice or text.');
+  $('hub-guide').textContent=t('После подключения задавайте поручения в чате ниже.',
+   'Once connected, give tasks in the chat below.');
   const talk=liveTalk(),name=cleanTitle(talk?.peerName||talk?.site);
   $('hub-dialogue').hidden=!talk;
   $('hub-dialogue-status').textContent=talk?t('Диалог: ','Conversation: ')+name:'';
@@ -508,7 +505,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   field.disabled=awaitingSideChat()||!open||!!busy||!!talk||state.task?.phase==='working';
   submit.textContent=t('Отправить поручение','Send task');submit.disabled=field.disabled||!field.value.trim();
   $('hub-task-state').textContent=awaitingSideChat()?'':talk?t('Диалог идёт. Остановите его перед новым поручением.','A conversation is running. Stop it before sending a new task.'):
-   state.task?.answer||state.task?.message||(!open?t('Включите доступ к Дому ниже.','Enable Home access below.'):'');
+   state.task?.answer||state.task?.message||(!open?t('Включите «Показать мой Дом ИИ» в шапке чата.','Turn on “Show my Home to AI” in the chat header.'):'');
   $('hub-progress-label').textContent=t('Ход задач','Progress');$('hub-clear').textContent=t('Очистить','Clear');
   $('hub-clear').disabled=!!busy||!hub.activity?.length;
   const events=(hub.activity||[]).slice(-40),log=$('hub-activity');
@@ -812,9 +809,11 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   if(sessionMode())return duration+
    t('В разрешённых окнах ИИ сможет без подтверждений Mouse нажимать кнопки, вводить текст, отправлять сообщения от вашего имени, загружать файлы, копировать, рисовать и закрывать окна. ',
      'In shared windows AI can click, type, send messages on your behalf, download files, copy, draw and close windows without further Mouse prompts. ')+
+   (chatSession()?t('По запросу ИИ также получит снимок видимых разрешённых окон. ','On request, AI can also receive a screenshot of visible shared windows. '):'')+
    (chatSession()?t('По вашей просьбе Mouse также запустит диалог двух ИИ. ','On request, Mouse can also start a conversation between two AIs. '):'')+
    t('«Стоп» отключит доступ. Сам ИИ или сайт может запросить подтверждение.','Stop revokes access. The AI or site may still ask for confirmation.');
   return duration+[
+   chatSession()?t('Снимок видимых разрешённых окон можно передать ИИ после вашего согласия. ','A screenshot of visible shared windows can be sent to AI with your approval. '):'',
    chatSession()?t('По запросу два ИИ могут поговорить. После одного подтверждения Mouse по очереди отправляет новые ответы в оба чата от вашего имени. ','On request, two AIs can talk. After one approval Mouse sends new replies to the two chats in turn on your behalf. '):'',
    timed.checked?t('Без запроса — прокрутка, назад, вперёд, обновление, показ окна и смена комнаты. ','Without asking — scrolling, history, reload, focusing windows and switching rooms. '):
     chatSession()?'':t('Перед каждым действием Mouse спросит разрешение. ','Mouse asks before each action. '),
@@ -942,7 +941,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   }
   compactStatus();
   if(inspectRights&&started())toggle.title+=' · '+(expanded?t('Скрыть разрешения','Hide permissions'):t('Показать разрешения','Show permissions'));
-  toggle.title=t('Оркестрация','Orchestration');toggle.setAttribute('aria-label',toggle.title);
+  toggle.setAttribute('aria-label',toggle.title);
   switcher.setAttribute('aria-label',title);switcher.checked=live;
   switcher.disabled=!showHead||!live&&!validTime()||busy==='disable'||(!live&&(!view.chat&&!sideSession()||awaitingSideChat()||!!busy||scope==='selected'&&!chosen.size));
   toggle.setAttribute('aria-expanded',String(expanded));options.hidden=(api?open&&!expanded:(!web&&!setupOnly)||!expanded);
@@ -1023,7 +1022,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    if(open&&!liveTalk())$('status').textContent=state.task?.phase==='working'?t('Выполняет поручение','Working on the task'):t('Готов к поручению','Ready for a task');
    $('note').hidden=false;$('command').hidden=true;$('pair').hidden=true;
    $('help').textContent=awaitingSideChat()?newChatHint():liveTalk()?t('Остановите диалог, чтобы отправить новое поручение.','Stop the conversation before sending a new task.'):open?t('Введите поручение выше. Его текст и запрошенные данные появятся в этой беседе.','Enter a task above. Its text and requested data will appear in this conversation.'):
-    t('Выберите область и права, затем включите доступ. Поручения задаются здесь, в «Оркестрации».','Choose scope and permissions, then enable access. Enter tasks here in Orchestration.');
+    t('Выберите область и права, затем включите «Показать мой Дом ИИ». Поручение можно отправить в поле выше.','Choose scope and permissions, then turn on “Show my Home to AI”. Enter a task in the field above.');
   }
   $('error').hidden=!message||direct()&&!open;$('error').textContent=message;
   setup.hidden=live||!web||state.needsLogin!==true;setup.disabled=!!busy||setup.hidden;

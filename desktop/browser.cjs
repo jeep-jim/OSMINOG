@@ -191,6 +191,8 @@ class BrowserWorkspace{
  }
  layout(panels){
   if(this.disposed||this.win.isDestroyed())return;
+  this.mouseRoomPresentationObserver?.();
+  try{
   if(this.mouseDesktops)this.mouseLayoutCalls=(this.mouseLayoutCalls||0)+1;
   this.panels=Array.isArray(panels)?panels.slice(0,100):[];const contextIds=this.panels.filter(p=>p.id!=='ai'&&this.tabs.get(p.id)?.project===this.project&&this.tabs.get(p.id)?.lane!=='side').map(p=>p.id);if(contextIds.length)this.contextIds=contextIds;
   const presented=this.mouseHtmlFullscreen?.panels(this,this.panels)||this.panels;
@@ -250,6 +252,7 @@ class BrowserWorkspace{
   // Native corner chrome is Mouse-only, noninteractive, and never modifies website geometry.
   if(this.mouseCornerMask)this.mouseCornerMask(this.mouseSurfaceHold?[]:[...desired.values()].filter(p=>p.radius===12).map(p=>({...p.clipped,color:p.cornerColor,...(p.cornerGradient?{gradient:p.cornerGradient}:{})})));
   this.mouseHtmlFullscreen?.enforce();
+  }finally{this.mouseRoomPresentationObserver?.();}
  }
  dispose(){if(this.disposed)return;this.disposed=true;this.mouseHtmlFullscreen?.detach(this);clearTimeout(this.pageStateTimer);this.pageStateTimer=null;this.mouseCornerMask?.([]);this.mouseCornerMask?.dispose?.();for(const t of [...this.tabs.values(),...this.providers.values()])if(!t.view.webContents.isDestroyed())t.view.webContents.close({waitForBeforeUnload:false});this.tabs.clear();this.providers.clear();this.layoutPages?.clear();this.ai=null}
 }

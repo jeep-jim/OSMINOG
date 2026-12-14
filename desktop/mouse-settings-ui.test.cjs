@@ -58,7 +58,7 @@ function fixture({home,settings={},readState,settingsSet,profile,account,openFla
  // Exercise the shipped controller so synchronization is not reimplemented by
  // the fixture. Native pages and geometry have their own installed-app gate.
  vm.runInContext(fs.readFileSync(path.join(__dirname,'mouse/browser.js'),'utf8').match(/ function setAppearance\(changes\)\{[^\n]+/)[0],context);
- const setAppearance=changes=>context.setAppearance(changes),ui=context.createMouseSettings({N,model,onHomeAccess:home?.change,refreshHomeAccess:home?.refresh,show:async dialog=>dialog.showModal(),action,setTheme(){},setLocale(){},setAppearance,changeLayout(){},applySide(){},save(){},zoom(){},onSidebar(){},status:message=>errors.push(message)});context.settingsUI=ui;
+ const setAppearance=changes=>context.setAppearance(changes),ui=context.createMouseSettings({N,model,onHomeAccess:home?.change,refreshHomeAccess:home?.refresh,onOrchestration:home?.manage,show:async dialog=>dialog.showModal(),action,setTheme(){},setLocale(){},setAppearance,changeLayout(){},applySide(){},save(){},zoom(){},onSidebar(){},status:message=>errors.push(message)});context.settingsUI=ui;
  function quickControls(){const container=document.createElement('div');container.innerHTML=context.MouseToneControls.markup('quick');document.body.append(container);const controls=context.MouseToneControls.create({container,prefix:'quick',model,setAppearance});context.toneUI=controls;return controls;}
  return{ui,model,calls,toneCalls,errors,document,storage,quickControls,click:selector=>{const target=document.querySelector(selector);for(const callback of document.querySelector('#settings-dialog').events.get('click')||[])callback({target});},$:selector=>document.querySelector(selector),emit:state=>changed(state),locale:value=>context.MouseLocale.apply(value)};
 }
@@ -394,6 +394,22 @@ test('Home changes use the dedicated controller and close settings only when ope
  assert.equal(input.checked,false);assert.equal(f.ui.isOpen(),true);assert.equal(button.hidden,true);
  assert.deepEqual(calls,[[true,false],[true,false],[false,true]]);
  assert.deepEqual(f.calls,[]);assert.equal(f.$('[data-setting=blockAds]').checked,true);
+});
+
+test('92 Home settings point to the visible header switch and keep the existing disclosure callback',async()=>{
+ let opened=0;
+ const f=fixture({home:{enabled:true,change:async()=>assert.fail('Opening details must not change the preference'),manage:()=>{
+  assert.equal(f.ui.isOpen(),false);opened++;
+ }}});
+ for(const [language,label] of [['ru','Доступ ИИ к Дому'],['en','AI access to Home']]){
+  f.model.locale=language;await f.ui.open();
+  const button=f.$('#settings-orchestration'),hint=f.$('#settings-home-hint');
+  assert.equal(button.hidden,false);assert.equal(button.disabled,false);assert.equal(button.textContent,label);
+  assert.doesNotMatch(hint.textContent,/Оркестрация|Orchestration|собеседник|conversation partner/i);
+  assert.match(hint.textContent,/13/);assert.match(hint.textContent,/Показать мой Дом ИИ|Show my Home to AI/);
+  await button.onclick();
+ }
+ assert.equal(opened,2);assert.deepEqual(f.calls,[]);
 });
 
 test('Home retries an unknown status without activating access and shows only the current native setting',async()=>{

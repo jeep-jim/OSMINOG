@@ -4,10 +4,25 @@
 // No native tab, room, profile or device IDs leave the process.
 const {randomInt,randomBytes,createHash} = require('node:crypto');
 const {createReader} = require('./mouse-home-reader.cjs');
+const {safePreview} = require('./mouse-home-transport.cjs');
 const failure = (text = 'Окно недоступно или доступ завершён.') => ({failed:true, text});
 const ok = text => ({failed:false, text});
 const roomLabel = name => name.replace(/^Стол (\d+)$/, 'Комната $1');
-const denied = () => failure('У этого разговора нет доступа. Для подключения откройте «Оркестрацию» в 13-м окне Mouse.');
+// These fixed reasons distinguish an unpaired client context from a revoked
+// grant. Never include either binding, a URL, a pairing code or tool arguments.
+// The encrypted bridge may also carry a bounded, explicitly captured preview.
+const connectionMessages=Object.freeze({
+  invalid_binding:'ChatGPT не передал корректный контекст беседы. Доступ к окнам не открыт. Повторите запрос из подключённой беседы.',
+  unbound_binding:'Этот контекст ChatGPT не подключён к Mouse. Текущий доступ не изменён. Вернитесь в режим беседы, где подтверждали подключение. Для подключения другого режима выключите и снова включите «Показать мой Дом ИИ», затем подтвердите новый код на Mac.',
+  pending_pair:'Подключение этой беседы ещё не подтверждено. Введите полученный код в панели «Показать мой Дом ИИ» на Mac.',
+  inactive_grant:'Доступ к Дому завершён или недоступен. Включите «Показать мой Дом ИИ» в 13-м окне и подтвердите новое подключение.',
+  relay_busy:'Идёт разрешённый разговор между окнами. Остальные запросы к Дому временно приостановлены.',
+  cancelled:'Запрос к Дому отменён. Проверьте результат действия в окне.'
+});
+function connectionFailure(reason){
+  const code=Object.hasOwn(connectionMessages,reason)?reason:'inactive_grant';
+  return {failed:true,reason:code,text:connectionMessages[code]};
+}
 const codes = () => String(randomInt(1000000)).padStart(6,'0');
 const timeToPair = 5*60*1000;
 // Index only sanitized text. Keep all whitespace on exactly one side of the
@@ -51,7 +66,10 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
     // One browser grant is the sole source of candidate pixels. Never ask the
     // renderer which tabs belong to a room or let an action supply a room ID.
     roomCapture:extras?{browser,rows:()=>permitted()?reader.list():[],
-      valid:row=>permitted()&&reader.isCurrent(row)}:null,
+      valid:row=>permitted()&&reader.isCurrent(row),
+      // Delivery happens after phase returns to connected. It retains all
+      // grant/document checks, without permitting another pixel acquisition.
+      authorized:row=>usable()&&reader.isCurrent(row)}:null,
     resolve:row=>permitted()&&reader.isCurrent(row)?browser.tabs.get(row.id)?.view?.webContents:null,
     approve:async details=>permitted()&&await approve(details,commandSignal)===true&&permitted()
   });
@@ -193,28 +211,32 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
   }
   async function perform(job,signal) {
     const {name,args={},binding:caller}=job;
-    if(!usable()||typeof caller!=='string'||!/^[A-Za-z0-9+/]{43}=$/.test(caller))return denied();
+    if(!usable())return connectionFailure('inactive_grant');
+    if(typeof caller!=='string'||!/^[A-Za-z0-9+/]{43}=$/.test(caller))return connectionFailure('invalid_binding');
+    if(signal?.aborted)return connectionFailure('cancelled');
     // During a native conversation only the two bound chat editors participate.
     // Quoted model output must never be able to inspect or control Home.
-    if(extras?.talking?.())return failure('Идёт разговор. Другие запросы к Дому приостановлены.');
+    if(extras?.talking?.())return connectionFailure('relay_busy');
     if(name==='connect_mouse'&&!direct){
       if(phase==='waiting'){
         binding=caller;code=codes();update('confirm');
       }
-      if(binding!==caller)return denied();
+      if(binding!==caller)return connectionFailure('unbound_binding');
       return phase==='confirm'?ok('Код подключения Mouse — '+code+'. Введите эти 6 цифр только в панели Mouse на Mac.'):ok('Этот разговор уже подключён к Mouse.');
     }
-    if(phase!=='connected'||binding!==caller||signal?.aborted)return denied();
+    if(binding!==caller)return connectionFailure('unbound_binding');
+    if(phase!=='connected')return connectionFailure('pending_pair');
     const command=name==='window_controls'||name==='act_on_window';
     if(command&&!controls)return failure('Управление выключено. Его включает владелец в панели Mouse до подключения.');
     if(!command&&!['list_windows','read_window','search_windows'].includes(name))return failure();
     if(!args||typeof args!=='object'||Array.isArray(args))return failure();
     const requested=new Set();
+    let imageEligible=null;
     // Revalidate the complete result after an asynchronous extraction, even if
     // another page changed while we were reading the last search match.
     const eligible = () => {
       if(!usable() || signal?.aborted || binding!==caller || phase!=='connected')return false;
-      return [...requested].every(row=>reader.isCurrent(row));
+      return [...requested].every(row=>reader.isCurrent(row))&&(!imageEligible||imageEligible()===true);
     };
     commandSignal=signal;
     update('reading');
@@ -253,6 +275,14 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
             // never the text of a new page, may be returned in this case.
             notify(pinned);
             const receipt=await controls.perform(pinned,{action,target,value});
+            if(receipt&&typeof receipt==='object'){
+              const preview=safePreview(receipt.preview);
+              if(action!=='click'||typeof receipt.text!=='string'||receipt.text.length>26000||
+                !preview||typeof receipt.eligible!=='function'||!permitted())return failure();
+              requested.add(pinned);
+              imageEligible=receipt.eligible;
+              return {...ok(receipt.text),preview,eligible};
+            }
             return {...ok(receipt),eligible};
           }catch(error){return failure(error instanceof controlModule.ControlError?error.message:undefined);}
         }
@@ -271,7 +301,7 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
       let limited=false, read=0, announced=false;
       const started=now();
       for(const row of rows){
-        if(!permitted())return denied();
+        if(!permitted())return connectionFailure(signal?.aborted?'cancelled':'inactive_grant');
         if(excerpts.length>=16||now()-started>6500){limited=true;break;}
         let page;
         if(!announced)announced=notify(row);
@@ -307,11 +337,12 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
     return result;
   }
   async function invoke(name,args,signal){
-    if(!direct||name==='connect_mouse')return denied();
+    if(!direct||name==='connect_mouse')return connectionFailure('unbound_binding');
     const reply=await run({name,args,binding},signal);
     if(!usable()||signal?.aborted||(reply.eligible&&!reply.eligible()))return failure();
-    return {text:reply.text,failed:reply.failed,...(reply.readHandles?{readHandles:reply.readHandles}:{})};
+    return {text:reply.text,failed:reply.failed,...(reply.readHandles?{readHandles:reply.readHandles}:{}),
+      ...(reply.preview?{preview:reply.preview}:{})};
   }
   return Object.freeze({run,confirm,matchesPair,stop,usable,status,refresh,selection,invoke,telegramWindows,telegramWindow,peerWindows,peerWindow,localOnly});
 }
-module.exports={grant};
+module.exports={grant,connectionFailure};

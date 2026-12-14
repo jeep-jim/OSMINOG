@@ -157,9 +157,9 @@ function install({electron,win,browser,show,trusted,available,accountName,provid
   guard(n);if(!readyForCode)return 'Дождитесь завершения ответа ChatGPT и скажите: «Маус, дай код».';
   const valid=()=>here()&&wc.getURL()===accepted&&wc.mainFrame===frame;
   const connection=await homeAccess.voiceBegin({wc,scope:command.scope,control:command.control===true,session:command.session===true,valid});guard(n);
-  if(!connection?.ok)return connection?.message||'Проверьте подключение Mouse в Оркестрации.';
+  if(!connection?.ok)return connection?.message||'Проверьте подключение Mouse в шапке чата.';
   if(connection.phase==='connected')return 'Этот чат уже подключён к Дому. Действующие права сохранены.';
-  if(!['waiting','confirm'].includes(connection.phase))return 'Не удалось начать подключение Mouse. Проверьте Оркестрацию.';
+  if(!['waiting','confirm'].includes(connection.phase))return 'Не удалось начать подключение Mouse. Проверьте «Показать мой Дом ИИ» в шапке чата.';
   pairPin={...pin};
   const response=await actions.requestCode({wc,valid,signal:session.signal,registeredOrigin:'https://chatgpt.com'});guard(n);
   return response.ok?'Запрос кода отправлен. После ответа скажите: «Маус, скопируй код», затем «Маус, вставь код».':response.message;
@@ -182,7 +182,7 @@ function install({electron,win,browser,show,trusted,available,accountName,provid
   const tab=browser.tabs.get(result?.tabId);
   if(!visible(tab)||!result?.ok||desired&&desired!==tab.id)return 'Выберите нужное окно и дождитесь загрузки.';
   const wc=tab.view.webContents,origin=new URL(wc.getURL()).origin,frame=wc.mainFrame;
-  if(ai&&(!registered(origin)||pinned&&origin!==pinned.origin))return 'Проверьте адрес чата и разрешения в Оркестрации.';
+  if(ai&&(!registered(origin)||pinned&&origin!==pinned.origin))return 'Проверьте адрес чата и разрешения доступа к Дому.';
   const selected=()=>win.isFocused()&&!win.isMinimized()&&visible(tab)&&wc.mainFrame===frame&&
     (!ai||registered(origin))&&(!focused||!!pinned||!desired||wc.isFocused());
   const valid=()=>current(n)&&selected();
@@ -270,7 +270,7 @@ function install({electron,win,browser,show,trusted,available,accountName,provid
   if(kind==='media')return media(command,n);
   if(['room','open','focus','grid'].includes(kind)){
    pin=null;pairPin=null;
-   if(command.ai&&!registered(new URL(command.url).origin))return 'Проверьте список ИИ и ограничения в Оркестрации.';
+   if(command.ai&&!registered(new URL(command.url).origin))return 'Проверьте список ИИ и ограничения в 13-м окне.';
    show();
    const answer=await route(command,n);guard(n);
    if(!answer?.ok)return 'Проверьте комнату и номер окна. Если открыто несколько вкладок сервиса, укажите окно.';

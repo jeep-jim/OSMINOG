@@ -1,16 +1,24 @@
 'use strict';
 const test=require('node:test');
 const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {DesktopSurfaces}=require('./mouse-surfaces.cjs');
 const {createReader}=require('./mouse-home-reader.cjs');
-const {canCaptureRoom,captureRoom}=require('./mouse-home-capture.cjs');
+const {canCaptureRoom,captureRoom,observeRoomPresentation}=require('./mouse-home-capture.cjs');
+// Exercise the shipped layout entry/exit hooks, not a replacement epoch.
+const workspace={exports:{}};
+vm.runInNewContext(fs.readFileSync(path.join(__dirname,'browser.cjs'),'utf8'),{
+ module:workspace,exports:workspace.exports,__dirname,URL,Set,Map,setTimeout,clearTimeout,
+ require:id=>id==='electron'?{}:require(id.startsWith('.')?path.join(__dirname,id):id)
+},{filename:'actual BrowserWorkspace capture layout'});
+const layout=(browser,panels=browser.panels)=>workspace.exports.BrowserWorkspace.prototype.layout.call(browser,panels);
 
 function fixture(t){
  const desk={id:'one',layout:{slots:{},tree:{}}},other={id:'two',layout:{slots:{}}};
  const bank={active:desk.id,items:[desk,other],members:{},followPanel:true};
  const calls=[],session={},win={contentView:{children:[]},isVisible:()=>true,isMinimized:()=>false,
   isDestroyed:()=>false,getContentSize:()=>[1920,1200]};
- const browser={project:'profile',session,privateMode:false,win,tabs:new Map(),panels:[],layoutPages:new Set(),
+ const browser={project:'profile',session,privateMode:false,win,tabs:new Map(),providers:new Map(),panels:[],layoutPages:new Set(),mouseRoundedPanes:true,
   mouseCanCaptureRoom:()=>true,mouseDesktops:{bank,previews:{}}};
  const surfaces=browser.mouseDesktops.surfaces=new DesktopSurfaces({browser,bank,win,screen:{getAllDisplays:()=>[{scaleFactor:2}]}});
  t.after(()=>surfaces.dispose());
@@ -26,19 +34,22 @@ function fixture(t){
      return Buffer.alloc(size.width*size.height*4,Buffer.from([color,3,4,255]));
     }};
    }};
-  const view={webContents:wc,getVisible:()=>true,getBounds:()=>margin?{...bounds,x:-margin,y:0}:bounds};
-  const clipView=margin?{children:[view],getVisible:()=>true,getBounds:()=>clip}:null;
+  const native=(rect,extra={})=>({rect:{...rect},shown:true,...extra,getVisible(){return this.shown;},setVisible(value){this.shown=value;},getBounds(){return {...this.rect};},setBounds(value){this.rect={...value};}});
+  const view=native(margin?{...bounds,x:-margin,y:0}:bounds,{webContents:wc});
+  const clipView=margin?native(clip,{children:[view]}):null;
   const tab={id,view,clipView,bounds,captureGeometry:{clip,roundBottom:0},visible:true,project:browser.project,siteColorDocument:url};
   win.contentView.children.push(clipView||view);
-  browser.panels.push({id,...bounds});browser.tabs.set(id,tab);browser.layoutPages.add(tab);
+  browser.panels.push({id,...bounds,...(margin?{clip}:{}),roundBottom:0});browser.tabs.set(id,tab);browser.layoutPages.add(tab);
   bank.members[id]=desk.id;desk.layout.slots['p'+browser.tabs.size]=id;
   return tab;
  }
  const a=page('a',100,50,120,100,13,20),b=page('b',320,50,100,100,44);
  b.captureGeometry.roundBottom=12;
+ browser.panels.find(p=>p.id==='b').roundBottom=12;
  // An ungranted pane occupies the gap. Another authorised tab is not on screen.
  const unshared=page('unshared',220,50,100,100,88),hidden=page('hidden',420,50,100,100,99);
  hidden.visible=false;browser.layoutPages.delete(hidden);
+ browser.panels=browser.panels.filter(p=>p.id!=='hidden');
  const control=new AbortController(),state={on:true};
  const reader=createReader(browser,{scope:'selected',ids:['a','b','hidden'],aiId:'assistant',valid:()=>state.on,live:true});
  const input={browser,rows:reader.list(),valid:row=>reader.isCurrent(row),signal:control.signal,roomId:'one'};
@@ -106,7 +117,7 @@ test('no readback from a private, hidden, obscured, detached, unauthorised or st
 
 test('navigation, layout, revocation or lock during readback discards the entire room',async t=>{
  for(const invalidate of [
-  f=>{f.a.navigationEpoch=1;},f=>{f.a.visible=false;},f=>{f.browser.mouseLayoutCalls=1;},
+  f=>{f.a.navigationEpoch=1;},f=>{f.a.visible=false;},f=>{f.a.captureGeometry.clip.width--;},
   f=>{f.bank.active='two';},f=>{f.surfaces.locked=true;},f=>{f.state.on=false;},f=>{f.control.abort();}
  ]){
   const f=fixture(t),wc=f.a.view.webContents,capture=wc.capturePage;
@@ -115,6 +126,61 @@ test('navigation, layout, revocation or lock during readback discards the entire
   assert.equal(f.encoder.data,undefined);assert.ok(f.calls.every(c=>c.id==='a'||c.id==='b'));
   assert.equal(f.surfaces.activeCaptures,0);
  }
+});
+
+test('a status-only real BrowserWorkspace relayout during native readback retains the same pixels',async t=>{
+ const f=fixture(t);layout(f.browser);
+ const initial=f.browser.mouseLayoutCalls,wc=f.a.view.webContents,read=wc.capturePage;
+ wc.capturePage=async(...args)=>{
+  await new Promise(resolve=>setImmediate(resolve));
+  layout(f.browser);layout(f.browser);
+  return read(...args);
+ };
+ const shot=await f.run();
+ assert.equal(f.browser.mouseLayoutCalls,initial+2);
+ assert.deepEqual(shot.ids,['a','b']);assert.equal(shot.eligible(),true);
+ assert.equal(f.encoder.data[0],13);
+ assert.equal(f.browser.mouseRoomPresentationObserver,undefined);
+});
+
+test('active native presentation witness rejects real move/restore, hide/restore, mask, reorder and detach ABA',async t=>{
+ const mutations=[
+  f=>{const old=f.browser.panels;layout(f.browser,old.map(p=>p.id==='b'?{...p,x:p.x+5}:p));layout(f.browser,old);},
+  f=>{const old=f.browser.panels;layout(f.browser,[]);layout(f.browser,old);},
+  f=>{const old=f.browser.panels;layout(f.browser,old.map(p=>p.id==='b'?{...p,roundBottom:0}:p));layout(f.browser,old);},
+  f=>{const old=f.browser.win.contentView.children;f.browser.win.contentView.children=[...old].reverse();layout(f.browser);f.browser.win.contentView.children=old;layout(f.browser);},
+  f=>{const old=f.a.clipView.children;f.a.clipView.children=[];layout(f.browser);f.a.clipView.children=old;layout(f.browser);},
+  f=>{f.browser.mouseSurfaceHold={};layout(f.browser);delete f.browser.mouseSurfaceHold;layout(f.browser);}
+ ];
+ for(const mutate of mutations){
+  const f=fixture(t);layout(f.browser);
+  const wc=f.a.view.webContents,read=wc.capturePage;
+  wc.capturePage=async(...args)=>{const image=await read(...args);mutate(f);return image;};
+  await assert.rejects(f.run(),error=>error.reason==='presentation-changed');
+  assert.equal(f.encoder.data,undefined);
+ }
+});
+
+test('failed layout cannot erase a pending presentation change and delivery uses separate grant authority',async t=>{
+ const f=fixture(t),wc=f.a.view.webContents,read=wc.capturePage;
+ wc.capturePage=async(...args)=>{
+  const image=await read(...args);
+  const before=f.b.view.rect;f.b.view.rect={...before,width:before.width-1};
+  const prior=f.browser.mouseHtmlFullscreen;
+  f.browser.mouseHtmlFullscreen={panels(){throw Error('owned layout failure');}};
+  assert.throws(()=>layout(f.browser));
+  f.browser.mouseHtmlFullscreen=prior;f.b.view.rect=before;
+  observeRoomPresentation(f.browser);
+  return image;
+ };
+ await assert.rejects(f.run(),error=>error.reason==='presentation-changed');
+ const delivery=fixture(t);let acquiring=true,authority=true;
+ const valid=delivery.input.valid;
+ delivery.input.valid=row=>acquiring&&valid(row);
+ delivery.input.authorized=row=>authority&&valid(row);
+ const shot=await delivery.run();acquiring=false;
+ assert.equal(shot.eligible(),true);
+ authority=false;assert.equal(shot.eligible(),false);
 });
 
 test('oversize encoding and unexpected native dimensions fail closed',async t=>{
@@ -132,6 +198,7 @@ test('abort releases the command promptly but retains the surface reservation un
  const task=f.run();await new Promise(r=>setImmediate(r));
  assert.equal(f.surfaces.activeCaptures,1);assert.equal(canCaptureRoom(f.input),false);
  f.control.abort();await assert.rejects(task);assert.equal(f.surfaces.activeCaptures,1);
+ assert.equal(f.browser.mouseRoomPresentationObserver,undefined);
  finish();await new Promise(r=>setImmediate(r));assert.equal(f.surfaces.activeCaptures,0);
 });
 

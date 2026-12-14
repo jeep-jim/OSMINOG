@@ -1,0 +1,280 @@
+"""Verify raw installed room capture pixels and the actual relay image contract.
+
+This reader runs without Electron. It decodes the bounded PNGs independently,
+checks the native process and package identities, rejects missing negative
+cases, and joins the image bytes to the reviewed relay Worker and transport.
+"""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+import struct
+import zlib
+
+VERSION = '6.0.92'
+SOURCES = tuple('pane' + str(index + 1) for index in range(12))
+GUARDS = frozenset(('scopeAndSourceExcluded', 'hiddenDenied', 'readOnlyDenied', 'staleDocumentDenied',
+                    'staleTransferDenied', 'moveABA', 'visibilityABA', 'maskABA', 'orderABA', 'detachABA',
+                    'privateDenied', 'lockDenied'))
+ABA = ('moveABA', 'visibilityABA', 'maskABA', 'orderABA', 'detachABA')
+NEUTRAL = [242, 242, 242, 255]
+LIMITS = {'text': 26000, 'preview': 262144, 'side': 1024, 'pixels': 1048576,
+          'plain': 393216, 'cipher': 524312, 'http': 525336}
+
+
+def need(value, reason):
+    if not value:
+        raise ValueError(reason)
+
+
+def read(path):
+    path = Path(path)
+    need(path.is_file() and not path.is_symlink() and 0 < path.stat().st_size <= 1024 * 1024,
+         'Missing or oversized native room evidence')
+    return json.loads(path.read_text(encoding='utf-8'))
+
+
+def identity(path, limit=8 * 1024 * 1024):
+    path = Path(path)
+    need(path.is_file() and not path.is_symlink() and 0 < path.stat().st_size <= limit,
+         'Missing, oversized or redirected room proof member')
+    content = path.read_bytes()
+    return {'size': len(content), 'sha256': hashlib.sha256(content).hexdigest()}
+
+
+def integer(value, minimum=0, maximum=2**53 - 1):
+    return type(value) is int and minimum <= value <= maximum
+
+
+def number(value, minimum=0, maximum=2**53 - 1):
+    return type(value) in (int, float) and minimum <= value <= maximum
+
+
+def execution_identity(raw, source, execution):
+    need((raw.get('source'), raw.get('sourceRun'), raw.get('sourceAttempt')) ==
+         (source['sha'], source['runId'], source['attempt']), 'Room capture source execution differs')
+    need(raw.get('execution') == {'source': execution['sha'], 'run': execution['runId'],
+                                  'attempt': execution['attempt']}, 'Room capture native execution differs')
+
+
+def png(path, maximum):
+    """Read nativeImage's non-interlaced RGB/RGBA PNG with bounded inflation."""
+    file = identity(path, maximum)
+    data = Path(path).read_bytes()
+    need(data[:8] == b'\x89PNG\r\n\x1a\n', 'Invalid native PNG signature')
+    offset, header, compressed, ended = 8, None, bytearray(), False
+    while offset < len(data):
+        need(offset + 12 <= len(data), 'Truncated native PNG chunk')
+        length = struct.unpack_from('>I', data, offset)[0]
+        kind = data[offset + 4:offset + 8]
+        end = offset + 12 + length
+        need(end <= len(data) and length <= maximum, 'Invalid native PNG chunk length')
+        body = data[offset + 8:end - 4]
+        need(zlib.crc32(kind + body) & 0xffffffff == struct.unpack_from('>I', data, end - 4)[0],
+             'Native PNG CRC mismatch')
+        if kind == b'IHDR':
+            need(offset == 8 and header is None and length == 13, 'Invalid native PNG header')
+            header = struct.unpack('>IIBBBBB', body)
+        elif kind == b'IDAT':
+            need(header is not None and not ended, 'Invalid native PNG pixel order')
+            compressed.extend(body)
+        elif kind == b'IEND':
+            need(length == 0 and end == len(data) and compressed, 'Invalid native PNG end')
+            ended = True
+        else:
+            need(kind in {b'sRGB', b'gAMA', b'cHRM', b'pHYs', b'sBIT'}, 'Unexpected native PNG metadata')
+        offset = end
+    need(ended and header is not None, 'Incomplete native PNG')
+    width, height, depth, color, compression, filtering, interlace = header
+    need(integer(width, 1, 1024) and integer(height, 1, 1024) and width * height <= 1048576
+         and depth == 8 and color in (2, 6) and (compression, filtering, interlace) == (0, 0, 0),
+         'Unexpected native PNG dimensions or encoding')
+    channels = 4 if color == 6 else 3
+    stride, limit = width * channels, (width * channels + 1) * height
+    inflater = zlib.decompressobj()
+    inflated = inflater.decompress(compressed, limit + 1)
+    need(len(inflated) == limit and inflater.eof and not inflater.unused_data and not inflater.unconsumed_tail,
+         'Native PNG inflated size differs')
+    rows, previous = [], bytearray(stride)
+    for y in range(height):
+        start = y * (stride + 1)
+        kind, row = inflated[start], bytearray(inflated[start + 1:start + stride + 1])
+        need(kind <= 4, 'Unsupported native PNG row filter')
+        for x in range(stride):
+            left = row[x - channels] if x >= channels else 0
+            above = previous[x]
+            diagonal = previous[x - channels] if x >= channels else 0
+            if kind == 1:
+                correction = left
+            elif kind == 2:
+                correction = above
+            elif kind == 3:
+                correction = (left + above) // 2
+            elif kind == 4:
+                estimate = left + above - diagonal
+                distances = (abs(estimate - left), abs(estimate - above), abs(estimate - diagonal))
+                correction = (left, above, diagonal)[distances.index(min(distances))]
+            else:
+                correction = 0
+            row[x] = (row[x] + correction) & 255
+        rows.append(row)
+        previous = row
+
+    def pixel(x, y):
+        need(integer(x, 0, width - 1) and integer(y, 0, height - 1), 'Native PNG probe outside image')
+        result = list(rows[y][x * channels:(x + 1) * channels])
+        return result if channels == 4 else result + [255]
+
+    return {**file, 'width': width, 'height': height}, pixel
+
+
+def colors(values):
+    need(isinstance(values, list) and len(values) == 12, 'Exactly twelve room color probes required')
+    for index, value in enumerate(values):
+        expected = [36 + (index % 4) * 52, 44 + (index // 4) * 71, 178 - index * 8, 255]
+        need(isinstance(value, list) and len(value) == 4
+             and all(integer(component, 0, 255) for component in value)
+             and all(abs(a - b) <= 3 for a, b in zip(value, expected)) and value[3] == 255,
+             'Native room color probe differs: pane' + str(index + 1))
+
+
+def verify_worker(tree):
+    tree = Path(tree)
+    pin = read(tree / 'tools/fixtures/mouse692-relay-worker.json')
+    need(set(pin) == {'schema', 'workerSourceCommit', 'workerSourcePath', 'snapshotPath', 'size', 'sha256'}
+         and pin['schema'] == 1 and pin['workerSourcePath'] == 'worker/index.js'
+         and pin['snapshotPath'] == 'tools/fixtures/mouse692-relay-worker.mjs'
+         and pin['workerSourceCommit'] == 'a5dd1592d24f100ad5adf9679c4a05fc15933e85'
+         and pin['size'] == 25328
+         and pin['sha256'] == 'c572b61fbd1d875f1d9415ad64b8897ee74cfb6f3dcd8cc98260cca7b486f5b9',
+         'Reviewed actual Worker commit or exact code pin differs')
+    actual = identity(tree / pin['snapshotPath'])
+    need(actual == {key: pin[key] for key in ('size', 'sha256')}, 'Actual Worker snapshot differs from reviewed Sites source')
+    return actual
+
+
+def verify_native(raw, witness, keychain, installed, source, execution, directory):
+    for report in (raw, witness):
+        need(report.get('schema') == 1 and report.get('version') == VERSION and report.get('passed') is True
+             and report.get('fixtureOnly') is True and report.get('physicalUserDeviceVerified') is False,
+             'Installed room capture acceptance failed')
+        execution_identity(report, source, execution)
+    need(raw.get('stage') == 'complete' and 'error' not in raw, 'Native room capture did not finish')
+    native, process = raw.get('native', {}), witness.get('native', {})
+    need(integer(native.get('pid'), 1) and native.get('pid') == process.get('pid')
+         and native.get('packaged') is True and native.get('platform') == 'darwin'
+         and native.get('arch') == 'arm64' and native.get('electron') == '44.5.0'
+         and isinstance(native.get('executable'), str) and native['executable'] == process.get('executable')
+         and re.search(r'/mouse692-room-capture-[^/]+/Applications/Mouse Browser\.app/Contents/MacOS/Mouse Browser$',
+                       native['executable']) and process.get('sameOwnedExecutable') is True
+         and process.get('exit') == {'code': 0, 'signal': None}, 'Exact installed room capture process is missing')
+    names = {'executable': 'executableSha256', 'asar': 'asarSha256', 'nativeAddon': 'nativeAddonSha256'}
+    need(set(witness.get('installed', {})) == set(names), 'Exact installed room capture members required')
+    for name, field in names.items():
+        value = witness['installed'][name]
+        need(isinstance(value, dict) and set(value) == {'size', 'sha256'}
+             and integer(value['size'], 1) and isinstance(value['sha256'], str)
+             and re.fullmatch('[0-9a-f]{64}', value['sha256']) and value['sha256'] == installed[field],
+             'Room capture exercised another installed package member: ' + name)
+    need(all(keychain.get(key) is True for key in ('ok', 'testOnly', 'activated', 'restored',
+                                                 'ownedKeychainRemoved', 'ownedProcessesExitedBeforeRestore'))
+         and keychain.get('loginKeychainModified') is False, 'Room capture Keychain lifecycle failed')
+    names = ('room-capture-native.json', 'room-capture-preview.png', 'room-capture-local.png')
+    need(set(witness.get('files', {})) == set(names), 'Exact room capture file identities required')
+    for name in names:
+        need(witness['files'][name] == identity(directory / name), 'Room proof file changed: ' + name)
+    need(raw.get('guards') == dict.fromkeys(GUARDS, True), 'A room capture denial or ABA case is missing')
+    phases = raw.get('phaseLayouts', {})
+    need(set(phases) == {'readingEmits', 'applied', 'duringRead'}
+         and all(integer(value, 1, 1000) for value in phases.values())
+         and phases['readingEmits'] == phases['applied'] >= phases['duringRead'],
+         'Actual status-triggered native layouts were not exercised')
+    capture = raw.get('capture', {})
+    need(capture.get('windows') == capture.get('nativeReads') == 12 and capture.get('budgetMs') == 2500
+         and integer(capture.get('elapsedMs'), 0, 30000) and number(capture.get('scale'), 0.5, 4)
+         and integer(capture.get('statusRelayoutsDuringCapture'), 1, phases['duringRead']),
+         'Actual twelve-pane capture with overlapping status layouts is missing')
+    reads = raw.get('reads')
+    need(isinstance(reads, list) and 17 <= len(reads) <= 72, 'Native readback ledger is missing')
+    for row in reads:
+        need(row.get('page') in SOURCES and row.get('phase') in ('capture', *ABA)
+             and integer(row.get('elapsedMs'), 0, 30000), 'Unexpected native captured source or phase')
+        expected = {'x': 12 if row['page'] == 'pane1' else 0, 'y': 0, 'width': 180, 'height': 112}
+        need(row.get('rect') == expected, 'Native readback did not use the permitted clipped rectangle')
+        scales, dimensions = row.get('scales'), row.get('dimensions')
+        need(type(row.get('empty')) is bool and (row['phase'] != 'capture' or row['empty'] is False),
+             'Successful native capture returned an empty image')
+        minimum = 0 if row['empty'] else 1
+        need(isinstance(scales, list) and minimum <= len(scales) <= 4 and all(number(scale, 0.5, 4) for scale in scales)
+             and isinstance(dimensions, list) and len(dimensions) == len(scales)
+             and all(item.get('scale') == scale and integer(item.get('width'), minimum, 4096)
+                     and integer(item.get('height'), minimum, 4096) for item, scale in zip(dimensions, scales)),
+             'Native image dimensions or representations are missing')
+    need([row['page'] for row in reads if row['phase'] == 'capture'] == list(SOURCES),
+         'Successful capture did not read every permitted pane exactly once')
+    for phase in ABA:
+        need(any(row['phase'] == phase for row in reads), 'ABA case did not overlap a native read: ' + phase)
+    need(raw.get('delivery') == {'pastes': 1, 'sends': 1, 'repeatedSendDenied': True,
+                                'approvals': ['copy', 'type', 'send'], 'sourceScriptCalls': 0},
+         'Local attachment, separate send or source-chat exclusion differs')
+    preview, preview_pixel = png(directory / 'room-capture-preview.png', LIMITS['preview'])
+    full, full_pixel = png(directory / 'room-capture-local.png', 8 * 1024 * 1024)
+    need((full['width'], full['height']) == (720, 448) and full['size'] > LIMITS['preview']
+         and preview['width'] < full['width'] and preview['height'] < full['height'],
+         'Dense native image did not exercise bounded preview resampling')
+    for name, observed in (('preview', preview), ('full', full)):
+        reported = capture.get(name, {})
+        need(reported.get('file') == 'room-capture-' + ('local' if name == 'full' else name) + '.png'
+             and {key: reported.get('bytes' if key == 'size' else key) for key in observed} == observed,
+             'Native PNG metadata differs from independently read bytes')
+    for name, observed, pixel in (('preview', preview, preview_pixel), ('full', full, full_pixel)):
+        def probe(x, y):
+            return pixel(x * observed['width'] // 720, y * observed['height'] // 448)
+        actual = [probe((index % 4) * 180 + 90, (index // 4 + (0 if index < 4 else 1)) * 112 + 60)
+                  for index in range(12)]
+        colors(actual)
+        reported = capture['preview'] if name == 'preview' else capture
+        need(reported.get('colors') == actual and reported.get('gap') == probe(360, 170) == NEUTRAL,
+             'Native PNG allowed colors or excluded pane differs')
+    need(capture.get('corner') == full_pixel(0, 111) == NEUTRAL,
+         'Rounded clipped native corner includes excluded pixels')
+    return preview
+
+
+def verify_relay(report, preview, execution, tree):
+    need(report.get('schema') == 1 and report.get('passed') is True and report.get('nativeInput') is True
+         and report.get('physicalUserDeviceVerified') is False and report.get('limits') == LIMITS,
+         'Actual-worker native image contract did not pass with the shipped limits')
+    need(report.get('preview') == preview, 'Relay used a different room preview')
+    need(report.get('worker') == verify_worker(tree)
+         and report.get('transport') == identity(tree / 'desktop/mouse-home-transport.cjs'),
+         'Relay or installed native transport differs from the exact reviewed source')
+    observed = report.get('execution', {})
+    need(observed.get('platform') == 'darwin' and observed.get('arch') == 'arm64'
+         and isinstance(observed.get('node'), str) and re.fullmatch(r'v24\.[0-9]+\.[0-9]+', observed['node'])
+         and (observed.get('sha'), observed.get('runId'), observed.get('runAttempt')) ==
+         (execution['sha'], execution['runId'], execution['attempt']), 'Relay contract reused another execution')
+    for name in ('actualNativeSeal', 'actualWorkerFetch', 'encrypted', 'imageResultBytesEqual',
+                 'crossOwnerReplyDenied', 'queueCleared'):
+        need(report.get(name) is True, 'Native relay image guarantee missing: ' + name)
+
+
+def verify(directory, installed, source, execution, tree):
+    directory, tree = Path(directory), Path(tree)
+    need(directory.is_dir() and not directory.is_symlink(), 'Exact room capture proof directory required')
+    preview = verify_native(read(directory / 'room-capture-native.json'), read(directory / 'room-capture-install.json'),
+                            read(directory / 'room-capture-keychain.json'), installed, source, execution, directory)
+    verify_relay(read(directory / 'relay-image-contract.json'), preview, execution, tree)
+    return {'passed': True, 'fixtureOnly': True, 'physicalUserDeviceVerified': False,
+            'nativeRoomPixelsVerified': True, 'statusLayoutRaceVerified': True,
+            'relayImageContractVerified': True, 'preview': preview}
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--check-worker', action='store_true', required=True)
+    parser.add_argument('--source-tree', type=Path, default=Path(__file__).resolve().parents[1])
+    args = parser.parse_args()
+    verify_worker(args.source_tree)
+    print('MOUSE_692_ACTUAL_WORKER_SOURCE_OK')
