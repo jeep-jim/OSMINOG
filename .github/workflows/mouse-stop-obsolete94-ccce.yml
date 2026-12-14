@@ -1,0 +1,16 @@
+name: Stop superseded Mac94 source10 after preserving all product fixes
+on:
+  push:
+    branches: [mouse/stop-obsolete94-ccce]
+    paths: ['.github/workflows/mouse-stop-obsolete94-ccce.yml']
+permissions:
+  contents: read
+concurrency:
+  group: mouse-macos-ui94-refs/heads/mouse/regression94-tests-ccce3a2083373764865ee6aedb438bd6488d2743
+  cancel-in-progress: true
+jobs:
+  stop-old-source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - run: echo "Superseded Mac15 attempt stopped after product fixes were preserved in source47e."
