@@ -197,7 +197,8 @@ test('86 Figma menu item exports one PNG. Telegram draft status never shifts cop
    other.textContent='Other menu item';
    menu.after(other);
  });
- assert.doesNotMatch(await source.list(),/Other menu item/);
+ // 94 exposes semantic editor menus for explicit layer/mask operations.
+ assert.match(await source.list(),/Other menu item/);
  assert.match(await source.act(/Скопировать как PNG/),/PNG 120×90/);
  const chat=await tab('https://web.telegram.org/k/#17',tg+
   '<canvas width="75" height="39"></canvas><canvas width="180" height="81"></canvas>');

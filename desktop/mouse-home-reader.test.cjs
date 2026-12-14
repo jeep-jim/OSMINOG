@@ -602,3 +602,99 @@ test('87 Google AI Mode defaults to the complete latest reply with lossless prev
  const start=result.text.match(/начало (w\d+)/)[1];
  assert.equal(await collectParts(read,start),text);
 });
+
+async function collectStream(read,name){
+ const seen=new Set();let text='';
+ while(name){
+  assert.ok(!seen.has(name)&&seen.size<1200,'Continuation must advance without a duplicate handle');seen.add(name);
+  const part=await read(name);assert.equal(part.failed,false,part.text);
+  const body=bodyOf(part);assert.ok(body.length>0&&body.length<=8000);
+  assert.doesNotMatch(body,/^[\uDC00-\uDFFF]|[\uD800-\uDBFF]$/);
+  text+=body;name=part.text.split('\n')[0].match(/далее (w\d+)/)?.[1];
+ }
+ return text;
+}
+
+test('94 opaque segment handles traverse a long transcript chronologically without overlap and reject a changed snapshot',async()=>{
+ const f=fixture(),url='https://chat.deepseek.com/a/chat/s/long-window';
+ f.tab.siteColorDocument=url;f.wc.getURL=()=>url;
+ const text='Начало диалога\n'+('Длинный ответ с Unicode 🚘. '.repeat(26000))+'\nПоследняя реплика';
+ let changed=false;
+ f.wc.executeJavaScriptInIsolatedWorld=async(_world,[{code}])=>{
+  const raw=code.match(/\{"key":"[a-f0-9]{32}","rawLimit":\d+,"skip":\d+,"fresh":(?:true|false)\}/)?.[0];
+  if(!raw)return {text:text.slice(-239928),truncated:true,message:null};
+  const request=JSON.parse(raw);if(changed&&!request.fresh)return {changed:true};
+  const available=Math.min(request.rawLimit,text.length),prefix=text.slice(-available),end=prefix.length-request.skip;
+  const begin=Math.max(0,end-240000),piece=prefix.slice(begin,end),nextSkip=request.skip+piece.length;
+  const more=available<text.length||nextSkip<prefix.length;
+  return {text:piece,truncated:more,message:null,window:{key:request.key,rawLimit:request.rawLimit,skip:request.skip,
+   more,nextSkip,nextRawLimit:available<text.length?request.rawLimit+240000:request.rawLimit,reverse:true,limited:false}};
+ };
+ const {access,read}=pagedAccess(f);
+ let name='w1',part=await read(name);assert.match(part.text,/Последняя реплика$/);
+ for(;;){
+  const previous=part.text.split('\n')[0].match(/раньше (w\d+)/)?.[1];
+  if(!previous)break;name=previous;part=await read(name);assert.equal(part.failed,false,part.text);
+ }
+ const beginning=part.text.split('\n')[0].match(/начало (w\d+)/)?.[1]||name;
+ assert.equal(await collectStream(read,beginning),text);
+ const alias=(await read('w1')).text.match(/раньше (w\d+)/)[1];
+ assert.equal((await access.invoke('window_controls',{window:alias})).failed,true);
+ changed=true;const stale=await read(alias);assert.equal(stale.failed,true);assert.match(stale.text,/Текст изменился/);
+ assert.doesNotMatch(stale.text,/Последняя реплика|Начало диалога/);access.stop();
+});
+
+test('94 a traversal bound is reported as unread text without pretending the connection ended',async()=>{
+ const f=fixture();
+ f.wc.executeJavaScriptInIsolatedWorld=async(_world,[{code}])=>{
+  const raw=code.match(/\{"key":"[a-f0-9]{32}","rawLimit":\d+,"skip":\d+,"fresh":(?:true|false)\}/)?.[0];
+  if(!raw)return {text:'Partial rendered data',truncated:true};
+  const request=JSON.parse(raw);
+  return {text:'',truncated:true,message:null,window:{key:request.key,rawLimit:request.rawLimit,skip:0,more:true,
+   nextSkip:0,nextRawLimit:request.rawLimit+240000,reverse:false,limited:false}};
+ };
+ const {access,read}=pagedAccess(f),reply=await read('w1');
+ assert.equal(reply.failed,true);assert.match(reply.text,/предел обхода/);assert.match(reply.text,/Подключение сохранено/);
+ assert.equal(access.usable(),true);
+ f.wc.executeJavaScriptInIsolatedWorld=async()=>({text:'Now rendered',truncated:false});
+ assert.equal((await read('w1')).failed,false);access.stop();
+});
+
+test('94 Chromium reads beyond 240k in bounded windows, preserves the last reply and restarts on DOM mutation',
+ {skip:!process.env.PLAYWRIGHT_EXECUTABLE},async t=>{
+ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+ const host=await chromium.launch({executablePath:process.env.PLAYWRIGHT_EXECUTABLE,headless:true});t.after(()=>host.close());
+ const page=await host.newPage();
+ const prefix='Первое сообщение\n'+('Текст длинного диалога с Unicode 🚘 и пробелами. '.repeat(14000));
+ const reply='Последний полный ответ 94';
+ await page.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html; charset=utf-8',
+  body:'<!doctype html><style>#history{white-space:nowrap;font:10px monospace}</style><body><div id="history"></div><article data-message-author-role="assistant"></article></body>'}):r.abort());
+ const url='https://chat.deepseek.com/a/chat/s/large-reader';await page.goto(url,{waitUntil:'domcontentloaded'});
+ await page.evaluate(({prefix,reply})=>{document.querySelector('#history').textContent=prefix;
+  document.querySelector('article').textContent=reply;},{prefix,reply});
+ const f=fixture();navigate(f.tab,url);
+ const cdp=await page.context().newCDPSession(page),{frameTree}=await cdp.send('Page.getFrameTree');
+ const {executionContextId}=await cdp.send('Page.createIsolatedWorld',{frameId:frameTree.frame.id,worldName:'large-reader94'});
+ let largest=0;
+ f.wc.executeJavaScriptInIsolatedWorld=async(_world,[{code}],gesture)=>{
+  assert.equal(gesture,false);
+  const result=await cdp.send('Runtime.evaluate',{expression:code,contextId:executionContextId,returnByValue:true});
+  assert.equal(result.exceptionDetails,undefined,JSON.stringify(result.exceptionDetails));
+  largest=Math.max(largest,result.result.value?.text?.length||0);return result.result.value;
+ };
+ const {access,read}=pagedAccess(f);t.after(()=>access.stop());
+ let name='w1',part=await read(name);assert.equal(part.failed,false,part.text);assert.match(part.text,new RegExp(reply));
+ let segments=1;
+ while(part.text.split('\n')[0].match(/раньше (w\d+)/)){
+  name=part.text.split('\n')[0].match(/раньше (w\d+)/)[1];part=await read(name);
+  assert.equal(part.failed,false,part.text);assert.ok(++segments<10);
+ }
+ assert.ok(segments>=3);const first=part.text.split('\n')[0].match(/начало (w\d+)/)?.[1]||name;
+ const full=await collectStream(read,first);
+ const expected=prefix.replace(/\s+/g,' ').trim()+'\n[Последний видимый ответ по разметке чата]\n'+reply+'\n[Конец блока]';
+ assert.equal(full,expected);assert.ok(largest<=240000);
+ const current=await read('w1'),next=current.text.match(/раньше (w\d+)/)[1];
+ await page.evaluate(()=>document.querySelector('#history').firstChild.appendData(' Изменено после чтения.'));
+ const stale=await read(next);assert.equal(stale.failed,true);assert.match(stale.text,/Текст изменился/);
+ const fresh=await read('w1');assert.equal(fresh.failed,false);assert.match(fresh.text,/Изменено после чтения/);
+});

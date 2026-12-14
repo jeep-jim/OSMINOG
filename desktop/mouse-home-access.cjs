@@ -1,6 +1,6 @@
 'use strict';
 const {grant,connectionFailure}=require('./mouse-home-mcp.cjs');
-const {availableWindows}=require('./mouse-home-reader.cjs');
+const {availableWindows,createReader}=require('./mouse-home-reader.cjs');
 const {listen,pinnedOrigin}=require('./mouse-home-transport.cjs');
 
 // These are ordinary sites the local voice menu may open. Only ChatGPT can
@@ -82,14 +82,16 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
         if(localOnly())return connectionFailure('relay_busy');
         if(cancel?.aborted)return connectionFailure('cancelled');
         if(typeof job?.binding!=='string'||!/^[A-Za-z0-9+/]{43}=$/.test(job.binding))return connectionFailure('invalid_binding');
-        let dest=[...links].find(x=>x.binding===job.binding);
+        let dest=[...links].find(x=>x.binding===job.binding||x.access.hasBinding(job.binding));
         if(!dest&&job.name==='connect_mouse'){
-          dest=nextLink();
-          if(dest)dest.binding=job.binding;
+          dest=[...links].find(x=>x.access.canPairContext(job.binding));
+          if(!dest){dest=nextLink();if(dest)dest.binding=job.binding;}
         }
         if(!dest)return connectionFailure('unbound_binding');
         if(!dest.access.usable())return connectionFailure('inactive_grant');
-        const valid=()=>alive()&&links.has(dest)&&dest.access.usable()&&dest.binding===job.binding;
+        const valid=()=>alive()&&links.has(dest)&&dest.access.usable()&&
+          (dest.binding===job.binding||dest.access.hasBinding(job.binding)||
+            job.name==='connect_mouse'&&dest.access.canPairContext(job.binding));
         const answer=await dest.access.run(job,AbortSignal.any([dest.signal,ctrl.signal,...(cancel?[cancel]:[])]));
         if(!valid()||!answer)return connectionFailure('inactive_grant');
         return {...answer,eligible:()=>valid()&&(!answer.eligible||answer.eligible())};
@@ -193,7 +195,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
       ...(active.talk&&!talk&&active.lease.allows('send')&&status.phase==='connected'?{telegramWindows:access.telegramWindows()}:{}),
       ...(options.scope==='selected'&&access.selection?{selectedWindows:access.selection()}:{}),
       aiId:options.aiId,ids:options.ids,scope:options.scope,room,
-      roomId:active.source.room,control:options.control};
+      roomId:active.scopeRoom||active.source.room,control:options.control,shell:options.shell===true};
   }
   function emit(data=state()){
     if(!win.isDestroyed()&&!win.webContents.isDestroyed())win.webContents.send('mouse:home-access-state',data);
@@ -259,7 +261,8 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     const source=conversation(browser,aiId);
     if(!source)return {phase:'error',error:t('Откройте беседу ChatGPT в 13-м окне и дождитесь загрузки.',
       'Open a ChatGPT conversation in window 13 and wait for it to load.')};
-    const item={source,options:{aiId,scope,ids:scope==='selected'?ids:[],control:options.control===true},
+    const item={source,options:{aiId,scope,ids:scope==='selected'&&Array.isArray(ids)?[...ids]:[],control:options.control===true,
+      shell:options.control===true&&options.shell===true},scopeRoom:browser.mouseDesktops.bank.active,
       room:browser.mouseDesktops.bank.current().name,abort:new AbortController(),events:[],t};
     try{
       item.lease=require('./mouse-home-session.cjs').createSession({control:item.options.control,mode:options.mode,
@@ -271,7 +274,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
       return !!current&&current.tab===source.tab&&current.wc===source.wc&&current.frame===source.frame&&
         current.path===source.path&&(current.room===source.room||browser.mouseDesktops.bank.followPanel===true);
     };
-    if(item.options.control){
+    item.createTalk=()=>{
       const finish=(why,sent,side,interrupt=false)=>{
         if(active!==item)return;
         const reason={
@@ -295,11 +298,13 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
         progress.record({action:'dialogue',phase:['manual','stopped'].includes(why)?'done':'stopped'});
         emit();
       };
-      item.talk=require('./mouse-home-session.cjs').createTalk({browser,source,lease:item.lease,
+      return require('./mouse-home-session.cjs').createTalk({browser,source,lease:item.lease,
         signal:item.abort.signal,valid,emit,finish,win,electron,t,io:talkIO});
-    }
+    };
+    if(item.options.control)item.talk=item.createTalk();
     async function approve({site,title,action,target,value,proposal},signal){
       if(!valid()||!item.options.control||signal?.aborted)return false;
+      if(['open_panel','open_capture','apply_setting','write_note'].includes(action)&&item.options.shell!==true)return false;
       if(item.talk?.active())return false;
       if(action==='talk')return !!item.talk&&item.talk.confirm(proposal,value,signal);
       if(item.lease.allows(action))return true;
@@ -311,7 +316,9 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
         draw:t('Передать штрих редактору','Draw on canvas'),download:t('Скачать файл','Download file'),
         send:t('Отправить сообщение или изображение','Send a message or image'),search:t('Искать в Google','Search Google'),
         click:t('Нажать','Click'),type:t('Ввод или вставка','Type or paste'),scroll:t('Прокрутить','Scroll'),
-        navigate:t('Открыть адрес','Open URL'),back:t('Назад','Back'),forward:t('Вперёд','Forward'),reload:t('Обновить','Reload')
+        navigate:t('Открыть адрес','Open URL'),back:t('Назад','Back'),forward:t('Вперёд','Forward'),reload:t('Обновить','Reload'),
+        open_panel:t('Открыть панель Mouse','Open a Mouse panel'),apply_setting:t('Изменить настройку Mouse','Change a Mouse setting'),
+        write_note:t('Изменить блокнот Mouse','Edit a Mouse note'),open_capture:t('Открыть штатный скриншотер','Open the screenshot editor')
       };
       if(!Object.hasOwn(labels,action))return false;
       const clean=x=>String(x||'').replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,' ');
@@ -332,7 +339,8 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     // The shell owns the live policy. Websites and incoming jobs cannot
     // authorize another receiver or enlarge its scope.
     try{
-      const extras=item.options.control?require('./mouse-home-extras.cjs').createExtras({browser,win,electron,scope,talk:item.talk,lease:item.lease,signal:item.abort.signal}):null;
+      const extras=item.options.control?require('./mouse-home-extras.cjs').createExtras({browser,win,electron,scope,
+        shellEnabled:item.options.shell===true,talk:item.talk,lease:item.lease,signal:item.abort.signal}):null;
       const indicate=require('./mouse-home-indicator.cjs').createIndicator({electron,win,browser,signal:item.abort.signal});
       item.access=grant({browser,options:item.options,valid,emit,live:true,approve,extras,indicate,
         progress:progress.record,
@@ -377,6 +385,77 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     },true);
     return state();
   }
+  async function changePermissions(options){
+    const item=active;
+    if(!item||item.options.aiId!==options.aiId||!item.valid()||item.access.status().phase!=='connected'||item.talk?.active())return state();
+    const {t}=item;
+    const fail=()=>({...state(),error:t('Разрешения не изменены. Проверьте выбранные окна и дождитесь завершения текущего действия.',
+      'Permissions were not changed. Check the selected windows and wait for the current action to finish.')});
+    if(item.permissionReview||!electron.dialog||!['home','room','selected'].includes(options.scope)||
+      typeof options.control!=='boolean'||typeof options.shell!=='boolean'||options.shell&&!options.control)return fail();
+    const selected=options.scope==='selected';
+    const rows=availableWindows(browser,{live:true});
+    if(selected&&(!Array.isArray(options.ids)||!options.ids.length||options.ids.length>60||
+      new Set(options.ids).size!==options.ids.length||options.ids.some(id=>!rows.some(row=>row.id===id))))return fail();
+    const nextOptions={aiId:item.options.aiId,scope:options.scope,ids:selected?[...options.ids]:[],
+      control:options.control,shell:options.control&&options.shell};
+    const proposedBank=browser.mouseDesktops.bank,proposedRoom=proposedBank.active;
+    let proposedReader,proposedRows;
+    try{
+      proposedReader=createReader(browser,{...nextOptions,live:true,valid:()=>active===item&&item.valid()});
+      proposedRows=proposedReader.list();
+    }catch{return fail();}
+    const proposalCurrent=()=>{
+      if(browser.mouseDesktops.bank!==proposedBank||nextOptions.scope==='room'&&proposedBank.active!==proposedRoom)return false;
+      if(!selected)return true;
+      const now=availableWindows(browser,{live:true});
+      return proposedRows.length===nextOptions.ids.length&&proposedRows.every(row=>proposedReader.isCurrent(row)&&
+        now.some(current=>current.id===row.id&&current.title===row.title&&current.site===row.site&&current.roomId===row.roomId&&current.room===row.room));
+    };
+    let nextLease;
+    try{nextLease=require('./mouse-home-session.cjs').createSession({control:nextOptions.control,mode:options.mode,
+      minutes:options.minutes,unlimited:options.unlimited});}catch{return fail();}
+    const oldState=item.lease.state(),nextState=nextLease.state();
+    const sameLease=item.options.control===nextOptions.control&&['mode','minutes','unlimited'].every(k=>oldState[k]===nextState[k]);
+    if(sameLease)nextLease=item.lease;
+    const names=selected?nextOptions.ids.map(id=>{const row=rows.find(row=>row.id===id);return [row.title,row.site,row.room].filter(Boolean).join(' · ');}):[];
+    const area=selected?t('Выбранные окна','Selected windows'):nextOptions.scope==='home'?t('Весь Дом','Entire Home'):
+      t('Комната: ','Room: ')+browser.mouseDesktops.bank.current().name;
+    const access=nextOptions.control?t('Чтение и управление','Read and control'):t('Только чтение','Read only');
+    const approvals=options.mode==='session'?t('Без повторных подтверждений Mouse','No repeat approvals in Mouse'):
+      options.mode==='timed'?t('Без подтверждения только навигация и прокрутка','Only navigation and scrolling without approval'):
+        t('Подтверждение каждого действия','Approve each action');
+    const timing=!nextOptions.control?t('До отключения, смены беседы или блокировки','Until disconnected, chat changes or lock'):
+      sameLease?t('Текущий срок не продлевается','Current expiry is preserved'):
+        nextState.unlimited?t('Без ограничения времени, до остановки','No time limit, until stopped'):
+          nextState.minutes+t(' мин после подтверждения',' min after confirmation');
+    const detail=[area,...names,access,...(nextOptions.control?[approvals]:[]),
+      t('Функции Mouse: ','Mouse functions: ')+(nextOptions.shell?t('панели, оформление, язык, блокнот и скриншотер','panels, appearance, language, notes and screenshot editor'):t('не разрешены','not allowed')),
+      timing,'',t('Изменение применится ко всем подтверждённым контекстам этого подключения. Старые команды и продолжения чтения станут недействительными.',
+        'This applies to all confirmed contexts of this connection. Old commands and read continuations will become invalid.')].join('\n');
+    item.permissionReview=true;
+    const limit=AbortSignal.timeout(30000),signal=AbortSignal.any([item.abort.signal,limit]);
+    let answer;
+    try{answer=await electron.dialog.showMessageBox(win,{type:'question',title:'Mouse',
+      message:t('Применить эти разрешения?','Apply these permissions?'),detail,
+      buttons:[t('Отмена','Cancel'),t('Применить','Apply')],defaultId:0,cancelId:0,noLink:true,signal});}
+    catch{return fail();}
+    finally{item.permissionReview=false;}
+    if(signal.aborted||answer.response!==1)return state();
+    if(active!==item||!item.valid()||item.access.status().phase!=='connected'||item.talk?.active()||!proposalCurrent())return fail();
+    const previous={options:item.options,lease:item.lease,talk:item.talk};
+    item.options=nextOptions;item.lease=nextLease;
+    try{
+      item.talk=nextOptions.control?item.createTalk():null;
+      const extras=nextOptions.control?require('./mouse-home-extras.cjs').createExtras({browser,win,electron,
+        scope:nextOptions.scope,shellEnabled:nextOptions.shell,talk:item.talk,lease:item.lease,signal:item.abort.signal}):null;
+      item.access.reconfigure({options:nextOptions,extras});
+    }catch{Object.assign(item,previous);return fail();}
+    if(previous.lease!==nextLease)previous.lease.stop();
+    item.scopeRoom=browser.mouseDesktops.bank.active;item.room=browser.mouseDesktops.bank.current().name;
+    voicePairing.reset();item.lease.start();
+    const result={...state(),permissionsChanged:true};emit(result);return result;
+  }
   function request(event,action,options={}){
     trusted(event);
     if(action==='available')return availability();
@@ -418,6 +497,14 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     if(action==='setup')return signIn(options.locale,options.aiId);
     if(action==='state')return {...state(),windows:availableWindows(browser,{live:true})};
     if(action==='enable')return enable(options);
+    if(action==='change-permissions')return changePermissions(options);
+    if(['context-begin','context-cancel','context-confirm'].includes(action)){
+      if(!active||active.options.aiId!==options.aiId||!active.valid())return state();
+      voicePairing.reset();
+      const result=action==='context-begin'?active.access.beginContext():action==='context-cancel'?active.access.cancelContext():active.access.confirmContext(options.code);
+      return result?state():{...state(),error:active.t('Дополнительный контекст не подключён. Проверьте код или начните подключение заново.',
+        'The additional context is not connected. Check the code or start pairing again.')};
+    }
     if(action==='confirm'&&active&&active.options.aiId===options.aiId){
       const item=active;
       if(item.access.confirm(options.code)){closeLogin();progress.record({action:'access',phase:'done'});return state();}
@@ -450,7 +537,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     [win.webContents,'render-process-gone',cancel],[win.webContents,'did-start-navigation',(_e,_url,_same,main)=>{if(_e?.isMainFrame??main)cancel();}],
     [win,'closed',cancel]];
   for(const [target,event,fn] of events)target.on(event,fn);
-  return {voicePairReset:()=>voicePairing.reset(),voicePairTarget:()=>safe()&&enabled&&active&&active.valid()&&active.access.status().phase==='confirm'?active.options.aiId:null,voicePair:(action,args)=>voicePairing.run(action,args),voiceBegin,voiceProviders:()=>initialized&&safe()?[...sideOrigins].map(origin=>({origin,name:new URL(origin).hostname,blocked:false})):[],track,cancel,closeFocusedLogin,refreshAvailability,dispose(){disposed=true;cancel();ipcMain.removeHandler('mouse:home-access');
+  return {voicePairReset:()=>voicePairing.reset(),voicePairTarget:()=>safe()&&enabled&&active&&active.valid()&&active.access.pairing()?.phase==='confirm'?active.options.aiId:null,voicePair:(action,args)=>voicePairing.run(action,args),voiceBegin,voiceProviders:()=>initialized&&safe()?[...sideOrigins].map(origin=>({origin,name:new URL(origin).hostname,blocked:false})):[],track,cancel,closeFocusedLogin,refreshAvailability,dispose(){disposed=true;cancel();ipcMain.removeHandler('mouse:home-access');
     for(const [target,event,fn] of events)target.removeListener(event,fn);}};
 }
 module.exports={install,conversation,makeLoginWindow};

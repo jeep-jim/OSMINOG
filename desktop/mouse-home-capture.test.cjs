@@ -227,3 +227,32 @@ test('twelve 2x panes complete under a single surface deadline and share its con
   assert.equal(f.encoder.data[(y*shot.width+x)*4],i+1);
  }
 });
+
+test('a half-room capture crops authorised pixels and retains the unshared neutral gap',async t=>{
+ const f=fixture(t);f.input.region=[0,0,50,100];
+ const shot=await f.run();
+ assert.equal(shot.width,150);assert.equal(shot.height,100);
+ assert.deepEqual(f.calls.map(c=>c.id),['a','b']);
+ const pixel=(x,y)=>f.encoder.data[(y*shot.width+x)*4];
+ assert.equal(pixel(0,40),13);assert.equal(pixel(99,40),13);
+ assert.equal(pixel(100,40),242);assert.equal(pixel(149,40),242);
+ assert.equal(shot.eligible(),true);
+});
+
+test('an arbitrary region samples the expected area of the same fresh composition',async t=>{
+ const f=fixture(t);f.input.region=[70,25,30,50];
+ const shot=await f.run();
+ assert.equal(shot.width,90);assert.equal(shot.height,50);
+ for(let i=0;i<shot.width*shot.height;i++)assert.equal(f.encoder.data[i*4],44);
+ assert.deepEqual(f.calls.map(c=>c.id),['a','b']);
+});
+
+test('invalid crop is rejected before any capture and caller mutation cannot change a pending crop',async t=>{
+ for(const region of [null,{},[0,0,0,50],[0,0,101,50],[90,0,20,100],[0,0,50,Infinity],[0,0,50,50,1]]){
+  const f=fixture(t);f.input.region=region;
+  await assert.rejects(f.run());assert.deepEqual(f.calls,[]);
+ }
+ const f=fixture(t);f.input.region=[0,0,50,100];
+ const run=f.run();f.input.region[2]=100;
+ const shot=await run;assert.equal(shot.width,150);
+});

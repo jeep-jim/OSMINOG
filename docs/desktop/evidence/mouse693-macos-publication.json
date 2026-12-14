@@ -1,0 +1,386 @@
+{
+  "schema": 1,
+  "version": "6.0.93",
+  "platform": "darwin",
+  "arch": "arm64",
+  "passed": true,
+  "auditedAt": "2026-12-14T11:40:59+00:00",
+  "source": {
+    "repository": "jeep-jim/OSMINOG",
+    "commit": "fbc709cce0b5cdb36bde690216b129381e90d3ed",
+    "tree": "70d9164cfedc6b9f3529db51112c0c8c84ed2047",
+    "branch": "mouse/chatgpt93-restore",
+    "workflow": ".github/workflows/mouse-macos-ui93.yml",
+    "workflowSha256": "a7f1154a66c607ee4d36e8dde5986430ac68ddd31d835c20e478b98ecc1e906a",
+    "run": 49268539429,
+    "attempt": 1,
+    "url": "https://github.com/jeep-jim/OSMINOG/actions/runs/49268539429",
+    "status": "completed",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "id": 151580487355,
+        "name": "identity-contracts",
+        "runner": "ubuntu-24.04",
+        "status": "completed",
+        "conclusion": "success",
+        "completedAt": "2026-12-14T10:47:52Z"
+      },
+      {
+        "id": 151580487848,
+        "name": "public-readiness",
+        "runner": "ubuntu-24.04",
+        "status": "completed",
+        "conclusion": "success",
+        "completedAt": "2026-12-14T10:47:17Z"
+      },
+      {
+        "id": 151581063437,
+        "name": "mac-candidate",
+        "runner": "macos-15",
+        "status": "completed",
+        "conclusion": "success",
+        "completedAt": "2026-12-14T11:06:11Z"
+      }
+    ],
+    "artifacts": [
+      {
+        "id": 16743300585,
+        "name": "mouse93-macos-arm64-verification-1",
+        "size": 3014894,
+        "sha256": "c3ad1c0b7cd172707aa7d79b37a5fdf350ff8163d9a6954b269d12b65c80007f",
+        "archiveIndependentlyDownloadedAndHashed": true
+      },
+      {
+        "id": 16742367816,
+        "name": "mouse93-editor-1",
+        "size": 198919,
+        "sha256": "20f73d6740e07162239e89214ca47915f33a347db2353005314353335d03e4f8",
+        "archiveIndependentlyDownloadedAndHashed": true
+      },
+      {
+        "id": 16741369466,
+        "name": "mouse93-macos-arm64-candidate-1",
+        "size": 372760304,
+        "sha256": "5acbd5bf1f5668c842ac366068af7143f73d66e1a5d2aae57ab22fc87b563dea",
+        "archiveIndependentlyDownloadedAndHashed": true
+      },
+      {
+        "id": 16740994408,
+        "name": "mouse93-public-readiness-1",
+        "size": 685,
+        "sha256": "b543b2cc14f062b8723b174a89804097b6ed08a6908197a93e9d2091ada8db61",
+        "archiveIndependentlyDownloadedAndHashed": true
+      }
+    ]
+  },
+  "publisher": {
+    "repository": "jeep-jim/OSMINOG-Releases",
+    "commit": "99d4ef4ec50646962a35dd089d53adace3eb8f08",
+    "branch": "mouse/publish93-macos-chatgpt",
+    "workflow": ".github/workflows/publish-mouse693-macos.yml",
+    "workflowSha256": "64fc1839c927a7dd9fe90cbfbf7a5984757e3b5cd48df761915996bb18a1b563",
+    "run": 49273388883,
+    "attempt": 1,
+    "url": "https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/49273388883",
+    "status": "completed",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "id": 151597180420,
+        "name": "preflight",
+        "runner": "ubuntu-24.04",
+        "status": "completed",
+        "conclusion": "success",
+        "completedAt": "2026-12-14T11:14:55Z"
+      },
+      {
+        "id": 151597329130,
+        "name": "prepare",
+        "runner": "ubuntu-24.04",
+        "status": "completed",
+        "conclusion": "success",
+        "completedAt": "2026-12-14T11:15:51Z"
+      },
+      {
+        "id": 151597921126,
+        "name": "fresh-macos",
+        "runner": "macos-15",
+        "status": "completed",
+        "conclusion": "success",
+        "completedAt": "2026-12-14T11:30:34Z"
+      },
+      {
+        "id": 151606847617,
+        "name": "publish",
+        "runner": "ubuntu-24.04",
+        "status": "completed",
+        "conclusion": "success",
+        "completedAt": "2026-12-14T11:33:48Z"
+      },
+      {
+        "id": 151608781883,
+        "name": "website",
+        "runner": "ubuntu-24.04",
+        "status": "completed",
+        "conclusion": "success",
+        "completedAt": "2026-12-14T11:37:37Z"
+      }
+    ],
+    "artifacts": [
+      {
+        "id": 16745732327,
+        "name": "mouse93-website-1",
+        "size": 54694,
+        "sha256": "25cdc9610f037597773bab15ace08195c074613f65b45f4c66f6ed959f9ffb1c",
+        "archiveIndependentlyDownloadedAndHashed": true
+      },
+      {
+        "id": 16744270789,
+        "name": "mouse93-publisher-prepared-1",
+        "size": 376590732,
+        "sha256": "50b49c68cc4e1f2f5310a452e37a2a3539915d30317af8d41e107f000abc44bf",
+        "archiveIndependentlyDownloadedAndHashed": false
+      },
+      {
+        "id": 16744063739,
+        "name": "mouse93-publisher-macos-1",
+        "size": 3283777,
+        "sha256": "7e1305e169963c2e8867f47ba2d353d9dd31b6b299c35bfcf8c7663365bea7ba",
+        "archiveIndependentlyDownloadedAndHashed": true
+      },
+      {
+        "id": 16743609723,
+        "name": "mouse93-publication-1",
+        "size": 679728,
+        "sha256": "16e64c2a3fd06ee05dfef9be79c9fb128d745fb8833c4a7f878e621e6f9a2d22",
+        "archiveIndependentlyDownloadedAndHashed": true
+      }
+    ]
+  },
+  "candidateFiles": {
+    "Mouse-Browser-6.0.93-mac-arm64.dmg": {
+      "size": 186352522,
+      "sha256": "ac289f61d4de134cde7e0b30264418fd88efe69411ac402b0782b0bc365061b7"
+    },
+    "Mouse-Browser-6.0.93-mac-arm64.zip": {
+      "size": 186404667,
+      "sha256": "fa837250a752467967a21e2e53e23178f3bbf19b9879e6c2c980fb363678b46f"
+    },
+    "SHA256SUMS": {
+      "size": 202,
+      "sha256": "ac123bad6011f95b9b8c3d5df55ce038dd643250da6ad31b821a3f23b22a6ce9"
+    },
+    "mouse-build.json": {
+      "size": 2335,
+      "sha256": "02f7b42c5fc81e3212e23bbbb4876f5a7fd6de316c396443cd30bdb63dfdb2d4"
+    }
+  },
+  "nativeEvidence": {
+    "sourceRawReadersPassed": true,
+    "freshPublisherRawReadersPassed": true,
+    "distinctFreshReceiptGroups": {
+      "account": true,
+      "updater": true,
+      "control": true,
+      "previous91": true,
+      "previous90": true,
+      "roomCapture": true
+    },
+    "chatGPTOnlyMarker": "MOUSE_693_CHATGPT_ONLY_OK",
+    "upgradesVerified": [
+      "6.0.92 -> 6.0.93",
+      "6.0.91 -> 6.0.93",
+      "6.0.90 -> 6.0.93"
+    ],
+    "signedInUpgradeVerified": "6.0.92 -> 6.0.93",
+    "profileRoomsPagesEncryptedVaultVerified": true,
+    "controlOwnerFullscreenViewerRevocationVerified": true,
+    "roomCaptureAndEncryptedMCPImageVerified": true,
+    "sourceNativeRawFileCount": 370,
+    "freshNativeRawFileCount": 369
+  },
+  "release": {
+    "id": 481540216,
+    "tag": "quadro-macos-v6.0.93-arm64",
+    "tagCommit": "99d4ef4ec50646962a35dd089d53adace3eb8f08",
+    "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/tag/quadro-macos-v6.0.93-arm64",
+    "publishedAt": "2026-12-14T11:32:58Z",
+    "draft": false,
+    "prerelease": true,
+    "assets": [
+      {
+        "id": 879356564,
+        "name": "Mouse-Browser-6.0.93-mac-arm64.dmg",
+        "size": 186352522,
+        "sha256": "ac289f61d4de134cde7e0b30264418fd88efe69411ac402b0782b0bc365061b7"
+      },
+      {
+        "id": 879356110,
+        "name": "Mouse-Browser-6.0.93-mac-arm64.zip",
+        "size": 186404667,
+        "sha256": "fa837250a752467967a21e2e53e23178f3bbf19b9879e6c2c980fb363678b46f"
+      },
+      {
+        "id": 879357276,
+        "name": "mouse-build.json",
+        "size": 2335,
+        "sha256": "02f7b42c5fc81e3212e23bbbb4876f5a7fd6de316c396443cd30bdb63dfdb2d4"
+      },
+      {
+        "id": 879357055,
+        "name": "mouse93-editor-source-evidence.zip",
+        "size": 198262,
+        "sha256": "ff33ae41b508b0671cf134a5d270727b74e8535f37694394f74aca5a65776e56"
+      },
+      {
+        "id": 879357193,
+        "name": "mouse93-macos-publisher-evidence.zip",
+        "size": 3273700,
+        "sha256": "621b666ecab3a3614cf5de4e6374bde5777dbea0d04bb50844dfe51a2e03b854"
+      },
+      {
+        "id": 879355528,
+        "name": "mouse93-macos-source-evidence.zip",
+        "size": 3004689,
+        "sha256": "b1449d32603641574d12c27eb7e1659ad3391e7e05b41a99bf0fff8cc7527f10"
+      },
+      {
+        "id": 879357122,
+        "name": "mouse93-public-readiness-source-evidence.zip",
+        "size": 667,
+        "sha256": "04037803610b78aabb36ec9a88ab2c673dad983393f6a81814d4e5d24091083c"
+      },
+      {
+        "id": 879355583,
+        "name": "Quadro-Browser-6.0.93-mac-arm64.dmg",
+        "size": 186352522,
+        "sha256": "ac289f61d4de134cde7e0b30264418fd88efe69411ac402b0782b0bc365061b7"
+      },
+      {
+        "id": 879356063,
+        "name": "README-Mouse-6.0.93.txt",
+        "size": 2488,
+        "sha256": "62ce2c715faad8c0ad333c948f3b654171f7cb8eb86a694cc04c420abecfb016"
+      },
+      {
+        "id": 879356973,
+        "name": "SHA256SUMS.txt",
+        "size": 1073,
+        "sha256": "5fa6a19946c859193354f09c5ff5bbccd845690ad33e11a30d1e1da9c3304f65"
+      },
+      {
+        "id": 879356500,
+        "name": "source-SHA256SUMS.txt",
+        "size": 202,
+        "sha256": "ac123bad6011f95b9b8c3d5df55ce038dd643250da6ad31b821a3f23b22a6ce9"
+      },
+      {
+        "id": 879356001,
+        "name": "verification-evidence.json",
+        "size": 16782,
+        "sha256": "8dd08a743aefcdee1ba71d6f213c43b120cbf7e15e48c802b07b7f67d5f63e1e"
+      }
+    ],
+    "allAnonymousFullGetsVerifiedInPublisherCI": true,
+    "assetMetadataIndependentlyMatchedToReceipt": true
+  },
+  "publication": {
+    "receiptSha256": "016e767795cbe648e94e2416c23539f7c49ae35b223c2c268d1770345c0ee78f",
+    "feed": {
+      "path": "channels/mouse/macos-arm64.json",
+      "parent": "f0112e0465c85d6f9dd08ae73502e18a81e5fd3f",
+      "commit": "f106e9da34fee55eca1cb253af22cb35dabae0bb",
+      "tree": "6562848af6d74a41780affa38464d42ba34d67e0",
+      "blob": "112b81e23b32f4ad1efa42b172e4574dcf7802cc",
+      "version": "6.0.93",
+      "size": 186352522,
+      "digest": "sha256:ac289f61d4de134cde7e0b30264418fd88efe69411ac402b0782b0bc365061b7",
+      "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.93-arm64/Mouse-Browser-6.0.93-mac-arm64.dmg"
+    },
+    "onlyMacFeedChanged": true,
+    "protectedFeeds": {
+      "channels/mouse/home-android.json": "5c32be7398e8d8d6dd360633aac2574a97bab6be",
+      "platforms/android/mouse-tv/latest.json": "c3c8e6fd5a6e8ecd82cb2c8f09c83b0d35b977ea",
+      "platforms/linux/mouse-x64/latest.json": "a2785eb072ab4e564d063e5618c2f5fb8c516da6",
+      "platforms/windows/mouse-x64/latest.json": "81469c1dea1d5362927ed3d0e71326ad1cc15dd9",
+      "registry.json": "559af7cf5589dbbd7ef5d700341a93ac7e7caea8"
+    },
+    "previousMac92ReleaseUnchanged": true,
+    "historicalReleaseTagsPreservedInPublisherCI": 61
+  },
+  "website": {
+    "passed": true,
+    "artifact": {
+      "id": 16745732327,
+      "name": "mouse93-website-1",
+      "size": 54694,
+      "sha256": "25cdc9610f037597773bab15ace08195c074613f65b45f4c66f6ed959f9ffb1c"
+    },
+    "receiptSha256": "016e767795cbe648e94e2416c23539f7c49ae35b223c2c268d1770345c0ee78f",
+    "resultSha256": "0e4057d3877887274f348ffbe85e951661279e6c5c610c453085b707b9150463",
+    "pages": [
+      {
+        "url": "https://mouse.black/",
+        "sha256": "108bccd18669b1391d2c1e5c608064ee8539b358a31d29c812b8ee90c83fb1ad",
+        "visibleDownloadsVerified": true
+      },
+      {
+        "url": "https://mouse.black/ru/",
+        "sha256": "108bccd18669b1391d2c1e5c608064ee8539b358a31d29c812b8ee90c83fb1ad",
+        "visibleDownloadsVerified": true
+      },
+      {
+        "url": "https://mouse.black/en/",
+        "sha256": "960e5538d58266d4463a93d295dea609b8049e98158c4b36563fb3fbe5a9f9da",
+        "visibleDownloadsVerified": true
+      }
+    ],
+    "installers": {
+      "macos": {
+        "url": "https://mouse.black/downloads/Mouse-Browser-6.0.93-mac-arm64.dmg",
+        "size": 186352522,
+        "sha256": "ac289f61d4de134cde7e0b30264418fd88efe69411ac402b0782b0bc365061b7",
+        "anonymousFullGet": true,
+        "sameOriginNoRedirect": true,
+        "headVerified": true,
+        "rangeVerified": true,
+        "elapsedSeconds": 9.647
+      },
+      "windows": {
+        "url": "https://mouse.black/downloads/Mouse-Browser-6.0.90-Windows-x64.exe",
+        "size": 168417900,
+        "sha256": "3cd4d36e31e8eb30216460fca3d3603489251e8acf683ccdd9cbbccc29aca0ed",
+        "anonymousFullGet": true,
+        "sameOriginNoRedirect": true,
+        "headVerified": true,
+        "rangeVerified": true,
+        "elapsedSeconds": 9.738
+      }
+    },
+    "metadataRecheckedAfterFullDownloads": true,
+    "catalogVerified": true,
+    "downloadScriptVerified": true,
+    "publicFeedsVerified": true,
+    "otherPlatformsPreserved": true,
+    "androidTvPreserved": true,
+    "preservedVersions": {
+      "windows": "6.0.90",
+      "linux": "6.0.42",
+      "android": "6.0.68",
+      "androidTv": "1.0.1"
+    },
+    "optionalInstallerRequests": 0,
+    "readOnlyArtifactAuditPassed": true,
+    "fullGetHeadRangePerformedBy": "publisher website CI job151608781883"
+  },
+  "scope": {
+    "signing": "ad-hoc",
+    "notarized": false,
+    "physicalVoiceVerified": false,
+    "physicalUserDeviceVerified": false,
+    "physicalPhoneVerified": false,
+    "physicalTVVerified": false,
+    "fullAcceptance": false
+  }
+}

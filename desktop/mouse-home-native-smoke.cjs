@@ -1,13 +1,13 @@
 'use strict';
-// Installed Mac92/93 acceptance in its disposable CI profile. The real shell,
+// Installed Mac92/93/94 acceptance in its disposable CI profile. The real shell,
 // IPC, WebContents and consent UI are exercised against owned HTTPS pages and
 // an in-process connector fixture. No live chat, key, account or relay is used.
 const assert=require('node:assert/strict');
 const {setTimeout:sleep}=require('node:timers/promises');
 
 module.exports=async function run({app,win,browser,store,privateMode,homeAccess,trusted,homeAvailable,js,until,focus,target}){
- const version=app.getVersion();assert.ok(['6.0.92','6.0.93'].includes(version));assert.equal(app.isPackaged,true);
- const proofCode=version==='6.0.93'?'693':'692';
+ const version=app.getVersion();assert.ok(['6.0.92','6.0.93','6.0.94'].includes(version));assert.equal(app.isPackaged,true);
+ const proofCode=version==='6.0.94'?'694':version==='6.0.93'?'693':'692';
  assert.equal(process.env.CI,'true');assert.equal(process.env.GITHUB_ACTIONS,'true');
  assert.ok(process.argv.includes('--mouse-668-gesture-smoke'));
  assert.equal(require('node:path').resolve(app.getPath('userData')),require('node:path').resolve(process.env.MOUSE_TEST_PROFILE));
@@ -96,12 +96,18 @@ module.exports=async function run({app,win,browser,store,privateMode,homeAccess,
   assert.equal(await js('document.querySelector("#home-access-control").checked || document.querySelector("#home-access-session").checked'),false);
   assert.equal(bridges.length,0);
   await hit('#home-access-control');
+  if(version==='6.0.94'){
+   await until(()=>js('document.querySelector("#home-access-shell")?.getClientRects().length>0&&!document.querySelector("#home-access-shell").disabled'),'explicit Mouse shell consent');
+   assert.equal(await js('document.querySelector("#home-access-shell").checked'),false);
+   await hit('#home-access-shell');
+   assert.equal(await js('document.querySelector("#home-access-shell").checked'),true);
+  }
   await until(()=>js('!document.querySelector("#home-access-session").disabled'),'session consent available');
   await hit('#home-access-session');
   assert.equal(await js('document.querySelector("#home-access-session").checked && !document.querySelector("#home-access-control-note").hidden'),true);
   await hit('#home-access-switch');
   await until(async()=>bridges.length===1&&(await state()).phase==='waiting','explicit grant waiting for pairing');
-  const bridge=bridges[0],binding=Buffer.alloc(32,92).toString('base64');
+  const bridge=bridges[0],binding=Buffer.alloc(32,92).toString('base64'),secondBinding=Buffer.alloc(32,93).toString('base64');
   const before=await bridge.access.run({name:'list_windows',binding});
   assert.equal(before.failed,true);
   const pair=await bridge.access.run({name:'connect_mouse',binding});
@@ -116,10 +122,11 @@ module.exports=async function run({app,win,browser,store,privateMode,homeAccess,
   const granted=await state();assert.equal(granted.actions,0);assert.equal(granted.api,undefined);
   const list=await bridge.access.run({name:'list_windows',binding});assert.equal(list.failed,false);
   assert.match(list.text,/Owned native Home target/);
-  const foreign=await bridge.access.run({name:'list_windows',binding:Buffer.alloc(32,93).toString('base64')});assert.equal(foreign.failed,true);
+  const foreign=await bridge.access.run({name:'list_windows',binding:secondBinding});assert.equal(foreign.failed,true);
   const targetRow=list.text.split('\n').find(line=>line.split(' · ')[2]==='Owned native Home target');
   assert.ok(targetRow);
-  const windowId=targetRow.split(' · ')[0],targetPage=browser.tabs.get(targetId).view.webContents;
+  let windowId=targetRow.split(' · ')[0];
+  const targetPage=browser.tabs.get(targetId).view.webContents;
   const count=()=>targetPage.executeJavaScript('document.getElementById("owned-count").textContent',false);
   const command=async()=>{
    const reply=await bridge.access.run({name:'window_controls',binding,args:{window:windowId}});
@@ -145,10 +152,119 @@ module.exports=async function run({app,win,browser,store,privateMode,homeAccess,
   assert.equal(after.phase,'connected');assert.equal(after.expiresAt,granted.expiresAt);
   assert.equal(after.mode,granted.mode);assert.equal(after.scope,granted.scope);
   console.log('MOUSE_'+proofCode+'_PERMISSIONS_OK');
+  if(version==='6.0.94'){
+   assert.equal(granted.shell,true);
+   // The second binding is an owned connector context, not proof that the
+   // external ChatGPT Voice service preserves a particular conversation ID.
+   await hit('#home-access-context-add');
+   await until(async()=>{const v=await state();return v.phase==='connected'&&v.contextPairPhase==='waiting';},'additional context explicitly invited');
+   assert.equal((await bridge.access.run({name:'list_windows',binding:secondBinding})).failed,true);
+   const contextPair=await bridge.access.run({name:'connect_mouse',binding:secondBinding});
+   assert.equal(contextPair.failed,false,contextPair.text);
+   const contextCode=contextPair.text.match(/\b\d{6}\b/)?.[0];assert.ok(contextCode);
+   await until(async()=>{const v=await state();return v.phase==='connected'&&v.contextPairPhase==='confirm'&&v.contextCount===1;},'new code while primary context stays connected');
+   assert.equal((await bridge.access.run({name:'list_windows',binding})).failed,false);
+   await hit('#home-access-context-code');await shell.insertText(contextCode);
+   await until(()=>js('!document.querySelector("#home-access-context-confirm").disabled'),'additional code entered');
+   await hit('#home-access-context-confirm');
+   await until(async()=>{const v=await state();return v.phase==='connected'&&v.contextCount===2&&v.contextPairPhase==='';},'both confirmed contexts retained');
+   for(const caller of [binding,secondBinding,binding,secondBinding])assert.equal((await bridge.access.run({name:'list_windows',binding:caller})).failed,false);
+   assert.equal((await state()).expiresAt,granted.expiresAt);
+   assert.equal((await bridge.access.run({name:'list_windows',binding:Buffer.alloc(32,94).toString('base64')})).failed,true);
+   console.log('MOUSE_694_CONTEXT_CONTINUITY_OK');
+   await hit('#home-access-rights');
+   await until(()=>js('!document.querySelector("#home-access-shell").disabled&&!document.querySelector("#home-access-permission-actions").hidden'),'permission draft opened');
+   await hit('#home-access-shell');
+   assert.equal(await js('document.querySelector("#home-access-shell").checked'),false);
+   assert.equal((await state()).shell,true);
+   await hit('#home-access-permission-cancel');
+   await until(()=>js('document.querySelector("#home-access-shell").checked&&document.querySelector("#home-access-permission-actions").hidden'),'permission draft cancelled');
+   assert.equal((await state()).expiresAt,granted.expiresAt);
+   const shellCommand=async(label,kind='click',value)=>{
+    const listing=await bridge.access.run({name:'window_controls',binding,args:{window:windowId}});
+    assert.equal(listing.failed,false,listing.text);
+    const rows=listing.text.split('\n').filter(line=>line.endsWith(' · '+kind+' · Mouse · '+label));
+    assert.equal(rows.length,1,listing.text);
+    const args={window:windowId,action:kind,target:rows[0].split(' · ')[0],...(value===undefined?{}:{value})};
+    const reply=await bridge.access.run({name:'act_on_window',binding,args});
+    assert.equal(reply.failed,false,reply.text);
+    assert.match(reply.text,/Mouse подтвердил:/);
+   };
+   await shellCommand('Тема · Тёмная');
+   assert.equal(await js('MouseAppearance.themeChoice(MouseTest.model.theme,MouseTest.model.appearance)'),'dark');
+   assert.equal(browser.mouseDesktops.preferences().theme,'dark');
+   await shellCommand('Тема · Светлая');
+   assert.equal(await js('MouseAppearance.themeChoice(MouseTest.model.theme,MouseTest.model.appearance)'),'light');
+   assert.equal(browser.mouseDesktops.preferences().theme,'light');
+   await shellCommand('Настройки оформления');
+   assert.equal(await js('MouseTest.settingsUI.isOpen()&&document.querySelector("#settings-dialog .settings-nav-item[aria-current=page]")?.dataset.settingsPage==="appearance"'),true);
+   await shellCommand('Закрыть открытые панели Mouse');
+   assert.equal(await js('MouseTest.settingsUI.isOpen()'),false);
+   const existing=await js('MouseNative.notebook("state").then(value=>value.notes.map(note=>note.id))');
+   const noteText='Mouse 6.0.94 native fixture '+process.pid+'\nПервый абзац.\nТочная строка 1';
+   const appendText='Второй абзац.\nСтрока 2 без потери переноса.';
+   await shellCommand('Новая заметка · текст','type',noteText);
+   const noteId=await js('document.querySelector("#mouse-notebook").dataset.noteId');
+   assert.ok(noteId&&!existing.includes(noteId));
+   const note=()=>js('MouseNative.notebook("get",'+JSON.stringify({id:noteId})+')');
+   const first=await note();assert.equal(first.text,noteText);
+   assert.equal(await js('document.querySelector("#mouse-notebook .notebook-editor").value'),noteText);
+   await shellCommand('Дополнить открытую заметку · текст','type',appendText);
+   await shellCommand('Сохранить открытую заметку');
+   const saved=await note(),expected=noteText+'\n'+appendText;
+   assert.equal(saved.id,noteId);assert.equal(saved.text,expected);assert.ok(saved.revision>first.revision);
+   assert.equal(await js('document.querySelector("#mouse-notebook .notebook-editor").value'),expected);
+   await shellCommand('Закрыть открытые панели Mouse');
+   assert.equal(await js('document.querySelector("#mouse-notebook").hidden'),true);
+   assert.equal((await note()).text,expected);
+   assert.equal(await count(),'1');
+   assert.equal((await state()).phase,'connected');
+   console.log('MOUSE_694_SHELL_FUNCTIONS_OK');
+   if(await js('document.querySelector("#home-access-toggle").getAttribute("aria-expanded")!=="true"'))await hit('#home-access-toggle');
+   const oldWindow=windowId;
+   await hit('#home-access-rights');
+   await until(()=>js('!document.querySelector("#home-access-shell").disabled'),'native permission editor reopened');
+   await hit('#home-access-shell');
+   // The installed permission implementation and exact native dialog options
+   // are real. These two local dialog answers are explicitly fixture-supplied;
+   // this marker does not claim a physical click in a macOS NSAlert.
+   const originalDialog=electron.dialog.showMessageBox,answers=[0,1],confirmed=[];
+   electron.dialog.showMessageBox=async(owner,options)=>{
+    assert.equal(owner,win);assert.equal(options.message,'Применить эти разрешения?');
+    assert.deepEqual(options.buttons,['Отмена','Применить']);assert.equal(options.defaultId,0);assert.equal(options.cancelId,0);
+    assert.match(options.detail,/Функции Mouse: не разрешены/);assert.match(options.detail,/Текущий срок не продлевается/);
+    assert.equal(options.signal.aborted,false);assert.ok(answers.length);
+    const response=answers.shift();confirmed.push({fixtureResponse:true,response});return {response};
+   };
+   try{
+    await hit('#home-access-permission-apply');
+    await until(()=>confirmed.length===1,'cancel-default dialog fixture response');
+    await until(()=>js('!document.querySelector("#home-access-permission-apply").disabled'),'cancelled permission request complete');
+    assert.equal((await state()).shell,true);assert.equal((await state()).expiresAt,granted.expiresAt);
+    const still=await bridge.access.run({name:'window_controls',binding,args:{window:oldWindow}});assert.equal(still.failed,false,still.text);
+    const oldHandle=await command();
+    await hit('#home-access-permission-apply');
+    await until(async()=>{const v=await state();return confirmed.length===2&&v.phase==='connected'&&v.shell===false&&v.contextCount===2;},'confirmed installed permission reduction');
+    assert.equal((await state()).expiresAt,granted.expiresAt);
+    assert.equal((await bridge.access.run({name:'act_on_window',binding,args:oldHandle})).failed,true);
+    assert.equal((await bridge.access.run({name:'window_controls',binding,args:{window:oldWindow}})).failed,true);
+    for(const caller of [binding,secondBinding]){
+     const fresh=await bridge.access.run({name:'list_windows',binding:caller});assert.equal(fresh.failed,false,fresh.text);
+     const row=fresh.text.split('\n').find(line=>line.split(' · ')[2]==='Owned native Home target');assert.ok(row);
+     windowId=row.split(' · ')[0];assert.notEqual(windowId,oldWindow);
+    }
+    const reduced=await bridge.access.run({name:'window_controls',binding,args:{window:windowId}});assert.equal(reduced.failed,false,reduced.text);
+    assert.doesNotMatch(reduced.text,/Mouse · Тема ·|Mouse · Новая заметка/);
+    assert.deepEqual(confirmed,[{fixtureResponse:true,response:0},{fixtureResponse:true,response:1}]);
+    assert.equal(answers.length,0);assert.equal(await count(),'1');
+    console.log('MOUSE_694_PERMISSION_EDIT_FIXTURE_OK');
+   }finally{electron.dialog.showMessageBox=originalDialog;}
+  }
   const afterStop=await command();
   await hit('#home-access-stop');
   await until(async()=>(await state()).phase==='off'&&bridge.signal.aborted&&await js('!document.querySelector("#home-access-session").checked && !document.querySelector("#home-access-control").checked'),'session cleared on Stop');
   assert.equal((await bridge.access.run({name:'list_windows',binding})).failed,true);
+  if(version==='6.0.94')assert.equal((await bridge.access.run({name:'list_windows',binding:secondBinding})).failed,true);
   assert.equal((await bridge.access.run({name:'act_on_window',binding,args:afterStop})).failed,true);
   assert.equal(await count(),'1');
   console.log('MOUSE_'+proofCode+'_SESSION_CONSENT_OK');

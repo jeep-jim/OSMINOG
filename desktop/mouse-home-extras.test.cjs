@@ -67,3 +67,13 @@ test('copy is write-only, safe download, named adjacent placement, no code, inva
  assert.equal(f.prompts.length,3);
  assert.deepEqual(points('[[1,1],[20,20]]'),[[1,1],[20,20]]);
 });
+
+test('left and right room commands name exact neighbouring rooms and stay inside the Home grant',()=>{
+ const bank={active:'b',items:[{id:'a'},{id:'b'},{id:'c'}]},browser={mouseDesktops:{bank}};
+ const wc={getURL:()=> 'https://example.org'},row={roomId:'b',placed:true};
+ const make=scope=>createExtras({browser,scope,lease:{valid:()=>true},signal:new AbortController().signal,rooms:()=>{},electron:{}});
+ const directions=scope=>make(scope).list(row,wc).filter(c=>/Комната (?:слева|справа)/.test(c.description));
+ assert.deepEqual(directions('home').map(c=>[c.action,c.target]),[['switch_room','1'],['switch_room','3']]);
+ assert.deepEqual(directions('room'),[]);assert.deepEqual(directions('selected'),[]);
+ bank.active='c';assert.deepEqual(directions('home'),[]);
+});

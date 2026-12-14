@@ -13,7 +13,7 @@ const roomLabel = name => name.replace(/^Стол (\d+)$/, 'Комната $1');
 // The encrypted bridge may also carry a bounded, explicitly captured preview.
 const connectionMessages=Object.freeze({
   invalid_binding:'ChatGPT не передал корректный контекст беседы. Доступ к окнам не открыт. Повторите запрос из подключённой беседы.',
-  unbound_binding:'Этот контекст ChatGPT не подключён к Mouse. Текущий доступ не изменён. Вернитесь в режим беседы, где подтверждали подключение. Для подключения другого режима выключите и снова включите «Показать мой Дом ИИ», затем подтвердите новый код на Mac.',
+  unbound_binding:'Этот контекст ChatGPT не подключён к Mouse. Текущий доступ не изменён. Вернитесь в подключённый режим или выберите «Подключить другой контекст ChatGPT» в разрешениях Mouse и подтвердите отдельный код. Одинаковый аккаунт сам по себе не открывает доступ.',
   pending_pair:'Подключение этой беседы ещё не подтверждено. Введите полученный код в панели «Показать мой Дом ИИ» на Mac.',
   inactive_grant:'Доступ к Дому завершён или недоступен. Включите «Показать мой Дом ИИ» в 13-м окне и подтвердите новое подключение.',
   relay_busy:'Идёт разрешённый разговор между окнами. Остальные запросы к Дому временно приостановлены.',
@@ -54,25 +54,28 @@ function partsOf(text,latest) {
 function grant({browser, options, valid, emit, progress, now=Date.now, live=false, direct=false, approve, extras, indicate, sessionConsent=()=>false,localOnly=()=>false}) {
   if(direct&&!live)throw Error('Direct chat requires a live grant');
   let end = now()+timeToPair, phase='waiting', code='', binding='', attempts=0;
+  let policyEpoch=0,contextPair=null;
+  const contextBindings=new Set(),maxContexts=4;
   const duration=live?Infinity:30*60*1000;
   if(direct){phase='connected';end=duration;binding=randomBytes(32).toString('base64');}
   const usable=()=>now()<end && phase!=='off' && valid()===true;
-  const reader=createReader(browser,{...options,aiId:direct&&options.aiId===''?'@native-api':options.aiId,live,valid:usable});
-  const canControl=live&&options.control===true&&typeof approve==='function';
-  const controlModule=canControl?require('./mouse-home-controls.cjs'):null;
+  let reader=createReader(browser,{...options,aiId:direct&&options.aiId===''?'@native-api':options.aiId,live,valid:usable});
+  let canControl=live&&options.control===true&&typeof approve==='function';
+  const controlModule=live?require('./mouse-home-controls.cjs'):null;
   let commandSignal=null;
   const permitted=()=>usable()&&phase==='reading'&&!commandSignal?.aborted;
-  const controls=controlModule?.createControls({extras,
+  const makeControls=(sourceReader=reader,allowed=canControl,sourceExtras=extras)=>allowed?controlModule.createControls({extras:sourceExtras,
     // One browser grant is the sole source of candidate pixels. Never ask the
     // renderer which tabs belong to a room or let an action supply a room ID.
-    roomCapture:extras?{browser,rows:()=>permitted()?reader.list():[],
-      valid:row=>permitted()&&reader.isCurrent(row),
+    roomCapture:sourceExtras?{browser,rows:()=>permitted()&&reader===sourceReader?sourceReader.list():[],
+      valid:row=>permitted()&&reader===sourceReader&&sourceReader.isCurrent(row),
       // Delivery happens after phase returns to connected. It retains all
       // grant/document checks, without permitting another pixel acquisition.
-      authorized:row=>usable()&&reader.isCurrent(row)}:null,
-    resolve:row=>permitted()&&reader.isCurrent(row)?browser.tabs.get(row.id)?.view?.webContents:null,
+      authorized:row=>usable()&&reader===sourceReader&&sourceReader.isCurrent(row)}:null,
+    resolve:row=>permitted()&&reader===sourceReader&&sourceReader.isCurrent(row)?browser.tabs.get(row.id)?.view?.webContents:null,
     approve:async details=>permitted()&&await approve(details,commandSignal)===true&&permitted()
-  });
+  }):null;
+  let controls=makeControls();
   // The grant follows the user's scope. A tool handle always names exactly
   // the document the caller saw. Never recycle one for a different page.
   let sequence=0, total=0, count=0;
@@ -138,7 +141,40 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
     return rows;
   }
   if(!snapshot().length&&!live)throw Error('empty');
-  const status=()=>({phase,count,total});
+  const pendingContext=()=>{
+    if(contextPair&&now()>=contextPair.until)contextPair=null;
+    return contextPair;
+  };
+  const hasBinding=caller=>usable()&&typeof caller==='string'&&!!binding&&
+    (caller===binding||contextBindings.has(caller));
+  // The relay's opaque context cannot prove that a new caller is Voice.
+  // Only an invitation in the trusted shell followed by its own code can
+  // add it. The original binding, scope and deadline are never replaced.
+  const canPairContext=caller=>{
+    const pending=pendingContext();
+    return !direct&&live&&usable()&&phase==='connected'&&!!pending&&
+      !hasBinding(caller)&&typeof caller==='string'&&/^[A-Za-z0-9+/]{43}=$/.test(caller)&&
+      (pending.phase==='waiting'||pending.binding===caller);
+  };
+  const beginContext=()=>{
+    if(direct||!live||!usable()||phase!=='connected'||extras?.talking?.()||contextBindings.size>=maxContexts-1)return false;
+    contextPair={phase:'waiting',binding:'',code:'',attempts:0,until:now()+timeToPair};emit();return true;
+  };
+  const cancelContext=()=>{if(!contextPair)return false;contextPair=null;emit();return true;};
+  const confirmContext=input=>{
+    const pending=pendingContext();
+    if(!usable()||phase!=='connected'||!pending||pending.phase!=='confirm')return false;
+    if(typeof input!=='string'||input!==pending.code){
+      if(++pending.attempts>=3){contextPair=null;emit();}
+      return false;
+    }
+    contextBindings.add(pending.binding);contextPair=null;emit();return true;
+  };
+  const pairing=()=>phase==='confirm'?{kind:'primary',phase:'confirm'}:
+    pendingContext()?{kind:'context',phase:contextPair.phase}:null;
+  const status=()=>({phase,count,total,...(live&&!direct?{
+    contextCount:binding&&phase!=='waiting'&&phase!=='confirm'?1+contextBindings.size:0,
+    contextPairPhase:pendingContext()?.phase||'',contextLimit:maxContexts}:{} )});
   // While the switch is on, the shell can update numbers without reading a
   // single text node. The transport still gets data only on a paired request.
   function refresh(){
@@ -149,9 +185,11 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
     if(count!==before||total!==size||(labels&&labels!==JSON.stringify(picked))||oldTG!==JSON.stringify(telegram))emit();
   }
   const update=next=>{phase=next;emit();};
-  const stop=()=>{end=0;phase='off';code=binding='';handles.clear();picked=[];telegram=[];};
-  const matchesPair=input=>usable()&&phase==='confirm'&&typeof input==='string'&&!!code&&input===code;
+  const stop=()=>{end=0;phase='off';policyEpoch++;code=binding='';contextBindings.clear();contextPair=null;handles.clear();picked=[];telegram=[];};
+  const matchesPair=input=>usable()&&typeof input==='string'&&
+    (phase==='confirm'&&!!code&&input===code||phase==='connected'&&pendingContext()?.phase==='confirm'&&input===contextPair.code);
   const confirm=input=>{
+    if(phase==='connected')return confirmContext(input);
     if(!usable()||phase!=='confirm')return false;
     if(typeof input!=='string'||!code||input!==code){
       if(++attempts>=3)stop();
@@ -159,7 +197,30 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
     }
     code='';end=now()+duration;update('connected');return true;
   };
+  // Called only by the local shell after the owner reviews the proposed
+  // permissions. Construct the replacement reader before mutating state.
+  // Old response closures and every old handle are invalidated atomically.
+  function reconfigure(next){
+    if(!live||direct||!usable()||phase!=='connected'||extras?.talking?.()||
+      !next||next.options?.aiId!==options.aiId)throw Error('Access changed');
+    const replacement=createReader(browser,{...next.options,live:true,valid:usable});
+    const rows=replacement.list();
+    replacement.total();
+    const allowed=next.options.control===true&&typeof approve==='function';
+    const replacementControls=makeControls(replacement,allowed,next.extras);
+    options={...next.options,ids:Array.isArray(next.options.ids)?[...next.options.ids]:[]};
+    reader=replacement;extras=next.extras;
+    canControl=allowed;controls=replacementControls;policyEpoch++;contextPair=null;
+    handles.clear();picked=[];telegram=[];count=rows.length;
+    snapshot();
+    return status();
+  }
   const label=row=>[handles.get(row.id)?.name,roomLabel(row.room),row.title,row.site].join(' · ');
+  const booksOf=h=>[h.book,...(h.pages||[])].filter(Boolean);
+  const bookFor=(h,name)=>booksOf(h).find(book=>book.names.includes(name));
+  const pageBefore=(h,name)=>booksOf(h).find(book=>book.next===name);
+  const forgetBooks=h=>{h.book=null;h.pages=[];};
+  const changedText=h=>{forgetBooks(h);return failure('Текст изменился. Начните чтение заново с '+h.name+' или запросите конец '+tailOf(h)+'.');};
   function listing(rows){
     const labels=rows.map(label), readHandles=[];
     // Spend space on real rows first. An index is optional; the read header
@@ -169,7 +230,7 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
       for(const [i,row] of rows.entries()){
         const h=handles.get(row.id);
         if(index&&!h.book)continue;
-        const names=index?h.book.names:[tailOf(h)];
+        const names=index?booksOf(h).flatMap(book=>[...book.names,...(book.next?[book.next]:[])]):[tailOf(h)];
         const suffix=index?' [части: '+names.join(' ')+']':' [read_window: конец '+names[0]+']';
         if(suffix.length>budget)continue;
         budget-=suffix.length;
@@ -182,26 +243,39 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
   function section(h,page,requestedName){
     const tail=requestedName===h.tail;
     const continuation=!tail&&requestedName!==h.name;
+    const prior=pageBefore(h,requestedName);
+    let book=continuation?(bookFor(h,requestedName)||prior?.following):h.book;
     const digest=createHash('sha256').update(page.text,'utf16le').digest('hex');
-    const same=h.book?.digest===digest&&h.book.truncated===page.truncated;
-    if(continuation&&!same){
-      h.book=null;
-      return failure('Текст изменился. Начните чтение заново с '+h.name+' или запросите конец '+tailOf(h)+'.');
-    }
-    const parts=partsOf(page.text,same?h.book.latest:page.newest);
-    if(!same||parts.length<2)h.book=null;
+    const same=book?.digest===digest&&book.truncated===page.truncated;
+    if(continuation&&(!prior||book)&&!same)return changedText(h);
+    const parts=partsOf(page.text,same?book.latest:page.newest);
+    if(!continuation&&!same){forgetBooks(h);book=null;}
+    if(parts.length<2&&!page.window&&!continuation){forgetBooks(h);book=null;}
     const info=[], readHandles=[tailOf(h)];
-    if(parts.length>1){
+    if(parts.length>1||page.window){
       // Store the digest and opaque names, never page text. Each continuation
       // is a new, independently authorized read of the same document.
-      h.book ||= {digest,truncated:page.truncated,reverse:tail,latest:!!page.newest,names:parts.map(fresh)};
-      const names=h.book.names;
-      const i=continuation?names.indexOf(requestedName):page.newest?parts.length-1:0;
+      if(!book){
+        book={digest,truncated:page.truncated,reverse:prior?prior.reverse:tail,latest:!!page.newest,names:parts.map(fresh),
+          index:prior?prior.index+1:0,...(page.window?{window:page.window}:{})};
+        if(page.window?.more&&!page.window.limited)book.next=fresh();
+        if(prior){prior.following=book;book.previous=prior;(h.pages||=[]).push(book);}else h.book=book;
+      }
+      const names=book.names;
+      const i=continuation&&!prior?names.indexOf(requestedName):page.newest?parts.length-1:0;
       if(i<0)return failure();
+      if(book.window)info.push('сегмент '+(book.index+1));
       info.push('часть '+(i+1)+'/'+parts.length);
       if(i>0)info.push('начало '+names[0],'назад '+names[i-1]);
+      if(i===0&&book.previous&&!page.newest)info.push('назад '+book.previous.names.at(-1));
       if(i<parts.length-1)info.push('далее '+names[i+1],'последняя часть '+names.at(-1));
+      else if(book.previous&&page.newest)info.push('далее '+book.previous.names[0]);
+      else if(book.next&&!page.newest)info.push('далее '+book.next);
+      if(book.next)info.push((page.newest?'раньше ':'продолжение ')+book.next);
+      if(book.window?.limited)info.push('достигнут предел обхода; оставшийся текст не прочитан');
       readHandles.push(...names);
+      if(book.next)readHandles.push(book.next);
+      if(book.previous)readHandles.push(...book.previous.names);
       page={...page,text:parts[i]};
     }
     if(page.truncated)info.push(page.newest?'начало не прочитано':'конец не прочитан');
@@ -218,24 +292,33 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
     // Quoted model output must never be able to inspect or control Home.
     if(extras?.talking?.())return connectionFailure('relay_busy');
     if(name==='connect_mouse'&&!direct){
+      if(phase==='connected'&&!hasBinding(caller)){
+        if(!canPairContext(caller))return connectionFailure('unbound_binding');
+        const pending=pendingContext();
+        if(pending.phase==='waiting'){
+          pending.binding=caller;pending.code=codes();pending.phase='confirm';emit();
+        }
+        return ok('Код дополнительного контекста Mouse — '+pending.code+'. Введите эти 6 цифр в разделе «Подключить другой контекст ChatGPT» на Mac. Основное подключение сохранено.');
+      }
       if(phase==='waiting'){
         binding=caller;code=codes();update('confirm');
       }
-      if(binding!==caller)return connectionFailure('unbound_binding');
+      if(!hasBinding(caller))return connectionFailure('unbound_binding');
       return phase==='confirm'?ok('Код подключения Mouse — '+code+'. Введите эти 6 цифр только в панели Mouse на Mac.'):ok('Этот разговор уже подключён к Mouse.');
     }
-    if(binding!==caller)return connectionFailure('unbound_binding');
+    if(!hasBinding(caller))return connectionFailure('unbound_binding');
     if(phase!=='connected')return connectionFailure('pending_pair');
     const command=name==='window_controls'||name==='act_on_window';
     if(command&&!controls)return failure('Управление выключено. Его включает владелец в панели Mouse до подключения.');
     if(!command&&!['list_windows','read_window','search_windows'].includes(name))return failure();
     if(!args||typeof args!=='object'||Array.isArray(args))return failure();
     const requested=new Set();
+    const epoch=policyEpoch;
     let imageEligible=null;
     // Revalidate the complete result after an asynchronous extraction, even if
     // another page changed while we were reading the last search match.
     const eligible = () => {
-      if(!usable() || signal?.aborted || binding!==caller || phase!=='connected')return false;
+      if(!usable() || signal?.aborted || !hasBinding(caller) || phase!=='connected'||epoch!==policyEpoch)return false;
       return [...requested].every(row=>reader.isCurrent(row))&&(!imageEligible||imageEligible()===true);
     };
     commandSignal=signal;
@@ -251,7 +334,7 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
         if(typeof args.window!=='string'||!/^w[1-9]\d{0,12}$/.test(args.window))return failure();
         const row=rows.find(item=>{
           const h=handles.get(item.id);
-          return h.name===args.window||(!command&&(h.tail===args.window||h.book?.names.includes(args.window)));
+          return h.name===args.window||(!command&&(h.tail===args.window||bookFor(h,args.window)||pageBefore(h,args.window)));
         });
         if(!row)return failure('Окно изменилось или недоступно. Запросите список окон заново.');
         if(command){
@@ -270,7 +353,7 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
             }
             const {action,target='',value=''}=args;
             if(!['click','type','scroll','navigate','back','forward','reload'].includes(action)||
-               typeof target!=='string'||target.length>20||typeof value!=='string'||value.length>800)return failure();
+               typeof target!=='string'||target.length>20||typeof value!=='string'||value.length>20000)return failure();
             // A successful navigation changes the document. Only the receipt,
             // never the text of a new page, may be returned in this case.
             notify(pinned);
@@ -288,8 +371,19 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
         }
         notify(row);
         const h=handles.get(row.id);
-        const tail=h.tail===args.window||(h.name!==args.window&&h.book?.reverse===true);
-        const page=await reader.read(row.id,row,{paged:true,tail});
+        const book=bookFor(h,args.window),prior=pageBefore(h,args.window);
+        const tail=h.tail===args.window||(h.name!==args.window&&(book||prior)?.reverse===true);
+        const segment=prior?.window||book?.window;
+        const window=segment?{key:segment.key,rawLimit:prior?segment.nextRawLimit:segment.rawLimit,
+          skip:prior?segment.nextSkip:segment.skip}:undefined;
+        let page;
+        try{page=await reader.read(row.id,row,{paged:true,tail,window});}
+        catch(error){
+          if(error?.code==='MOUSE_READ_SNAPSHOT_CHANGED')return changedText(h);
+          if(error?.code==='MOUSE_READ_LIMIT')return failure('Достигнут предел обхода страницы; часть текста ещё не прочитана. '+
+            'Откройте нужный участок диалога и начните чтение заново с '+h.name+'. Подключение сохранено.');
+          throw error;
+        }
         if(!permitted()||handles.get(row.id)!==h||!reader.isCurrent(row))return failure();
         requested.add(page);
         if(!page.text)return {...failure(label(page)+'\nMouse не нашёл доступного текста на странице. '+
@@ -326,12 +420,12 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
   async function run(job,signal){
     // Log only fixed operation names for this paired caller, never arguments,
     // contents, identifiers, receipt text or an unauthenticated request.
-    const tracked=operations.has(job?.name)&&usable()&&phase==='connected'&&binding===job?.binding&&!signal?.aborted;
+    const tracked=operations.has(job?.name)&&usable()&&phase==='connected'&&hasBinding(job?.binding)&&!signal?.aborted;
     if(tracked)report(job.name,'working');
     let result;
     try{result=await perform(job,signal);}catch{result=failure();}
     if(tracked){
-      if(!usable()||signal?.aborted||binding!==job.binding||result.eligible&&!result.eligible())result=failure();
+      if(!usable()||signal?.aborted||!hasBinding(job.binding)||result.eligible&&!result.eligible())result=failure();
       report(job.name,result.failed?'error':'done');
     }
     return result;
@@ -343,6 +437,7 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
     return {text:reply.text,failed:reply.failed,...(reply.readHandles?{readHandles:reply.readHandles}:{}),
       ...(reply.preview?{preview:reply.preview}:{})};
   }
-  return Object.freeze({run,confirm,matchesPair,stop,usable,status,refresh,selection,invoke,telegramWindows,telegramWindow,peerWindows,peerWindow,localOnly});
+  return Object.freeze({run,confirm,matchesPair,pairing,hasBinding,canPairContext,beginContext,cancelContext,confirmContext,
+    reconfigure,stop,usable,status,refresh,selection,invoke,telegramWindows,telegramWindow,peerWindows,peerWindow,localOnly});
 }
 module.exports={grant,connectionFailure};

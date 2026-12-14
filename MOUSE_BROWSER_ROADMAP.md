@@ -1,31 +1,45 @@
 # Mouse — рабочая сводка
 
-## Активно: Mac93 — вернуть управление ChatGPT из 87
+**Активно: [Mac94 — регрессии тестов92](docs/desktop/2026-12-14-mouse94-regression.md).** База93; ветка `mouse/regression94-tests`. Контексты/права, снимки, чаты, функции Mouse, Figma, длинное чтение. Локальные проверки PASS; native94 и личные сайты ещё не приняты. Сервер коннектора обновлён. Результаты и ограничения — в задаче.
 
-14.12.2026 KRAT. Решение владельца: вернуть рабочий путь ChatGPT → Mouse из 6.0.87; убрать независимые подключения других ИИ и экспериментальную оркестрацию. ChatGPT управляет разрешёнными окнами из окна13. Другие ИИ остаются обычными сайтами. [Код, проверки и выпуск93](docs/desktop/2026-12-14-mouse93-chatgpt-restore.md).
+**14.12. [Mac93 опубликован](docs/desktop/2026-12-14-mouse93-chatgpt-restore.md):** ChatGPT/MCP — единственный контроллер окна13; другие ИИ — обычные окна. Source `fbc709cce0b5cdb36bde690216b129381e90d3ed` / `49268539429/1` SUCCESS (3/3), publisher `49273388883/1` SUCCESS (5/5). Native pairing/click/Stop,92/91/90→93 и public release/feed/site PASS. [Mac92](docs/desktop/2026-12-14-mouse92-home-header.md): bytes, Sites v5, шапка/PNG и Control91 сохранены. Физический Voice/личные чаты не проверены.
 
-Эталон87 `e8a42bdb0d55753b353fbe7a0da48e41adc98f5a`; база93 `a3f19d60aba187c3d68afbfffe6e9e991131d88b`, ветка `mouse/chatgpt93-restore`. Сняты API/Web/draft-пути контроллеров; сохранены scope, pairing/binding, согласие на управление, private/lock guards. Control91, профили/vault, снимки92 и локальный голос сохранены.
+**[Mac91 опубликован](docs/desktop/2026-12-14-mouse91-control.md).** [Инструкция](docs/desktop/2026-12-14-mouse91-guide.md), [точные source/publisher и проверки](docs/desktop/evidence/mouse691-macos-publication.json). Control91 server `49212126274` SUCCESS, verifier сохранён. Native90→91, профиль/vault, fullscreen, графики и guest/revoke PASS; native refresh и рабочие графики ID1 требуют проверки. **Windows90 сохранён:** [source/publisher и 89→90](docs/desktop/2026-12-14-mouse90-window13.md). Другие каналы и старые пакеты сохранять.
 
-Параллельный чат опубликовал92 без этого восстановления: source `b4baa1637c06eee0fc47db5c9b9577e27e0de3cd`, publisher `ae4ee86f80585cfcaa4fbb35cec4c36c99325b09`/run49262097815. Immutable92 не переписывать. Восстановление получает93 и настоящий переход92→93, включая signed-in/vault;91/90 проверки сохраняются. Source39a07603/run49266599114: установленный ChatGPT pairing/control/Stop PASS; whole run FAIL — native wheel whitelist не включал93. Исправляются оба точных native списка; guards сохраняются. Следующая проверка и публикация ещё не завершены. [История неуспешных проверок92](docs/desktop/2026-12-14-mouse92-chatgpt-restore.md); личные чаты и ChatGPT Voice отдельно.
+## Desktop: открытые задачи
 
-## Опубликованные выпуски
+- Проверить живые чаты, длинные ответы, снимки/PNG и Google AI Mode. [89](docs/desktop/2026-12-13-mouse89.md) содержит прежние точные SHA/run и проверки Win56/65→89; это не доказательство пути к 90.
+- Проверить речь и системную иконку. [88](docs/desktop/2026-12-13-mouse88.md). [Голос](docs/desktop/voice-ru/README.md): 242 сценария/652 формы в тесте; план — Mouse и голос на 72 языках с учётом культуры. Linux позже.
+- [Голосовые](docs/desktop/2026-12-13-telegram-voice.md): роли по чатам; голос у аватарок позже. WebK/ответ локально OK; далее «Избранное», без отправки клиентам.
+- [Перевод](docs/desktop/2026-12-12-google-page-translation.md): Google запросил CAPTCHA. [ChatGPT](docs/desktop/2026-12-12-chatgpt-sign-in.md), [автоответы](docs/desktop/2026-12-12-mac81-windows65-telegram.md).
+- **65 сохранять:** вход/страницы/пароли; fullscreen/вкладки/превью/жесты/Дом; температуры раздельно; блокнот без счётчика; «+» граница; свайп в свою комнату; плагины постоянно, Google Переводчик default; Mac→Windows. [Задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Windows64 не публиковать.
 
-**Mac92 появился в канале 14.12 в17:26 KRAT:** sourceb4baa/run49256997237; publisherae4ee86/run49262097815. Шапка/Control/снимки; восстановление ChatGPT-only в нём отсутствует. Проверка сайта его publisher ещё идёт. Предыдущая полная запись91 сохранена ниже.
+История: [87](docs/desktop/2026-12-13-mouse87.md), [86](docs/desktop/2026-12-13-mouse86.md), [Mac85](docs/desktop/2026-12-13-mouse85-voice-home.md), [Windows85](docs/desktop/2026-12-13-windows85.md). Свитчи [84](docs/desktop/2026-12-13-mouse84-ai-switches.md) заменены решением 14.12.
 
-**14.12. [Mac91](docs/desktop/2026-12-14-mouse91-control.md) опубликован на сайте и через «Обновить».** Control ID1 в основном приложении: прежние пароль/ключ, личный ID2 сохраняется, fullscreen не закрывает панель. Гостевой просмотр по ID с запретом записи и отзывом. В Оркестрации13 убрана форма собеседника; голос открывает ChatGPT и копирует/подставляет код до подключения.
+## Android68 TEST
 
-Source `1a23ba367a62e8ce5e03a1b6e80b10335a3606ab` / run `49221671329/1` **SUCCESS**.
-Publisher `850aaeb0d1f3df9b4c75df92f2e9c7a453072b19` / run `49224562513/1` **SUCCESS**, 5/5 jobs; сайт/каталог/файлы проверены. [Аудит 13:26](docs/website/2026-11-22-mouse-black-launch.md). Сервер Control91 run `49212126274` **SUCCESS**, verifier сохранён.
-Native 90→91, профиль/vault, fullscreen, графики и guest/revoke PASS. Native refresh не наблюдался; отдельные server-тесты PASS. Микрофон + ChatGPT и графики рабочего ID1 требуют проверки.
-**Windows90 сохранён.** Его source/publisher и 89→90 — в [выпуске90](docs/desktop/2026-12-14-mouse90-window13.md). Другие каналы и старые пакеты сохранены.
+**6.0.68 через «Обновить».** [Цвет настроек](docs/desktop/2026-12-11-android68-settings.md), [проверки](docs/desktop/evidence/mouse668-test-update-publication.json). Код 457342092a8aedd74d0f924004e9976ca800dcc2, выпуск 48719596818. API36: обе темы/upgrade 6.0.67 PASS; физ. телефон не проверен.
 
-## Другие платформы и поручения
+## Релиз60
 
-Windows90 остаётся опубликованным: [выпуск90](docs/desktop/2026-12-14-mouse90-window13.md). Android68 TEST: [проверки](docs/desktop/evidence/mouse668-test-update-publication.json), source457342092a8aedd74d0f924004e9976ca800dcc2/run48719596818; физический телефон не проверен. Linux42 и TV1.0.1 сохранять. Текущий выпуск93 — только Mac.
+[Mac/Android60](docs/desktop/2026-12-04-mouse660-port-removal-glass-ui.md) Порт и показ удалены. TV и файлы Flash сохранены. Физический тест открыт.
 
-Сохранены задачи [Control/страны/поиск/экономика](docs/desktop/2026-12-04-mouse-control-countries-search.md), [интерфейс и данные65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md), [голос и72 языка](docs/desktop/voice-ru/README.md), [перевод](docs/desktop/2026-12-12-google-page-translation.md). История: [87](docs/desktop/2026-12-13-mouse87.md), [86](docs/desktop/2026-12-13-mouse86.md), [88](docs/desktop/2026-12-13-mouse88.md), [89](docs/desktop/2026-12-13-mouse89.md). Старые проверки не заменяют приёмку93.
+## База59
 
-## Постоянные правила
+Mac/Android59, TV1.0.1. [Проверки](docs/desktop/evidence/mouse659-final-publication.json). Предыдущие пакеты и другие каналы сохранять.
+
+## Поручения
+
+[Control, страны, поиск и экономика](docs/desktop/2026-12-04-mouse-control-countries-search.md).
+
+- Сайт RU/EN: Дом/комнаты/окна; «Свобода действий» / «Freedom of action», run48321509403/1 SUCCESS. [Проверка](docs/website/2026-12-09-home-rooms-copy.md); [ранее без $3](docs/desktop/evidence/mouse-free-site-publication.json).
+- 12 поисковиков: 4 + Baidu/Naver/Seznam/Cốc Cốc/Ecosia/Brave/Yahoo US/Yahoo JP. 8 ID локальные, syncv1 сохранён. Android: 11 адаптеров подсказок fixture PASS; YahooJP вручную; native preview открыт. Глазик входа/регистрации: пароль default hidden, курсор сохранён, remask в фоне, FLAG_SECURE.
+- Control91 Mac: ID1 и просмотр по ID доступны; мобильный вход/recovery отдельно. Рекомендации общие и по странам. Mouse, Control, голос и справку адаптировать для 72 языков и культур — план.
+- Новая вкладка: страна/категории/сайты; личные закладки/поиск сохранить.
+- Экономика: 5 free/18 max, +1 комната/день; earned/purchased/admin Сыр отдельно, idempotency/day cap, рейтинг earned. Покупка сверх cap не решена; billing/18 комнат не работают.
+- Метрики: факты/свежесть; нет данных — «—».
+
+## Правила
 
 Код/CI `jeep-jim/OSMINOG`; каналы `jeep-jim/OSMINOG-Releases`; сайт `mouse.black`. АвтоЦена/доступы/runtime/файлы запрещены. Свои `osminog`, `/opt/osminog`; без root/sudo/старых исключений. [Правила](desktop/AGENTS.md); новое поручение важнее истории.
 
@@ -33,4 +47,4 @@ Windows90 остаётся опубликованным: [выпуск90](docs/d
 
 Flash: encrypted signaling/STUN/direct RTC без TURN/file relay; 100000000000B/передача, не облачная квота. NAT/firewall не универсальны; скорость по замерам. Mouse ID необязателен; пароль аккаунта не сохранять; vault локальный. Sync≤2MiB: layout/комнаты/обычные URL/закладки/вид, без файлов/captures/history/downloads/cookies/паролей/auth callbacks. Раздельные профили; logout — чистый гость; формы сохранять. Capture opt-in/default off, private/lock guards.
 
-Mac ad-hoc без Developer ID/notarization/Touch ID entitlement. Защита ОС/sandbox обязательна. VIDAA-сайт/Store/CSP не возвращать. TV APK Android/Google TV; DLNA поддерживаемые прямые media URL. Физические устройства принимаются отдельно. История/FAILURE в Git/задачах.
+Mac ad-hoc без Developer ID/notarization/Touch ID entitlement. Защита ОС/sandbox обязательна. VIDAA-сайт/Store/CSP не возвращать. TV APK Android/Google TV; DLNA поддерживаемые прямые media URL. Hisense физ. не проверен. История/FAILURE в Git/задачах.

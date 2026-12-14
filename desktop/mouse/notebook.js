@@ -96,5 +96,42 @@ globalThis.createMouseNotebook=({N,locale=()=> 'ru',layout=()=>{},status=()=>{},
   if(['locked','privacy'].includes(event.type)){blocked=true;ticket++;openTicket++;panel.hidden=true;editor.value='';title.value='';preview.replaceChildren();$('.notebook-notes').replaceChildren();sync();layout();return;}
   if(event.type==='unlocked'){blocked=false;try{await initialize();}catch(error){status(error.message);}for(const rec of records.values())if(rec.saved!==rec.version){try{const persisted=await N.notebook('get',{id:rec.note.id});if(persisted.revision===rec.note.revision||persisted.text===rec.attempt?.text&&persisted.title===rec.attempt?.title){rec.note.revision=persisted.revision;await save(rec);}}catch(error){rec.error=error.message;}}sync();}
  });
- sync();return{open,openArchive,flush,sync,init:()=>initialize().catch(()=>{}),minimize,bounds:()=>panel.hidden?null:panel.getBoundingClientRect(),isOpen:()=>!panel.hidden,hide:()=>{openTicket++;panel.hidden=true;sync();layout();}};
+ // Connector writes use the same revision-aware store and editor as a human.
+ // They never replace an existing note, expose its text, or delete history.
+ function homeTarget(){
+  const rec=record();
+  return !blocked&&!panel.hidden&&active&&rec?{id:active,revision:rec.note.revision,version:rec.version}:null;
+ }
+ async function homeAction(kind,text='',{check=async()=>true,target}={}){
+  const initial=homeTarget(),pinned=target||initial;
+  const sameTarget=()=>kind==='create'||!!pinned&&homeTarget()?.id===pinned.id&&
+    homeTarget()?.revision===pinned.revision&&homeTarget()?.version===pinned.version;
+  const permitted=async()=>{if(blocked||!await check()||blocked)throw Error('Доступ к блокноту завершён.');};
+  await permitted();
+  if(!['create','append','save','preview','edit','list'].includes(kind))throw Error('Неизвестная команда блокнота.');
+  if(['create','append'].includes(kind)&&(typeof text!=='string'||!text.trim()||text.length>20000))throw Error('Недопустимый текст заметки.');
+  if(kind==='create'){
+   await initialize();await save();await permitted();
+   const note=await N.notebook('create',{title:'',text});
+   records.set(note.id,{note,version:0,saved:0,pending:null,timer:0,error:''});updateMeta(note);
+   await permitted();ui.view='edit';await open(note.id,{valid:()=>!blocked});
+   return !panel.hidden&&active===note.id&&record()?.note.text===text;
+  }
+  if(panel.hidden||!active)throw Error('Сначала откройте нужную заметку в блокноте.');
+  if(!sameTarget())throw Error('Выбранная заметка изменилась. Запросите элементы заново.');
+  const id=active;
+  if(kind==='append'){
+   await save();await permitted();
+   if(panel.hidden||active!==id||record()?.version!==pinned.version)throw Error('Выбранная заметка изменилась.');
+   const rec=record(),next=rec.note.text+(rec.note.text?'\n':'')+text;
+   rec.note.text=next;rec.version++;rec.error='';ui.view='edit';renderContent();
+   await save(rec);await permitted();return active===id&&rec.note.text===next&&rec.saved===rec.version;
+  }
+  if(kind==='save'){await flush();await permitted();return active===id&&record()?.saved===record()?.version;}
+  await permitted();
+  if(!sameTarget())throw Error('Выбранная заметка изменилась. Запросите элементы заново.');
+  if(kind==='list')ui.listOpen=true;else ui.view=kind;
+  renderContent();uiChanged();return !panel.hidden&&active===id&&(kind==='list'?ui.listOpen:ui.view===kind);
+ }
+ sync();return{open,openArchive,flush,sync,homeAction,homeTarget,init:()=>initialize().catch(()=>{}),minimize,bounds:()=>panel.hidden?null:panel.getBoundingClientRect(),isOpen:()=>!panel.hidden,hide:()=>{openTicket++;panel.hidden=true;sync();layout();}};
 };

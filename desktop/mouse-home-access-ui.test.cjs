@@ -69,6 +69,78 @@ test('explicit window selection, pairing, read indicator, language and revoke us
  f.toggle();await flush();assert.equal(f.calls.at(-1).action,'disable');assert.equal(f.$('switch').checked,false);
 });
 
+test('94 native Mouse rights are a separate default-off choice and connected permissions remain visible',async()=>{
+ const f=fixture({version:'6.0.94',configured:true}),$=f.$;await flush();
+ $('toggle').dispatch('click');await flush();
+ assert.equal($('shell').checked,false);assert.equal($('shell').disabled,true);
+ $('control').checked=true;$('control').dispatch('change');assert.equal($('shell').disabled,false);
+ assert.match($('shell-label').textContent,/панели, оформление, язык, блокнот и скриншотер/);
+ $('shell').checked=true;$('shell').dispatch('change');f.toggle();await flush();
+ const enable=f.calls.find(call=>call.action==='enable');assert.equal(enable.args.shell,true);assert.equal(enable.args.control,true);
+ f.hooks.changed({phase:'connected',aiId:'chat',scope:'room',control:true,shell:true,mode:'each',minutes:5,count:1,total:1,contextCount:1,contextLimit:4});
+ assert.equal($('options').hidden,false);assert.equal($('permissions').hidden,false);assert.equal($('rights').hidden,false);
+ assert.match($('permissions-rows').textContent,/Полное управление разрешёнными окнами/);
+ assert.match($('permissions-rows').textContent,/Функции MouseРазрешены/);
+ assert.equal($('shell-choice').hidden,true);assert.equal($('shell').disabled,true);
+});
+
+test('94 editing rights leaves the active grant visible, retains a draft across reads and applies only through explicit review',async()=>{
+ let native={phase:'off'};
+ const rows=[{id:'alpha',roomId:'desk-1',room:'Моя комната',title:'One',site:'example.org'},
+  {id:'beta',roomId:'desk-2',room:'Работа',title:'Two',site:'research.example.org'}];
+ const f=fixture({version:'6.0.94',configured:true,onCall:async(action,args)=>{
+  if(action==='state'&&native.phase!=='off')return {...native,windows:rows};
+  if(action==='change-permissions'){native={...native,...args,permissionsChanged:true,count:1,total:1};return native;}
+ }}),$=f.$;await flush();
+ native={phase:'connected',aiId:'chat',scope:'home',ids:[],control:true,shell:false,mode:'session',minutes:5,
+  expiresAt:Date.now()+300000,count:2,total:2,contextCount:2,contextLimit:4};f.hooks.changed(native);
+ const prior=f.calls.length;$('rights').dispatch('click');await flush();
+ assert.equal($('scopes').hidden,false);assert.equal($('control').disabled,false);assert.equal($('switch').checked,true);
+ assert.ok(f.calls.slice(prior).every(call=>['state','hub-state'].includes(call.action)));
+ f.choose('selected');await flush();
+ const check=$('windows').querySelector('input');check.checked=true;check.dispatch('change');
+ $('shell').checked=true;$('shell').dispatch('change');
+ f.hooks.changed({...native,phase:'reading'});assert.equal($('permission-apply').disabled,true);
+ f.hooks.changed({...native,phase:'connected'});
+ assert.equal($('shell').checked,true);assert.equal(f.document.querySelector('input[value=selected]').checked,true);
+ assert.match($('permissions-rows').textContent,/Весь Дом/);assert.match($('permissions-rows').textContent,/Функции MouseНе разрешены/);
+ assert.equal($('permission-apply').disabled,false);$('permission-apply').dispatch('click');await flush();
+ const update=f.calls.find(call=>call.action==='change-permissions');assert.equal(update.args.scope,'selected');
+ assert.deepEqual(update.args.ids,['alpha']);assert.equal(update.args.shell,true);assert.equal(update.args.mode,'session');
+ assert.equal($('permission-actions').hidden,true);assert.equal($('scopes').hidden,true);assert.equal($('rights').hidden,false);
+ assert.ok(f.calls.every(call=>!['disable','enable','confirm'].includes(call.action)));
+});
+
+test('94 canceling a permissions draft restores current values without revoking or changing access',async()=>{
+ const native={phase:'connected',aiId:'chat',scope:'room',control:true,shell:false,mode:'each',minutes:5,count:1,total:1};
+ const f=fixture({version:'6.0.94',configured:true,onCall:action=>action==='state'?native:undefined}),$=f.$;await flush();
+ $('rights').dispatch('click');await flush();f.choose('home');$('shell').checked=true;$('shell').dispatch('change');
+ $('permission-cancel').dispatch('click');await flush();
+ assert.equal($('shell').checked,false);assert.equal(f.document.querySelector('input[value=room]').checked,true);
+ assert.equal($('switch').checked,true);assert.equal($('permission-actions').hidden,true);
+ assert.ok(f.calls.every(call=>['state','hub-state'].includes(call.action)));
+});
+
+test('94 an additional context uses a separate explicit code and never toggles the primary connection',async()=>{
+ let native={phase:'connected',aiId:'chat',scope:'selected',ids:['alpha'],control:true,shell:false,mode:'session',unlimited:true,
+  count:1,total:1,contextCount:1,contextLimit:4,contextPairPhase:''};
+ const f=fixture({version:'6.0.94',configured:true,onCall:(action,args)=>{
+  if(action==='state')return native;
+  if(action==='context-begin'){native={...native,contextPairPhase:'waiting'};return native;}
+  if(action==='context-confirm'){assert.equal(args.code,'012345');native={...native,contextPairPhase:'',contextCount:2};return native;}
+ }}),$=f.$;await flush();
+ assert.equal($('context-code').hidden,true);assert.equal($('context-add').hidden,false);
+ $('context-add').dispatch('click');await flush();assert.equal($('switch').checked,true);
+ assert.match($('context-note').textContent,/Основное подключение продолжает работать/);
+ native={...native,contextPairPhase:'confirm'};f.hooks.changed(native);
+ assert.equal($('context-code').hidden,false);assert.equal($('context-confirm').disabled,true);
+ $('context-code').value='01x2345';$('context-code').dispatch('input');assert.equal($('context-code').value,'012345');
+ $('context-confirm').dispatch('click');await flush();
+ assert.equal($('context-code').value,'');assert.equal($('context-code').hidden,true);assert.equal($('switch').checked,true);
+ assert.match($('context-title').textContent,/контекстов: 2/);
+ assert.ok(f.calls.every(call=>!['enable','disable','confirm'].includes(call.action)));
+});
+
 test('hiding native views for an overlay does not revoke. Switching chats, changing rooms or closing AI revokes a pending grant',async()=>{
  for(const change of [f=>{f.tab.url='https://chatgpt.com/c/another';},f=>{f.model.aiOpen=false;},f=>{f.model.desktopId='desk-3';},f=>{f.tab.url='https://claude.ai/';}]){
   let complete;

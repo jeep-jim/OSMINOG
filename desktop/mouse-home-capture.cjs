@@ -122,6 +122,29 @@ function plan({browser,rows,valid,authorized=valid,signal,roomId}){
 function canCaptureRoom(options){
  try{return !pending.has(options.browser)&&!!plan(options);}catch{return false;}
 }
+function captureRegion(value){
+ if(value===undefined)return null;
+ if(!Array.isArray(value)||value.length!==4||!value.every(n=>Number.isFinite(n)&&n>=0&&n<=100)||
+    !value[2]||!value[3]||value[0]+value[2]>100||value[1]+value[3]>100)denied('invalid-region');
+ return [...value];
+}
+// Crop the authorised composition, never the native desktop. Neutral pixels
+// for unshared windows remain neutral; a region cannot acquire new pixels.
+function cropBitmap(out,region){
+ if(!region)return out;
+ const [x,y,w,h]=region;
+ const left=Math.floor(out.width*x/100),top=Math.floor(out.height*y/100);
+ const right=Math.min(out.width,Math.ceil(out.width*(x+w)/100));
+ const bottom=Math.min(out.height,Math.ceil(out.height*(y+h)/100));
+ const width=right-left,height=bottom-top;
+ if(width<1||height<1)denied('invalid-region');
+ const data=Buffer.alloc(width*height*4);
+ for(let row=0;row<height;row++){
+  const start=((row+top)*out.width+left)*4;
+  out.data.copy(data,row*width*4,start,start+width*4);
+ }
+ return {data,width,height};
+}
 function canvas(pins){
  const clips=pins.map(p=>p.geometry.clip);
  const x=Math.min(...clips.map(c=>c.x)),y=Math.min(...clips.map(c=>c.y));
@@ -180,6 +203,7 @@ function preview(image,full,width,height,current){
 }
 async function captureRoom(options,nativeImage=require('electron').nativeImage){
  const {browser,signal}=options;
+ const region=captureRegion(options.region);
  if(pending.has(browser))denied();
  const {pins,current,eligible,surfaces,scale,witness}=plan(options);
  pending.set(browser,witness);
@@ -221,8 +245,8 @@ async function captureRoom(options,nativeImage=require('electron').nativeImage){
    if(!batch.length)denied('readback-capacity');
    await Promise.all(batch);
   }
-  const {width,height}=out;
-  const image=nativeImage.createFromBitmap(out.data,{width,height,scaleFactor:1}),png=image.toPNG();
+  const output=cropBitmap(out,region),{width,height}=output;
+  const image=nativeImage.createFromBitmap(output.data,{width,height,scaleFactor:1}),png=image.toPNG();
   if(!Buffer.isBuffer(png)||png.length<24||png.length>MAX_PNG||png.toString('hex',0,8)!=='89504e470d0a1a0a'||
      png.readUInt32BE(16)!==width||png.readUInt32BE(20)!==height)denied('encoding');
   const boundedPreview=options.preview===true?preview(image,png,width,height,current):undefined;

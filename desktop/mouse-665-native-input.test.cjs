@@ -49,7 +49,7 @@ test('each installed Mac typing driver enables only its matching native version 
  for(const retained of ['nativeInputProbeAllowed()','std::strcmp(typing,"1")==0','--mouse-662-notebook-smoke','NSThread.isMainThread','NSApp.isActive','mouseWindow.isKeyWindow','NSApp.keyWindow==mouseWindow'])assert.ok(guard.includes(retained),'Retain native typing restriction: '+retained);
 });
 
-test('93 native wheel gates retain installed phase routing, exact versions and focused CI ownership',()=>{
+test('94 native wheel gates retain installed phase routing, exact versions and focused CI ownership',()=>{
  const source=fs.readFileSync(path.join(__dirname,'mouse-native/desktop-wheel-napi.h'),'utf8');
  // Replay only the exact array membership from the shipped Objective-C
  // gates. This checks release wiring without claiming native event delivery.
@@ -58,8 +58,8 @@ test('93 native wheel gates retain installed phase routing, exact versions and f
   const array=line?.match(/=\[@(\[[^\n]+?\]) containsObject:NSBundle\.mainBundle\.infoDictionary\[@"CFBundleShortVersionString"\]\]/)?.[1];
   assert.ok(array,'Actual native version gate: '+name);
   const select=new vm.Script(array.replace(/@"/g,'"')+'.includes(version)');
-  for(let minor=68;minor<=93;minor++)assert.equal(select.runInNewContext({version:'6.0.'+minor}),true,name+' supports installed '+minor);
-  for(const version of ['6.0.65','6.0.67','6.0.94','6.0.930','6.0.93-beta',''])assert.equal(select.runInNewContext({version}),false,name+' rejects '+version);
+  for(let minor=68;minor<=94;minor++)assert.equal(select.runInNewContext({version:'6.0.'+minor}),true,name+' supports installed '+minor);
+  for(const version of ['6.0.65','6.0.67','6.0.95','6.0.930','6.0.93-beta','6.0.940','6.0.94-beta',''])assert.equal(select.runInNewContext({version}),false,name+' rejects '+version);
  }
  const probe=source.slice(source.indexOf('static napi_value testScroll('));
  for(const restriction of ['[env[@"CI"] isEqualToString:@"true"]&&[env[@"GITHUB_ACTIONS"] isEqualToString:@"true"]&&',

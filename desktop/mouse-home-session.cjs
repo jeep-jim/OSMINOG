@@ -22,7 +22,8 @@ function createSession({control,minutes,unlimited=false,mode='each',now=Date.now
   // duration alone never widens the set of granted operations. New actions
   // must be reviewed before being added here.
   const sessionActions=new Set([...routine,'type','click','send','navigate','open_room',
-    'open_adjacent','close_window','copy','search','download','draw','talk']);
+    'open_adjacent','close_window','copy','search','download','draw','talk',
+    'open_panel','apply_setting','write_note']);
   return Object.freeze({start,valid,stop(){stopped=true;},deadline:()=>end||Infinity,
     allows(action){return !!end&&valid()&&(mode==='timed'&&routine.has(action)||
       mode==='session'&&sessionActions.has(action));},

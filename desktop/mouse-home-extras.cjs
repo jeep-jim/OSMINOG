@@ -30,10 +30,12 @@ function points(raw){
     !list.every(p=>Array.isArray(p)&&p.length===2&&p.every(n=>Number.isFinite(n)&&n>=0&&n<100)))return null;
   return list;
 }
-function createExtras({browser,win,electron,scope,lease,signal,rooms,talk,send=exchange}){
+function createExtras({browser,win,electron,scope,lease,signal,rooms,talk,shellEnabled=false,send=exchange}){
   const pending=new WeakMap();
   const bank=browser.mouseDesktops.bank;
   const roomAction=rooms||require('./mouse-home-rooms.cjs').createRooms({browser,win,electron,scope,lease});
+  const shell=require('./mouse-home-shell.cjs').createShell({browser,win,lease,signal,enabled:shellEnabled});
+  const shellActions=new Set(['open_panel','apply_setting','write_note','open_capture']);
   const deadline=()=>lease.deadline();
   // This only filters the control list exposed to an AI. The user can still
   // click the site's own buttons. Never offer an unguarded Send in parallel.
@@ -78,14 +80,21 @@ function createExtras({browser,win,electron,scope,lease,signal,rooms,talk,send=e
     add('download','Скачать файл · HTTPS');
     add('draw','Штрих на видимом холсте · [[x,y],[x,y]] в % от 0 до 99');
     add('focus_window','Показать окно','click');
-    if(scope==='home')for(let i=1;i<=Math.min(5,bank.items.length);i++){
-      add('open_room','Открыть в комнате №'+i+' · HTTPS','type',String(i));
-      add('switch_room','Перейти в комнату №'+i,'click',String(i));
+    if(scope==='home'){
+      for(let i=1;i<=Math.min(99,bank.items.length);i++){
+        add('open_room','Открыть в комнате №'+i+' · HTTPS','type',String(i));
+        add('switch_room','Перейти в комнату №'+i,'click',String(i));
+      }
+      const active=row.roomId&&bank.active===row.roomId?bank.items.findIndex(room=>room.id===bank.active):-1;
+      if(active>0)add('switch_room','Комната слева · №'+active,'click',String(active));
+      if(active>=0&&active+1<bank.items.length)add('switch_room','Комната справа · №'+(active+2),'click',String(active+2));
     }
     add('close_window','Закрыть окно','click');
+    controls.push(...shell.list());
     return controls;
   }
   function prepare(wc,item,value,safeURL){
+    if(shellActions.has(item.action))return shell.prepare(item,value);
     if(item.action==='send'){
       const d=draft(wc);
       if(!d||d.requested)return null;
@@ -96,8 +105,9 @@ function createExtras({browser,win,electron,scope,lease,signal,rooms,talk,send=e
     if(item.action==='draw'&&!points(value))return null;
     return value;
   }
-  async function perform(row,wc,{action,target,value,proposal},valid){
+  async function perform(row,wc,{action,target,value,proposal,shellProof},valid){
     if(!valid()||signal.aborted)throw Error();
+    if(shellActions.has(action))return shell.perform(row,{action,target,value,shellProof},valid);
     if(action==='talk'){
       if(!valid()||proposal?.b.wc!==wc||!talk?.start(proposal,value))throw new ControlError('Разговор не запущен. Проверьте выбранные чаты и разрешение.');
       return 'Владелец разрешил разговор в Mouse. Ожидается окончание текущего ответа ChatGPT. Новых команд не требуется.';

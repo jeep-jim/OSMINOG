@@ -51,6 +51,17 @@ test('an unrelated page and absent pending handshake return no local pairing ope
   f.access.stop();assert.equal(await f.run('copy'),null);assert.equal(f.clipboard.readText(),'');
 });
 
+test('94 additional-context voice copy only copies, and an explicit later paste confirms the armed context without replacing the first',async()=>{
+ const f=await fixture();assert.equal(f.access.confirm(f.code),true);
+ const original=Buffer.alloc(32,7).toString('base64'),voice=Buffer.alloc(32,8).toString('base64');
+ assert.equal(f.access.beginContext(),true);
+ const reply=await f.access.run({name:'connect_mouse',binding:voice}),extra=reply.text.match(/\d{6}/)[0];
+ f.read(extra);assert.equal((await f.run('copy')).ok,true);
+ assert.equal(f.access.status().contextCount,1);assert.equal(f.access.hasBinding(original),true);assert.equal(f.access.hasBinding(voice),false);
+ assert.equal((await f.run('paste')).ok,true);assert.equal(f.access.status().contextCount,2);
+ assert.equal(f.access.hasBinding(original),true);assert.equal(f.access.hasBinding(voice),true);assert.equal(await f.run('paste'),null);
+});
+
 test('Chromium reads only one complete Mouse pairing code from the latest visible assistant reply',{
  skip:!process.env.PLAYWRIGHT_EXECUTABLE
 },async t=>{
@@ -64,6 +75,7 @@ test('Chromium reads only one complete Mouse pairing code from the latest visibl
  for(const [html,expected] of [
    [assistant('Код подключения Mouse — <strong>000429</strong>.'),'000429'],
    [assistant('Mouse pairing code: <pre><code>000429</code></pre>'),'000429'],
+   [assistant('Код дополнительного контекста Mouse — <strong>000429</strong>.'),'000429'],
    [assistant('Код входа в почту: 000429'), ''],
    [assistant('Код подключения Mouse: 000429 или 000430'), ''],
    [assistant('Код подключения Mouse: 000429')+'<article data-message-author-role="user">Запросил другой код</article>',''],

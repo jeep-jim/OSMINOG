@@ -18,7 +18,7 @@ function lastPairCode({url,until}){
     last.closest('[aria-busy=true]')||last.querySelector('[aria-busy=true]'))return '';
   const body=last.querySelector('.markdown')||last;
   const text=body.innerText;
-  if(typeof text!=='string'||text.length>20000||!/(?:код\s+подключения|pairing\s+code|(?:код|code)\s+(?:для\s+)?(?:Mouse|Маус))/iu.test(text))return '';
+  if(typeof text!=='string'||text.length>20000||!/(?:код\s+(?:подключения|дополнительного\s+контекста)|pairing\s+code|(?:код|code)\s+(?:для\s+)?(?:Mouse|Маус))/iu.test(text))return '';
   const codes=[...new Set(text.match(/(?<!\d)\d{6}(?!\d)/gu)||[])];
   return codes.length===1?codes[0]:'';
 }
@@ -33,10 +33,13 @@ function createVoicePairing({clipboard,current,read=async(wc,args)=>{
   const reset=()=>{ticket=null;epoch++;};
   async function run(action,{wc,valid=()=>false,signal}={}){
     const owner=current();
-    if(!owner||owner.source.wc!==wc||owner.access.status().phase!=='confirm')return null;
+    const pairing=owner?.access.pairing();
+    if(!owner||owner.source.wc!==wc||pairing?.phase!=='confirm')return null;
+    const pairKind=pairing.kind;
     const generation=epoch,frame=wc.mainFrame,url=wc.getURL();
     const alive=()=>generation===epoch&&!signal?.aborted&&valid()===true&&current()===owner&&owner.valid()&&
-      !wc.isDestroyed()&&wc.mainFrame===frame&&wc.getURL()===url&&owner.access.status().phase==='confirm';
+      !wc.isDestroyed()&&wc.mainFrame===frame&&wc.getURL()===url&&
+      owner.access.pairing()?.phase==='confirm'&&owner.access.pairing()?.kind===pairKind;
     const denied=message=>({ok:false,message});
     if(!['copy','paste'].includes(action)||!clipboard||!alive())return denied('Подключение изменилось. Запросите новый код Mouse.');
     if(action==='copy'){
@@ -47,11 +50,11 @@ function createVoicePairing({clipboard,current,read=async(wc,args)=>{
         return denied('В последнем ответе нет ожидаемого кода Mouse. Дождитесь ответа или запросите код снова.');
       clipboard.writeText(code);
       if(!alive()||clipboard.readText()!==code)return denied('Не удалось скопировать код Mouse. Повторите команду.');
-      ticket={owner,frame,url,hash:digest(code),until:Date.now()+120000};
+      ticket={owner,frame,url,pairKind,hash:digest(code),until:Date.now()+120000};
       return {ok:true,message:'Код Mouse скопирован. Скажите: «Маус, вставь код».'};
     }
     const copied=ticket;ticket=null;
-    if(!copied||copied.owner!==owner||copied.frame!==frame||copied.url!==url||Date.now()>=copied.until)
+    if(!copied||copied.owner!==owner||copied.frame!==frame||copied.url!==url||copied.pairKind!==pairKind||Date.now()>=copied.until)
       return denied('Сначала скажите: «Маус, скопируй код».');
     const code=clipboard.readText();
     if(typeof code!=='string'||!/^\d{6}$/.test(code)||digest(code)!==copied.hash||!alive()||!owner.access.matchesPair(code))

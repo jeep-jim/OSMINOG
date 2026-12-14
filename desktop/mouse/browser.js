@@ -430,7 +430,7 @@
  let urlMode='tab';async function showUrl(mode){urlMode=mode;$('#url-title').textContent=mode==='ai'?'ИИ по ссылке':'Новая вкладка';$('#url-hint').textContent=mode==='ai'?'Откроется обычная веб-страница выбранного сервиса. Вход выполняется вами.':'Откроется в выбранном окне. Другие вкладки сохранятся.';$('#url-input').value='';browsing.bind($('#url-input'));await showDialog('#url-dialog');$('#url-input').focus()}
  $('#url-form').onsubmit=e=>{e.preventDefault();safe(async()=>{const value=$('#url-input').value.trim();if(!value)return;if(urlMode==='ai')await openAI(value);else await openPage(value);$('#url-dialog').close()})};
  document.querySelectorAll('[data-close-dialog]').forEach(b=>{if(!b.onclick)b.onclick=()=>b.closest('dialog').close();});document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',requestLayout));
- function setTheme(theme,{preserveGlass=false}={}){if(theme==='glass'){if(N.platform!=='darwin')return Promise.resolve();setAppearance({glass:{top:true,bottom:true}});theme=m.theme;}else{if(!MouseAppearance.THEMES.includes(theme))throw Error('Некорректная тема');if(!preserveGlass&&(m.appearance.glass?.top||m.appearance.glass?.bottom))setAppearance({glass:{top:false,bottom:false}});}m.theme=theme;document.documentElement.dataset.theme=theme;MouseAppearance.apply(m.appearance);roomSurfaceUI?.sync();document.querySelectorAll('.private-mascot').forEach(im=>{im.src=privateArtwork()});document.querySelectorAll('.private-logo').forEach(im=>{im.src=theme==='light'?'mouse-head.svg':'mouse-head-dark.svg'});document.querySelector('link[rel=icon]').href=theme==='light'?'mouse-head.svg':'mouse-head-dark.svg';document.querySelector('.brand img').src=N.platform==='win32'?'mouse-head-smooth.svg':'mouse-head.svg';const applied=Promise.all([glassUI.sync(),N.appearance?.(MouseAppearance.pageTone(m.appearance,m.theme))]).catch(e=>setStatus(e.message));settingsUI?.sync();toneUI?.sync();roomTabsUI?.sync();requestLayout();save();return applied;}
+ function setTheme(theme,{preserveGlass=false,strict=false}={}){if(theme==='glass'){if(N.platform!=='darwin')return Promise.resolve();setAppearance({glass:{top:true,bottom:true}});theme=m.theme;}else{if(!MouseAppearance.THEMES.includes(theme))throw Error('Некорректная тема');if(!preserveGlass&&(m.appearance.glass?.top||m.appearance.glass?.bottom))setAppearance({glass:{top:false,bottom:false}});}m.theme=theme;document.documentElement.dataset.theme=theme;MouseAppearance.apply(m.appearance);roomSurfaceUI?.sync();document.querySelectorAll('.private-mascot').forEach(im=>{im.src=privateArtwork()});document.querySelectorAll('.private-logo').forEach(im=>{im.src=theme==='light'?'mouse-head.svg':'mouse-head-dark.svg'});document.querySelector('link[rel=icon]').href=theme==='light'?'mouse-head.svg':'mouse-head-dark.svg';document.querySelector('.brand img').src=N.platform==='win32'?'mouse-head-smooth.svg':'mouse-head.svg';const applied=Promise.all([glassUI.sync(),N.appearance?.(MouseAppearance.pageTone(m.appearance,m.theme))]).catch(e=>{if(strict)throw e;setStatus(e.message);});settingsUI?.sync();toneUI?.sync();roomTabsUI?.sync();requestLayout();save();return applied;}
  function renderUpdate(s){const newer=globalThis.MouseUpdateBadge.available(N.version,s);const button=$('#version-button');button.dataset.updateAvailable=String(newer);button.title=newer?'Доступно обновление '+s.availableVersion:'Проверить обновление';$('#update-dialog').dataset.phase=s.phase;$('#update-mouse').dataset.busy=String(['checking','downloading','installing'].includes(s.phase));const labels={idle:'Проверка не выполнялась',checking:'Проверяем выпуск…',current:'Установлена актуальная версия '+N.version,available:'Доступна версия '+s.latestVersion,downloading:'Скачивание: '+Math.round(s.percent||0)+'%',ready:'Обновление скачано, SHA-256 проверен',installing:'Сохраняем вкладки и устанавливаем обновление…',opened:N.platform==='win32'?'Установщик Windows открыт. Следуйте его указаниям.':'Установщик открыт. Перетащите Mouse Browser в «Программы».',error:s.error};$('#update-status').textContent=labels[s.phase]||s.phase;$('#update-progress').hidden=s.phase!=='downloading';$('#update-progress').value=s.percent||0;$('#update-download').hidden=s.phase!=='available';$('#update-install').hidden=!['ready','opened'].includes(s.phase)||!s.canInstall;$('#update-open').hidden=!['ready','opened'].includes(s.phase);$('#update-check').disabled=['checking','downloading','installing'].includes(s.phase);globalThis.Mouse620UI.renderUpdate(s,N.version);globalThis.MouseUpdateBurrow?.render(s,N.version)}
  $('#update-install').onclick=()=>safe(async()=>renderUpdate(await N.update('install')));
  $('#update-check').onclick=()=>safe(async()=>renderUpdate(await N.update('check')));$('#update-download').onclick=()=>safe(async()=>renderUpdate(await N.update('download')));$('#update-open').onclick=()=>safe(async()=>renderUpdate(await N.update('open')));N.onUpdate(renderUpdate);
@@ -586,7 +586,74 @@
    requestLayout();ok=true;
   }finally{await N.desktops('home-finished',{ticket,ok});}
  }
- N.onActivateTab?.(value=>safe(async()=>{if(value.homeWindow&&N.platform==='darwin')return applyHomeWindow(value.homeWindow);if(!m.ready||m.switching||value.desk!==m.desktopId)return;const request=m.viewRequest=(m.viewRequest||0)+1,next=await N.browser('state');if(request===m.viewRequest&&stateReceiver.refresh(next,value.desk)&&tab(value.id))await showClassic(value.id);}));
+ Object.defineProperty(globalThis,'MouseHomeNoteTarget',{value:()=>notebookUI?.homeTarget()||null});
+ async function applyHomeShell({ticket,from}){
+  let ok=false,taken=false;
+  const ready=()=>m.ready&&!m.privateMode&&!m.switching&&!m.drag&&m.desktopId===from;
+  const check=async()=>ready()&&await N.desktops('home-shell-check',{ticket})===true&&ready();
+  const persisted=async predicate=>{
+   if(!await check()||await globalThis.MouseFlush()===false||!await check())return false;
+   const state=await N.init();
+   return await check()&&state.privateMode!==true&&state.preferences?.desktopId===from&&predicate(state.preferences);
+  };
+  try{
+   if(!ready())return;
+   await globalThis.MouseFlush();if(!ready())return;
+   const command=await N.desktops('home-shell-take',{ticket});taken=true;
+   if(!await check())return;
+   ok=await MouseHomeShell.apply(command,{
+    settings:async page=>{
+     if(!settingsUI.isOpen())await action('settings');
+     if(!await check())return false;
+     settingsUI.selectPage(page);
+     return settingsUI.isOpen()&&$('#settings-dialog .settings-nav-item[aria-current="page"]')?.dataset.settingsPage===page;
+    },
+    theme:async choice=>{await setTheme(choice,{strict:true});return persisted(p=>MouseAppearance.themeChoice(m.theme,m.appearance)===choice&&MouseAppearance.themeChoice(p.theme,p.appearance)===choice);},
+    language:async locale=>{setLocale(locale);if(!await check())return false;await N.onboarding('set-language',{locale});return persisted(p=>m.locale===locale&&document.documentElement.lang===locale&&p.locale===locale);},
+    control:async(key,enabled)=>{
+     const result=await N.settings('set',{[key]:enabled});
+     if(!await check()||result.applyFailed===true||result[key]!==enabled)return false;
+     controlSettings(result);
+     const state=await N.settings('state');
+     return await check()&&state.privateMode!==true&&state.applyFailed!==true&&state[key]===enabled&&m.controlSettings[key]===enabled;
+    },
+    paneMode:async mode=>{setAppearance({paneMode:mode});return persisted(p=>m.appearance.paneMode===mode&&p.appearance?.paneMode===mode);},
+    layout:async count=>{await changeLayout(count);return persisted(p=>L.leaves(m.tree).length===count&&JSON.stringify(p.tree)===JSON.stringify(m.tree)&&L.leaves(m.tree).every(id=>(p.slots?.[id]||'')===(m.slots[id]||'')));},
+    aiWidth:async width=>{m.aiWidth=width;applySide();settingsUI.sync();save();return persisted(p=>m.aiWidth===width&&p.aiWidth===width);},
+    zoom:async percent=>{
+     const factor=percent/100,result=await N.zoom('set',{factor});
+     if(!await check()||result.factor!==factor)return false;
+     const state=await N.zoom('state');
+     return await check()&&state.factor===factor;
+    },
+    notebook:(kind,text)=>notebookUI?.homeAction(kind,text,{check,target:command.noteTarget}),
+    capture:async()=>{if(!capture.isOpen())await capture.open();return await check()&&capture.isOpen();},
+    panel:async name=>{
+     if(name==='notebook'){if(!notebookUI?.isOpen())await notebookUI?.open(undefined,{valid:ready});return await check()&&notebookUI?.isOpen()===true;}
+     if(name==='home'){if(!desktopUI.isOpen)await desktopUI.open();return await check()&&desktopUI.isOpen;}
+     if(name==='flash'){if(!flashUI.isOpen())await action('flash');return await check()&&flashUI.isOpen();}
+     if(name==='voice'){await voiceHome?.open();return await check()&&$('#mouse-voice-home')?.open===true;}
+     if(name==='layout'){
+      if($('#layout-menu-button').getAttribute('aria-expanded')!=='true')void openLayoutMenu().catch(e=>setStatus(e.message));
+      await new Promise(resolve=>requestAnimationFrame(resolve));
+      return await check()&&$('#layout-menu-button').getAttribute('aria-expanded')==='true';
+     }
+     if(name==='close'){
+      settingsUI.close();browsing.close();flashUI.close(false);await desktopUI.close({immediate:true});
+      await notebookUI?.minimize();roomTabsUI?.close();toneUI?.close();await zoomUI?.close();await inputLanguageUI?.close();
+      $('#mouse-voice-home')?.close();if(capture.isOpen())capture.cancel();
+      return await check()&&!settingsUI.isOpen()&&!browsing.isOpen()&&!flashUI.isOpen()&&!desktopUI.isOpen&&!notebookUI?.isOpen();
+     }
+     if(['history','searches','bookmarks','downloads','captures'].includes(name)){
+      await browsing.open(name);return await check()&&browsing.isOpen()&&$('#library-dialog')?.dataset.kind===name;
+     }
+     return false;
+    }
+   })===true;
+   if(!await check())ok=false;
+  }finally{if(taken)await N.desktops('home-shell-finished',{ticket,ok}).catch(()=>{});}
+ }
+ N.onActivateTab?.(value=>safe(async()=>{if(value.homeShell&&N.platform==='darwin')return applyHomeShell(value.homeShell);if(value.homeWindow&&N.platform==='darwin')return applyHomeWindow(value.homeWindow);if(!m.ready||m.switching||value.desk!==m.desktopId)return;const request=m.viewRequest=(m.viewRequest||0)+1,next=await N.browser('state');if(request===m.viewRequest&&stateReceiver.refresh(next,value.desk)&&tab(value.id))await showClassic(value.id);}));
  function receiveState(state){
   globalThis.MouseDesktopSlide?.trace?.('state.begin');try{
   if(!m.ready){globalThis.MouseDesktopSlide?.trace?.('state.queue');stateReceiver.queue(state);return}if(m.switching||state.desktopId&&m.desktopId!==state.desktopId||!stateReceiver.canAccept(state)){globalThis.MouseDesktopSlide?.trace?.('state.reject');return;}

@@ -128,7 +128,7 @@ test('Mac live grant keeps eleven windows visible across Telegram and VK SPA cha
  const before=signals;
  access.refresh();
  assert.equal(signals,before+1);
- assert.deepEqual(access.status(),{phase:'connected',count:11,total:11});
+ assert.deepEqual(access.status(),{phase:'connected',count:11,total:11,contextCount:1,contextPairPhase:'',contextLimit:4});
  assert.equal(reads,0);
  const old=await call('read_window',{window:'w1'});
  assert.equal(old.eligible(),true);
@@ -1079,18 +1079,19 @@ test('explicit whole Home voice control begins a pending session without reading
  }finally{service.dispose();}
 });
 
-function bindingFixture(t){
- const f=fixture();let handle,bridge,reads=0;
+function bindingFixture(t,{decide=()=>1}={}){
+ const f=fixture();let handle,bridge,reads=0;const approvals=[];
  const win=Object.assign(new EventEmitter(),{isDestroyed:()=>false,webContents:Object.assign(new EventEmitter(),{isDestroyed:()=>false,send(){}})});
  f.page.executeJavaScriptInIsolatedWorld=async()=>{reads++;return {text:'Permitted fixture text',truncated:false};};
- const service=install({electron:{powerMonitor:new EventEmitter(),ipcMain:{handle:(_,fn)=>{handle=fn;},removeHandler(){}}},win,browser:f.browser,
+ const service=install({electron:{powerMonitor:new EventEmitter(),ipcMain:{handle:(_,fn)=>{handle=fn;},removeHandler(){}},
+  dialog:{async showMessageBox(_win,details){approvals.push(details);return {response:await decide(details,f)};}}},win,browser:f.browser,
   trusted:e=>assert.equal(e,win),available:()=>true,transport:async(_session,signal,access)=>{
    bridge=access;await new Promise(resolve=>signal.addEventListener('abort',resolve,{once:true}));
   }});
  t.after(()=>service.dispose());
  const shell=(action,extra={})=>handle(win,action,{...opts,...extra});
  const run=(binding,name='list_windows',args={},signal)=>bridge.run({binding,name,args},signal);
- return {...f,service,shell,run,get bridge(){return bridge;},get reads(){return reads;}};
+ return {...f,service,shell,run,approvals,untrusted:(action,args)=>handle({},action,args),get bridge(){return bridge;},get reads(){return reads;}};
 }
 
 test('92 an unpaired Voice-like context cannot adopt the text grant and returning to text needs no new pairing',async t=>{
@@ -1157,4 +1158,101 @@ test('92 a local conversation pause is not reported as a missing Voice/Text bind
  assert.equal(f.access.localOnly(),true);
  const reply=await f.job('list_windows');
  assert.equal(reply.reason,'relay_busy');assert.doesNotMatch(reply.text,/код|контекст/);
+});
+
+test('94 a shell-invited additional context requires its own code and preserves both bindings, scope and expiry',async t=>{
+ const f=bindingFixture(t);f.shell('enable',{control:true,mode:'session',minutes:5});
+ const first=await f.run(a,'connect_mouse');f.shell('confirm',{code:first.text.match(/\d{6}/)[0]});
+ const before=f.shell('state'),original=await f.run(a);
+ assert.throws(()=>f.untrusted('context-begin',opts));
+ assert.equal((await f.run(b,'connect_mouse')).reason,'unbound_binding');
+ assert.equal(f.shell('context-begin').contextPairPhase,'waiting');
+ const extra=await f.run(b,'connect_mouse'),code=extra.text.match(/\d{6}/)[0];
+ assert.match(extra.text,/дополнительного контекста/);assert.equal(f.reads,0);
+ assert.equal((await f.run(b)).failed,true);assert.equal(f.shell('state').contextCount,1);
+ assert.equal((await f.run(a)).text,original.text);
+ f.shell('context-confirm',{code:'wrong'});assert.equal((await f.run(b)).failed,true);
+ const connected=f.shell('context-confirm',{code});assert.equal(connected.contextCount,2);assert.equal(connected.phase,'connected');
+ for(const key of ['scope','ids','control','shell','mode','expiresAt'])assert.deepEqual(connected[key],before[key]);
+ assert.equal((await f.run(b)).text,original.text);assert.equal((await f.run(a)).text,original.text);
+ for(const value of [a,b,code])assert.equal(JSON.stringify(connected).includes(value),false);
+ f.shell('disable');assert.equal((await f.run(a)).failed,true);assert.equal((await f.run(b)).failed,true);
+});
+
+test('94 cancellation, bad codes, expiry and context cap never replace or renew the primary grant',async t=>{
+ let now=Date.now();t.mock.method(Date,'now',()=>now);
+ const f=bindingFixture(t);f.shell('enable',{control:true,mode:'session',minutes:60});
+ const first=await f.run(a,'connect_mouse');f.shell('confirm',{code:first.text.match(/\d{6}/)[0]});
+ const expires=f.shell('state').expiresAt;
+ for(const how of ['cancel','bad','expiry']){
+  f.shell('context-begin');const other=await f.run(b,'connect_mouse'),code=other.text.match(/\d{6}/)[0];
+  if(how==='cancel')f.shell('context-cancel');
+  if(how==='bad')for(let i=0;i<3;i++)f.shell('context-confirm',{code:'wrong'});
+  if(how==='expiry')now+=300001;
+  assert.notEqual(f.shell('context-confirm',{code}).contextCount,2);
+  assert.equal((await f.run(b)).failed,true);assert.equal((await f.run(a)).failed,false);
+  assert.equal(f.shell('state').expiresAt,expires);
+ }
+ for(let i=0;i<3;i++){
+  const binding=Buffer.alloc(32,6+i).toString('base64');f.shell('context-begin');
+  const reply=await f.run(binding,'connect_mouse');f.shell('context-confirm',{code:reply.text.match(/\d{6}/)[0]});
+  assert.equal((await f.run(binding)).failed,false);
+ }
+ assert.equal(f.shell('state').contextCount,4);assert.equal(f.shell('context-begin').contextPairPhase,'');
+ assert.equal((await f.run(b,'connect_mouse')).failed,true);assert.equal(f.shell('state').expiresAt,expires);
+});
+
+test('94 confirmed permission edits preserve both contexts and expiry, invalidate every old handle and require separate Mouse rights',async t=>{
+ const f=bindingFixture(t);f.shell('enable',{scope:'home',ids:[],control:true,mode:'session',minutes:5});
+ const pair=await f.run(a,'connect_mouse');f.shell('confirm',{code:pair.text.match(/\d{6}/)[0]});
+ f.shell('context-begin');const second=await f.run(b,'connect_mouse');f.shell('context-confirm',{code:second.text.match(/\d{6}/)[0]});
+ const before=f.shell('state'),old=await f.run(a,'read_window',{window:'w1'});assert.equal(old.eligible(),true);
+ assert.equal(before.shell,false);
+ const changed=await f.shell('change-permissions',{scope:'selected',ids:['second'],control:true,shell:true,mode:'session',minutes:5});
+ assert.equal(changed.permissionsChanged,true);assert.equal(changed.contextCount,2);assert.equal(changed.expiresAt,before.expiresAt);
+ assert.equal(changed.shell,true);assert.deepEqual(changed.ids,['second']);assert.equal(f.approvals.length,1);
+ assert.match(f.approvals[0].detail,/Функции Mouse: панели/);assert.match(f.approvals[0].detail,/не продлевается/);
+ assert.equal(old.eligible(),false);assert.equal((await f.run(a,'read_window',{window:'w1'})).failed,true);
+ for(const binding of [a,b]){
+  const result=await f.run(binding);assert.equal(result.failed,false);assert.match(result.text,/example.com/);assert.doesNotMatch(result.text,/example.org/);
+ }
+ const downgraded=await f.shell('change-permissions',{scope:'selected',ids:['second'],control:false,shell:false});
+ assert.equal(downgraded.control,false);assert.equal(downgraded.shell,false);assert.equal(downgraded.contextCount,2);
+ const current=(await f.run(a)).text.match(/^w\d+/)[0];
+ assert.equal((await f.run(b,'window_controls',{window:current})).failed,true);
+});
+
+test('94 permission review cancellation, forged shell calls and a late confirmation cannot expand or revive access',async t=>{
+ const declined=bindingFixture(t,{decide:()=>0});declined.shell('enable');
+ const pair=await declined.run(a,'connect_mouse');declined.shell('confirm',{code:pair.text.match(/\d{6}/)[0]});
+ const old=await declined.run(a,'read_window',{window:'w1'});
+ const proposed={...opts,scope:'home',ids:[],control:true,shell:true,mode:'session',unlimited:true};
+ assert.throws(()=>declined.untrusted('change-permissions',proposed));
+ const rejected=await declined.shell('change-permissions',proposed);
+ assert.equal(rejected.control,false);assert.equal(rejected.shell,false);assert.deepEqual(rejected.ids,['first']);assert.equal(old.eligible(),true);
+ let finish;const pending=bindingFixture(t,{decide:()=>new Promise(resolve=>{finish=resolve;})});
+ pending.shell('enable');const first=await pending.run(a,'connect_mouse');pending.shell('confirm',{code:first.text.match(/\d{6}/)[0]});
+ const review=pending.shell('change-permissions',proposed);
+ assert.equal(typeof finish,'function');pending.chat.emit('did-start-navigation',{},'https://chatgpt.com/c/another',true,true);
+ finish(1);const result=await review;assert.equal(result.phase,'off');assert.equal((await pending.run(a)).failed,true);
+});
+
+test('94 permission confirmation pins the disclosed room and selected documents across the native dialog',async t=>{
+ for(const changed of ['room','document','title']){
+  let finish;const f=bindingFixture(t,{decide:()=>new Promise(resolve=>{finish=resolve;})});
+  f.bank.followPanel=true;f.shell('enable',{scope:'home',ids:[],control:true,mode:'session',minutes:5});
+  const paired=await f.run(a,'connect_mouse');f.shell('confirm',{code:paired.text.match(/\d{6}/)[0]});
+  const before=f.shell('state');
+  const review=f.shell('change-permissions',{scope:changed==='room'?'room':'selected',ids:['first'],control:true,shell:true,mode:'session',minutes:5});
+  assert.equal(typeof finish,'function');
+  if(changed==='room'){
+   const old=f.bank.current();const other=f.bank.items.find(item=>item.id!==old.id);
+   other.layout.aiId='ai';other.layout.aiOpen=true;old.layout.aiId=null;old.layout.aiOpen=false;
+   f.bank.members.ai=other.id;f.bank.active=other.id;
+  }else if(changed==='document')f.browser.tabs.get('first').navigationEpoch=(f.browser.tabs.get('first').navigationEpoch||0)+1;
+  else f.page.getTitle=()=> 'Changed title';
+  finish(1);const after=await review;
+  assert.equal(after.permissionsChanged,undefined);assert.equal(after.shell,false);
+  assert.equal(after.scope,before.scope);assert.equal(after.expiresAt,before.expiresAt);
+ }
 });

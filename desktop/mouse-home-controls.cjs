@@ -33,7 +33,7 @@ function clean(text, max) {
 
 // This entire function runs in a separate, page-inaccessible JS world. Only
 // data arguments cross into it. Keep DOM nodes here, never in the tool result.
-function pageControls(op) {
+function pageControls(op,makeComposer) {
   if (window !== top || !document.body || document.designMode === 'on' || Date.now() > op.until) return null;
   if (!['text/html','application/xhtml+xml'].includes(document.contentType)) {
     // Chrome's standalone image document uses an inert body with one img.
@@ -41,7 +41,7 @@ function pageControls(op) {
     if (!/^image\/(?:png|jpe?g|gif|webp|avif|bmp)$/i.test(document.contentType)||
         document.body.childElementCount!==1||!(image instanceof HTMLImageElement)||image.src!==location.href)return null;
   }
-  const selectors = 'a[href],button,input,textarea,[role=button i],[role=link i],[contenteditable]';
+  const selectors = 'a[href],button,input,textarea,[role=button i],[role=link i],[role=menuitem i],[role=treeitem i],[role=option i],[role=tab i],[role=checkbox i],[contenteditable],.chatlist-chat,.ListItem.chat-item-clickable';
   const blocked = '[disabled],[inert],[hidden],[aria-disabled=true i],[aria-hidden=true i],[readonly],[aria-readonly=true i],fieldset:disabled,details:not([open]),iframe,object,embed';
   const privateFields = 'input[type=password i],input[type=file i],input[type=number i],input[type=tel i],' +
     'input[autocomplete*=password i],[autocomplete*=one-time i],[autocomplete^="cc-" i]';
@@ -379,6 +379,7 @@ function pageControls(op) {
     }
     if(!tx.button||performance.now()-tx.firstReady<75||Date.now()>=op.until)return stop('button');
     if(op.watchId&&globalThis[watchKey]?.step(op)!==true)return stop('chat');
+    if(!op.watchId)makeComposer?.({visible,blocked,protectedField,telegram})?.beginReceipt(op.newDraftId,op.value,false);
     stop('consumed');
     button.click();
     return 'clicked';
@@ -438,6 +439,31 @@ function pageControls(op) {
       if(!n.contains(document.elementFromPoint(l+(width-1)*i/4,t+(height-1)*j/4)))return false;
     }
     return {x:l,y:t,width,height};
+  }
+  function pointerPlan(n,points){
+    if(!(n instanceof HTMLCanvasElement)||!source(n)||!Array.isArray(points)||points.length<1||points.length>32||
+       !points.every(p=>Array.isArray(p)&&p.length===2&&p.every(v=>Number.isFinite(v)&&v>=0&&v<100))||
+       !Number.isFinite(op.zoom)||op.zoom<=0||op.zoom>5)return false;
+    const box=n.getBoundingClientRect(),path=points.map(([x,y])=>({x:box.x+box.width*x/100,y:box.y+box.height*y/100}));
+    let samples=0;
+    const hit=p=>p.x>=0&&p.y>=0&&p.x<innerWidth&&p.y<innerHeight&&document.elementFromPoint(p.x,p.y)===n;
+    if(!path.every(hit))return false;
+    for(let i=1;i<path.length;i++){
+      const a=path[i-1],b=path[i],steps=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/6));
+      if((samples+=steps)>2048)return false;
+      for(let j=0;j<=steps;j++)if(!hit({x:a.x+(b.x-a.x)*j/steps,y:a.y+(b.y-a.y)*j/steps}))return false;
+    }
+    // Electron consumes integer coordinates after page zoom. Hit-test those
+    // delivered pixels too: rounding a point next to a canvas edge must never
+    // redirect the gesture into an adjacent property field.
+    const native=p=>({x:Math.round(p.x*op.zoom),y:Math.round(p.y*op.zoom)}),nativePoints=[native(path[0])];
+    for(let i=1;i<path.length;i++){
+      const a=path[i-1],b=path[i],steps=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/12));
+      if(nativePoints.length+steps>128)return false;
+      for(let j=1;j<=steps;j++)nativePoints.push(native({x:a.x+(b.x-a.x)*j/steps,y:a.y+(b.y-a.y)*j/steps}));
+    }
+    if(!nativePoints.every(p=>hit({x:p.x/op.zoom,y:p.y/op.zoom})))return false;
+    return {points:path,nativePoints};
   }
   // Google Search and AI Mode share a host and can even share a path.
   // Authorize only a single, empty AI prompt, never an ordinary search,
@@ -658,6 +684,8 @@ function pageControls(op) {
     }
     return received?'accepted':'offered';
   }
+  const composerBridge=makeComposer?.({visible,blocked,protectedField,telegram});
+  if(op.command==='composer-receipt')return composerBridge?.receipt(op.receiptId)||'unavailable';
   const key='__mouseMacControls';
   if (op.command==='list') {
     const state={token:op.token,doc:document,url:location.href,title:document.title,pin:chat(),nodes:[]};
@@ -666,19 +694,27 @@ function pageControls(op) {
     if (telegram && !bound) globalThis[draftKey]?.clear();
     globalThis[key]=state;
     const figma=op.transfer&&['https://figma.com','https://www.figma.com'].includes(location.origin);
-    const pickers=figma?selectors+',[role=menuitem i]':selectors;
+    const pickers=selectors;
     const locked=aiLocked();
     const prompt=googlePage&&op.imageTransfer&&!locked&&aiPin();
     const rows=[];
+    if(op.transfer)for(const item of composerBridge?.entries()||[]){state.nodes.push(item.target);rows.push(item.row);}
     let candidates=locked||telegram&&document.querySelector(popup)?[]:document.querySelectorAll(pickers);
     // Search results often consume the first 100 controls. Keep the one
     // validated prompt reachable even when it follows a long answer.
     if(prompt)candidates=[prompt.input,...Array.prototype.slice.call(candidates,0,3999).filter(n=>n!==prompt.input)];
+    else{
+      // Keep the composer reachable after a long transcript or chat list.
+      // This changes ordering only; every element still passes describe().
+      const priority=[...candidates].filter(n=>n.matches('textarea,[contenteditable]')||telegram&&n.matches(mainButton));
+      const preferred=new Set(priority);
+      candidates=[...priority,...Array.prototype.slice.call(candidates,0,3999).filter(n=>!preferred.has(n))];
+    }
     for (let i=0;i<Math.min(candidates.length,4000)&&rows.length<100;i++) {
       if (i%32===0 && Date.now()>op.until) break;
       const node=candidates[i], item=describe(node);
       if (!item) continue;
-      if(figma&&!node.matches(selectors)&&!/^(?:copy as png|с?копировать как png)(?:\s|$)/iu.test(item.caption))continue;
+      if(op.transfer&&composerBridge?.owns(node))continue;
       const editor=telegram && item.kind==='type' && node.matches(compose);
       const send=telegram && item.kind==='click' && (node.matches(mainButton) || /^(?:отправить|send)$/iu.test(item.caption));
       if (editor && (node!==state.pin?.input || !matchesDraft(state.pin,''))) continue;
@@ -712,6 +748,12 @@ function pageControls(op) {
         const name=(canvas?'холст':'изображение')+' №'+(++count)+' '+Math.round(r.width)+'×'+Math.round(r.height)+(alt?' · '+alt:'');
         add('click','Скопировать '+name,'picture',data);
         if(canvas)add('type','Скопировать область · '+name+' · [x,y,w,h] %','crop',data);
+        if(canvas&&figma&&op.imageTransfer)add('click','Figma · Вставить PNG на '+name,'canvasPaste',data);
+        if(canvas&&figma){
+          add('type','Figma · Нажать на '+name+' · [x,y] в %','canvasClick',data);
+          add('type','Figma · Меню '+name+' · [x,y] в %','canvasMenu',data);
+          add('type','Figma · Перетащить на '+name+' · [[x,y],[x,y]] в %','canvasDrag',data);
+        }
       }
       if((telegram||googlePage)&&op.photoId){
         const m=globalThis[mediaKey];
@@ -732,6 +774,7 @@ function pageControls(op) {
   const entry=state.nodes[op.index], node=entry?.ref?.deref();
   const valid=()=>{
     if (Date.now()>op.until || state.doc!==document || state.url!==location.href) return false;
+    if(entry?.composer)return composerBridge?.matches(entry)===true;
     if(entry?.role==='photoSend')return entry.m.verified===true&&mediaReady(entry.m);
     if (state.pin && !same(state.pin,chat())) return false;
     if (state.title!==document.title && !(state.pin && notification.test(state.title) && notification.test(document.title))) return false;
@@ -741,7 +784,7 @@ function pageControls(op) {
       const s=selection();
       return !!s&&s.start===entry.sel.start&&s.end===entry.sel.end&&s.text===entry.sel.text;
     }
-    if(entry.role==='picture'||entry.role==='crop')return source(node)===entry.signature;
+    if(['picture','crop','canvasPaste','canvasClick','canvasMenu','canvasDrag'].includes(entry.role))return source(node)===entry.signature;
     if(op.googlePaste&&(!entry.google||!aiSame(entry.google)||aiOccupied(entry.google.box)))return false;
     if (entry.editor && !matchesDraft(state.pin,'')) return false;
     if (entry.send && (!prepared(state.pin) || !onlySend(state.pin,node))) return false;
@@ -750,9 +793,37 @@ function pageControls(op) {
   };
   if (!valid()) return false;
   if (op.command==='check') return true;
+  if(op.command==='pointer-check'&&['canvasClick','canvasMenu','canvasDrag'].includes(entry?.role))return pointerPlan(node,op.points);
   if (op.command==='screen-check'&&(entry?.role==='crop'||entry?.role==='picture'))return capture(node);
   if (op.command!=='run') return false;
   if(!['picture','crop'].includes(entry?.role))delete globalThis[key];
+  if(entry?.composer)return composerBridge.run(entry,op);
+  if(entry?.role==='canvasPaste'){
+    if(!op.png||!(node instanceof HTMLCanvasElement)||!['https://figma.com','https://www.figma.com'].includes(location.origin))return false;
+    const bytes=Uint8Array.from(atob(op.png),c=>c.charCodeAt(0)),data=new DataTransfer();
+    data.items.add(new File([bytes],'Mouse.png',{type:'image/png'}));
+    const layers=()=>[...document.querySelectorAll('[role=treeitem],[data-testid=layer-row],[data-testid=scene-graph-row]')].filter(visible);
+    const old=layers(),before=new WeakSet(old);
+    // Focus the exact canvas; never dispatch the paste into Color or another
+    // property field which happened to have keyboard focus beforehand.
+    const tab=node.getAttribute('tabindex');
+    if(tab===null)node.setAttribute('tabindex','-1');
+    node.focus({preventScroll:true});
+    const restore=()=>{if(tab===null&&node.getAttribute('tabindex')==='-1')node.removeAttribute('tabindex');};
+    if(document.activeElement!==node||source(node)!==entry.signature||Date.now()>=op.until){restore();return false;}
+    const consumed=!node.dispatchEvent(new ClipboardEvent('paste',{clipboardData:data,bubbles:true,composed:true,cancelable:true}));
+    return (async()=>{
+      try{
+        const until=Math.min(op.until,Date.now()+900);
+        while(Date.now()<until&&state.doc===document&&state.url===location.href){
+          const now=layers();
+          if(consumed&&now.length===old.length+1&&now.filter(n=>!before.has(n)).length===1)return 'canvas-layer';
+          await new Promise(r=>setTimeout(r,50));
+        }
+        return consumed?'canvas-consumed':'canvas-offered';
+      }finally{restore();}
+    })();
+  }
   if(entry?.role==='photoSend'){
     const m=entry.m;
     if(!m.verified||!mediaReady(m))return false;
@@ -840,7 +911,7 @@ function pageControls(op) {
   return ok;
 }
 
-const SCRIPT='('+pageControls.toString()+')';
+const SCRIPT='((op)=>('+pageControls.toString()+')(op,('+require('./mouse-home-composer.cjs').composerAdapter.toString()+')))';
 async function invoke(wc, data) {
   let timeout;
   try {
@@ -1014,6 +1085,52 @@ function createControls({resolve,approve,extras,roomCapture}) {
        !r[2]||!r[3]||r[0]+r[2]>100||r[1]+r[3]>100)reject(DENIED);
     return r;
   }
+  function pointer(value,role){
+    let parsed;try{parsed=JSON.parse(value);}catch{reject(DENIED);}
+    const points=role==='canvasDrag'?parsed:[parsed];
+    if(!Array.isArray(points)||points.length<(role==='canvasDrag'?2:1)||points.length>32||
+       !points.every(p=>Array.isArray(p)&&p.length===2&&p.every(v=>Number.isFinite(v)&&v>=0&&v<100)))reject(DENIED);
+    return points;
+  }
+  async function pointCanvas(row,wc,session,item,op,value){
+    const points=pointer(value,item.role),zoom=wc.getZoomFactor();
+    const expires=Math.min(op.until,Date.now()+4000);
+    if(typeof wc.sendInputEvent!=='function'||!(zoom>0&&zoom<=5))reject(DENIED);
+    const check=async()=>{
+      current(row,session);
+      if(Date.now()>=expires||wc.getZoomFactor()!==zoom)reject(UNAVAILABLE);
+      const plan=await invoke(wc,{...op,command:'pointer-check',points,zoom});
+      current(row,session);
+      if(Date.now()>=expires||wc.getZoomFactor()!==zoom)reject(UNAVAILABLE);
+      if(!plan||!Array.isArray(plan.points)||plan.points.length!==points.length||
+         plan.points.some(p=>!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<0||p.y<0||p.x>32768||p.y>32768)||
+         !Array.isArray(plan.nativePoints)||!plan.nativePoints.length||plan.nativePoints.length>128||
+         plan.nativePoints.some(p=>!Number.isInteger(p.x)||!Number.isInteger(p.y)||p.x<0||p.y<0||p.x>163840||p.y>163840))reject(UNAVAILABLE);
+      return plan.nativePoints;
+    };
+    const path=await check(),stamp=JSON.stringify(path);
+    const button=item.role==='canvasMenu'?'right':'left';
+    let down=false,last=path[0];
+    try{
+      wc.focus?.();
+      if(JSON.stringify(await check())!==stamp)reject(UNAVAILABLE);
+      await wc.sendInputEvent({type:'mouseMove',...last});
+      if(JSON.stringify(await check())!==stamp)reject(UNAVAILABLE);
+      await wc.sendInputEvent({type:'mouseDown',...last,button,clickCount:1});down=true;
+      for(let i=1;i<path.length;i++){
+        if(JSON.stringify(await check())!==stamp)reject(UNAVAILABLE);
+        last=path[i];await wc.sendInputEvent({type:'mouseMove',...last,button,modifiers:[button+'buttondown']});
+        await new Promise(resolve=>setTimeout(resolve,8));
+      }
+      if(JSON.stringify(await check())!==stamp)reject(UNAVAILABLE);
+      await wc.sendInputEvent({type:'mouseUp',...last,button,clickCount:1});down=false;
+      extras.record();
+      return 'Mouse передал '+(item.role==='canvasDrag'?'перетаскивание':item.role==='canvasMenu'?'правый клик':'клик')+' выбранному холсту Figma. Проверьте состояние редактора.';
+    }finally{
+      if(down)try{if(current(row,session)===wc)await wc.sendInputEvent({type:'mouseUp',...last,button,clickCount:1});}catch{}
+      sessions.delete(wc);
+    }
+  }
   function visibleRoom(row){
     if(!roomCapture||!extras||!row.placed||!row.roomId||extras.signal?.aborted)return null;
     try{
@@ -1028,7 +1145,7 @@ function createControls({resolve,approve,extras,roomCapture}) {
       return require('./mouse-home-capture.cjs').canCaptureRoom(options)?options:null;
     }catch{return null;}
   }
-  async function capture(row,wc,session,item){
+  async function capture(row,wc,session,item,region){
     // Pinned selection: approving the old controls cannot add a newly shown
     // tab, accept a reload of any contributor, or silently change the room.
     const plan=item.capture;
@@ -1047,7 +1164,7 @@ function createControls({resolve,approve,extras,roomCapture}) {
       clear();
       const {captureRoom,CaptureError}=require('./mouse-home-capture.cjs');
       let image;
-      try{image=await captureRoom({...plan,preview:true});}
+      try{image=await captureRoom({...plan,...(region?{region}:{}),preview:!region});}
       catch(error){
         // Fixed diagnostic only: never expose a native exception, page URL,
         // title, document content, image bytes or credentials in an error.
@@ -1058,7 +1175,9 @@ function createControls({resolve,approve,extras,roomCapture}) {
       if(!image||!image.eligible()||!image.ids.includes(row.id)||!unchanged())reject('Снимок недоступен. Проверьте видимость комнаты и права на окна.');
       const receipt=store(row,wc,{png:image.png,room:true,roomName:item.roomName,eligible:image.eligible});
       extras.record();
-      return {text:receipt+' В кадре окон: '+image.ids.length+'. Отправка сообщения не выполнялась.',
+      const text=receipt+' В кадре окон: '+image.ids.length+'. Отправка сообщения не выполнялась.';
+      if(region)return text;
+      return {text,
         preview:image.preview,eligible:image.eligible};
     }finally{sessions.delete(wc);}
   }
@@ -1108,6 +1227,9 @@ function createControls({resolve,approve,extras,roomCapture}) {
         const description='Mouse · Снимок комнаты · '+roomName+' · только видимые разрешённые окна · PNG';
         session.targets.set(name,{kind:'click',description,capture,roomName});
         lines.push(name+' · click · '+description);
+        const area='c'+(++sequence),areaDescription='Mouse · Снимок области комнаты · '+roomName+' · [x,y,ширина,высота] в %';
+        session.targets.set(area,{kind:'type',description:areaDescription,capture,roomName,region:true});
+        lines.push(area+' · type · '+areaDescription);
       }
       for (const [index,item] of rows.entries()) {
         const {kind,caption,href,formAction}=item;
@@ -1122,8 +1244,9 @@ function createControls({resolve,approve,extras,roomCapture}) {
           lines.push('Mouse · Telegram · '+reason+' Отправка недоступна.');
           continue;
         }
-        if(extras?.reserved?.(wc,kind,caption))continue;
+        if(!item.composer&&extras?.reserved?.(wc,kind,caption))continue;
         if(item.role&&!extras)continue;
+        if(['canvasClick','canvasMenu','canvasDrag'].includes(item.role)&&typeof wc.sendInputEvent!=='function')continue;
         if (!['click','type'].includes(kind) || PROTECTED.test(caption) || SECRET.test(caption) ||
             (href && !safeURL(href)) || (formAction && !safeURL(formAction))) continue;
         const label=clean(caption,96);
@@ -1132,14 +1255,16 @@ function createControls({resolve,approve,extras,roomCapture}) {
         const description=(item.role?'Mouse · ':'')+label+(href?' → '+new URL(href).hostname:'');
         const figmaCopy=!!extras&&kind==='click'&&['www.figma.com','figma.com'].includes(row.site)&&
           /^(?:copy as png|с?копировать как png)(?:\s|$)/iu.test(label);
-        if(item.role==='photoSend'&&!photos.has(wc))continue;
-        session.targets.set(name,{index,kind,description,role:item.role,figmaCopy,photoId:photos.get(wc)?.id});
+        if(item.role==='photoSend'&&!photos.has(wc)||item.composerPicture&&!photos.get(wc)?.composer)continue;
+        session.targets.set(name,{index,kind,description,role:item.role,composer:item.composer===true,composerPicture:item.composerPicture===true,figmaCopy,
+          ...(item.role==='canvasPaste'?{clipId:clip?.id}:{}),photoId:photos.get(wc)?.id});
         lines.push(name+' · '+kind+' · '+description);
-        if(clip&&kind==='type'&&!item.role&&(!clip.png||item.tag!=='input'||item.fieldType==='text')&&
+        if(clip&&kind==='type'&&(!item.role||item.role==='composer-input')&&(!clip.png||item.tag!=='input'||item.fieldType==='text')&&
+           (!clip.png||!['www.figma.com','figma.com'].includes(row.site))&&
            (!clip.png||row.site!=='web.telegram.org'||item.telegramEditor)&&(!clip.png||!item.googlePage||item.upload)){
           const note=item.upload?' · Google AI · '+(item.upload==='file'?'прикрепить файл':'вставить изображение'):'';
           const paste='c'+(++sequence),help='Mouse · Вставить '+clip.label+' из '+clip.row.site+' → '+label+note;
-          session.targets.set(paste,{index,kind:'click',description:help,paste:clip.id,googlePaste:!!item.upload});
+          session.targets.set(paste,{index,kind:'click',description:help,paste:clip.id,googlePaste:!!item.upload,composer:item.composer===true,role:item.composer?item.role:undefined});
           lines.push(paste+' · click · '+help);
         }
         if(row.site==='web.telegram.org'&&kind==='type'&&item.telegramEditor===true){
@@ -1167,35 +1292,41 @@ function createControls({resolve,approve,extras,roomCapture}) {
       const item=session.targets.get(target);
       if (action==='click'||action==='type') {
         if (!item || item.kind!==action) reject(UNAVAILABLE);
-        if (action==='click' && value || action==='type' && (!value.trim() || value.length>800 ||
-            UNSAFE.test(value) || PROTECTED.test(value) || SECRET.test(value))) reject(DENIED);
+        const multiline=item.composer&&item.role==='composer-input'||item.extra&&item.textPolicy==='note';
+        const max=multiline?20000:800;
+        if (action==='click' && value || action==='type' && (!value.trim() || value.length>max ||
+            UNSAFE.test(multiline?value.replace(/[\r\n\t]/g,''):value) || !multiline&&PROTECTED.test(value) || SECRET.test(value))) reject(DENIED);
       } else if (action==='scroll') {
         if (target && value) reject(DENIED);
         value=value||target;
         if (!['up','down'].includes(value)) reject(DENIED);
       } else if (target || (action!=='navigate' && value)) reject(DENIED);
       if(item?.capture){
+        if(item.region){if(action!=='type')reject(DENIED);return capture(row,wc,session,item,crop(value));}
         if(action!=='click'||value)reject(DENIED);
         return capture(row,wc,session,item);
       }
       const extra=item?.extra===true;
       if(extra){
-        value=extras.prepare(wc,item,value,safeURL);
+        value=await extras.prepare(wc,item,value,safeURL);
         if(typeof value!=='string')reject(DENIED);
       }
       const dest=destination(wc,action,value);
       if (dest==='') reject(DENIED);
-      const sending=item?.role==='photoSend',stage=photos.get(wc);
-      const clip=item?.paste||sending?held():null;
+      const sending=item?.role==='photoSend',stage=photos.get(wc),composerSending=item?.role==='composer-send';
+      const clip=item?.paste||sending||item?.role==='canvasPaste'||composerSending&&item.composerPicture?held():null;
       if(item?.paste&&clip?.id!==item.paste)reject(UNAVAILABLE);
       if(sending&&(!stage||stage.id!==item.photoId||stage.row!==row||!clip?.png||stage.clipId!==clip.id))reject(UNAVAILABLE);
+      if(composerSending&&item.composerPicture&&(!stage?.composer||stage.row!==row||stage.clipId!==clip?.id||!clip.png))reject(UNAVAILABLE);
+      if(item?.role==='canvasPaste'&&(!clip?.png||item.clipId!==clip.id))reject(UNAVAILABLE);
       const rect=item?.role==='crop'?crop(value):[0,0,100,100];
       const op={action:item?.paste?'type':action,token:session.token,index:item?.index??-1,until:Math.min(extras?.deadline()??Infinity,clip?.until??Infinity,sending?stage.until:Infinity),googlePaste:item?.googlePaste,
         ...drafts.get(wc)?.binding,...(item?.role?{rect,photoId:item.photoId}:{})};
       if (await invoke(wc,{...op,command:'check'})!==true) reject(UNAVAILABLE);
       current(row,session);
       session.ready=false;
-      const approval=item?.telegramSend||sending?'send':item?.paste?'type':item?.role||item?.figmaCopy?'copy':extra?item.action:action;
+      const pointerAction=['canvasClick','canvasMenu','canvasDrag'].includes(item?.role);
+      const approval=item?.telegramSend||sending||composerSending?'send':pointerAction?(item.role==='canvasDrag'?'draw':'click'):item?.composer||item?.paste||item?.role==='canvasPaste'?'type':item?.role||item?.figmaCopy?'copy':extra?item.action:action;
       const allowed=await approve({site:row.site,title:clean(row.title,140),action:approval,
         target:item?.description||NAMES[action],value:clip?.text||clip?.label||dest||value,...(extra&&item.proposal?{proposal:item.proposal}:{})});
       if (allowed!==true) reject(CANCELLED);
@@ -1204,6 +1335,38 @@ function createControls({resolve,approve,extras,roomCapture}) {
       current(row,session);
       if (destination(wc,action,value)!==dest) reject(UNAVAILABLE);
       if(clip&&held()!==clip)reject(UNAVAILABLE);
+      if(pointerAction)return pointCanvas(row,wc,session,item,op,value);
+      if(item?.composer){
+        try{
+          const receiptId=randomBytes(20).toString('hex');
+          const result=await invoke(wc,{...op,command:'run',value:clip?.text||value,
+            ...(item.paste&&clip.png?{png:clip.png.toString('base64')}:{}),receiptId});
+          current(row,session);
+          if(result==='composer-typed'){extras.record();return 'Текст вставлен. Содержимое поля проверено; сообщение не отправлялось.';}
+          if(result==='composer-staged'){
+            if(held()!==clip)reject(UNAVAILABLE);
+            photos.set(wc,{composer:true,id:receiptId,row,clipId:clip.id,until:Math.min(clip.until,Date.now()+300000)});
+            extras.record();return 'PNG прикреплён к полю сообщения; исходный файл или локальное превью проверены. Запросите элементы для отдельной отправки.';
+          }
+          if(result==='composer-offered'){extras.record();return 'PNG передан редактору. Проверить вложение автоматически не удалось; отправка не выполнялась.';}
+          if(result==='composer-cleared'){
+            if(item.role!=='composer-clear-text')photos.delete(wc);
+            drafts.delete(wc);extras.record();return 'Выбранная часть неотправленного черновика очищена. Состояние поля и вложений проверено.';
+          }
+          if(result==='composer-dispatched'){
+            photos.delete(wc);drafts.delete(wc);extras.record();
+            for(let i=0;i<16;i++){
+              await new Promise(r=>setTimeout(r,200));
+              let status;
+              try{current(row,session);status=await invoke(wc,{...op,command:'composer-receipt',receiptId});}catch{break;}
+              if(status==='sent')return 'Новое сообщение появилось в истории этого чата. Кнопка отправки нажата один раз.';
+              if(status!=='pending')break;
+            }
+            return 'Отправка выполнена один раз, но появление сообщения в истории не подтверждено. Проверьте чат; повторная отправка не выполнялась.';
+          }
+          reject('Результат действия с черновиком не подтверждён. Проверьте выбранное поле и вложения.');
+        }finally{sessions.delete(wc);}
+      }
       if(item?.role||item?.figmaCopy||item?.paste&&clip.png){
         try{
           let result;
@@ -1212,6 +1375,13 @@ function createControls({resolve,approve,extras,roomCapture}) {
             const outcome=await invoke(wc,{...op,command:'run'}).catch(()=>null);
             if(outcome!=='clicked')reject('Отправка изображения не подтверждена. Проверьте чат. Не повторяйте действие.');
             result='Кнопка отправки изображения нажата один раз. Проверьте историю чата, не повторяйте отправку.';
+          }else if(item.role==='canvasPaste'){
+            const status=await invoke(wc,{...op,command:'run',png:clip.png.toString('base64')});
+            current(row,session);
+            if(status==='canvas-layer')result='PNG вставлен на выбранный холст. В панели редактора появился один новый слой.';
+            else if(status==='canvas-consumed')result='Редактор обработал вставку PNG на выбранный холст. Появление нового слоя не подтверждено; проверьте Figma перед повтором.';
+            else if(status==='canvas-offered')result='PNG передан выбранному холсту. Реакция редактора не подтверждена; проверьте Figma перед повтором.';
+            else reject('Вставку на холст подтвердить не удалось. Проверьте Figma перед повтором.');
           }else if(item.paste){
             photos.delete(wc);
             drafts.delete(wc);
@@ -1279,6 +1449,13 @@ function createControls({resolve,approve,extras,roomCapture}) {
             reject('Результат отправки неизвестен. Не повторяйте её. Проверьте историю чата.');
           }
           extras?.record();
+          for(let i=0;i<10;i++){
+            let receipt;
+            try{current(row,session);receipt=await invoke(wc,{...job,command:'composer-receipt',receiptId:job.newDraftId});}catch{break;}
+            if(receipt==='sent')return 'Кнопка отправки Telegram нажата один раз. Новая реплика подтверждена в истории этого чата.';
+            if(receipt!=='pending')break;
+            await new Promise(r=>setTimeout(r,100));
+          }
           return 'Кнопка отправки Telegram нажата один раз. Проверьте новую реплику в истории чата. Не отправляйте повторно.';
         }finally{sessions.delete(wc);}
       }
@@ -1289,7 +1466,7 @@ function createControls({resolve,approve,extras,roomCapture}) {
             clear();
             if((value.match(/https?:\/\/\S+/ig)||[]).some(link=>!safeURL(link)))reject(DENIED);
           }
-          const result=await extras.perform(row,wc,{action:item.action,target:item.target,value,...(item.proposal?{proposal:item.proposal}:{})},valid);
+          const result=await extras.perform(row,wc,{action:item.action,target:item.target,value,...(item.proposal?{proposal:item.proposal}:{}),...(item.shellProof?{shellProof:item.shellProof}:{})},valid);
           extras.record();
           if(item.action==='copy')return result+' '+store(row,wc,{text:value});
           return result;
