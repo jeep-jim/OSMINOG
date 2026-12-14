@@ -281,7 +281,10 @@ jobs:
       - name: Window 13 orchestration
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/mouse90-browser/node_modules/playwright
-        run: node --test mouse-home-window13.test.cjs
+        run: |
+          export PLAYWRIGHT_EXECUTABLE="$(node -e 'process.stdout.write(require(process.env.PLAYWRIGHT_MODULE).chromium.executablePath())')"
+          test -x "$PLAYWRIGHT_EXECUTABLE"
+          node --test mouse-home-window13.test.cjs
       - name: Check native tools before binding
         run: python3 -B ../tools/mouse690-prepare.py --verify
       - name: Bind exact package bytes to both independently checked installed proofs
