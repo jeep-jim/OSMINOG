@@ -65,7 +65,7 @@ test('notices use account-bound retrieval and never leak into overview, action d
   const dashboard = await request('GET','/control/dashboard',undefined,owner);
   const user = await request('POST','/control/user',{id:3},owner);
   const self = await request('GET','/benefits',undefined,a);
-  assert.deepEqual(self,{id:2,plan:'free',cheese:0,notices:[]});
+  assert.deepEqual(self,{id:2,plan:'free',cheese:0,canViewControl:false,notices:[]});
   const target = await request('GET','/benefits',undefined,b);
   assert.equal(target.notices.length,1);
   assert.equal(target.notices[0].text,text);

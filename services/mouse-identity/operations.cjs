@@ -40,7 +40,8 @@ class Operations {
         blocked INTEGER NOT NULL DEFAULT 0 CHECK(blocked IN(0,1)),
         plan TEXT NOT NULL DEFAULT 'free' CHECK(plan IN('free','pro','unlimited')),
         cheese INTEGER NOT NULL DEFAULT 0 CHECK(cheese>=0),
-        revision INTEGER NOT NULL DEFAULT 0
+        revision INTEGER NOT NULL DEFAULT 0,
+        can_view_control INTEGER NOT NULL DEFAULT 0 CHECK(can_view_control IN(0,1))
       ) STRICT;
       CREATE TABLE IF NOT EXISTS mouse_usage (
         day INTEGER NOT NULL, id INTEGER NOT NULL REFERENCES accounts(id) CHECK(id>1),
@@ -57,6 +58,9 @@ class Operations {
       ) STRICT;
       CREATE INDEX IF NOT EXISTS mouse_notices_id ON mouse_notices(id,seq);
     `);
+    if (!this.s.all('PRAGMA table_info(mouse_rights)').some(column => column.name === 'can_view_control')) {
+      this.s.db.exec('ALTER TABLE mouse_rights ADD COLUMN can_view_control INTEGER NOT NULL DEFAULT 0 CHECK(can_view_control IN(0,1))');
+    }
     this.s.run("INSERT OR IGNORE INTO meta(key,value) VALUES('usageStart',?)", String(this.s.now()));
     this.lastPrune = null;
   }
@@ -87,14 +91,20 @@ class Operations {
     return {now,start,days,recent,plans,downloads:downloads(now)};
   }
   rights(id) {
-    return this.s.get('SELECT id,blocked,plan,cheese,revision FROM mouse_rights WHERE id=?',id) ||
-      {id, blocked:0, plan:'free',cheese:0,revision:0};
+    const value = this.s.get('SELECT id,blocked,plan,cheese,revision,can_view_control AS canViewControl FROM mouse_rights WHERE id=?',id) ||
+      {id, blocked:0, plan:'free',cheese:0,revision:0,canViewControl:0};
+    return {...value,canViewControl:!!value.canViewControl};
+  }
+  requireView(auth) {
+    const {account} = this.s.current(auth);
+    if (!this.rights(account.id).canViewControl || !this.s.control.ownerName()) fail('CONTROL_VIEW_DENIED',403);
+    return account;
   }
   benefits(auth) {
     const {account} = this.s.current(auth);
-    const {id,plan,cheese} = this.rights(integer(account.id,2));
+    const {id,plan,cheese,canViewControl} = this.rights(integer(account.id,2));
     const notices = this.s.all('SELECT seq,at,text FROM mouse_notices WHERE id=? AND at>=? ORDER BY seq DESC LIMIT 20',id,this.s.now()-90*DAY);
-    return {id,plan,cheese,notices};
+    return {id,plan,cheese,canViewControl,notices};
   }
   user(body) {
     record(body,['id']);
@@ -114,7 +124,7 @@ class Operations {
     if (typeof request !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(request)) fail('INVALID_REQUEST');
     if (action==='cheese') integer(value,1,1000000);
     else if (action==='plan') { if (!['free','pro','unlimited'].includes(value)) fail('INVALID_REQUEST'); }
-    else if (action==='block') { if (typeof value !== 'boolean') fail('INVALID_REQUEST'); }
+    else if (action==='block' || action==='control-view') { if (typeof value !== 'boolean') fail('INVALID_REQUEST'); }
     else if (action==='message') {
       if (typeof value !== 'string' || !value.trim() || value.length > 2000 || /[\u0000-\u0008\u000b-\u001f\u007f\u202a-\u202e\u2066-\u2069]/.test(value)) fail('INVALID_REQUEST');
     } else fail('INVALID_REQUEST');
@@ -131,6 +141,7 @@ class Operations {
         integer(user.cheese+value,1,1000000000);
         s.run('UPDATE mouse_rights SET cheese=cheese+? WHERE id=?',value,id);
       } else if (action==='plan') s.run('UPDATE mouse_rights SET plan=? WHERE id=?',value,id);
+      else if (action==='control-view') s.run('UPDATE mouse_rights SET can_view_control=? WHERE id=?',Number(value),id);
       else if (action==='block') {
         s.run('UPDATE mouse_rights SET blocked=? WHERE id=?',Number(value),id);
         if (value) {

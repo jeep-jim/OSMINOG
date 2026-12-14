@@ -149,10 +149,17 @@ class Control {
   }
   dashboard(session) {
     this.requireSession(session);
+    return this.#dashboard({role:'owner',expiresAt:session.expiresAt});
+  }
+  viewDashboard(auth) {
+    const account = this.service.operations.requireView(auth);
+    return this.#dashboard({role:'viewer',viewerId:account.id,expiresAt:this.service.now()+CONTROL_TTL_MS});
+  }
+  #dashboard(access) {
     const s = this.service, name = this.ownerName(), serverTime = s.now();
     if (!name) fail('AUTH_REQUIRED', 401);
     return {
-      accountId: 1, name, serverTime, expiresAt: session.expiresAt,
+      accountId: 1, name, serverTime, ...access,
       accounts: s.get("SELECT count(*) n FROM accounts WHERE id>1 AND status='active'").n,
       devices: s.get('SELECT count(*) n FROM devices WHERE account_id>1 AND revoked_at IS NULL').n,
       sessions: s.get('SELECT count(*) n FROM sessions WHERE account_id>1 AND revoked_at IS NULL AND refresh_expires>?', serverTime).n,

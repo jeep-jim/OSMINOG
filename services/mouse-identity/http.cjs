@@ -133,6 +133,20 @@ async function dispatch(service, route, req, body, context) {
     fail('NOT_FOUND', 404);
   }
   const auth = service.authenticate(authorization.slice(7), context);
+  if (req.url.startsWith('/v1/accounts/control-view/')) {
+    // This is ordinary account authorization plus a fresh persisted grant.
+    // A view grant never creates an owner token or reaches owner mutations.
+    service.operations.requireView(auth);
+    switch (route) {
+      case 'GET /v1/accounts/control-view/dashboard': return service.control.viewDashboard(auth);
+      case 'GET /v1/accounts/control-view/overview': return service.operations.overview();
+      case 'POST /v1/accounts/control-view/user': return service.operations.user(body);
+    }
+    const viewTiles = /^GET \/v1\/accounts\/control-view\/recommendations\/(global|[a-z]{2})$/.exec(route);
+    if (viewTiles) return service.recommendations.read(viewTiles[1] === 'global' ? '*' : viewTiles[1].toUpperCase());
+    if (req.method !== 'GET') fail('CONTROL_READ_ONLY',403);
+    fail('NOT_FOUND',404);
+  }
   switch (route) {
     case 'GET /v1/accounts/benefits': return service.operations.benefits(auth);
     case 'GET /v1/accounts/me': return service.me(auth);
