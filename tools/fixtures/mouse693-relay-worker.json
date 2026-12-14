@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "workerSourceCommit": "a5dd1592d24f100ad5adf9679c4a05fc15933e85",
+  "workerSourcePath": "worker/index.js",
+  "snapshotPath": "tools/fixtures/mouse693-relay-worker.mjs",
+  "size": 25328,
+  "sha256": "c572b61fbd1d875f1d9415ad64b8897ee74cfb6f3dcd8cc98260cca7b486f5b9"
+}

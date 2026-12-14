@@ -1,12 +1,13 @@
 'use strict';
-// Installed Mac92 acceptance in its disposable CI profile. The real shell,
+// Installed Mac92/93 acceptance in its disposable CI profile. The real shell,
 // IPC, WebContents and consent UI are exercised against owned HTTPS pages and
 // an in-process connector fixture. No live chat, key, account or relay is used.
 const assert=require('node:assert/strict');
 const {setTimeout:sleep}=require('node:timers/promises');
 
 module.exports=async function run({app,win,browser,store,privateMode,homeAccess,trusted,homeAvailable,js,until,focus,target}){
- assert.equal(app.getVersion(),'6.0.92');assert.equal(app.isPackaged,true);
+ const version=app.getVersion();assert.ok(['6.0.92','6.0.93'].includes(version));assert.equal(app.isPackaged,true);
+ const proofCode=version==='6.0.93'?'693':'692';
  assert.equal(process.env.CI,'true');assert.equal(process.env.GITHUB_ACTIONS,'true');
  assert.ok(process.argv.includes('--mouse-668-gesture-smoke'));
  assert.equal(require('node:path').resolve(app.getPath('userData')),require('node:path').resolve(process.env.MOUSE_TEST_PROFILE));
@@ -19,7 +20,7 @@ module.exports=async function run({app,win,browser,store,privateMode,homeAccess,
  const voice=await js('MouseNative.voiceHome("state")');
  assert.equal(voice.enabled,false);assert.equal(voice.phase,'off');
  assert.equal(await js('!!document.querySelector("#settings-voice-open") && !!document.querySelector("#mouse-voice-indicator[hidden]") && !document.querySelector("#voice-enable")?.checked'),true);
- console.log('MOUSE_692_VOICE_OFF_OK');
+ console.log('MOUSE_'+proofCode+'_VOICE_OFF_OK');
  const hit=async selector=>{
   await focus(shell);
   await js('document.querySelector('+JSON.stringify(selector)+').scrollIntoView({block:"center",behavior:"instant"})');
@@ -43,11 +44,11 @@ module.exports=async function run({app,win,browser,store,privateMode,homeAccess,
  assert.equal(await js('document.querySelector("#home-access-switch").disabled && !document.querySelector("#home-access-switch").checked'),true);
  assert.equal(await js('document.querySelectorAll("#home-access").length===1 && document.querySelectorAll("#home-access-toggle").length===1 && document.querySelector("#home-access-toggle").getAttribute("aria-expanded")==="true" && !!document.querySelector("#home-access-head > #home-access-switch") && !!document.querySelector("#home-access-head > #home-access-toggle #home-access-label") && !document.querySelector("#home-access-heading") && !document.querySelector(".mouse-ai-strip")'),true);
  assert.equal((await state()).phase,'off');
- console.log('MOUSE_692_WINDOW13_OK');
+ console.log('MOUSE_'+proofCode+'_WINDOW13_OK');
 
  const owned=new Set(),originalTabs=new Set(browser.tabs.keys()),bridges=[];
- const chat='https://chatgpt.com/c/mouse-native-692',other='https://chat.deepseek.com/a/chat/s/mouse-native-692';
- const ordinary='https://mouse-owned.example/native-692';
+ const chat='https://chatgpt.com/c/mouse-native-'+proofCode,other='https://chat.deepseek.com/a/chat/s/mouse-native-'+proofCode;
+ const ordinary='https://mouse-owned.example/native-'+proofCode;
  const documents=new Map([[chat,'ChatGPT fixture'],[other,'Ordinary AI page fixture'],[ordinary,'Owned native Home target']]);
  let customProtocol=false,replaced=false;
  const reinstall=transport=>{
@@ -61,8 +62,10 @@ module.exports=async function run({app,win,browser,store,privateMode,homeAccess,
   await browser.session.protocol.handle('https',request=>{
    const label=documents.get(request.url);
    if(!label||request.method!=='GET')return new Response('Owned fixture only',{status:403});
-   return new Response('<!doctype html><meta charset="utf-8"><title>'+label+'</title><link rel="icon" href="data:,"><main>'+label+'</main>',{
-    headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'"}});
+   const control=request.url===ordinary?'<button type="button" id="owned-action">Owned native Home action</button><output id="owned-count">0</output>'+
+    '<script nonce="mouse-native-owned">document.getElementById("owned-action").addEventListener("click",()=>{const count=document.getElementById("owned-count");count.textContent=String(Number(count.textContent)+1);});</script>':'';
+   return new Response('<!doctype html><meta charset="utf-8"><title>'+label+'</title><link rel="icon" href="data:,"><main>'+label+control+'</main>',{
+    headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-mouse-native-owned'"}});
   });
   customProtocol=true;
   replaced=true;
@@ -114,6 +117,24 @@ module.exports=async function run({app,win,browser,store,privateMode,homeAccess,
   const list=await bridge.access.run({name:'list_windows',binding});assert.equal(list.failed,false);
   assert.match(list.text,/Owned native Home target/);
   const foreign=await bridge.access.run({name:'list_windows',binding:Buffer.alloc(32,93).toString('base64')});assert.equal(foreign.failed,true);
+  const targetRow=list.text.split('\n').find(line=>line.split(' · ')[2]==='Owned native Home target');
+  assert.ok(targetRow);
+  const windowId=targetRow.split(' · ')[0],targetPage=browser.tabs.get(targetId).view.webContents;
+  const count=()=>targetPage.executeJavaScript('document.getElementById("owned-count").textContent',false);
+  const command=async()=>{
+   const reply=await bridge.access.run({name:'window_controls',binding,args:{window:windowId}});
+   assert.equal(reply.failed,false,reply.text);assert.equal(reply.sessionConsent,true);
+   const controls=reply.text.split('\n').filter(line=>/ · click · Owned native Home action$/.test(line));
+   assert.equal(controls.length,1,reply.text);
+   return {window:windowId,action:'click',target:controls[0].split(' · ')[0]};
+  };
+  const action=await command();assert.equal(await count(),'0');
+  assert.equal((await bridge.access.run({name:'act_on_window',binding:Buffer.alloc(32,93).toString('base64'),args:action})).failed,true);
+  assert.equal(await count(),'0');
+  const acted=await bridge.access.run({name:'act_on_window',binding,args:action});
+  assert.equal(acted.failed,false,acted.text);assert.equal(await count(),'1');
+  assert.equal((await bridge.access.run({name:'act_on_window',binding,args:action})).failed,true);
+  assert.equal(await count(),'1');
   if(await js('document.querySelector("#home-access-toggle").getAttribute("aria-expanded")!=="true"'))await hit('#home-access-toggle');
   await until(()=>js('document.querySelector("#home-access-permissions")?.getClientRects().length>0 && document.querySelector("#home-access-permissions-rows")?.children.length>=4 && document.querySelector("#home-access-switch")?.checked'),'installed permission sheet');
   await hit('#home-access-toggle');
@@ -123,11 +144,14 @@ module.exports=async function run({app,win,browser,store,privateMode,homeAccess,
   const after=await state();
   assert.equal(after.phase,'connected');assert.equal(after.expiresAt,granted.expiresAt);
   assert.equal(after.mode,granted.mode);assert.equal(after.scope,granted.scope);
-  console.log('MOUSE_692_PERMISSIONS_OK');
+  console.log('MOUSE_'+proofCode+'_PERMISSIONS_OK');
+  const afterStop=await command();
   await hit('#home-access-stop');
   await until(async()=>(await state()).phase==='off'&&bridge.signal.aborted&&await js('!document.querySelector("#home-access-session").checked && !document.querySelector("#home-access-control").checked'),'session cleared on Stop');
   assert.equal((await bridge.access.run({name:'list_windows',binding})).failed,true);
-  console.log('MOUSE_692_SESSION_CONSENT_OK');
+  assert.equal((await bridge.access.run({name:'act_on_window',binding,args:afterStop})).failed,true);
+  assert.equal(await count(),'1');
+  console.log('MOUSE_'+proofCode+'_SESSION_CONSENT_OK');
   const otherId=await open(other);
   await until(()=>js('!document.querySelector("#home-access")?.getClientRects().length'),'other AI has no Home controller');
   for(const action of ['enable','enableWeb','askWeb','enableAPI','askAPI','draft-prepare','draft-insert','draft-act','plan-connect']){
@@ -137,7 +161,7 @@ module.exports=async function run({app,win,browser,store,privateMode,homeAccess,
   }
   assert.equal(bridges.length,1);assert.equal((await state()).phase,'off');
   assert.equal(await absent(),true);
-  console.log('MOUSE_692_CHATGPT_ONLY_OK');
+  console.log('MOUSE_'+proofCode+'_CHATGPT_ONLY_OK');
  }finally{
   if(replaced)await reinstall();
   for(const id of owned)if(browser.tabs.has(id))await browser.command('close',{id});

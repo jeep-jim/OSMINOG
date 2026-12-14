@@ -399,9 +399,9 @@ test('profile Home preference restores the actual chat switch above the existing
  assert.equal(panel.hidden,false);assert.equal(f.$('switch').checked,false);assert.equal(f.$('control').checked,false);
  assert.equal(f.calls.filter(x=>x.action==='enable').length,1);
 });
-test('92 an unconfigured profile shows connector setup without API, plan, draft or automatic access',async()=>{
+for(const version of ['6.0.92','6.0.93'])test(version+' an unconfigured profile shows connector setup without API, plan, draft or automatic access',async()=>{
  for(const url of ['',initial,'https://chatgpt.com/']){
-  const f=fixture({version:'6.0.92',configured:false,api:true,sideWeb:true,url});
+  const f=fixture({version,configured:false,api:true,sideWeb:true,url});
   f.model.homeAccessEnabled=true;
   assert.equal(f.ui.reveal(),true);await flush();
   assert.equal(f.$('head').hidden,false);assert.equal(f.$('status').textContent,'Показать мой Дом ИИ');
@@ -416,8 +416,8 @@ test('92 an unconfigured profile shows connector setup without API, plan, draft 
   assert.equal(f.tab.url,url);
  }
 });
-async function homeControl76(){
- const f=fixture({version:'6.0.76',api:true,configured:true});
+async function homeControl76(version='6.0.76'){
+ const f=fixture({version,api:true,configured:true});
  await flush();f.$('toggle').dispatch('click');await flush();
  return f;
 }
@@ -426,8 +426,8 @@ function setChoice($,name,checked=true){
  assert.equal(field.disabled,false,name);
  field.checked=checked;field.dispatch('change');
 }
-test('76 session actions need a separate opt-in, disclose consequences, preserve duration and stop',async()=>{
- const f=await homeControl76(),$=f.$;
+for(const version of ['6.0.76','6.0.93'])test(version+' session actions need a separate opt-in, disclose consequences, preserve duration and stop',async()=>{
+ const f=await homeControl76(version),$=f.$;
  assert.equal($('session-choice').hidden,true);
  assert.equal($('session').checked,false);
  assert.equal($('session').disabled,true);
@@ -516,8 +516,8 @@ test('76 separate opt-out returns to per-action consent, timer alone never enabl
  assert.equal(old.calls.at(-1).args.mode,'each');
 });
 
-test('78 permission details reflect the locked native selection and remain inspectable before and after pairing',async()=>{
- const f=fixture({version:'6.0.78',api:true,configured:true}),$=f.$;
+for(const version of ['6.0.78','6.0.93'])test(version+' permission details reflect the locked native selection and remain inspectable before and after pairing',async()=>{
+ const f=fixture({version,api:true,configured:true}),$=f.$;
  await flush();
  const initialGrant={aiId:'chat',scope:'selected',ids:['alpha'],control:true,mode:'timed',unlimited:true,
    count:1,total:1,selectedWindows:[{id:'alpha',title:'My post',site:'example.org',roomId:'desk-1',room:'Первая'}]};
@@ -580,8 +580,8 @@ function selectTelegram(f,id=tgRow.id){
  f.$('telegram-window').dispatch('change');
 }
 
-test('81 only an active web session can offer Telegram auto-replies, with no implicit peer',async()=>{
- const f=fixture({version:'6.0.82'}),$=f.$;await flush();
+for(const version of ['6.0.82','6.0.93'])test(version+' only an active web session can offer Telegram auto-replies, with no implicit peer',async()=>{
+ const f=fixture({version}),$=f.$;await flush();
  const count=f.calls.length;
  for(const change of [{phase:'waiting'},{phase:'confirm'},{mode:'timed'},{mode:'each'},{control:false},
     {unlimited:false,expiresAt:Date.now()-1},{telegramWindows:undefined},{talk:{site:'chat.deepseek.com',sent:0,turn:'peer'}}]){
@@ -824,8 +824,8 @@ test('86 messenger dropdown displays local icons, title and room, supports keybo
  assert.deepEqual(errors,[]);assert.deepEqual(requests,[]);
 });
 
-test('92 the visible Home switch and one disclosure preserve pairing and progress without peer forms',async()=>{
- const f=fixture({version:'6.0.92'});await flush();
+for(const version of ['6.0.92','6.0.93'])test(version+' the visible Home switch and one disclosure preserve pairing and progress without peer forms',async()=>{
+ const f=fixture({version});await flush();
  assert.equal(f.$('status').textContent,'Показать мой Дом ИИ');
  assert.equal(f.$('switch').parentElement,f.$('head'));
  assert.equal(f.$('toggle').parentElement,f.$('head'));
@@ -855,20 +855,20 @@ test('92 the visible Home switch and one disclosure preserve pairing and progres
 });
 
 
-test('92 other AI websites remain ordinary pages even if legacy controller capabilities are advertised',async()=>{
+for(const version of ['6.0.92','6.0.93'])test(version+' other AI websites remain ordinary pages even if legacy controller capabilities are advertised',async()=>{
  for(const url of ['https://claude.ai/chat/test','https://gemini.google.com/app/test',
   'https://chat.deepseek.com/a/chat/s/test','https://alice.yandex.ru/chat/test/',
   'https://alisa.yandex.ru/','https://aistudio.google.com/prompts/test',
   'https://www.google.com/search?q=weather&udm=50','https://custom-ai.example/chat/test',
   'https://chatgpt.com/auth/login','https://chatgpt.com/settings','https://chatgpt.com.evil.invalid/c/test']){
-  const f=fixture({version:'6.0.92',url,configured:true,api:true,sideWeb:true});await flush();
+  const f=fixture({version,url,configured:true,api:true,sideWeb:true});await flush();
   assert.equal(f.ui.reveal(),false);assert.equal(f.$('switch'),null);assert.deepEqual(f.calls,[]);
   assert.equal(f.tab.url,url);
  }
 });
 
-test('92 late API or web-controller events cannot replace the explicit ChatGPT grant',async()=>{
- const f=fixture({version:'6.0.92',configured:true,api:true,sideWeb:true});await flush();
+for(const version of ['6.0.92','6.0.93'])test(version+' late API or web-controller events cannot replace the explicit ChatGPT grant',async()=>{
+ const f=fixture({version,configured:true,api:true,sideWeb:true});await flush();
  for(const stale of [{api:true,provider:'openai'},{api:true,provider:'deepseek'},{web:true}]){
   f.hooks.changed({phase:'connected',aiId:'chat',control:true,scope:'home',mode:'session',unlimited:true,...stale});
   assert.equal(f.$('switch').checked,false);assert.equal(f.$('control').checked,false);

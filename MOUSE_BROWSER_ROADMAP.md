@@ -1,14 +1,16 @@
 # Mouse — рабочая сводка
 
-## Активно: Mac92 — вернуть управление ChatGPT из 87
+## Активно: Mac93 — вернуть управление ChatGPT из 87
 
-14.12.2026 KRAT. Прямое решение владельца: вернуть рабочий путь ChatGPT → Mouse из 6.0.87; убрать независимые подключения других ИИ и экспериментальную оркестрацию. ChatGPT управляет разрешёнными окнами из окна 13. Другие ИИ остаются обычными сайтами. [Код, проверки и выпуск92](docs/desktop/2026-12-14-mouse92-chatgpt-restore.md).
+14.12.2026 KRAT. Решение владельца: вернуть рабочий путь ChatGPT → Mouse из 6.0.87; убрать независимые подключения других ИИ и экспериментальную оркестрацию. ChatGPT управляет разрешёнными окнами из окна13. Другие ИИ остаются обычными сайтами. [Код, проверки и выпуск93](docs/desktop/2026-12-14-mouse93-chatgpt-restore.md).
 
-Эталон87 `e8a42bdb0d55753b353fbe7a0da48e41adc98f5a`; текущая база92 `4ce99d5634c12c3ae2ddc2616840b439f19d4705`, ветка `mouse/header92-restore`. Сняты API/Web/draft-пути контроллеров; сохранены scope, pairing/binding, согласие на управление, private/lock guards. Control91, профили/vault, снимки92 и локальный голос сохранены. Новые source/native/upgrade проверки и публикация ещё не завершены; 92 пока не объявлять доступной.
+Эталон87 `e8a42bdb0d55753b353fbe7a0da48e41adc98f5a`; база93 `a3f19d60aba187c3d68afbfffe6e9e991131d88b`, ветка `mouse/chatgpt93-restore`. Сняты API/Web/draft-пути контроллеров; сохранены scope, pairing/binding, согласие на управление, private/lock guards. Control91, профили/vault, снимки92 и локальный голос сохранены.
 
-Предыдущий run49250671335/1: native header/Control/room capture и90/91 updater PASS; signed-in91→92 FAIL на недоставленном первом клике тестовой формы. Исправляется готовность доверенного ввода, без отключения vault/keychain gates. Следующий run49259281620/1 прошёл native ChatGPT/Control/capture, оба обновления и signed-in/vault; whole run FAIL на загрузке искусственной Alice-страницы. Тест уточняет readiness принадлежащего ему DOM; выпуск ещё не готов. Живые личные чаты и ChatGPT Voice отдельно.
+Параллельный чат опубликовал92 без этого восстановления: source `b4baa1637c06eee0fc47db5c9b9577e27e0de3cd`, publisher `ae4ee86f80585cfcaa4fbb35cec4c36c99325b09`/run49262097815. Immutable92 не переписывать. Восстановление получает93 и настоящий переход92→93, включая signed-in/vault;91/90 проверки сохраняются. Source93/native/публикация ещё не завершены. [История неуспешных проверок92](docs/desktop/2026-12-14-mouse92-chatgpt-restore.md); личные чаты и ChatGPT Voice отдельно.
 
-## Последний опубликованный выпуск
+## Опубликованные выпуски
+
+**Mac92 появился в канале 14.12 в17:26 KRAT:** sourceb4baa/run49256997237; publisherae4ee86/run49262097815. Шапка/Control/снимки; восстановление ChatGPT-only в нём отсутствует. Проверка сайта его publisher ещё идёт. Предыдущая полная запись91 сохранена ниже.
 
 **14.12. [Mac91](docs/desktop/2026-12-14-mouse91-control.md) опубликован на сайте и через «Обновить».** Control ID1 в основном приложении: прежние пароль/ключ, личный ID2 сохраняется, fullscreen не закрывает панель. Гостевой просмотр по ID с запретом записи и отзывом. В Оркестрации13 убрана форма собеседника; голос открывает ChatGPT и копирует/подставляет код до подключения.
 
@@ -19,9 +21,9 @@ Native 90→91, профиль/vault, fullscreen, графики и guest/revoke
 
 ## Другие платформы и поручения
 
-Windows90 остаётся опубликованным: [выпуск90](docs/desktop/2026-12-14-mouse90-window13.md). Android68 TEST: [проверки](docs/desktop/evidence/mouse668-test-update-publication.json), source457342092a8aedd74d0f924004e9976ca800dcc2/run48719596818; физический телефон не проверен. Linux42 и TV1.0.1 сохранять. Текущий выпуск92 — только Mac.
+Windows90 остаётся опубликованным: [выпуск90](docs/desktop/2026-12-14-mouse90-window13.md). Android68 TEST: [проверки](docs/desktop/evidence/mouse668-test-update-publication.json), source457342092a8aedd74d0f924004e9976ca800dcc2/run48719596818; физический телефон не проверен. Linux42 и TV1.0.1 сохранять. Текущий выпуск93 — только Mac.
 
-Сохранены задачи [Control/страны/поиск/экономика](docs/desktop/2026-12-04-mouse-control-countries-search.md), [интерфейс и данные65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md), [голос и72 языка](docs/desktop/voice-ru/README.md), [перевод](docs/desktop/2026-12-12-google-page-translation.md). История: [87](docs/desktop/2026-12-13-mouse87.md), [86](docs/desktop/2026-12-13-mouse86.md), [88](docs/desktop/2026-12-13-mouse88.md), [89](docs/desktop/2026-12-13-mouse89.md). Старые проверки не заменяют приёмку92.
+Сохранены задачи [Control/страны/поиск/экономика](docs/desktop/2026-12-04-mouse-control-countries-search.md), [интерфейс и данные65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md), [голос и72 языка](docs/desktop/voice-ru/README.md), [перевод](docs/desktop/2026-12-12-google-page-translation.md). История: [87](docs/desktop/2026-12-13-mouse87.md), [86](docs/desktop/2026-12-13-mouse86.md), [88](docs/desktop/2026-12-13-mouse88.md), [89](docs/desktop/2026-12-13-mouse89.md). Старые проверки не заменяют приёмку93.
 
 ## Постоянные правила
 
