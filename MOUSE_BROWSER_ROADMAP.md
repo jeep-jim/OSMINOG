@@ -1,44 +1,23 @@
 # Mouse — рабочая сводка
 
-**13.12. [Mac/Win89](docs/desktop/2026-12-13-mouse89.md)**. Окна ИИ, Алиса, DeepSeek, Google AI Mode. Сайт 20:22/20:35 KRAT, аудит OK. 88→89, Win56/65→89 OK. Проверить живые чаты.
-Mac 0f8bb8b3ac76c01704321526f91090804c31cd62/49112089416 fa877096fe2fae9da220429c34a1a8fdc52229c5/49113547092
-Win d52fb202a92fb6e3dc848a726d921b9445308ce7/49112091182 1260d6926b09e9781c02072f4e0da7eec94063f1/49114962492
+**14.12. [Mac/Win90](docs/desktop/2026-12-14-mouse90-window13.md) — опубликованы на сайте и через «Обновить».** Решение: обычные свитчи и отдельная логика выдачи доступа удалены. Единственная «Оркестрация» — в 13-м окне: ИИ, собеседник, поручения и прогресс. Выбор не отправляет сообщений; запуск явный. ChatGPT root: сначала начать беседу; обычный Google: открыть режим ИИ.
 
-[88](docs/desktop/2026-12-13-mouse88.md) Проверить речь и иконку. Выбор чатов — Telegram.
+Source Mac `122794300878394b1a8fcbdfb97f45c036af0160` / run `49192290454` **SUCCESS**.
+Source Win `b910bd62e58cf374ce5088dc326446b12d542358` / run `49192301991` **SUCCESS**.
+Native 89→90 и сохранение профиля **SUCCESS обеих ОС**. Живые внешние аккаунты не проверены.
+Publisher Mac `3bcf6c1531eda1b5e603a48f63400d51d26e369a` / run `49194262346` **SUCCESS**.
+Publisher Windows `d28af2844692957ba26c381554a3aac01a864563` / run `49196192094` **SUCCESS**.
+Сайт обеих ОС90 с 09:15 KRAT; кнопки/полные файлы/SHA проверены в 09:19. Публичный reader 65/89→90 PASS; native 65→90 не выполнялся. Доказательства — в отчёте.
 
-[Голос](docs/desktop/voice-ru/README.md) 242 сценария, 652 формы в тесте. План — Mouse и голос на 72 языках с учётом культуры.
+## Desktop: открытые задачи
 
-[87](docs/desktop/2026-12-13-mouse87.md) Длинные ответы, снимки, PNG. Проверить Google.
+- Проверить живые чаты, длинные ответы, снимки/PNG и Google AI Mode. [89](docs/desktop/2026-12-13-mouse89.md) содержит прежние точные SHA/run и проверки Win56/65→89; это не доказательство пути к 90.
+- Проверить речь и системную иконку. [88](docs/desktop/2026-12-13-mouse88.md). [Голос](docs/desktop/voice-ru/README.md): 242 сценария/652 формы в тесте; план — Mouse и голос на 72 языках с учётом культуры. Linux позже.
+- [Голосовые](docs/desktop/2026-12-13-telegram-voice.md): роли по чатам; голос у аватарок позже. WebK/ответ локально OK; далее «Избранное», без отправки клиентам.
+- [Перевод](docs/desktop/2026-12-12-google-page-translation.md): Google запросил CAPTCHA. [ChatGPT](docs/desktop/2026-12-12-chatgpt-sign-in.md), [автоответы](docs/desktop/2026-12-12-mac81-windows65-telegram.md).
+- **65 сохранять:** вход/страницы/пароли; fullscreen/вкладки/превью/жесты/Дом; температуры раздельно; блокнот без счётчика; «+» граница; свайп в свою комнату; плагины постоянно, Google Переводчик default; Mac→Windows. [Задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Windows64 не публиковать.
 
-[86](docs/desktop/2026-12-13-mouse86.md) 85→86, сайт 11:48 KRAT OK. Перевод, ИИ, логотипы. Чаты проверить.
-
-[Mac85](docs/desktop/2026-12-13-mouse85-voice-home.md) · [Windows85](docs/desktop/2026-12-13-windows85.md). «Маус, я дома!» по выбору. Linux позже.
-
-13.12. [Голосовые](docs/desktop/2026-12-13-telegram-voice.md) Роли по чатам, голос у аватарок позже. WebK и ответ локально OK. Далее «Избранное», без отправки клиентам.
-
-[Mac84](docs/desktop/2026-12-13-mouse84-ai-switches.md) вышел. Свитчи, ПКМ, права.
-
-[Перевод страниц](docs/desktop/2026-12-12-google-page-translation.md) ПКМ, авто. Google запросил CAPTCHA. Mac83 опубликован. Установки [Win65 bc84f63d](https://github.com/jeep-jim/OSMINOG/actions/runs/48992136132). [ChatGPT](docs/desktop/2026-12-12-chatgpt-sign-in.md) и [автоответы](docs/desktop/2026-12-12-mac81-windows65-telegram.md).
-
-12.12. [Mac81](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48976319024) · [отправка Mac80](docs/desktop/2026-12-12-mac80-telegram-send.md) · [диалоги Mac79](docs/desktop/2026-12-12-mac79-telegram.md).
-
-[Mac78](docs/desktop/2026-12-12-mac78-permissions.md) права, расширения.
-
-[Mac77](docs/desktop/2026-12-12-mac77-direct-chatgpt.md) ChatGPT, @Mouse.
-
-[Mac76](docs/desktop/2026-12-12-mac76-session-consent.md) сеанс в 13-м окне. [Настройки75](docs/desktop/2026-12-12-mac75-home-switch.md). [Win65](docs/desktop/2026-12-12-win65-home-previews.md) 0f2996b8/48831444113 обе установки.
-
-[Выпуск](docs/desktop/2026-12-11-link-capture.md) · [иконка](docs/desktop/2026-12-11-macos-system-icon.md) · [Как устроено](docs/desktop/2026-12-11-adblock-disclosure.md) в Mac68.
-
-10.12 KRAT. **65: вход/страницы/пароли сохранить; fullscreen/вкладки/превью/жесты/Дом; температуры раздельно; блокнот без счётчика; «+» граница; свайп в свою комнату; плагины постоянно, Google Переводчик default; Mac→Windows.** [Задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Windows64 не публиковать.
-
-- [Mac65](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48516148711). [Аудит сайта](docs/website/2026-11-22-mouse-black-launch.md).
-
-64. [Mac](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [audit](docs/desktop/evidence/mouse664-macos-publication.json), [Windows](docs/desktop/2026-12-07-windows64-parity.md).
-
-Windows65: [Разбор](docs/desktop/2026-12-10-mouse665-publication-followup.md), [P/R/Q/T](docs/desktop/2026-12-10-windows65-site-accent-release-notes.md).
-
-[Mac63](docs/desktop/2026-12-07-macos-input-correction-stability.md).
+История: [87](docs/desktop/2026-12-13-mouse87.md), [86](docs/desktop/2026-12-13-mouse86.md), [Mac85](docs/desktop/2026-12-13-mouse85-voice-home.md), [Windows85](docs/desktop/2026-12-13-windows85.md). [Windows65 разбор](docs/desktop/2026-12-10-mouse665-publication-followup.md), [P/R/Q/T](docs/desktop/2026-12-10-windows65-site-accent-release-notes.md). Свитчи [84](docs/desktop/2026-12-13-mouse84-ai-switches.md) заменены решением 14.12.
 
 ## Android68 TEST
 

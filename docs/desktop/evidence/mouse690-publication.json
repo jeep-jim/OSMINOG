@@ -1,0 +1,374 @@
+{
+  "schema": 1,
+  "version": "6.0.90",
+  "verifiedAtUTC": "2026-12-14 02:19:50 UTC",
+  "releaseRegistry": "d370e11984fde8ceab407e79f921706959604d19",
+  "macRegistry": "3dece6edeb4e411d5ba78c8d77edaa1f85e7519e",
+  "sourcePins": {
+    "macos": {
+      "artifacts": {
+        "editor": {
+          "id": 16709179498,
+          "name": "mouse90-editor-1",
+          "job": "mac-candidate",
+          "size": 198587,
+          "sha256": "8801b56a2eb7d5aa0c9d0426b3e9c99164856e5dc619eda72d0e53ea3aff6cdd"
+        },
+        "macos": {
+          "id": 16709299006,
+          "name": "mouse90-macos-arm64-verification-1",
+          "job": "mac-candidate",
+          "size": 836641,
+          "sha256": "f99a1dbe130e0cd8765e30f7e61b4f7ed55005a7256c3d34d617639a03af35c7"
+        },
+        "macos-candidate": {
+          "id": 16709358794,
+          "name": "mouse90-macos-arm64-candidate-1",
+          "job": "mac-candidate",
+          "size": 370174287,
+          "sha256": "038bcf9cb8c5fad876e4131de029f16c82b8bcadd9ff38496dff81ee49812d25"
+        },
+        "public-readiness": {
+          "id": 16708502493,
+          "name": "mouse90-public-readiness-1",
+          "job": "public-readiness",
+          "size": 687,
+          "sha256": "b8f77bd74c2340ccdd407f71a0a2ce0f82226b37eeb3d1792cde3b38c616e45b"
+        }
+      },
+      "attempt": 1,
+      "branch": "mouse/macos90-window13",
+      "changes": [
+        "Оркестрация собрана в 13-м окне. Панели доступа и переключатели из обычных окон удалены.",
+        "Выбор ИИ, собеседника по умолчанию и ход поручений находятся в одной панели.",
+        "Поручения и доступ к другим окнам работают через ИИ в 13-м окне.",
+        "Подпись ad hoc, без нотариального заверения Apple."
+      ],
+      "files": {
+        "macos": {
+          "Mouse-Browser-6.0.90-mac-arm64.dmg": {
+            "sha256": "017c84946b2d69a7082d87fe08bb7ae7851e9fa4b3e29243d9008eea7e5bc990",
+            "size": 185058976
+          },
+          "Mouse-Browser-6.0.90-mac-arm64.zip": {
+            "sha256": "226dd0406f308d0e152b7b78d74b150cb1ed1deb75d5f5673bb648d7a3457f01",
+            "size": 185113014
+          },
+          "SHA256SUMS": {
+            "sha256": "13fd55aeb542ef143e3c5e57d96d8985124d6dc783a436cf42d0bcc55a28f622",
+            "size": 202
+          },
+          "mouse-build.json": {
+            "sha256": "c8405e72ff2caca0690cef8e20af80c408e3679fab057d1277a47ebf72213807",
+            "size": 1517
+          }
+        }
+      },
+      "fullAcceptance": false,
+      "jobs": {
+        "mac-candidate": {
+          "id": 151330144044,
+          "name": "mac-candidate",
+          "runner": "macos-26"
+        },
+        "public-readiness": {
+          "id": 151330068919,
+          "name": "public-readiness",
+          "runner": "ubuntu-24.04"
+        }
+      },
+      "physicalPhoneVerified": false,
+      "protectedFeeds": {
+        "channels/mouse/home-android.json": "5c32be7398e8d8d6dd360633aac2574a97bab6be",
+        "platforms/android/mouse-tv/latest.json": "c3c8e6fd5a6e8ecd82cb2c8f09c83b0d35b977ea",
+        "platforms/linux/mouse-x64/latest.json": "a2785eb072ab4e564d063e5618c2f5fb8c516da6",
+        "platforms/windows/mouse-x64/latest.json": "6ea4f065f688cb728f01a05d6c30fe10e076ea5e",
+        "registry.json": "559af7cf5589dbbd7ef5d700341a93ac7e7caea8"
+      },
+      "publicationMode": "desktop-channels-and-website",
+      "readiness": "READY",
+      "run": 49192290454,
+      "schema": 1,
+      "scope": "macos",
+      "source": "122794300878394b1a8fcbdfb97f45c036af0160",
+      "template": false,
+      "version": "6.0.90",
+      "windowsPublisher": "1260d6926b09e9781c02072f4e0da7eec94063f1",
+      "workflow": ".github/workflows/mouse-macos-ui90.yml",
+      "workflowSha256": "ddf43e09fa85c8add24709b17d79cd8dcecd6736deafc47370fa0542037367c5"
+    },
+    "windows": {
+      "artifacts": {
+        "installer": {
+          "id": 16708229820,
+          "job": "native",
+          "name": "mouse90-windows-x64-candidate-1",
+          "sha256": "fd07f95c8a3b6080456053a679d5a7a151077c6a421be97d5b6cd151ab6ee816",
+          "size": 168418086
+        },
+        "proof": {
+          "id": 16708737015,
+          "job": "native",
+          "name": "mouse90-windows-checks-1",
+          "sha256": "0490bdbc146886609dcadf471b978d9c5cbbdf76f507328334a590d38f2bd758",
+          "size": 280861
+        }
+      },
+      "attempt": 1,
+      "branch": "mouse/windows90-window13",
+      "jobs": {
+        "native": {
+          "id": 151330105015,
+          "name": "Windows x64 NSIS, offline voice and Settings 89 to 90",
+          "runner": "windows-2022"
+        },
+        "ui": {
+          "id": 151330105355,
+          "name": "Windows shell, AI consent, voice, Home, translation and profiles",
+          "runner": "ubuntu-24.04"
+        }
+      },
+      "package": {
+        "sha256": "3cd4d36e31e8eb30216460fca3d3603489251e8acf683ccdd9cbbccc29aca0ed",
+        "size": 168417900
+      },
+      "readiness": "READY",
+      "run": 49192301991,
+      "scope": "windows",
+      "source": "b910bd62e58cf374ce5088dc326446b12d542358",
+      "workflowSha256": "db77fb05ab2b4c56309c3b14365b63abee3aaa4ee3f74f577fd4967ec3b918af"
+    }
+  },
+  "publishers": {
+    "macos": {
+      "source": "3bcf6c1531eda1b5e603a48f63400d51d26e369a",
+      "run": 49194262346,
+      "attempt": 1,
+      "conclusion": "success",
+      "url": "https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/49194262346",
+      "websiteJob": 151340210472,
+      "websiteStepSucceededAtUTC": "2026-12-14T02:05:53Z"
+    },
+    "windows": {
+      "source": "d28af2844692957ba26c381554a3aac01a864563",
+      "run": 49196192094,
+      "attempt": 1,
+      "conclusion": "success",
+      "url": "https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/49196192094",
+      "websiteJob": 151343735432,
+      "websiteStepSucceededAtUTC": "2026-12-14T02:15:45Z"
+    }
+  },
+  "websiteCatalogLastModified": "Mon, 14 Dec 2026 02:15:14 GMT",
+  "publishedFeeds": {
+    "macos": {
+      "schema": 1,
+      "version": "6.0.90",
+      "platform": "darwin",
+      "arch": "arm64",
+      "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.90-arm64/Mouse-Browser-6.0.90-mac-arm64.dmg",
+      "size": 185058976,
+      "digest": "sha256:017c84946b2d69a7082d87fe08bb7ae7851e9fa4b3e29243d9008eea7e5bc990",
+      "publishedAt": "2026-12-14T01:59:38Z",
+      "prerelease": true,
+      "source": "122794300878394b1a8fcbdfb97f45c036af0160",
+      "sourceRun": 49192290454,
+      "sourceAttempt": 1,
+      "publisher": "3bcf6c1531eda1b5e603a48f63400d51d26e369a",
+      "freshPublisherInstallVerified": true,
+      "physicalPhoneVerified": false,
+      "fullAcceptance": false,
+      "notes": "Оркестрация собрана в 13-м окне. Панели доступа и переключатели из обычных окон удалены.\nВыбор ИИ, собеседника по умолчанию и ход поручений находятся в одной панели.\nПоручения и доступ к другим окнам работают через ИИ в 13-м окне.\nПодпись ad hoc, без нотариального заверения Apple."
+    },
+    "windows": {
+      "schema": 1,
+      "version": "6.0.90",
+      "platform": "win32",
+      "arch": "x64",
+      "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-windows-v6.0.90-x64/Mouse-Browser-6.0.90-Windows-x64.exe",
+      "size": 168417900,
+      "digest": "sha256:3cd4d36e31e8eb30216460fca3d3603489251e8acf683ccdd9cbbccc29aca0ed",
+      "publishedAt": "2026-12-14T02:09:43Z",
+      "prerelease": true,
+      "source": "b910bd62e58cf374ce5088dc326446b12d542358",
+      "sourceRun": 49192301991,
+      "sourceAttempt": 1,
+      "publisher": "d28af2844692957ba26c381554a3aac01a864563",
+      "freshPublisherInstallVerified": true,
+      "physicalPhoneVerified": false,
+      "fullAcceptance": false,
+      "notes": "Оркестрация собрана в 13-м окне. Панели доступа и переключатели из обычных окон удалены.\nВыбор ИИ, собеседника по умолчанию и ход поручений находятся в одной панели.\nПоручения и доступ к другим окнам работают через ИИ в 13-м окне.\nОбновление с версии 6.0.89 проверено через настройки на тестовом канале. Установщик Windows x64 без подписи Authenticode."
+    }
+  },
+  "publicCheck": {
+    "schema": 1,
+    "checkedAt": "2026-12-14T02:17:14.965Z",
+    "expected": {
+      "macos": {
+        "version": "6.0.90",
+        "name": "Mouse-Browser-6.0.90-mac-arm64.dmg",
+        "size": 185058976,
+        "sha256": "017c84946b2d69a7082d87fe08bb7ae7851e9fa4b3e29243d9008eea7e5bc990"
+      },
+      "windows": {
+        "version": "6.0.90",
+        "name": "Mouse-Browser-6.0.90-Windows-x64.exe",
+        "size": 168417900,
+        "sha256": "3cd4d36e31e8eb30216460fca3d3603489251e8acf683ccdd9cbbccc29aca0ed"
+      }
+    },
+    "updateReader": {
+      "schema": 1,
+      "path": "desktop/mouse-update.cjs",
+      "windows65Source": "0f2996b84cf8e1c07104653fd0d3a821b3d97c25",
+      "mouse90MacSource": "122794300878394b1a8fcbdfb97f45c036af0160",
+      "mouse90WindowsSource": "b910bd62e58cf374ce5088dc326446b12d542358",
+      "bytes": 7871,
+      "sha256": "e15a7eba207d813b3b512b209e6afd85f38b4b5068c0e8f478dffe77bee15088",
+      "gitBlob": "91ab363f926774825caf8055b2d3d81bf0d51264",
+      "exactWindows65FileRetrievedViaGitHubConnector": true,
+      "windows65EqualsBoth90Readers": true
+    },
+    "pages": [
+      {
+        "url": "https://mouse.black/",
+        "status": 200,
+        "downloads": [
+          {
+            "platform": "macos",
+            "href": "https://mouse.black/downloads/Mouse-Browser-6.0.90-mac-arm64.dmg",
+            "name": "Mouse-Browser-6.0.90-mac-arm64.dmg",
+            "aria": "Скачать для macOS Apple Silicon · Mouse 6.0.90 · DMG",
+            "text": "Скачать для Mac\nApple Silicon · DMG · 6.0.90"
+          },
+          {
+            "platform": "windows",
+            "href": "https://mouse.black/downloads/Mouse-Browser-6.0.90-Windows-x64.exe",
+            "name": "Mouse-Browser-6.0.90-Windows-x64.exe",
+            "aria": "Скачать для Windows x64 · Mouse 6.0.90 · EXE",
+            "text": "Скачать для Windows\nx64 · EXE · 6.0.90"
+          }
+        ]
+      },
+      {
+        "url": "https://mouse.black/ru/",
+        "status": 200,
+        "downloads": [
+          {
+            "platform": "macos",
+            "href": "https://mouse.black/downloads/Mouse-Browser-6.0.90-mac-arm64.dmg",
+            "name": "Mouse-Browser-6.0.90-mac-arm64.dmg",
+            "aria": "Скачать для macOS Apple Silicon · Mouse 6.0.90 · DMG",
+            "text": "Скачать для Mac\nApple Silicon · DMG · 6.0.90"
+          },
+          {
+            "platform": "windows",
+            "href": "https://mouse.black/downloads/Mouse-Browser-6.0.90-Windows-x64.exe",
+            "name": "Mouse-Browser-6.0.90-Windows-x64.exe",
+            "aria": "Скачать для Windows x64 · Mouse 6.0.90 · EXE",
+            "text": "Скачать для Windows\nx64 · EXE · 6.0.90"
+          }
+        ]
+      },
+      {
+        "url": "https://mouse.black/en/",
+        "status": 200,
+        "downloads": [
+          {
+            "platform": "macos",
+            "href": "https://mouse.black/downloads/Mouse-Browser-6.0.90-mac-arm64.dmg",
+            "name": "Mouse-Browser-6.0.90-mac-arm64.dmg",
+            "aria": "Download for macOS Apple Silicon · Mouse 6.0.90 · DMG",
+            "text": "Download for Mac\nApple Silicon · DMG · 6.0.90"
+          },
+          {
+            "platform": "windows",
+            "href": "https://mouse.black/downloads/Mouse-Browser-6.0.90-Windows-x64.exe",
+            "name": "Mouse-Browser-6.0.90-Windows-x64.exe",
+            "aria": "Download for Windows x64 · Mouse 6.0.90 · EXE",
+            "text": "Download for Windows\nx64 · EXE · 6.0.90"
+          }
+        ]
+      }
+    ],
+    "downloads": [
+      {
+        "platform": "macos",
+        "url": "https://mouse.black/downloads/Mouse-Browser-6.0.90-mac-arm64.dmg",
+        "name": "Mouse-Browser-6.0.90-mac-arm64.dmg",
+        "size": 185058976,
+        "sha256": "017c84946b2d69a7082d87fe08bb7ae7851e9fa4b3e29243d9008eea7e5bc990",
+        "via": "visible website button"
+      },
+      {
+        "platform": "windows",
+        "url": "https://mouse.black/downloads/Mouse-Browser-6.0.90-Windows-x64.exe",
+        "name": "Mouse-Browser-6.0.90-Windows-x64.exe",
+        "size": 168417900,
+        "sha256": "3cd4d36e31e8eb30216460fca3d3603489251e8acf683ccdd9cbbccc29aca0ed",
+        "via": "visible website button"
+      }
+    ],
+    "updates": [
+      {
+        "platform": "macos",
+        "from": "6.0.87",
+        "to": "6.0.90",
+        "phase": "available",
+        "channel": "static",
+        "version": "6.0.90",
+        "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.90-arm64/Mouse-Browser-6.0.90-mac-arm64.dmg",
+        "size": 185058976,
+        "hash": "017c84946b2d69a7082d87fe08bb7ae7851e9fa4b3e29243d9008eea7e5bc990",
+        "name": "Mouse-Browser-6.0.90-mac-arm64.dmg"
+      },
+      {
+        "platform": "macos",
+        "from": "6.0.89",
+        "to": "6.0.90",
+        "phase": "available",
+        "channel": "static",
+        "version": "6.0.90",
+        "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.90-arm64/Mouse-Browser-6.0.90-mac-arm64.dmg",
+        "size": 185058976,
+        "hash": "017c84946b2d69a7082d87fe08bb7ae7851e9fa4b3e29243d9008eea7e5bc990",
+        "name": "Mouse-Browser-6.0.90-mac-arm64.dmg"
+      },
+      {
+        "platform": "windows",
+        "from": "6.0.65",
+        "to": "6.0.90",
+        "phase": "available",
+        "channel": "static",
+        "version": "6.0.90",
+        "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-windows-v6.0.90-x64/Mouse-Browser-6.0.90-Windows-x64.exe",
+        "size": 168417900,
+        "hash": "3cd4d36e31e8eb30216460fca3d3603489251e8acf683ccdd9cbbccc29aca0ed",
+        "name": "Mouse-Browser-6.0.90-Windows-x64.exe"
+      },
+      {
+        "platform": "windows",
+        "from": "6.0.89",
+        "to": "6.0.90",
+        "phase": "available",
+        "channel": "static",
+        "version": "6.0.90",
+        "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-windows-v6.0.90-x64/Mouse-Browser-6.0.90-Windows-x64.exe",
+        "size": 168417900,
+        "hash": "3cd4d36e31e8eb30216460fca3d3603489251e8acf683ccdd9cbbccc29aca0ed",
+        "name": "Mouse-Browser-6.0.90-Windows-x64.exe"
+      }
+    ],
+    "ok": true
+  },
+  "scope": {
+    "nativeInstalledUpgrade89To90": {
+      "macos": true,
+      "windows": true
+    },
+    "publicChannelReadWindows65": true,
+    "nativeInstalledUpgrade65To90": false,
+    "liveExternalAIAccountsTested": false,
+    "fullAcceptance": false
+  }
+}
