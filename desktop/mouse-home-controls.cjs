@@ -35,13 +35,6 @@ function clean(text, max) {
 // data arguments cross into it. Keep DOM nodes here, never in the tool result.
 function pageControls(op,makeComposer) {
   const key='__mouseMacControls';
-  // Cleanup must survive an expired operation, navigation within this
-  // document or a newly blocked page. It can only dispose this token's hook.
-  if(op.command==='native-edit-release'){
-    const state=globalThis[key];
-    if(state?.token===op.token&&state.doc===document){state.nodes[op.index]?.nativeEdit?.dispose();return true;}
-    return false;
-  }
   if (window !== top || !document.body || document.designMode === 'on' || Date.now() > op.until) return null;
   if (!['text/html','application/xhtml+xml'].includes(document.contentType)) {
     // Chrome's standalone image document uses an inert body with one img.
@@ -777,7 +770,6 @@ function pageControls(op,makeComposer) {
   const composerBridge=makeComposer?.({visible,blocked,protectedField,telegram});
   if(op.command==='composer-receipt')return composerBridge?.receipt(op.receiptId)||'unavailable';
   if (op.command==='list') {
-    for(const previous of globalThis[key]?.nodes||[])previous.nativeEdit?.dispose();
     const state={token:op.token,doc:document,url:location.href,title:document.title,pin:chat(),nodes:[]};
     const bound=telegram&&prepared(state.pin);
     if(bound)globalThis[draftKey].settling=false;
@@ -941,40 +933,16 @@ function pageControls(op,makeComposer) {
   }
   if(op.command==='native-focus-check')return document.activeElement===node&&!!elementPoint(node);
   if(op.command==='native-edit-prepare'&&entry?.role==='elementKey'){
-    if(!['SelectAll','Undo','Redo'].includes(op.editCommand)||document.activeElement!==node||!elementPoint(node)||
-       editValue(node)!==entry.initialValue||!document.queryCommandEnabled(op.editCommand))return false;
-    entry.nativeEdit?.dispose();
-    const fingerprint=()=>typeof node.value==='string'?node.value:node.innerHTML;
-    const expected={Undo:'historyUndo',Redo:'historyRedo'}[op.editCommand];
-    const witness={command:op.editCommand,before:fingerprint(),beforeInput:0,input:0,invalid:false};
-    const current=()=>valid()&&document.activeElement===node&&!!elementPoint(node);
-    const owns=event=>event.target===node||node.contains(event.target);
-    const before=event=>{
-      if(!expected)return;
-      // Chromium's undo stack is shared by the document. Its cancellable
-      // beforeinput names the actual undo step's field, which can differ from
-      // the focused field. Block that case before any history is applied.
-      if(event.inputType!==expected||!event.isTrusted||!event.cancelable||!owns(event)||
-         !current()||fingerprint()!==witness.before||witness.beforeInput++){
-        witness.invalid=true;event.preventDefault();
-      }
-    };
-    const input=event=>{
-      if(!expected||event.inputType!==expected||!event.isTrusted||!owns(event)||!current()||
-         witness.beforeInput!==1||witness.input++)witness.invalid=true;
-    };
-    const changed=event=>{if(!owns(event))witness.invalid=true;};
-    document.addEventListener('beforeinput',before,true);document.addEventListener('input',input,true);
-    document.addEventListener('focusin',changed,true);
-    witness.dispose=()=>{document.removeEventListener('beforeinput',before,true);document.removeEventListener('input',input,true);
-      document.removeEventListener('focusin',changed,true);};
-    entry.nativeEdit=witness;return true;
+    if(op.editCommand!=='SelectAll'||document.activeElement!==node||!elementPoint(node)||
+       editValue(node)!==entry.initialValue||!document.queryCommandEnabled('SelectAll'))return false;
+    entry.selectAllBefore=typeof node.value==='string'?node.value:node.innerHTML;
+    return true;
   }
   if(op.command==='native-edit-result'&&entry?.role==='elementKey'){
-    const w=entry.nativeEdit;if(!w||w.command!==op.editCommand||w.invalid||document.activeElement!==node||!elementPoint(node))return false;
+    const before=entry.selectAllBefore;delete entry.selectAllBefore;
+    if(op.editCommand!=='SelectAll'||typeof before!=='string'||document.activeElement!==node||!elementPoint(node))return false;
     const value=typeof node.value==='string'?node.value:node.innerHTML;
-    if(w.command!=='SelectAll')return w.beforeInput===1&&w.input===1&&value!==w.before;
-    if(value!==w.before)return false;
+    if(value!==before)return false;
     if(typeof node.selectionStart==='number')return node.selectionStart===0&&node.selectionEnd===node.value.length;
     const selection=getSelection();if(!selection||selection.rangeCount!==1)return false;
     const range=selection.getRangeAt(0),all=document.createRange();all.selectNodeContents(node);
@@ -1138,7 +1106,9 @@ const EDIT_KEYS=Object.freeze({
   Home:{keyCode:'Home'},End:{keyCode:'End'},Backspace:{keyCode:'Backspace'},Delete:{keyCode:'Delete'},
   'Shift+ArrowLeft':{keyCode:'Left',modifiers:['shift']},'Shift+ArrowRight':{keyCode:'Right',modifiers:['shift']}
 });
-const EDIT_COMMANDS=Object.freeze({SelectAll:'selectAll',Undo:'undo',Redo:'redo'});
+// Generic document Undo/Redo may edit another field's shared history. A page
+// can suppress a late beforeinput guard, so do not dispatch those commands.
+const EDIT_COMMANDS=Object.freeze({SelectAll:'selectAll'});
 // Native-only entrypoint. A tool result, Telegram message, or page script
 // cannot create, retarget, or approve a subscription. A failed send is terminal.
 const watching=new WeakMap();
@@ -1363,7 +1333,7 @@ function createControls({resolve,approve,extras,roomCapture}) {
         !Array.isArray(p.box)||p.box.length!==6||p.box.some(v=>!Number.isFinite(v)))reject(UNAVAILABLE);
       return p;
     };
-    let down=false,button='left',editing=false;
+    let down=false,button='left';
     try{
       const initial=await point(),stamp=JSON.stringify(initial);
       wc.focus?.();
@@ -1376,7 +1346,6 @@ function createControls({resolve,approve,extras,roomCapture}) {
         if(!selecting&&Object.hasOwn(EDIT_COMMANDS,value)){
           const method=EDIT_COMMANDS[value];
           if(typeof wc[method]!=='function')reject(UNAVAILABLE);
-          editing=true;
           if(await run('native-edit-prepare',{editCommand:value})!==true)reject(UNAVAILABLE);
           if(await run('native-focus-check')!==true)reject(UNAVAILABLE);
           await wc[method]();
@@ -1437,8 +1406,6 @@ function createControls({resolve,approve,extras,roomCapture}) {
       return 'Mouse передал '+(item.role==='elementDouble'?'двойной клик':item.role==='elementMenu'?'правый клик':'клик')+
         ' выбранному элементу. Проверьте результат в окне или запросите его заново.';
     }finally{
-      if(editing&&!wc.isDestroyed()&&wc.mainFrame===inputFrame)
-        await invoke(wc,{...op,zoom,command:'native-edit-release'}).catch(()=>false);
       // An outside mouseUp can still click the capture target or a common
       // ancestor. An outside move with no held buttons clears native capture,
       // including closed shadow roots, without activating anything. Do not

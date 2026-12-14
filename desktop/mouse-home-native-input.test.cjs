@@ -45,10 +45,6 @@ async function fixture(t,html,url='https://controls.invalid/current'){
       await state.onInput?.(event);
     },
     async executeJavaScriptInIsolatedWorld(world,[{code}]){
-      if(code.includes('"command":"native-edit-release"')){
-        if(state.editRelease==='lost')return false;
-        if(state.editRelease==='expired')code=code.replace(/"until":\d+/g,'"until":1');
-      }
       if(!worlds.has(world)){
         worlds.set(world,(await cdp.send('Page.createIsolatedWorld',{frameId:frameTree.frame.id,worldName:'owned-'+world})).executionContextId);
         if(state.forbidSelectSetters)await cdp.send('Runtime.evaluate',{contextId:worlds.get(world),expression:`
@@ -203,13 +199,9 @@ test('94 hover, context menu, double click and bounded editing keys use native C
   await f.act(/ · type · Mouse · Клавиша в поле · Edit probe$/,'End');
   await f.act(/ · type · Mouse · Клавиша в поле · Edit probe$/,'Backspace');
   assert.equal(await f.page.locator('#edit').inputValue(),'abcde');
-  await f.act(/ · type · Mouse · Клавиша в поле · Edit probe$/,'Undo');
-  assert.equal(await f.page.locator('#edit').inputValue(),'abcdef');
-  await f.act(/ · type · Mouse · Клавиша в поле · Edit probe$/,'Redo');
-  assert.equal(await f.page.locator('#edit').inputValue(),'abcde');
   await f.act(/ · type · Mouse · Клавиша в поле · Edit probe$/,'SelectAll');
   assert.deepEqual(await f.page.locator('#edit').evaluate(n=>[n.selectionStart,n.selectionEnd]),[0,5]);
-  assert.deepEqual(f.commands,['Undo','Redo','SelectAll']);
+  assert.deepEqual(f.commands,['SelectAll']);
   assert.equal(f.events.some(e=>['A','Z'].includes(e.keyCode)),false,'Editor commands do not rely on platform shortcut translation');
   const ledger=await f.page.evaluate(()=>ledger);
   for(const [kind,id] of [['mouseenter','hover'],['contextmenu','menu'],['dblclick','double'],['keydown','edit'],['keyup','edit'],['input','edit']])
@@ -221,24 +213,60 @@ test('94 hover, context menu, double click and bounded editing keys use native C
   const stale=await f.target(/ · type · Mouse · Клавиша в поле · Edit probe$/);
   await f.page.locator('#edit').fill('Keep this');
   await assert.rejects(f.run(stale,'Backspace'),ControlError);assert.equal(await f.page.locator('#edit').inputValue(),'Keep this');
+});
 
-  const scoped=await fixture(t,'<input id="chosen" aria-label="Chosen edit" value="one"><input id="other" aria-label="Other edit" value="two">');
-  await scoped.page.locator('#other').focus();await scoped.page.keyboard.press('End');await scoped.page.keyboard.type('B');
-  await assert.rejects(scoped.act(/ · type · Mouse · Клавиша в поле · Chosen edit$/,'Undo'),ControlError);
-  assert.deepEqual(await scoped.page.evaluate(()=>[chosen.value,other.value]),['one','twoB'],'Undo must not apply another field’s history');
-  await scoped.act(/ · type · Mouse · Клавиша в поле · Other edit$/,'Undo');
-  assert.equal(await scoped.page.locator('#other').inputValue(),'two');
-  await scoped.act(/ · type · Mouse · Клавиша в поле · Other edit$/,'Redo');
-  assert.equal(await scoped.page.locator('#other').inputValue(),'twoB');
-  for(const release of ['expired','lost']){
-    scoped.editRelease=release;
-    await scoped.act(/ · type · Mouse · Клавиша в поле · Other edit$/,'Undo');
-    assert.equal(await scoped.page.locator('#other').inputValue(),'two');
-    scoped.editRelease=undefined;
-    if(release==='lost')await scoped.list();
-    await scoped.wc.redo();
-    assert.equal(await scoped.page.locator('#other').inputValue(),'twoB',
-      'Expired cleanup, or the next list after lost cleanup, must release the temporary edit guard');
+test('94 generic Undo and Redo refuse before approval or dispatch even when a page hides history events',opt,async t=>{
+  for(const interception of ['document','window']){
+    const f=await fixture(t,'<input id="chosen" aria-label="Chosen edit" value="one"><input id="other" aria-label="Other edit" value="two">');
+    await f.page.evaluate(interception=>{
+      (interception==='window'?window:document).addEventListener('beforeinput',event=>{
+        if(['historyUndo','historyRedo'].includes(event.inputType))event.stopImmediatePropagation();
+      },true);
+    },interception);
+    for(const owner of ['chosen','other'])for(const command of ['Undo','Redo']){
+      // Build real history in either the requested field or another field.
+      // The explicit fixture undo only prepares a live redo step; it is not a
+      // Mouse tool call and is excluded from the request's dispatch counters.
+      await f.page.locator('#'+owner).focus();await f.page.keyboard.press('End');await f.page.keyboard.type('B');
+      if(command==='Redo')await f.wc.undo();
+      assert.equal(await f.page.evaluate(command=>document.queryCommandEnabled(command),command),true);
+      const before=await f.page.evaluate(()=>[chosen.value,other.value]);
+      const commands=f.commands.length,events=f.events.length,approvals=f.prompts.length;
+      await assert.rejects(f.act(/ · type · Mouse · Клавиша в поле · Chosen edit$/,command),ControlError);
+      assert.deepEqual(await f.page.evaluate(()=>[chosen.value,other.value]),before,interception+'/'+owner+'/'+command);
+      assert.equal(f.commands.length,commands,'No native history command may be attempted');
+      assert.equal(f.events.length,events,'No keyboard fallback may be attempted');
+      assert.equal(f.prompts.length,approvals,'Unsupported history is refused before approval');
+    }
+  }
+});
+
+test('94 SelectAll verifies the pinned text or contenteditable range and stops before dispatch on revoke or replacement',opt,async t=>{
+  const f=await fixture(t,'<input id="chosen" aria-label="Chosen edit" value="one"><input id="other" aria-label="Other edit" value="two"><div id="rich" contenteditable="true" aria-label="Rich edit" style="padding:10px;width:250px"><span>Alpha</span><b> beta</b></div>');
+  await f.page.locator('#other').evaluate(n=>{n.focus();n.setSelectionRange(1,2);});
+  assert.match(await f.act(/ · type · Mouse · Клавиша в поле · Chosen edit$/,'SelectAll'),/результат проверен/);
+  assert.deepEqual(await f.page.locator('#chosen').evaluate(n=>[n.value,n.selectionStart,n.selectionEnd]),['one',0,3]);
+  assert.deepEqual(await f.page.locator('#other').evaluate(n=>[n.value,n.selectionStart,n.selectionEnd]),['two',1,2]);
+  assert.match(await f.act(/ · type · Mouse · Клавиша в поле · Rich edit$/,'SelectAll'),/результат проверен/);
+  assert.deepEqual(await f.page.locator('#rich').evaluate(n=>{
+    const selection=getSelection(),range=selection.getRangeAt(0);
+    return {text:n.textContent,selected:selection.toString(),inside:n.contains(range.startContainer)&&n.contains(range.endContainer)};
+  }),{text:'Alpha beta',selected:'Alpha beta',inside:true});
+  assert.deepEqual(f.commands,['SelectAll','SelectAll']);assert.equal(f.events.length,0);
+  for(const phase of ['revoke','replace']){
+    const rejected=await fixture(t,'<input id="chosen" aria-label="Chosen edit" value="one"><input id="other" aria-label="Other edit" value="two">');
+    const execute=rejected.wc.executeJavaScriptInIsolatedWorld.bind(rejected.wc);
+    rejected.wc.executeJavaScriptInIsolatedWorld=async(world,scripts)=>{
+      const result=await execute(world,scripts);
+      if(scripts.some(({code})=>code.includes('"command":"native-edit-prepare"'))){
+        if(phase==='revoke')rejected.abort.abort();
+        else await rejected.page.locator('#chosen').evaluate(n=>n.replaceWith(n.cloneNode(true)));
+      }
+      return result;
+    };
+    await assert.rejects(rejected.act(/ · type · Mouse · Клавиша в поле · Chosen edit$/,'SelectAll'),ControlError);
+    assert.deepEqual(rejected.commands,[],phase);assert.deepEqual(rejected.events,[],phase);
+    assert.deepEqual(await rejected.page.evaluate(()=>[chosen.value,other.value]),['one','two'],phase);
   }
 });
 
