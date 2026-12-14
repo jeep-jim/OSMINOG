@@ -165,6 +165,9 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  let hub={activity:[],peer:null},hubSerial=0,hubTimer,hubKey='',peerKey='';
  let view=null,state={phase:'off'},scope='room',chosen=new Set(),windows=[],expanded=false,busy='',message='',events=0,serial=0;
  const sideSession=()=>!api&&view?.sideWeb===true&&!view.web;
+ const awaitingSideChat=()=>sideSession()&&view.newChat;
+ const newChatHint=()=>t('Начните беседу обычным сообщением, затем включите доступ в «Оркестрации».',
+  'Start the conversation with a normal message, then enable access in Orchestration.');
  const chatSession=()=>(supportsSession||['6.0.73','6.0.74','6.0.75'].includes(N.version))&&!api&&view?.web===true&&view.chat;
  const sessionAvailable=()=>supportsSession&&control.checked&&(api||chatSession()||sideSession());
  const sessionMode=()=>sessionAvailable()&&session.checked;
@@ -536,11 +539,11 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   const task=$('hub-task');task.hidden=!sideSession();
   const field=$('hub-text'),submit=$('hub-send');
   $('hub-task-label').textContent=t('Поручение ИИ','Task for AI');
-  $('hub-task-hint').textContent=t('Отправьте поручение здесь — Mouse передаст доступные окна выбранному ИИ.','Send a task here — Mouse will share the available windows with the selected AI.');
+  $('hub-task-hint').textContent=awaitingSideChat()?newChatHint():t('Отправьте поручение здесь — Mouse передаст доступные окна выбранному ИИ.','Send a task here — Mouse will share the available windows with the selected AI.');
   field.placeholder=t('Что прочитать или сделать в Доме?','What should the AI read or do in Home?');field.setAttribute('aria-label',field.placeholder);
-  field.disabled=!open||!!busy||!!talk||state.task?.phase==='working';
+  field.disabled=awaitingSideChat()||!open||!!busy||!!talk||state.task?.phase==='working';
   submit.textContent=t('Отправить поручение','Send task');submit.disabled=field.disabled||!field.value.trim();
-  $('hub-task-state').textContent=talk?t('Диалог идёт. Остановите его перед новым поручением.','A conversation is running. Stop it before sending a new task.'):
+  $('hub-task-state').textContent=awaitingSideChat()?'':talk?t('Диалог идёт. Остановите его перед новым поручением.','A conversation is running. Stop it before sending a new task.'):
    state.task?.answer||state.task?.message||(!open?t('Включите доступ к Дому ниже.','Enable Home access below.'):'');
   $('hub-progress-label').textContent=t('Ход задач','Progress');$('hub-clear').textContent=t('Очистить','Clear');
   $('hub-clear').disabled=!!busy||!hub.activity?.length;
@@ -587,7 +590,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  $('hub-clear').addEventListener('click',()=>{if(!$('hub-clear').disabled)void hubRequest('hub-clear');});
  $('hub-text').addEventListener('input',hubUI);
  const askWeb=()=>{
-  if($('hub-send').disabled)return;
+  if($('hub-send').disabled||awaitingSideChat())return;
   void request('askWeb',{text:$('hub-text').value.trim()});
  };
  $('hub-send').addEventListener('click',askWeb);
@@ -990,7 +993,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   if(inspectRights&&started())toggle.title+=' · '+(expanded?t('Скрыть разрешения','Hide permissions'):t('Показать разрешения','Show permissions'));
   toggle.title=t('Оркестрация','Orchestration');toggle.setAttribute('aria-label',toggle.title);
   switcher.setAttribute('aria-label',title);switcher.checked=live;
-  switcher.disabled=!showHead||!live&&!validTime()||busy==='disable'||(!live&&(!view.chat&&!sideSession()||!!busy||scope==='selected'&&!chosen.size));
+  switcher.disabled=!showHead||!live&&!validTime()||busy==='disable'||(!live&&(!view.chat&&!sideSession()||awaitingSideChat()||!!busy||scope==='selected'&&!chosen.size));
   toggle.setAttribute('aria-expanded',String(expanded));options.hidden=(api?open&&!expanded:(!web&&!setupOnly)||!expanded);
   $('all').textContent=t('Весь Дом','Entire Home');
   $('scopes').setAttribute('aria-label',t('Что показать ИИ','What to share with AI'));
@@ -1068,7 +1071,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   if(sideSession()){
    if(open&&!liveTalk())$('status').textContent=state.task?.phase==='working'?t('Выполняет поручение','Working on the task'):t('Готов к поручению','Ready for a task');
    $('note').hidden=false;$('command').hidden=true;$('pair').hidden=true;
-   $('help').textContent=liveTalk()?t('Остановите диалог, чтобы отправить новое поручение.','Stop the conversation before sending a new task.'):open?t('Введите поручение выше. Его текст и запрошенные данные появятся в этой беседе.','Enter a task above. Its text and requested data will appear in this conversation.'):
+   $('help').textContent=awaitingSideChat()?newChatHint():liveTalk()?t('Остановите диалог, чтобы отправить новое поручение.','Stop the conversation before sending a new task.'):open?t('Введите поручение выше. Его текст и запрошенные данные появятся в этой беседе.','Enter a task above. Its text and requested data will appear in this conversation.'):
     t('Выберите область и права, затем включите доступ. Поручения задаются здесь, в «Оркестрации».','Choose scope and permissions, then enable access. Enter tasks here in Orchestration.');
   }
   $('error').hidden=!message||direct()&&!open;$('error').textContent=message;
@@ -1281,7 +1284,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  });
  switcher.addEventListener('change',()=>{
   if(started()||(busy==='enable'||busy==='enableWeb')){void request('disable');return;}
-  if(api||!view?.chat&&!sideSession()||current()?.key!==view.key||switcher.disabled){sync();return;}
+  if(api||!view?.chat&&!sideSession()||awaitingSideChat()||current()?.key!==view.key||switcher.disabled){sync();return;}
   expanded=true;void request(sideSession()?'enableWeb':'enable',accessOptions());
  });
  if(actions){

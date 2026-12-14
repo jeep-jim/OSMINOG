@@ -47,8 +47,14 @@ with tempfile.TemporaryDirectory(dir=os.environ['RUNNER_TEMP'], ignore_cleanup_e
         report = json.loads((profile/'mouse-690-parity.json').read_bytes())
         if (report['pid'] != p.pid or report['version'] != '6.0.90' or report['activeGrants'] != 0
             or report['physicalMicrophoneVerified'] is not False
-            or not all(report[k] is True for k in ('packaged','voiceOff','api','window13Only'))):
+            or not all(report[k] is True for k in ('packaged','voiceOff','api','window13Only','window13Opened'))):
             raise RuntimeError('Unexpected app receipt')
+        clicks = report.get('nativeInputs', [])
+        if (len(clicks) != 1 or clicks[0].get('pid') != p.pid or clicks[0].get('source') != 'User32'
+            or clicks[0].get('selector') != '#ai-toggle' or clicks[0].get('posted') is not True
+            or not any(e.get('type') == 'click' and e.get('trusted') is True and e.get('matches') is True
+                       and e.get('selector') == '#ai-toggle' for e in clicks[0].get('events', []))):
+            raise RuntimeError('Opening window 13 needs the trusted native click receipt')
         print('MOUSE_690_WINDOWS_PARITY_OK', json.dumps(report), flush=True)
     except Exception:
         for f in profile.rglob('mouse-startup.log'):
