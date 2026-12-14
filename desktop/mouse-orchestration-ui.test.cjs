@@ -1,146 +1,146 @@
 'use strict';
-const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
-const fixture=async t=>{
- const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
- const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_EXECUTABLE,headless:true});
- t.after(()=>browser.close());
- const page=await browser.newPage({viewport:{width:760,height:740}});
- page.setDefaultTimeout(2500);
- const errors=[];page.on('pageerror',error=>errors.push(error.message));t.after(()=>assert.deepEqual(errors,[]));
- await page.route('**/*',route=>route.abort());
- await page.setContent('<!DOCTYPE html><html lang="ru"><body></body></html>');
- for(const file of ['browser.css','orchestration.css'])await page.addStyleTag({content:fs.readFileSync(require.resolve('./mouse/'+file),'utf8')});
- await page.addScriptTag({content:fs.readFileSync(require.resolve('./mouse/orchestration.js'),'utf8')});
- await page.evaluate(()=>{
-  const p={origin:'https://chat.deepseek.com',name:'DeepSeek',blocked:false};
-  window.data={enabled:true,providers:[p,{name:'Other',origin:'https://example.org',custom:true}],
-   chats:[{...p,id:'a',pin:'first',title:'<img src=x onerror=alert(1)>',room:3,active:false},
-          {...p,id:'b',pin:'second',title:'Other chat',room:2,active:false}],
-   windows:[{id:'a',room:3,site:'chat.deepseek.com',title:'My chat'},{id:'s',room:1,site:'example.test',title:'Page'}]};
-  window.calls=[];
-  window.model={locale:'ru',desktopId:'desk1'};
-  window.N={homeAccess:async(action,args)=>{
-   if(action!=='orchestra')throw Error();
-   const {op,id,origin}=args,target=data.chats.find(c=>c.id===id);
-   if(op!=='list')calls.push(args);
-   if(op==='grant')Object.assign(target,args,{active:true,expiresAt:Date.now()+300000});
-   if(op==='revoke')target.active=false;
-   if(op==='task')target.busy=true;
-   if(op==='block'){
-    data.providers.find(p=>p.origin===origin).blocked=args.blocked;
-    data.chats.filter(c=>c.origin===origin).forEach(c=>c.active=false);
-   }
-   if(op==='stopAll')data.chats.forEach(c=>c.active=false);
-   if(op==='add')data.providers.push({name:args.name,origin:args.url,custom:true});
-   if(op==='remove')data.providers=data.providers.filter(p=>p.origin!==origin);
-   return structuredClone(data);
-  }};
-  window.ui=createMouseOrchestration({N,model,show:d=>d.showModal(),openPage:url=>window.opened=url});
- });
- return page;
-};
-const chromiumTest=(name,fn)=>test(name,{skip:!process.env.PLAYWRIGHT_EXECUTABLE},fn);
-chromiumTest('per-chat scope, session consent, task, pin change and emergency stop',async t=>{
- const page=await fixture(t);
- await page.evaluate(()=>ui.open('a'));
- const grant=page.getByRole('button',{name:'Дать доступ'}),sw=page.getByRole('switch').first();
- assert.equal(await grant.isEnabled(),false);
- assert.equal(await page.locator('img').count(),0);
- assert.equal(await page.locator('[name=source]').count(),1);
- await page.locator('[name=source]').check();
- await page.locator('[data-choice=session]').click();
- assert.equal(await grant.isEnabled(),false);
- await page.locator('[name=automatic]').check();
- await page.evaluate(async()=>{data.windows[1].title='Streaming music';await ui.sync();});
- assert.equal(await page.locator('.orch-sources .orch-crop').textContent(),'Streaming music');
- await grant.click();
- assert.equal(await sw.isChecked(),true);
- assert.deepEqual(await page.evaluate(()=>calls[0]),{op:'grant',share:true,locale:'ru',id:'a',pin:'first',mode:'session',scope:'selected',ids:['s'],minutes:5});
- await page.evaluate(()=>{ui.close();return ui.open('a');});
- assert.equal(await page.evaluate(()=>document.activeElement.tagName),'TEXTAREA');
- await page.locator('textarea').fill('draft');
- await page.evaluate(async()=>{data.chats[1].title='Changed';await ui.sync();});
- assert.equal(await page.locator('textarea').inputValue(),'draft');
- await page.getByRole('button',{name:'Отправить'}).click();
- assert.deepEqual(await page.evaluate(()=>calls[1]),{op:'task',locale:'ru',id:'a',pin:'first',text:'draft'});
- await page.getByText('Остановить и отключить').click();
- assert.equal(await sw.isChecked(),false);
- await sw.click();
- assert.equal(await sw.isChecked(),false);
- await page.evaluate(async()=>{data.chats[0].pin='new';await ui.sync();});
- assert.equal(await page.locator('[name=source]').count(),0);
- assert.equal(await page.evaluate(()=>calls.length),3);
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const createDOM=require('./testfixtures/mouse-account-dom.cjs');
+const source=fs.readFileSync(require.resolve('./mouse/home-access.js'),'utf8');
+const tick=()=>new Promise(resolve=>setImmediate(resolve));
+const peers=[{id:'peer-ai',title:'Исследование <img src=x>',site:'gemini.google.com',roomId:'desk-1',room:'Дом'},
+ {id:'peer-chat',title:'Ольга',site:'web.telegram.org',roomId:'desk-1',room:'Дом'}];
+const base={phase:'connected',aiId:'side',web:true,control:true,mode:'session',scope:'room',unlimited:true,
+ roomId:'desk-1',room:'Дом',peerWindows:peers,count:3,total:3};
+function fixture({lane='side',url='https://chat.deepseek.com/a/chat/s/test',sideWeb=true,onCall}={}){
+ const document=createDOM();document.body.innerHTML='<section id="ai-chat-pane"><div id="ai-slot"><div class="empty"></div></div></section>';
+ const slot=document.querySelector('#ai-slot');slot.before=panel=>slot.parentElement.append(panel,slot);
+ const model={aiOpen:true,aiId:'side',homeAccessEnabled:true,homeConnectorConfigured:false,homeSideWebAvailable:sideWeb,
+  locale:'ru',desktopId:'desk-1',state:{desktops:{items:[{id:'desk-1',name:'Дом'}]}}};
+ const tab={id:'side',lane,url},calls=[],hooks={},hub={activity:[],peer:null};
+ const N={platform:'darwin',version:'6.0.90',onHomeAccess:cb=>hooks.event=cb,homeAccess:async(action,args)=>{
+  calls.push({action,args:structuredClone(args)});
+  if(onCall){const result=await onCall(action,args);if(result!==undefined)return result;}
+  if(action==='state')return {phase:'off',windows:[...peers,{id:'article',title:'Article',site:'example.org',room:'Дом',roomId:'desk-1'}]};
+  if(action==='hub-state'||action==='hub-clear')return structuredClone(hub);
+  if(action==='select-peer'){hub.peer=peers.find(peer=>peer.id===args.id);return structuredClone(hub);}
+  if(action==='enableWeb')return {...base,...args};
+  if(action==='disable')return {phase:'off',aiId:args.aiId};
+  return {...base};
+ }};
+ const env={document,URL};vm.runInNewContext(source,env);
+ const ui=env.createMouseHomeAccess({N,model,selected:()=>tab,layout(){}});ui.sync();
+ const $=id=>document.querySelector('#home-access-'+id);
+ return{document,model,tab,calls,hooks,hub,ui,$};
+}
+test('90 ordinary source windows have no access UI or per-window controller',async()=>{
+ const f=fixture({lane:'main'});await tick();
+ assert.equal(f.$('toggle'),null);assert.deepEqual(f.calls,[]);
+ for(const file of ['ai-switches.js','ai-switches.css','orchestration.js','orchestration.css'])assert.equal(fs.existsSync(require('node:path').join(__dirname,'mouse',file)),false);
+ assert.doesNotMatch(fs.readFileSync(require.resolve('./mouse/index.html'),'utf8'),/ai-switches\.(?:js|css)|src="orchestration\.js"|href="orchestration\.css"/);
+ assert.doesNotMatch(fs.readFileSync(require.resolve('./mouse/browser.js'),'utf8'),/createMouseAISwitches|accessSwitches/);
 });
-chromiumTest('custom AI origin, provider block, all-off, native row and private mode',async t=>{
- const page=await fixture(t);
- await page.evaluate(async()=>{model.locale='en';data.chats[0].native=true;data.chats[0].active=true;await ui.open('a');});
- assert.equal(await page.locator('textarea').count(),0);
- await page.getByText('Disconnect all').click();
- assert.equal(await page.evaluate(()=>calls[0].op),'stopAll');
- await page.getByText('+ Add AI').click();
- const url=page.locator('[name=url]'),add=page.getByRole('button',{name:'Add',exact:true});
- await url.fill('https://x:token@example.org/');
- await add.click();assert.equal(await page.evaluate(()=>calls.length),1);
- await url.fill('https://new.example.org/chat/123?private=1#abc');
- await page.locator('[name=name]').fill('<img src=x>');
- await add.click();
- assert.deepEqual(await page.evaluate(()=>calls[1]),{op:'add',locale:'en',url:'https://new.example.org',name:'<img src=x>'});
- assert.equal(await page.locator('img').count(),0);
- await page.getByRole('button',{name:'Block',exact:true}).first().click();
- assert.equal(await page.getByRole('switch').count(),0);
- await page.getByRole('button',{name:'Unblock',exact:true}).click();
- assert.equal(await page.getByRole('switch').count(),2);
- await page.getByRole('button',{name:'Remove <img src=x>'}).click();
- assert.equal(await page.evaluate(()=>calls.at(-1).op),'remove');
- await page.evaluate(async()=>{model.privateMode=true;await ui.sync();await ui.open();});
- assert.equal(await page.evaluate(()=>ui.isOpen()),false);
-});
-chromiumTest('desktop and narrow controls stay within trusted UI',async t=>{
- const page=await fixture(t);
- await page.evaluate(()=>ui.open('a'));
- await page.locator('[data-choice=session]').click();
- for(const width of [360,720]){
-  await page.setViewportSize({width,height:640});
-  assert.ok((await page.locator('.orch-toolbar .orch-note').boundingBox()).height<25);
-  assert.deepEqual(await page.evaluate(()=>Array.from(document.querySelectorAll('#mouse-orchestration,.orch-body,.orch-form')).filter(el=>el.scrollWidth>el.clientWidth+1).map(el=>el.className)),[]);
+test('90 any HTTPS AI in window 13 uses one disclosure and explicit web grant',async()=>{
+ for(const url of ['https://chat.deepseek.com/a/chat/s/test','https://aistudio.google.com/prompts/test','https://custom-ai.example/chat/test']){
+  const f=fixture({url});await tick();
+  assert.equal(f.$('heading').textContent,'Оркестрация');assert.equal(f.$('hub').hidden,true);
+  assert.equal(f.$('switch').closest('#home-access-hub'),f.$('hub'));
+  assert.equal(f.calls.some(c=>c.action==='enableWeb'),false);
+  f.$('toggle').dispatch('click');await tick();
+  assert.equal(f.$('hub').hidden,false);assert.equal(f.$('switch').disabled,false);
+  assert.equal(f.$('hub-send').disabled,true);assert.equal(f.$('hub-start').disabled,true);
+  f.$('switch').checked=true;f.$('switch').dispatch('change');await tick();
+  assert.deepEqual(f.calls.find(c=>c.action==='enableWeb'),{action:'enableWeb',args:{aiId:'side',scope:'room',ids:[],locale:'ru',control:false}});
+  assert.equal(f.$('switch').checked,true);assert.equal(f.$('hub').hidden,false);
+  assert.equal(f.$('pair').hidden,true);assert.equal(f.$('command').hidden,true);
  }
 });
-
-chromiumTest('many providers can be filtered while global stop stays available',async t=>{
- const page=await fixture(t);
- await page.evaluate(()=>{
-  for(let i=0;i<20;i++)data.providers.push({origin:'https://ai'+i+'.example.org',name:'Chat '+i});
-  data.chats[0].active=true;
-  return ui.open();
- });
- await page.locator('[name=filter]').fill('ai17.example');
- assert.equal(await page.locator('.orch-provider:visible').count(),1);
- await page.getByText('Отключить всех').click();
- assert.equal(await page.evaluate(()=>data.chats[0].active),false);
+test('90 choosing a peer only saves a default; starting is separate and uses native eligible peers',async()=>{
+ const f=fixture();await tick();f.hooks.event(base);f.ui.reveal();await tick();
+ assert.doesNotMatch(f.$('hub-peer').textContent,/Article/);
+ assert.equal(f.$('hub-peer').querySelector('img'),null);assert.match(f.$('hub-peer').textContent,/<img/);
+ f.$('hub-peer').value='peer-ai';f.$('hub-peer').dispatch('change');await tick();
+ assert.deepEqual(f.calls.filter(c=>!['state','hub-state'].includes(c.action)),[{action:'select-peer',args:{aiId:'side',id:'peer-ai'}}]);
+ assert.equal(f.$('hub-start').disabled,true);assert.match(f.$('hub-peer-note').textContent,/Выбор не отправляет сообщений/);
+ f.$('hub-topic').value='Обсуди результат';f.$('hub-topic').dispatch('input');
+ assert.equal(f.$('hub-start').disabled,false);f.$('hub-start').dispatch('click');await tick();
+ assert.deepEqual(f.calls.find(c=>c.action==='start-peer'),{action:'start-peer',args:{aiId:'side',id:'peer-ai',topic:'Обсуди результат'}});
+ f.hooks.event({...base,talk:{sourceName:'DeepSeek',peerName:'Gemini',site:'gemini.google.com',turn:'peer',sent:2}});
+ assert.match(f.$('status').textContent,/Gemini ↔ DeepSeek/);assert.equal(f.$('hub-text').disabled,true);
+ assert.match(f.$('hub-peer-note').textContent,/Сейчас ведётся диалог с Gemini/);assert.equal(f.$('hub-stop').hidden,false);
+ assert.equal(f.$('hub-peer').disabled,true);f.$('hub-stop').dispatch('click');await tick();
+ assert.equal(f.calls.at(-1).action,'stop-talk');assert.equal(f.$('switch').checked,true);
 });
-
-chromiumTest('86 bundled logos are offline, origin-specific, visible even in a narrow dark panel',async t=>{
- const page=await fixture(t);
- const map=[["https://chatgpt.com","openai"],["https://chat.deepseek.com","deepseek"],["https://claude.ai","claude"],["https://gemini.google.com","gemini"],["https://alice.yandex.ru","alice"],["https://alisa.yandex.ru","alice"],["https://chat.qwen.ai","qwen"],["https://chat.qwenlm.ai","qwen"],["https://copilot.microsoft.com","copilot"],["https://chat.mistral.ai","mistral"],["https://grok.com","grok"],["https://www.perplexity.ai","perplexity"],["https://perplexity.ai","perplexity"],["https://kimi.com","kimi"],["https://www.kimi.com","kimi"],["https://poe.com","poe"]];
- await page.evaluate(async rows=>{
-  data.providers=rows.map(([origin,name])=>({name,origin}));
-  data.providers.push({name:'ChatGPT',origin:'https://chatgpt.com.example.org',custom:true});
-  data.chats=[];document.documentElement.dataset.theme='dark';await ui.open();
- },map);
- await page.setViewportSize({width:390,height:790});
- const icons=await page.locator('.orch-mark').evaluateAll(list=>Promise.all(list.map(async el=>{
-  const src=getComputedStyle(el).backgroundImage.slice(5,-2);
-  const im=new Image();im.src=src;await im.decode();
-  return [el.dataset.brand,im.naturalWidth,el.textContent,el.offsetWidth>0,src.startsWith('data:image/png')];
- })));
- assert.deepEqual(icons,[...map.map(x=>x[1]),'web'].map(n=>[n,64,'',true,true]));
+test('90 web tasks are explicit, expose working/errors and discard stale replies on receiver change',async()=>{
+ let finish;const f=fixture({onCall:action=>action==='askWeb'?new Promise(resolve=>{finish=resolve;}):undefined});
+ await tick();f.hooks.event(base);f.ui.reveal();await tick();
+ const input=f.$('hub-text');input.value='Прочитай открытые страницы';input.dispatch('input');
+ assert.equal(f.calls.some(c=>c.action==='askWeb'),false);f.$('hub-send').dispatch('click');await tick();
+ assert.deepEqual(f.calls.find(c=>c.action==='askWeb'),{action:'askWeb',args:{aiId:'side',text:'Прочитай открытые страницы'}});
+ f.hooks.event({...base,task:{phase:'working',message:'ИИ читает окна'}});
+ assert.equal(input.disabled,true);assert.match(f.$('hub-task-state').textContent,/ИИ читает окна/);
+ f.hooks.event({...base,task:{phase:'error',message:'Отправка не подтверждена. Проверьте беседу.'}});
+ assert.match(f.$('hub-task-state').textContent,/не подтверждена/);
+ f.tab.url='https://aistudio.google.com/prompts/another';f.ui.sync();finish({...base,task:{phase:'done',answer:'late reply'}});await tick();
+ assert.equal(f.$('switch').checked,false);assert.equal(input.value,'');assert.doesNotMatch(f.$('hub-task-state').textContent,/late reply/);
+ assert.equal(f.calls.filter(c=>c.action==='disable').length,1);
 });
-chromiumTest('grant without sending is distinct from the explicit handoff button',async t=>{
- const page=await fixture(t);
- await page.evaluate(()=>ui.open('a'));
- const only=page.getByRole('button',{name:'Только разрешить'});
- assert.equal(await only.isEnabled(),false);
- await page.locator('[name=source]').check();
- await only.click();
- assert.deepEqual(await page.evaluate(()=>calls),[{op:'grant',locale:'ru',id:'a',pin:'first',mode:'read',scope:'selected',ids:['s'],minutes:5}]);
+test('90 progress is native, literal and local, clear does not revoke or send',async()=>{
+ const f=fixture();await tick();f.hooks.event(base);f.ui.reveal();await tick();
+ assert.match(f.$('hub-activity').textContent,/Задач пока нет/);
+ f.hub.activity=[{id:1,at:Date.now(),phase:'working',label:'Чтение окна'},{id:2,at:Date.now(),phase:'error',label:'<img src=x> Не подтверждено'}];
+ f.hooks.event({hub:true});await tick();
+ assert.equal(f.$('hub-activity').querySelector('img'),null);assert.match(f.$('hub-activity').textContent,/Чтение окна/);
+ assert.equal(f.$('hub-activity').querySelector('[data-phase=error]').textContent.includes('Не подтверждено'),true);
+ const before=f.calls.length;f.$('hub-clear').dispatch('click');await tick();
+ assert.equal(f.calls.slice(before).filter(c=>!['hub-clear','hub-state'].includes(c.action)).length,0);
+ assert.equal(f.$('switch').checked,true);
+ f.model.privateMode=true;f.ui.sync();await tick();assert.equal(f.$('hub-text').value,'');
+});
+const chromiumTest=(name,fn)=>test(name,{skip:!process.env.PLAYWRIGHT_EXECUTABLE},fn);
+chromiumTest('90 one orchestration header, explicit task flow and narrow layout in Chromium',async t=>{
+ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+ const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_EXECUTABLE,headless:true});t.after(()=>browser.close());
+ const page=await browser.newPage({viewport:{width:470,height:720}});page.setDefaultTimeout(3500);
+ const errors=[],network=[];page.on('pageerror',error=>errors.push(error.message));
+ await page.route('**/*',route=>{network.push(route.request().url());return route.abort();});
+ await page.setContent(`<!DOCTYPE html><style>
+ *{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;font:12px sans-serif;--text:#d6dfec;--bg:#1b2636;--panel:#18222e;--line:#52647c;--accent:#adcfff;--muted:#9eafc8;color:var(--text);background:var(--bg)}
+ #ai-chat-pane{display:flex;flex-direction:column;height:700px}#ai-slot{flex:1}button{font:inherit}#ai-select{max-width:100%}
+ </style><section id="ai-chat-pane"><select id="ai-select"><option value="https://chat.deepseek.com/">DeepSeek</option><option value="https://aistudio.google.com/">Google AI Studio</option><option value="custom">Другой ИИ по ссылке…</option></select><div id="ai-slot"><div class="empty"></div></div></section><button id="ai-toggle">ИИ</button>`);
+ await page.addStyleTag({content:fs.readFileSync(require.resolve('./mouse/browser.css'),'utf8')});
+ await page.addStyleTag({content:'body{display:block}'});await page.evaluate(()=>document.documentElement.dataset.theme='dark');
+ await page.addStyleTag({content:fs.readFileSync(require.resolve('./mouse/home-access.css'),'utf8')});await page.addScriptTag({content:source});
+ await page.evaluate(({grant})=>{
+  window.ops=[];window.tab={id:'side',lane:'side',url:'https://chat.deepseek.com/a/chat/s/test'};
+  window.model={aiOpen:true,aiId:'side',locale:'ru',desktopId:'desk-1',homeAccessEnabled:true,homeConnectorConfigured:false,homeSideWebAvailable:true,state:{desktops:{items:[{id:'desk-1',name:'Дом'}]}}};
+  window.hub={activity:[],peer:null};window.active={phase:'off',windows:grant.peerWindows};
+  document.querySelector('#ai-select').onchange=e=>{window.switchedTo=e.target.value;};
+  const N={platform:'darwin',version:'6.0.90',onHomeAccess:cb=>window.push=cb,homeAccess:async(action,args)=>{
+   ops.push({action,args});
+   if(action==='state')return active;
+   if(action==='enableWeb'){active={...grant,...args};return active;}
+   if(action==='hub-state')return structuredClone(hub);
+   if(action==='select-peer'){hub.peer=grant.peerWindows.find(p=>p.id===args.id);return structuredClone(hub);}
+   if(action==='askWeb'){active={...active,task:{phase:'done',answer:'Страницы прочитаны'}};hub.activity=[{id:1,at:Date.now(),phase:'done',label:'Ответ ИИ получен'}];return active;}
+   if(action==='disable'){active={phase:'off',aiId:'side'};return active;}
+   return active;
+  }};
+  window.ui=createMouseHomeAccess({N,model,selected:()=>tab,layout(){}});ui.sync();
+ },{grant:base});
+ const node=id=>page.locator('#home-access-'+id);
+ assert.equal(await node('toggle').innerText(),'Оркестрация');assert.equal(await node('switch').isVisible(),false);
+ for(const width of [228,470]){
+  await page.setViewportSize({width,height:720});await node('toggle').click();
+  assert.equal(await node('hub').isVisible(),true);
+  assert.equal(await node('hub').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+  await node('hub-ai').selectOption('https://aistudio.google.com/');assert.equal(await page.evaluate(()=>switchedTo),'https://aistudio.google.com/');
+  await node('hub-ai').selectOption('https://chat.deepseek.com/');
+  await node('control').check();await node('session').check();await node('switch').check();
+  await node('hub-peer').selectOption('peer-ai');await node('hub-topic').fill('Проверка диалога');
+  assert.equal(await page.evaluate(()=>ops.some(c=>c.action==='start-peer')),false);
+  await node('hub-text').fill('Прочитай открытые страницы');await node('hub-send').click();
+  assert.match(await node('hub-task-state').textContent(),/Страницы прочитаны/);
+  await page.evaluate(()=>push({hub:true}));await node('hub-activity').getByText('Ответ ИИ получен').waitFor();
+  if(width===470&&process.env.MOUSE_HUB_SCREENSHOT){await node('hub').evaluate(el=>{el.scrollTop=0;});await page.screenshot({path:process.env.MOUSE_HUB_SCREENSHOT});}
+  await node('toggle').click();assert.equal(await node('hub').isVisible(),false);
+  const box=await page.locator('#home-access').boundingBox();assert.ok(box&&box.height<=40&&box.width<=width);
+  await node('toggle').click();await node('switch').uncheck();await node('toggle').click();
+ }
+ assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
 });

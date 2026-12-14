@@ -81,6 +81,7 @@ globalThis.createMouseAIPanel=({N,presets,selected,open,safe,model,layout,homeCh
   model.homeAccessEnabled=result.enabled;
   model.homeConnectorConfigured=result.configured===true;
   model.homeAPIAvailable=result.api===true;
+  model.homeSideWebAvailable=result.sideWeb===true;
   if(result.enabled&&!access)access=globalThis.createMouseHomeAccess?.({N,model,selected,layout});
   access?.sync();homeChanged?.();return true;
  }

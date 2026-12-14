@@ -207,7 +207,7 @@ globalThis.createMouseSettings=({N,model:m,action,openPage,setTheme,setLocale,se
    manager.hidden=!enabled;manager.disabled=homeBusy;
    manager.textContent=profileText('Оркестрация','Orchestration');
    manager.onclick=()=>{if(enabled&&!m.privateMode){close();onOrchestration();}};
-   $('#settings-home-hint').textContent=profileText('Свитчи над чатами ИИ и права в «Оркестрации». При выключении все сеансы завершатся.','Show switches above AI chats and permissions in Orchestration. Turning off ends all sessions.');
+   $('#settings-home-hint').textContent=profileText('ИИ, собеседник, доступ к Дому и ход задач находятся в «Оркестрации» 13-го окна. Выключение завершит сеанс.','AI, the conversation partner, Home access and progress are in Orchestration in window 13. Turning off ends the session.');
   }
   homeOpen.hidden=known?!enabled:typeof refreshHomeAccess!=='function';
   homeOpen.disabled=homeBusy||homeOpen.hidden;

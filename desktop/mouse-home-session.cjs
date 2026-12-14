@@ -43,7 +43,15 @@ function createTalk({browser,source,lease,valid,signal,emit,finish,win,electron,
   const bank=browser.mouseDesktops.bank;
   let current=null;
   const approved=new WeakMap();
-  const clean=x=>String(x||'').replace(/[\p{Cc}\p{Cf}]/gu,' ').slice(0,100);
+  const clean=x=>String(x||'').replace(/[\p{Cc}\p{Cf}]/gu,' ')
+    .replace(/(?:https?|file):\/\/[^\s<>]+/giu,'[link]')
+    .replace(/(?:bearer\s+|(?:password|пароль|api[_-]?key|(?:access[_-]?)?token|secret)\s*[:=]\s*)[^\s]+/giu,'[…]')
+    .replace(/\s+/gu,' ').trim().slice(0,100);
+  const sourceName=url=>{
+    const host=new URL(url).hostname;
+    return ({'chatgpt.com':'ChatGPT','chat.deepseek.com':'DeepSeek','claude.ai':'Claude',
+      'gemini.google.com':'Gemini','alice.yandex.ru':t('Алиса','Alice'),'alisa.yandex.ru':t('Алиса','Alice')})[host]||host;
+  };
   function pin(tab){
     const wc=tab.view.webContents,frame=wc.mainFrame,url=wc.getURL();
     return {wc,url,frame,tab,epoch:tab.navigationEpoch,process:frame.processId,route:frame.routingId};
@@ -67,7 +75,7 @@ function createTalk({browser,source,lease,valid,signal,emit,finish,win,electron,
     }catch{return false;}
   }
   function offer(row,wc){
-    if(current||!row.placed||!thread(wc.getURL())||!thread(source.wc.getURL()))return null;
+    if(current||!row?.placed||!wc||!thread(wc.getURL())||!thread(source.wc.getURL()))return null;
     try{
       const a=pin(source.tab),b=pin(browser.tabs.get(row.id));
       const key=p=>new URL(p.url).origin+new URL(p.url).pathname.replace(/\/$/,'');
@@ -108,7 +116,8 @@ function createTalk({browser,source,lease,valid,signal,emit,finish,win,electron,
     approved.set(pair,{topic,stop});
     return true;
   }
-  const status=()=>current?{site:current.site,sent:current.sent,turn:current.turn,...(current.telegram?{telegram:true}:{})}:null;
+  const status=()=>current?{site:current.site,sourceName:current.sourceName,peerName:current.peerName,
+    sent:current.sent,turn:current.turn,...(current.telegram?{telegram:true}:{})}:null;
   function end(s,why,side=s.turn){
     if(current!==s)return;
     current=null;
@@ -125,7 +134,7 @@ function createTalk({browser,source,lease,valid,signal,emit,finish,win,electron,
     s.last.clear();
     // If an untrusted turn is still generating, don't reopen broader
     // capabilities to a late tool call from that turn.
-    if(!signal.aborted)finish(why,s.sent,s.telegram?s.site:side==='source'?'ChatGPT':side==='peer'?s.site:'',s.inPrompt===true);
+    if(!signal.aborted)finish(why,s.sent,s.telegram?s.site:side==='source'?s.sourceName:side==='peer'?s.site:'',s.inPrompt===true);
   }
   function attach(s,p){
     const {wc}=p;
@@ -201,8 +210,19 @@ function createTalk({browser,source,lease,valid,signal,emit,finish,win,electron,
        !availableWindows(browser,{live:true}).some(w=>w.id===pair.b.tab.id&&w.roomId===pair.room&&w.placed))return false;
     return launch(pair,topic,run);
   }
+  // Trusted shell entry. The caller resolves the row through its active
+  // reader; the same single-use, pinned approval still authorizes the pair.
+  async function startPeer(row,topic){
+    if(!lease.state().mode)return false;
+    try{
+      const wc=browser.tabs.get(row?.id)?.view?.webContents;
+      const pair=offer(row,wc);
+      return !!pair&&await confirm(pair,topic,signal)&&start(pair,topic);
+    }catch{return false;}
+  }
   function launch(pair,topic,runner){
-    const s=current={...pair,id:randomUUID(),abort:new AbortController(),turn:pair.telegram?'confirm':'waiting',sent:0,remove:[],last:new Set()};
+    const s=current={...pair,sourceName:sourceName(pair.a.url),peerName:pair.telegram?'':clean(pair.b.wc.getTitle())||pair.site,
+      id:randomUUID(),abort:new AbortController(),turn:pair.telegram?'confirm':'waiting',sent:0,remove:[],last:new Set()};
     s.cancel=()=>end(s,'stop');
     try{
       signal.addEventListener('abort',s.cancel,{once:true});
@@ -224,7 +244,7 @@ function createTalk({browser,source,lease,valid,signal,emit,finish,win,electron,
       const url=new URL(b.url),isTG=url.origin==='https://web.telegram.org';
       const service=isTG?'Telegram':require('./mouse-messenger-watch.cjs').messengerName(b.url);
       const pair={a,b,service,site:service,observe:isTG?telegramWatch:messengerWatch,room:row.roomId,telegram:true};
-      if(!thread(a.url)||new URL(a.url).origin!=='https://chatgpt.com'||a.wc===b.wc||
+      if(!thread(a.url)||a.wc===b.wc||
          !service||url.hostname!==row.site||url.protocol!=='https:'||!allowed(pair))return false;
       return launch(pair,topic,watchTelegram);
     }catch{return false;}
@@ -238,15 +258,16 @@ function createTalk({browser,source,lease,valid,signal,emit,finish,win,electron,
     const stage=turn=>{if(current===s&&s.turn!==turn){s.turn=turn;emit();}};
     const bound=await telegram('bind');
     if(!alive()||typeof bound?.name!=='string'||!clean(bound.name).trim())return end(s,'unavailable');
-    s.site=s.service+' · '+clean(bound.name);
+    s.peerName=clean(bound.name);
+    s.site=s.service+' · '+s.peerName;emit();
     const duration=Number.isFinite(until)?
       t('До конца таймера управления. Осталось до ','Until the control timer expires. Up to ')+Math.ceil((until-Date.now())/60000)+t(' мин.',' min left.'):
       t('Без таймера, пока открыты оба чата.','No timer while both chats stay open.');
     const consent=AbortSignal.any([abort,AbortSignal.timeout(60000)]);
     const result=await electron.dialog.showMessageBox(win,{
       type:'question',title:'Mouse · '+s.service,message:t('Включить автоответы в этом чате?','Turn on auto-replies in this chat?'),
-      detail:[s.site,new URL(s.b.url).origin,'ChatGPT · '+clean(s.a.wc.getTitle()),topic&&t('Задача — ','Task — ')+topic,
-        t('Новые текстовые сообщения собеседника будут передаваться в эту беседу ChatGPT. Ответы уйдут от вашего имени без повторных запросов.','New texts from this person go to this ChatGPT conversation. Replies will be sent from your account without further prompts.'),
+      detail:[s.site,new URL(s.b.url).origin,s.sourceName+' · '+clean(s.a.wc.getTitle()),topic&&t('Задача — ','Task — ')+topic,
+        t('Новые текстовые сообщения собеседника будут передаваться в эту беседу ИИ. Ответы уйдут от вашего имени без повторных запросов.','New texts from this person go to this AI conversation. Replies will be sent from your account without further prompts.'),
         t('Учитывается контекст открытой беседы. Используйте отдельный чат без личных данных. Другие окна Mouse будут недоступны ИИ.','This conversation provides context. Choose a separate chat without private information. Other Mouse windows are unavailable to AI.'),
         duration,t('Смена чата, ручной ввод или блокировка Mac остановят ответы.','Switching chats, typing or locking the Mac stops replies.')].filter(Boolean).join('\n\n'),
       buttons:[t('Отмена','Cancel'),t('Включить автоответы','Enable auto-replies')],defaultId:0,cancelId:0,noLink:true,signal:consent});
@@ -342,6 +363,6 @@ function createTalk({browser,source,lease,valid,signal,emit,finish,win,electron,
   function stopConversation(){
     if(current)end(current,'manual');
   }
-  return Object.freeze({offer,confirm,start,startTelegram,status,stopConversation,active:()=>!!current});
+  return Object.freeze({offer,confirm,start,startPeer,startTelegram,status,stopConversation,active:()=>!!current});
 }
 module.exports={bounded,createSession,createTalk};
