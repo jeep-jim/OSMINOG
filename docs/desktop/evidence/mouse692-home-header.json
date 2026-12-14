@@ -1,0 +1,1565 @@
+{
+  "schema": 1,
+  "version": "6.0.92",
+  "platform": "macos-arm64",
+  "draft": false,
+  "published": true,
+  "documentationBase": "059be71ea8dc0bbd86a237875afb62dc93df47ad",
+  "previousPublishedSource": "1a23ba367a62e8ce5e03a1b6e80b10335a3606ab",
+  "source": {
+    "repository": "jeep-jim/OSMINOG",
+    "sha": "b4baa1637c06eee0fc47db5c9b9577e27e0de3cd",
+    "tree": "aeb397d200a307f1a4411220d6895037eb44ae56",
+    "parent": "b7475a775292fc0ec7d2ab026e7f9ebf0208f01f",
+    "run": 49256997237,
+    "attempt": 1,
+    "url": "https://github.com/jeep-jim/OSMINOG/actions/runs/49256997237",
+    "conclusion": "success",
+    "status": "completed",
+    "wholeRunSuccessVerified": true,
+    "changesFromParent": [
+      "tools/mouse692-prepare.py: BASE parent and bounded trusted hover/integer-point driver, additive independent evidence reader and regressions"
+    ],
+    "runtimeFilesChangedFromParent": false,
+    "workflowSHA256": "f595365f4295687ed38e22312d82bde41f89881bc71372e9eb5a5e7573c00aa3",
+    "macRunner": "macos-15",
+    "runnerReference": {
+      "accessedOn": "2026-12-14",
+      "standardArm64M1": true,
+      "sources": [
+        "https://docs.github.com/en/actions/how-tos/write-workflows/choose-where-workflows-run/choose-the-runner-for-a-job",
+        "https://github.com/actions/runner-images/blob/main/images/macos/macos-15-arm64-Readme.md"
+      ]
+    },
+    "trackedChangedPaths": [
+      "tools/mouse692-prepare.py"
+    ],
+    "generatedDriverAndReaderChanged": true,
+    "generatedTestsAdded": true,
+    "historicalTemplatesChanged": false,
+    "existingAcceptanceGatesRetained": true,
+    "sourceArtifactsVerified": true,
+    "sourceArtifactVerificationStatus": "accepted_full_archives_api_bindings_independent_readers_and_post_pin_verify_prepared",
+    "jobs": [
+      {
+        "id": 151541087764,
+        "name": "public-readiness",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 151541088210,
+        "name": "identity-contracts",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 151541744894,
+        "name": "mac-candidate",
+        "status": "completed",
+        "conclusion": "success",
+        "runner": "macos-15"
+      }
+    ],
+    "successfulMacStepsViaAPI": [
+      12,
+      14,
+      15,
+      17,
+      18,
+      19,
+      20,
+      22,
+      24,
+      26,
+      27,
+      28
+    ],
+    "statusVerificationScope": "workflow conclusion confirmed by release owner API; all three job/step conclusions independently read via GitHub API",
+    "installedStepSuccessIsPhysicalUserDeviceProof": false,
+    "rawInstalledEvidenceVerified": true
+  },
+  "relay": {
+    "version": 5,
+    "visibility": "owner-only",
+    "sourceCommit": "a5dd1592d24f100ad5adf9679c4a05fc15933e85",
+    "deployment": "appgdep_6b1f9ef640c48191a5ddc65237f91017",
+    "deploymentStatus": "succeeded",
+    "workerSize": 25328,
+    "workerSHA256": "c572b61fbd1d875f1d9415ad64b8897ee74cfb6f3dcd8cc98260cca7b486f5b9",
+    "sourceFixture": "tools/fixtures/mouse692-relay-worker.mjs",
+    "fixtureBytesEqual": true,
+    "bindingChanged": false,
+    "authorizationChanged": false,
+    "databaseSchemaChanged": false
+  },
+  "observedTextProbe": {
+    "scope": "authorized personal relay; observation from this session",
+    "listWindowsSucceeded": true,
+    "permittedWindowCount": 23,
+    "conversation": "same",
+    "subject": "same",
+    "organization": "same",
+    "valuesOrWindowContentsRecorded": false,
+    "historicalAfterDeployment": true,
+    "currentConnectionClaim": false
+  },
+  "voice": {
+    "physicalVoiceComparisonReceived": false,
+    "voiceRegressionEstablished": false,
+    "causeEstablished": false,
+    "nativeBindingCompared": {
+      "mac88": "b329c0f3d4025e64e347e8ff0fd39f19a4acce32",
+      "mac89": "0f8bb8b3ac76c01704321526f91090804c31cd62",
+      "mac91": "1a23ba367a62e8ce5e03a1b6e80b10335a3606ab"
+    },
+    "previousRelayCommits": [
+      "c12376cb303eb791313d5aca6464da832b41b6bf",
+      "ab3fd8193acef948e4b8db2385001ad334755067",
+      "006dc0fc4be243c48bddd2fdf9ba142d8966f7b2",
+      "fc64382164c032ee61000a7d4c54fb43305ca8d0"
+    ],
+    "previousRelayBindingFormulaIdentical": true,
+    "diagnostics": {
+      "ownerCap": 32,
+      "ttlMs": 600000,
+      "persistent": false,
+      "rawIdentifiersReturned": false,
+      "fingerprintsReturned": false,
+      "baselineRequiresSuccessfulNativeResult": true
+    },
+    "physicalMicrophoneWithChatGPTVoiceVerified": false,
+    "localWakeGreetingUserReported": true,
+    "secondPhraseUnrecognizedUserReported": true,
+    "secondPhraseExactTextKnown": false,
+    "comparisonDeferredUntilOrdinaryConnectionAfterUpdate": true,
+    "localCommandPrefix": {
+      "source": "b4baa1637c06eee0fc47db5c9b9577e27e0de3cd",
+      "path": "desktop/mouse-voice-commands.cjs",
+      "functions": [
+        "grammar",
+        "parseCommand"
+      ],
+      "requiredAfterWake": true,
+      "prefix": "Маус",
+      "examples": [
+        "Маус, комната два",
+        "Маус, голос"
+      ],
+      "freeConnectionCheckPhraseInLocalVocabulary": false,
+      "connectionCheckMustBeAskedInsideOpenedChatGPTVoice": true,
+      "pureParserAssertionsPassed": true,
+      "physicalMicrophoneOrChatGPTVoiceExecuted": false,
+      "userSecondPhraseFailureCauseEstablished": false
+    }
+  },
+  "limits": {
+    "previewPNGBytes": 262144,
+    "previewSide": 1024,
+    "previewPixels": 1048576,
+    "textCharacters": 26000,
+    "plainJSONBytes": 393216,
+    "cipherBase64Characters": 524312,
+    "httpReplyBytes": 525336,
+    "fullLocalPNGBytes": 8388608,
+    "fullCompositePixels": 1950000
+  },
+  "localTests": {
+    "scope": "source working tree during preparation; not installed Mac evidence",
+    "chromiumNativeSuite": {
+      "passed": 80,
+      "failed": 0,
+      "skipped": 0,
+      "files": [
+        "desktop/mouse-home-access.test.cjs",
+        "desktop/mouse-home-mcp.test.cjs",
+        "desktop/mouse-home-transport.test.cjs",
+        "desktop/mouse-home-room-flow.test.cjs",
+        "desktop/mouse-home-voice-pair.test.cjs",
+        "desktop/mouse-home-capture.test.cjs",
+        "desktop/mouse-home-transfer.test.cjs"
+      ]
+    },
+    "actualWorkerContract": {
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "nativePNGInput": false,
+      "command": "node --test tools/mouse692-relay-contract.test.mjs"
+    },
+    "legacyRelaySmokePassed": true,
+    "relayArtifactBuildAndValidationPassed": true,
+    "gitDiffCheckPassed": true,
+    "infrastructureRetry": {
+      "source": "3ba603977a23ce9534175b4db102464f500af4f8",
+      "generatorVerify": {
+        "command": "python3 -B tools/mouse692-prepare.py --verify",
+        "generatedFilesVerified": 39,
+        "passed": true
+      },
+      "acceptanceContracts": {
+        "command": "python3 -B -m unittest discover -s tools -p 'test_mouse692_install_acceptance.py'",
+        "passed": 4,
+        "failed": 0,
+        "tests": [
+          "test_only_exact_direct_successor_push_may_bind",
+          "test_companion_zip_requires_installed_executable_asar_and_addon",
+          "test_fresh_execution_may_differ_only_in_proof_identities",
+          "test_raw_updated_branding_is_joined_and_rechecked"
+        ],
+        "scope": "portable Python source/proof refusal/binding contracts",
+        "installedApplicationExecuted": false
+      }
+    },
+    "publisherRunnerFallback": {
+      "command": "python3 -B -m unittest discover -s tools -p 'test_mouse692_macos_*.py'",
+      "workingCheckout": "publisher preparation at historical runner alignment",
+      "passed": 37,
+      "failed": 0,
+      "scope": "offline refusal/identity/provenance and publication/site contracts",
+      "installedApplicationExecuted": false,
+      "templateStatus": "NOT_READY",
+      "templateSourceRunAttemptPlaceholdersRetained": true,
+      "runner": "macos-15",
+      "runnerAlignmentFiles": [
+        ".github/workflows/publish-mouse692-macos.yml",
+        "tools/mouse692-macos-publish.py",
+        "tools/mouse692-macos-pin.json",
+        "tools/test_mouse692_macos_publish.py"
+      ],
+      "account692SummaryNamesAligned": true,
+      "historicalPreparationState": true
+    },
+    "guardedHover": {
+      "source": "b4baa1637c06eee0fc47db5c9b9577e27e0de3cd",
+      "scope": "portable fixture and independent evidence validation; not installed Mac execution",
+      "node": {
+        "command": "node --test tools/mouse692-account-upgrade.test.cjs",
+        "passed": 55,
+        "failed": 0,
+        "includesRequiredKeychainConsentTests": true
+      },
+      "pythonInitial": {
+        "command": "python3 -m unittest tools/test_mouse692_account_upgrade_evidence.py tools/test_mouse692_account_upgrade.py tools/test_mouse692_install_acceptance.py",
+        "passed": 44,
+        "failed": 0,
+        "stage": "main guarded integer-point patch"
+      },
+      "pythonFinalEvidence": {
+        "command": "python3 -m unittest tools/test_mouse692_account_upgrade_evidence.py",
+        "passed": 28,
+        "failed": 0,
+        "stage": "strict-int reader and coordinated fractional forgery regression",
+        "repeatsEvidenceSubset": true,
+        "newRegressionCount": 1
+      },
+      "countsAreNotAdditive": true,
+      "generatedOutputsVerified": 39,
+      "generatorMethod": "mouse692-prepare.py prepare(verify=True)",
+      "nodeDriverSyntaxCheckPassed": true,
+      "gitDiffCheckPassed": true,
+      "readerStrictIntegerReviewFindingResolved": true
+    }
+  },
+  "preservedCode": {
+    "relativeToPublished91": true,
+    "unchangedPaths": [
+      "services/mouse-identity",
+      "desktop/mouse-account-client.cjs",
+      "desktop/mouse-account-control.cjs",
+      "desktop/mouse-control-lifecycle.cjs",
+      "desktop/mouse/account-ui.js",
+      "desktop/mouse/control-ops.js",
+      "desktop/mouse/control-tiles.js"
+    ],
+    "ownerCredentialsRegenerated": false
+  },
+  "pending": [
+    "physical owner microphone and actual MCP call from ChatGPT Voice after ordinary confirmed connection"
+  ],
+  "installedMac92Verified": true,
+  "publisherVerified": true,
+  "publicBytesVerified": true,
+  "physicalUserDeviceVerified": false,
+  "fullAcceptance": false,
+  "history": [
+    {
+      "sha": "2bffdb60e78419757cc39d6197dc66d6b24d361a",
+      "run": 49239771583,
+      "attempt": 1,
+      "conclusion": "failure",
+      "failedStep": 12,
+      "reason": "Installed smoke emitted MOUSE_690_WINDOW13_OK while the reader required MOUSE_692_WINDOW13_OK exactly once.",
+      "logObservedAtUTC": "2026-12-14T08:06:22Z",
+      "expectedMarker": "MOUSE_692_WINDOW13_OK",
+      "observedMarker": "MOUSE_690_WINDOW13_OK",
+      "installedControlSkipped": true,
+      "installedImageContractSkipped": true,
+      "upgradeGatesSkipped": true,
+      "artifactUploadStepsFailed": [
+        26,
+        27
+      ],
+      "successorSource": "2d2a1ff5c918547469992acb3ff056ed6fccc602",
+      "jobs": [
+        {
+          "id": 151483208816,
+          "name": "identity-contracts",
+          "conclusion": "success"
+        },
+        {
+          "id": 151483209142,
+          "name": "public-readiness",
+          "conclusion": "success"
+        },
+        {
+          "id": 151483716318,
+          "name": "mac-candidate",
+          "conclusion": "failure"
+        }
+      ]
+    },
+    {
+      "sha": "2d2a1ff5c918547469992acb3ff056ed6fccc602",
+      "tree": "80bdcf49aff8cfa0ba6d3ac38c45a8550ba053c4",
+      "parent": "2bffdb60e78419757cc39d6197dc66d6b24d361a",
+      "run": 49241449614,
+      "attempt": 1,
+      "conclusion": "failure",
+      "reason": "macOS hosted runner was not acquired after multiple attempts; mac-candidate cancelled without any steps.",
+      "macJob": 151489279837,
+      "macJobConclusion": "cancelled",
+      "macJobDurationSeconds": 902,
+      "macJobRunnerAcquired": false,
+      "macJobSteps": [],
+      "macJobStepsVerifiedViaAPI": true,
+      "annotationsVerifiedInGitHubUIByReleaseOwner": true,
+      "annotationInternalServerErrorCorrelation": "4b55e110-4375-43da-8318-7e66209f3698",
+      "annotationCapacityNotice": "macos-arm64",
+      "installedApplicationExecuted": false,
+      "successorSource": "3ba603977a23ce9534175b4db102464f500af4f8",
+      "jobs": [
+        {
+          "id": 151488712751,
+          "name": "public-readiness",
+          "conclusion": "success"
+        },
+        {
+          "id": 151488713337,
+          "name": "identity-contracts",
+          "conclusion": "success"
+        },
+        {
+          "id": 151489279837,
+          "name": "mac-candidate",
+          "conclusion": "cancelled"
+        }
+      ]
+    },
+    {
+      "sha": "3ba603977a23ce9534175b4db102464f500af4f8",
+      "tree": "a5ed8f6516834894c705b2c3373ebd53d2e0b521",
+      "parent": "2d2a1ff5c918547469992acb3ff056ed6fccc602",
+      "run": 49244758887,
+      "attempt": 1,
+      "conclusion": "failure",
+      "failedStep": 15,
+      "macJob": 151500369093,
+      "reason": "Native screenshot fixture explicitly selected its own initiating owner chat; strict reader source exclusion rejected the inconsistent selection before capture.",
+      "installedHeaderPassed": true,
+      "installedHeaderStep": 12,
+      "installedControlPassed": true,
+      "installedControlStep": 14,
+      "nativeCapturePassed": false,
+      "nativeCaptureReceipt": {
+        "stage": "init",
+        "errorName": "Error",
+        "reads": 0,
+        "receiptReviewedByReleaseOwner": true,
+        "phaseLayoutsApplied": 0
+      },
+      "causeReproduced": true,
+      "causeSource": "desktop/mouse-home-reader.cjs: source exclusion followed by selected scope pin-count validation",
+      "runtimeChangedToCorrectFixture": false,
+      "installedImageContractSkipped": true,
+      "upgradeGatesSkipped": true,
+      "artifactUploadStepsFailed": [
+        27
+      ],
+      "successorSource": "ab15720788c38f71d40424c84579e20ea9173ee1",
+      "jobs": [
+        {
+          "id": 151499788237,
+          "name": "identity-contracts",
+          "conclusion": "success"
+        },
+        {
+          "id": 151499788546,
+          "name": "public-readiness",
+          "conclusion": "success"
+        },
+        {
+          "id": 151500369093,
+          "name": "mac-candidate",
+          "conclusion": "failure"
+        }
+      ]
+    },
+    {
+      "sha": "ab15720788c38f71d40424c84579e20ea9173ee1",
+      "tree": "e27170165aea9bb2d0342bdfcdea126773836375",
+      "parent": "3ba603977a23ce9534175b4db102464f500af4f8",
+      "run": 49247551554,
+      "attempt": 1,
+      "conclusion": "failure",
+      "reason": "mac-candidate cancelled with runner_id 0, empty runner name and no steps. Cancellation annotations were not inspected; cause is not established.",
+      "macJob": 151509698498,
+      "macJobConclusion": "cancelled",
+      "macJobRunnerLabel": "macos-26",
+      "macJobStartedAtUTC": "2026-12-14T08:48:37Z",
+      "macJobCompletedAtUTC": "2026-12-14T09:03:39Z",
+      "macJobDurationSeconds": 902,
+      "macJobRunnerAcquired": false,
+      "macJobRunnerId": 0,
+      "macJobRunnerName": "",
+      "macJobSteps": [],
+      "annotationsInspected": false,
+      "causeEstablished": false,
+      "installedApplicationExecuted": false,
+      "evidenceFile": "attempt1-infrastructure-cancelled.json",
+      "evidenceSHA256": "473b36a778e7345b13d5290fdfbeb50588b4ec26be2f0f60f0efc85209a3cc68",
+      "successorSource": "b7475a775292fc0ec7d2ab026e7f9ebf0208f01f",
+      "jobs": [
+        {
+          "id": 151509165238,
+          "name": "identity-contracts",
+          "conclusion": "success"
+        },
+        {
+          "id": 151509166019,
+          "name": "public-readiness",
+          "conclusion": "success"
+        },
+        {
+          "id": 151509698498,
+          "name": "mac-candidate",
+          "conclusion": "cancelled"
+        }
+      ]
+    },
+    {
+      "sha": "b7475a775292fc0ec7d2ab026e7f9ebf0208f01f",
+      "tree": "62fdaa1987f29c67c3643ed41166a5408f5e955c",
+      "parent": "ab15720788c38f71d40424c84579e20ea9173ee1",
+      "run": 49250671335,
+      "attempt": 1,
+      "conclusion": "failure",
+      "macJob": 151520256484,
+      "macRunner": "macos-15",
+      "failedStep": 19,
+      "successfulMacSteps": [
+        12,
+        14,
+        15,
+        17,
+        18
+      ],
+      "reason": "Signed-in upgrade stopped at read:save-while-locked before credential input: no observed pointer/click on the owned controls and no active username/password-manager form context.",
+      "accountAuthenticated": true,
+      "fixtureAccountId": 2,
+      "coldTabsAndRoomsRetained": true,
+      "vaultConfiguredLocked": true,
+      "stage": "read:save-while-locked",
+      "observedOwnedControlEvents": 0,
+      "observerIncludedOtherTargets": false,
+      "allDOMDeliveryAbsenceEstablished": false,
+      "rootCauseEstablished": false,
+      "runtimeInputRegressionEstablished": false,
+      "successorSource": "b4baa1637c06eee0fc47db5c9b9577e27e0de3cd",
+      "installedCaptureSubsetPassed": true,
+      "jobs": [
+        {
+          "name": "identity-contracts",
+          "conclusion": "success"
+        },
+        {
+          "name": "public-readiness",
+          "conclusion": "success"
+        },
+        {
+          "id": 151520256484,
+          "name": "mac-candidate",
+          "conclusion": "failure"
+        }
+      ]
+    }
+  ],
+  "latestLiveProbe": {
+    "observedAroundUTC": "2026-12-14T08:13Z",
+    "listWindowsSucceeded": false,
+    "failureClass": "generic_connection_unavailable",
+    "conversation": "unknown",
+    "subject": "unknown",
+    "organization": "unknown",
+    "recentSuccessfulBaselineAvailable": false,
+    "rawValuesOrWindowContentsRead": false,
+    "failureCauseEstablished": false
+  },
+  "historicalInstalledCapture": {
+    "verification": {
+      "scope": "installed room capture and encrypted relay image only",
+      "passed": true,
+      "wholeSourceRunAccepted": false,
+      "source": {
+        "sha": "b7475a775292fc0ec7d2ab026e7f9ebf0208f01f",
+        "runId": "49250671335",
+        "attempt": "1"
+      },
+      "readerSha256": "78e2632fe3be1265de9a0d7b3a87b7d9b241c2ecdcb19e442042915ca82a0b9a",
+      "verificationArchive": {
+        "size": 2386610,
+        "sha256": "9f83ae3103692b4e1e4846601b50bbd223af67b3f45adce12be853edb952ef0e"
+      },
+      "result": {
+        "passed": true,
+        "fixtureOnly": true,
+        "physicalUserDeviceVerified": false,
+        "nativeRoomPixelsVerified": true,
+        "statusLayoutRaceVerified": true,
+        "relayImageContractVerified": true,
+        "preview": {
+          "size": 226651,
+          "sha256": "f0fd0e7cd589eb129cf3375c66a7185b7625206c42ed11254f9f0a55748ff192",
+          "width": 425,
+          "height": 265
+        }
+      }
+    },
+    "relayReceipt": {
+      "schema": 1,
+      "passed": true,
+      "nativeInput": true,
+      "preview": {
+        "size": 226651,
+        "width": 425,
+        "height": 265,
+        "sha256": "f0fd0e7cd589eb129cf3375c66a7185b7625206c42ed11254f9f0a55748ff192"
+      },
+      "worker": {
+        "size": 25328,
+        "sha256": "c572b61fbd1d875f1d9415ad64b8897ee74cfb6f3dcd8cc98260cca7b486f5b9"
+      },
+      "transport": {
+        "size": 8003,
+        "sha256": "3d647f9d8e5ff59025fb27b40c50f3d39946bd2e9b50c2a9bd96baa8e9a084f9"
+      },
+      "execution": {
+        "platform": "darwin",
+        "arch": "arm64",
+        "node": "v24.23.0",
+        "runId": "49250671335",
+        "runAttempt": "1",
+        "sha": "b7475a775292fc0ec7d2ab026e7f9ebf0208f01f"
+      },
+      "limits": {
+        "text": 26000,
+        "preview": 262144,
+        "side": 1024,
+        "pixels": 1048576,
+        "plain": 393216,
+        "cipher": 524312,
+        "http": 525336
+      },
+      "actualNativeSeal": true,
+      "actualWorkerFetch": true,
+      "encrypted": true,
+      "imageResultBytesEqual": true,
+      "crossOwnerReplyDenied": true,
+      "queueCleared": true,
+      "physicalUserDeviceVerified": false
+    },
+    "fullPNG": {
+      "size": 606608,
+      "width": 720,
+      "height": 448,
+      "sha256": "e6706f3bd5c42d86d1e2a95d3b6a86fe07f3eb2f204e58fdd2f855487820756d"
+    },
+    "fullPNGVisuallyInspectedByReleaseOwner": true,
+    "livePersonalChatScreenshotVerified": false
+  },
+  "sourceAcceptance": {
+    "source": "b4baa1637c06eee0fc47db5c9b9577e27e0de3cd",
+    "run": 49256997237,
+    "attempt": 1,
+    "sourceApiBindingVerified": true,
+    "fullArchiveBytesVerified": true,
+    "archives": {
+      "editor": {
+        "id": 16737566855,
+        "name": "mouse92-editor-1",
+        "size": 198333,
+        "sha256": "f94230545505094bfc714ab4f2f081c15ecfd997dea4df79655bf105628a600b",
+        "members": 7,
+        "expandedBytes": 248822,
+        "jobId": 151541744894
+      },
+      "macos": {
+        "id": 16736718549,
+        "name": "mouse92-macos-arm64-verification-1",
+        "size": 2410681,
+        "sha256": "4912830c8d052ca7e2f0c27fe7d5d9e7485389506cc5e2d31a8f82b5f54f19b4",
+        "members": 256,
+        "expandedBytes": 4705961,
+        "jobId": 151541744894
+      },
+      "macos-candidate": {
+        "id": 16736688557,
+        "name": "mouse92-macos-arm64-candidate-1",
+        "size": 372776079,
+        "sha256": "0484b26a8e26a56068a6e5cd7c23f28c298c1f65d57874b73d51eef291b1fc8d",
+        "members": 4,
+        "expandedBytes": 372775501,
+        "jobId": 151541744894
+      },
+      "public-readiness": {
+        "id": 16736176632,
+        "name": "mouse92-public-readiness-1",
+        "size": 686,
+        "sha256": "91d4b2b826bd5ad08fa0a71ec9e0ed4d368bdce08dab591db36b39499b706bd8",
+        "members": 1,
+        "expandedBytes": 1955,
+        "jobId": 151541087764
+      }
+    },
+    "candidateFiles": {
+      "Mouse-Browser-6.0.92-mac-arm64.dmg": {
+        "size": 186358914,
+        "sha256": "0456360cf6a599076bb7a9fc5c7e77b6ba49cc94deb9c72d5819a02527475a8a"
+      },
+      "Mouse-Browser-6.0.92-mac-arm64.zip": {
+        "size": 186414253,
+        "sha256": "c86f2bc46c1881948e012a10b680f4068de43cfb6737a0c3037fcb04df278e47"
+      },
+      "SHA256SUMS": {
+        "size": 202,
+        "sha256": "3fdb02056e1c036e4acc0c74fa120135664b7933554ef4e7008278022730ddb7"
+      },
+      "mouse-build.json": {
+        "size": 2132,
+        "sha256": "7340f13c6eda5c10e68af63ccb285ffe2bc3b0210cda46a40053277395c4f308"
+      }
+    },
+    "independentInstalledReader": "MOUSE_692_MACOS_INSTALLED_EVIDENCE_PASS",
+    "postPinVerifyPreparedPassed": true,
+    "verifiedRawReceipts": {
+      "systemIcon": {
+        "upgrade": {
+          "helperRegistrations": 4,
+          "bundleSelectionBefore": "current",
+          "bundleSelection": "current"
+        },
+        "update-button": {
+          "helperRegistrations": 4,
+          "bundleSelectionBefore": "current",
+          "bundleSelection": "current"
+        }
+      },
+      "updater": {
+        "size": 20778,
+        "sha256": "02681ef841382f26d38400c2a731bc909543ce7315c2a83a0f7fbcfd957a340d"
+      },
+      "previous90": {
+        "size": 20778,
+        "sha256": "e3a2532303ceca29c90bd0635795d125898824157e2f0d5a4edf2c5f607d0a16"
+      },
+      "account": {
+        "size": 30978,
+        "sha256": "6fe0fa1bd1e9f3ffe46a6351c80d7b8594cce0bed51f61fea99866d5412f664a"
+      },
+      "roomCapture": {
+        "native": {
+          "size": 10077,
+          "sha256": "8ac7399fcda24e1e5cd2ac1ca9187edd3ce12161d534590fc30683d0eb1d313d"
+        },
+        "install": {
+          "size": 1486,
+          "sha256": "7b0c6c7565ac0f130108d7b4dd8dfc6462847ad73e4658a385d29a317a0a6432"
+        },
+        "keychain": {
+          "size": 544,
+          "sha256": "656442f87ee16a9778bb34d37468bb6f83b8892da46bf9734d5966f1625efde6"
+        },
+        "relay": {
+          "size": 1026,
+          "sha256": "2a8b87a84f6f36e46c94f7475dc610b35c8c487e3d91dc2942ef48464d06859c"
+        }
+      },
+      "control": {
+        "native": {
+          "size": 27876,
+          "sha256": "d9dbed770eb2b4fcffdc83c78f14b3ba9d0b96e15ee47eaa35549015d458dd88"
+        },
+        "keychain": {
+          "size": 544,
+          "sha256": "656442f87ee16a9778bb34d37468bb6f83b8892da46bf9734d5966f1625efde6"
+        }
+      }
+    },
+    "evidenceFiles": {
+      "archive-review.json": {
+        "size": 1427,
+        "sha256": "0caf2e990917bf9115574661d57f5299198556a2adb6f955a326e6de6e4a3c1a"
+      },
+      "publisher-local-verification.json": {
+        "size": 55841,
+        "sha256": "9c02e2137529611014ec86aacde773c606de4ff4c79281236d7f722d469b1e47"
+      },
+      "source-native-summary.json": {
+        "size": 3356,
+        "sha256": "1923adfbebd2164a6c26ddb6aa9fe73bbe9c4554138358327ff1a16e5f78506a"
+      },
+      "final-api.json": {
+        "size": 34940,
+        "sha256": "c972bcf82a430288d632f9e809e9f042685937a937ea757d1723dc7129cf5eb9"
+      },
+      "candidate-identities.json": {
+        "size": 554,
+        "sha256": "ed5c0c74cec4888693cfb72c2be451a11d1a0d756bfedb6c979645e2f1082b7b"
+      },
+      "publisher92-ready-export.json": {
+        "size": 161122,
+        "sha256": "7dac8dbdfa6e8204782f7b4759314441398c9711e76249223389718cf6dda583"
+      }
+    },
+    "scope": "installed arm64 CI fixture and exact source package; not physical user device or fresh publisher execution"
+  },
+  "sourceInstalledEvidence": {
+    "source": "b4baa1637c06eee0fc47db5c9b9577e27e0de3cd",
+    "run": 49256997237,
+    "attempt": 1,
+    "rawInstalledEvidenceVerified": true,
+    "account": {
+      "91": {
+        "rawFile": "prepared/proofs/macos/upgrades/account91/account-upgrade91.json",
+        "rawSha256": "d0592c6d3e72e62fdd919df420acbc659b67027fb0119bb1e5272de87c07be08",
+        "ok": true,
+        "stage": {
+          "phase": "signed:save-and-native-quit",
+          "at": 1797242142699
+        },
+        "hoverComplete": true,
+        "hoverMoves": 1,
+        "hoverMs": 18,
+        "hoverCursor": 0,
+        "hoverSequence": 1,
+        "point": {
+          "x": 148,
+          "y": 176
+        },
+        "userPointerDowns": 1,
+        "userClicks": 1,
+        "credentialsMatched": true,
+        "nativeExit": {
+          "code": 0,
+          "signal": null
+        }
+      },
+      "92": {
+        "rawFile": "prepared/proofs/macos/upgrades/account91/account-upgrade92.json",
+        "rawSha256": "fd1d8c6d6a5ea0f000888586f552746930d36a1c59a03012ac4814b7511a5bb3",
+        "ok": true,
+        "stage": {
+          "phase": "signed:save-and-native-quit",
+          "at": 1797242168682
+        },
+        "hoverComplete": true,
+        "hoverMoves": 1,
+        "hoverMs": 484,
+        "hoverCursor": 2,
+        "hoverSequence": 3,
+        "point": {
+          "x": 148,
+          "y": 176
+        },
+        "userPointerDowns": 1,
+        "userClicks": 1,
+        "credentialsMatched": true,
+        "nativeExit": {
+          "code": 0,
+          "signal": null
+        }
+      }
+    },
+    "capture": {
+      "windows": 12,
+      "nativeReads": 12,
+      "allReadRecords": 17,
+      "elapsedMs": 178,
+      "budgetMs": 2500,
+      "phaseLayouts": {
+        "readingEmits": 26,
+        "applied": 26,
+        "duringRead": 6
+      },
+      "statusRelayoutsDuringCapture": 1,
+      "guards": {
+        "scopeAndSourceExcluded": true,
+        "hiddenDenied": true,
+        "readOnlyDenied": true,
+        "staleDocumentDenied": true,
+        "staleTransferDenied": true,
+        "moveABA": true,
+        "visibilityABA": true,
+        "maskABA": true,
+        "orderABA": true,
+        "detachABA": true,
+        "privateDenied": true,
+        "lockDenied": true
+      },
+      "delivery": {
+        "pastes": 1,
+        "sends": 1,
+        "repeatedSendDenied": true,
+        "approvals": [
+          "copy",
+          "type",
+          "send"
+        ],
+        "sourceScriptCalls": 0
+      },
+      "full": {
+        "file": "room-capture-local.png",
+        "sha256": "e6706f3bd5c42d86d1e2a95d3b6a86fe07f3eb2f204e58fdd2f855487820756d",
+        "bytes": 606608,
+        "width": 720,
+        "height": 448
+      },
+      "preview": {
+        "file": "room-capture-preview.png",
+        "sha256": "f0fd0e7cd589eb129cf3375c66a7185b7625206c42ed11254f9f0a55748ff192",
+        "bytes": 226651,
+        "width": 425,
+        "height": 265
+      }
+    },
+    "relay": {
+      "actualNativeSeal": true,
+      "actualWorkerFetch": true,
+      "encrypted": true,
+      "imageResultBytesEqual": true,
+      "crossOwnerReplyDenied": true,
+      "queueCleared": true,
+      "worker": {
+        "size": 25328,
+        "sha256": "c572b61fbd1d875f1d9415ad64b8897ee74cfb6f3dcd8cc98260cca7b486f5b9"
+      },
+      "transport": {
+        "size": 8003,
+        "sha256": "3d647f9d8e5ff59025fb27b40c50f3d39946bd2e9b50c2a9bd96baa8e9a084f9"
+      }
+    },
+    "accountIndependentReview": {
+      "sourceHashesVerified": 37,
+      "artifactHashesVerified": 15,
+      "consentLedgerVerified": true,
+      "lifecycleMarkersVerified": 4,
+      "profileAndColdStateRetained": true,
+      "coldLogin": false,
+      "coldUnlock": false,
+      "lockedEncryptedPrimaryUnchanged": true,
+      "pendingPlaintext": false,
+      "explicitUnlocks": 1,
+      "authorizedMatchingReveals": 3,
+      "ownedTestKeychainRestored": true,
+      "loginKeychainModified": false,
+      "new92ReleaseElapsedMs": 550,
+      "originalDeadlineMs": 20000,
+      "previousFailureCauseEstablished": false
+    },
+    "controlIndependentReview": {
+      "singleOwnerLogin": true,
+      "fullscreenEnterLeaveSessionDraftAndPersonalIdPreserved": true,
+      "viewerWritesDenied": true,
+      "viewerRevokedResponse": 403
+    },
+    "fixtureOnly": true,
+    "physicalUserDeviceVerified": false,
+    "executionScope": "source CI only; fresh publisher accepted separately"
+  },
+  "publisher": {
+    "repository": "jeep-jim/OSMINOG-Releases",
+    "branch": "mouse/publish92-macos-header",
+    "sha": "ae4ee86f80585cfcaa4fbb35cec4c36c99325b09",
+    "tree": "ae316eb5cd1797fa3299119c16dbfe3fa4a7fd78",
+    "parent": "850aaeb0d1f3df9b4c75df92f2e9c7a453072b19",
+    "url": "https://github.com/jeep-jim/OSMINOG-Releases/commit/ae4ee86f80585cfcaa4fbb35cec4c36c99325b09",
+    "run": 49262097815,
+    "attempt": 1,
+    "runURL": "https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/49262097815",
+    "status": "completed",
+    "conclusion": "success",
+    "branchPushed": true,
+    "localPreparationVerified": true,
+    "compiledClosedPins": true,
+    "source": "b4baa1637c06eee0fc47db5c9b9577e27e0de3cd",
+    "sourceRun": 49256997237,
+    "sourceAttempt": 1,
+    "publisherUnitTests": 37,
+    "publisherUnitTestsFailed": 0,
+    "freshPublisherInstallVerified": true,
+    "published": true,
+    "publicBytesVerified": true,
+    "physicalUserDeviceVerified": false,
+    "fullAcceptance": false,
+    "statusScope": "all five jobs succeeded; source/fresh/publication/website raw evidence independently accepted",
+    "lastReportedStage": {
+      "freshMacJob": "completed",
+      "freshMacConclusion": "success",
+      "publishJob": "completed",
+      "publishConclusion": "success",
+      "websiteJob": "completed",
+      "websiteConclusion": "success",
+      "websiteJobId": 151568753528,
+      "wholeRunSuccessVerified": true
+    },
+    "publicReleaseVerified": true,
+    "publicFeedVerified": true,
+    "publicReleaseBytesVerified": true,
+    "publicWebsiteBytesVerified": true,
+    "jobs": [
+      {
+        "id": 151558386629,
+        "name": "preflight",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 151558590202,
+        "name": "prepare",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 151559214100,
+        "name": "fresh-macos",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 151566769828,
+        "name": "publish",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 151568753528,
+        "name": "website",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "wholeRunSuccessVerified": true,
+    "completedAPIUpdatedAt": "2026-12-14T10:36:48Z"
+  },
+  "installedMac92VerificationScope": "source b4baa/49256997237/1 and fresh publisher ae4ee86/49262097815/1 arm64 CI fixtures; not physical user device",
+  "freshPublisherAcceptance": {
+    "passed": true,
+    "source": "b4baa1637c06eee0fc47db5c9b9577e27e0de3cd",
+    "sourceRun": 49256997237,
+    "sourceAttempt": 1,
+    "execution": {
+      "sha": "ae4ee86f80585cfcaa4fbb35cec4c36c99325b09",
+      "runId": "49262097815",
+      "attempt": "1"
+    },
+    "nativeReceipts": {
+      "systemIcon": {
+        "upgrade": {
+          "helperRegistrations": 4,
+          "bundleSelectionBefore": "current",
+          "bundleSelection": "current"
+        },
+        "update-button": {
+          "helperRegistrations": 4,
+          "bundleSelectionBefore": "current",
+          "bundleSelection": "current"
+        }
+      },
+      "updater": {
+        "size": 20772,
+        "sha256": "20e8761c21ff93dc46d82d36feec7396b3eddd877d174fc4f06b7988ed59ebaf"
+      },
+      "previous90": {
+        "size": 20772,
+        "sha256": "fd7a4e8c3e4e4141c220f27d2d0b5a10098546098e4ae84be1c1d5906121e0b2"
+      },
+      "account": {
+        "size": 30966,
+        "sha256": "3478f18a346501ceac4ff8a4a40bab06a0dd80d87dd6476afeae7951e1601e52"
+      },
+      "roomCapture": {
+        "native": {
+          "size": 10081,
+          "sha256": "1168fe250f5622d8f3be0c68e595e5d15426d2edd2cbcb78e46600edaaff3816"
+        },
+        "install": {
+          "size": 1485,
+          "sha256": "8599b22cb16ee6db6376e3664e50c959654a1e8ad61411807186ad1a98a78ccb"
+        },
+        "keychain": {
+          "size": 544,
+          "sha256": "656442f87ee16a9778bb34d37468bb6f83b8892da46bf9734d5966f1625efde6"
+        },
+        "relay": {
+          "size": 1026,
+          "sha256": "4646d0486a7e2a8113a252aee462681e686f087ee6220eef8644dc4188e33ba8"
+        }
+      },
+      "control": {
+        "native": {
+          "size": 28009,
+          "sha256": "bbac3779cd6bc89d71c781d1138e851aa13b334e5afbe21de61a3f563827f74a"
+        },
+        "keychain": {
+          "size": 544,
+          "sha256": "656442f87ee16a9778bb34d37468bb6f83b8892da46bf9734d5966f1625efde6"
+        }
+      }
+    },
+    "distinctExecutionBoundGroupsFromSource": true,
+    "independentReview": {
+      "sourceHashesVerified": 37,
+      "artifactHashesVerified": 15,
+      "verifyFactsPassed": true,
+      "old91HoverCount": 1,
+      "new92HoverCount": 1,
+      "firstClickCountEach": 1,
+      "point": {
+        "x": 148,
+        "y": 176
+      },
+      "new92HoverDeliveryMs": 355,
+      "new92ReleaseElapsedMs": 454,
+      "originalDeadlineMs": 20000
+    },
+    "capture": {
+      "windows": 12,
+      "nativeReads": 12,
+      "elapsedMs": 1027,
+      "budgetMs": 2500,
+      "statusRelayoutsDuringCapture": 1
+    },
+    "allReadRecords": 17,
+    "phaseLayouts": {
+      "readingEmits": 26,
+      "applied": 26,
+      "duringRead": 6
+    },
+    "guards": {
+      "scopeAndSourceExcluded": true,
+      "hiddenDenied": true,
+      "readOnlyDenied": true,
+      "staleDocumentDenied": true,
+      "staleTransferDenied": true,
+      "moveABA": true,
+      "visibilityABA": true,
+      "maskABA": true,
+      "orderABA": true,
+      "detachABA": true,
+      "privateDenied": true,
+      "lockDenied": true
+    },
+    "delivery": {
+      "pastes": 1,
+      "sends": 1,
+      "repeatedSendDenied": true,
+      "approvals": [
+        "copy",
+        "type",
+        "send"
+      ],
+      "sourceScriptCalls": 0
+    },
+    "relay": {
+      "passed": true,
+      "nativeInput": true,
+      "preview": {
+        "size": 226651,
+        "width": 425,
+        "height": 265,
+        "sha256": "f0fd0e7cd589eb129cf3375c66a7185b7625206c42ed11254f9f0a55748ff192"
+      },
+      "worker": {
+        "size": 25328,
+        "sha256": "c572b61fbd1d875f1d9415ad64b8897ee74cfb6f3dcd8cc98260cca7b486f5b9"
+      },
+      "transport": {
+        "size": 8003,
+        "sha256": "3d647f9d8e5ff59025fb27b40c50f3d39946bd2e9b50c2a9bd96baa8e9a084f9"
+      },
+      "execution": {
+        "platform": "darwin",
+        "arch": "arm64",
+        "node": "v24.23.0",
+        "runId": "49262097815",
+        "runAttempt": "1",
+        "sha": "ae4ee86f80585cfcaa4fbb35cec4c36c99325b09"
+      },
+      "actualNativeSeal": true,
+      "actualWorkerFetch": true,
+      "encrypted": true,
+      "imageResultBytesEqual": true,
+      "crossOwnerReplyDenied": true,
+      "queueCleared": true
+    },
+    "localAuditHistory": {
+      "firstLog": "fresh-independent-verification.log",
+      "firstInstalledReaderPassed": true,
+      "firstAuditFailure": "Extra local assertion incorrectly required every cleanup-only keychain receipt to differ; actual publisher compares execution-bound groups.",
+      "correction": "This receipt repeats the exact installed reader and the actual unchanged publisher group-level contract."
+    },
+    "physicalUserDeviceVerified": false,
+    "evidenceFiles": {
+      "fresh-independent-verification.json": {
+        "size": 2385,
+        "sha256": "33f7afcb2291d0e0c62bc66f397aa21c7b6aa5073b2af6c4f26340a89771f6cb"
+      },
+      "publication/receipt.json": {
+        "size": 3100817,
+        "sha256": "e0417a85b0658b12ca1f0248f0d4699e7c09e688ab6e04c5b5504838cb185e1a"
+      },
+      "native-api.json": {
+        "size": 37202,
+        "sha256": "1ba386eca3db9d49079a99b0c8fc0abb90533140c8255a1e7a3356b320938e6d"
+      },
+      "publication-api.json": {
+        "size": 41374,
+        "sha256": "81d7a765ace3911bb1ee16a52e1e9b6ac39f3e839791d4c53f5e82f281c9cf90"
+      },
+      "native.zip": {
+        "size": 2384479,
+        "sha256": "5e84635d02adc8510e5aba34f6e9fecaeb1ce8f67a80dee9533a454d6347160d"
+      },
+      "publication.zip": {
+        "size": 676610,
+        "sha256": "7ffb5a4a1f84b4674ede0ba8422b416ffacc7f0e2153a5d79b02775508735a13"
+      },
+      "native/upgrades/account91/account692-upgrade.json": {
+        "size": 30966,
+        "sha256": "3478f18a346501ceac4ff8a4a40bab06a0dd80d87dd6476afeae7951e1601e52"
+      },
+      "native/room-capture/room-capture-native.json": {
+        "size": 10081,
+        "sha256": "1168fe250f5622d8f3be0c68e595e5d15426d2edd2cbcb78e46600edaaff3816"
+      },
+      "native/room-capture/relay-image-contract.json": {
+        "size": 1026,
+        "sha256": "4646d0486a7e2a8113a252aee462681e686f087ee6220eef8644dc4188e33ba8"
+      }
+    }
+  },
+  "publication": {
+    "repository": "jeep-jim/OSMINOG-Releases",
+    "release": {
+      "id": 481457420,
+      "tag_name": "quadro-macos-v6.0.92-arm64",
+      "target_commitish": "ae4ee86f80585cfcaa4fbb35cec4c36c99325b09",
+      "draft": false,
+      "prerelease": true,
+      "published_at": "2026-12-14T10:26:46Z",
+      "html_url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/tag/quadro-macos-v6.0.92-arm64"
+    },
+    "tagObject": {
+      "sha": "ae4ee86f80585cfcaa4fbb35cec4c36c99325b09",
+      "type": "commit",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/git/commits/ae4ee86f80585cfcaa4fbb35cec4c36c99325b09"
+    },
+    "publicReleaseVerified": true,
+    "publicReleaseBytesVerified": true,
+    "publicAssets": {
+      "Mouse-Browser-6.0.92-mac-arm64.dmg": {
+        "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.92-arm64/Mouse-Browser-6.0.92-mac-arm64.dmg",
+        "size": 186358914,
+        "sha256": "0456360cf6a599076bb7a9fc5c7e77b6ba49cc94deb9c72d5819a02527475a8a",
+        "anonymousFullGet": true
+      },
+      "Mouse-Browser-6.0.92-mac-arm64.zip": {
+        "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.92-arm64/Mouse-Browser-6.0.92-mac-arm64.zip",
+        "size": 186414253,
+        "sha256": "c86f2bc46c1881948e012a10b680f4068de43cfb6737a0c3037fcb04df278e47",
+        "anonymousFullGet": true
+      },
+      "mouse-build.json": {
+        "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.92-arm64/mouse-build.json",
+        "size": 2132,
+        "sha256": "7340f13c6eda5c10e68af63ccb285ffe2bc3b0210cda46a40053277395c4f308",
+        "anonymousFullGet": true
+      },
+      "mouse92-editor-source-evidence.zip": {
+        "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.92-arm64/mouse92-editor-source-evidence.zip",
+        "size": 197669,
+        "sha256": "9fb65a51985e11e78a2688670cff2a9f55966a0f548939e267551b8cda98a6ad",
+        "anonymousFullGet": true
+      },
+      "mouse92-macos-publisher-evidence.zip": {
+        "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.92-arm64/mouse92-macos-publisher-evidence.zip",
+        "size": 2377478,
+        "sha256": "f455151729b6d1581aef1b3d68b61eb91bbd4d71dc34a3bedff545b44a590ea7",
+        "anonymousFullGet": true
+      },
+      "mouse92-macos-source-evidence.zip": {
+        "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.92-arm64/mouse92-macos-source-evidence.zip",
+        "size": 2403629,
+        "sha256": "a083bb64143c2fda107943e6f2ef73687d3b1b23437c41a377b7ef1c1960d041",
+        "anonymousFullGet": true
+      },
+      "mouse92-public-readiness-source-evidence.zip": {
+        "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.92-arm64/mouse92-public-readiness-source-evidence.zip",
+        "size": 667,
+        "sha256": "31cfc4584907a9eb5b27900df3b67e74705167fd00e79ea703360eaba183f570",
+        "anonymousFullGet": true
+      },
+      "Quadro-Browser-6.0.92-mac-arm64.dmg": {
+        "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.92-arm64/Quadro-Browser-6.0.92-mac-arm64.dmg",
+        "size": 186358914,
+        "sha256": "0456360cf6a599076bb7a9fc5c7e77b6ba49cc94deb9c72d5819a02527475a8a",
+        "anonymousFullGet": true
+      },
+      "README-Mouse-6.0.92.txt": {
+        "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.92-arm64/README-Mouse-6.0.92.txt",
+        "size": 1962,
+        "sha256": "1e67ec6e3b790e6290953d39e5c536102bc81ff91e4ddb9e7ec85daf9c58bad7",
+        "anonymousFullGet": true
+      },
+      "SHA256SUMS.txt": {
+        "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.92-arm64/SHA256SUMS.txt",
+        "size": 1073,
+        "sha256": "6b3d0678a3d80a0a8c3eaf5b9faa8799142bdd3d6b6f40f66c7a598194c8d613",
+        "anonymousFullGet": true
+      },
+      "source-SHA256SUMS.txt": {
+        "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.92-arm64/source-SHA256SUMS.txt",
+        "size": 202,
+        "sha256": "3fdb02056e1c036e4acc0c74fa120135664b7933554ef4e7008278022730ddb7",
+        "anonymousFullGet": true
+      },
+      "verification-evidence.json": {
+        "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.92-arm64/verification-evidence.json",
+        "size": 15792,
+        "sha256": "04cabd0af2ebff7014f77b49e232f5bf74429ffadfcbf7a0280b8183dd15832a",
+        "anonymousFullGet": true
+      }
+    },
+    "feed": {
+      "parent": "47adb3a3db2b2212b623e0157b8770acfd7f5997",
+      "commit": "f0112e0465c85d6f9dd08ae73502e18a81e5fd3f",
+      "blobs": {
+        "channels/mouse/macos-arm64.json": "531b84c36b15a5949349b2f948daa9900984d553"
+      },
+      "feeds": {
+        "macos": {
+          "schema": 1,
+          "version": "6.0.92",
+          "platform": "darwin",
+          "arch": "arm64",
+          "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.92-arm64/Mouse-Browser-6.0.92-mac-arm64.dmg",
+          "size": 186358914,
+          "digest": "sha256:0456360cf6a599076bb7a9fc5c7e77b6ba49cc94deb9c72d5819a02527475a8a",
+          "publishedAt": "2026-12-14T10:26:46Z",
+          "prerelease": true,
+          "source": "b4baa1637c06eee0fc47db5c9b9577e27e0de3cd",
+          "sourceRun": 49256997237,
+          "sourceAttempt": 1,
+          "publisher": "ae4ee86f80585cfcaa4fbb35cec4c36c99325b09",
+          "freshPublisherInstallVerified": true,
+          "physicalPhoneVerified": false,
+          "fullAcceptance": false,
+          "notes": "В 13-м окне возвращён прямой переключатель «Показать мой Дом ИИ» с раскрытием разрешений под шапкой.\nMouse Control, гостевой просмотр по Mouse ID и локальные голосовые команды сохранены.\nСнимок комнаты использует только разрешённые видимые окна; обновление проверяется на отдельных установленных приложениях.\nПроверка физического микрофона и голосового режима ChatGPT проводится отдельно.\nПодпись ad hoc, без нотариального заверения Apple."
+        }
+      }
+    },
+    "publicFeedVerified": true,
+    "protectedFeedsAndPredecessorsPreserved": true,
+    "macosOnlyPublication": true,
+    "website": {
+      "jobId": 151568753528,
+      "status": "completed",
+      "conclusion": "success",
+      "verified": true,
+      "publicBytesVerified": true,
+      "artifact": {
+        "id": 16740890843,
+        "size": 54000,
+        "sha256": "a9e4ab994b3a0a9daaa15724f44c81fadd0e2aa7ef665f6432915f23558e31ff"
+      },
+      "independentVerification": {
+        "passed": true,
+        "publisher": "ae4ee86f80585cfcaa4fbb35cec4c36c99325b09",
+        "run": 49262097815,
+        "attempt": 1,
+        "wholePublisherRunSucceeded": true,
+        "receiptSha256": "e0417a85b0658b12ca1f0248f0d4699e7c09e688ab6e04c5b5504838cb185e1a",
+        "rawCatalogAndScriptVerified": true,
+        "rawHtmlPagesVerified": 3,
+        "rawFeedsBeforeAndAfterVerified": {
+          "macos": "531b84c36b15a5949349b2f948daa9900984d553",
+          "windows": "81469c1dea1d5362927ed3d0e71326ad1cc15dd9",
+          "linux": "a2785eb072ab4e564d063e5618c2f5fb8c516da6",
+          "android": "5c32be7398e8d8d6dd360633aac2574a97bab6be",
+          "androidTv": "c3c8e6fd5a6e8ecd82cb2c8f09c83b0d35b977ea"
+        },
+        "websiteInstallers": {
+          "macos": {
+            "url": "https://mouse.black/downloads/Mouse-Browser-6.0.92-mac-arm64.dmg",
+            "size": 186358914,
+            "sha256": "0456360cf6a599076bb7a9fc5c7e77b6ba49cc94deb9c72d5819a02527475a8a",
+            "anonymousFullGet": true,
+            "sameOriginNoRedirect": true,
+            "headVerified": true,
+            "rangeVerified": true,
+            "elapsedSeconds": 12.484
+          },
+          "windows": {
+            "url": "https://mouse.black/downloads/Mouse-Browser-6.0.90-Windows-x64.exe",
+            "size": 168417900,
+            "sha256": "3cd4d36e31e8eb30216460fca3d3603489251e8acf683ccdd9cbbccc29aca0ed",
+            "anonymousFullGet": true,
+            "sameOriginNoRedirect": true,
+            "headVerified": true,
+            "rangeVerified": true,
+            "elapsedSeconds": 12.71
+          }
+        },
+        "catalogPropagationReadRetries": 16,
+        "observedRetryReasons": [
+          "Public catalog schema/version differs"
+        ],
+        "physicalUserDeviceVerified": false,
+        "fullAcceptance": false,
+        "repeatedLocalFullInstallerDownloads": false,
+        "scope": "Offline independent verification of complete website artifact, raw pages/catalog/scripts/feeds and full-GET/HEAD/Range receipts from the successful public verification job."
+      },
+      "pages": [
+        {
+          "url": "https://mouse.black/",
+          "sha256": "fddc443bfba3f2a901dee3f5029108a186761e93fb907fd5ea980f8a9ec2078c",
+          "visibleDownloadsVerified": true
+        },
+        {
+          "url": "https://mouse.black/ru/",
+          "sha256": "fddc443bfba3f2a901dee3f5029108a186761e93fb907fd5ea980f8a9ec2078c",
+          "visibleDownloadsVerified": true
+        },
+        {
+          "url": "https://mouse.black/en/",
+          "sha256": "389cb65d982e6bda2a336d24b8eda6dcf8249e8240f40d7bad156a85b5854fe0",
+          "visibleDownloadsVerified": true
+        }
+      ],
+      "sourceOrMirrorCommitPinned": false
+    },
+    "fullAcceptance": false,
+    "physicalUserDeviceVerified": false
+  },
+  "documentationDraft": false,
+  "freshPublisherInstallVerified": true,
+  "publicReleaseVerified": true,
+  "publicReleaseBytesVerified": true,
+  "publicFeedVerified": true,
+  "publicWebsiteBytesVerified": true,
+  "publicBytesVerificationScope": "exact public release assets, feed, website HTML/catalog/script/feed bytes and anonymous full-GET/HEAD/Range installer receipts",
+  "physicalVoiceVerified": false,
+  "finalPublicationVerification": {
+    "schema": 1,
+    "passed": true,
+    "source": "b4baa1637c06eee0fc47db5c9b9577e27e0de3cd",
+    "sourceRun": 49256997237,
+    "sourceAttempt": 1,
+    "publisher": "ae4ee86f80585cfcaa4fbb35cec4c36c99325b09",
+    "publisherRun": 49262097815,
+    "publisherAttempt": 1,
+    "wholeSourceRunSucceeded": true,
+    "wholePublisherRunSucceeded": true,
+    "localSourceRawGatesVerified": true,
+    "localFreshRawGatesVerified": true,
+    "localPublicationConsistencyVerified": true,
+    "localWebsiteRawEvidenceVerified": true,
+    "releaseId": 481457420,
+    "releaseTag": "quadro-macos-v6.0.92-arm64",
+    "feedCommit": "f0112e0465c85d6f9dd08ae73502e18a81e5fd3f",
+    "feedBlob": "531b84c36b15a5949349b2f948daa9900984d553",
+    "sourcePackage": {
+      "size": 186358914,
+      "sha256": "0456360cf6a599076bb7a9fc5c7e77b6ba49cc94deb9c72d5819a02527475a8a"
+    },
+    "localArchives": {
+      "native": {
+        "id": 16740310933,
+        "size": 2384479,
+        "sha256": "5e84635d02adc8510e5aba34f6e9fecaeb1ce8f67a80dee9533a454d6347160d"
+      },
+      "publication": {
+        "id": 16740356594,
+        "size": 676610,
+        "sha256": "7ffb5a4a1f84b4674ede0ba8422b416ffacc7f0e2153a5d79b02775508735a13"
+      },
+      "website": {
+        "id": 16740890843,
+        "size": 54000,
+        "sha256": "a9e4ab994b3a0a9daaa15724f44c81fadd0e2aa7ef665f6432915f23558e31ff"
+      }
+    },
+    "preparedArchiveDownloadedLocally": false,
+    "anonymousGitHubAssetReceiptsVerified": 12,
+    "websiteInstallers": {
+      "macos": {
+        "url": "https://mouse.black/downloads/Mouse-Browser-6.0.92-mac-arm64.dmg",
+        "size": 186358914,
+        "sha256": "0456360cf6a599076bb7a9fc5c7e77b6ba49cc94deb9c72d5819a02527475a8a",
+        "anonymousFullGet": true,
+        "sameOriginNoRedirect": true,
+        "headVerified": true,
+        "rangeVerified": true,
+        "elapsedSeconds": 12.484
+      },
+      "windows": {
+        "url": "https://mouse.black/downloads/Mouse-Browser-6.0.90-Windows-x64.exe",
+        "size": 168417900,
+        "sha256": "3cd4d36e31e8eb30216460fca3d3603489251e8acf683ccdd9cbbccc29aca0ed",
+        "anonymousFullGet": true,
+        "sameOriginNoRedirect": true,
+        "headVerified": true,
+        "rangeVerified": true,
+        "elapsedSeconds": 12.71
+      }
+    },
+    "rawFeedsBeforeAndAfterVerified": {
+      "macos": "531b84c36b15a5949349b2f948daa9900984d553",
+      "windows": "81469c1dea1d5362927ed3d0e71326ad1cc15dd9",
+      "linux": "a2785eb072ab4e564d063e5618c2f5fb8c516da6",
+      "android": "5c32be7398e8d8d6dd360633aac2574a97bab6be",
+      "androidTv": "c3c8e6fd5a6e8ecd82cb2c8f09c83b0d35b977ea"
+    },
+    "protectedLeavesIdentical": true,
+    "macFeedOnlyChanged": true,
+    "signing": "ad-hoc",
+    "notarized": false,
+    "physicalUserDeviceVerified": false,
+    "physicalVoiceVerified": false,
+    "fullAcceptance": false,
+    "previousLocalAuditLogRetained": "fresh-independent-verification.log",
+    "correctedFreshVerification": "fresh-independent-verification.json"
+  },
+  "websiteEvidence": {
+    "primaryReceiptPassed": true,
+    "publicationReceiptSHA256": "e0417a85b0658b12ca1f0248f0d4699e7c09e688ab6e04c5b5504838cb185e1a",
+    "pages": [
+      {
+        "url": "https://mouse.black/",
+        "sha256": "fddc443bfba3f2a901dee3f5029108a186761e93fb907fd5ea980f8a9ec2078c",
+        "visibleDownloadsVerified": true
+      },
+      {
+        "url": "https://mouse.black/ru/",
+        "sha256": "fddc443bfba3f2a901dee3f5029108a186761e93fb907fd5ea980f8a9ec2078c",
+        "visibleDownloadsVerified": true
+      },
+      {
+        "url": "https://mouse.black/en/",
+        "sha256": "389cb65d982e6bda2a336d24b8eda6dcf8249e8240f40d7bad156a85b5854fe0",
+        "visibleDownloadsVerified": true
+      }
+    ],
+    "installers": {
+      "macos": {
+        "url": "https://mouse.black/downloads/Mouse-Browser-6.0.92-mac-arm64.dmg",
+        "size": 186358914,
+        "sha256": "0456360cf6a599076bb7a9fc5c7e77b6ba49cc94deb9c72d5819a02527475a8a",
+        "anonymousFullGet": true,
+        "sameOriginNoRedirect": true,
+        "headVerified": true,
+        "rangeVerified": true,
+        "elapsedSeconds": 12.484
+      },
+      "windows": {
+        "url": "https://mouse.black/downloads/Mouse-Browser-6.0.90-Windows-x64.exe",
+        "size": 168417900,
+        "sha256": "3cd4d36e31e8eb30216460fca3d3603489251e8acf683ccdd9cbbccc29aca0ed",
+        "anonymousFullGet": true,
+        "sameOriginNoRedirect": true,
+        "headVerified": true,
+        "rangeVerified": true,
+        "elapsedSeconds": 12.71
+      }
+    },
+    "catalogVerified": true,
+    "downloadScriptVerified": true,
+    "visibleLinksVerified": true,
+    "metadataRecheckedAfterFullDownloads": true,
+    "publicFeedsVerified": true,
+    "otherPlatformsPreserved": true,
+    "androidTvPreserved": true,
+    "optionalInstallerRequests": 0,
+    "initialCatalogReadMismatches": 16,
+    "initialMismatchReasons": [
+      "Public catalog schema/version differs"
+    ],
+    "initialMismatchCauseEstablished": false,
+    "publicWebsiteBytesVerified": true,
+    "sourceOrMirrorCommitPinned": false,
+    "evidenceFiles": {
+      "website.zip": {
+        "size": 54000,
+        "sha256": "a9e4ab994b3a0a9daaa15724f44c81fadd0e2aa7ef665f6432915f23558e31ff"
+      },
+      "website/public-downloads.json": {
+        "size": 3812,
+        "sha256": "a880dbb47f5412d72e85dc4a7f01b1a3e09843b14b0552058890af2510fb31a8"
+      },
+      "website-independent-verification.json": {
+        "size": 1831,
+        "sha256": "986e7f878f598e931845feccd3bf6d09ff0b1b9c354611c53f5f3877164a6498"
+      },
+      "publisher-final-verification.json": {
+        "size": 2856,
+        "sha256": "3a6a7f8dc9e3ae6e6f75e548b9b4f1c790a9f1b68bb19a1b0c6ca25265c3a460"
+      },
+      "publication-independent-verification.json": {
+        "size": 956,
+        "sha256": "0981b9aece67a52f4119cd524fad0a41e526ba0bd779c68add14c764d97ad453"
+      },
+      "final-api.json": {
+        "size": 42594,
+        "sha256": "90adf4b9b36c0dc17ab0f69eafddd39864cddbef9f167524b09820aac86a3879"
+      },
+      "website/downloads.json": {
+        "size": 1232,
+        "sha256": "04e100eced3b63aaa1e593c3db2b430ab67d749c0e21daefb1bc86ca40c84a67"
+      },
+      "website/downloads-after.json": {
+        "size": 1232,
+        "sha256": "04e100eced3b63aaa1e593c3db2b430ab67d749c0e21daefb1bc86ca40c84a67"
+      },
+      "website/downloads-current.js": {
+        "size": 1264,
+        "sha256": "0e92371f929ab7a325b88761b068862e4ccbc0129f716a1bc79a2cb2caaceb9c"
+      },
+      "website/downloads-current-after.js": {
+        "size": 1264,
+        "sha256": "0e92371f929ab7a325b88761b068862e4ccbc0129f716a1bc79a2cb2caaceb9c"
+      },
+      "website/root.html": {
+        "size": 60441,
+        "sha256": "fddc443bfba3f2a901dee3f5029108a186761e93fb907fd5ea980f8a9ec2078c"
+      },
+      "website/ru.html": {
+        "size": 60441,
+        "sha256": "fddc443bfba3f2a901dee3f5029108a186761e93fb907fd5ea980f8a9ec2078c"
+      },
+      "website/en.html": {
+        "size": 56883,
+        "sha256": "389cb65d982e6bda2a336d24b8eda6dcf8249e8240f40d7bad156a85b5854fe0"
+      }
+    }
+  }
+}
