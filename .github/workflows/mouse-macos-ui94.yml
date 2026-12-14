@@ -78,6 +78,7 @@ jobs:
           node --test mouse-extensions-ui.test.cjs
           node --test mouse-settings.test.cjs mouse-settings-ui.test.cjs mouse-adblock-subscriptions-ui.test.cjs
           node --test --test-concurrency=1 mouse-home-native-guard.test.cjs mouse-home-document-guard.test.cjs mouse-notebook.test.cjs mouse-pane-pins.test.cjs mouse-search.test.cjs mouse-input-language.test.cjs browser-state.test.cjs
+          node --test mouse-voice-home.test.cjs
           node --test --test-concurrency=2 mouse-control-lifecycle.test.cjs mouse-control-view-ui.test.cjs mouse-control-ops.test.cjs mouse-account-ui.test.cjs mouse-account-client.test.cjs mouse-recommendations.test.cjs mouse-home-voice-pair.test.cjs
           node --test mouse-gesture.test.cjs mouse-desktop-slide.test.cjs mouse-burrow.test.cjs mouse-desktop-previews.test.cjs mouse-workspace-gestures.test.cjs mouse-media-metadata.test.cjs mouse-665-tab-accent.test.cjs mouse-665-site-accent-smoke.test.cjs mouse-665-glass-tabs.test.cjs mouse-665-theme-tones.test.cjs mouse-665-workspace-restore.test.cjs mouse-665-capture-preservation.test.cjs mouse-662-archive-edit.test.cjs mouse-664-capture.test.cjs mouse-capture.test.cjs
           python3 -B -m unittest discover -s ../tools -p 'test_mouse665_site_accent.py'

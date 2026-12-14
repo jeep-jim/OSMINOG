@@ -201,10 +201,11 @@ test('sleep and disable expire native pairing tickets without revoking the Home 
  const x=await setup(t);x.origin='https://chatgpt.com';x.pendingPairId='chosen';
  const wc=x.tab.view.webContents;wc.getURL=()=>x.origin+'/c/current';
  let copied='',confirmed=0;
- const grant={source:{wc},valid:()=>true,access:{status:()=>({phase:'confirm'}),matchesPair:code=>code==='123456',confirm:()=>{confirmed++;return true;}}};
+ const grant={source:{wc},valid:()=>true,access:{status:()=>({phase:'confirm'}),pairing:()=>({kind:'primary',phase:'confirm'}),matchesPair:code=>code==='123456',confirm:()=>{confirmed++;return true;}}};
  const pairing=createVoicePairing({current:()=>grant,clipboard:{readText:()=>copied,writeText:value=>{copied=value;}},read:async()=> '123456'});
  x.pair=(kind,o)=>pairing.run(kind,o);x.pairReset=pairing.reset;
  await x.enable();await x.wake();await x.command('Маус, скопируй код');
+ assert.equal(copied,'123456');assert.equal(confirmed,0,'Copy alone never confirms a pairing');
  const resets=x.pairResets;
  await x.command('Маус, голос','handoff');assert.equal(x.pairResets,resets);
  await x.command('Маус, вставь код','handoff');assert.equal(confirmed,1);
