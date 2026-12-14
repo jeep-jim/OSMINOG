@@ -7,7 +7,7 @@ const {setTimeout:sleep}=require('node:timers/promises');
 const {nativeHitTarget}=require('./mouse-smoke-hit-target.cjs');
 const {EVENT}=require('./mouse-gesture.cjs');
 
-module.exports=async function run({app,win,browser,store,desktopService,privateMode}){
+module.exports=async function run({app,win,browser,store,desktopService,privateMode,homeAccess,trusted,homeAvailable}){
  const profile=process.env.MOUSE_TEST_PROFILE;
  assert.equal(process.env.CI,'true');assert.equal(process.env.GITHUB_ACTIONS,'true');
  assert.equal(process.platform,'darwin');assert.equal(process.arch,'arm64');
@@ -38,6 +38,9 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
  shell.sendInputEvent({type:'mouseMove',...cancel});
  for(const type of ['mouseDown','mouseUp'])shell.sendInputEvent({type,...cancel,button:'left',clickCount:1});
  await until(()=>js('!document.querySelector("#mouse-avatar-picker").open'),'dismiss avatar');
+ if(app.getVersion()==='6.0.92'){
+  await require('./mouse-home-native-smoke.cjs')({app,win,browser,store,privateMode,homeAccess,trusted,homeAvailable,js,until,focus,target});
+ }else{
  const available=await js('MouseNative.homeAccess("available")');
  assert.equal(available.configured,false);
  if(['6.0.84','6.0.85','6.0.86','6.0.87','6.0.88','6.0.89','6.0.90','6.0.91','6.0.92'].includes(app.getVersion())){
@@ -161,6 +164,7 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
   }
   if(!wasOpen)await js('Promise.resolve(MouseTest.action("ai")).then(()=>true)');
   await js('MouseFlush().then(()=>true)');
+ }
  }
  if(['6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83','6.0.84','6.0.85','6.0.86','6.0.87','6.0.88','6.0.89','6.0.90','6.0.91','6.0.92'].includes(app.getVersion())){
   // Verify the real non-interactive overlay on a clean test surface. No
@@ -497,7 +501,8 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
    if(['6.0.75','6.0.76','6.0.77','6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83','6.0.84','6.0.85','6.0.86','6.0.87','6.0.88','6.0.89','6.0.90','6.0.91','6.0.92'].includes(app.getVersion())){
     // The replacement renderer loaded while PrivateMode.busy was true.
     // It must get a fresh availability event, without a manual settings retry.
-    await until(()=>js('MouseTest.model.homeAccessEnabled===true&&MouseTest.model.homeAPIAvailable===true'),'Home automatically restored after leaving incognito');
+    await until(()=>js('MouseTest.model.homeAccessEnabled===true&&MouseTest.model.homeAPIAvailable==='+JSON.stringify(app.getVersion()!=='6.0.92')),'Home automatically restored after leaving incognito');
+    if(app.getVersion()==='6.0.92')assert.equal(await js('MouseTest.model.homeSideWebAvailable'),false);
     assert.equal((await js('MouseNative.homeAccess("state",{})')).phase,'off');
     console.log(app.getVersion()==='6.0.92'?'MOUSE_692_HOME_SWITCH_OK':app.getVersion()==='6.0.91'?'MOUSE_691_HOME_SWITCH_OK':app.getVersion()==='6.0.90'?'MOUSE_690_HOME_SWITCH_OK':app.getVersion()==='6.0.89'?'MOUSE_689_HOME_SWITCH_OK':app.getVersion()==='6.0.88'?'MOUSE_688_HOME_SWITCH_OK':app.getVersion()==='6.0.87'?'MOUSE_687_HOME_SWITCH_OK':app.getVersion()==='6.0.86'?'MOUSE_686_HOME_SWITCH_OK':app.getVersion()==='6.0.85'?'MOUSE_685_HOME_SWITCH_OK':app.getVersion()==='6.0.84'?'MOUSE_684_HOME_SWITCH_OK':app.getVersion()==='6.0.83'?'MOUSE_683_HOME_SWITCH_OK':app.getVersion()==='6.0.82'?'MOUSE_682_HOME_SWITCH_OK':app.getVersion()==='6.0.81'?'MOUSE_681_HOME_SWITCH_OK':app.getVersion()==='6.0.80'?'MOUSE_680_HOME_SWITCH_OK':app.getVersion()==='6.0.79'?'MOUSE_679_HOME_SWITCH_OK':app.getVersion()==='6.0.78'?'MOUSE_678_HOME_SWITCH_OK':app.getVersion()==='6.0.77'?'MOUSE_677_HOME_SWITCH_OK':app.getVersion()==='6.0.76'?'MOUSE_676_HOME_SWITCH_OK':'MOUSE_675_HOME_SWITCH_OK');
    }

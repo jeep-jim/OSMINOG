@@ -1,40 +1,34 @@
 # Mouse — рабочая сводка
 
-14.12.2026 KRAT. **Активная задача: основной Mouse 91 с Control, гостевым просмотром по ID и голосовым подключением Дома.** [Решение, причины, проверки и ограничения](docs/desktop/2026-12-14-mouse91-control.md). Владелец подтвердил вход в отдельный Test89; fullscreen сбрасывал вход, графики показали ошибку. Код 91 готовится на опубликованном Mac90 `122794300878394b1a8fcbdfb97f45c036af0160`; старые обычные AI-switches из90 не возвращать. Проверка обновления90→91 и публикация ещё впереди.
+## Активно: Mac92 — вернуть управление ChatGPT из 87
 
-Пароль и ключ ID1 привязаны14.12; повторный выпуск не нужен. Существующий verifier и issuer при обновлении сервера сохранять. Owner Control — отдельный сеанс внутри личного профиля. Гостевой просмотр — обычный Mouse ID с выданным правом, проверяемым каждым серверным запросом; без мутаций и без ключей владельца.
+14.12.2026 KRAT. Прямое решение владельца: вернуть рабочий путь ChatGPT → Mouse из 6.0.87; убрать независимые подключения других ИИ и экспериментальную оркестрацию. ChatGPT управляет разрешёнными окнами из окна 13. Другие ИИ остаются обычными сайтами. [Код, проверки и выпуск92](docs/desktop/2026-12-14-mouse92-chatgpt-restore.md).
 
-История65 и прежние ошибки: [задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). [Mac64](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [Windows64](docs/desktop/2026-12-07-windows64-parity.md), [Mac63](docs/desktop/2026-12-07-macos-input-correction-stability.md). Старые результаты не заменяют приёмку91.
+Эталон87 `e8a42bdb0d55753b353fbe7a0da48e41adc98f5a`; текущая база92 `b4baa1637c06eee0fc47db5c9b9577e27e0de3cd`, ветка `mouse/header92-restore`. Сняты API/Web/draft-пути контроллеров; сохранены scope, pairing/binding, согласие на управление, private/lock guards. Control91, профили/vault, снимки92 и локальный голос сохранены. Новые source/native/upgrade проверки и публикация ещё не завершены; 92 пока не объявлять доступной.
 
-## Android62 — опубликован
+Предыдущий run49250671335/1: native header/Control/room capture и90/91 updater PASS; signed-in91→92 FAIL на недоставленном первом клике тестовой формы. Исправляется готовность доверенного ввода, без отключения vault/keychain gates. Живые личные чаты и ChatGPT Voice не проверены этим CI.
 
-06.12.2026,23:41 KRAT: Android6.0.62/code662 опубликован; source21/21, подпись, signed661→662, весь publisher и сайт PASS. [Запись выпуска/APK/хеши/история](docs/desktop/2026-12-06-mouse662-android-publication.md), [audit](docs/desktop/evidence/mouse662-final-publication.json). Данные661 сохранены в AVD; полный public APK GET совпал с подписанными bytes. Release471349835, run47673021334/1. Mac61/Win56/Linux42/TV1.0.1 сохранены. Физические устройства не проверены; prerelease.
+## Последний опубликованный выпуск
 
-## Предыдущий опубликованный релиз60
+**14.12. [Mac91](docs/desktop/2026-12-14-mouse91-control.md) опубликован на сайте и через «Обновить».** Control ID1 в основном приложении: прежние пароль/ключ, личный ID2 сохраняется, fullscreen не закрывает панель. Гостевой просмотр по ID с запретом записи и отзывом. В Оркестрации13 убрана форма собеседника; голос открывает ChatGPT и копирует/подставляет код до подключения.
 
-[Задача60 и приёмка](docs/desktop/2026-12-04-mouse660-port-removal-glass-ui.md): Mac/Android6.0.60, code660; fixture661. Source `9641b69d560d044e3833b3259818e9432f78d31a`, [база поиска/глазика — PR241](https://github.com/jeep-jim/OSMINOG/pull/241). Порт удалён с десктопа, показ экрана — с Android; TV и files-only Flash сохранены. Source21, подпись, сайт и сохранение профиля — PASS в CI/AVD. Исходные failures в задаче; физическая приёмка не заявлена.
+Source `1a23ba367a62e8ce5e03a1b6e80b10335a3606ab` / run `49221671329/1` **SUCCESS**.
+Publisher `850aaeb0d1f3df9b4c75df92f2e9c7a453072b19` / run `49224562513/1` **SUCCESS**, 5/5 jobs; сайт/каталог/файлы проверены. [Аудит 13:26](docs/website/2026-11-22-mouse-black-launch.md). Сервер Control91 run `49212126274` **SUCCESS**, verifier сохранён.
+Native 90→91, профиль/vault, fullscreen, графики и guest/revoke PASS. Native refresh не наблюдался; отдельные server-тесты PASS. Микрофон + ChatGPT и графики рабочего ID1 требуют проверки.
+**Windows90 сохранён.** Его source/publisher и 89→90 — в [выпуске90](docs/desktop/2026-12-14-mouse90-window13.md). Другие каналы и старые пакеты сохранены.
 
-## Предыдущая публичная база59
+## Другие платформы и поручения
 
-Mac/Android6.0.59, TV1.0.1. [Хеши, подписи, проверки и исходные failures](docs/desktop/evidence/mouse659-final-publication.json). Старые пакеты и чужие каналы сохранять; CI/AVD не подтверждают физические устройства.
+Windows90 остаётся опубликованным: [выпуск90](docs/desktop/2026-12-14-mouse90-window13.md). Android68 TEST: [проверки](docs/desktop/evidence/mouse668-test-update-publication.json), source457342092a8aedd74d0f924004e9976ca800dcc2/run48719596818; физический телефон не проверен. Linux42 и TV1.0.1 сохранять. Текущий выпуск92 — только Mac.
 
-## Сохранённые поручения
-
-[Control, страны, поиск и экономика](docs/desktop/2026-12-04-mouse-control-countries-search.md).
-
-- Сайт без $3 опубликован: [PR240](https://github.com/jeep-jim/OSMINOG/pull/240), mergeaf7cce7, run47327400290 SUCCESS. 72 перевода; сейчас 5 комнат/12 окон, 18 комнат/Сыр обозначены разработкой. Public HTML/5 загрузок проверены, визуально — RU desktop/light. [Доказательства](docs/desktop/evidence/mouse-free-site-publication.json).
-- Подготовлены 12 вариантов поиска: прежние4 + Baidu/Naver/Seznam/Cốc Cốc/Ecosia/Brave/Yahoo US/Yahoo JP. Новые8 ID локальные, syncv1 сохранён. Android: 11 адаптеров подсказок проверены на fixture; YahooJP — ручной поиск; native preview ещё открыт. Глазик входа/регистрации: пароль скрыт по умолчанию, сохранение курсора, remask в фоне, FLAG_SECURE.
-- [Control в 91](docs/desktop/2026-12-14-mouse91-control.md) — Test89 проверен владельцем. Перенос90→91, сохранение fullscreen-входа, гостевой просмотр по ID. Каждый новый вход владельца с паролем и ключом. Оркестрация без формы собеседника; голосовой старт ChatGPT и локальная подстановка кода. Перевод всех сценариев на72 языка остаётся следующим поручением.
-- Новая вкладка: страна/категории/сайты; личные закладки и выбор поиска сохранять; детали в поручении выше.
-- Экономика: 5 бесплатных/18 максимум, до одной дополнительной комнаты в день; earned/purchased/admin Сыр отдельно, idempotency/day cap; рейтинг earned. Покупка в обход дневного ограничения не решена. Billing/18 комнат пока не работают.
-- Метрики: показывать подтверждённые данные со свежестью; отсутствие — «—».
+Сохранены задачи [Control/страны/поиск/экономика](docs/desktop/2026-12-04-mouse-control-countries-search.md), [интерфейс и данные65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md), [голос и72 языка](docs/desktop/voice-ru/README.md), [перевод](docs/desktop/2026-12-12-google-page-translation.md). История: [87](docs/desktop/2026-12-13-mouse87.md), [86](docs/desktop/2026-12-13-mouse86.md), [88](docs/desktop/2026-12-13-mouse88.md), [89](docs/desktop/2026-12-13-mouse89.md). Старые проверки не заменяют приёмку92.
 
 ## Постоянные правила
 
-Код/CI: `jeep-jim/OSMINOG`; каналы: `jeep-jim/OSMINOG-Releases`; сайт: `mouse.black`. АвтоЦену, её доступы/runtime/файлы не трогать. Свой `osminog` и `/opt/osminog`, без root/sudo/старых административных исключений. [Правила](desktop/AGENTS.md); последнее прямое поручение важнее истории.
+Код/CI `jeep-jim/OSMINOG`; каналы `jeep-jim/OSMINOG-Releases`; сайт `mouse.black`. АвтоЦена/доступы/runtime/файлы запрещены. Свои `osminog`, `/opt/osminog`; без root/sudo/старых исключений. [Правила](desktop/AGENTS.md); новое поручение важнее истории.
 
-Бренд Mouse; Дом → комнаты → окна. Сохранять custom names/IDs, профили, partitions/cookies, signers/packages/AppIDs/update paths. Технические Mac `Trader OS`/Windows `Mouse Browser` не переименовывать. Agent/Local MCP/терминал/модели/TileSearch/Wallet/Web3 удалены; сайты ИИ остаются. Маскот/очки/Dock без поручения не менять.
+Бренд Mouse; Дом → комнаты → окна. Сохранять custom names/IDs, профили, partitions/cookies, signers/packages/AppIDs/update paths. Тех. Mac `Trader OS`/Windows `Mouse Browser` не переименовывать. Agent/Local MCP/терминал/модели/TileSearch/Wallet/Web3 удалены; сайты ИИ остаются. Маскот/очки/Dock без поручения не менять.
 
-Flash: encrypted signaling/STUN/direct RTC без TURN/file relay; 100000000000B на передачу, не облачная квота. Не все NAT/firewall соединяются; неизмеренную скорость не обещать. Mouse ID необязателен; пароль аккаунта не сохранять; vault локальный. Sync≤2MiB: layout/комнаты/обычные URL/закладки/вид, без файлов/captures/history/downloads/cookies/паролей/auth callbacks. Account profiles раздельные; logout — чистый гость; формы сохранять. Capture opt-in/default off, private/lock guards.
+Flash: encrypted signaling/STUN/direct RTC без TURN/file relay; 100000000000B/передача, не облачная квота. NAT/firewall не универсальны; скорость по замерам. Mouse ID необязателен; пароль аккаунта не сохранять; vault локальный. Sync≤2MiB: layout/комнаты/обычные URL/закладки/вид, без файлов/captures/history/downloads/cookies/паролей/auth callbacks. Раздельные профили; logout — чистый гость; формы сохранять. Capture opt-in/default off, private/lock guards.
 
-Mac ad-hoc: нет Developer ID/notarization/Touch ID entitlement. Защиту ОС/sandbox не отключать. VIDAA-сайт/Store/CSP не возвращать. TV APK для Android/Google TV; DLNA для поддерживаемых прямых media URL. Совместимость с физическим Hisense не подтверждена. История и исходные FAILURE остаются в Git и адресных задачах.
+Mac ad-hoc без Developer ID/notarization/Touch ID entitlement. Защита ОС/sandbox обязательна. VIDAA-сайт/Store/CSP не возвращать. TV APK Android/Google TV; DLNA поддерживаемые прямые media URL. Физические устройства принимаются отдельно. История/FAILURE в Git/задачах.

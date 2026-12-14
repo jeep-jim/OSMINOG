@@ -198,8 +198,8 @@ jobs:
               raise RuntimeError('Missing or ambiguous installed grid receipt')
           if result.stdout.splitlines().count('MOUSE_692_HOME_SWITCH_OK') != 1:
               raise RuntimeError('Missing or ambiguous installed Home switch receipt')
-          if result.stdout.splitlines().count('MOUSE_692_LOCAL_PLAN_OK') != 1:
-              raise RuntimeError('Missing or ambiguous direct ChatGPT startup')
+          if result.stdout.splitlines().count('MOUSE_692_CHATGPT_ONLY_OK') != 1:
+              raise RuntimeError('Missing or ambiguous ChatGPT-only controller and pairing receipt')
           if result.stdout.splitlines().count('MOUSE_692_SESSION_CONSENT_OK') != 1:
               raise RuntimeError('Missing or ambiguous installed session consent receipt')
           if result.stdout.splitlines().count('MOUSE_692_MASCOT_OK') != 1:
@@ -220,7 +220,7 @@ jobs:
               'privateMarker': 'MOUSE_692_PRIVATE_OK', 'gridMarker': 'MOUSE_692_GRID_OK',
               'homeSwitchMarker': 'MOUSE_692_HOME_SWITCH_OK',
               'sessionConsentMarker': 'MOUSE_692_SESSION_CONSENT_OK',
-              'localPlanMarker': 'MOUSE_692_LOCAL_PLAN_OK',
+              'chatGPTOnlyMarker': 'MOUSE_692_CHATGPT_ONLY_OK',
               'permissionsMarker': 'MOUSE_692_PERMISSIONS_OK',
               'mascotMarker': 'MOUSE_692_MASCOT_OK',
               'passed': True, 'physicalUserDeviceVerified': False,

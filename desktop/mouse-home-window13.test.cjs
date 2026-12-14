@@ -1,6 +1,7 @@
 'use strict';
-// Synthetic sites only. Exercise the real trusted IPC, native scope, runner
-// and isolated editor. No provider API, connector enrollment or live chats.
+// Synthetic sites only. Verify the retired controller paths cannot read or
+// insert anything into ordinary AI pages. ChatGPT MCP grant tests live in
+// mouse-home-access.test.cjs; this test uses no personal chats or network.
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {EventEmitter}=require('node:events');
@@ -104,7 +105,8 @@ async function fixture(t,host,name){
  let handle;
  const electron={powerMonitor,ipcMain:{handle:(_channel,fn)=>{handle=fn;},removeHandler(){}},
   dialog:{showMessageBox:()=>assert.fail('Read-only task requested control consent')}};
- const service=install({browser,win,electron,webAvailable:true,available:()=>true,
+ const service=install({browser,win,electron,webAvailable:true,apiAvailable:true,available:()=>true,
+  transport:()=>assert.fail('A non-ChatGPT source cannot start a connector poller'),
   trusted:event=>assert.equal(event,win),createProvider:()=>assert.fail('Unexpected provider API')});
  t.after(async()=>{service.dispose();await page.close();});
  const request=(action,options={})=>handle(win,action,{aiId:'chat',locale:'ru',...options});
@@ -113,63 +115,48 @@ async function fixture(t,host,name){
  return {page,bank,browser,chat,reads,states,request,enable,ask,handle,win,setRead:fn=>{read=fn;}};
 }
 
-test('90 window 13 DeepSeek, Alice and Google ask through trusted IPC; selected data and drafts remain scoped',browserTest,async t=>{
+test('92 other AI pages reject retired controller routes without reading Home or replacing a draft',browserTest,async t=>{
  const host=await openBrowser(t);
  for(const name of Object.keys(cases))await t.test(name,async sub=>{
   const f=await fixture(sub,host,name);
-  const available=await f.request('available');assert.equal(available.configured,false);assert.equal(available.sideWeb,true);
+  const available=await f.request('available');
+  assert.equal(available.configured,true);assert.equal(available.sideWeb,false);assert.equal(available.api,false);
   assert.throws(()=>f.handle({},'enableWeb',{aiId:'chat',scope:'selected',ids:['selected'],control:false}));
-  for(const op of ['list','grant'])assert.deepEqual(f.request('orchestra',{op,id:'chat',share:true,scope:'home'}),{phase:'off'});
-  assert.equal(await f.page.evaluate(()=>sent.length),0);assert.deepEqual(f.reads,[]);
-  const connected=f.enable();assert.equal(connected.phase,'connected',JSON.stringify(connected));assert.equal(connected.web,true);
-  assert.equal(f.request('state').phase,'connected');
-  assert.equal(await f.page.evaluate(()=>sent.length),0);assert.deepEqual(f.reads,[]);
-  const result=await within(f.ask());
-  assert.equal(result.phase,'connected');assert.equal(result.task?.phase,'done',JSON.stringify(result));
-  assert.equal(result.task.answer,'В выбранной доске готова выставка.');
-  const prompts=await f.page.evaluate(()=>sent);assert.equal(prompts.length,2);assert.deepEqual(f.reads,['selected']);
-  assert.match(prompts[0],/w1 · .*Выбранная доска.*selected\.example/);assert.doesNotMatch(prompts[0],/готова выставка/);
-  assert.match(prompts[1],/готова выставка/);
-  for(const prompt of prompts)assert.doesNotMatch(prompt,/hidden\.example|Скрытая доска|private-query|privateValue|Receiver itself|"mouse"\s*:|"action"\s*:/);
-  const hub=f.request('hub-state');assert.ok(hub.activity.some(row=>row.label==='Ответ ИИ получен'&&row.phase==='done'));
-  assert.doesNotMatch(JSON.stringify(hub.activity),/готова выставка|privateValue|selected\.example/);
   const draft='Мой незавершённый черновик';await f.page.locator('textarea').fill(draft);
-  const blocked=await within(f.ask());assert.equal(blocked.task?.phase,'error',JSON.stringify(blocked));
-  assert.equal(await f.page.locator('textarea').inputValue(),draft);
-  assert.deepEqual(await f.page.evaluate(()=>sent),prompts);assert.deepEqual(f.reads,['selected']);
-  assert.equal(f.request('disable').phase,'off');await f.page.locator('textarea').fill('');
-  assert.equal((await f.ask()).phase,'off');assert.deepEqual(await f.page.evaluate(()=>sent),prompts);
+  for(const action of ['enable','enableWeb','askWeb','enableAPI','askAPI','draft-list','draft-prepare','draft-insert','draft-act',
+   'plan-accounts','plan-login','plan-models','select-peer','start-peer']){
+   const rejected=await within(f.request(action,{scope:'selected',ids:['selected'],control:true,
+    mode:'session',unlimited:true,provider:'deepseek',text:'Прочитай выбранную доску'}));
+   assert.equal(rejected.phase,'error',action+' '+JSON.stringify(rejected));
+   assert.equal(f.request('state').phase,'off');
+   assert.equal(await f.page.locator('textarea').inputValue(),draft);
+   assert.equal(await f.page.evaluate(()=>sent.length),0);assert.deepEqual(f.reads,[]);
+  }
+  for(const op of ['list','grant','shareWindows','task'])assert.deepEqual(f.request('orchestra',{op,id:'chat',share:true,scope:'home'}),{phase:'off'});
+  const hub=f.request('hub-state');assert.deepEqual(hub.activity,[]);
+  assert.ok(!f.states.some(state=>['waiting','confirm','connected','reading'].includes(state.phase)));
  });
 });
 
-test('90 ordinary main windows cannot enable web access and legacy orchestra is inert',browserTest,async t=>{
+test('92 ordinary main windows cannot become a controller through legacy IPC',browserTest,async t=>{
  const host=await openBrowser(t),f=await fixture(t,host,'DeepSeek');
  f.chat.lane='main';f.bank.current().layout.slots.p1='chat';
- const rejected=f.enable();assert.equal(rejected.phase,'error');assert.equal(f.request('state').phase,'off');
+ for(const action of ['enable','enableWeb','enableAPI']){
+  const rejected=await f.request(action,{scope:'home',control:true});assert.equal(rejected.phase,'error');
+ }
+ assert.equal(f.request('state').phase,'off');
  for(const op of ['list','grant','shareWindows','task'])assert.deepEqual(f.request('orchestra',{op,id:'chat',share:true,scope:'home'}),{phase:'off'});
- assert.equal((await f.ask()).phase,'off');assert.equal(await f.page.evaluate(()=>sent.length),0);assert.deepEqual(f.reads,[]);
+ assert.equal((await f.ask()).phase,'error');assert.equal(await f.page.evaluate(()=>sent.length),0);assert.deepEqual(f.reads,[]);
 });
 
-test('90 revocation or source navigation prevents a late read from returning to the sidebar chat',browserTest,async t=>{
- const host=await openBrowser(t);
- for(const mode of ['disable','navigate'])await t.test(mode,async sub=>{
-  const f=await fixture(sub,host,'DeepSeek');
-  const started=Promise.withResolvers(),pending=Promise.withResolvers();
-  f.setRead(()=>{started.resolve();return pending.promise;});
-  assert.equal(f.enable().phase,'connected');
-  const job=f.ask();await within(started.promise);
-  assert.equal(await f.page.evaluate(()=>sent.length),1);assert.deepEqual(f.reads,['selected']);
-  if(mode==='disable')assert.equal(f.request('disable').phase,'off');
-  else{
-   await f.page.evaluate(()=>history.pushState({},'',location.pathname+'-changed'));
-   f.chat.siteColorDocument=f.page.url();f.chat.navigationEpoch++;
-   f.chat.view.webContents.emit('did-start-navigation',{isMainFrame:true,isSameDocument:true,url:f.page.url()});
-  }
-  pending.resolve({text:'Never deliver this late private content',truncated:false});
-  const result=await within(job);assert.equal(result.phase,'off');assert.equal(f.request('state').phase,'off');
-  assert.equal(await f.page.evaluate(()=>sent.length),1);
-  assert.doesNotMatch(JSON.stringify(await f.page.evaluate(()=>sent)),/late private content/);
-  assert.ok(!f.states.some(state=>state.task?.phase==='done'));
-  assert.equal((await f.ask()).phase,'off');assert.deepEqual(f.reads,['selected']);
- });
+test('92 navigation never reactivates a retired controller or sends its page any data',browserTest,async t=>{
+ const host=await openBrowser(t),f=await fixture(t,host,'DeepSeek');
+ assert.equal(f.enable().phase,'error');assert.equal(f.request('disable').phase,'off');
+ await f.page.evaluate(()=>history.pushState({},'',location.pathname+'-changed'));
+ f.chat.siteColorDocument=f.page.url();f.chat.navigationEpoch++;
+ f.chat.view.webContents.emit('did-start-navigation',{isMainFrame:true,isSameDocument:true,url:f.page.url()});
+ assert.equal(f.enable().phase,'error');assert.equal((await f.ask()).phase,'error');
+ assert.equal(f.request('state').phase,'off');assert.deepEqual(f.reads,[]);
+ assert.equal(await f.page.evaluate(()=>sent.length),0);
+ assert.ok(!f.states.some(state=>state.task?.phase==='done'));
 });

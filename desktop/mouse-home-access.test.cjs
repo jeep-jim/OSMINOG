@@ -87,12 +87,12 @@ test('public update has no default connector, ignores arbitrary sites and never 
  let writes=0,calls=0,handle;
  browser.session.fetch=()=>{calls++;throw Error('Unexpected network access');};
  const service=install({electron:{powerMonitor:new EventEmitter(),ipcMain:{handle:(_,fn)=>{handle=fn;},removeHandler:()=>{}}},
-  win,browser,trusted:e=>assert.equal(e,win),available:()=>true,store:{get:async key=>({[key]:fake}),set:async()=>{writes++;}}});
+  win,browser,trusted:e=>assert.equal(e,win),available:()=>true,store:{get:async()=>({mouseHomeConnectorOrigin:fake}),set:async()=>{writes++;}}});
  try{
   for(const wc of [chat,page]){
    wc.getURL=()=>fake;wc.emit('did-navigate',{},fake,200);
   }
-  assert.deepEqual(await handle(win,'available'),{configured:false});
+  assert.deepEqual(await handle(win,'available'),{configured:false,api:false,sideWeb:false,enabled:true});
   for(const action of ['state','setup','enable'])assert.deepEqual(await handle(win,action,opts),{phase:'off'});
   assert.equal(writes,0);assert.equal(calls,0);
  }finally{service.dispose();}
@@ -209,41 +209,42 @@ test('the Mac approval is single-use, opt-in and lost on navigation, cancellatio
  }
 });
 
-test('direct API session is independent of the web connector, key is never echoed, revoked on closing the receiver',async()=>{
+test('92 obsolete API, web and draft entry points cannot grant independent control or expose a credential',async()=>{
  for(const id of ['','ai']){
   const {browser,bank,chat}=fixture();
   const events=[],key='fixture-private-credential';
   const win=Object.assign(new EventEmitter(),{isDestroyed:()=>false,webContents:Object.assign(new EventEmitter(),{isDestroyed:()=>false,send:(_n,data)=>events.push(data)})});
-  let handle,integration,calls=0;
+  let handle;
+  browser.session.fetch=()=>assert.fail('An obsolete controller attempted network access');
   const electron={powerMonitor:new EventEmitter(),ipcMain:{handle:(_,fn)=>{handle=fn;},removeHandler(){}}};
-  const service=install({electron,win,browser,trusted:e=>assert.equal(e,win),available:()=>true,apiAvailable:true,
-   createProvider:config=>{
-    assert.equal(config.key,key);assert.equal(config.control,false);integration=config;
-    return {async send(){calls++;return (await config.invoke('list_windows',{})).text;}};
-   }});
+  // Old renderer/configuration flags cannot restore a removed native path.
+  const service=install({electron,win,browser,trusted:e=>assert.equal(e,win),available:()=>true,apiAvailable:true,webAvailable:true,
+   createProvider:()=>assert.fail('An independent provider was created')});
   try{
-   assert.deepEqual(await handle(win,'available'),{configured:false,api:true});
-   assert.equal(handle(win,'enable',opts).phase,'off');
-   chat.getURL=()=> 'https://chat.deepseek.com/a/chat/s/fixture';
+   assert.deepEqual(await handle(win,'available'),{configured:false,api:false,sideWeb:false});
    bank.current().layout.aiId=id;
-   const result=handle(win,'enableAPI',{aiId:id,key,scope:'room',provider:'deepseek'});
-   assert.equal(result.phase,'connected');assert.equal(result.api,true);
-   assert.equal(calls,0);
-   assert.equal((await integration.invoke('connect_mouse',{})).failed,true);
-   assert.equal((await integration.invoke('act_on_window',{action:'reload',window:'w1'})).failed,true);
-   assert.match((await handle(win,'askAPI',{aiId:id,text:'List'})).answer,/example.org/);
-   assert.equal(calls,1);
-   assert.ok(!JSON.stringify([...events,result]).includes(key));
-   bank.current().layout.aiOpen=false;
-   assert.equal((await integration.invoke('list_windows',{})).failed,true);
-   assert.equal(handle(win,'state').phase,'off');
-   assert.equal(integration.signal.aborted,true);
-   assert.equal(events.at(-1).api,true);
+   for(const [provider,url] of [
+    ['chatgpt','https://chatgpt.com/c/source'],['openai','https://chatgpt.com/c/source'],
+    ['deepseek','https://chat.deepseek.com/a/chat/s/fixture'],['claude','https://claude.ai/chat/fixture'],
+    ['gemini','https://gemini.google.com/app/fixture'],['alice','https://alice.yandex.ru/chat/fixture'],
+    ['google','https://www.google.com/search?q=test&udm=50']
+   ]){
+    chat.getURL=()=>url;
+    const options={...opts,aiId:id,key,provider,receiver:url,text:'Read the selected window'};
+    for(const action of ['enableAPI','askAPI','enableWeb','askWeb','draft-list','draft-prepare','draft-insert','draft-act','draft-stop']){
+     const result=await handle(win,action,options);
+     assert.equal(result.phase,'error',provider+' '+action);assert.match(result.error,/ChatGPT/);
+     assert.equal(result.windows,undefined);assert.equal(result.preview,undefined);assert.equal(result.answer,undefined);
+     assert.ok(!JSON.stringify(result).includes(key));
+    }
+    assert.deepEqual(handle(win,'state'),{phase:'off'});
+   }
+   assert.deepEqual(events,[]);
   }finally{service.dispose();}
  }
 });
 
-for(const mode of ['each','timed','session'])test('Home binds the DeepSeek sender, draft and approval mode '+mode,async()=>{
+for(const mode of ['each','timed','session'])test('paired ChatGPT controls a DeepSeek target with scoped input, send and approval mode '+mode,async()=>{
  const {browser,page}=fixture();
  const pageURL='https://chat.deepseek.com/a/chat/s/test-deepseek';
  browser.tabs.get('first').siteColorDocument=pageURL;
@@ -524,7 +525,7 @@ function homeSettings(t,{data={},get,set,configured=true,createProvider,accounts
  return Object.assign(f,{events,writes,powerMonitor,service,call:(action,args)=>handle(win,action,args),
   toggle:enabled=>handle(win,'set-enabled',{enabled}),untrusted:()=>handle({},'set-enabled',{enabled:false})});
 }
-const readyHome={configured:true,api:true,enabled:true,sideWeb:true},disabledHome={...readyHome,enabled:false};
+const readyHome={configured:true,api:false,enabled:true,sideWeb:false},disabledHome={...readyHome,enabled:false};
 const unavailableHome={configured:false,api:false,sideWeb:false};
 
 test('Home preference is local, trusted, enabled by default and separate from personal enrollment',async t=>{
@@ -606,23 +607,24 @@ test('slow earlier enable cannot reverse a later disable',async t=>{
  assert.ok(!f.events.some(e=>e.enabled===true));
 });
 
-test('Home off aborts API replies, clears drafts and never reuses them after enabling again',async t=>{
- let provider;
- const delayed=Promise.withResolvers();
- const f=homeSettings(t,{createProvider:config=>{provider=config;return {send:()=>delayed.promise};}});
+test('Home off drops an in-flight MCP read and never restores the old connection when enabled again',async t=>{
+ const f=homeSettings(t),started=Promise.withResolvers(),delayed=Promise.withResolvers();
  await f.call('available');
- assert.equal(f.call('enableAPI',{...opts,key:'fixture',provider:'openai'}).phase,'connected');
- const result=f.call('askAPI',{aiId:'ai',text:'Test'});
- const disabled=f.toggle(false);assert.ok(provider.signal.aborted);
- delayed.resolve('late reply');assert.equal((await result).answer,undefined);
+ assert.equal(f.call('enable',opts).phase,'waiting');
+ const bridge=f.access;
+ const code=(await bridge.run({name:'connect_mouse',binding:a})).text.match(/\d{6}/)[0];
+ assert.equal(f.call('confirm',{aiId:'ai',code}).phase,'connected');
+ f.page.executeJavaScriptInIsolatedWorld=()=>{started.resolve();return delayed.promise;};
+ const result=bridge.run({name:'read_window',binding:a,args:{window:'w1'}});
+ await started.promise;
+ const disabled=f.toggle(false);assert.ok(f.signal.aborted);
+ delayed.resolve({text:'Late private content',truncated:false});
+ const reply=await result;assert.equal(reply.failed,true);assert.doesNotMatch(reply.text,/Late private content/);
  await disabled;await f.toggle(true);
- const draft=await f.call('draft-prepare',{...opts,receiver:f.chat.getURL()});
- assert.ok(draft.preview);
- let inserted=0;f.chat.executeJavaScriptInIsolatedWorld=async()=>{inserted++;return true;};
- const cursor=f.events.length;
- await f.toggle(false);assert.ok(f.events.slice(cursor).some(e=>e.draft&&e.clear));
- await f.toggle(true);
- assert.ok((await f.call('draft-insert',opts)).error);assert.equal(inserted,0);
+ assert.equal(f.call('state').phase,'off');assert.equal((await bridge.run({name:'list_windows',binding:a})).failed,true);
+ assert.equal(f.call('enable',opts).phase,'waiting');
+ assert.equal((await f.access.run({name:'list_windows',binding:a})).failed,true);
+ assert.equal(f.call('state').phase,'waiting');
 });
 
 test('Home off ends an unlimited conversation and drops its pending answer',async t=>{
@@ -679,49 +681,22 @@ test('session never spreads from arguments, titles, a different chat or a previo
  }
 });
 
-test('77 direct plan uses only declared OpenAI endpoints after a local login and a separate lease; never the web relay', async t=>{
- const response=output=>new Response('data: '+JSON.stringify({type:'response.completed',response:{status:'completed',output}})+'\r\n\r\n',
-   {headers:{'Content-Type':'text/event-stream; charset=utf-8'}});
- const calls=[],keys=[],secret='test-bearer-is-local';
- const accounts={cancel(){},list:async()=>[{id:'profile-A',label:'test',connected:true}],
-  token:async id=>{keys.push(id);return secret;}};
- const f=homeSettings(t,{accounts,configured:false});
- const before=await f.call('available');assert.equal(before.configured,false);
- const orig=global.fetch;
- t.after(()=>{global.fetch=orig;});
- global.fetch=async(url,opts)=>{
-  assert.equal(opts.headers.Authorization,'Bearer '+secret);assert.equal(opts.credentials,'omit');
-  assert.equal(opts.redirect,'error');calls.push(url);
-  if(calls.length===1)return Response.json({models:[{slug:'visible',display_name:'Plan',visibility:'list'},{slug:'hidden',visibility:'hide'}]});
-  const body=JSON.parse(opts.body);
-  assert.equal(body.stream,true);assert.equal(body.store,false);
-  assert.equal(opts.body.includes(secret),false);
-  assert.equal(body.model,'visible');assert.equal(body.tools[0].type,'namespace');
-  assert.equal(body.tools[0].name,'mouse');assert.equal(body.tools[0].tools.length,3);
-  assert.equal(body.input.some(x=>x.role==='system'),false);
-  if(calls.length===2)return response([{type:'function_call',namespace:'mouse',name:'list_windows',arguments:'{}',call_id:'req1'}]);
-  assert.equal(body.input.at(-1).type,'function_call_output');assert.match(body.input.at(-1).output,/example.org/);
-  assert.doesNotMatch(body.input.at(-1).output,/example.com/);
-  return response([{type:'message',role:'assistant',content:[{type:'output_text',text:'Открыто первое окно.'}]}]);
- };
- const auth={aiId:'ai',id:'profile-A'};
- const input={...opts,provider:'chatgpt',account:auth.id,model:'visible'};
- assert.equal(f.call('enableAPI',input).phase,'error');
- assert.equal((await f.call('plan-accounts',auth)).accounts[0].id,auth.id);
- assert.deepEqual(calls,[]);
- assert.deepEqual((await f.call('plan-models',auth)).models,[{id:'visible',label:'Plan'}]);
- assert.equal(f.call('enableAPI',{...input,account:'other'}).phase,'error');
- assert.equal(f.call('enableAPI',{...input,model:'hidden'}).phase,'error');
- assert.equal(f.call('enableAPI',input).phase,'connected');
- assert.equal(calls.length,1);
- assert.deepEqual(await f.call('askAPI',{aiId:'ai',text:'Назови окно'}),{answer:'Открыто первое окно.'});
- assert.deepEqual(calls,['models','responses','responses'].map(path=>'https://api.openai.com/v1/'+path));
- assert.deepEqual(keys,[auth.id,auth.id]);assert.equal(f.access,undefined);
- assert.ok(!JSON.stringify(f.events).includes(secret));
- f.powerMonitor.emit('lock-screen');
+test('92 saved plan or orchestration preferences cannot load an account, start a controller or alter the local profile',async t=>{
+ const data={mouseHomeEnabled:true,mouseHomePeerV1:{id:'first',site:'chat.deepseek.com',roomId:'old-room'}};
+ const saved=structuredClone(data);
+ const unexpected=()=>assert.fail('A removed account/provider path was called');
+ const accounts={cancel:unexpected,list:unexpected,login:unexpected,logout:unexpected,token:unexpected};
+ const f=homeSettings(t,{data,accounts,configured:false,createProvider:unexpected});
+ f.browser.session.fetch=unexpected;
+ assert.deepEqual(await f.call('available'),{...readyHome,configured:false});
+ for(const action of ['plan-login','plan-logout','plan-accounts','plan-models','plan-usage','plan-cancel','select-peer','start-peer']){
+  const result=await f.call(action,{aiId:'ai',id:'profile-A',topic:'Continue',locale:'en'});
+  assert.equal(result.phase,'error');assert.match(result.error,/Mouse connector.*ChatGPT/);
+  assert.equal(result.accounts,undefined);assert.equal(result.models,undefined);
+ }
+ assert.deepEqual(f.call('orchestra',{op:'grant',id:'ai',scope:'home'}),{phase:'off'});
+ assert.deepEqual(data,saved);assert.deepEqual(f.writes,[]);assert.equal(f.access,undefined);
  assert.equal(f.call('state').phase,'off');
- assert.equal((await f.call('askAPI',{aiId:'ai',text:'test'})).answer,undefined);
- assert.equal(calls.length,3);
 });
 
 test('78 ending or interrupting only the conversation preserves the exact grant and deadline, never retries',async t=>{
@@ -1019,22 +994,6 @@ test('81 Chromium paired pilot transfers only a new inbound text and only the ma
   });
 
 
-test('82 a retry is a visible result, not a second sign-in, and model failure rereads the account without another login', async t=>{
- let attempts=0,connected=true;
- const accounts={cancel(){},list:async()=>[{id:'profile-A',label:'test',connected,signedIn:connected}],
-  login:async(id,signal,valid)=>{assert.ok(valid());attempts++;throw Object.assign(Error('test'),{code:'retry'});},
-  token:async()=>{throw Error('no model service');}};
- const f=homeSettings(t,{accounts,configured:false}),opts={aiId:'ai',id:'profile-A'};
- await f.call('available');
- const retry=await f.call('plan-login',opts);
- assert.equal(retry.retry,true);assert.match(retry.error,/завершить вход/);
- const load=await f.call('plan-models',opts);
- assert.match(load.error,/список моделей/);assert.equal(load.accounts[0].connected,true);
- connected=false;
- const expired=await f.call('plan-models',opts);
- assert.match(expired.error,/подтвердить доступ/);assert.equal(expired.accounts[0].connected,false);
- assert.equal(attempts,1);assert.equal((await f.call('state',opts)).phase,'off');
-});
 
 test('86 picker and auto-replies follow the chosen messenger and in-scope peer, then stop on a Chinese opt-out',async t=>{
  for(const host of ['wx.qq.com','web.wechat.com','web.whatsapp.com','chat.example.org']){
@@ -1055,18 +1014,37 @@ test('86 picker and auto-replies follow the chosen messenger and in-scope peer, 
 });
 
 
-test('90 ordinary Google search explains AI Mode and grants no access',t=>{
- const f=fixture();f.chat.getURL=()=> 'https://www.google.com/search?q=weather';
- const win=Object.assign(new EventEmitter(),{isDestroyed:()=>false,webContents:Object.assign(new EventEmitter(),{isDestroyed:()=>false,send(){}})});
- let request;
- const service=install({electron:{powerMonitor:new EventEmitter(),ipcMain:{handle:(_,fn)=>{request=fn;},removeHandler(){}}},
-  browser:f.browser,win,trusted:event=>assert.equal(event,win),available:()=>true,webAvailable:true});
- t.after(()=>service.dispose());
- for(const locale of ['ru','en']){
-  const result=request(win,'enableWeb',{...opts,control:false,locale});
-  assert.equal(result.phase,'error');assert.match(result.error,locale==='ru'?/Google в режиме ИИ/:/Google AI Mode/);
-  assert.equal(request(win,'state',opts).phase,'off');
+test('92 only the live ChatGPT conversation in window 13 can begin the original paired MCP flow',async t=>{
+ const f=homeSettings(t);await f.call('available');
+ for(const url of ['https://chat.deepseek.com/a/chat/s/source','https://claude.ai/chat/source',
+  'https://gemini.google.com/app/source','https://alice.yandex.ru/chat/source',
+  'https://www.google.com/search?q=test','https://www.google.com/search?q=test&udm=50',
+  'https://example.org/c/source','https://chatgpt.com/','https://chatgpt.com.evil.example/c/source',
+  'https://user@chatgpt.com/c/source','https://chatgpt.com:8443/c/source']){
+  f.chat.getURL=()=>url;
+  for(const locale of ['ru','en']){
+   const denied=f.call('enable',{...opts,control:true,locale});
+   assert.equal(denied.phase,'error',url);assert.match(denied.error,/ChatGPT/);
+   assert.equal(f.call('state').phase,'off');assert.equal(f.access,undefined);
+  }
  }
+ f.chat.getURL=()=> 'https://chatgpt.com/c/source';
+ const tab=f.browser.tabs.get('ai');tab.lane='main';
+ assert.equal(f.call('enable',opts).phase,'error');assert.equal(f.access,undefined);
+ tab.lane='side';f.bank.current().layout.aiId='';
+ assert.equal(f.call('enable',{...opts,aiId:''}).phase,'error');assert.equal(f.access,undefined);
+ f.bank.current().layout.aiId='ai';
+ const initial=f.call('enable',{...opts,control:true,mode:'session',unlimited:true});
+ assert.equal(initial.phase,'waiting');assert.equal(initial.control,true);assert.equal(initial.mode,'session');
+ assert.equal((await f.access.run({name:'list_windows',binding:a})).failed,true);
+ const code=(await f.access.run({name:'connect_mouse',binding:a})).text.match(/\d{6}/)[0];
+ assert.equal(f.call('confirm',{aiId:'ai',code}).phase,'connected');
+ const listing=await f.access.run({name:'list_windows',binding:a});
+ assert.equal(listing.failed,false);assert.match(listing.text,/example.org/);assert.doesNotMatch(listing.text,/example.com/);
+ // An obsolete UI action cannot replace or enlarge the existing native grant.
+ assert.equal(f.call('enableWeb',{aiId:'ai',scope:'home',control:true}).phase,'error');
+ assert.equal(f.call('state').phase,'connected');assert.equal(f.call('state').scope,'selected');
+ assert.equal((await f.access.run({name:'read_window',binding:b,args:{window:'w1'}})).failed,true);
 });
 
 test('an explicit local voice connection preserves an existing grant and never grants on wake or invalid context',async()=>{

@@ -412,7 +412,7 @@
   m.aiFolded=null;m.aiOpen=true;renderAISites();applySide();save('ai-panel');
   if(!aiPanel.revealHome()){
    $('#ai-select').focus();
-   setStatus(m.locale==='en'?'Choose an AI service at the top of the panel.':'Выберите сервис ИИ вверху панели.');
+   setStatus(m.locale==='en'?'Choose ChatGPT at the top of the panel.':'Выберите ChatGPT вверху панели.');
   }
  }
  function syncAIIcon(){

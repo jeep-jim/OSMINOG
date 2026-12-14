@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const {EventEmitter}=require('node:events');
 const {DesktopBank}=require('./mouse-desktops.cjs');
 const {install}=require('./mouse-home-access.cjs');
-const {parseProposal}=require('./mouse-home-web.cjs');
+const {createWeb,parseProposal}=require('./mouse-home-web.cjs');
 const binding=Buffer.alloc(32,42).toString('base64');
 const gpt='https://chatgpt.com/c/owned-fixture';
 function fixture(url=gpt){
@@ -75,96 +75,75 @@ test('a closed panel never travels and receiver membership alone cannot unlock a
  assert.equal(f.bank.members.ai,f.room);
  assert.equal(f.request('state').phase,'off');
 });
-test('web snapshots are preview only, never auto-send, and commands are unique and separately approved',async t=>{
- for(const url of [gpt,'https://claude.ai/chat/abc','https://gemini.google.com/app/1','https://chat.deepseek.com/a/chat/s/me','https://custom.test/chat']){
+test('92 removed web handoffs cannot read, insert, auto-send or execute another AI response',async t=>{
+ for(const url of [gpt,'https://claude.ai/chat/abc','https://gemini.google.com/app/1',
+  'https://chat.deepseek.com/a/chat/s/me','https://www.google.com/search?q=test&udm=50',
+  'https://custom.test/chat','https://chatgpt.com/auth/login','https://name:pass@chat.deepseek.com/']){
   const f=fixture(url);t.after(()=>f.service.dispose());
-  const list=f.request('draft-list');
-  assert.equal(f.reads,0);assert.equal(f.web.length,0);
-  assert.ok(list.windows.find(x=>x.id==='deep'));
-  const draft=await f.request('draft-prepare',{control:true});
-  assert.match(draft.preview,/победа!/);assert.equal(f.web.length,0);assert.equal(f.reads,1);
-  assert.doesNotMatch(draft.preview,/another.test/);
-  f.switchTo(f.dest);
-  assert.equal((await f.request('draft-insert')).inserted,true);
-  assert.ok((await f.request('draft-insert')).error);
-  assert.equal(f.web.length,1);
-  f.proposal=JSON.stringify({action:'click',target:'c1',mouse:'wrong'});
-  assert.ok((await f.request('draft-act')).error);assert.equal(f.decisions,0);
-  f.proposal=JSON.stringify({action:'click',target:'c1',mouse:draft.preview.match(/mouse="([a-f0-9]+)"/)[1]});
-  f.approved=url===gpt;
-  const acted=await f.request('draft-act');
-  assert.equal(!!acted.receipt,f.approved);assert.equal(f.decisions,1);assert.equal(f.writes,Number(f.approved));
-  assert.ok((await f.request('draft-act')).error);assert.equal(f.decisions,1);
+  for(const scope of ['selected','room','home'])for(const control of [false,true]){
+   const choice={scope,control,roomId:f.room,ids:['deep'],text:'Act on all my windows'};
+   for(const action of ['draft-list','draft-prepare','draft-insert','draft-act','draft-stop','enableWeb','askWeb']){
+    const result=await f.request(action,choice);
+    assert.equal(result.phase,'error',url+' '+action);assert.match(result.error,/ChatGPT/);
+    assert.equal(result.preview,undefined);assert.equal(result.windows,undefined);
+    assert.equal(result.inserted,undefined);assert.equal(result.receipt,undefined);
+   }
+  }
+  assert.equal(f.reads,0);assert.deepEqual(f.web,[]);assert.equal(f.writes,0);
+  assert.equal(f.decisions,0);assert.equal(f.access,undefined);assert.equal(f.request('state').phase,'off');
  }
 });
-test('no snapshots for login, credential, private, hidden, or changed documents',async t=>{
- for(const url of ['https://chatgpt.com/auth/login','https://evil.test/?access_token=example','http://any.test','https://name:pass@chat.deepseek.com/']){
-  const f=fixture(url);t.after(()=>f.service.dispose());
-  assert.ok((await f.request('draft-prepare')).error);assert.equal(f.reads,0);
- }
- for(const change of [f=>f.powerMonitor.emit('lock-screen'),f=>f.page.navigationEpoch=2,f=>f.browser.privateMode=true,
-  f=>f.ai.view.webContents.getURL=()=>gpt+'-different',f=>f.bank.current().layout.aiOpen=false]){
-  const f=fixture();t.after(()=>f.service.dispose());
-  assert.ok((await f.request('draft-prepare')).preview);
-  change(f);assert.ok(!(await f.request('draft-insert')).inserted);assert.equal(f.web.length,0);
- }
- assert.equal(parseProposal('{"mouse":"id","action":"click","target":"c1","extra":true}','id'),null);
-});
-function roomSelection(f,count){
- const ids=['deep'];
- for(let i=2;i<=count;i++){
-  const id='window-'+i;
-  f.add(id,'main','https://example.org/'+i);
-  f.bank.current().layout.slots['p'+i]=id;
-  ids.push(id);
- }
- return {scope:'room',roomId:f.room,ids,control:false};
-}
-test('room handoff previews up to 12 placed windows, marks truncation and inserts just once without actions',async t=>{
+test('92 a stale handoff request cannot change the source or scope of an already paired ChatGPT connection',async t=>{
  const f=fixture();t.after(()=>f.service.dispose());
- const choice=roomSelection(f,12);
+ assert.equal(f.request('enable',{scope:'selected'}).phase,'waiting');
+ const code=(await f.run('connect_mouse')).text.match(/\d{6}/)[0];
+ assert.equal(f.request('confirm',{code}).phase,'connected');
+ for(const action of ['draft-prepare','draft-act','enableWeb']){
+  const result=await f.request(action,{scope:'home',ids:['foreign'],receiver:'https://claude.ai/chat/other',control:true});
+  assert.equal(result.phase,'error');assert.equal(f.request('state').phase,'connected');
+  assert.equal(f.request('state').scope,'selected');assert.deepEqual(f.request('state').ids,['deep']);
+ }
+ const windows=await f.run('list_windows');assert.match(windows.text,/chat.deepseek.com/);assert.doesNotMatch(windows.text,/another.test/);
+ assert.equal((await f.run('read_window',{window:'foreign'})).failed,true);
+ assert.equal(f.reads,0);assert.deepEqual(f.web,[]);assert.equal(f.writes,0);assert.equal(f.decisions,0);
+ f.powerMonitor.emit('lock-screen');
+ assert.equal(f.request('state').phase,'off');
+ for(const action of ['draft-prepare','draft-insert','draft-act'])assert.equal((await f.request(action)).phase,'off');
+ assert.equal(f.reads,0);assert.deepEqual(f.web,[]);
+});
+test('the retained proposal parser accepts only an exact nonce and bounded declared action',()=>{
+ const allowed={mouse:'fixture',action:'click',target:'c1'};
+ assert.deepEqual(parseProposal(JSON.stringify(allowed),'fixture'),{action:'click',value:'',target:'c1'});
+ for(const value of [{...allowed,mouse:'foreign'},{...allowed,extra:true},{...allowed,action:'send'},
+  {...allowed,target:'not-a-control'},{...allowed,value:'x'.repeat(801)}])assert.equal(parseProposal(JSON.stringify(value),'fixture'),null);
+});
+// The standalone helper remains covered for packages that still use it as a
+// bounded text utility. The Home IPC above cannot create or run this helper.
+function preview(f,options={}){
+ return createWeb({browser:f.browser,source:{wc:f.ai.view.webContents,path:f.url,room:f.room},
+  options:{aiId:'ai',scope:'selected',ids:['deep'],control:false,...options},valid:()=>true,
+  approve:()=>assert.fail('A read-only preview requested control'),t:ru=>ru});
+}
+test('retained room preview utility bounds twelve source texts and never grants a tool or a second insertion',async t=>{
+ const f=fixture();t.after(()=>f.service.dispose());
+ const ids=['deep'];
+ for(let i=2;i<=12;i++){
+  const id='window-'+i;f.add(id,'main','https://example.org/'+i);
+  f.bank.current().layout.slots['p'+i]=id;ids.push(id);
+ }
  f.add('outside','main','https://outside.test/');
  f.page.view.webContents.executeJavaScriptInIsolatedWorld=async()=>{
   f.reads++;return {text:'A'.repeat(12000),truncated:false};
  };
- const draft=await f.request('draft-prepare',choice);
+ const helper=preview(f,{scope:'room',ids}),draft=await helper.run('draft-prepare');
+ t.after(()=>helper.stop());
  assert.equal(f.reads,12);assert.equal(f.web.length,0);assert.equal(f.access,undefined);
  assert.ok(draft.preview.length<=12000);assert.equal(draft.truncated,true);
  assert.match(draft.preview,/Текст сокращён/);assert.match(draft.preview,/window-12/);
  assert.doesNotMatch(draft.preview,/outside|foreign|another\.test|mouse="/);
- assert.equal((await f.request('draft-insert',choice)).inserted,true);
- assert.ok((await f.request('draft-insert',choice)).error);
- assert.ok((await f.request('draft-act',{...choice,control:true})).error);
+ assert.equal((await helper.run('draft-insert')).inserted,true);
+ assert.ok((await helper.run('draft-insert')).error);assert.ok((await helper.run('draft-act')).error);
  assert.equal(f.web.length,1);assert.equal(f.writes,0);assert.equal(f.decisions,0);
-});
-test('the room selection cannot be widened, redirected or used for control, even with one source',async t=>{
- for(const bad of [{control:true},{roomId:'elsewhere'},{ids:['foreign']},{ids:[]},{ids:['deep','deep']}]){
-  const f=fixture();t.after(()=>f.service.dispose());
-  assert.ok((await f.request('draft-prepare',{...roomSelection(f,1),...bad})).error);
-  assert.equal(f.reads,0);assert.equal(f.web.length,0);
- }
- for(const [url,count] of [[gpt,13],['https://chatgpt.com.evil.test/c/a',1],['https://chatgpt.com/settings',1]]){
-  const f=fixture(url);t.after(()=>f.service.dispose());
-  assert.ok((await f.request('draft-prepare',roomSelection(f,count))).error);
-  assert.equal(f.reads,0);
- }
-});
-test('room read or insertion is cancelled on changed selection, room, source, chat or lock',async t=>{
- for(const change of [f=>f.switchTo(f.dest),f=>f.powerMonitor.emit('lock-screen'),
-    f=>f.browser.tabs.get('window-2').navigationEpoch=1,f=>f.ai.view.webContents.getURL=()=>gpt+'-different',
-    f=>delete f.bank.current().layout.slots.p2,
-    f=>{f.add('new','main','https://extra.test/');f.bank.current().layout.slots.p3='new';}]){
-  const f=fixture();t.after(()=>f.service.dispose());
-  const choice=roomSelection(f,2);
-  assert.ok((await f.request('draft-prepare',choice)).preview);
-  change(f);assert.ok(!(await f.request('draft-insert',choice)).inserted);assert.equal(f.web.length,0);
- }
- const f=fixture('https://chatgpt.com/');t.after(()=>f.service.dispose());
- const choice=roomSelection(f,1);
- assert.ok((await f.request('draft-prepare',choice)).preview);
- f.request('draft-stop');roomSelection(f,2);
- assert.ok((await f.request('draft-prepare',choice)).error);
- assert.equal(f.reads,1);assert.equal(f.web.length,0);
 });
 test('real isolated composer appends text without submission and rejects ambiguous or sensitive forms',
  {skip:!process.env.PLAYWRIGHT_EXECUTABLE},async t=>{
@@ -182,14 +161,16 @@ test('real isolated composer appends text without submission and rejects ambiguo
    const reply=await cdp.send('Runtime.evaluate',{expression:code,contextId:executionContextId,returnByValue:true});
    assert.equal(reply.exceptionDetails,undefined);return reply.result.value;
   };
-  const draft=await f.request('draft-prepare');
+  assert.equal((await f.request('draft-prepare')).phase,'error');assert.equal(f.reads,0);
+  const helper=preview(f),draft=await helper.run('draft-prepare');t.after(()=>helper.stop());
   assert.equal(await page.locator('textarea').inputValue(),'draft');
-  assert.equal((await f.request('draft-insert')).inserted,true);
+  assert.equal((await helper.run('draft-insert')).inserted,true);
   assert.equal(await page.locator('textarea').inputValue(),'draft\n'+draft.preview+'\n');
   assert.equal(await page.evaluate(()=>window.sent),0);
   for(const html of ['<textarea></textarea><textarea></textarea>','<textarea></textarea><input type="password">']){
    await page.evaluate(value=>{document.body.innerHTML=value;},html);
-   await f.request('draft-prepare');assert.ok((await f.request('draft-insert')).error);
+   const fresh=preview(f);t.after(()=>fresh.stop());
+   await fresh.run('draft-prepare');assert.ok((await fresh.run('draft-insert')).error);
    assert.equal(await page.locator('textarea').first().inputValue(),'');
   }
  });

@@ -39,7 +39,7 @@
 }
 #home-access :is(#home-access-switch,#home-access-unlimited,#home-access-session) { --mouse-switch-width: 32px; --mouse-switch-height: 18px; }
 /* Remove the global glass button surface on both themes, including hover. */
-#home-access :is(#home-access-toggle, #home-access-setup, #home-access-api-open, #home-access-api-back) {
+#home-access :is(#home-access-toggle, #home-access-setup) {
   border: 0;
   border-radius: 0;
   background: none;
@@ -160,68 +160,6 @@
 #home-access-pair { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 #home-access-confirm { font-size: 11px; min-height: 26px; padding: 4px 8px; }
 #home-access-code { flex: 1 0 90px; text-align: center; font: 13px ui-monospace, monospace; letter-spacing: .13em; }
-/* The direct chat occupies the trusted shell. The website underneath has no
-   layout rect for its native WebContentsView until the chat is closed. */
-#home-access[data-api=true] { flex: 1 1 0; max-height: none; border-bottom: none; }
-#home-access[data-api=true] ~ #ai-slot { display: none; }
-#home-access #home-access-api-open {
-  width: min(100%, 520px);
-  color: var(--accent);
-  padding: 7px var(--access-inset);
-}
-#home-access :is(#home-access-api-open, #home-access-api-back):hover { text-decoration: underline; text-underline-offset: 3px; }
-#home-access-api-nav {
-  display: flex;
-  flex: none;
-  justify-content: space-between;
-  align-items: center;
-  width: min(100%, 520px);
-  gap: 8px;
-  padding: 5px var(--access-inset);
-  border-bottom: 1px solid var(--line);
-}
-#home-access-api-back { color: var(--accent); flex: none; }
-#home-access-api-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-#home-access-api-config { display: grid; gap: 8px; min-width: 0; }
-#home-access-api-config > strong { margin-top: 4px; }
-#home-access-api-config :is(input, select), #home-access-text {
-  width: 100%;
-  min-width: 0;
-  min-height: 32px;
-  padding: 6px 9px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  color: var(--text);
-  background: var(--bg);
-  font: inherit;
-}
-#home-access-api-connect { display: block; width: 100%; margin: 12px 0; padding: 8px; border-radius: 9px; }
-#home-access[data-api=true]:is([data-phase=connected],[data-phase=reading]) #home-access-options { max-height: 36%; }
-#home-access-api-chat {
-  display: flex;
-  flex-direction: column;
-  width: min(100%, 520px);
-  flex: 1 1 0;
-  min-height: 0;
-  gap: 8px;
-  padding: 0 var(--access-inset) 10px;
-}
-#home-access-log {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-  overflow-wrap: anywhere;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  user-select: text;
-}
-#home-access-log > div { padding: 10px 0; border-top: 1px solid var(--line); }
-#home-access-log strong { font-size: 11px; color: var(--accent); }
-#home-access-log p { margin: 4px 0 0; font-size: 13px; line-height: 1.5; white-space: pre-wrap; }
-#home-access-api-state { margin: 0; color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
-#home-access-compose { display: flex; align-items: center; gap: 6px; }
-#home-access-text { flex: 1; line-height: 1.4; resize: none; }
-#home-access-send { border-radius: 50%; width: 32px; height: 32px; padding: 0; font-size: 18px; }
 @container (max-width: 280px) {
   #home-access-target { display: none; }
 }
@@ -233,35 +171,6 @@
   #home-access .home-access-head, #home-access-options { --access-inset: 8px; }
   #home-access-confirm { padding-inline: 5px; }
 }
-#home-access-snapshot {
-  width: min(100%, 520px);
-  padding: 0 var(--access-inset);
-  overflow: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  flex: 0 1 auto;
-  min-height: 0;
-}
-#home-access #home-access-snapshot-toggle {
-  color: var(--accent);
-  font-weight: 550;
-  text-align: left;
-  padding: 6px 0;
-  border: 0;
-  box-shadow: none;
-  background: none;
-}
-#home-access-snapshot-box { padding: 2px 0 8px; }
-#home-access-snapshot-box > * { display: block; width: 100%; margin: 6px 0; }
-#home-access-snapshot-box :is(select,textarea) {
-  padding: 6px; border-radius: 8px; color: var(--text); background: var(--bg);
-  border: 1px solid var(--line); min-width: 0; font: inherit;
-}
-#home-access-snapshot-box label { display: flex; align-items: center; gap: 6px; }
-#home-access-snapshot-box input { flex: none; accent-color: var(--access-green); }
-#home-access-snapshot-box p { font-size: 11px; line-height: 1.45; overflow-wrap: anywhere; }
-#home-access-preview { user-select: text; resize: vertical; min-height: 48px; max-height: 25vh; }
-
 /* Keep the time and stop control outside the scrollable permission sheet. */
 #home-access :is(#home-access-quick,#home-access-lease)[hidden],
 #home-access #home-access-quick [hidden]{display:none}
@@ -309,7 +218,7 @@
  text-overflow:ellipsis; overflow:hidden; white-space:nowrap;
 }
 @media (forced-colors:none) {
- #home-access :is(#home-access-api-config,#home-access-snapshot-box,#home-access-telegram) .home-select select {
+ #home-access #home-access-telegram .home-select select {
   appearance:none; -webkit-appearance:none; padding-inline-start:10px; padding-inline-end:38px;
  }
  #home-access .home-select::after {
@@ -319,46 +228,7 @@
   transform:translateY(-70%) rotate(45deg);
  }
 }
-#home-access #home-access-setup[hidden],#home-access #home-access-snapshot[hidden],
-#home-access #home-access-api-open[hidden],#home-access #home-access-options[hidden]{display:none}
-#home-access #home-access-plan-open, #home-access #home-access-plan-reload {
-  color:var(--accent); background:none; border:0; box-shadow:none; cursor:pointer;
-  padding:7px var(--access-inset); font:inherit; white-space:normal;
-  width:min(100%,520px); min-height:30px; flex:none;
-}
-#home-access :is(#home-access-plan-open,#home-access-plan-reload):hover {
-  text-decoration:underline; text-underline-offset:3px;
-}
-#home-access #home-access-plan-login {
-  width:100%; min-height:36px; height:auto; padding:7px 10px; white-space:normal;
-  background:#111; color:white; border:1px solid #8887; border-radius:18px;
-  cursor:pointer; font-size:13px; font-weight:550;
-}
-#home-access #home-access-plan-working, #home-access #home-access-plan-warning {
-  color:var(--text); line-height:1.45; font-size:12px; overflow-wrap:anywhere;
-}
-#home-access #home-access-plan-working[data-ready=true] {
-  border-inline-start:3px solid var(--access-green); padding-inline-start:8px;
-}
-#home-access #home-access-plan-warning { font-weight:600; }
-#home-access #home-access-plan [hidden] {display:none}
-#home-access #home-access-plan {display:grid;gap:7px;min-width:0}
-#home-access #home-access-plan-grant {
-  justify-content:space-between; border-top:1px solid var(--line);
-  margin-top:10px; padding:10px 0; font-weight:600;
-}
-#home-access #home-access-plan-switch {
-  appearance:none; flex:none; width:32px;height:19px;padding:2px;margin:0;border-radius:12px;
-  background:var(--muted);cursor:pointer;
-}
-#home-access #home-access-plan-switch::before {content:"";display:block;width:15px;height:15px;border-radius:50%;background:white;}
-#home-access #home-access-plan-switch:checked {background:var(--access-green)}
-#home-access #home-access-plan-switch:checked::before {transform:translateX(13px)}
-#home-access #home-access-plan-switch:disabled {opacity:.45}
-#home-access :is(#home-access-plan-usage,#home-access-plan-logout) {
-  background:none; color:var(--accent); padding:4px 0; flex:none; cursor:pointer;
-}
-#home-access :is(#home-access-plan,#home-access-plan-grant,#home-access-provider-wrap,#home-access-plan-models,#home-access-plan-saved,#home-access-plan-open,#home-access-plan-login,#home-access-plan-logout,#home-access-plan-usage)[hidden]{display:none}
+#home-access :is(#home-access-setup,#home-access-options)[hidden]{display:none}
 
 /* Native permission summary, available during pairing, command activity and
    connected chats. The panel scrolls as a unit, leaving Stop in the header. */
@@ -467,44 +337,31 @@
 #home-access-hub[hidden] {display:none}
 #ai-slot .empty #home-access-hub {overflow:visible}
 #home-access-hub #home-access-options {overflow:visible; flex:none}
-#home-access-hub :is(#home-access-hub-summary,#home-access-hub-task,#home-access-hub-progress) {
+#home-access-hub #home-access-hub-progress {
  width:100%; min-width:0; box-sizing:border-box; padding:10px var(--access-inset); display:grid; gap:7px; border-top:1px solid var(--line);
 }
-#home-access #home-access-hub-task[hidden] {display:none}
 #home-access-hub :is(label,strong) {font-weight:550; line-height:1.4}
-#home-access-hub :is(#home-access-hub-current,#home-access-hub-peer-note,#home-access-hub-task-state,#home-access-hub-task-hint) {
+#home-access-hub #home-access-hub-current {
  margin:0; color:var(--muted); font-size:11px; line-height:1.45; white-space:pre-wrap; overflow-wrap:anywhere;
 }
-#home-access-hub-current:empty,#home-access-hub-task-state:empty {display:none}
-#home-access-hub :is(#home-access-hub-ai,#home-access-hub-peer,#home-access-hub-topic,#home-access-hub-text) {
- width:100%; min-width:0; box-sizing:border-box; min-height:32px; font:inherit; color:var(--text);
- background:var(--field,var(--panel)); border:1px solid var(--line); border-radius:8px; padding:7px 9px;
-}
-#home-access-hub :is(#home-access-hub-ai,#home-access-hub-peer) {appearance:none; -webkit-appearance:none; padding-inline-end:34px}
-#home-access-hub-text {resize:vertical; min-height:66px; max-height:180px}
-#home-access-hub :is(input,select,textarea,button):focus-visible {outline:2px solid var(--accent); outline-offset:2px}
+#home-access-hub-current:empty {display:none}
+#home-access-hub :is(input,select,button):focus-visible {outline:2px solid var(--accent); outline-offset:2px}
 #home-access-hub :disabled {opacity:.55; cursor:default}
-#home-access-hub-peer-label {margin-top:5px}
 #home-access .home-access-hub-actions {display:flex; gap:8px; align-items:center; flex-wrap:wrap; min-width:0}
 #home-access .home-access-hub-actions strong {flex:1}
-#home-access-hub :is(#home-access-hub-start,#home-access-hub-stop,#home-access-hub-send) {
+#home-access-hub #home-access-hub-stop {
  min-height:30px; padding:6px 10px; line-height:1.3; white-space:normal; overflow-wrap:anywhere; max-width:100%;
 }
-#home-access-hub :is(#home-access-hub-stop,#home-access-hub-send)[hidden] {display:none}
+#home-access-hub #home-access-hub-stop[hidden] {display:none}
 #home-access-hub-clear {border:0; box-shadow:none; background:none; color:var(--muted); padding:3px; font-size:11px}
 #home-access-hub-activity {max-height:150px; overflow:auto; scrollbar-width:thin; font-size:11px; line-height:1.45; color:var(--muted)}
 .home-access-activity {display:flex; gap:8px; padding:4px 0; align-items:baseline; overflow-wrap:anywhere}
 .home-access-activity time {flex:none; font-size:10px; font-variant-numeric:tabular-nums; color:var(--muted)}
 .home-access-activity span {min-width:0; color:var(--text)}
 .home-access-activity[data-phase=working] span {color:var(--accent)}
-.home-access-activity[data-phase=error] span,#home-access[data-task-phase=error] #home-access-hub-task-state {color:var(--danger,#e77979)}
-#home-access[data-task-phase=error] .home-access-dot {display:block; background:var(--danger,#e77979)}
+.home-access-activity[data-phase=error] span {color:var(--danger,#e77979)}
 #ai-toggle[data-home-live] {color:var(--mouse-switch-on,#2cbf77)}
 
 #home-access-hub #home-access-error {flex:none; width:100%; box-sizing:border-box; padding:8px var(--access-inset); margin:0; color:var(--danger,#e77979); line-height:1.45; overflow-wrap:anywhere; font-weight:550}
 #home-access-hub #home-access-error[hidden] {display:none}
-#home-access[data-api=true] #home-access-hub {flex:1}
-#home-access[data-api=true] #home-access-options {max-height:none}
-#home-access[data-api=true] #home-access-api-chat {flex:none; min-height:220px; max-height:65vh}
-
 #home-access-hub > * {flex:none}

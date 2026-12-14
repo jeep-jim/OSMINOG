@@ -87,7 +87,7 @@ globalThis.createMouseSettings=({N,model:m,action,openPage,setTheme,setLocale,se
     </section>
     ${supportsHome?`
     <section class="settings-card" data-settings-section="home-access" data-pages="overview privacy" data-mouse-literal-text
-      data-keywords="Оркестрация Orchestration ИИ Дом Дому показать доступ подключение подключить управление чат 13 13-е окно код ИИ маус ChatGPT GPT DeepSeek Claude Gemini API AI Home connection connect access chat window Mouse" hidden>
+      data-keywords="ChatGPT ИИ Дом Дому показать доступ подключение подключить управление чат 13 13-е окно код ИИ маус ChatGPT GPT AI Home connection connect access chat window Mouse" hidden>
      ${heading('workspace','green','Доступ ИИ к Дому')}
      <label class="settings-switch settings-switch-feature">
       <span class="settings-control-copy"><strong id="settings-home-label"></strong><small id="settings-home-hint"></small></span>

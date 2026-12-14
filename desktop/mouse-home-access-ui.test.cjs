@@ -5,13 +5,13 @@ const source=fs.readFileSync(require.resolve('./mouse/home-access.js'),'utf8');
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
 const initial='https://chatgpt.com/g/g-foo/c/123e4567-e89b-12d3-a456-426614174000';
 
-function fixture({platform='darwin',privateMode=false,url=initial,onCall,configured,api,version}={}){
+function fixture({platform='darwin',privateMode=false,url=initial,onCall,configured,api,sideWeb,version}={}){
  const document=createDOM();
  document.body.innerHTML='<section id="ai-chat-pane"><div id="ai-slot"><div class="empty"></div></div></section>';
  const slot=document.querySelector('#ai-slot');
  slot.before=panel=>{slot.parentElement.append(panel,slot);};
  const model={aiOpen:true,aiId:url?'chat':'',privateMode,locale:'ru',desktopId:'desk-1',state:{desktops:{items:[{id:'desk-1',name:'Моя комната'}]}}};
- model.homeConnectorConfigured=configured;model.homeAPIAvailable=api;
+ model.homeConnectorConfigured=configured;model.homeAPIAvailable=api;model.homeSideWebAvailable=sideWeb;
  const tab={id:'chat',lane:'side',url};
  const windows=[{id:'alpha',roomId:'desk-1',room:'Моя комната',title:'<img src="https://example.invalid/">',site:'example.org'},{id:'beta',roomId:'desk-2',room:'Работа',title:'Article',site:'research.example.org'}];
  const calls=[],hooks={};
@@ -177,92 +177,6 @@ test('actions require a distinct opt-in per connection, with a new prompt for ea
  f.toggle();await flush();assert.equal(f.calls.at(-1).args.control,false);
 });
 
-function apiFixture(options={}){
- return fixture({url:'',api:true,configured:false,...options,onCall:async(action,args)=>{
-  const override=await options.onCall?.(action,args);
-  if(override!==undefined)return override;
-  if(action==='enableAPI')return {phase:'connected',aiId:args.aiId,api:true,provider:args.provider,
-   scope:args.scope,ids:args.ids,control:args.control,count:5,total:11};
-  if(action==='askAPI')return {answer:'<img src="https://invalid.example/"> synthetic answer'};
- }});
-}
-
-test('an unenrolled Mac can deliberately open a separate API chat only in the launcher or an allowed provider',async()=>{
- for(const options of [{url:'https://claude.ai.evil.invalid/'},{url:'http://chatgpt.com/c/example'},{url:'blob:https://claude.ai/chat/demo'},
-  {url:'https://fake@chat.deepseek.com/'},{url:'https://example.org/'},{api:false},{platform:'win32'},{privateMode:true}]){
-  const f=apiFixture(options);
-  assert.equal(f.$('api-open'),null);
-  assert.deepEqual(f.calls.filter(c=>c.action!=='hub-state'),[]);
- }
- for(const [url,id] of [['','openai'],[initial,'openai'],['https://claude.ai/chat/demo','claude'],
-   ['https://gemini.google.com/app','gemini'],['https://chat.deepseek.com/','deepseek'],
-   ['https://alice.yandex.ru/','alice'],['https://alisa.yandex.ru/','alice']]){
-  const f=apiFixture({url});await flush();
-  assert.equal(f.$('head').hidden,true);assert.equal(f.$('switch').disabled,true);
-  assert.equal(f.$('api-open').hidden,false);
-  f.$('api-open').dispatch('click');
-  assert.equal(f.$('provider').value,id);
-  assert.equal(f.$('api-key').type,'password');
-  assert.equal(f.$('api-key').getAttribute('autocomplete'),'off');
-  assert.equal(f.$('api-config').hidden,false);
-  assert.equal(f.$('folder').hidden,id!=='alice');
-  assert.equal(f.$('api-connect').disabled,true);
-  assert.match(f.$('billing').textContent,/плату/);
-  f.$('api-key').value='synthetic-fixture';f.$('api-key').dispatch('input');
-  f.$('api-back').dispatch('click');
-  assert.equal(f.$('api-key').value,'');
-  assert.deepEqual(f.calls.filter(c=>c.action!=='hub-state'),[]);
- }
-});
-
-test('API key enters only the trusted enable call, answers stay literal, and disconnect erases form and history',async()=>{
- const f=apiFixture();
- f.$('api-open').dispatch('click');
- f.$('api-key').value='synthetic-fixture';f.$('provider').value='alice';f.$('provider').dispatch('change');
- assert.equal(f.$('api-key').value,'');
- f.$('api-key').value='synthetic-fixture';f.$('api-key').dispatch('input');
- assert.equal(f.$('api-connect').disabled,true);
- f.$('folder').value='test-folder';f.$('folder').dispatch('input');
- f.$('model').value='not a model';f.$('model').dispatch('input');
- assert.equal(f.$('api-connect').disabled,true);
- f.$('model').value='fixture-model';f.$('model').dispatch('input');
- f.$('control').checked=true;f.$('control').dispatch('change');
- assert.equal(f.$('api-connect').disabled,false);
- f.$('api-connect').dispatch('click');await flush();
- assert.equal(f.$('api-key').value,'');assert.equal(f.$('folder').value,'');assert.equal(f.$('model').value,'');
- assert.equal(f.$('api-chat').hidden,false);assert.equal(f.$('switch').checked,true);
- assert.equal(f.$('count').textContent,'5 из 11');assert.equal(f.$('pair').hidden,true);
- assert.equal(f.calls.length,1);assert.equal(f.calls[0].action,'enableAPI');
- assert.equal(f.calls[0].args.control,true);assert.equal(f.calls[0].args.provider,'alice');
- assert.equal(f.calls[0].args.model,'fixture-model');assert.equal(f.calls[0].args.folder,'test-folder');
- f.$('text').value='test question';f.$('text').dispatch('input');f.$('send').dispatch('click');await flush();
- assert.deepEqual(f.calls[1],{action:'askAPI',args:{aiId:'',text:'test question'}});
- assert.equal(f.$('log').querySelector('img'),null);
- assert.match(f.$('log').textContent,/synthetic answer/);
- f.$('text').value='draft';f.toggle();await flush();
- assert.deepEqual(f.calls[2],{action:'disable',args:{aiId:''}});
- assert.equal(f.$('text').value,'');assert.equal(f.$('log').textContent,'');assert.equal(f.$('control').checked,false);
- assert.equal(f.$('api-chat').hidden,true);assert.equal(f.$('head').hidden,true);
-});
-
-test('API mode with no connector never shows late answers after a receiver change',async()=>{
- for(const change of [f=>{f.tab.url='https://chatgpt.com/c/another';},f=>{f.model.aiOpen=false;},f=>{f.model.desktopId='desk-2';},
-   f=>{f.tab.url='https://chat.deepseek.com/';},f=>{f.model.privateMode=true;}]){
-  let finish;
-  const f=apiFixture({url:initial,configured:false,onCall:action=>action==='askAPI'?new Promise(resolve=>{finish=resolve;}):undefined});
-  await flush();assert.equal(f.$('head').hidden,true);
-  f.$('api-open').dispatch('click');
-  assert.equal(f.$('head').hidden,true);
-  f.$('api-key').value='synthetic-fixture';f.$('api-key').dispatch('input');f.$('api-connect').dispatch('click');
-  await flush();f.$('text').value='hello';f.$('text').dispatch('input');
-  f.$('text').dispatch('keydown',{key:'Enter',preventDefault(){}});await flush();
-  assert.equal(f.$('send').disabled,true);change(f);f.ui.sync();
-  finish({answer:'stale reply'});await flush();
-  assert.equal(f.$('log').textContent,'');assert.equal(f.$('api-key').value,'');
-  assert.deepEqual(f.calls.filter(c=>c.action==='disable'),[{action:'disable',args:{aiId:'chat'}}]);
- }
-});
-
 test('live availability includes zero, refreshes without granting new scope, and clears on revoke',async()=>{
  const f=fixture();await flush();
  assert.equal(f.$('count').hidden,true);
@@ -307,24 +221,6 @@ test('same live receiver preserves a pending code and a connected room across Ma
  assert.equal(f.$('switch').checked,false);
  assert.equal(f.calls.filter(c=>c.action==='disable').length,1);
 });
-test('Mac website flow requires a user choice, a preview and a separate insertion, then clears on lock',async()=>{
- const f=fixture({version:'6.0.70',api:true,configured:false,url:'https://chat.deepseek.com/a/chat/s/receiver',onCall(action){
-  if(action==='draft-list')return{windows:[{id:'page',site:'example.org',title:'Own page',room:'Test'}]};
-  if(action==='draft-prepare')return{preview:'<test>Only this window',recipient:'chat.deepseek.com'};
-  if(action==='draft-insert')return{inserted:true};
- }});
- await flush();assert.equal(f.$('snapshot').hidden,false);
- f.$('snapshot-toggle').dispatch('click');await flush();
- assert.equal(f.$('inspect').disabled,true);
- f.$('source').value='page';f.$('source').dispatch('change');f.$('inspect').dispatch('click');await flush();
- assert.deepEqual(f.calls.filter(c=>c.action!=='hub-state').map(c=>c.action),['draft-list','draft-prepare']);
- assert.equal(f.$('preview').value,'<test>Only this window');
- assert.match(f.$('notice').textContent,/chat.deepseek.com/);
- f.$('insert').dispatch('click');await flush();assert.equal(f.$('insert').hidden,true);
- assert.equal(f.$('act').hidden,true);
- f.hooks.changed({phase:'off',draft:true,clear:true});
- assert.equal(f.$('preview').value,'');assert.equal(f.$('snapshot-box').hidden,true);
-});
 
 test('72 keeps access in one disclosure, no auto-grant, clear stop and time controls',async()=>{
  const f=fixture({version:'6.0.72',api:true});await flush();
@@ -348,16 +244,16 @@ test('72 Home has no peer picker, no setup link after pairing, no manual snapsho
  for(const id of ['peer','topic','talk','begin','relay','report'])assert.equal($(id),null);
  assert.equal($('head').hidden,false);assert.equal($('quick').hidden,true);
  $('toggle').dispatch('click');await flush();
- for(const id of ['snapshot','api-open','setup','rights'])assert.equal($(id).hidden,true,id);
- $('api-open').dispatch('click');$('snapshot-toggle').dispatch('click');$('setup').dispatch('click');
- assert.equal($('api-config').hidden,true);
+ for(const id of ['snapshot','api-open','api-config'])assert.equal($(id),null,id);
+ for(const id of ['setup','rights'])assert.equal($(id).hidden,true,id);
+ $('setup').dispatch('click');
  assert.ok(f.calls.every(c=>['state','hub-state'].includes(c.action)));
  f.toggle();await flush();assert.equal(f.calls.at(-1).args.control,false);
  f.hooks.changed({phase:'connected',aiId:'chat',count:2,total:2,control:false,scope:'room'});
  assert.equal($('quick').hidden,true);
  $('toggle').dispatch('click');await flush();assert.equal($('rights').hidden,false);
  f.toggle();await flush();$('toggle').dispatch('click');await flush();
- assert.equal($('setup').hidden,true);assert.equal($('snapshot').hidden,true);
+ assert.equal($('setup').hidden,true);assert.equal($('snapshot'),null);
  assert.ok(!f.calls.some(c=>/dialogue-|draft-/.test(c.action)));
 });
 test('login action appears for a failed auth check only, and clears on next attempt',async()=>{
@@ -368,14 +264,6 @@ test('login action appears for a failed auth check only, and clears on next atte
  assert.equal(f.$('setup').hidden,false);f.$('setup').dispatch('click');await flush();
  assert.equal(f.calls.at(-1).action,'setup');assert.equal(f.$('setup').hidden,true);
  f.toggle();await flush();assert.equal(f.$('setup').hidden,true);
-});
-test('fallback for a provider without the connector has no peer or preselected window',async()=>{
- const f=fixture({version:'6.0.72',api:true,configured:true,url:'https://chat.deepseek.com/a/chat/s/fixture',
-  onCall:action=>action==='draft-list'?{windows:[{id:'site',room:'Room',site:'example.test'}]}:undefined});
- await flush();assert.equal(f.$('talk'),null);assert.equal(f.$('snapshot').hidden,false);
- f.$('snapshot-toggle').dispatch('click');await flush();
- assert.equal(f.$('inspect').disabled,true);assert.equal(f.$('source').value,'');
- assert.deepEqual(f.calls.map(x=>x.action),['draft-list']);
 });
 
 async function homeControl73(){
@@ -483,17 +371,7 @@ test('73 switching chat or closing the panel clears an unlimited session even wi
   assert.equal($('clock').hidden,true);
  }
 });
-test('73 API, draft handoff, read only and older shells never send an unlimited request',async()=>{
- const f=apiFixture({version:'6.0.73'}),$=f.$;
- $('api-open').dispatch('click');$('control').checked=true;$('control').dispatch('change');
- assert.equal($('unlimited-choice').hidden,true);assert.equal($('unlimited').disabled,true);
- $('unlimited').checked=true;
- $('api-key').value='synthetic-fixture';$('api-key').dispatch('input');$('api-connect').dispatch('click');await flush();
- assert.equal(f.calls.at(-1).action,'enableAPI');assert.equal(f.calls.at(-1).args.minutes,5);
- assert.equal('unlimited' in f.calls.at(-1).args,false);
- const g=fixture({version:'6.0.73',api:true,configured:true,url:'https://chat.deepseek.com/a/chat/s/fixture'});
- await flush();g.$('unlimited').checked=true;g.$('snapshot-toggle').dispatch('click');await flush();
- assert.equal(g.calls.at(-1).action,'draft-list');assert.equal('unlimited' in g.calls.at(-1).args,false);
+test('73 read only and older shells never send an unlimited request',async()=>{
  for(const version of ['6.0.71','6.0.72','6.0.73']){
   const other=fixture({version,api:true,configured:true});await flush();
   other.$('control').checked=version!=='6.0.73';other.$('control').dispatch('change');
@@ -511,7 +389,7 @@ test('profile Home preference restores the actual chat switch above the existing
  assert.equal(siblings.indexOf(panel)+1,siblings.indexOf(slot));
  assert.equal(f.$('head').hidden,false);assert.equal(f.$('switch').disabled,false);assert.equal(f.$('switch').checked,false);
  assert.equal(f.$('status').textContent,'Показать мой Дом ИИ');assert.equal(f.$('options').hidden,false);
- assert.equal(f.$('api-open').hidden,true);assert.equal(f.$('snapshot').hidden,true);
+ assert.equal(f.$('api-open'),null);assert.equal(f.$('snapshot'),null);
  f.$('control').checked=true;f.$('control').dispatch('change');assert.equal(f.$('unlimited-choice').hidden,false);
  f.toggle();await flush();assert.equal(f.$('switch').checked,true);
  f.model.homeAccessEnabled=false;f.ui.sync();await flush();
@@ -521,54 +399,22 @@ test('profile Home preference restores the actual chat switch above the existing
  assert.equal(panel.hidden,false);assert.equal(f.$('switch').checked,false);assert.equal(f.$('control').checked,false);
  assert.equal(f.calls.filter(x=>x.action==='enable').length,1);
 });
-test('an ordinary profile can start from Settings without enrollment, automatic reads, a personal endpoint or an API key',async()=>{
- for(const url of ['',initial,'https://chat.deepseek.com/a/chat/s/test']){
-  const f=fixture({version:'6.0.75',configured:false,api:true,url});
+test('92 an unconfigured profile shows connector setup without API, plan, draft or automatic access',async()=>{
+ for(const url of ['',initial,'https://chatgpt.com/']){
+  const f=fixture({version:'6.0.92',configured:false,api:true,sideWeb:true,url});
   f.model.homeAccessEnabled=true;
-  assert.equal(f.ui.reveal(),true);
-  assert.equal(f.$('head').hidden,false);assert.equal(f.$('status').textContent,'Подключить ИИ к Дому');
-  assert.equal(f.$('api-open').hidden,false);assert.equal(f.$('switch').checked,false);
-  assert.equal(f.$('snapshot').hidden,!url);assert.equal(f.$('scopes').hidden,true);
-  assert.deepEqual(f.calls.filter(c=>c.action!=='hub-state'),[]);
-  f.$('api-open').dispatch('click');assert.equal(f.$('api-config').hidden,false);
-  assert.equal(f.$('api-key').value,'');assert.equal(f.$('api-connect').disabled,true);
-  f.$('api-key').value='not-a-secret';f.model.homeAccessEnabled=false;f.ui.sync();
-  assert.equal(f.$('api-key').value,'');assert.deepEqual(f.calls.filter(c=>c.action!=='hub-state'),[]);
+  assert.equal(f.ui.reveal(),true);await flush();
+  assert.equal(f.$('head').hidden,false);assert.equal(f.$('status').textContent,'Показать мой Дом ИИ');
+  assert.match(f.$('help').textContent,/личный коннектор Mouse/);
+  assert.equal(f.$('switch').checked,false);assert.equal(f.$('switch').disabled,true);
+  for(const id of ['api-open','api-key','api-connect','provider','plan-open','plan-login','snapshot','hub-text','hub-send'])assert.equal(f.$(id),null);
+  f.$('switch').checked=true;f.$('switch').dispatch('change');await flush();
+  f.hooks.changed({phase:'connected',aiId:f.model.aiId,api:true,provider:'chatgpt',control:true});
+  f.hooks.changed({phase:'connected',aiId:f.model.aiId,web:true,control:true});
+  assert.equal(f.$('switch').checked,false);assert.equal(f.$('control').checked,false);
+  assert.ok(f.calls.every(c=>['state','hub-state'].includes(c.action)));
+  assert.equal(f.tab.url,url);
  }
-});
-
-test('77 web ChatGPT room preview needs explicit choice and insertion, never inherits single-window controls or follows rooms',async()=>{
- const f=fixture({version:'6.0.77',configured:false,api:true,onCall(action){
-  if(action==='draft-list')return {windows:[
-   {id:'a',site:'a.test',roomId:'desk-1',placed:true},{id:'b',site:'b.test',roomId:'desk-1',placed:true},
-   {id:'out',site:'out.test',roomId:'desk-1',placed:false},{id:'other',site:'other.test',roomId:'desk-2',placed:true}
-  ]};
-  if(action==='draft-prepare')return {preview:'A + B',recipient:'chatgpt.com',truncated:true};
-  if(action==='draft-insert')return {inserted:true};
- }});
- f.model.homeAccessEnabled=true;f.model.state.followPanel=true;
- assert.ok(f.ui.reveal());assert.equal(f.calls.filter(c=>c.action!=='hub-state').length,0);
- const $=f.$;
- assert.match($('snapshot-toggle').textContent,/комнаты/);
- $('snapshot-toggle').dispatch('click');await flush();
- assert.equal($('inspect').disabled,true);
- const room=$('source').children.find(o=>o.textContent.includes('Текущая комната'));
- assert.match(room.textContent,/2$/);
- $('allow').checked=true;$('source').value=room.value;$('source').dispatch('change');
- assert.equal($('allow').checked,false);assert.equal($('allow').disabled,true);
- assert.deepEqual(f.calls.filter(c=>c.action!=='hub-state').map(c=>c.action),['draft-list']);
- $('inspect').dispatch('click');await flush();
- assert.deepEqual(f.calls.at(-1),{action:'draft-prepare',args:{aiId:'chat',receiver:initial,locale:'ru',
-  scope:'room',ids:['a','b'],roomId:'desk-1',control:false}});
- assert.equal($('preview').value,'A + B');assert.match($('notice').textContent,/сокращена/);
- $('insert').dispatch('click');await flush();
- assert.equal($('act').hidden,true);assert.equal($('insert').hidden,true);
- assert.deepEqual(f.calls.filter(c=>c.action!=='hub-state').map(c=>c.action),['draft-list','draft-prepare','draft-insert']);
- f.model.desktopId='desk-2';f.ui.sync();await flush();
- assert.equal($('preview').value,'');assert.equal(f.calls.filter(c=>c.action==='draft-stop').length,1);
- const enrolled=fixture({version:'6.0.77',configured:true,api:true});await flush();
- enrolled.ui.reveal();
- assert.equal(enrolled.$('switch').hidden,false);assert.equal(enrolled.$('snapshot').hidden,true);
 });
 async function homeControl76(){
  const f=fixture({version:'6.0.76',api:true,configured:true});
@@ -669,86 +515,6 @@ test('76 separate opt-out returns to per-action consent, timer alone never enabl
  old.$('session').checked=true;old.toggle();await flush();
  assert.equal(old.calls.at(-1).args.mode,'each');
 });
-test('76 API providers support timed session consent, but no stale opt-in crosses provider changes or drafts',async()=>{
- const f=apiFixture({version:'6.0.76',onCall(action,args){
-  if(action==='enableAPI')return {phase:'connected',aiId:'',scope:args.scope,api:true,provider:args.provider,control:args.control,mode:args.mode,minutes:args.minutes,expiresAt:Date.now()+300000};
- }}),$=f.$;
- $('api-open').dispatch('click');setChoice($,'control');setChoice($,'session');
- assert.equal($('unlimited-choice').hidden,true);
- assert.doesNotMatch($('control-note').textContent,/диалог двух ИИ/);
- $('provider').value='deepseek';$('provider').dispatch('change');
- assert.equal($('session').checked,false);assert.equal($('control').checked,false);
- setChoice($,'control');setChoice($,'session');
- $('api-key').value='synthetic-fixture';$('api-key').dispatch('input');$('api-connect').dispatch('click');await flush();
- assert.equal(f.calls.at(-1).action,'enableAPI');assert.equal(f.calls.at(-1).args.mode,'session');
- assert.equal(f.calls.at(-1).args.minutes,5);assert.equal('unlimited' in f.calls.at(-1).args,false);
- assert.match($('api-state').textContent,/Без повторных подтверждений/);
- assert.equal($('stop').hidden,false);
- $('stop').dispatch('click');await flush();
- assert.equal($('session').checked,false);assert.equal($('switch').checked,false);
- const g=fixture({version:'6.0.76',api:true,configured:false,url:'https://chat.deepseek.com/a/chat/s/receiver'});
- await flush();assert.equal(g.$('session-choice').hidden,true);
- g.$('snapshot-toggle').dispatch('click');await flush();
- assert.equal(g.calls.at(-1).action,'draft-list');
- assert.equal('mode' in g.calls.at(-1).args,false);
-});
-
-test('77 Direct ChatGPT signs in separately, needs an explicit scope grant and returns to the original web chat',async()=>{
- for(const configured of [false,true]){
-  const f=fixture({version:'6.0.77',url:'https://chatgpt.com/',configured,api:true,onCall:async(action,args)=>{
-   if(action==='plan-accounts')return {accounts:[]};
-   if(action==='plan-login')return {id:'local',accounts:[{id:'local',label:'ChatGPT A',signedIn:true,connected:true}]};
-   if(action==='plan-models')return {models:[{id:'model',label:'Model'}]};
-   if(action==='enableAPI')return {phase:'connected',api:true,...args};
-  }});
-  f.model.homeAccessEnabled=true;await flush();
-  const $=f.$;
-  $('toggle').dispatch('click');await flush();
-  assert.equal($('plan-open').hidden,false);
-  $('plan-open').dispatch('click');await flush();
-  assert.equal($('api-key').hidden,true);assert.equal($('plan-grant').hidden,true);
-  assert.equal($('plan-login').hidden,false);assert.equal($('plan').hidden,false);
-  $('plan-login').dispatch('click');await flush();
-  assert.equal($('plan-grant').hidden,false);
-  assert.equal($('plan-switch').checked,false);assert.equal($('plan-switch').disabled,false);
-  assert.equal(f.calls.some(c=>c.action==='enable'||c.action==='enableAPI'),false);
-  $('plan-switch').checked=true;$('plan-switch').dispatch('change');await flush();
-  const last=f.calls.at(-1);assert.equal(last.action,'enableAPI');
-  assert.equal(last.args.account,'local');assert.equal(last.args.provider,'chatgpt');
-  assert.equal(last.args.model,'model');assert.equal(last.args.scope,'room');assert.equal(last.args.control,false);
-  assert.equal('key' in last.args,false);assert.equal($('api-chat').hidden,false);assert.equal($('switch').checked,true);
-  $('api-back').dispatch('click');await flush();
-  assert.equal(f.calls.at(-1).action,'disable');assert.equal($('api-chat').hidden,true);
-  assert.equal(f.tab.url,'https://chatgpt.com/');
- }
-});
-
-test('77 a signed-in account can be disconnected without plan permission',async()=>{
- const f=fixture({version:'6.0.77',url:'https://chatgpt.com/',configured:false,api:true,onCall:async action=>{
-  if(action==='plan-accounts')return {accounts:[{id:'local',label:'Test',signedIn:true,connected:false}]};
-  if(action==='plan-logout')return {accounts:[{id:'local',label:'Test',signedIn:false,connected:false}]};
- }});
- const $=f.$;await flush();$('toggle').dispatch('click');await flush();$('plan-open').dispatch('click');await flush();
- assert.equal($('plan-grant').hidden,true);
- assert.equal($('plan-logout').disabled,false);
- $('plan-logout').dispatch('click');await flush();
- assert.equal(f.calls.at(-1).action,'plan-logout');assert.equal($('plan-logout').disabled,true);
- assert.equal(f.calls.some(c=>c.action==='plan-models'||c.action==='enableAPI'),false);
-});
-test('77 new room refreshes models before grant and a rejected grant never opens the API key form',async()=>{
- const f=fixture({version:'6.0.77',url:'https://chatgpt.com/',configured:false,api:true,onCall:async action=>{
-  if(action==='plan-accounts')return {accounts:[{id:'local',label:'Test',signedIn:true,connected:true}]};
-  if(action==='plan-models')return {models:[{id:'model',label:'Model'}]};
-  if(action==='enableAPI')return {phase:'error',api:true,error:'Choose again'};
- }});
- const $=f.$;await flush();$('toggle').dispatch('click');await flush();$('plan-open').dispatch('click');await flush();
- f.model.state.followPanel=true;f.model.desktopId='desk-3';f.ui.sync();await flush();
- assert.equal(f.calls.filter(c=>c.action==='plan-models').length,2);
- assert.equal($('plan-switch').disabled,false);
- $('plan-switch').checked=true;$('plan-switch').dispatch('change');await flush();
- assert.equal(f.calls.at(-1).action,'enableAPI');assert.equal($('api-config').hidden,true);
- assert.equal($('plan-open').hidden,false);assert.equal($('error').textContent,'Choose again');
-});
 
 test('78 permission details reflect the locked native selection and remain inspectable before and after pairing',async()=>{
  const f=fixture({version:'6.0.78',api:true,configured:true}),$=f.$;
@@ -776,7 +542,7 @@ test('78 permission details reflect the locked native selection and remain inspe
  assert.equal($('permissions').hidden,true);assert.equal($('permissions-list').textContent,'');
 });
 
-test('78 active summary covers read-only, timer, session and direct API, without toggling any controls',async()=>{
+test('78 active summary covers read-only, timer and session without toggling any controls',async()=>{
  for(const mode of ['read','each','session']){
   const f=fixture({version:'6.0.78',api:true,configured:true}),$=f.$;await flush();
   f.hooks.changed({phase:'connected',aiId:'chat',scope:'home',mode,control:mode!=='read',minutes:15,count:23,total:25});
@@ -787,17 +553,7 @@ test('78 active summary covers read-only, timer, session and direct API, without
   if(mode!=='read')assert.match(text,/15 мин/);
   assert.equal(f.calls.some(c=>c.action==='disable'||c.action==='enable'),false);
  }
- const f=fixture({version:'6.0.78',url:'https://chatgpt.com/',configured:false,api:true,onCall:async(action,args)=>{
-   if(action==='plan-accounts')return {accounts:[{id:'a',label:'A',signedIn:true,connected:true}]};
-   if(action==='plan-models')return {models:[{id:'model',label:'Model'}]};
-   if(action==='enableAPI')return {phase:'connected',api:true,...args};
- }});
- await flush();const $=f.$;
- $('toggle').dispatch('click');await flush();$('plan-open').dispatch('click');await flush();
- $('plan-switch').checked=true;$('plan-switch').dispatch('change');await flush();
- $('toggle').dispatch('click');await flush();
- assert.equal($('api-chat').hidden,false);assert.equal($('api-key').hidden,true);
- assert.equal($('permissions').hidden,false);assert.match($('permissions').textContent,/Моя комната/);
+
 });
 
 test('78 ending the conversation keeps the original grant, Stop still revokes it',async()=>{
@@ -861,7 +617,7 @@ test('81 only an active web session can offer Telegram auto-replies, with no imp
  const old=fixture({version:'6.0.80'});await flush();
  old.hooks.changed(tgGrant);assert.equal(old.$('telegram').hidden,true);
  const api=fixture({version:'6.0.82',configured:false,api:true});await flush();
- api.$('toggle').dispatch('click');api.$('api-open').dispatch('click');
+ api.$('toggle').dispatch('click');assert.equal(api.$('api-open'),null);
  api.hooks.changed({...tgGrant,api:true,provider:'openai'});
  assert.equal(api.$('telegram').hidden,true);
 });
@@ -972,12 +728,11 @@ test('81 Chromium keeps native Telegram controls inspectable under the Home acce
  await node('stop').click();assert.equal(await node('switch').isChecked(),false);
 });
 
-test('82 an existing ChatGPT conversation never offers a separate login or starts it on a hidden click',async()=>{
+test('92 an existing ChatGPT conversation has no separate login or API chat',async()=>{
  for(const configured of [true,false]){
   const f=fixture({version:'6.0.82',api:true,configured});
   await flush();f.$('toggle').dispatch('click');await flush();
-  assert.equal(f.$('plan-open').hidden,true);
-  f.$('plan-open').dispatch('click');f.$('plan-login').dispatch('click');await flush();
+  assert.equal(f.$('plan-open'),null);assert.equal(f.$('plan-login'),null);assert.equal(f.$('api-open'),null);
   assert.ok(!f.calls.some(c=>c.action.startsWith('plan-')));
   assert.equal(f.tab.url,initial);
   if(configured){
@@ -987,94 +742,11 @@ test('82 an existing ChatGPT conversation never offers a separate login or start
   }
  }
 });
-test('82 one explicit login, no duplicate after returning, model retry does not open a browser or grant access',async()=>{
- let finish,count=0;
- const f=fixture({version:'6.0.82',url:'',api:true,configured:false,onCall:async action=>{
-  if(action==='plan-accounts')return {accounts:[]};
-  if(action==='plan-login')return new Promise(resolve=>finish=resolve);
-  if(action==='plan-models'&&++count===1)return {accounts:[{id:'a',label:'Local',connected:true,signedIn:true}],id:'a',error:'Model service unavailable'};
-  if(action==='plan-models')return {models:[{id:'m',label:'Model'}]};
- }});
- const $=f.$;await flush();assert.equal($('plan-open').hidden,false);
- $('plan-open').dispatch('click');await flush();
- assert.equal($('plan-login').hidden,false);assert.match($('plan-working').textContent,/системный браузер/);
- $('plan-login').dispatch('click');$('plan-login').dispatch('click');await flush();
- assert.equal($('plan-login').hidden,true);assert.match($('plan-working').textContent,/вернитесь в Mouse/);
- assert.equal($('plan-usage').hidden,true);
- f.ui.sync();finish({accounts:[{id:'a',label:'Local',connected:true,signedIn:true}],id:'a'});await flush();
- assert.equal($('plan-login').hidden,true);assert.equal($('plan-reload').hidden,false);
- assert.equal($('plan-warning').textContent,'Model service unavailable');
- assert.equal(count,1);assert.equal($('plan-grant').hidden,true);
- $('plan-reload').dispatch('click');await flush();$('plan-login').dispatch('click');await flush();
- assert.equal(count,2);assert.equal(f.calls.filter(c=>c.action==='plan-login').length,1);
- assert.match($('plan-working').textContent,/Вход выполнен.*Показать мой Дом ИИ/);
- assert.equal($('plan-login').hidden,true);assert.equal($('plan-reload').hidden,true);
- assert.equal($('plan-warning').hidden,true);assert.equal($('plan-switch').checked,false);
- assert.ok(!f.calls.some(c=>c.action==='enableAPI'||c.action==='enable'));
-});
-test('82 an unconfirmed login remains explicit, Back clears a pending retry and old status',async()=>{
- const f=fixture({version:'6.0.82',url:'',api:true,configured:true,onCall:async action=>{
-  if(action==='plan-accounts')return {accounts:[]};
-  if(action==='plan-login')return {error:'Try again',retry:true};
- }});
- const $=f.$;await flush();$('plan-open').dispatch('click');await flush();
- $('plan-login').dispatch('click');await flush();f.ui.sync();
- assert.equal($('plan-warning').textContent,'Try again');assert.equal($('plan-warning').hidden,false);
- assert.equal($('plan-login').hidden,false);assert.equal($('plan-grant').hidden,true);
- $('api-back').dispatch('click');await flush();
- assert.equal(f.calls.at(-1).action,'plan-cancel');
- assert.equal(f.calls.filter(c=>c.action==='plan-login').length,1);
- assert.equal($('plan-warning').textContent,'');
-});
 
-test('82 Chromium keeps the active chat on the page and isolates the optional plan on the launcher',
- {skip:!process.env.PLAYWRIGHT_EXECUTABLE},async t=>{
- const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
- const host=await chromium.launch({executablePath:process.env.PLAYWRIGHT_EXECUTABLE,headless:true});
- t.after(()=>host.close());
- const page=await host.newPage({viewport:{width:272,height:610}});
- await page.route('**/*',route=>route.abort());
- await page.setContent(`<!doctype html><style>
-  *{box-sizing:border-box} [hidden]{display:none!important}
-  body{margin:0;font:12px sans-serif;--text:#cbd5e1;--bg:#1b2636;--line:#567;--accent:#adcfff;--muted:#abc;background:var(--bg)}
-  #ai-chat-pane{display:flex;flex-direction:column;height:610px}button{font:inherit}
-  </style><section id=ai-chat-pane><div id=ai-slot><div class=empty></div></div></section>`);
- await page.addStyleTag({content:fs.readFileSync(require.resolve('./mouse/home-access.css'),'utf8')});
- await page.addScriptTag({content:source});
- await page.evaluate(url=>{
-  const tab={id:'chat',lane:'side',url},calls=window.planCalls=[];
-  const model={aiOpen:true,aiId:tab.id,locale:'ru',desktopId:'desk-1',homeAPIAvailable:true,homeConnectorConfigured:true,state:{desktops:{items:[]}}};
-  const N={platform:'darwin',version:'6.0.82',onHomeAccess:()=>{},homeAccess:async action=>{
-   calls.push(action);
-   if(action==='plan-accounts')return {accounts:[]};
-   if(action==='plan-login')return {id:'profile',accounts:[{id:'profile',label:'Test',connected:true,signedIn:true}]};
-   if(action==='plan-models')return {models:[{id:'m',label:'Model'}]};
-   return {phase:'off',windows:[]};
-  }};
-  const ui=window.createMouseHomeAccess({N,model,selected:()=>model.aiId?tab:null,layout(){}});
-  ui.sync();window.goToLauncher=()=>{model.aiId='';ui.sync();};
- },initial);
- const ui=id=>page.locator('#home-access-'+id);
- await ui('toggle').click();
- assert.equal(await ui('plan-open').isVisible(),false);
- assert.match(await ui('help').innerText(),/@Mouse/);
- await page.evaluate(()=>window.goToLauncher());
- await ui('plan-open').click();
- await ui('plan-login').waitFor({state:'visible'});
- assert.match(await ui('plan-working').innerText(),/системный браузер/);
- await ui('plan-login').click();
- await ui('plan-switch').waitFor({state:'visible'});
- assert.match(await ui('plan-working').innerText(),/Вход выполнен/);
- assert.equal(await ui('plan-login').isVisible(),false);
- assert.equal(await ui('plan-switch').isChecked(),false);
- assert.equal(await ui('options').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
- assert.deepEqual(await page.evaluate(()=>window.planCalls.filter(n=>/^plan-|^enable/.test(n))),['plan-accounts','plan-login','plan-models']);
-});
-
-test('85 keeps direct setup and existing Telegram controls alongside optional voice recognition',async()=>{
+test('92 keeps connector setup and existing Telegram controls alongside optional voice recognition',async()=>{
  const fresh=fixture({version:'6.0.85',url:'',api:true,configured:false});
  await flush();
- assert.equal(fresh.$('plan-open').hidden,false);
+ assert.equal(fresh.$('plan-open'),null);assert.equal(fresh.$('switch').disabled,true);assert.match(fresh.$('help').textContent,/личный коннектор Mouse/);
  const session=fixture({version:'6.0.85'});await flush();
  session.hooks.changed(tgGrant);
  assert.equal(session.$('telegram-open').hidden,false);
@@ -1180,4 +852,35 @@ test('92 the visible Home switch and one disclosure preserve pairing and progres
  assert.equal(f.$('switch').checked,true);assert.equal(f.$('head').hidden,false);
  assert.equal(f.calls.filter(c=>!['state','hub-state'].includes(c.action)).length,calls);
  f.toggle();await flush();assert.equal(f.calls.at(-1).action,'disable');
+});
+
+
+test('92 other AI websites remain ordinary pages even if legacy controller capabilities are advertised',async()=>{
+ for(const url of ['https://claude.ai/chat/test','https://gemini.google.com/app/test',
+  'https://chat.deepseek.com/a/chat/s/test','https://alice.yandex.ru/chat/test/',
+  'https://alisa.yandex.ru/','https://aistudio.google.com/prompts/test',
+  'https://www.google.com/search?q=weather&udm=50','https://custom-ai.example/chat/test',
+  'https://chatgpt.com/auth/login','https://chatgpt.com/settings','https://chatgpt.com.evil.invalid/c/test']){
+  const f=fixture({version:'6.0.92',url,configured:true,api:true,sideWeb:true});await flush();
+  assert.equal(f.ui.reveal(),false);assert.equal(f.$('switch'),null);assert.deepEqual(f.calls,[]);
+  assert.equal(f.tab.url,url);
+ }
+});
+
+test('92 late API or web-controller events cannot replace the explicit ChatGPT grant',async()=>{
+ const f=fixture({version:'6.0.92',configured:true,api:true,sideWeb:true});await flush();
+ for(const stale of [{api:true,provider:'openai'},{api:true,provider:'deepseek'},{web:true}]){
+  f.hooks.changed({phase:'connected',aiId:'chat',control:true,scope:'home',mode:'session',unlimited:true,...stale});
+  assert.equal(f.$('switch').checked,false);assert.equal(f.$('control').checked,false);
+ }
+ f.toggle();await flush();
+ assert.equal(f.calls.at(-1).action,'enable');assert.equal(f.$('pair').hidden,true);
+ f.hooks.changed({phase:'confirm',aiId:'chat',scope:'room',control:false});
+ assert.equal(f.$('pair').hidden,false);f.$('code').value='006321';f.$('code').dispatch('input');f.$('confirm').dispatch('click');await flush();
+ assert.deepEqual(f.calls.at(-1),{action:'confirm',args:{aiId:'chat',code:'006321'}});
+ assert.equal(f.$('switch').checked,true);
+ const before=f.$('permissions-rows').textContent;
+ f.hooks.changed({phase:'connected',aiId:'chat',api:true,provider:'deepseek',control:true,scope:'home',mode:'session'});
+ assert.equal(f.$('permissions-rows').textContent,before);assert.equal(f.$('control').checked,false);
+ assert.ok(f.calls.every(c=>['state','hub-state','enable','confirm'].includes(c.action)));
 });
