@@ -24,7 +24,19 @@ module.exports=async function run({app}){
  const save=()=>fs.writeFileSync('room-capture-native.json',JSON.stringify(facts,null,2)+'\n');
  let win,access,surfaces,finished=false,readActive=0,flushLayouts=()=>{},mutateRead=null;
  const abort=new AbortController(),views=[];let sourceScriptCalls=0;
- const fail=error=>{facts.error={stage:facts.stage,name:String(error?.name||'Error'),reason:typeof error?.reason==='string'?error.reason:'native-fixture-failed'};save();};
+ const fail=error=>{
+  const detail={stage:facts.stage,name:String(error?.name||'Error'),reason:typeof error?.reason==='string'?error.reason:'native-fixture-failed'};
+  const codes=new Set(['ERR_ASSERTION','ERR_ABORTED','ERR_FAILED','ERR_NAME_NOT_RESOLVED','ERR_BLOCKED_BY_CLIENT','ERR_FILE_NOT_FOUND','ERR_INVALID_URL','ERR_CONNECTION_REFUSED']);
+  if(codes.has(error?.code))detail.code=error.code;
+  if(Number.isInteger(error?.errno)&&error.errno>=-9999&&error.errno<=9999)detail.errno=error.errno;
+  // Do not retain exception text, paths, URLs or expressions. A reviewed
+  // module basename and numeric location are enough to locate a fixture error.
+  for(const line of String(error?.stack||'').split('\n').slice(1,13)){
+   const match=line.match(/[\\/](native92\.cjs|mouse-home-reader\.cjs|mouse-home-mcp\.cjs|mouse-home-controls\.cjs|mouse-home-capture\.cjs|mouse-surfaces\.cjs|browser\.cjs):([1-9][0-9]{0,5}):([1-9][0-9]{0,5})\)?$/);
+   if(match){detail.location={module:match[1],line:Number(match[2]),column:Number(match[3])};break;}
+  }
+  facts.error=detail;save();
+ };
  const watchdog=setTimeout(()=>{fail(Error('Fixed native deadline'));app.exit(1);},90000);
  function finish(code){
   if(finished)return;finished=true;clearTimeout(watchdog);abort.abort();
@@ -66,11 +78,14 @@ for(const [i,id] of [...sources,'unshared','hidden','owner','google'].entries())
 }
 
 async function main(){
+ facts.stage='electron-version';
  assert.equal(process.versions.electron,'44.5.0');
+ facts.stage='fixture-session';
  const ses=session.fromPartition('native-92-fixture',{cache:false});
  const requests=[];
  ses.setPermissionRequestHandler((_wc,_permission,cb)=>cb(false));
  ses.setPermissionCheckHandler(()=>false);
+ facts.stage='fixture-protocol';
  ses.protocol.handle('https',request=>{
   const html=fixtures.get(request.url);
   if(!html||request.method!=='GET')return new Response('Local fixture only',{status:403});
@@ -81,17 +96,21 @@ async function main(){
   }});
  });
  ses.protocol.handle('http',()=>new Response('Denied',{status:403}));
+ facts.stage='fixture-window';
  win=new BrowserWindow({width:850,height:640,useContentSize:true,show:false,frame:false,
   webPreferences:{session:ses,contextIsolation:true,nodeIntegration:false,sandbox:true,backgroundThrottling:false}});
+ facts.stage='fixture-shell-load';
  await win.loadURL('data:text/html,<body style="background:%23ff00ff">excluded shell');
  const room={id:'r4',name:'Стол 4',layout:{tree:{},slots:{}}};
  const remote={id:'r5',name:'Стол 5',layout:{tree:{},slots:{}}};
  const bank={active:room.id,members:{},items:[room,remote],followPanel:true};
  const browser={win,privateMode:false,project:'test',session:ses,mouseDesktops:{bank,previews:{}},
   tabs:new Map(),providers:new Map(),panels:[],mouseRoundedPanes:true,mouseCanCaptureRoom:()=>true};
+ facts.stage='fixture-surfaces';
  surfaces=browser.mouseDesktops.surfaces=new DesktopSurfaces({browser,bank,win,screen});
  const rectangles=[];
  const loads=[];
+ facts.stage='fixture-views';
  for(const [i,[id,url]] of [...urls].entries()){
   const view=new WebContentsView({webPreferences:{session:ses,contextIsolation:true,nodeIntegration:false,
    sandbox:true,backgroundThrottling:false}});
@@ -133,20 +152,32 @@ async function main(){
  let queuedLayouts=0;
  const emit=()=>{if(access?.status().phase==='reading'){facts.phaseLayouts.readingEmits++;queuedLayouts++;}};
  flushLayouts=()=>{while(queuedLayouts){queuedLayouts--;facts.phaseLayouts.applied++;if(readActive)facts.phaseLayouts.duringRead++;layout(browser.panels);}};
+ facts.stage='fixture-initial-layout';
  layout(rectangles);
+ facts.stage='fixture-show';
  win.show();
+ facts.stage='fixture-loads';
  await Promise.all(loads);
  assert.equal(requests.length,urls.size);
  const wc=id=>browser.tabs.get(id).view.webContents;
  const ready=id=>wc(id).executeJavaScript('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))');
+ facts.stage='fixture-paint';
  await Promise.all(sources.map(ready));
  await delay(120);
  const approvals=[];
- const options={scope:'selected',ids:[...sources,'hidden','owner','google'],control:true,aiId:'owner'};
+ const options={scope:'selected',ids:[...sources,'hidden','google'],control:true,aiId:'owner'};
+ facts.stage='source-selection-denial';
+ // Explicit selected scopes reject an initiating chat, rather than silently
+ // narrowing an invalid selection. Prove the denial before the valid grant.
+ assert.throws(()=>grant({browser,options:{...options,ids:[...options.ids,'owner']},
+  valid:()=>!abort.signal.aborted,emit:()=>{},direct:true,live:true}),{name:'Error',message:'Window unavailable'});
+ assert.equal(sourceScriptCalls,0);assert.equal(facts.reads.length,0);
+ facts.stage='fixture-grant';
  access=grant({browser,options,valid:()=>!abort.signal.aborted,emit,direct:true,live:true,
   approve:async detail=>{approvals.push(detail.action);return true;},
   extras:{list:()=>[],signal:abort.signal,deadline:()=>Date.now()+30000,record:()=>{}}});
  const invoke=async(name,args)=>{const result=await access.invoke(name,args);flushLayouts();return result;};
+ facts.stage='scope-list';
  const list=await invoke('list_windows',{});
  assert.equal(list.failed,false,list.text);assert.doesNotMatch(list.text,/unshared|owner/);
  facts.guards.scopeAndSourceExcluded=true;
@@ -169,11 +200,14 @@ async function main(){
   assert.equal(reply.failed,false,reply.text);return reply.text;
  };
  const shot=/Снимок комнаты · Комната 4/;
+ facts.stage='hidden-denial';
  assert.doesNotMatch(await targets('hidden'),shot);
  facts.guards.hiddenDenied=true;
+ facts.stage='read-only-denial';
  const readOnly=grant({browser,options:{...options,control:false},valid:()=>true,emit:()=>{},direct:true,live:true});
  assert.equal((await readOnly.invoke('window_controls',{window:handles.pane1})).failed,true);readOnly.stop();
  facts.guards.readOnlyDenied=true;
+ facts.stage='stale-document-denial';
  const stale=await pick('pane1',shot);
  browser.tabs.get('pane12').navigationEpoch++;
  assert.equal((await invoke('act_on_window',stale)).failed,true);

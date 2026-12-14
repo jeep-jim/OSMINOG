@@ -42,6 +42,29 @@ function navigate(tab, url) {
   tab.siteColorDocument = url;
 }
 
+test('native room fixture rejects an explicit source-chat selection before granting its valid peers', async () => {
+  const {grant} = require('./mouse-home-mcp.cjs');
+  const f = fixture();
+  // Keep the source as a real ordinary main-pane candidate, so the source
+  // exclusion is not accidentally provided only by the side-panel filter.
+  delete f.browser.tabs.get('chat').lane;
+  const options = {scope: 'selected', ids: ['car', 'other'], aiId: 'chat', control: true};
+  const context = {browser: f.browser, options, valid: () => true, emit: () => {},
+    direct: true, live: true, approve: async () => true};
+  assert.throws(() => grant({...context, options: {...options, ids: [...options.ids, 'chat']}}),
+    {name: 'Error', message: 'Window unavailable'});
+  assert.deepEqual(f.calls, []);
+  const access = grant(context);
+  try {
+    const reply = await access.invoke('list_windows', {});
+    assert.equal(reply.failed, false);
+    assert.equal(access.status().count, 2);
+    assert.equal(access.selection().some(row => row.id === 'chat'), false);
+    assert.deepEqual(access.selection().map(row => row.id), options.ids);
+    assert.deepEqual(f.calls, []);
+  } finally { access.stop(); }
+});
+
 test('live room and Home count occupied slots and follow eligible main windows including AI sites', async () => {
   const {reader, browser, add, bank, calls} = fixture();
   const room = reader('room', [], true), home = reader('home', [], true);
