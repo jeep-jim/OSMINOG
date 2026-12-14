@@ -116,8 +116,12 @@ function plan({browser,rows,valid,authorized=valid,signal,roomId}){
  if(!current())denied();
  // Delivery may be to a chat in another room. No further pixels are read
  // after capture. Revalidate the exact original documents and grant there.
- const eligible=()=>{try{return allowed()&&browser.mouseCanCaptureRoom()===true&&pins.every(pin=>authorised(pin,authorized));}catch{return false;}};
- return {pins,current,eligible,surfaces,scale,witness};
+ // A copied bitmap can be edited in the trusted screenshot dialog after the
+ // live views have been covered. This capability never permits another read.
+ // Keep the original grant, document, room and profile checks on its bytes.
+ const sourceEligible=()=>{try{return allowed()&&pins.every(pin=>authorised(pin,authorized));}catch{return false;}};
+ const eligible=()=>{try{return sourceEligible()&&browser.mouseCanCaptureRoom()===true;}catch{return false;}};
+ return {pins,current,eligible,sourceEligible,surfaces,scale,witness};
 }
 function canCaptureRoom(options){
  try{return !pending.has(options.browser)&&!!plan(options);}catch{return false;}
@@ -205,7 +209,7 @@ async function captureRoom(options,nativeImage=require('electron').nativeImage){
  const {browser,signal}=options;
  const region=captureRegion(options.region);
  if(pending.has(browser))denied();
- const {pins,current,eligible,surfaces,scale,witness}=plan(options);
+ const {pins,current,eligible,sourceEligible,surfaces,scale,witness}=plan(options);
  pending.set(browser,witness);
  const priorObserver=browser.mouseRoomPresentationObserver;
  browser.mouseRoomPresentationObserver=witness.observe;
@@ -252,7 +256,7 @@ async function captureRoom(options,nativeImage=require('electron').nativeImage){
   const boundedPreview=options.preview===true?preview(image,png,width,height,current):undefined;
   if(performance.now()>=expires)denied('readback-timeout');
   if(!current())denied('presentation-changed');
-  return {png,width,height,ids:pins.map(p=>p.id),eligible,...(boundedPreview?{preview:boundedPreview}:{})};
+  return {png,width,height,ids:pins.map(p=>p.id),eligible,sourceEligible,...(boundedPreview?{preview:boundedPreview}:{})};
  }finally{
   stopped=true;clearTimeout(timer);signal?.removeEventListener('abort',abort);pending.delete(browser);
   if(browser.mouseRoomPresentationObserver===witness.observe){
@@ -261,4 +265,4 @@ async function captureRoom(options,nativeImage=require('electron').nativeImage){
   }
  }
 }
-module.exports={canCaptureRoom,captureRoom,observeRoomPresentation,CaptureError};
+module.exports={canCaptureRoom,captureRoom,observeRoomPresentation,CaptureError,capturePreview:preview};

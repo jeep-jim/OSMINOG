@@ -19,13 +19,13 @@ function fixture({enabled=true,reply=true}={}){
  },send(name,{homeShell}){
   assert.equal(name,'mouse:activate-tab');f.received.push(homeShell);
   const pending=browser.mouseDesktops.homeShell;
-  queueMicrotask(()=>{
+  queueMicrotask(async()=>{
    try{
     f.before?.();
     const task=pending.take(homeShell.ticket);f.tasks.push(task);
     assert.throws(()=>pending.take(homeShell.ticket));
     assert.equal(pending.verify(homeShell.ticket),true);
-    f.onTask?.(task,pending,homeShell.ticket);
+    await f.onTask?.(task,pending,homeShell.ticket);
     if(reply)pending.finish(homeShell.ticket,true);else pending.finish(homeShell.ticket,false);
    }catch(error){f.errors.push(error);abort.abort();}
   });
@@ -98,10 +98,14 @@ test('capture actions bind the open editor snapshot before approval and native e
  }
  const f=fixture(),item={target:'capture:copy',action:'native_clipboard',kind:'click'};
  await f.bridge.prepare(item,'');
- f.onTask=(task,pending,ticket)=>{
+ f.onTask=async(task,pending,ticket)=>{
   assert.deepEqual(task.captureTarget,{session:1,revision:1,width:1200,height:800});
   assert.equal(pending.verify(ticket,'capture:copy'),true);
   assert.throws(()=>pending.verify(ticket,'capture:save'));
+  // A manually opened editor may still copy locally, but never seeds an AI
+  // transfer without the grant's approved native capture source.
+  assert.equal(await pending.captureExport(ticket,Buffer.alloc(0),null),false);
+  await assert.rejects(pending.captureExport(ticket,Buffer.alloc(0),null));
  };
  assert.match(await f.run(item.target,'',item.shellProof),/подтвердил/);assert.deepEqual(f.errors,[]);
 });

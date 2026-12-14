@@ -87,7 +87,15 @@ async function exportPNG(action,args,parent,{homeShell=()=>null}={}){
   const check=homeShellGuard(args,homeShell,'capture:'+action);
   const data=pngBuffer(args.src),image=nativeImage.createFromBuffer(data);if(image.isEmpty())throw Error('Invalid PNG pixels');
   // Electron44 uses asynchronous MIME ClipboardItems, not removed writeImage().
-  if(action==='copy'){check?.();await clipboard.write([new ClipboardItem({'image/png':new Blob([new Uint8Array(data)],{type:'image/png'})})]);check?.();await require('./mouse-local-captures.cjs').recordExport(data);check?.();return{ok:true}}
+  if(action==='copy'){
+   check?.();await clipboard.write([new ClipboardItem({'image/png':new Blob([new Uint8Array(data)],{type:'image/png'})})]);
+   check?.();await require('./mouse-local-captures.cjs').recordExport(data);check?.();
+   if(check){
+    const owner=homeShell();if(typeof owner?.captureExport!=='function')throw Error('Экспорт снимка уже изменился.');
+    await owner.captureExport(args.homeShell.ticket,data,image);check();
+   }
+   return{ok:true};
+  }
   check?.();
   const result=await dialog.showSaveDialog(parent,{title:'Сохранить скриншот',defaultPath:'Mouse-'+new Date().toISOString().replace(/[:.]/g,'-')+'.png',filters:[{name:'PNG',extensions:['png']}],properties:['showOverwriteConfirmation']});
   check?.();
@@ -133,7 +141,15 @@ function install({win,browser,ipcMain,trusted,send,test=false,captureScreen,reus
  }
  ipcMain.handle('mouse:capture',async(e,action,args={})=>{
   trusted(e);
-  if(action==='browser'||action==='screen')return capture(action);
+  if(action==='browser'||action==='screen'){
+   if(args.homeShell!==undefined){
+    if(action!=='browser')throw Error('Для ИИ доступен только снимок разрешённых окон Mouse.');
+    const check=homeShellGuard(args,()=>browser.mouseDesktops?.homeShell,'capture:editor');
+    const owner=browser.mouseDesktops?.homeShell;if(typeof owner?.readCapture!=='function')throw Error('Источник снимка уже изменился.');
+    const result=await owner.readCapture(args.homeShell.ticket);check();return result;
+   }
+   return capture(action);
+  }
   if(action!=='save'&&action!=='copy')throw Error('Unsupported screenshot action');
   return exportPNG(action,args,win,{homeShell:()=>browser.mouseDesktops?.homeShell});
  });

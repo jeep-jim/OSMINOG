@@ -96,6 +96,19 @@ test('delivery in another room still requires the original documents, scope and 
  }
 });
 
+test('an approved editor keeps immutable authorised pixels under its overlay but cannot acquire another frame',async t=>{
+ const f=fixture(t),shot=await f.run(),reads=f.calls.length;
+ assert.equal(shot.sourceEligible(),true);
+ f.browser.mouseCanCaptureRoom=()=>false;
+ f.browser.mouseSurfaceHold='trusted-capture-editor';
+ assert.equal(shot.eligible(),false,'ordinary room delivery retains its visible-surface gate');
+ assert.equal(shot.sourceEligible(),true,'only the already captured immutable source may enter its editor');
+ assert.equal(canCaptureRoom(f.input),false);await assert.rejects(f.run());
+ assert.equal(f.calls.length,reads,'an overlay cannot initiate a new readback');
+ f.bank.active='two';assert.equal(shot.sourceEligible(),true);
+ f.a.navigationEpoch=2;assert.equal(shot.sourceEligible(),false);
+});
+
 test('no readback from a private, hidden, obscured, detached, unauthorised or stale view',async t=>{
  for(const invalidate of [
   f=>{f.input.roomId='two';},f=>{f.input.rows=[];},f=>{f.input.rows=f.input.rows.map(row=>({...row}));},

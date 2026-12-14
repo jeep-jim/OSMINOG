@@ -99,7 +99,7 @@ jobs:
           "$RUNNER_TEMP/mouse94-browser/node_modules/.bin/playwright" install chromium
           export PLAYWRIGHT_EXECUTABLE="$(node -e 'process.stdout.write(require(process.env.PLAYWRIGHT_MODULE).chromium.executablePath())')"
           test -x "$PLAYWRIGHT_EXECUTABLE"
-          node --test --test-concurrency=1 mouse-messenger-watch.test.cjs mouse-figma-copy.test.cjs mouse-home-transfer.test.cjs mouse-home-capture.test.cjs mouse-home-room-flow.test.cjs
+          node --test --test-concurrency=1 mouse-messenger-watch.test.cjs mouse-figma-copy.test.cjs mouse-home-transfer.test.cjs mouse-home-capture.test.cjs mouse-home-capture-transfer.test.cjs mouse-home-room-flow.test.cjs
           node --test --test-concurrency=1 mouse-voice-home.test.cjs mouse-voice-route.test.cjs mouse-voice-ui.test.cjs mouse-voice-target.test.cjs mouse-home-voice-pair.test.cjs
           node --test --test-concurrency=1 mouse-home-progress.test.cjs mouse-home-mcp.test.cjs mouse-home-chat-adapter.test.cjs mouse-home-chat-runner.test.cjs mouse-orchestration-ui.test.cjs
           node --test --test-concurrency=1 mouse-private.test.cjs mouse-home-access.test.cjs mouse-home-transport.test.cjs mouse-home-reader.test.cjs mouse-home-access-ui.test.cjs mouse-home-controls.test.cjs mouse-home-native-input.test.cjs mouse-home-provider.test.cjs mouse-home-signin.test.cjs mouse-home-indicator.test.cjs mouse-home-web.test.cjs mouse-ai-address.test.cjs mouse-home-session.test.cjs mouse-home-dialogue.test.cjs mouse-home-extras.test.cjs mouse-home-shell.test.cjs mouse-home-shell-ui.test.cjs mouse-home-shell-settings.test.cjs mouse-home-composer.test.cjs mouse-home-rooms.test.cjs mouse-microphone.test.cjs
@@ -198,12 +198,33 @@ jobs:
           export MOUSE_TEST_PROFILE="$(mktemp -d "$RUNNER_TEMP/mouse-gesture-profile.XXXXXXXX")"
           export MAC_EXE="$app/Contents/MacOS/Mouse Browser"
           python3 - "$build" <<'PY'
-          import hashlib, json, os, pathlib, subprocess, sys
-          result = subprocess.run([os.environ['MAC_EXE'], '--mouse-668-gesture-smoke'],
-                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                  text=True, errors='replace', timeout=240)
+          import hashlib, json, os, pathlib, shutil, subprocess, sys
+          executable = pathlib.Path(os.environ['MAC_EXE']).resolve()
+          bundle = executable.parents[2]
+          members = {'executable': 'Contents/MacOS/Mouse Browser', 'asar': 'Contents/Resources/app.asar',
+                     'nativeAddon': 'Contents/Resources/app.asar.unpacked/mouse-native-menu.node'}
+          def identity(path):
+              if not path.is_file() or path.is_symlink():
+                  raise RuntimeError('Expected a regular installed proof member: ' + str(path))
+              with path.open('rb') as stream:
+                  digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+              return {'size': path.stat().st_size, 'sha256': digest}
+          installed = {name: identity(bundle / path) for name, path in members.items()}
+          child = subprocess.Popen([str(executable), '--mouse-668-gesture-smoke'],
+                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                   text=True, errors='replace')
+          try:
+              stdout, _ = child.communicate(timeout=240)
+          except subprocess.TimeoutExpired:
+              child.kill()
+              stdout, _ = child.communicate()
+              print(stdout, flush=True)
+              raise
+          result = subprocess.CompletedProcess(child.args, child.returncode, stdout)
           print(result.stdout, flush=True)
           result.check_returncode()
+          if installed != {name: identity(bundle / path) for name, path in members.items()}:
+              raise RuntimeError('Installed screenshot editor changed package bytes')
           log = pathlib.Path(os.environ['MOUSE_TEST_PROFILE'], 'mouse-startup.log').read_text()
           if 'MOUSE_READY 6.0.94' not in log or 'STARTUP_FAILED' in log or 'PRELOAD_ERROR' in log:
               raise RuntimeError('Gesture fixture startup failed')
@@ -233,6 +254,8 @@ jobs:
               raise RuntimeError('Missing or ambiguous permission sheet receipt')
           if result.stdout.splitlines().count('MOUSE_694_SHELL_FUNCTIONS_OK') != 1:
               raise RuntimeError('Missing or ambiguous installed shell, theme and revision-aware notebook receipt')
+          if result.stdout.splitlines().count('MOUSE_694_EDITOR_TRANSFER_OK') != 1:
+              raise RuntimeError('Missing or ambiguous native screenshot editor export and private transfer receipt')
           if result.stdout.splitlines().count('MOUSE_694_CONTEXT_CONTINUITY_OK') != 1:
               raise RuntimeError('Missing or ambiguous installed two-context continuity receipt')
           if result.stdout.splitlines().count('MOUSE_694_PERMISSION_EDIT_FIXTURE_OK') != 1:
@@ -243,6 +266,26 @@ jobs:
               package_hash = hashlib.file_digest(stream, 'sha256').hexdigest()
           proof = pathlib.Path('mouse94-proof')
           proof.mkdir()
+          profile = pathlib.Path(os.environ['MOUSE_TEST_PROFILE']).resolve()
+          editor = proof / 'editor-transfer'
+          shutil.copytree(profile / 'editor-transfer', editor)
+          raw = json.loads((editor / 'editor-transfer-native.json').read_text())
+          native = raw.get('native', {})
+          if (raw.get('passed') is not True or native.get('pid') != child.pid
+                  or native.get('executable') != str(executable) or native.get('profileName') != profile.name):
+              raise RuntimeError('Screenshot editor proof belongs to another installed process')
+          reports = {name: identity(editor / name) for name in
+                     ('editor-transfer-native.json', 'editor-transfer-before.png',
+                      'editor-transfer-preview.png', 'editor-transfer-pasted.png')}
+          witness = {'schema': 1, 'version': '6.0.94', 'source': os.environ['GITHUB_SHA'],
+                     'sourceRun': os.environ['GITHUB_RUN_ID'], 'sourceAttempt': os.environ['GITHUB_RUN_ATTEMPT'],
+                     'execution': {'source': os.environ['GITHUB_SHA'], 'run': os.environ['GITHUB_RUN_ID'],
+                                   'attempt': os.environ['GITHUB_RUN_ATTEMPT']},
+                     'fixtureOnly': True, 'physicalUserDeviceVerified': False, 'passed': True,
+                     'installed': installed, 'files': reports,
+                     'native': {'pid': child.pid, 'executable': str(executable), 'profileName': profile.name,
+                                'sameOwnedExecutable': True, 'exit': {'code': child.returncode, 'signal': None}}}
+          (editor / 'editor-transfer-install.json').write_text(json.dumps(witness, indent=2) + '\n')
           (proof / 'room-swipe.json').write_text(json.dumps({
               'schema': 1, 'version': '6.0.94', 'source': os.environ['GITHUB_SHA'],
               'runId': os.environ['GITHUB_RUN_ID'], 'attempt': os.environ['GITHUB_RUN_ATTEMPT'],
@@ -254,6 +297,7 @@ jobs:
               'chatGPTOnlyMarker': 'MOUSE_694_CHATGPT_ONLY_OK',
               'permissionsMarker': 'MOUSE_694_PERMISSIONS_OK',
               'shellFunctionsMarker': 'MOUSE_694_SHELL_FUNCTIONS_OK',
+              'editorTransferMarker': 'MOUSE_694_EDITOR_TRANSFER_OK',
               'contextContinuityMarker': 'MOUSE_694_CONTEXT_CONTINUITY_OK',
               'permissionEditFixtureMarker': 'MOUSE_694_PERMISSION_EDIT_FIXTURE_OK',
               'permissionDialogResponses': 'fixture-supplied, cancel then apply; physical consent click not verified',

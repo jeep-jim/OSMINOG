@@ -18,6 +18,151 @@ function observeNativeClick(selector,token){
  return true;
 }
 
+async function editorTransferProof({app,win,browser,bridge,binding,secondBinding,shellCommand,js,until,state,sourceId,destinationId}){
+ const fs=require('node:fs'),path=require('node:path'),{createHash}=require('node:crypto'),electron=require('electron');
+ const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
+ const directory=path.join(app.getPath('userData'),'editor-transfer');fs.mkdirSync(directory,{mode:0o700});
+ const facts={schema:1,version:'6.0.94',fixtureOnly:true,physicalUserDeviceVerified:false,passed:false,
+  source:process.env.MOUSE_694_SOURCE||process.env.GITHUB_SHA||'',
+  sourceRun:process.env.MOUSE_694_SOURCE_RUN||process.env.GITHUB_RUN_ID||'',
+  sourceAttempt:process.env.MOUSE_694_SOURCE_ATTEMPT||process.env.GITHUB_RUN_ATTEMPT||'',
+  execution:{source:process.env.GITHUB_SHA||'',run:process.env.GITHUB_RUN_ID||'',attempt:process.env.GITHUB_RUN_ATTEMPT||''},
+  native:{pid:process.pid,packaged:app.isPackaged,executable:process.execPath,profileName:path.basename(app.getPath('userData')),
+   electron:process.versions.electron,platform:process.platform,arch:process.arch},
+  stage:'open',route:'mcp-shell-private-transfer',consent:{fixtureSupplied:true,physicalClickVerified:false,actions:[],responses:[]},
+  editor:{},images:{},pixels:{},destination:null};
+ const save=()=>fs.writeFileSync(path.join(directory,'editor-transfer-native.json'),JSON.stringify(facts,null,2)+'\n');
+ const originalDialog=electron.dialog.showMessageBox;
+ const readTarget=()=>js('MouseHomeCaptureTarget()');
+ const settleRoom=async()=>{
+  // The production close receipt awaits native layout. Observe its actual
+  // pages before capture/paste; do not repair layout or replace the gate here.
+  await until(()=>browser.mouseCanCaptureRoom()===true&&[sourceId,destinationId].every(id=>{
+   const page=browser.tabs.get(id),view=page?.view,wc=view?.webContents,root=page?.clipView||view;
+   return !!page&&page.visible&&!page.loading&&!page.error&&!page.siteColorPending&&
+    !!wc&&!wc.isDestroyed()&&!wc.isLoadingMainFrame()&&page.siteColorDocument===wc.getURL()&&
+    browser.layoutPages.has(page)&&browser.panels.some(panel=>panel.id===id)&&
+    win.contentView.children.includes(root)&&view.getVisible()&&root.getVisible()&&
+    (!page.clipView||page.clipView.children.includes(view));
+  }),'visible native screenshot source and destination after panel close');
+ };
+ const sameSource=(a,b)=>a.session===b.session&&a.homeSource===b.homeSource;
+ const bytesFrom=reply=>{
+  assert.equal(reply.failed,false,reply.text);assert.equal(reply.preview?.mimeType,'image/png');
+  assert.equal(typeof reply.preview.data,'string');
+  const bytes=Buffer.from(reply.preview.data,'base64');assert.ok(bytes.length>44&&bytes.length<=262144);
+  assert.equal(bytes.toString('base64'),reply.preview.data);
+  assert.deepEqual([bytes.readUInt32BE(16),bytes.readUInt32BE(20)],[128,96]);return bytes;
+ };
+ const retain=(key,name,bytes)=>{
+  fs.writeFileSync(path.join(directory,name),bytes,{flag:'wx'});
+  facts.images[key]={file:name,size:bytes.length,sha256:sha(bytes),width:128,height:96};
+ };
+ const pixel=(bytes,x,y)=>{
+  const image=electron.nativeImage.createFromBuffer(bytes);assert.equal(image.isEmpty(),false);
+  assert.deepEqual(image.getSize(),{width:128,height:96});const bitmap=image.toBitmap(),at=(y*128+x)*4;
+  return [bitmap[at+2],bitmap[at+1],bitmap[at],bitmap[at+3]];
+ };
+ // These are explicit fixture answers to the real permission dialogs, not a
+ // claim of physical approval. All editor work uses the installed MCP route.
+ electron.dialog.showMessageBox=async(owner,options)=>{
+  assert.equal(owner,win);assert.deepEqual(options.buttons,['Отмена','Разрешить один раз']);
+  assert.equal(options.defaultId,0);assert.equal(options.cancelId,0);assert.equal(options.signal.aborted,false);
+  const action=options.message==='Разрешить действие ИИ? · Открыть штатный скриншотер'?'open_capture':
+   options.message==='Разрешить действие ИИ? · Скопировать результат из Mouse в буфер обмена'?'native_clipboard':null;
+  assert.ok(action,options.message);facts.consent.actions.push(action);facts.consent.responses.push(1);return {response:1};
+ };
+ save();
+ try{
+  await settleRoom();
+  await shellCommand('Открыть штатный скриншотер · отдельное подтверждение');
+  const opened=facts.editor.opened=await readTarget();
+  assert.match(opened.homeSource,/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/);
+  assert.ok(opened.width>=129&&opened.height>=97);
+  // A quarter-pixel margin avoids a floating-point floor to 127 or 95.
+  const region=facts.editor.region=[0,0,128.25/opened.width*100,96.25/opened.height*100];
+  facts.stage='region';
+  await shellCommand('Скриншотер · область исходного снимка [x,y,ширина,высота] в %','type',JSON.stringify(region));
+  const cropped=facts.editor.cropped=await readTarget();
+  assert.equal(sameSource(opened,cropped),true);assert.ok(cropped.revision>opened.revision);
+  assert.deepEqual([cropped.width,cropped.height],[128,96]);
+  facts.stage='copy-before';
+  const before=bytesFrom(await shellCommand('Скриншотер · Скопировать PNG · отдельное подтверждение'));
+  retain('before','editor-transfer-before.png',before);assert.deepEqual(await readTarget(),cropped);
+  facts.stage='draw';
+  const draw=facts.editor.draw={tool:'line',points:[[12.5,50],[87.5,50]],color:'#ee364b',width:8};
+  await shellCommand('Скриншотер · JSON {tool,points:[[x,y],...],color:#RRGGBB,width:1..16,font:12..96,text} в %','type',JSON.stringify(draw));
+  const drawn=facts.editor.drawn=await readTarget();
+  assert.equal(sameSource(cropped,drawn),true);assert.ok(drawn.revision>cropped.revision);
+  facts.stage='copy-after';
+  const preview=bytesFrom(await shellCommand('Скриншотер · Скопировать PNG · отдельное подтверждение'));
+  retain('preview','editor-transfer-preview.png',preview);facts.editor.copied=await readTarget();
+  assert.deepEqual(facts.editor.copied,drawn);assert.notEqual(sha(before),sha(preview));
+  facts.pixels={stroke:{x:64,y:48,before:pixel(before,64,48),after:pixel(preview,64,48)},
+   unchanged:{x:16,y:16,before:pixel(before,16,16),after:pixel(preview,16,16)}};
+  assert.deepEqual(facts.pixels.stroke.after,[238,54,75,255]);
+  assert.notDeepEqual(facts.pixels.stroke.before,facts.pixels.stroke.after);
+  assert.deepEqual(facts.pixels.unchanged.before,facts.pixels.unchanged.after);
+  await shellCommand('Закрыть открытые панели Mouse');
+  assert.equal(await readTarget(),null);
+  await settleRoom();
+  facts.stage='paste';
+  const destination=browser.tabs.get(destinationId)?.view.webContents;assert.ok(destination);
+  const counts=()=>destination.executeJavaScript('({pastes:window.editorPastes,sends:window.editorSends})');
+  const beforePaste=await counts();assert.deepEqual(beforePaste,{pastes:0,sends:0});
+  const listing=await bridge.access.run({name:'list_windows',binding:secondBinding});assert.equal(listing.failed,false,listing.text);
+  const rows=listing.text.split('\n').filter(line=>line.split(' · ')[2]==='Native editor transfer destination');
+  assert.equal(rows.length,1,listing.text);const windowId=rows[0].split(' · ')[0];
+  const commands=await bridge.access.run({name:'window_controls',binding:secondBinding,args:{window:windowId}});
+  assert.equal(commands.failed,false,commands.text);
+  const paste=commands.text.split('\n').filter(line=>/Вставить PNG 128×96.*Message DeepSeek/.test(line));
+  assert.equal(paste.length,1,commands.text);
+  const pasted=await bridge.access.run({name:'act_on_window',binding:secondBinding,
+   args:{window:windowId,action:'click',target:paste[0].split(' · ')[0]}});
+  assert.equal(pasted.failed,false,pasted.text);assert.match(pasted.text,/PNG прикреплён/);
+  const observed=await destination.executeJavaScript(`(async()=>{
+   const file=window.editorFile,img=document.querySelector('#editor-preview img');await img.decode();
+   const base64=await new Promise(resolve=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.readAsDataURL(file);});
+   return {base64,fileName:file.name,mimeType:file.type,size:file.size,width:img.naturalWidth,height:img.naturalHeight,
+    pngFiles:window.editorFileCount,caption:document.querySelector('textarea').value,pastes:window.editorPastes,sends:window.editorSends};
+  })()`);
+  const delivered=Buffer.from(observed.base64,'base64');assert.deepEqual(delivered,preview);
+  retain('pasted','editor-transfer-pasted.png',delivered);
+  assert.equal(observed.fileName,'Mouse.png');assert.equal(observed.mimeType,'image/png');assert.equal(observed.size,preview.length);
+  assert.deepEqual([observed.width,observed.height,observed.pngFiles,observed.caption,observed.pastes,observed.sends],[128,96,1,'',1,0]);
+  facts.stage='send';
+  const sendControls=await bridge.access.run({name:'window_controls',binding:secondBinding,args:{window:windowId}});
+  assert.equal(sendControls.failed,false,sendControls.text);
+  const sendRows=sendControls.text.split('\n').filter(line=>/Mouse · Отправить проверенный черновик в этот чат$/.test(line));
+  assert.equal(sendRows.length,1,sendControls.text);
+  const sendArgs={window:windowId,action:'click',target:sendRows[0].split(' · ')[0]};
+  const sent=await bridge.access.run({name:'act_on_window',binding:secondBinding,args:sendArgs});
+  assert.equal(sent.failed,false,sent.text);assert.match(sent.text,/Новое сообщение появилось в истории этого чата/);
+  assert.deepEqual(await counts(),{pastes:1,sends:1});
+  const repeated=await bridge.access.run({name:'act_on_window',binding:secondBinding,args:sendArgs});
+  assert.equal(repeated.failed,true);assert.deepEqual(await counts(),{pastes:1,sends:1});
+  const outgoing=await destination.executeJavaScript(`(async()=>{
+   const rows=document.querySelectorAll('#messages .ds-message'),images=document.querySelectorAll('#messages .ds-message img');
+   const image=images[0];await image.decode();const blob=await(await fetch(image.src)).blob();
+   const base64=await new Promise(resolve=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.readAsDataURL(blob);});
+   return {messageCount:rows.length,imageCount:images.length,caption:rows[0].querySelector('[data-message-text]').textContent,size:blob.size,base64};
+  })()`);
+  const echoed=Buffer.from(outgoing.base64,'base64');assert.deepEqual(echoed,preview);
+  assert.deepEqual([outgoing.messageCount,outgoing.imageCount,outgoing.caption,outgoing.size],[1,1,'',preview.length]);
+  facts.destination={site:'DeepSeek',context:'confirmed-additional',contextCount:(await state()).contextCount,
+   pastesBefore:beforePaste.pastes,pastesAfter:observed.pastes,sendsBefore:beforePaste.sends,sendsAfterPaste:observed.sends,
+   sendsAfterSend:1,sendsAfterReplay:(await counts()).sends,repeatedSendDenied:repeated.failed,
+   fileName:observed.fileName,mimeType:observed.mimeType,pngFiles:observed.pngFiles,caption:observed.caption,
+   size:observed.size,sha256:sha(delivered),outgoing:{messageCount:outgoing.messageCount,imageCount:outgoing.imageCount,
+    caption:outgoing.caption,size:outgoing.size,sha256:sha(echoed)}};
+  assert.equal(facts.destination.contextCount,2);
+  assert.deepEqual(facts.consent.actions,['open_capture','native_clipboard','native_clipboard']);
+  assert.deepEqual(facts.consent.responses,[1,1,1]);
+  facts.stage='complete';facts.passed=true;save();console.log('MOUSE_694_EDITOR_TRANSFER_OK');
+ }catch(error){facts.error={name:error?.name||'Error',code:error?.code==='ERR_ASSERTION'?'ERR_ASSERTION':'native-editor-failed'};save();throw error;}
+ finally{electron.dialog.showMessageBox=originalDialog;}
+}
+
 module.exports=async function run({app,win,browser,store,privateMode,homeAccess,trusted,homeAvailable,js,until,focus,target}){
  const version=app.getVersion();assert.ok(['6.0.92','6.0.93','6.0.94'].includes(version));assert.equal(app.isPackaged,true);
  const proofCode=version==='6.0.94'?'694':version==='6.0.93'?'693':'692';
@@ -97,6 +242,9 @@ module.exports=async function run({app,win,browser,store,privateMode,homeAccess,
  const chat='https://chatgpt.com/c/mouse-native-'+proofCode,other='https://chat.deepseek.com/a/chat/s/mouse-native-'+proofCode;
  const ordinary='https://mouse-owned.example/native-'+proofCode;
  const documents=new Map([[chat,'ChatGPT fixture'],[other,'Ordinary AI page fixture'],[ordinary,'Owned native Home target']]);
+ const editorURL='https://chat.deepseek.com/a/chat/s/mouse-native-694-editor-transfer';
+ if(version==='6.0.94')documents.set(editorURL,'Native editor transfer destination');
+ let editorDestinationId='';
  let customProtocol=false,replaced=false;
  const reinstall=transport=>{
   homeAccess.dispose();
@@ -111,8 +259,21 @@ module.exports=async function run({app,win,browser,store,privateMode,homeAccess,
    if(!label||request.method!=='GET')return new Response('Owned fixture only',{status:403});
    const control=request.url===ordinary?'<button type="button" id="owned-action">Owned native Home action</button><output id="owned-count">0</output>'+
     '<script nonce="mouse-native-owned">document.getElementById("owned-action").addEventListener("click",()=>{const count=document.getElementById("owned-count");count.textContent=String(Number(count.textContent)+1);});</script>':'';
-   return new Response('<!doctype html><meta charset="utf-8"><title>'+label+'</title><link rel="icon" href="data:,"><main>'+label+control+'</main>',{
-    headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-mouse-native-owned'"}});
+   const editor=request.url===editorURL?'<header data-account-id="native-editor-owned">DeepSeek owned editor fixture</header><main data-conversation-id="native-editor-owned"><div id="messages"></div>'+
+    '<form data-composer><textarea aria-label="Message DeepSeek" placeholder="Message DeepSeek"></textarea><div id="editor-preview"></div><button type="button" aria-label="Send message">Send</button></form></main>'+
+    '<script nonce="mouse-native-owned">window.editorPastes=0;window.editorSends=0;window.editorFileCount=0;window.editorFile=null;'+
+    'document.querySelector("textarea").addEventListener("paste",event=>{event.preventDefault();window.editorPastes++;window.editorFileCount=event.clipboardData.files.length;'+
+    'const file=event.clipboardData.files[0];if(window.editorFileCount!==1||file.type!=="image/png")return;window.editorFile=file;'+
+    'const chip=document.createElement("div");chip.className="attachment-preview";chip.dataset.attachment="native-editor";const img=new Image();img.src=URL.createObjectURL(file);chip.append(img);'+
+    'const remove=document.createElement("button");remove.type="button";remove.setAttribute("aria-label","Remove image");remove.textContent="Remove image";remove.onclick=()=>chip.remove();chip.append(remove);document.querySelector("#editor-preview").replaceChildren(chip);});'+
+    'document.querySelector("form > button").addEventListener("click",()=>{const input=document.querySelector("textarea"),picture=document.querySelector("#editor-preview img");if(!picture&&!input.value)return;'+
+    'const row=document.createElement("div");row.className="ds-message";row.dataset.role="user";row.dataset.messageAuthorRole="user";row.dataset.messageId="native-editor-"+(++window.editorSends);'+
+    'const text=document.createElement("div");text.dataset.messageText="";text.textContent=input.value;row.append(text);if(picture)row.append(picture.cloneNode());document.querySelector("#messages").append(row);'+
+    'input.value="";input.dispatchEvent(new Event("input",{bubbles:true}));document.querySelector("#editor-preview").replaceChildren();});</script>':null;
+   return new Response('<!doctype html><meta charset="utf-8"><title>'+label+'</title><link rel="icon" href="data:,">'+
+    '<style>body{margin:0;background:#17345a;color:white}textarea{display:block;width:220px;height:70px}.attachment-preview img{width:128px;height:96px}</style>'+
+    (editor||'<main>'+label+control+'</main>'),{
+    headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'none'; connect-src blob:; img-src blob: data:; style-src 'unsafe-inline'; script-src 'nonce-mouse-native-owned'"}});
   });
   customProtocol=true;
   replaced=true;
@@ -136,6 +297,13 @@ module.exports=async function run({app,win,browser,store,privateMode,homeAccess,
    const wc=browser.tabs.get(targetId)?.view.webContents;
    return wc&&!wc.isDestroyed()&&wc.getURL()===ordinary&&!wc.isLoadingMainFrame();
   },'owned main target document');
+  if(version==='6.0.94'){
+   await js('MouseTest.changeLayout(2);MouseFlush().then(()=>true)');
+   editorDestinationId=await js('MouseTest.openPage('+JSON.stringify(editorURL)+',"p2").then(result=>MouseFlush().then(()=>result.id))');
+   assert.ok(!originalTabs.has(editorDestinationId));owned.add(editorDestinationId);
+   await until(()=>{const wc=browser.tabs.get(editorDestinationId)?.view.webContents;
+    return wc&&!wc.isDestroyed()&&wc.getURL()===editorURL&&!wc.isLoadingMainFrame();},'owned native editor destination');
+  }
   const id=await open(chat);
   await until(()=>js('document.querySelector("#home-access-switch")?.disabled===false'),'ChatGPT native controller');
   if(await js('document.querySelector("#home-access-toggle").getAttribute("aria-expanded")!=="true"'))await hit('#home-access-toggle');
@@ -232,6 +400,7 @@ module.exports=async function run({app,win,browser,store,privateMode,homeAccess,
     const reply=await bridge.access.run({name:'act_on_window',binding,args});
     assert.equal(reply.failed,false,reply.text);
     assert.match(reply.text,/Mouse подтвердил:/);
+    return reply;
    };
    await shellCommand('Тема · Тёмная');
    assert.equal(await js('MouseAppearance.themeChoice(MouseTest.model.theme,MouseTest.model.appearance)'),'dark');
@@ -263,6 +432,7 @@ module.exports=async function run({app,win,browser,store,privateMode,homeAccess,
    assert.equal(await count(),'1');
    assert.equal((await state()).phase,'connected');
    console.log('MOUSE_694_SHELL_FUNCTIONS_OK');
+   await editorTransferProof({app,win,browser,bridge,binding,secondBinding,shellCommand,js,until,state,sourceId:targetId,destinationId:editorDestinationId});
    if(await js('document.querySelector("#home-access-toggle").getAttribute("aria-expanded")!=="true"'))await hit('#home-access-toggle');
    const oldWindow=windowId;
    await hit('#home-access-rights');

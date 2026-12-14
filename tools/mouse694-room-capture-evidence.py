@@ -309,6 +309,120 @@ def colors(values):
              'Native room color probe differs: pane' + str(index + 1))
 
 
+def verify_editor_transfer(directory, installed, source, execution):
+    """Read the real shell editor's crop, fresh annotation and exact outgoing PNG."""
+    directory = Path(directory)
+    need(directory.is_dir() and not directory.is_symlink(), 'Exact native editor proof directory required')
+    raw = read(directory / 'editor-transfer-native.json')
+    witness = read(directory / 'editor-transfer-install.json')
+    for report in (raw, witness):
+        need(isinstance(report, dict) and integer(report.get('schema'), 1, 1) and report.get('version') == VERSION
+             and report.get('passed') is True and report.get('fixtureOnly') is True
+             and report.get('physicalUserDeviceVerified') is False, 'Installed editor transfer did not pass')
+        execution_identity(report, source, execution)
+    need(set(raw) == {'schema', 'version', 'fixtureOnly', 'physicalUserDeviceVerified', 'passed',
+         'source', 'sourceRun', 'sourceAttempt', 'execution', 'native', 'stage', 'route',
+         'consent', 'editor', 'images', 'pixels', 'destination'} and raw['stage'] == 'complete'
+         and raw['route'] == 'mcp-shell-private-transfer', 'Native editor did not complete the installed MCP route')
+    native, process = raw.get('native', {}), witness.get('native', {})
+    executable = native.get('executable')
+    profile = native.get('profileName')
+    need(integer(native.get('pid'), 1) and integer(process.get('pid'), 1) and native.get('pid') == process.get('pid')
+         and native.get('packaged') is True and native.get('platform') == 'darwin'
+         and native.get('arch') == 'arm64' and native.get('electron') == '44.5.0'
+         and isinstance(executable, str) and executable.startswith('/') and '..' not in Path(executable).parts
+         and executable.endswith('/Mouse Browser.app/Contents/MacOS/Mouse Browser')
+         and executable == process.get('executable') and isinstance(profile, str)
+         and re.fullmatch(r'mouse-gesture-profile\.[A-Za-z0-9]+', profile)
+         and profile == process.get('profileName') and process.get('sameOwnedExecutable') is True
+         and isinstance(process.get('exit'), dict) and set(process['exit']) == {'code', 'signal'}
+         and integer(process['exit']['code'], 0, 0) and process['exit']['signal'] is None,
+         'Exact installed editor process or owned profile differs')
+    names = {'executable': 'executableSha256', 'asar': 'asarSha256', 'nativeAddon': 'nativeAddonSha256'}
+    need(set(witness.get('installed', {})) == set(names), 'Exact installed editor members required')
+    for name, field in names.items():
+        value = witness['installed'][name]
+        need(isinstance(value, dict) and set(value) == {'size', 'sha256'} and integer(value['size'], 1)
+             and isinstance(value['sha256'], str) and re.fullmatch('[0-9a-f]{64}', value['sha256'])
+             and value['sha256'] == installed[field], 'Editor exercised another installed package member: ' + name)
+    files = ('editor-transfer-native.json', 'editor-transfer-before.png',
+             'editor-transfer-preview.png', 'editor-transfer-pasted.png')
+    need(set(witness.get('files', {})) == set(files), 'Exact editor proof file identities required')
+    for name in files:
+        need(witness['files'][name] == identity(directory / name), 'Editor proof file changed: ' + name)
+
+    def exact(actual, expected, reason):
+        need(json.dumps(actual, sort_keys=True, allow_nan=False, separators=(',', ':')) ==
+             json.dumps(expected, sort_keys=True, allow_nan=False, separators=(',', ':')), reason)
+
+    exact(raw['consent'], {'fixtureSupplied': True, 'physicalClickVerified': False,
+          'actions': ['open_capture', 'native_clipboard', 'native_clipboard'], 'responses': [1, 1, 1]},
+          'Native editor consent scope or explicit fixture disclosure differs')
+    editor = raw['editor']
+    need(isinstance(editor, dict) and set(editor) == {'opened', 'region', 'cropped', 'draw', 'drawn', 'copied'},
+         'Editor crop and revision ledger is missing')
+    for name in ('opened', 'cropped', 'drawn', 'copied'):
+        value = editor[name]
+        need(isinstance(value, dict) and set(value) == {'session', 'revision', 'width', 'height', 'homeSource'}
+             and all(integer(value[key], 1) for key in ('session', 'revision', 'width', 'height'))
+             and value['width'] * value['height'] <= 40000000 and isinstance(value['homeSource'], str)
+             and re.fullmatch('[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}', value['homeSource']),
+             'Exact approved editor target is missing: ' + name)
+    opened, cropped, drawn, copied = (editor[key] for key in ('opened', 'cropped', 'drawn', 'copied'))
+    need(opened['width'] >= 129 and opened['height'] >= 97
+         and all((value['session'], value['homeSource']) == (opened['session'], opened['homeSource'])
+                 for value in (cropped, drawn, copied))
+         and opened['revision'] < cropped['revision'] < drawn['revision']
+         and copied == drawn and all((value['width'], value['height']) == (128, 96)
+                                     for value in (cropped, drawn, copied)),
+         'Editor source, session, current revision or exact crop changed')
+    region = editor['region']
+    expected_region = [0, 0, 128.25 / opened['width'] * 100, 96.25 / opened['height'] * 100]
+    need(isinstance(region, list) and len(region) == 4
+         and all(number(actual, 0, 100) and abs(actual - wanted) < 1e-9
+                 for actual, wanted in zip(region, expected_region)), 'Native editor region differs')
+    exact(editor['draw'], {'tool': 'line', 'points': [[12.5, 50], [87.5, 50]], 'color': '#ee364b', 'width': 8},
+          'Native editor annotation differs')
+    image_rows = raw['images']
+    need(isinstance(image_rows, dict) and set(image_rows) == {'before', 'preview', 'pasted'},
+         'Editor PNG lineage is missing')
+    images, pixels = {}, {}
+    for key in ('before', 'preview', 'pasted'):
+        name = 'editor-transfer-' + key + '.png'
+        images[key], pixels[key] = png(directory / name, LIMITS['preview'])
+        need((images[key]['width'], images[key]['height']) == (128, 96), 'Native editor PNG dimensions differ')
+        exact(image_rows[key], {'file': name, **images[key]}, 'Editor PNG digest or dimensions were substituted')
+    before, preview, pasted = (images[key] for key in ('before', 'preview', 'pasted'))
+    need(before['sha256'] != preview['sha256'] and preview == pasted,
+         'Editor preview or pasted file reused stale pixels or different bytes')
+    before_pixel, preview_pixel = pixels['before'], pixels['preview']
+    stroke = [238, 54, 75, 255]
+    need(before_pixel(64, 48) != stroke and preview_pixel(64, 48) == stroke,
+         'Fresh editor annotation is missing from the actual PNG')
+    changed = 0
+    for y in range(96):
+        for x in range(128):
+            old, new = before_pixel(x, y), preview_pixel(x, y)
+            changed += old != new
+            if not (11 <= x <= 116 and 43 <= y <= 52):
+                need(old == new, 'Editor export contains changed pixels outside the selected annotation')
+            if 24 <= x < 104 and 46 <= y < 50:
+                need(new == stroke, 'Editor line interior contains stale or incorrect pixels')
+    need(320 <= changed <= 1060, 'Editor did not export only the bounded fresh line')
+    exact(raw['pixels'], {'stroke': {'x': 64, 'y': 48, 'before': before_pixel(64, 48), 'after': preview_pixel(64, 48)},
+          'unchanged': {'x': 16, 'y': 16, 'before': before_pixel(16, 16), 'after': preview_pixel(16, 16)}},
+          'Reported editor pixels differ from the actual PNG bytes')
+    exact(raw['destination'], {'site': 'DeepSeek', 'context': 'confirmed-additional', 'contextCount': 2,
+          'pastesBefore': 0, 'pastesAfter': 1, 'sendsBefore': 0, 'sendsAfterPaste': 0, 'sendsAfterSend': 1,
+          'sendsAfterReplay': 1, 'repeatedSendDenied': True, 'fileName': 'Mouse.png', 'mimeType': 'image/png',
+          'pngFiles': 1, 'caption': '', 'size': preview['size'], 'sha256': preview['sha256'],
+          'outgoing': {'messageCount': 1, 'imageCount': 1, 'caption': '',
+                       'size': preview['size'], 'sha256': preview['sha256']}},
+          'Exact editor PNG was not pasted and explicitly sent once to the confirmed fixture context')
+    return {'passed': True, 'fixtureOnly': True, 'physicalUserDeviceVerified': False,
+            'nativeEditorTransferVerified': True, 'preview': preview, 'changedPixels': changed}
+
+
 def verify_worker(tree):
     tree = Path(tree)
     pin = read(tree / 'tools/fixtures/mouse694-relay-worker.json')

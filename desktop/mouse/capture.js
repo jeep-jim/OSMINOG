@@ -4,7 +4,7 @@ globalThis.createMouseCapture=({N,show,restore,locale,priority})=>{
  document.body.append(d);const $=s=>d.querySelector(s),c=$('#capture-canvas'),ctx=c.getContext('2d'),core=MouseCaptureCore,mac=N.platform==='darwin';
  if(mac)d.dataset.captureMac='true';
  let full,base,ops=[],undo=[],redo=[],current=null,start=null,tool='select',busy=false,opened=false,selected=-1,moving=null,exporting=false,session=0;
- let homeRevision=0,homeStamp='',homeBase=null;
+ let homeRevision=0,homeStamp='',homeBase=null,homeSource='';
  let textEdit=null,textFocusTimer=0,picking=false,pickerSource=null,pickerPreviousTool='move',pickerStatus='',releasePriority=null;
  const release=()=>{const end=releasePriority;releasePriority=null;end?.();};
  let archiveId='';const archiveSave=document.createElement('button');archiveSave.id='capture-save-copy';archiveSave.type='button';archiveSave.textContent='Сохранить копию';archiveSave.hidden=true;$('#capture-save').before(archiveSave);
@@ -197,10 +197,22 @@ globalThis.createMouseCapture=({N,show,restore,locale,priority})=>{
  d.addEventListener('close',()=>{if(mac){finishText(false);stopPicking();hideLens();}closePalette();visualFeedback.clear();session++;exporting=false;$('#capture-copy').disabled=false;$('#capture-save').disabled=false;archiveSave.disabled=false;opened=false;archiveId='';archiveSave.hidden=true;full=null;base=null;ops=[];undo=[];redo=[];start=null;current=null;moving=null;selected=-1;c.width=1;c.height=1;release();restore();});
  d.addEventListener('keydown',e=>{if(e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement)return;if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();closePalette();$(e.shiftKey?'#capture-redo':'#capture-undo').click();return;}if(!palette.hidden||picking||!ops[selected]||(tool!=='move'&&!(mac&&ops[selected].tool==='text')))return;const p={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(p){e.preventDefault();const step=e.shiftKey?10:1,before=ops[selected],after=core.translate(before,p[0]*step,p[1]*step);ops[selected]=after;remember({index:selected,before,after});render();}else if(['Delete','Backspace'].includes(e.key)){e.preventDefault();remember({index:selected,before:ops[selected],after:null});ops.splice(selected,1);selected=-1;render();}});
  function feedback(){if(!opened||!d.open)return;d.dataset.captured='true';visualFeedback.show('capture');status(mac?'Снимок готов · Выделите фрагмент или выберите инструмент':'Снимок готов — выделите область');}
- async function open(kind='browser'){if(busy||opened)return;const owner=++session;busy=true;releasePriority=priority?.begin();try{const data=await N.capture(kind);if(owner!==session)return;const bitmap=await compose(data);if(owner!==session)return;full=bitmap;await show(d);if(owner!==session){if(d.open)d.close();return;}opened=true;reset();globalThis.MouseLocale?.apply(locale());c.focus();if(kind!=='initial')feedback();}finally{busy=false;if(!opened){release();full=null;}}}
+ async function open(kind='browser',{homeTicket,valid=()=>true}={}){
+  if(busy||opened)return;
+  const owner=++session,permitted=async()=>owner===session&&(!homeTicket||await valid()===true)&&owner===session;
+  busy=true;homeSource='';releasePriority=priority?.begin();
+  try{
+   if(!await permitted())return;
+   const data=await N.capture(kind,homeTicket?{homeShell:{ticket:homeTicket}}:undefined);if(!await permitted())return;
+   const bitmap=await compose(data);if(!await permitted())return;
+   homeSource=homeTicket&&typeof data.homeSource==='string'?data.homeSource:'';full=bitmap;
+   await show(d);if(!await permitted()){if(d.open)d.close();return;}
+   opened=true;reset();globalThis.MouseLocale?.apply(locale());c.focus();if(kind!=='initial')feedback();
+  }finally{busy=false;if(!opened){if(homeTicket&&owner===session&&d.open)d.close();release();full=null;homeSource='';}}
+ }
  async function openImage(value){
   if(N.platform!=='darwin'||busy||opened)return;if(!value||typeof value.id!=='string'||!/^data:image\/png;base64,/.test(value.src||''))throw Error('Снимок недоступен');
-  const owner=++session;busy=true;archiveId=value.id;releasePriority=priority?.begin();
+  const owner=++session;busy=true;homeSource='';archiveId=value.id;releasePriority=priority?.begin();
   try{const bitmap=await image(value.src);if(owner!==session)return;if(bitmap.naturalWidth*bitmap.naturalHeight>40000000)throw Error('Снимок слишком большой');
    full=document.createElement('canvas');full.width=bitmap.naturalWidth;full.height=bitmap.naturalHeight;full.getContext('2d').drawImage(bitmap,0,0);archiveId=value.id;archiveSave.hidden=false;
    await show(d);if(owner!==session){if(d.open)d.close();return;}opened=true;reset();selectTool('move');status('Редактирование снимка');c.focus();
@@ -208,17 +220,18 @@ globalThis.createMouseCapture=({N,show,restore,locale,priority})=>{
  }
  N.onPreviewsCleared?.(()=>{if(archiveId){session++;if(d.open)d.close();}});
  // A connector sees only the local editor identity and bitmap dimensions. It
- // cannot supply a script, read annotation text or export pixels in a receipt.
+ // cannot supply a script or read annotation text. Native export alone may
+ // deliver the approved immutable PNG from its matching Home source.
  function homeTarget(){
   if(!opened||!d.open||busy||!base||start||current||moving||textEdit||picking||colorPointer!==null||colorEdit||ops.length>1000)return null;
   if(ops.reduce((n,op)=>n+op.points.length,0)>64000)return null;
   const stamp=JSON.stringify([session,archiveId,tool,selected,c.width,c.height,ops,undo.length,redo.length,
    color.value,$('#capture-width').value,$('#capture-font').value]);
   if(base!==homeBase||stamp!==homeStamp){homeBase=base;homeStamp=stamp;homeRevision++;}
-  return {session,revision:homeRevision,width:c.width,height:c.height};
+  return {session,revision:homeRevision,width:c.width,height:c.height,...(homeSource?{homeSource}:{})};
  }
  async function homeAction(kind,value='',{check=async()=>true,target,ticket:homeTicket}={}){
-  const pinned=target||homeTarget(),same=()=>{const next=homeTarget();return !!pinned&&!!next&&['session','revision','width','height'].every(k=>pinned[k]===next[k]);};
+  const pinned=target||homeTarget(),same=()=>{const next=homeTarget();return !!pinned&&!!next&&['session','revision','width','height','homeSource'].every(k=>pinned[k]===next[k]);};
   const permitted=async()=>{if(exporting||!same()||!await check()||!same())throw Error('Снимок или разрешение уже изменились.');};
   if(!['tool','region','draw','all','undo','redo','copy','save'].includes(kind)||typeof value!=='string'||value.length>20000)throw Error('Неизвестная команда скриншотера.');
   await permitted();

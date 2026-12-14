@@ -58,7 +58,7 @@ async function fixture(t){
  browser.mouseDesktops.homeShell={verify(ticket,id,detail){assert.equal(ticket,'fixture-ticket');assert.equal(id,state.command.id);assert.equal(detail.id,state.command.windowTarget.id);assert.equal(detail.pane,state.command.windowTarget.pane);if(!state.allowed)throw Error('Revoked');return true;}};
  const context={m,N,L,document,MouseHomeShell:commands,MouseChromeSurfaceSettings:require('./mouse/chrome-surface-settings.js'),MouseAppearance:{...A,apply:value=>A.apply(value,document.documentElement),update:(current,changes,options)=>A.update(current,changes,{...options,target:document.documentElement,storage:{setItem:(key,value)=>storage.set(key,value)}})},
   settingsUI:{sync(){}},roomSurfaceUI:null,chromeControls:null,toneUI:null,roomTabsUI:null,glassUI:{sync:async()=>{}},notebookUI:null,privateArtwork:()=>'',
-  requestLayout(){},applySide(){},renderTree(){},reconcile(){},save(){},setStatus:message=>events.push(['status',message]),clearTimeout,setTimeout,Date,
+  requestLayout(){},layoutNow:async()=>{},overlays:{sync:async()=>{}},applySide(){},renderTree(){},reconcile(){},save(){},setStatus:message=>events.push(['status',message]),clearTimeout,setTimeout,Date,
   tab:id=>m.state.tabs.find(row=>row.id===id),arrangement:null,endDrag(){},desktopUI:null,deskSwitch:Promise.resolve(),
   stateReceiver:{accept:value=>{m.state=value;return true;}},
   controlSettings:value=>{m.controlSettings=value;},setLocale:locale=>{m.locale=locale;document.documentElement.lang=locale;}
@@ -233,6 +233,37 @@ test('Stop during the first awaited panel close prevents every subsequent UI eff
  f.N.contextMenu=async()=>{effects.push('native-menu');return{closed:true};};
  const work=f.run('panel:close');await entered;f.state.allowed=false;release();await work;
  assert.equal(f.receipts.at(-1),false);assert.deepEqual(effects,['settings','library','flash','desktop']);
+});
+
+test('close acknowledgement waits for overlay and native layout acknowledgements and rechecks Stop at both boundaries',async t=>{
+ for(const mode of ['ready','stop-overlay','stop-layout','layout-error']){
+  const f=await fixture(t),document=require('./testfixtures/mouse-account-dom.cjs')(),effects=[];
+  document.body.innerHTML='<button id="layout-menu-button" aria-expanded="false"></button>';
+  const empty={close(){},isOpen:()=>false};
+  let overlayEntered,overlayRelease,layoutEntered,layoutRelease,nativeVisible=false;
+  const enteringOverlay=new Promise(resolve=>{overlayEntered=resolve;}),pendingOverlay=new Promise(resolve=>{overlayRelease=resolve;});
+  const enteringLayout=new Promise(resolve=>{layoutEntered=resolve;}),pendingLayout=new Promise(resolve=>{layoutRelease=resolve;});
+  Object.assign(f.context,{$:selector=>document.querySelector(selector),settingsUI:empty,browsing:empty,flashUI:empty,
+   desktopUI:{isOpen:false,close:async()=>{}},zoomUI:null,inputLanguageUI:null,capture:{isOpen:()=>false},
+   overlays:{sync:async()=>{effects.push('overlay');overlayEntered();await pendingOverlay;}},
+   layoutNow:async()=>{effects.push('layout');layoutEntered();await pendingLayout;if(mode==='layout-error')throw Error('Native layout failed');nativeVisible=true;}});
+  const work=f.run('panel:close');work.catch(()=>{});
+  await Promise.race([enteringOverlay,work.then(()=>assert.fail('Close returned before overlay acknowledgement'))]);
+  assert.deepEqual(f.receipts,[]);assert.equal(nativeVisible,false);assert.deepEqual(effects,['overlay']);
+  if(mode==='stop-overlay')f.state.allowed=false;
+  overlayRelease();
+  if(mode==='stop-overlay'){
+   await work;assert.deepEqual(f.receipts,[false]);assert.deepEqual(effects,['overlay']);continue;
+  }
+  await Promise.race([enteringLayout,work.then(()=>assert.fail('Close returned before native layout acknowledgement'))]);
+  assert.deepEqual(f.receipts,[]);assert.equal(nativeVisible,false);
+  if(mode==='stop-layout')f.state.allowed=false;
+  layoutRelease();
+  if(mode==='layout-error'){await assert.rejects(work,/Native layout failed/);assert.equal(nativeVisible,false);}
+  else await work;
+  assert.deepEqual(f.receipts,[mode==='ready']);
+  assert.deepEqual(effects,['overlay','layout']);
+ }
 });
 
 async function inputFixture(){

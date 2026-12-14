@@ -7,6 +7,8 @@ const unavailable=()=>{throw Error('Функция Mouse или разрешен
 // not an AI-supplied function name or command. Its ordinary UI methods own
 // persistence, native layout and notebook revisions.
 function createShell({browser,win,lease,signal,enabled=false}){
+ let editorSource=null;
+ signal?.addEventListener('abort',()=>{editorSource=null;},{once:true});
  function available(){
   return enabled===true&&!signal?.aborted&&lease.valid()&&browser.privateMode===false&&
    !browser.disposed&&!win.isDestroyed()&&win.isVisible?.()!==false&&
@@ -39,8 +41,10 @@ function createShell({browser,win,lease,signal,enabled=false}){
  async function captureTarget(){
   const value=await targetValue('globalThis.MouseHomeCaptureTarget?.()');
   if(!value||!['session','revision','width','height'].every(k=>Number.isSafeInteger(value[k])&&value[k]>0)||
-     value.width*value.height>40000000)return null;
-  return Object.fromEntries(['session','revision','width','height'].map(k=>[k,value[k]]));
+     value.width*value.height>40000000||value.homeSource!==undefined&&
+     (typeof value.homeSource!=='string'||!/^[-a-f0-9]{36}$/.test(value.homeSource)))return null;
+  return {...Object.fromEntries(['session','revision','width','height'].map(k=>[k,value[k]])),
+   ...(value.homeSource?{homeSource:value.homeSource}:{})};
  }
  function windowTarget(row){
   const bank=browser.mouseDesktops?.bank,layout=bank?.current?.()?.layout;
@@ -49,7 +53,9 @@ function createShell({browser,win,lease,signal,enabled=false}){
   return panes.length===1?{id:row.id,desk:bank.active,pane:panes[0]}:null;
  }
  const sameNote=(a,b)=>!!a&&!!b&&a.id===b.id&&a.revision===b.revision&&a.version===b.version;
- const sameCapture=(a,b)=>!!a&&!!b&&['session','revision','width','height'].every(k=>a[k]===b[k]);
+ const sameCapture=(a,b)=>!!a&&!!b&&['session','revision','width','height','homeSource'].every(k=>a[k]===b[k]);
+ const ownsCapture=(source,target)=>!!source&&!!target&&source.id===target.homeSource&&
+  (source.session===undefined||source.session===target.session)&&source.eligible()===true;
  const sameWindow=(a,b)=>!!a&&!!b&&['id','desk','pane'].every(k=>a[k]===b[k]);
  async function prepare(item,value,row){
   if(!available())return null;
@@ -70,17 +76,29 @@ function createShell({browser,win,lease,signal,enabled=false}){
    return command.value;
   }catch{return null;}
  }
- async function perform(row,{action,target,value,shellProof},valid){
+ async function perform(row,{action,target,value,shellProof,captureSource},valid){
   if(!available())unavailable();
   const item=catalogue.find(x=>x.id===target&&x.action===action);
   if(!item)unavailable();
   const command=request(target,value),service=browser.mouseDesktops,bank=service?.bank;
+  let source=null;
+  if(target==='capture:editor'){
+   const opened=await captureTarget();
+   if(!valid())unavailable();
+   if(opened&&!ownsCapture(editorSource,opened))
+    return 'Штатный скриншотер уже содержит другой снимок. Закройте его перед открытием снимка разрешённых окон для ИИ.';
+   if(!opened&&typeof captureSource!=='function')unavailable();
+  }
   if(needsNote(target)){
    if(!sameNote(shellProof,await noteTarget(target,value))||!valid())unavailable();
    command.noteTarget={...shellProof};
   }else if(needsCapture(target)){
    if(!sameCapture(shellProof,await captureTarget())||!valid())unavailable();
    command.captureTarget={...shellProof};
+   if(shellProof.homeSource){
+    if(!ownsCapture(editorSource,shellProof))unavailable();
+    source=editorSource;
+   }
   }else if(needsWindow(target)){
    if(!sameWindow(shellProof,windowTarget(row))||!valid())unavailable();
    command.windowTarget={...shellProof};
@@ -89,6 +107,7 @@ function createShell({browser,win,lease,signal,enabled=false}){
   const url=wc?.getURL(),epoch=page?.navigationEpoch,desk=bank?.active;
   if(!bank||!page||!wc||service.homeShell||service.homeWindow)unavailable();
   let consumed=false,expired=false,finished=false,reopenURL='',reopenTaken=false,settle,timer;
+  let captureRead=false,captureExported=false,captureTransfer=null;
   const ticket=randomUUID();
   const done=new Promise(resolve=>{settle=resolve;});
   const check=()=>{
@@ -104,6 +123,37 @@ function createShell({browser,win,lease,signal,enabled=false}){
   };
   const pending={
    take(key){if(key!==ticket||consumed)unavailable();check();consumed=true;return {...command};},
+   async readCapture(key){
+    if(key!==ticket||!consumed||finished||captureRead||command.id!=='capture:editor'||typeof captureSource!=='function')unavailable();
+    check();captureRead=true;editorSource=null;
+    const image=await captureSource();check();
+    if(!image||!Buffer.isBuffer(image.png)||image.png.length<45||image.png.length>8*1024*1024||
+       image.png.toString('hex',0,8)!=='89504e470d0a1a0a'||!Number.isSafeInteger(image.width)||!Number.isSafeInteger(image.height)||
+       image.width<1||image.height<1||image.width*image.height>16000000||
+       image.png.readUInt32BE(16)!==image.width||image.png.readUInt32BE(20)!==image.height||
+       typeof image.sourceEligible!=='function'||image.sourceEligible()!==true)unavailable();
+    // Only already authorised immutable bytes reach the ordinary editor.
+    // No shell pixels, screen picker, sidebar or clipboard read is involved.
+    editorSource={id:randomUUID(),eligible:image.sourceEligible};
+    return {base:'data:image/png;base64,'+image.png.toString('base64'),width:image.width,height:image.height,
+     layers:[],homeSource:editorSource.id};
+   },
+   async captureExport(key,data,image){
+    if(key!==ticket||!consumed||finished||captureExported||command.id!=='capture:copy')unavailable();
+    check();captureExported=true;
+    const snapshot=await captureTarget();check();
+    if(!sameCapture(command.captureTarget,snapshot))unavailable();
+    // Manual/screen/archive editors retain their ordinary local copy. They
+    // cannot manufacture an authorised Home source by copying to the OS.
+    if(!source)return false;
+    if(!ownsCapture(source,snapshot)||!Buffer.isBuffer(data)||data.length<45||data.length>8*1024*1024||
+       data.toString('hex',0,8)!=='89504e470d0a1a0a'||data.readUInt32BE(16)!==snapshot.width||
+       data.readUInt32BE(20)!==snapshot.height||snapshot.width*snapshot.height>16000000)unavailable();
+    const png=Buffer.from(data),eligible=()=>available()&&source.eligible()===true;
+    const preview=require('./mouse-home-capture.cjs').capturePreview(image,png,snapshot.width,snapshot.height,eligible);
+    check();if(!eligible())unavailable();
+    captureTransfer={png,preview,eligible};return true;
+   },
    verify(key,expectedId,detail){
     if(key!==ticket||!consumed||expectedId!==undefined&&expectedId!==command.id)unavailable();
     if(/^notebook:(?:copy|export-md|export-txt)$/.test(expectedId||'')&&detail?.id!==command.noteTarget?.id)unavailable();
@@ -136,6 +186,20 @@ function createShell({browser,win,lease,signal,enabled=false}){
    win.webContents.send('mouse:activate-tab',{homeShell:{ticket,from:desk}});
    if(await done!==true)return 'Mouse не подтвердил результат. Проверьте открытую панель перед повтором.';
    check();
+   if(target==='capture:editor'){
+    const snapshot=await captureTarget();check();
+    if(!ownsCapture(editorSource,snapshot))unavailable();
+    editorSource.session=snapshot.session;
+   }
+   if(target==='capture:copy'){
+    if(!captureExported||!sameCapture(command.captureTarget,await captureTarget()))unavailable();
+    check();
+    if(source){
+     if(!captureTransfer?.eligible())unavailable();
+     return {captureTransfer,text:'Mouse подтвердил: '+item.label+'.'};
+    }
+    return 'Mouse подтвердил: '+item.label+'. Снимок скопирован локально. Для передачи ИИ откройте штатный скриншотер командой Mouse из разрешённого окна.';
+   }
    return 'Mouse подтвердил: '+item.label+'.';
   }finally{
    expired=true;clearTimeout(timer);signal?.removeEventListener('abort',cancel);

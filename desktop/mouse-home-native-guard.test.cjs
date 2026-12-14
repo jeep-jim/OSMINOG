@@ -61,6 +61,7 @@ test('actual window handler makes explicit fullscreen idempotent and binds pane 
 async function capture(t,command='capture:save'){
  const directory=await fs.mkdtemp(path.join(os.tmpdir(),'mouse-native-export-'));t.after(()=>fs.rm(directory,{recursive:true,force:true}));
  const state=owner(command),output=path.join(directory,'chosen.png'),copies=[],recorded=[],dialogs=[];
+ state.value.captureExport=async(key,data)=>{state.value.verify(key,'capture:copy');assert.deepEqual(data,png);return false;};
  const electron={nativeImage:{createFromBuffer:()=>({isEmpty:()=>false})},clipboard:{write:async items=>{copies.push(items);}},
   ClipboardItem:class{constructor(data){this.data=data;}},dialog:{showSaveDialog:async(_parent,options)=>{dialogs.push(options);return{canceled:false,filePath:output};}}};
  const module={exports:{}};

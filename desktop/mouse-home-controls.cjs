@@ -1230,7 +1230,8 @@ function createControls({resolve,approve,extras,roomCapture}) {
       try{
         if(Date.now()<transfer.until&&current(transfer.row)===transfer.wc&&
            transfer.url===transfer.wc.getURL()&&transfer.frame===transfer.wc.mainFrame&&
-           (!transfer.room||transfer.eligible()===true))return transfer;
+           (!transfer.room||typeof transfer.eligible==='function')&&
+           (typeof transfer.eligible!=='function'||transfer.eligible()===true))return transfer;
       }catch{}
       clear();
     }
@@ -1432,6 +1433,19 @@ function createControls({resolve,approve,extras,roomCapture}) {
       return require('./mouse-home-capture.cjs').canCaptureRoom(options)?options:null;
     }catch{return null;}
   }
+  async function editorCapture(row,wc,session,plan){
+    const unchanged=()=>{
+      const now=visibleRoom(row);
+      return !!now&&now.rows.length===plan.rows.length&&plan.rows.every(r=>
+        plan.valid(r)&&now.rows.some(next=>next.id===r.id));
+    };
+    current(row,session);
+    if(!plan||!unchanged())reject(UNAVAILABLE);
+    const image=await require('./mouse-home-capture.cjs').captureRoom(plan);
+    current(row,session);
+    if(!image||!image.sourceEligible?.()||!image.ids.includes(row.id)||!unchanged())reject(UNAVAILABLE);
+    return image;
+  }
   async function capture(row,wc,session,item,region){
     // Pinned selection: approving the old controls cannot add a newly shown
     // tab, accept a reload of any contributor, or silently change the room.
@@ -1572,8 +1586,9 @@ function createControls({resolve,approve,extras,roomCapture}) {
         }
       }
       for (const extra of extras?.list(row,wc)||[]){
+        if(extra.target==='capture:editor'&&!capture)continue;
         const name='c'+(++sequence);
-        session.targets.set(name,{...extra,index:-1,extra:true});
+        session.targets.set(name,{...extra,index:-1,extra:true,...(extra.target==='capture:editor'?{editorPlan:capture}:{})});
         lines.push(name+' · '+extra.kind+' · '+extra.description);
       }
       // The relay accepts at most 26 000 UTF-16 characters, including its
@@ -1615,6 +1630,9 @@ function createControls({resolve,approve,extras,roomCapture}) {
       }
       const extra=item?.extra===true;
       if(extra){
+        // A failed/revoked fresh capture must never leave an older PNG ready
+        // under the new command's apparent success or subsequent paste list.
+        if(item.target==='capture:copy'||item.target==='capture:editor')clear();
         value=await extras.prepare(wc,item,value,safeURL,row);
         if(typeof value!=='string')reject(DENIED);
       }
@@ -1777,7 +1795,17 @@ function createControls({resolve,approve,extras,roomCapture}) {
             clear();
             if((value.match(/https?:\/\/\S+/ig)||[]).some(link=>!safeURL(link)))reject(DENIED);
           }
-          const result=await extras.perform(row,wc,{action:item.action,target:item.target,value,...(item.proposal?{proposal:item.proposal}:{}),...(item.shellProof?{shellProof:item.shellProof}:{})},valid);
+          const result=await extras.perform(row,wc,{action:item.action,target:item.target,value,...(item.proposal?{proposal:item.proposal}:{}),
+            ...(item.shellProof?{shellProof:item.shellProof}:{}),
+            ...(item.target==='capture:editor'?{captureSource:()=>editorCapture(row,wc,session,item.editorPlan)}:{})},valid);
+          if(item.target==='capture:copy'&&result?.captureTransfer){
+            current(row,session);
+            const copied=result.captureTransfer;
+            if(typeof copied.eligible!=='function'||copied.eligible()!==true||!copied.preview)reject(UNAVAILABLE);
+            const text=result.text+' '+store(row,wc,{png:copied.png,eligible:copied.eligible});
+            extras.record();
+            return {text,preview:copied.preview,eligible:copied.eligible};
+          }
           extras.record();
           if(item.action==='copy')return result+' '+store(row,wc,{text:value});
           return result;

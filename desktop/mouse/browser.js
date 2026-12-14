@@ -723,7 +723,7 @@
     },
     document:async()=>{const info=await documentsUI?.openFile({check,ticket,context:{desktopId:from,private:false,check}});return await check()&&!!info?.id&&documentsUI.records.has(info.id);},
     notebook:(kind,text)=>notebookUI?.homeAction(kind,text,{check,target:command.noteTarget,ticket}),
-    capture:async(kind,value)=>{if(kind!=='editor')return capture.homeAction(kind,value,{check,target:command.captureTarget,ticket});if(!capture.isOpen())await capture.open();return await check()&&capture.isOpen();},
+    capture:async(kind,value)=>{if(kind!=='editor')return capture.homeAction(kind,value,{check,target:command.captureTarget,ticket});if(!capture.isOpen())await capture.open('browser',{homeTicket:ticket,valid:check});return await check()&&capture.isOpen();},
     panel:async name=>{
      if(name==='notebook'){if(!notebookUI?.isOpen())await notebookUI?.open(undefined,{valid:ready});return await check()&&notebookUI?.isOpen()===true;}
      if(name==='home'){if(!desktopUI.isOpen)await desktopUI.open();return await check()&&desktopUI.isOpen;}
@@ -745,6 +745,11 @@
       await inputLanguageUI?.close();if(!await check())return false;
       for(const id of ['#mouse-voice-home','#start-settings-dialog'])if($(id)?.open)$(id).close();if(capture.isOpen())capture.cancel();
       if($('#layout-menu-button')?.getAttribute('aria-expanded')==='true'){if(!await check()||(await N.contextMenu({kind:'home-close',homeShell:{ticket}}))?.closed!==true)return false;}
+      // Closing a panel only schedules layout. The next connector command
+      // must observe the restored native views and dismissed shell overlay.
+      if(!await check())return false;
+      await overlays.sync();if(!await check())return false;
+      await layoutNow();
       return await check()&&!settingsUI.isOpen()&&!browsing.isOpen()&&!flashUI.isOpen()&&!desktopUI.isOpen&&!notebookUI?.isOpen()&&!capture.isOpen()&&
        !['#mouse-voice-home','#start-settings-dialog','#temperature-panel','#input-language-menu'].some(id=>$(id)?.open)&&$('#layout-menu-button')?.getAttribute('aria-expanded')!=='true';
      }

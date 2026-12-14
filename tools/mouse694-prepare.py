@@ -10,7 +10,7 @@ from pathlib import Path
 import re
 import subprocess
 
-BASE = '5d999d0a26d56b0c675c8b682368cd7a9fffe537'
+BASE = 'd6f1a415d449688a612aa3f05f5efc2d97d95632'
 PREVIOUS = 'b4baa1637c06eee0fc47db5c9b9577e27e0de3cd'
 DMG92_SHA = '0456360cf6a599076bb7a9fc5c7e77b6ba49cc94deb9c72d5819a02527475a8a'
 DMG92_SIZE = 186358914
@@ -442,7 +442,7 @@ def render(name, original, *, supplemental=None):
     generated = runpy.run_path(str(tree / generator))['prepare'](verify=True)
     members = {generated.get(member, member) for member in members} | set(generated.values())
     members.update({generator, 'desktop/mouse666-build.cjs', 'desktop/mouse668-build.cjs', 'desktop/mouse669-build.cjs',
-                    'desktop/mouse670-build.cjs', 'desktop/mouse671-build.cjs', 'desktop/mouse672-build.cjs', 'desktop/mouse673-build.cjs', 'desktop/mouse674-build.cjs', 'desktop/mouse675-build.cjs', 'desktop/mouse676-build.cjs', 'desktop/mouse677-build.cjs', 'desktop/mouse678-build.cjs', 'desktop/mouse679-build.cjs', 'desktop/mouse680-build.cjs', 'desktop/mouse681-build.cjs', 'desktop/mouse682-build.cjs', 'desktop/mouse683-build.cjs', 'desktop/mouse684-build.cjs', 'desktop/mouse685-build.cjs', 'desktop/mouse686-build.cjs', 'desktop/mouse687-build.cjs', 'desktop/mouse688-build.cjs', 'desktop/mouse689-build.cjs', 'desktop/mouse690-build.cjs', 'desktop/mouse691-build.cjs', 'desktop/mouse692-build.cjs', 'desktop/mouse693-build.cjs', 'desktop/native93.cjs', 'desktop/mouse-694-build-contract.test.cjs', 'desktop/mouse-home-window13.test.cjs', 'desktop/mouse-home-capture.cjs', 'desktop/mouse-home-capture.test.cjs', 'desktop/mouse-home-room-flow.test.cjs', 'desktop/native87.cjs', 'desktop/mouse-messenger-watch.cjs', 'desktop/mouse-messenger-watch.test.cjs', 'desktop/mouse-figma-copy.cjs', 'desktop/mouse-figma-copy.test.cjs', 'desktop/mouse-home-transfer.test.cjs',
+                    'desktop/mouse670-build.cjs', 'desktop/mouse671-build.cjs', 'desktop/mouse672-build.cjs', 'desktop/mouse673-build.cjs', 'desktop/mouse674-build.cjs', 'desktop/mouse675-build.cjs', 'desktop/mouse676-build.cjs', 'desktop/mouse677-build.cjs', 'desktop/mouse678-build.cjs', 'desktop/mouse679-build.cjs', 'desktop/mouse680-build.cjs', 'desktop/mouse681-build.cjs', 'desktop/mouse682-build.cjs', 'desktop/mouse683-build.cjs', 'desktop/mouse684-build.cjs', 'desktop/mouse685-build.cjs', 'desktop/mouse686-build.cjs', 'desktop/mouse687-build.cjs', 'desktop/mouse688-build.cjs', 'desktop/mouse689-build.cjs', 'desktop/mouse690-build.cjs', 'desktop/mouse691-build.cjs', 'desktop/mouse692-build.cjs', 'desktop/mouse693-build.cjs', 'desktop/native93.cjs', 'desktop/mouse-694-build-contract.test.cjs', 'desktop/mouse-home-window13.test.cjs', 'desktop/mouse-home-capture.cjs', 'desktop/mouse-home-capture.test.cjs', 'desktop/mouse-home-capture-transfer.test.cjs', 'desktop/mouse-home-room-flow.test.cjs', 'desktop/native87.cjs', 'desktop/mouse-messenger-watch.cjs', 'desktop/mouse-messenger-watch.test.cjs', 'desktop/mouse-figma-copy.cjs', 'desktop/mouse-figma-copy.test.cjs', 'desktop/mouse-home-transfer.test.cjs',
                     'desktop/mouse/voice-route.js',
                     'desktop/mouse/voice-home.js',
                     'desktop/mouse/voice-home.css',
@@ -529,7 +529,7 @@ def render(name, original, *, supplemental=None):
         anchor = "    zip_install(companion, result['installed94'])"
         if data.count(anchor) != 1:
             raise ValueError('Installed package binding changed')
-        data = data.replace(anchor, anchor + "\n    load('mouse694-control-evidence.py').verify(proof / 'control', result['installed94'], source, execution)\n    load('mouse694-room-capture-evidence.py').verify(proof / 'room-capture', result['installed94'], source, execution, tree)")
+        data = data.replace(anchor, anchor + "\n    load('mouse694-control-evidence.py').verify(proof / 'control', result['installed94'], source, execution)\n    load('mouse694-room-capture-evidence.py').verify(proof / 'room-capture', result['installed94'], source, execution, tree)\n    load('mouse694-room-capture-evidence.py').verify_editor_transfer(proof / 'editor-transfer', result['installed94'], source, execution)")
 
         anchor = "    manifest = {'version': VERSION,"
         if data.count(anchor) != 1:

@@ -105,9 +105,9 @@ function createExtras({browser,win,electron,scope,lease,signal,rooms,talk,shellE
     if(item.action==='draw'&&!points(value))return null;
     return value;
   }
-  async function perform(row,wc,{action,target,value,proposal,shellProof},valid){
+  async function perform(row,wc,{action,target,value,proposal,shellProof,captureSource},valid){
     if(!valid()||signal.aborted)throw Error();
-    if(shellActions.has(action))return shell.perform(row,{action,target,value,shellProof},valid);
+    if(shellActions.has(action))return shell.perform(row,{action,target,value,shellProof,captureSource},valid);
     if(action==='talk'){
       if(!valid()||proposal?.b.wc!==wc||!talk?.start(proposal,value))throw new ControlError('Разговор не запущен. Проверьте выбранные чаты и разрешение.');
       return 'Владелец разрешил разговор в Mouse. Ожидается окончание текущего ответа ChatGPT. Новых команд не требуется.';

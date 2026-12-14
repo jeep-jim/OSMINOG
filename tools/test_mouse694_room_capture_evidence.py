@@ -467,5 +467,188 @@ class NativeRoomEvidence(unittest.TestCase):
             evidence.png(path, 262144)
 
 
+class NativeEditorTransferEvidence(unittest.TestCase):
+    """Synthetic refusal controls; these fixtures never claim native execution."""
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory(prefix='mouse694-editor-reader-')
+        self.addCleanup(temporary.cleanup)
+        self.directory = Path(temporary.name)
+        self.source = {'sha': 'a' * 40, 'runId': '100', 'attempt': '1'}
+        self.execution = {'sha': 'b' * 40, 'runId': '200', 'attempt': '1'}
+        self.installed = {'executableSha256': 'c' * 64, 'asarSha256': 'd' * 64, 'nativeAddonSha256': 'e' * 64}
+        self.rows = [bytearray(bytes([23, 52, 90, 255]) * 128) for _ in range(96)]
+        after = deepcopy(self.rows)
+        for y in range(44, 52):
+            for x in range(16, 112):
+                after[y][x * 4:x * 4 + 4] = bytes([238, 54, 75, 255])
+        self.after = after
+        for name, rows in [('before', self.rows), ('preview', after), ('pasted', after)]:
+            (self.directory / ('editor-transfer-' + name + '.png')).write_bytes(image(128, 96, rows))
+        envelope = {'schema': 1, 'version': '6.0.94', 'fixtureOnly': True, 'physicalUserDeviceVerified': False,
+                    'passed': True, 'source': self.source['sha'], 'sourceRun': '100', 'sourceAttempt': '1',
+                    'execution': {'source': self.execution['sha'], 'run': '200', 'attempt': '1'}}
+        native = {'pid': 1234, 'packaged': True, 'executable': '/private/tmp/owned/Mouse Browser.app/Contents/MacOS/Mouse Browser',
+                  'profileName': 'mouse-gesture-profile.fixture123', 'electron': '44.5.0', 'platform': 'darwin', 'arch': 'arm64'}
+        opened = {'session': 2, 'revision': 3, 'width': 720, 'height': 448,
+                  'homeSource': '11111111-1111-4111-8111-111111111111'}
+        cropped = {**opened, 'revision': 4, 'width': 128, 'height': 96}
+        drawn = {**cropped, 'revision': 5}
+        self.raw = {**deepcopy(envelope), 'native': native, 'stage': 'complete', 'route': 'mcp-shell-private-transfer',
+                    'consent': {'fixtureSupplied': True, 'physicalClickVerified': False,
+                                'actions': ['open_capture', 'native_clipboard', 'native_clipboard'], 'responses': [1, 1, 1]},
+                    'editor': {'opened': opened, 'region': [0, 0, 128.25 / 720 * 100, 96.25 / 448 * 100],
+                               'cropped': cropped, 'draw': {'tool': 'line', 'points': [[12.5, 50], [87.5, 50]],
+                                                           'color': '#ee364b', 'width': 8},
+                               'drawn': drawn, 'copied': deepcopy(drawn)},
+                    'images': {},
+                    'pixels': {'stroke': {'x': 64, 'y': 48, 'before': [23, 52, 90, 255], 'after': [238, 54, 75, 255]},
+                               'unchanged': {'x': 16, 'y': 16, 'before': [23, 52, 90, 255], 'after': [23, 52, 90, 255]}},
+                    'destination': {'site': 'DeepSeek', 'context': 'confirmed-additional', 'contextCount': 2,
+                                    'pastesBefore': 0, 'pastesAfter': 1, 'sendsBefore': 0, 'sendsAfterPaste': 0,
+                                    'sendsAfterSend': 1, 'sendsAfterReplay': 1, 'repeatedSendDenied': True,
+                                    'fileName': 'Mouse.png', 'mimeType': 'image/png', 'pngFiles': 1, 'caption': '',
+                                    'size': 0, 'sha256': '', 'outgoing': {'messageCount': 1, 'imageCount': 1,
+                                    'caption': '', 'size': 0, 'sha256': ''}}}
+        self.witness = {**deepcopy(envelope), 'installed': {
+            name: {'size': 123, 'sha256': self.installed[field]} for name, field in
+            [('executable', 'executableSha256'), ('asar', 'asarSha256'), ('nativeAddon', 'nativeAddonSha256')]},
+            'files': {}, 'native': {key: native[key] for key in ('pid', 'executable', 'profileName')}}
+        self.witness['native'].update(sameOwnedExecutable=True, exit={'code': 0, 'signal': None})
+        self.bind_images()
+        self.persist()
+
+    def bind_images(self):
+        for key in ('before', 'preview', 'pasted'):
+            name = 'editor-transfer-' + key + '.png'
+            self.raw['images'][key] = {'file': name, **evidence.identity(self.directory / name), 'width': 128, 'height': 96}
+        preview = self.raw['images']['preview']
+        for target in (self.raw['destination'], self.raw['destination']['outgoing']):
+            target.update(size=preview['size'], sha256=preview['sha256'])
+
+    def persist(self):
+        write(self.directory / 'editor-transfer-native.json', self.raw)
+        self.witness['files'] = {name: evidence.identity(self.directory / name) for name in
+                                ('editor-transfer-native.json', 'editor-transfer-before.png',
+                                 'editor-transfer-preview.png', 'editor-transfer-pasted.png')}
+        write(self.directory / 'editor-transfer-install.json', self.witness)
+
+    def verify(self):
+        return evidence.verify_editor_transfer(self.directory, self.installed, self.source, self.execution)
+
+    def test_valid_synthetic_editor_schema_retains_fixture_and_physical_limits(self):
+        result = self.verify()
+        self.assertIs(result['nativeEditorTransferVerified'], True)
+        self.assertIs(result['fixtureOnly'], True)
+        self.assertIs(result['physicalUserDeviceVerified'], False)
+        self.assertEqual(result['changedPixels'], 768)
+        self.assertEqual(result['preview']['sha256'], self.raw['images']['pasted']['sha256'])
+
+    def test_another_editor_process_profile_package_or_execution_is_rejected(self):
+        for target, key, value in [(self.witness['native'], 'pid', 999),
+                                  (self.witness['native'], 'profileName', 'mouse-gesture-profile.other'),
+                                  (self.witness['installed']['asar'], 'sha256', 'f' * 64),
+                                  (self.raw['execution'], 'run', '999'),
+                                  (self.raw, 'source', 'f' * 40),
+                                  (self.raw, 'schema', True),
+                                  (self.witness['native'], 'exit', {'code': False, 'signal': None}),
+                                  (self.raw, 'physicalUserDeviceVerified', True),
+                                  (self.raw['native'], 'packaged', False)]:
+            before = deepcopy(target[key])
+            target[key] = value
+            self.persist()
+            with self.subTest(key=key, value=value), self.assertRaises(ValueError):
+                self.verify()
+            target[key] = before
+
+    def test_manual_source_stale_revision_other_session_or_crop_is_rejected(self):
+        for name, key, value in [('copied', 'homeSource', '22222222-2222-4222-8222-222222222222'),
+                                 ('drawn', 'session', 9), ('drawn', 'revision', 4),
+                                 ('copied', 'revision', 6), ('cropped', 'width', 127),
+                                 ('cropped', 'revision', True)]:
+            before = self.raw['editor'][name][key]
+            self.raw['editor'][name][key] = value
+            self.persist()
+            with self.subTest(name=name, key=key), self.assertRaises(ValueError):
+                self.verify()
+            self.raw['editor'][name][key] = before
+        del self.raw['editor']['opened']['homeSource']
+        self.persist()
+        with self.assertRaises(ValueError):
+            self.verify()
+
+    def test_missing_draw_region_or_claimed_summary_cannot_replace_raw_ledger(self):
+        original = deepcopy(self.raw)
+        for field in ('images', 'pixels', 'destination', 'editor'):
+            self.raw = deepcopy(original)
+            del self.raw[field]
+            self.raw['nativeEditorTransferVerified'] = True
+            self.persist()
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                self.verify()
+        self.raw = deepcopy(original)
+        self.raw['editor']['region'][2] += 1
+        self.persist()
+        with self.assertRaisesRegex(ValueError, 'region differs'):
+            self.verify()
+
+    def test_actual_editor_pixels_reject_stale_and_consistently_forged_pngs(self):
+        forged = []
+        forged.append(deepcopy(self.rows))
+        all_red = [bytearray(bytes([238, 54, 75, 255]) * 128) for _ in range(96)]
+        forged.append(all_red)
+        overlay = deepcopy(self.after)
+        overlay[16][16 * 4:16 * 4 + 4] = bytes([50, 199, 106, 255])
+        forged.append(overlay)
+        wrong_line = deepcopy(self.after)
+        wrong_line[48][64 * 4:64 * 4 + 4] = bytes([23, 52, 90, 255])
+        forged.append(wrong_line)
+        for index, rows in enumerate(forged):
+            for key in ('preview', 'pasted'):
+                (self.directory / ('editor-transfer-' + key + '.png')).write_bytes(image(128, 96, rows))
+            self.bind_images()
+            self.persist()
+            with self.subTest(case=index), self.assertRaises(ValueError):
+                self.verify()
+
+    def test_paste_send_echo_and_duplicate_refusal_are_all_required(self):
+        for key, value in [('context', 'primary'), ('contextCount', 1), ('pastesAfter', 2),
+                           ('sendsAfterPaste', 1), ('sendsAfterSend', 0), ('sendsAfterReplay', 2),
+                           ('repeatedSendDenied', False), ('repeatedSendDenied', 1),
+                           ('fileName', 'other.png'), ('pngFiles', 2), ('caption', 'unexpected'),
+                           ('sha256', 'f' * 64)]:
+            old = self.raw['destination'][key]
+            self.raw['destination'][key] = value
+            self.persist()
+            with self.subTest(key=key, value=value), self.assertRaises(ValueError):
+                self.verify()
+            self.raw['destination'][key] = old
+        self.raw['destination']['outgoing']['sha256'] = 'f' * 64
+        self.persist()
+        with self.assertRaises(ValueError):
+            self.verify()
+
+    def test_native_dialog_fixture_answers_cannot_be_misrepresented(self):
+        for key, value in [('fixtureSupplied', False), ('physicalClickVerified', True),
+                           ('responses', [1, 1]), ('responses', [True, 1, 1]),
+                           ('actions', ['open_capture', 'native_clipboard'])]:
+            old = self.raw['consent'][key]
+            self.raw['consent'][key] = value
+            self.persist()
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, 'consent'):
+                self.verify()
+            self.raw['consent'][key] = old
+
+    def test_independent_file_witness_and_exact_pasted_bytes_are_required(self):
+        original = (self.directory / 'editor-transfer-pasted.png').read_bytes()
+        (self.directory / 'editor-transfer-pasted.png').write_bytes(original + b'changed')
+        with self.assertRaisesRegex(ValueError, 'file changed'):
+            self.verify()
+        (self.directory / 'editor-transfer-pasted.png').write_bytes(image(128, 96, self.rows))
+        self.bind_images()
+        self.persist()
+        with self.assertRaisesRegex(ValueError, 'stale pixels or different bytes'):
+            self.verify()
+
+
 if __name__ == '__main__':
     unittest.main()
