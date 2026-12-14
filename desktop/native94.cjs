@@ -40,7 +40,7 @@ module.exports=async function run({app}){
  const watchdog=setTimeout(()=>{fail(Error('Fixed native deadline'));app.exit(1);},90000);
  function finish(code){
   if(finished)return;finished=true;clearTimeout(watchdog);abort.abort();
-  try{access?.stop();surfaces?.dispose();}catch{}
+  try{if(access?.status().phase!=='off')access?.stop();surfaces?.dispose();}catch{}
   for(const v of views)try{if(!v.webContents.isDestroyed())v.webContents.close({waitForBeforeUnload:false});}catch{}
   try{if(win&&!win.isDestroyed())win.destroy();}catch{}
   app.exit(code);
@@ -80,6 +80,8 @@ const deepseekBody=`<style>body{margin:12px;font:15px sans-serif}textarea{displa
 <p><label>Native select probe <select id="native-select" aria-label="Native select probe"><option value="first">First option</option><option value="second">Second option</option><option value="third">Third option</option></select></label></p>
 <p><label>Native edit probe <input id="native-edit" type="text" aria-label="Native edit probe" value="abcdef"></label></p>
 </section>
+<section id="native-stop-probes" hidden><button id="native-stop-capture" type="button">Native Stop capture probe</button>
+<button id="native-stop-recovery" type="button">Native recovery probe</button></section>
 <script>
  window.sent=0;window.pastes=0;window.sentReplies=[];
  window.nativeInputEvents=[];window.nativeClickCount=0;
@@ -94,6 +96,37 @@ const deepseekBody=`<style>body{margin:12px;font:15px sans-serif}textarea{displa
   }
  }
  document.querySelector('#native-click').addEventListener('click',()=>window.nativeClickCount++);
+ // Keep the exact original nodes and Document in this owned fixture. A reload,
+ // replacement node, synthetic event, or click on an ancestor cannot pass.
+ const stopDocument=document,stopButton=document.querySelector('#native-stop-capture'),
+  recoveryButton=document.querySelector('#native-stop-recovery');
+ let stopArmed=false,stopDown=null,stopDownCount=0,stopTargetClicks=0,stopDocumentClicks=0,stopWindowClicks=0,recoveryClicks=0;
+ const recoveryEvents=[];
+ stopButton.addEventListener('pointerdown',event=>{
+  if(!stopArmed)return;
+  stopDownCount++;stopButton.setPointerCapture(event.pointerId);
+  stopDown={type:event.type,target:event.target===stopButton?'native-stop-capture':'other',trusted:event.isTrusted,
+   pointerId:event.pointerId,pointerType:event.pointerType,button:event.button,buttons:event.buttons,
+   captured:stopButton.hasPointerCapture(event.pointerId)};
+ });
+ stopButton.addEventListener('click',()=>{if(stopArmed)stopTargetClicks++;});
+ document.addEventListener('click',()=>{if(stopArmed)stopDocumentClicks++;},true);
+ window.addEventListener('click',()=>{if(stopArmed)stopWindowClicks++;},true);
+ recoveryButton.addEventListener('click',()=>{if(stopArmed)recoveryClicks++;});
+ for(const type of ['pointerdown','mousedown','pointerup','mouseup','click'])recoveryButton.addEventListener(type,event=>{
+  if(stopArmed)recoveryEvents.push({type:event.type,target:event.target===recoveryButton?'native-stop-recovery':'other',
+   trusted:event.isTrusted,button:event.button,buttons:event.buttons,detail:event.detail});
+ });
+ Object.defineProperty(window,'nativeStopProbe',{value:Object.freeze({
+  arm(){if(stopArmed)throw Error('Stop probe already armed');stopArmed=true;return true;},
+  read(){return {sameDocument:document===stopDocument,
+   sameTarget:stopButton.isConnected&&document.querySelector('#native-stop-capture')===stopButton,
+   sameRecovery:recoveryButton.isConnected&&document.querySelector('#native-stop-recovery')===recoveryButton,
+   armed:stopArmed,downCount:stopDownCount,down:stopDown,
+   captured:!!stopDown&&stopButton.hasPointerCapture(stopDown.pointerId),
+   clicks:{target:stopTargetClicks,document:stopDocumentClicks,window:stopWindowClicks,recovery:recoveryClicks},
+   recoveryEvents:recoveryEvents.slice()};}
+ })});
  const input=document.querySelector('textarea'),preview=document.querySelector('#preview'),messages=document.querySelector('#messages');
  input.addEventListener('paste',event=>{
   const file=event.clipboardData.files[0];if(event.clipboardData.files.length!==1||file.type!=='image/png')return;
@@ -467,6 +500,89 @@ async function main(){
   finally{restore();}
   assert.equal(facts.reads.length,before);facts.guards[name]=true;
  }
+ // Stop must be last: revoke the actual MCP grant while its real native
+ // mouseDown is held and the exact owned button has captured that pointer.
+ facts.stage='native-input-stop-capture';
+ bank.active=remote.id;layout([{id:'deepseek',x:14,y:24,width:780,height:560}]);
+ await deepseek.executeJavaScript(`document.querySelector('#native-input-probes').hidden=true;document.querySelector('#native-stop-probes').hidden=false;window.nativeStopProbe.arm()`);
+ await ready('deepseek');win.focus();
+ const stopWC=deepseek,stopFrame=stopWC.mainFrame,stopURL=stopWC.getURL(),stopEpoch=browser.tabs.get('deepseek').navigationEpoch,
+  stopProcess=stopFrame.processId,stopRoute=stopFrame.routingId,originalSend=stopWC.sendInputEvent;
+ const identity=()=>({webContentsId:stopWC.id,processId:stopWC.mainFrame.processId,routingId:stopWC.mainFrame.routingId,
+  navigationEpoch:browser.tabs.get('deepseek').navigationEpoch,
+  sameWebContents:wc('deepseek')===stopWC&&!stopWC.isDestroyed(),
+  sameFrame:stopWC.mainFrame===stopFrame&&!stopFrame.detached&&stopFrame.processId===stopProcess&&stopFrame.routingId===stopRoute,
+  sameURL:!stopWC.isLoadingMainFrame()&&stopWC.getURL()===stopURL});
+ const assertNative=()=>{
+  const actual=identity();assert.equal(actual.sameWebContents,true);assert.equal(actual.sameFrame,true);assert.equal(actual.sameURL,true);
+  assert.equal(actual.navigationEpoch,stopEpoch);assert.equal(stopWC.getZoomFactor(),1);return actual;
+ };
+ const stopState=async()=>{
+  assertNative();const value=await stopWC.executeJavaScript('window.nativeStopProbe.read()');assertNative();
+  assert.equal(value.sameDocument,true);assert.equal(value.sameTarget,true);assert.equal(value.sameRecovery,true);assert.equal(value.armed,true);
+  return value;
+ };
+ const waitState=async ready=>{
+  const until=Date.now()+3000;let value;
+  do{value=await stopState();if(ready(value))return value;await delay(10);}while(Date.now()<until);
+  assert.fail('Native Stop probe did not observe the required event');
+ };
+ const recordInput=input=>({type:input.type,x:input.x,y:input.y,button:input.button||'',clickCount:input.clickCount||0,
+  modifiers:Array.isArray(input.modifiers)?[...input.modifiers]:null,stopped:!access.usable()});
+ const cancellation=facts.nativeInput.cancellation={fixtureTarget:'native-stop-capture',identity:assertNative(),
+  nativeDispatches:[],beforeStop:null,stop:null,actionFailed:false,repeatedDenied:false,afterStop:null,afterReplay:null,recovery:null};
+ const zeroClicks={target:0,document:0,window:0,recovery:0};
+ assert.deepEqual((await stopState()).clicks,zeroClicks);assert.equal(access.usable(),true);
+ const cancelStep=await pick('deepseek',/ · click · Native Stop capture probe$/);
+ let stopCalls=0;
+ stopWC.sendInputEvent=async function(input){
+  assert.equal(this,stopWC);assertNative();
+  const entry=recordInput(input);
+  await originalSend.call(stopWC,input);cancellation.nativeDispatches.push(entry);assertNative();
+  if(input.type==='mouseDown'){
+   const value=await waitState(value=>value.downCount===1&&value.captured===true);
+   assert.deepEqual(value.clicks,zeroClicks);assert.equal(value.down.trusted,true);assert.equal(value.down.target,'native-stop-capture');
+   assert.equal(value.down.type,'pointerdown');assert.equal(value.down.pointerType,'mouse');
+   assert.equal(value.down.button,0);assert.equal(value.down.buttons,1);assert.equal(value.down.captured,true);
+   cancellation.beforeStop=value;
+   const stopped={calls:++stopCalls,usableBefore:access.usable(),phaseBefore:access.status().phase};
+   assert.equal(stopped.calls,1);assert.equal(stopped.usableBefore,true);assert.equal(stopped.phaseBefore,'reading');
+   access.stop();
+   stopped.usableAfter=access.usable();stopped.phaseAfter=access.status().phase;cancellation.stop=stopped;save();
+   assert.equal(stopped.usableAfter,false);assert.equal(stopped.phaseAfter,'off');
+  }
+ };
+ try{
+  const reply=await invoke('act_on_window',cancelStep);cancellation.actionFailed=reply.failed===true;
+  assert.equal(cancellation.actionFailed,true);assert.equal(stopCalls,1);
+  cancellation.afterStop=await waitState(value=>value.captured===false);
+  assert.equal(cancellation.afterStop.downCount,1);assert.deepEqual(cancellation.afterStop.clicks,zeroClicks);
+  const sentCount=cancellation.nativeDispatches.length;
+  cancellation.repeatedDenied=(await invoke('act_on_window',cancelStep)).failed===true;
+  assert.equal(cancellation.repeatedDenied,true);assert.equal(cancellation.nativeDispatches.length,sentCount);
+  cancellation.afterReplay=await stopState();assert.deepEqual(cancellation.afterReplay,cancellation.afterStop);
+  assert.deepEqual(cancellation.nativeDispatches.map(row=>row.type),['mouseMove','mouseDown','mouseMove']);
+  assert.deepEqual(cancellation.nativeDispatches[2],{type:'mouseMove',x:-1,y:-1,button:'',clickCount:0,modifiers:[],stopped:true});
+ }finally{stopWC.sendInputEvent=originalSend;}
+ // Independent owner-fixture input after Stop proves no held button remains.
+ // It deliberately uses the original WebContents method, not another MCP act.
+ const recovery=cancellation.recovery={route:'owned-fixture-original-webcontents',nativeDispatches:[],observed:null,identity:null};
+ const recoveryPoint=await stopWC.executeJavaScript(`(()=>{const n=document.querySelector('#native-stop-recovery'),r=n.getBoundingClientRect(),x=Math.round(r.x+r.width/2),y=Math.round(r.y+r.height/2);if(document.elementFromPoint(x,y)!==n)throw Error('Recovery target covered');return {x,y};})()`);
+ assertNative();
+ for(const input of [{type:'mouseMove',...recoveryPoint,modifiers:[]},
+  {type:'mouseDown',...recoveryPoint,button:'left',clickCount:1},{type:'mouseUp',...recoveryPoint,button:'left',clickCount:1}]){
+  assertNative();await originalSend.call(stopWC,input);recovery.nativeDispatches.push(recordInput(input));await stopState();
+ }
+ recovery.observed=await waitState(value=>value.clicks.recovery===1);recovery.identity=assertNative();
+ assert.equal(access.usable(),false);assert.equal(access.status().phase,'off');assert.equal(stopCalls,1);
+ assert.equal(recovery.observed.captured,false);assert.equal(recovery.observed.downCount,1);
+ assert.deepEqual(recovery.observed.clicks,{target:0,document:1,window:1,recovery:1});
+ const recoveryClicks=recovery.observed.recoveryEvents.filter(event=>event.type==='click');
+ assert.equal(recoveryClicks.length,1);assert.deepEqual(recoveryClicks[0],{type:'click',target:'native-stop-recovery',trusted:true,button:0,buttons:0,detail:1});
+ assert.deepEqual(recovery.observed.recoveryEvents.map(event=>event.type),['pointerdown','mousedown','pointerup','mouseup','click']);
+ assert.ok(recovery.observed.recoveryEvents.every(event=>event.trusted===true));
+ assert.deepEqual(recovery.identity,cancellation.identity);save();
+ console.log('MOUSE_694_NATIVE_STOP_CAPTURE_OK',{nativeStopCalls:stopCalls,ancestorClicks:0,recoveryClicks:1});
  assert.equal(sourceScriptCalls,0);assert.ok(facts.reads.every(row=>sources.includes(row.page)));
  facts.delivery.sourceScriptCalls=sourceScriptCalls;
  assert.equal(requests.length,urls.size);

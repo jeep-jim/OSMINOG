@@ -65,9 +65,99 @@ def execution_identity(raw, source, execution):
                                   'attempt': execution['attempt']}, 'Room capture native execution differs')
 
 
+def verify_native_cancellation(report):
+    """Stop a captured real native press, then independently prove it is released."""
+    need(isinstance(report, dict) and set(report) == {'fixtureTarget', 'identity', 'nativeDispatches',
+         'beforeStop', 'stop', 'actionFailed', 'repeatedDenied', 'afterStop', 'afterReplay', 'recovery'}
+         and report['fixtureTarget'] == 'native-stop-capture', 'Native Stop cancellation proof is missing')
+    identity = report['identity']
+    need(isinstance(identity, dict) and set(identity) == {'webContentsId', 'processId', 'routingId',
+         'navigationEpoch', 'sameWebContents', 'sameFrame', 'sameURL'}
+         and integer(identity['webContentsId'], 1) and integer(identity['processId'], 1)
+         and integer(identity['routingId'], 0) and integer(identity['navigationEpoch'], 0)
+         and all(identity[key] is True for key in ('sameWebContents', 'sameFrame', 'sameURL')),
+         'Native Stop WebContents/frame identity is missing or changed')
+    stopped = report['stop']
+    need(isinstance(stopped, dict) and set(stopped) == {'calls', 'usableBefore', 'phaseBefore', 'usableAfter', 'phaseAfter'}
+         and integer(stopped['calls'], 1, 1) and stopped['usableBefore'] is True and stopped['phaseBefore'] == 'reading'
+         and stopped['usableAfter'] is False and stopped['phaseAfter'] == 'off'
+         and report['actionFailed'] is True and report['repeatedDenied'] is True,
+         'The real native grant was not stopped once or replay was permitted')
+
+    def snapshot(value, captured, recovered=False):
+        need(isinstance(value, dict) and set(value) == {'sameDocument', 'sameTarget', 'sameRecovery', 'armed',
+             'downCount', 'down', 'captured', 'clicks', 'recoveryEvents'}
+             and all(value[key] is True for key in ('sameDocument', 'sameTarget', 'sameRecovery', 'armed'))
+             and integer(value['downCount'], 1, 1) and value['captured'] is captured,
+             'Native Stop captured pointer or original Document/target is missing')
+        down = value['down']
+        need(isinstance(down, dict) and set(down) == {'type', 'target', 'trusted', 'pointerId', 'pointerType',
+             'button', 'buttons', 'captured'} and down['type'] == 'pointerdown'
+             and down['target'] == 'native-stop-capture' and down['trusted'] is True
+             and integer(down['pointerId'], 1) and down['pointerType'] == 'mouse'
+             and integer(down['button'], 0, 0) and integer(down['buttons'], 1, 1) and down['captured'] is True,
+             'Native Stop did not observe a trusted captured mouse pointerdown')
+        clicks = {'target': 0, 'document': int(recovered), 'window': int(recovered), 'recovery': int(recovered)}
+        need(isinstance(value['clicks'], dict) and set(value['clicks']) == set(clicks)
+             and all(integer(count, 0, 1) for count in value['clicks'].values()) and value['clicks'] == clicks,
+             'Native Stop produced a target, document or window click')
+        need(isinstance(value['recoveryEvents'], list) and (recovered or value['recoveryEvents'] == []),
+             'Native Stop used premature recovery input')
+
+    snapshot(report['beforeStop'], True)
+    snapshot(report['afterStop'], False)
+    snapshot(report['afterReplay'], False)
+    need(report['afterStop']['down'] == report['beforeStop']['down']
+         and report['afterReplay'] == report['afterStop'], 'Native Stop replay or capture identity changed the document')
+
+    def dispatches(rows, recovery=False):
+        expected = ['mouseMove', 'mouseDown', 'mouseUp' if recovery else 'mouseMove']
+        need(isinstance(rows, list) and len(rows) == 3 and all(isinstance(row, dict) for row in rows)
+             and [row.get('type') for row in rows] == expected, 'Native Stop cleanup or independent recovery sequence differs')
+        for row in rows:
+            need(set(row) == {'type', 'x', 'y', 'button', 'clickCount', 'modifiers', 'stopped'}
+                 and integer(row['x'], -1, 163840) and integer(row['y'], -1, 163840)
+                 and integer(row['clickCount'], 0, 1)
+                 and type(row['stopped']) is bool, 'Native Stop dispatch contains unknown input or coordinates')
+        point = {key: rows[0][key] for key in ('x', 'y')}
+        need(point['x'] >= 0 and point['y'] >= 0, 'Native Stop target point is outside the original page')
+        need(rows[0] == {'type': 'mouseMove', **point, 'button': '', 'clickCount': 0,
+                        'modifiers': [] if recovery else None, 'stopped': recovery}
+             and rows[1] == {'type': 'mouseDown', **point, 'button': 'left', 'clickCount': 1,
+                            'modifiers': None, 'stopped': recovery},
+             'Native Stop target press was not delivered before revocation')
+        last = {'type': 'mouseUp', **point, 'button': 'left', 'clickCount': 1, 'modifiers': None, 'stopped': True} if recovery else {
+                'type': 'mouseMove', 'x': -1, 'y': -1, 'button': '', 'clickCount': 0, 'modifiers': [], 'stopped': True}
+        need(rows[2] == last, 'Native Stop cleanup must be one outside move with no held buttons and no mouseUp')
+        return point
+
+    stopped_point = dispatches(report['nativeDispatches'])
+    recovery = report['recovery']
+    need(isinstance(recovery, dict) and set(recovery) == {'route', 'nativeDispatches', 'observed', 'identity'}
+         and recovery['route'] == 'owned-fixture-original-webcontents' and recovery['identity'] == identity
+         and all(type(recovery['identity'][key]) is type(value) for key, value in identity.items()),
+         'Native Stop recovery was not independent owned input in the same WebContents/frame')
+    need(dispatches(recovery['nativeDispatches'], recovery=True) != stopped_point,
+         'Native Stop recovery did not target the independent probe')
+    snapshot(recovery['observed'], False, recovered=True)
+    need(recovery['observed']['down'] == report['beforeStop']['down'], 'Native Stop recovery changed the captured pointer identity')
+    events = recovery['observed']['recoveryEvents']
+    kinds = ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']
+    need(len(events) == len(kinds) and all(isinstance(event, dict) for event in events)
+         and [event.get('type') for event in events] == kinds, 'Native Stop recovery click is missing or duplicated')
+    for event in events:
+        need(set(event) == {'type', 'target', 'trusted', 'button', 'buttons', 'detail'}
+             and event['target'] == 'native-stop-recovery' and event['trusted'] is True
+             and integer(event['button'], 0, 0)
+             and integer(event['buttons'], int(event['type'] in ('pointerdown', 'mousedown')),
+                         int(event['type'] in ('pointerdown', 'mousedown')))
+             and integer(event['detail'], 0 if event['type'].startswith('pointer') else 1, 1),
+             'Native Stop recovery did not produce one trusted fresh click with released buttons')
+
+
 def verify_native_input(report):
     """Require page-observed trusted input and effects from the installed app."""
-    need(isinstance(report, dict) and set(report) == {'fixtureSite', 'steps', 'sendsBefore', 'sendsAfter'}
+    need(isinstance(report, dict) and set(report) == {'fixtureSite', 'steps', 'sendsBefore', 'sendsAfter', 'cancellation'}
          and report['fixtureSite'] == 'DeepSeek' and integer(report['sendsBefore'], 3, 3)
          and integer(report['sendsAfter'], 3, 3), 'Native page input or unchanged sent history is missing')
     steps = report['steps']
@@ -135,6 +225,7 @@ def verify_native_input(report):
              and integer(observed['clicks'], 0, 1) and integer(observed['selectedIndex'], 0, 2)
              and all(type(observed[key]) is bool for key in ('checkbox', 'radioAlpha', 'radioBeta'))
              and observed == state, 'Native page input effect differs: ' + name)
+    verify_native_cancellation(report['cancellation'])
 
 
 def png(path, maximum):
@@ -378,7 +469,7 @@ def verify(directory, installed, source, execution, tree):
     return {'passed': True, 'fixtureOnly': True, 'physicalUserDeviceVerified': False,
             'nativeRoomPixelsVerified': True, 'statusLayoutRaceVerified': True,
             'nativeRegionPixelsVerified': True, 'nativeComposerFixtureVerified': True,
-            'nativePageInputVerified': True,
+            'nativePageInputVerified': True, 'nativeStopCancellationVerified': True,
             'relayImageContractVerified': True, 'preview': preview}
 
 

@@ -24,7 +24,9 @@ async function fixture(t,html,url='https://controls.invalid/current'){
     mainFrame:{processId:1,routingId:1},focus:()=>{},
     async sendInputEvent(event){
       state.events.push(event);
-      if(event.type.startsWith('key')){
+      if(event.type==='char'){
+        await cdp.send('Input.dispatchKeyEvent',{type:'char',key:event.keyCode,text:event.keyCode,unmodifiedText:event.keyCode});
+      }else if(event.type.startsWith('key')){
         const key=({Left:'ArrowLeft',Right:'ArrowRight',Up:'ArrowUp',Down:'ArrowDown',Return:'Enter',Space:' '})[event.keyCode]||event.keyCode;
         const code=key===' '?'Space':key==='Enter'?'Enter':/^[AZ]$/.test(key)?'Key'+key:key;
         const virtual=({ArrowLeft:37,ArrowRight:39,ArrowUp:38,ArrowDown:40,Home:36,End:35,Backspace:8,Delete:46,Enter:13,' ':32,A:65,Z:90})[key];
@@ -66,6 +68,22 @@ test('94 native ordinary clicks and labelled checkbox/radio produce trusted even
   assert.equal(ledger.filter(([kind,id])=>kind==='click'&&id==='ordinary').length,1);
 });
 
+test('94 implicit, explicit and associated form submit buttons have no double-click alias',opt,async t=>{
+  const f=await fixture(t,`<form id="post"><textarea aria-label="Comment">Prepared comment</textarea>
+    <button id="implicit">Post implicitly</button><button id="explicit" type="submit">Post explicitly</button></form>
+    <button id="associated" form="post">Post associated</button><button type="button">Ordinary action</button>
+    <script>window.submits=[];document.querySelector('form').onsubmit=e=>{e.preventDefault();submits.push([e.submitter.id,e.isTrusted]);};</script>`,
+    'https://www.facebook.com/current');
+  const rows=await f.list();
+  assert.doesNotMatch(rows,/Mouse · Двойной клик · Post (?:implicitly|explicitly|associated)/);
+  assert.match(rows,/Mouse · Двойной клик · Ordinary action/);
+  for(const name of ['implicitly','explicitly','associated']){
+    const entry=await f.target(new RegExp(' · click · Post '+name+'$'));
+    await f.run(entry);await assert.rejects(f.run(entry),ControlError);
+  }
+  assert.deepEqual(await f.page.evaluate(()=>submits),[['implicit',true],['explicit',true],['associated',true]]);
+});
+
 test('94 native select chooses an explicit current option and refuses disabled or changed choices',opt,async t=>{
   const f=await fixture(t,`<label>Native choice<select id="select"><option>First option</option><option disabled>Disabled option</option><option>Second option</option><option>Third option</option></select></label>
     <script>window.ledger=[];for(const type of ['input','change'])document.querySelector('select').addEventListener(type,e=>ledger.push([e.type,e.isTrusted,e.target.selectedIndex]));</script>`);
@@ -78,6 +96,45 @@ test('94 native select chooses an explicit current option and refuses disabled o
   const stale=await f.target(/ · click · Mouse · Выбрать «First option» · Native choice$/),count=f.events.length;
   f.onApprove=()=>f.page.locator('option').first().evaluate(n=>n.textContent='Changed option');
   await assert.rejects(f.run(stale),ControlError);assert.equal(f.events.length,count);
+});
+
+test('94 native select typeahead reaches duplicate, same-prefix and Russian options without submitting',opt,async t=>{
+  const f=await fixture(t,`<form><label>Cycle choice<select id="select"><option selected disabled hidden>Initial</option><option>Alpha</option><option disabled>Alpha disabled</option><option>Alpine</option><option>Alpha</option><optgroup disabled label="Disabled"><option>Alpha group disabled</option></optgroup><option>Бета</option><option>Белый</option><option>Бета</option></select></label><button>Submit form</button></form>
+    <script>window.ledger=[];window.submits=0;document.querySelector('form').onsubmit=e=>{e.preventDefault();submits++;};for(const type of ['keypress','input','change'])document.querySelector('select').addEventListener(type,e=>ledger.push([e.type,e.isTrusted,e.target.selectedIndex,e.key||'']));</script>`);
+  const duplicate=async(label,position)=>{
+    const rows=(await f.list()).split('\n').filter(line=>line.endsWith(' · Mouse · Выбрать «'+label+'» · Cycle choice'));
+    assert.equal(rows.length,2);const [target,action]=rows[position].split(' · ');
+    assert.match(await f.run({target,action}),/подтверждён/);
+  };
+  await duplicate('Alpha',1);assert.equal(await f.page.locator('#select').evaluate(n=>n.selectedIndex),4);
+  assert.deepEqual(await f.page.evaluate(()=>ledger.filter(row=>row[0]==='change').map(row=>row[2])),[1,3,4]);
+  await f.act(/ · click · Mouse · Выбрать «Белый» · Cycle choice$/);
+  assert.equal(await f.page.locator('#select').evaluate(n=>n.selectedIndex),7);
+  await duplicate('Бета',1);assert.equal(await f.page.locator('#select').evaluate(n=>n.selectedIndex),8);
+  // A pre-existing human prefix must not be appended to the requested cycle.
+  await f.page.keyboard.type('zz');
+  await duplicate('Alpha',0);assert.equal(await f.page.locator('#select').evaluate(n=>n.selectedIndex),1);
+  const ledger=await f.page.evaluate(()=>ledger);
+  assert.ok(ledger.every(row=>row[1]===true));assert.equal(await f.page.evaluate(()=>submits),0);
+  assert.ok(f.events.length>0&&f.events.every(e=>e.type==='char'&&['A','Б'].includes(e.keyCode)));
+  assert.doesNotMatch(await f.list(),/Выбрать «Alpha (?:group )?disabled»/);
+});
+
+test('94 native select stops after revoked, mutated or consumed input and refuses hidden options before input',opt,async t=>{
+  for(const phase of ['revoke','mutate','refocus','consume','hidden']){
+    const f=await fixture(t,`<label>Guard choice<select id="select"><option>Initial</option><option>Alpha</option><option>Alpine</option>${phase==='hidden'?'<option hidden>Alpha hidden</option>':''}</select></label><input id="other" aria-label="Other field">`);
+    if(phase==='consume')await f.page.locator('#select').evaluate(n=>n.addEventListener('keypress',e=>e.preventDefault()));
+    f.onInput=async e=>{
+      if(e.type!=='char')return;
+      if(phase==='revoke')f.abort.abort();
+      if(phase==='mutate')await f.page.locator('option').last().evaluate(n=>n.textContent='Changed choice');
+      if(phase==='refocus')await f.page.locator('#other').focus();
+    };
+    await assert.rejects(f.act(/ · click · Mouse · Выбрать «Alpine» · Guard choice$/),ControlError);
+    assert.equal(f.events.length,phase==='hidden'?0:1,phase);
+    assert.ok(f.events.every(e=>e.type==='char'&&e.keyCode==='A'),phase);
+    assert.equal(await f.page.locator('#select').evaluate(n=>n.selectedIndex),['hidden','consume'].includes(phase)?0:1,phase);
+  }
 });
 
 test('94 hover, context menu, double click and bounded editing keys use native Chromium input',opt,async t=>{
@@ -156,6 +213,30 @@ test('94 a permitted non-Figma canvas receives trusted pointer gestures and refu
   assert.equal(await f.page.evaluate(()=>events.length),events.length);
 });
 
+test('94 Stop and changed canvas cancel held capture without clicking, only in the original renderer',opt,async t=>{
+  for(const phase of ['stop','changed','replacement']){
+    const f=await fixture(t,`<canvas width="400" height="250" style="display:block"></canvas><script>
+      const canvas=document.querySelector('canvas');let pointerId;
+      window.downs=[];window.clicks=0;window.windowClicks=0;
+      canvas.onpointerdown=e=>{pointerId=e.pointerId;canvas.setPointerCapture(pointerId);downs.push([e.isTrusted,canvas.hasPointerCapture(pointerId)]);};
+      window.addEventListener('click',()=>windowClicks++,true);
+      document.addEventListener('click',()=>clicks++,true);
+      window.canvasReceipt=()=>({downs,clicks,windowClicks,captured:pointerId!==undefined&&canvas.hasPointerCapture(pointerId)});
+      </script>`);
+    f.onInput=async e=>{
+      if(e.type!=='mouseDown')return;
+      if(phase==='changed')await f.page.locator('canvas').evaluate(n=>n.style.transform='translateX(10px)');
+      else{if(phase==='replacement')f.wc.mainFrame={processId:99,routingId:99};f.abort.abort();}
+    };
+    await assert.rejects(f.act(/ · type · Mouse · Нажать на холст/,'[50,50]'),ControlError);
+    assert.deepEqual(await f.page.evaluate(()=>canvasReceipt()),
+      {downs:[[true,true]],clicks:0,windowClicks:0,captured:phase==='replacement'},phase);
+    assert.deepEqual(f.events.map(e=>e.type),phase==='replacement'?
+      ['mouseMove','mouseDown']:['mouseMove','mouseDown','mouseMove'],phase);
+    if(phase!=='replacement')assert.deepEqual(f.events.at(-1),{type:'mouseMove',x:-1,y:-1,modifiers:[]});
+  }
+});
+
 test('94 revoking native input releases only the held event in the same original renderer',opt,async t=>{
   for(const kind of ['mouse','key','replacement']){
     const f=await fixture(t,'<button>Release probe</button><input aria-label="Edit release" value="keep"><script>window.clicks=0;document.querySelector("button").onclick=()=>clicks++;</script>');
@@ -171,8 +252,47 @@ test('94 revoking native input releases only the held event in the same original
     if(kind==='replacement')assert.equal(f.events.at(-1).type,'mouseDown');
     else if(kind==='key')assert.deepEqual(f.events.map(e=>e.type),['keyDown','keyUp']);
     else{
-      assert.deepEqual(f.events.map(e=>e.type),['mouseMove','mouseDown','mouseUp']);
-      assert.equal(f.events.at(-1).x,-1);assert.equal(f.events.at(-1).y,-1);
+      assert.deepEqual(f.events.map(e=>e.type),['mouseMove','mouseDown','mouseMove']);
+      assert.deepEqual(f.events.at(-1),{type:'mouseMove',x:-1,y:-1,modifiers:[]});
+    }
+  }
+});
+
+test('94 Stop cancels captured mouse input without a click, including other nodes and closed shadow roots',opt,async t=>{
+  for(const kind of ['original','descendant','other','shadow-open','shadow-closed','frame-after-move']){
+    const f=await fixture(t,`<button id="probe"><span id="child">Captured control</span></button>
+      <div id="other">Other target</div><div id="shadow"></div><script>
+      const kind=${JSON.stringify(kind)},button=document.querySelector('#probe');
+      let capture=kind==='descendant'?document.querySelector('#child'):kind==='other'?document.querySelector('#other'):button;
+      if(kind.startsWith('shadow-')){
+        const root=document.querySelector('#shadow').attachShadow({mode:kind==='shadow-open'?'open':'closed'});
+        capture=document.createElement('button');capture.textContent='Captured shadow target';root.append(capture);
+      }
+      window.clicks=0;window.windowClicks=0;window.clickDetails=[];window.downs=[];let pointerId;
+      button.onpointerdown=e=>{pointerId=e.pointerId;capture.setPointerCapture(pointerId);downs.push([e.isTrusted,capture.hasPointerCapture(pointerId)]);};
+      window.addEventListener('click',()=>windowClicks++,true);
+      document.addEventListener('click',e=>{clicks++;clickDetails.push([e.detail,e.isTrusted]);},true);
+      window.pointerReceipt=()=>({clicks,windowClicks,clickDetails,downs,captured:pointerId===undefined?false:capture.hasPointerCapture(pointerId)});
+      </script>`);
+    f.onInput=e=>{
+      if(e.type==='mouseDown')f.abort.abort();
+      if(kind==='frame-after-move'&&e.type==='mouseMove'&&e.x===-1)f.wc.mainFrame={processId:99,routingId:99};
+    };
+    await assert.rejects(f.act(/ · click · Captured control$/),ControlError);
+    assert.deepEqual(await f.page.evaluate(()=>pointerReceipt()),{clicks:0,windowClicks:0,clickDetails:[],downs:[[true,true]],captured:false},kind);
+    assert.deepEqual(f.events.map(e=>e.type),['mouseMove','mouseDown','mouseMove'],kind);
+    const cancel=f.events.find(e=>e.type==='mouseMove'&&e.x===-1);
+    assert.deepEqual(cancel,{type:'mouseMove',x:-1,y:-1,modifiers:[]},kind);
+    if(kind!=='frame-after-move'){
+      // Separate owner input proves cancellation did not leave a held button.
+      // The stopped connector remains unavailable and dispatches none of it.
+      await assert.rejects(f.list(),ControlError);
+      f.onInput=undefined;
+      const down=f.events.find(e=>e.type==='mouseDown');
+      await f.wc.sendInputEvent({type:'mouseMove',x:down.x,y:down.y,modifiers:[]});
+      await f.wc.sendInputEvent({type:'mouseDown',x:down.x,y:down.y,button:'left',clickCount:1});
+      await f.wc.sendInputEvent({type:'mouseUp',x:down.x,y:down.y,button:'left',clickCount:1});
+      assert.deepEqual(await f.page.evaluate(()=>pointerReceipt()),{clicks:1,windowClicks:1,clickDetails:[[1,true]],downs:[[true,true],[true,true]],captured:false},kind);
     }
   }
 });

@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-**Активно: [Mac94 — управление и регрессии](docs/desktop/2026-12-14-mouse94-regression.md).** База93; `mouse/regression94-tests`. Правки картинок, открытия чатов и native-ввода объединены с контекстами/правами, снимками, функциями Mouse и длинным чтением. Проверки и Mac-сборка в работе; личный Voice ещё не принят. Сервер коннектора обновлён.
+**Активно: [Mac94 — управление и регрессии](docs/desktop/2026-12-14-mouse94-regression.md).** База93; `mouse/regression94-tests`. Срочные картинки/чаты/native-ввод сохранены. Source5 `68ebd206`/`49302953217` остановлен на select до упаковки. Исправлены выбор и Stop; новая проверка в работе. Старый пакет заблокирован; личная приёмка Voice открыта.
 
 **14.12. [Mac93 опубликован](docs/desktop/2026-12-14-mouse93-chatgpt-restore.md):** ChatGPT/MCP — единственный контроллер окна13; другие ИИ — обычные окна. Source `fbc709cce0b5cdb36bde690216b129381e90d3ed` / `49268539429/1` SUCCESS (3/3), publisher `49273388883/1` SUCCESS (5/5). Native pairing/click/Stop,92/91/90→93 и public release/feed/site PASS. [Mac92](docs/desktop/2026-12-14-mouse92-home-header.md): bytes, Sites v5, шапка/PNG и Control91 сохранены. Физический Voice/личные чаты не проверены.
 

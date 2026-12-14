@@ -822,7 +822,8 @@ function pageControls(op,makeComposer) {
           ...(role==='elementKey'?{initialValue:editValue(node)}:{})},row:{kind,caption:caption+' · '+item.caption,role}});
         // Keyboard editing never submits a chat or crosses to another field.
         if(item.kind==='type')add('elementKey','Клавиша в поле','type');
-        else if(!['checkbox','radio'].includes(node.type)&&!node.matches('[type=submit],a[href]')){
+        else if(!['checkbox','radio'].includes(node.type)&&!node.matches('[type=submit],a[href]')&&
+            !(node.localName==='button'&&node.type==='submit'&&node.form)){
           add('elementHover','Навести на');add('elementMenu','Контекстное меню');add('elementDouble','Двойной клик');
         }
       }
@@ -906,21 +907,33 @@ function pageControls(op,makeComposer) {
   if (op.command==='check') return true;
   if(op.command==='native-point')return elementPoint(node);
   if(op.command==='native-focus'&&['elementKey','selectOption'].includes(entry?.role)){
+    let selection;
+    if(entry.role==='selectOption'){
+      const options=[...node.options],character=Array.from(node.options[entry.option].label.trimStart())[0];
+      // Blink's character search skips disabled options, but can select an
+      // option hidden from this catalogue. Refuse such a list before input.
+      if(options.some(o=>!o.disabled&&!o.parentElement?.disabled&&!enabledOption(o))||
+        !character||character.length!==1||/[\s\p{C}]/u.test(character))return false;
+      selection={character,limit:Math.min(options.length,80),index:node.selectedIndex,target:entry.option};
+      // Reset a previous human typeahead prefix without opening the native
+      // popup. Revalidate because a blur handler may replace the control.
+      if(document.activeElement===node){node.blur();if(!valid())return false;}
+    }
     node.focus({preventScroll:true});
     if(document.activeElement!==node||!valid()||!elementPoint(node))return false;
     entry.nativeStarted=true;
     if(entry.role==='elementKey')return true;
-    const enabled=[...node.options].map((o,i)=>enabledOption(o)?i:-1).filter(i=>i>=0);
-    const from=enabled.indexOf(node.selectedIndex),to=enabled.indexOf(entry.option);
-    if(to<0)return false;
-    if(from===to)return {keys:[]};
-    const keys=from<0?['Home',...Array(to).fill('Down')]:
-      Array(Math.abs(to-from)).fill(to>from?'Down':'Up');
-    return {keys:['Space',...keys,'Return']};
+    entry.nativeSelectedIndex=node.selectedIndex;
+    return selection;
   }
-  if(op.command==='native-focus-check')return document.activeElement===node&&!!elementPoint(node);
-  if(op.command==='native-select-result')return entry?.role==='selectOption'&&
-    document.activeElement===node&&node.selectedIndex===entry.option;
+  if(op.command==='native-focus-check')return document.activeElement===node&&!!elementPoint(node)&&
+    (entry?.role!=='selectOption'||node.selectedIndex===entry.nativeSelectedIndex);
+  if(op.command==='native-select-result'){
+    if(entry?.role!=='selectOption'||document.activeElement!==node||!elementPoint(node)||
+      !node.options[node.selectedIndex]||!enabledOption(node.options[node.selectedIndex]))return false;
+    entry.nativeSelectedIndex=node.selectedIndex;
+    return {index:node.selectedIndex,matched:node.selectedIndex===entry.option};
+  }
   if(op.command==='pointer-check'&&['canvasClick','canvasMenu','canvasDrag'].includes(entry?.role))return pointerPlan(node,op.points);
   if (op.command==='screen-check'&&(entry?.role==='crop'||entry?.role==='picture'))return capture(node);
   if (op.command!=='run') return false;
@@ -1231,6 +1244,9 @@ function createControls({resolve,approve,extras,roomCapture}) {
   async function pointCanvas(row,wc,session,item,op,value){
     const points=pointer(value,item.role),zoom=wc.getZoomFactor();
     const expires=Math.min(op.until,Date.now()+4000);
+    const inputFrame=wc.mainFrame,inputURL=wc.getURL(),inputProcess=inputFrame?.processId,inputRoute=inputFrame?.routingId;
+    const sameInputDocument=()=>!wc.isDestroyed()&&!wc.isLoadingMainFrame()&&wc.getURL()===inputURL&&
+      wc.mainFrame===inputFrame&&!inputFrame.detached&&inputFrame.processId===inputProcess&&inputFrame.routingId===inputRoute;
     if(typeof wc.sendInputEvent!=='function'||!(zoom>0&&zoom<=5))reject(DENIED);
     const check=async()=>{
       current(row,session);
@@ -1263,7 +1279,9 @@ function createControls({resolve,approve,extras,roomCapture}) {
       extras.record();
       return 'Mouse передал '+(item.role==='canvasDrag'?'перетаскивание':item.role==='canvasMenu'?'правый клик':'клик')+' выбранному холсту. Проверьте состояние редактора.';
     }finally{
-      if(down)try{if(current(row,session)===wc)await wc.sendInputEvent({type:'mouseUp',...last,button,clickCount:1});}catch{}
+      // Stop can invalidate the grant while this original renderer still holds
+      // capture. Cancel its native held-button state without generating a click.
+      if(down)try{if(sameInputDocument())await wc.sendInputEvent({type:'mouseMove',x:-1,y:-1,modifiers:[]});}catch{}
       sessions.delete(wc);
     }
   }
@@ -1289,11 +1307,34 @@ function createControls({resolve,approve,extras,roomCapture}) {
       const initial=await point(),stamp=JSON.stringify(initial);
       wc.focus?.();
       if(JSON.stringify(await point())!==stamp)reject(UNAVAILABLE);
-      if(['elementKey','selectOption'].includes(item.role)){
+      if(item.role==='selectOption'){
         const focused=await run('native-focus');
-        const keys=item.role==='selectOption'?focused?.keys:[EDIT_KEYS[value]];
-        if(!focused||!Array.isArray(keys)||keys.length>82||keys.some(k=>item.role==='selectOption'?
-          !['Space','Home','Up','Down','Return'].includes(k):!k))reject(UNAVAILABLE);
+        if(!focused||typeof focused.character!=='string'||focused.character.length!==1||
+          /[\s\p{C}]/u.test(focused.character)||!Number.isInteger(focused.limit)||focused.limit<1||focused.limit>80||
+          !Number.isInteger(focused.index)||focused.index< -1||!Number.isInteger(focused.target)||focused.target<0)reject(UNAVAILABLE);
+        const seen=new Set([focused.index]);
+        let matched=focused.index===focused.target;
+        // A trusted char invokes Blink typeahead on every platform. Repeating
+        // its first character cycles same-prefix and duplicate labels; native
+        // arrow/popup handling differs on macOS. Never send Return or Space.
+        for(let i=0;!matched&&i<focused.limit;i++){
+          if(await run('native-focus-check')!==true)reject(UNAVAILABLE);
+          await wc.sendInputEvent({type:'char',keyCode:focused.character});
+          const result=await run('native-select-result');
+          if(!result||!Number.isInteger(result.index)||result.index<0)reject(UNAVAILABLE);
+          matched=result.matched===true&&result.index===focused.target;
+          if(!matched&&seen.has(result.index))break;
+          seen.add(result.index);
+        }
+        if(!matched||(await run('native-select-result'))?.matched!==true)
+          reject('Выбор значения не подтверждён. Проверьте список; действие не повторяется.');
+        extras?.record();
+        return 'Выбранный вариант подтверждён в списке.';
+      }
+      if(item.role==='elementKey'){
+        const focused=await run('native-focus');
+        const keys=[EDIT_KEYS[value]];
+        if(!focused||keys.some(k=>!k))reject(UNAVAILABLE);
         for(const key of keys){
           if(await run('native-focus-check')!==true)reject(UNAVAILABLE);
           const input=typeof key==='string'?{keyCode:key}:key;
@@ -1306,11 +1347,8 @@ function createControls({resolve,approve,extras,roomCapture}) {
             if(pressed)try{if(sameInputDocument())await wc.sendInputEvent({type:'keyUp',...input});}catch{}
           }
         }
-        if(item.role==='selectOption'&&await run('native-select-result')!==true)
-          reject('Выбор значения не подтверждён. Проверьте список; действие не повторяется.');
         extras?.record();
-        return item.role==='selectOption'?'Выбранный вариант подтверждён в списке.':
-          'Клавиша передана выбранному полю. Проверьте состояние текста.';
+        return 'Клавиша передана выбранному полю. Проверьте состояние текста.';
       }
       await wc.sendInputEvent({type:'mouseMove',x:initial.x,y:initial.y});
       if(item.role==='elementHover'){
@@ -1332,10 +1370,15 @@ function createControls({resolve,approve,extras,roomCapture}) {
       return 'Mouse передал '+(item.role==='elementDouble'?'двойной клик':item.role==='elementMenu'?'правый клик':'клик')+
         ' выбранному элементу. Проверьте результат в окне или запросите его заново.';
     }finally{
-      // Release only inside the original WebContents. If the page covered or
-      // replaced the target after mouseDown, cancel outside its content; a
-      // release at the old pixel could activate a different newly shown UI.
-      if(down)try{if(sameInputDocument())await wc.sendInputEvent({type:'mouseUp',x:-1,y:-1,button,clickCount:1});}catch{}
+      // An outside mouseUp can still click the capture target or a common
+      // ancestor. An outside move with no held buttons clears native capture,
+      // including closed shadow roots, without activating anything. Do not
+      // follow cancellation with mouseUp. Keep cleanup in the original view.
+      if(down)try{
+        if(sameInputDocument()){
+          await wc.sendInputEvent({type:'mouseMove',x:-1,y:-1,modifiers:[]});
+        }
+      }catch{}
       sessions.delete(wc);
     }
   }

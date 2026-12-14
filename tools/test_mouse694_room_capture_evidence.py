@@ -50,6 +50,39 @@ def image(width, height, rows, filter_type=0):
     return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', header) + chunk(b'IDAT', zlib.compress(encoded)) + chunk(b'IEND', b'')
 
 
+def native_cancellation_fixture():
+    """Synthetic schema controls for the reader, never a native Stop result."""
+    identity = {'webContentsId': 12, 'processId': 34, 'routingId': 56, 'navigationEpoch': 0,
+                'sameWebContents': True, 'sameFrame': True, 'sameURL': True}
+    before = {'sameDocument': True, 'sameTarget': True, 'sameRecovery': True, 'armed': True,
+              'downCount': 1, 'down': {'type': 'pointerdown', 'target': 'native-stop-capture', 'trusted': True,
+                                     'pointerId': 1, 'pointerType': 'mouse', 'button': 0, 'buttons': 1, 'captured': True},
+              'captured': True, 'clicks': {'target': 0, 'document': 0, 'window': 0, 'recovery': 0}, 'recoveryEvents': []}
+    after = deepcopy(before)
+    after['captured'] = False
+    recovered = deepcopy(after)
+    recovered['clicks'].update(document=1, window=1, recovery=1)
+    recovered['recoveryEvents'] = [
+        {'type': kind, 'target': 'native-stop-recovery', 'trusted': True, 'button': 0,
+         'buttons': int(kind in ('pointerdown', 'mousedown')), 'detail': 0 if kind.startswith('pointer') else 1}
+        for kind in ('pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click')]
+
+    def dispatch(kind, x=100, y=50, modifiers=None, stopped=False):
+        return {'type': kind, 'x': x, 'y': y, 'button': '' if kind == 'mouseMove' else 'left',
+                'clickCount': 0 if kind == 'mouseMove' else 1, 'modifiers': modifiers, 'stopped': stopped}
+
+    return {'fixtureTarget': 'native-stop-capture', 'identity': identity,
+            'nativeDispatches': [dispatch('mouseMove'), dispatch('mouseDown'),
+                                 dispatch('mouseMove', x=-1, y=-1, modifiers=[], stopped=True)],
+            'beforeStop': before,
+            'stop': {'calls': 1, 'usableBefore': True, 'phaseBefore': 'reading', 'usableAfter': False, 'phaseAfter': 'off'},
+            'actionFailed': True, 'repeatedDenied': True, 'afterStop': after, 'afterReplay': deepcopy(after),
+            'recovery': {'route': 'owned-fixture-original-webcontents', 'identity': deepcopy(identity),
+                         'nativeDispatches': [dispatch('mouseMove', x=300, modifiers=[], stopped=True),
+                                              dispatch('mouseDown', x=300, stopped=True), dispatch('mouseUp', x=300, stopped=True)],
+                         'observed': recovered}}
+
+
 def native_input_fixture():
     """Synthetic proof shape for refusal tests; never an installed execution."""
     state = {'clicks': 0, 'checkbox': False, 'radioAlpha': True, 'radioBeta': False,
@@ -78,7 +111,8 @@ def native_input_fixture():
     add('edit-end', [event('native-edit', kind, key='End') for kind in ('keydown', 'keyup')])
     add('edit-backspace', [event('native-edit', 'keydown', key='Backspace'), event('native-edit', 'input'),
                            event('native-edit', 'keyup', key='Backspace')], edit='abcde')
-    return {'fixtureSite': 'DeepSeek', 'steps': steps, 'sendsBefore': 3, 'sendsAfter': 3}
+    return {'fixtureSite': 'DeepSeek', 'steps': steps, 'sendsBefore': 3, 'sendsAfter': 3,
+            'cancellation': native_cancellation_fixture()}
 
 
 class NativeRoomEvidence(unittest.TestCase):
@@ -189,6 +223,7 @@ class NativeRoomEvidence(unittest.TestCase):
         self.assertTrue(result['passed'])
         self.assertFalse(result['physicalUserDeviceVerified'])
         self.assertTrue(result['nativePageInputVerified'])
+        self.assertTrue(result['nativeStopCancellationVerified'])
         self.assertEqual(result['preview'], self.preview_identity)
 
     def test_native_input_ledger_cannot_be_omitted_from_an_otherwise_valid_installed_proof(self):
@@ -245,6 +280,72 @@ class NativeRoomEvidence(unittest.TestCase):
                 report['steps'][0], report['steps'][1] = report['steps'][1], report['steps'][0]
             with self.subTest(mutation=mutation), self.assertRaises(ValueError):
                 evidence.verify_native_input(report)
+
+    def test_native_stop_proof_cannot_be_missing_from_an_installed_input_report(self):
+        del self.raw['nativeInput']['cancellation']
+        self.persist()
+        with self.assertRaisesRegex(ValueError, 'Native page input'):
+            self.verify()
+        with self.assertRaisesRegex(ValueError, 'Native Stop cancellation proof'):
+            evidence.verify_native_cancellation(None)
+
+    def test_native_stop_requires_capture_real_revocation_and_zero_clicks_at_every_level(self):
+        for path, value in [
+            (('identity', 'sameWebContents'), False), (('identity', 'sameFrame'), False), (('identity', 'sameURL'), False),
+            (('beforeStop', 'sameDocument'), False), (('beforeStop', 'sameTarget'), False),
+            (('beforeStop', 'down', 'trusted'), False), (('beforeStop', 'down', 'pointerType'), 'touch'),
+            (('beforeStop', 'down', 'captured'), False), (('beforeStop', 'captured'), False),
+            (('beforeStop', 'downCount'), 0), (('stop', 'calls'), 0), (('stop', 'calls'), 2),
+            (('stop', 'usableBefore'), False), (('stop', 'usableAfter'), True), (('stop', 'phaseAfter'), 'connected'),
+            (('actionFailed',), False), (('repeatedDenied',), False),
+            (('afterStop', 'captured'), True), (('afterStop', 'down', 'pointerId'), 2),
+            (('afterStop', 'clicks', 'target'), 1), (('afterStop', 'clicks', 'document'), 1),
+            (('afterStop', 'clicks', 'window'), 1), (('afterReplay', 'clicks', 'document'), 1),
+            (('afterReplay', 'sameRecovery'), False), (('recovery', 'identity', 'routingId'), 57),
+            (('recovery', 'route'), 'mcp-act-on-window'), (('recovery', 'observed', 'captured'), True),
+            (('recovery', 'observed', 'clicks', 'target'), 1), (('recovery', 'observed', 'clicks', 'document'), 0),
+            (('recovery', 'observed', 'clicks', 'recovery'), 2),
+        ]:
+            report = native_cancellation_fixture()
+            node = report
+            for key in path[:-1]:
+                node = node[key]
+            node[path[-1]] = value
+            with self.subTest(path=path, value=value), self.assertRaises(ValueError):
+                evidence.verify_native_cancellation(report)
+
+    def test_native_stop_rejects_releasing_clicks_held_buttons_and_fabricated_recovery(self):
+        for mutation in ('missing-cleanup', 'extra-up', 'cleanup-up', 'held-buttons', 'inside-cleanup',
+                         'cleanup-before-stop', 'missing-recovery', 'recovery-duplicate', 'recovery-untrusted',
+                         'recovery-double-click', 'recovery-held-button', 'recovery-same-point'):
+            report = native_cancellation_fixture()
+            if mutation == 'missing-cleanup':
+                report['nativeDispatches'].pop()
+            elif mutation == 'extra-up':
+                report['nativeDispatches'].append(deepcopy(report['recovery']['nativeDispatches'][-1]))
+            elif mutation == 'cleanup-up':
+                report['nativeDispatches'][-1] = deepcopy(report['recovery']['nativeDispatches'][-1])
+            elif mutation == 'held-buttons':
+                report['nativeDispatches'][-1]['modifiers'] = ['leftbuttondown']
+            elif mutation == 'inside-cleanup':
+                report['nativeDispatches'][-1].update(x=100, y=50)
+            elif mutation == 'cleanup-before-stop':
+                report['nativeDispatches'][-1]['stopped'] = False
+            elif mutation == 'missing-recovery':
+                report['recovery'] = None
+            elif mutation == 'recovery-duplicate':
+                report['recovery']['observed']['recoveryEvents'].append(deepcopy(report['recovery']['observed']['recoveryEvents'][-1]))
+            elif mutation == 'recovery-untrusted':
+                report['recovery']['observed']['recoveryEvents'][-1]['trusted'] = False
+            elif mutation == 'recovery-double-click':
+                report['recovery']['observed']['recoveryEvents'][-1]['detail'] = 2
+            elif mutation == 'recovery-held-button':
+                report['recovery']['observed']['recoveryEvents'][-1]['buttons'] = 1
+            else:
+                for row in report['recovery']['nativeDispatches']:
+                    row.update(x=100, y=50)
+            with self.subTest(mutation=mutation), self.assertRaises(ValueError):
+                evidence.verify_native_cancellation(report)
 
     def test_missing_denial_or_native_read_cannot_be_replaced_by_passed_flag(self):
         for mutation in ('guard', 'read', 'layout'):
