@@ -1,39 +1,33 @@
-name: Mouse Control owner provisioning
+name: Mouse Control public readiness
 on:
   push:
     branches: ['mouse/control-provision-20261214']
     paths: ['.github/workflows/mouse-control-provision.yml']
 permissions:
   contents: read
-concurrency:
-  group: mouse-645-services
-  cancel-in-progress: false
 jobs:
-  apply-owner:
-    if: github.repository == 'jeep-jim/OSMINOG' && github.ref == 'refs/heads/mouse/control-provision-20261214'
+  public-check:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
-    environment: osminog-reg
+    timeout-minutes: 4
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - name: Install the owner verifier and verify the identity service restart
-        env:
-          SSH_PRIVATE_KEY: ${{ secrets.OSMINOG_REG_SSH_KEY }}
-          SSH_USER: ${{ vars.OSMINOG_REG_SSH_USER }}
+      - name: Verify HTTPS availability and anonymous dashboard denial
         shell: bash
         run: |
           set -euo pipefail
           umask 077
-          test "${SSH_USER:-osminog}" = osminog
-          test -n "$SSH_PRIVATE_KEY"
-          key=$(mktemp)
-          hosts=$(mktemp)
-          trap 'rm -f "$key" "$hosts"' EXIT
-          printf '%s\n' "$SSH_PRIVATE_KEY" > "$key"
-          unset SSH_PRIVATE_KEY
-          ssh-keygen -y -f "$key" >/dev/null
-          printf '%s\n' '151.248.113.177 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAwiP6mOUcqHc5+Xvih7YY0Ikc7TyNsIoLoFTVx1JcSV' > "$hosts"
-          ssh_args=(-i "$key" -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=12 -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$hosts" -o ServerAliveInterval=15 -o ServerAliveCountMax=2)
-          timeout 240 ssh "${ssh_args[@]}" osminog@151.248.113.177 "python3 -I -B - apply --id bc37fbb89864faad652a00a2 --digest 3693b6b99f0e086b3ebd410bd533c068c053b212f4164fb08f9356985d5b3fc7 --ciphertext Bca5zhtGbNvwZo4srRAeloCSU0gj6UqCSfsVq7hxQgBMZ5HYJDTcOXWfDIDZ+R3vZbo6dkxl+KyPmm3UQN4AHeDaUP8qexOYCOHvVwaEfTwWOY2Uax9dG7wpFkToc2MG9ktgWipwsgJs1f22o1KxD8v+VX+1TfqTwgCWELSUaanFDaa2mXueHwzetKWvLpkFD+tp2bHDGIs+hFCsIzH0LbNs6BELU4LfqNQl6cs/0wsWFyfepEOo/BbSvHzCzErObYxYkUaLzRL5pVwTerSSZaJiH7rrs1qFln30AN3bkxz320CXstlyznTrPzn5A9RXNXBRKGSywhfq5hdUZTqjquMmHo2xnD0pmGc4qitJfU+M6qA0zZiYCypsCYUkXVCZHP3Lqj8iQTZVF1RhMSW0VJD43JOan6XeEGjExQN+6aH5cDDiDkLVKlJV27YpcNcElpp1FvyoWlGU7lo0C7w8Czrg9REhDK0/mc7Al8CHI2j0DKS7XPZ8Hbs366PogoEr" < infra/mouse-services/provision-control.py
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          info=$(curl --silent --show-error --max-time 20 --proto '=https' --write-out '%{http_code}' -o "$tmp/info.json" 'https://mouse.black/v1/accounts/info')
+          dashboard=$(curl --silent --show-error --max-time 20 --proto '=https' --write-out '%{http_code}' -o "$tmp/denial.json" 'https://mouse.black/v1/accounts/control/dashboard')
+          test "$info" = 200
+          test "$dashboard" = 401
+          python3 -I -B - "$tmp" <<'PY'
+          import json,pathlib,sys
+          p=pathlib.Path(sys.argv[1])
+          info=json.loads((p/'info.json').read_text())
+          denied=json.loads((p/'denial.json').read_text())
+          assert info['serverPublicKey']=='MCowBQYDK2VwAyEAO8rQW1FjIamh9U92KeX5nofRoxyyFtr8SgzUs9K4GxA='
+          assert info['persistentDeviceSessions']==1
+          assert denied=={'error':'AUTH_REQUIRED'}
+          print('CONTROL_PUBLIC_HTTPS_READY info=200 anonymousDashboard=401 pinnedIssuer=verified')
+          PY
