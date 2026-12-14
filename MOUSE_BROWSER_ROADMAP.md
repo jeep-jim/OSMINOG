@@ -3,7 +3,7 @@
 **14.12. [Mac91](docs/desktop/2026-12-14-mouse91-control.md) опубликован на сайте и через «Обновить».** Control ID1 в основном приложении: прежние пароль/ключ, личный ID2 сохраняется, fullscreen не закрывает панель. Гостевой просмотр по ID с запретом записи и отзывом. В Оркестрации13 убрана форма собеседника; голос открывает ChatGPT и копирует/подставляет код до подключения. [Инструкция](docs/desktop/2026-12-14-mouse91-guide.md).
 
 Source `1a23ba367a62e8ce5e03a1b6e80b10335a3606ab` / run `49221671329/1` **SUCCESS**.
-Publisher `850aaeb0d1f3df9b4c75df92f2e9c7a453072b19` / run `49224562513/1` **SUCCESS**, 5/5 jobs; сайт/каталог/файлы проверены. Сервер Control91 run `49212126274` **SUCCESS**, verifier сохранён.
+Publisher `850aaeb0d1f3df9b4c75df92f2e9c7a453072b19` / run `49224562513/1` **SUCCESS**, 5/5 jobs; сайт/каталог/файлы проверены. [Аудит 13:26](docs/website/2026-11-22-mouse-black-launch.md). Сервер Control91 run `49212126274` **SUCCESS**, verifier сохранён.
 Native 90→91, профиль/vault, fullscreen, графики и guest/revoke PASS. Native refresh не наблюдался; отдельные server-тесты PASS. Микрофон + ChatGPT и графики рабочего ID1 требуют проверки. [Доказательства](docs/desktop/evidence/mouse691-macos-publication.json).
 **Windows90 сохранён.** Его source/publisher и 89→90 — в [выпуске90](docs/desktop/2026-12-14-mouse90-window13.md). Другие каналы и старые пакеты сохранены.
 
