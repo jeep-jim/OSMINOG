@@ -73,7 +73,7 @@ jobs:
           node --check mouse-devtools.cjs
           node --check mouse-devtools-native.cjs
           node --check mouse-browser-compat-native.cjs
-          node --test mouse-devtools.test.cjs network.test.cjs
+          node --test mouse-devtools.test.cjs network.test.cjs mouse-ai-address.test.cjs
           node -e "Promise.resolve().then(() => require('./mouse694-build.cjs').beforePack()).catch(error => { console.error(error); process.exitCode = 1; })"
           native_status=0
           node node_modules/electron/cli.js mouse-devtools-native.cjs || native_status=$?

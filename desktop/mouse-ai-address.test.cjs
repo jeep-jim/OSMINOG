@@ -95,7 +95,9 @@ test('stale room submissions, credential URLs and non-web schemes cannot navigat
 test('native address shortcut targets only the visible focused chat, never the lower preview',()=>{
  const sent=[],page={lane:'side',visible:true,view:{webContents:{isDestroyed:()=>false,isFocused:()=>true}}};
  const ctx={browser:{tabs:new Map([['d',page]])},privateMode:null,send:name=>sent.push(name),win:{isDestroyed:()=>false,webContents:{focus:()=>sent.push('shell')}}};
- vm.runInNewContext(block(native,' const focusAddress=()=>',' Menu.setApplicationMenu(')+';globalThis.activate=focusAddress',ctx);
+ // Isolate the actual shortcut function, not the following menu setup.
+ const shortcut=block(native,' const focusAddress=()=>','\n };')+'\n };';
+ vm.runInNewContext(shortcut+';globalThis.activate=focusAddress',ctx);
  ctx.activate();page.previewOf='d';ctx.activate();page.previewOf='';page.visible=false;ctx.activate();
  assert.deepEqual(sent,['shell','ai-address','address','address']);
 });
