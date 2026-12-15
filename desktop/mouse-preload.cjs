@@ -3,22 +3,22 @@ const {contextBridge,ipcRenderer,webUtils}=require('electron');
 const on=(channel,callback)=>{const listener=(_event,data)=>callback(data);ipcRenderer.on(channel,listener);return()=>ipcRenderer.removeListener(channel,listener)};
 if(process.isMainFrame)contextBridge.exposeInMainWorld('MouseNative',Object.freeze({
  platform:process.platform,arch:process.arch,
- ...(process.platform==='darwin'&&(process.argv.includes('--mouse-version=6.0.85')||process.argv.includes('--mouse-version=6.0.86')||process.argv.includes('--mouse-version=6.0.87')||process.argv.includes('--mouse-version=6.0.88')||process.argv.includes('--mouse-version=6.0.89')||process.argv.includes('--mouse-version=6.0.90')||process.argv.includes('--mouse-version=6.0.91')||process.argv.includes('--mouse-version=6.0.92')||process.argv.includes('--mouse-version=6.0.93')||process.argv.includes('--mouse-version=6.0.94')||process.argv.includes('--mouse-version=6.0.95'))?{
+ ...(['darwin','win32'].includes(process.platform)&&(process.argv.includes('--mouse-version=6.0.85')||process.argv.includes('--mouse-version=6.0.86')||process.argv.includes('--mouse-version=6.0.87')||process.argv.includes('--mouse-version=6.0.88')||process.argv.includes('--mouse-version=6.0.89')||process.argv.includes('--mouse-version=6.0.90')||process.argv.includes('--mouse-version=6.0.91')||process.argv.includes('--mouse-version=6.0.92')||process.argv.includes('--mouse-version=6.0.93')||process.argv.includes('--mouse-version=6.0.94')||process.argv.includes('--mouse-version=6.0.95'))?{
    voiceHome:(action,args)=>ipcRenderer.invoke('mouse:voice-home',action,args),
    onVoiceHome:cb=>on('mouse:voice-state',cb),
    onVoiceHomeRequest:cb=>on('mouse:voice-route',cb)}:{}),
- ...(process.platform==='darwin'&&process.argv.includes('--mouse-home-link')?{
+ ...(['darwin','win32'].includes(process.platform)&&process.argv.includes('--mouse-home-link')?{
    homeAccess:(action,args)=>ipcRenderer.invoke('mouse:home-access',action,args),
    onHomeAccess:cb=>on('mouse:home-access-state',cb)}:{}),
- ...(process.platform==='darwin'?{pickColor:()=>ipcRenderer.invoke('mouse:pick-color'),colorClipboard:(action,value)=>ipcRenderer.invoke('mouse:color-clipboard',action,value)}:{}),
- ...(process.platform==='darwin'?{notebook:(action,args)=>ipcRenderer.invoke('mouse:notebook',action,args),onNotebook:cb=>on('mouse:notebook-event',cb)}:{}),
- ...(process.platform==='darwin'?{onMaterial:cb=>on('mouse:material-state',cb)}:{}),
- ...(process.platform==='darwin'?{connectionInbox:(action,payload)=>ipcRenderer.invoke('mouse:connection-inbox',action,payload),onConnectionRequests:cb=>on('mouse:connection-requests',cb)}:{}),
+ ...(['darwin','win32'].includes(process.platform)?{pickColor:()=>ipcRenderer.invoke('mouse:pick-color'),colorClipboard:(action,value)=>ipcRenderer.invoke('mouse:color-clipboard',action,value)}:{}),
+ ...(['darwin','win32'].includes(process.platform)?{notebook:(action,args)=>ipcRenderer.invoke('mouse:notebook',action,args),onNotebook:cb=>on('mouse:notebook-event',cb)}:{}),
+ ...(['darwin','win32'].includes(process.platform)?{onMaterial:cb=>on('mouse:material-state',cb)}:{}),
+ ...(['darwin','win32'].includes(process.platform)?{connectionInbox:(action,payload)=>ipcRenderer.invoke('mouse:connection-inbox',action,payload),onConnectionRequests:cb=>on('mouse:connection-requests',cb)}:{}),
  ...(['darwin','win32'].includes(process.platform)?{settingsOverlay:value=>ipcRenderer.invoke('mouse:settings-overlay',value),passwords:(action,args)=>ipcRenderer.invoke('mouse:passwords',action,args),onPasswords:cb=>on('mouse:password-event',cb),onboarding:(action,args)=>ipcRenderer.invoke('mouse:onboarding',action,args),onOnboarding:cb=>on('mouse:onboarding-state',cb)}:{}),
  ...(['darwin','win32'].includes(process.platform)?{profile:(action,args)=>ipcRenderer.invoke('mouse:profile',action,args),account:(action,args)=>ipcRenderer.invoke('mouse:account',action,args),onAccount:cb=>on('mouse:account-state',cb),onControlClosed:cb=>on('mouse:control-closed',cb),flashPanel:(action,args)=>ipcRenderer.invoke('mouse:flash-panel',action,args),openFlash:()=>ipcRenderer.invoke('mouse:open-flash')}:{}),
  version:process.argv.find(x=>x.startsWith('--mouse-version='))?.split('=').slice(1).join('=')||'6.0.0',
  test:process.argv.includes('--mouse-test'),
- ...(process.platform==='darwin'&&process.argv.includes('--mouse-test')?{testSignedUpgradePage:args=>ipcRenderer.invoke('mouse:test-signed-upgrade-page',args)}:{}),
+ ...(['darwin','win32'].includes(process.platform)&&process.argv.includes('--mouse-test')?{testSignedUpgradePage:args=>ipcRenderer.invoke('mouse:test-signed-upgrade-page',args)}:{}),
  extensions:(action,args)=>ipcRenderer.invoke('mouse:extensions',action,args),
  onExtensions:cb=>on('mouse:extensions-changed',cb),onExtensionTab:cb=>on('mouse:extension-tab',cb),
  translatePage:request=>ipcRenderer.invoke('mouse:translate-page',request),
@@ -30,7 +30,7 @@ if(process.isMainFrame)contextBridge.exposeInMainWorld('MouseNative',Object.free
  adBlockSubscriptions:(action,args)=>ipcRenderer.invoke('mouse:adblock-subscriptions',action,args),
  import:(action,args)=>ipcRenderer.invoke('mouse:import',action,args),
  documents:(action,args)=>ipcRenderer.invoke('mouse:documents',action,args),onDocuments:cb=>on('mouse:documents-state',cb),
- ...(process.platform==='darwin'?{dropDocuments:files=>{
+ ...(['darwin','win32'].includes(process.platform)?{dropDocuments:files=>{
   if(!Array.isArray(files)||!files.length||files.length>6)throw Error('Перетащите от одного до шести файлов');
   // Electron validates native File objects. A constructed File has no path;
   // paths never cross the bridge back into the document or website DOM.

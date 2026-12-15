@@ -5,13 +5,18 @@ const {randomUUID}=require('node:crypto');
 const {createInterface}=require('node:readline');
 const {setTimeout:sleep}=require('node:timers/promises');
 const {commands,parseCommand,recognition}=require('./mouse-voice-commands.cjs');
-const {profile,identify,clean,due}=require('./mouse-voice-profile.cjs');
+const {profile,identify,windowsApp,clean,due}=require('./mouse-voice-profile.cjs');
 const target=require('./mouse-voice-target.cjs');
 
 function install({electron,win,browser,show,trusted,available,accountName,providers,homeAccess,spawnChild=spawn,actions=target,
-  runtime=path.join(process.resourcesPath,'mouse-voice','mouse-voice')}){
+  platform=process.platform,appNative,resourcesPath=process.resourcesPath,
+  runtime=path.join(resourcesPath,'mouse-voice',platform==='win32'?'mouse-voice.exe':'mouse-voice')}){
  const {ipcMain,powerMonitor,app,shell,systemPreferences:permissions,Notification,dialog,clipboard}=electron;
- const prefs=profile(app.getPath('userData'));
+ const windows=platform==='win32';
+ const prefs=profile(app.getPath('userData'),{platform,appNative});
+ const microphone=()=>{try{return permissions.getMediaAccessStatus('microphone')==='granted';}catch{return false;}};
+ const permissionMessage=windows?'В параметрах конфиденциальности Windows разрешите доступ к микрофону для классических приложений.':
+  'Разрешите Mouse доступ к микрофону в настройках macOS.';
  let ready=false,unreadable=false,closed=false,locked=false,suspended=false,shellReady=false;
  let phase='off',message='',generation=0,serial=Promise.resolve(),stopping=false,handed=false;
  let helper,speech,awaiting,pending,session,awake=false,busy=false,pin=null,pairPin=null,table;
@@ -41,7 +46,7 @@ function install({electron,win,browser,show,trusted,available,accountName,provid
   set(p,msg);
  }
  function pause(){finish(prefs.data.enabled?'paused':'off');}
- function fault(){finish('error','Проверьте микрофон и разрешение в macOS. Затем выключите и включите голосовые команды.');}
+ function fault(){finish('error','Проверьте микрофон и разрешение в системе. Затем выключите и включите голосовые команды.');}
  function rpc(op){
   if(awaiting||!helper)return Promise.resolve(false);
   return new Promise(resolve=>{
@@ -58,7 +63,7 @@ function install({electron,win,browser,show,trusted,available,accountName,provid
   const n=++generation;
   session=new AbortController();busy=true;awake=continuing;set('loading');
   try{
-   const child=helper=spawnChild(runtime,[],{stdio:['pipe','pipe','ignore']});
+   const child=helper=spawnChild(runtime,[],{windowsHide:true,stdio:['pipe','pipe','ignore']});
    const fail=()=>{if(helper===child)fault();};
    child.once('error',fail);child.once('exit',fail);child.stdin.on('error',fail);
    createInterface({input:child.stdout}).on('line',line=>{
@@ -79,11 +84,12 @@ function install({electron,win,browser,show,trusted,available,accountName,provid
  async function say(text,n){
   guard(n);set('speaking',text);
   const spoken=await new Promise(resolve=>{
-   const child=speech=spawnChild('/usr/bin/say',['-v','Milena'],{stdio:['pipe','ignore','ignore']});
+   const child=speech=spawnChild(windows?runtime:'/usr/bin/say',windows?['--say']:['-v','Milena'],
+    {stdio:['pipe','ignore','ignore'],shell:false,windowsHide:true});
    const t=setTimeout(()=>{child.kill();done(false);},8500);
    function done(ok){clearTimeout(t);if(speech===child)speech=null;resolve(ok);}
    child.once('error',()=>done(false));child.once('exit',code=>done(code===0));
-   child.stdin.on('error',()=>{});child.stdin.end(text+'\n');
+   child.stdin.on('error',()=>{});child.stdin.end(windows?text:text+'\n','utf8');
   });
   if(!spoken&&current(n))emit({reminder:text});
   await sleep(250);
@@ -262,7 +268,22 @@ function install({electron,win,browser,show,trusted,available,accountName,provid
   if(kind==='show'){show();return '';}
   if(kind==='app'){
    const a=prefs.data.apps.find(a=>a.id===command.id);
-   if(!a||await identify(a.file)!==a.key)return 'Заново выберите приложение в настройках.';
+   const reselect='Заново выберите приложение в настройках.';
+   if(!a)return reselect;
+   if(windows){
+    try{
+     return await windowsApp(a.file,key=>{
+      guard(n);
+      if(key!==a.key||!prefs.data.apps.includes(a))return reselect;
+      return new Promise(resolve=>{
+       const child=spawnChild(a.file,[],{stdio:'ignore',shell:false,cwd:path.win32.dirname(a.file)});
+       child.once('error',()=>resolve('Приложение не открылось.'));
+       child.once('spawn',()=>{child.unref();resolve('');});
+      });
+     },appNative);
+    }catch{return reselect;}
+   }
+   if(await identify(a.file)!==a.key)return reselect;
    guard(n);
    if(!prefs.data.apps.includes(a))return '';
    return await shell.openPath(a.file)?'Приложение не открылось.':'';
@@ -327,7 +348,7 @@ function install({electron,win,browser,show,trusted,available,accountName,provid
     if(helper){if(action==='resume'&&handed&&!busy)void run({kind:'commands'},n);return state();}
     browser.mouseMicrophone?.cancelVoice?.();
     if(permissions.getMediaAccessStatus('microphone')!=='granted'){
-     if(action==='resume'||!await permissions.askForMediaAccess('microphone'))return {...state(),error:'Разрешите Mouse доступ к микрофону в настройках macOS.'};
+     if(windows||action==='resume'||!await permissions.askForMediaAccess('microphone'))return {...state(),error:'Разрешите Mouse доступ к микрофону в настройках macOS.'};
     }
     guard(n);
     await queue(()=>prefs.save({enabled:true},()=>guard(n)));
@@ -342,7 +363,8 @@ function install({electron,win,browser,show,trusted,available,accountName,provid
     const error=await queue(async()=>{
      guard(n);
      const value=await prefs.edit(action,payload,()=>guard(n),()=>dialog.showOpenDialog(win,{title:'Выберите приложение для голосового запуска',
-      defaultPath:'/Applications',properties:['openFile','dontAddToRecent'],filters:[{name:'Приложения',extensions:['app']}]}));
+      ...(windows?{}:{defaultPath:'/Applications'}),properties:['openFile','dontAddToRecent'],
+      filters:[{name:'Приложения',extensions:[windows?'exe':'app']}]}));
      guard(n);return value;
     });
     if(error)return {...state(),error};
