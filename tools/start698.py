@@ -50,7 +50,7 @@ with tempfile.TemporaryDirectory() as root:
                         with sync_playwright() as pw:
                             browser=pw.chromium.connect_over_cdp('http://127.0.0.1:'+str(port),timeout=10000)
                             page=next(t for c in browser.contexts for t in c.pages if t.url.startswith('file:') and t.url.endswith('/mouse/index.html'))
-                            page.wait_for_function("!!document.querySelector('#flash-button svg[data-mingcute=flash]')",timeout=15000)
+                            page.locator('#flash-button svg[data-mingcute=flash]').first.wait_for(state='attached',timeout=15000)
                             avatar=page.locator('#mouse-avatar-picker[open]')
                             if avatar.count():
                                 avatar.locator('.avatar-picker-close').evaluate('(button)=>button.click()')
@@ -72,16 +72,21 @@ with tempfile.TemporaryDirectory() as root:
                               window.room98=()=>JSON.stringify([m.desktopId,m.tree,m.slots,m.active,m.pinnedPanes]);
                               window.original98=room98();
                             }""")
+                            def wait_state(expression,arg=None):
+                                for _ in range(100):
+                                    if page.evaluate(expression,arg): return
+                                    page.wait_for_timeout(100)
+                                raise RuntimeError('Missing state '+expression+' '+str(page.evaluate("({classic:!!MouseTest.model.classicTabId,modal:document.querySelector('dialog[open]')?.id,view:document.documentElement.dataset.viewMode})")))
                             for trial in range(2):
                                 page.locator('#new-tab').click()
-                                page.wait_for_function("!!MouseTest.model.classicTabId")
+                                wait_state("!!MouseTest.model.classicTabId")
                                 current=page.evaluate("MouseTest.model.classicTabId")
                                 if trial:
                                     page.locator('#tabstrip .tab-item.active .tab-close').click()
-                                    page.wait_for_function("id=>!MouseTest.model.state.tabs.some(t=>t.id===id)",arg=current)
+                                    wait_state("id=>!MouseTest.model.state.tabs.some(t=>t.id===id)",arg=current)
                                 if page.evaluate("!!MouseTest.model.classicTabId"):
                                     page.locator('#return-to-grid').click()
-                                page.wait_for_function("!MouseTest.model.classicTabId")
+                                wait_state("!MouseTest.model.classicTabId")
                                 page.wait_for_timeout(350)
                                 assert page.evaluate("room98()===original98"),'Grid changed on +'
                                 assert page.evaluate("id=>MouseTest.model.state.tabs.some(t=>t.id===id)",current)==(trial==0)
