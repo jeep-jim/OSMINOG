@@ -20,7 +20,7 @@ jobs:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       CSC_FOR_PULL_REQUEST: 'true'
     runs-on: macos-26
-    timeout-minutes: 30
+    timeout-minutes: 65
     defaults:
       run:
         working-directory: desktop
@@ -33,6 +33,10 @@ jobs:
       - run: node --test mouse-devtools.test.cjs mouse-room-tabs.test.cjs
       - run: node -e "Promise.resolve().then(()=>require('./mouse695-build.cjs').beforePack()).catch(e=>{console.error(e);process.exitCode=1})"
       - run: node node_modules/electron/cli.js mouse-devtools-native.cjs
+      - name: Verify version-specific entry points and generate upgrade checks
+        run: |
+          git grep -l -E '6\.0\.94|MOUSE_694' -- '*.cjs' 'mouse/*.js' | head -100 || true
+          python3 -B ../tools/mouse695-prepare.py
       - name: Package 6.0.95 for macOS arm64
         run: |
           npm run prepare:runtime
@@ -58,3 +62,12 @@ jobs:
           path: |
             desktop/dist-mouse/Mouse-Browser-6.0.95-mac-arm64.dmg
             desktop/dist-mouse/Mouse-Browser-6.0.95-mac-arm64.zip
+      - name: Test both upgrades from published Mac 6.0.94
+        run: |
+          set -euo pipefail
+          dmg="$PWD/dist-mouse/Mouse-Browser-6.0.95-mac-arm64.dmg"
+          mkdir -p "$RUNNER_TEMP/proof95"
+          cd "$RUNNER_TEMP/proof95"
+          python3 "$GITHUB_WORKSPACE/tools/mouse695-from94-upgrade.py" "$dmg" --from-version 6.0.94
+          python3 "$GITHUB_WORKSPACE/tools/mouse695-from94-update-button.py" "$dmg" --from-version 6.0.94
+          python3 "$GITHUB_WORKSPACE/tools/mouse695-from94-upgrade-evidence.py" --directory "$PWD" --platform darwin --previous 6.0.94 --package "$dmg" --output "$PWD/upgrade-acceptance.json"
