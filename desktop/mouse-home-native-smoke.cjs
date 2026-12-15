@@ -163,7 +163,7 @@ async function editorTransferProof({app,win,browser,bridge,binding,secondBinding
  finally{electron.dialog.showMessageBox=originalDialog;}
 }
 
-module.exports=async function run({app,win,browser,store,privateMode,homeAccess,trusted,homeAvailable,js,until,focus,target}){
+module.exports=async function run({app,win,browser,store,privateMode,homeAccess,trusted,homeAvailable,js,until,focus,target,stage}){
  const version=app.getVersion();assert.ok(['6.0.92','6.0.93','6.0.94'].includes(version));assert.equal(app.isPackaged,true);
  const proofCode=version==='6.0.94'?'694':version==='6.0.93'?'693':'692';
  assert.equal(process.env.CI,'true');assert.equal(process.env.GITHUB_ACTIONS,'true');
@@ -523,11 +523,12 @@ module.exports=async function run({app,win,browser,store,privateMode,homeAccess,
   assert.equal(await absent(),true);
   console.log('MOUSE_'+proofCode+'_CHATGPT_ONLY_OK');
  }finally{
-  if(replaced)await reinstall();
-  for(const id of owned)if(browser.tabs.has(id))await browser.command('close',{id});
-  if(customProtocol)await browser.session.protocol.unhandle('https');
-  if(!wasOpen&&await js('MouseTest.model.aiOpen'))await js('Promise.resolve(MouseTest.action("ai")).then(()=>true)');
-  await js('MouseFlush().then(()=>true)');
+  if(replaced)await stage('home-cleanup-service',()=>reinstall());
+  let index=0;
+  for(const id of owned)if(browser.tabs.has(id))await stage('home-cleanup-owned-tab-'+(++index),()=>browser.command('close',{id}));
+  if(customProtocol)await stage('home-cleanup-protocol',()=>browser.session.protocol.unhandle('https'));
+  await stage('home-cleanup-ai-panel',async signal=>{if(!wasOpen&&await js('MouseTest.model.aiOpen')){signal.throwIfAborted();await js('Promise.resolve(MouseTest.action("ai")).then(()=>true)');}});
+  await stage('home-cleanup-flush',()=>js('MouseFlush().then(()=>true)'));
  }
 };
 module.exports.observeNativeClick=observeNativeClick;

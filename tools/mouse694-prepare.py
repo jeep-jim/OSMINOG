@@ -10,7 +10,7 @@ from pathlib import Path
 import re
 import subprocess
 
-BASE = 'f6fa7739e4d3718b24eb30404059b260e8edea34'
+BASE = 'be34e46e5c97d6b970d63373cdea8059f056d420'
 PREVIOUS = 'b4baa1637c06eee0fc47db5c9b9577e27e0de3cd'
 DMG92_SHA = '0456360cf6a599076bb7a9fc5c7e77b6ba49cc94deb9c72d5819a02527475a8a'
 DMG92_SIZE = 186358914
@@ -474,6 +474,7 @@ def render(name, original, *, supplemental=None):
                     'desktop/mouse-translation-ui.test.cjs', 'desktop/mouse-context-menu.test.cjs',
                     'desktop/mouse-context-menu.cjs', 'desktop/browser.cjs', 'desktop/browser-state.test.cjs', 'desktop/mouse-desktops.test.cjs',
                     'desktop/mouse-devtools.cjs', 'desktop/mouse-devtools.test.cjs', 'desktop/mouse-devtools-native.cjs',
+                    'desktop/mouse-native-smoke-deadline.test.cjs', 'tools/test_mouse694_native_process.py',
                     'desktop/network.cjs', 'desktop/network.test.cjs', 'desktop/mouse-browser-compat-native.cjs',
                     'desktop/mouse/settings-panel.js', 'desktop/mouse/browser.js', 'desktop/mouse/notebook.js',
                     'desktop/mouse/settings-overlay.js', 'desktop/mouse/context-menu.js', 'desktop/mouse/overlays.js',

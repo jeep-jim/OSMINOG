@@ -75,7 +75,7 @@ jobs:
           node --check mouse-browser-compat-native.cjs
           node --check mouse-translation-native.cjs
           node --check mouse-translation-page.cjs
-          node --test mouse-devtools.test.cjs network.test.cjs mouse-ai-address.test.cjs mouse-translation-page.test.cjs mouse-translation-transport.test.cjs
+          node --test mouse-devtools.test.cjs network.test.cjs mouse-ai-address.test.cjs mouse-translation-page.test.cjs mouse-translation-transport.test.cjs mouse-native-smoke-deadline.test.cjs
           node -e "Promise.resolve().then(() => require('./mouse694-build.cjs').beforePack()).catch(error => { console.error(error); process.exitCode = 1; })"
           native_status=0
           node node_modules/electron/cli.js mouse-devtools-native.cjs || native_status=$?
@@ -104,28 +104,6 @@ jobs:
           node --test tools/mouse694-account-upgrade.test.cjs tools/mouse694-update-button.test.cjs
           node --test desktop/mouse-macos-system-icon.test.cjs tools/mouse694-system-icon.test.cjs
           python3 -B -m unittest discover -s tools -p 'test_mouse694_*.py'
-      - name: Check window 13 permissions, progress, web exchanges, incognito, Home access, provider mocks, consent, page translation and the screenshot editor with Chromium
-        env:
-          PLAYWRIGHT_MODULE: ${{ runner.temp }}/mouse94-browser/node_modules/playwright
-          MOUSE_664_CAPTURE_UI_OUTPUT: ${{ runner.temp }}/mouse94-editor
-        run: |
-          npm install --prefix "$RUNNER_TEMP/mouse94-browser" --package-lock=false --ignore-scripts playwright@1.62.1
-          "$RUNNER_TEMP/mouse94-browser/node_modules/.bin/playwright" install chromium
-          export PLAYWRIGHT_EXECUTABLE="$(node -e 'process.stdout.write(require(process.env.PLAYWRIGHT_MODULE).chromium.executablePath())')"
-          test -x "$PLAYWRIGHT_EXECUTABLE"
-          node --test --test-concurrency=1 mouse-messenger-watch.test.cjs mouse-figma-copy.test.cjs mouse-home-transfer.test.cjs mouse-home-capture.test.cjs mouse-home-capture-transfer.test.cjs mouse-home-room-flow.test.cjs
-          node --test --test-concurrency=1 mouse-voice-home.test.cjs mouse-voice-route.test.cjs mouse-voice-ui.test.cjs mouse-voice-target.test.cjs mouse-home-voice-pair.test.cjs
-          node --test --test-concurrency=1 mouse-home-progress.test.cjs mouse-home-mcp.test.cjs mouse-home-chat-adapter.test.cjs mouse-home-chat-runner.test.cjs mouse-orchestration-ui.test.cjs
-          node --test --test-concurrency=1 mouse-private.test.cjs mouse-home-access.test.cjs mouse-home-transport.test.cjs mouse-home-reader.test.cjs mouse-home-access-ui.test.cjs mouse-home-controls.test.cjs mouse-home-native-input.test.cjs mouse-home-provider.test.cjs mouse-home-signin.test.cjs mouse-home-indicator.test.cjs mouse-home-web.test.cjs mouse-ai-address.test.cjs mouse-home-session.test.cjs mouse-home-dialogue.test.cjs mouse-home-extras.test.cjs mouse-home-shell.test.cjs mouse-home-shell-ui.test.cjs mouse-home-shell-settings.test.cjs mouse-home-composer.test.cjs mouse-home-rooms.test.cjs mouse-microphone.test.cjs
-          node --test --test-concurrency=1 mouse-page-translation.test.cjs mouse-translation-language.test.cjs mouse-translation-ui.test.cjs mouse-context-menu.test.cjs
-          node ../tools/mouse664-capture-ui-check.cjs
-      - name: Window 13 Home header and retained permissions
-        env:
-          PLAYWRIGHT_MODULE: ${{ runner.temp }}/mouse94-browser/node_modules/playwright
-        run: |
-          export PLAYWRIGHT_EXECUTABLE="$(node -e 'process.stdout.write(require(process.env.PLAYWRIGHT_MODULE).chromium.executablePath())')"
-          test -x "$PLAYWRIGHT_EXECUTABLE"
-          node --test mouse-home-window13.test.cjs
       - name: Prepare native runtime and package an unpublished arm64 candidate
         run: |
           npm run prepare:runtime
@@ -224,25 +202,62 @@ jobs:
                   digest = hashlib.file_digest(stream, 'sha256').hexdigest()
               return {'size': path.stat().st_size, 'sha256': digest}
           installed = {name: identity(bundle / path) for name, path in members.items()}
-          child = subprocess.Popen([str(executable), '--mouse-668-gesture-smoke'],
-                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                   text=True, errors='replace')
-          try:
-              stdout, _ = child.communicate(timeout=240)
-          except subprocess.TimeoutExpired:
-              child.kill()
-              stdout, _ = child.communicate()
-              print(stdout, flush=True)
-              raise
-          result = subprocess.CompletedProcess(child.args, child.returncode, stdout)
-          print(result.stdout, flush=True)
-          if result.returncode:
-              # Keep only the fixture's bounded report, never its profile or credentials.
-              failure = pathlib.Path(os.environ['MOUSE_TEST_PROFILE']) / 'editor-transfer' / 'editor-transfer-native.json'
-              if failure.is_file() and not failure.is_symlink() and failure.stat().st_size <= 262144:
-                  diagnostics = pathlib.Path(os.environ['RUNNER_TEMP']) / 'mouse94-editor'
-                  diagnostics.mkdir(exist_ok=True)
-                  shutil.copyfile(failure, diagnostics / 'native-editor-transfer-failure.json')
+          # BEGIN MOUSE94_NATIVE_PROCESS
+          def run_native_smoke(command, profile, diagnostics, timeout=240, interval=1):
+              import codecs, pathlib, subprocess, time
+              deadline = time.monotonic() + timeout
+              child = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+              decoder = codecs.getincrementaldecoder('utf-8')(errors='replace')
+              emitted, output, failed = 0, b'', True
+              def emit(raw, final=False):
+                  nonlocal emitted
+                  if len(raw) < emitted:
+                      raise RuntimeError('Native smoke output unexpectedly shrank')
+                  print(decoder.decode(raw[emitted:], final=final), end='', flush=True)
+                  emitted = len(raw)
+              try:
+                  while True:
+                      remaining = deadline - time.monotonic()
+                      if remaining <= 0:
+                          raise subprocess.TimeoutExpired(command, timeout, output=output)
+                      try:
+                          output, _ = child.communicate(timeout=min(interval, remaining))
+                          break
+                      except subprocess.TimeoutExpired as progress:
+                          output = progress.output or b''
+                          emit(output)
+                  emit(output, final=True)
+                  result = subprocess.CompletedProcess(child.args, child.returncode, output.decode('utf-8', errors='replace'))
+                  failed = result.returncode != 0
+                  return child, result
+              except BaseException:
+                  if child.poll() is None:
+                      child.kill()
+                  try:
+                      output, _ = child.communicate(timeout=5)
+                  except subprocess.TimeoutExpired as stopped:
+                      output = stopped.output or output
+                      child.stdout.close()
+                      child.wait(timeout=1)
+                  emit(output, final=True)
+                  raise
+              finally:
+                  if failed:
+                      # Keep one bounded owned-fixture report, never the profile or credentials.
+                      report = pathlib.Path(profile) / 'editor-transfer/editor-transfer-native.json'
+                      try:
+                          if report.is_file() and not report.is_symlink():
+                              with report.open('rb') as stream:
+                                  raw = stream.read(262145)
+                              if 0 < len(raw) <= 262144:
+                                  directory = pathlib.Path(diagnostics)
+                                  directory.mkdir(parents=True, exist_ok=True)
+                                  (directory / 'native-editor-transfer-failure.json').write_bytes(raw)
+                      except OSError as error:
+                          print('MOUSE_694_NATIVE_DIAGNOSTIC_UNAVAILABLE ' + type(error).__name__, flush=True)
+          # END MOUSE94_NATIVE_PROCESS
+          child, result = run_native_smoke([str(executable), '--mouse-668-gesture-smoke'],
+                                           os.environ['MOUSE_TEST_PROFILE'], pathlib.Path(os.environ['RUNNER_TEMP']) / 'mouse94-editor')
           result.check_returncode()
           if installed != {name: identity(bundle / path) for name, path in members.items()}:
               raise RuntimeError('Installed screenshot editor changed package bytes')
@@ -328,6 +343,28 @@ jobs:
               'passed': True, 'physicalUserDeviceVerified': False,
           }, indent=2) + '\n')
           PY
+      - name: Check window 13 permissions, progress, web exchanges, incognito, Home access, provider mocks, consent, page translation and the screenshot editor with Chromium
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/mouse94-browser/node_modules/playwright
+          MOUSE_664_CAPTURE_UI_OUTPUT: ${{ runner.temp }}/mouse94-editor
+        run: |
+          npm install --prefix "$RUNNER_TEMP/mouse94-browser" --package-lock=false --ignore-scripts playwright@1.62.1
+          "$RUNNER_TEMP/mouse94-browser/node_modules/.bin/playwright" install chromium
+          export PLAYWRIGHT_EXECUTABLE="$(node -e 'process.stdout.write(require(process.env.PLAYWRIGHT_MODULE).chromium.executablePath())')"
+          test -x "$PLAYWRIGHT_EXECUTABLE"
+          node --test --test-concurrency=1 mouse-messenger-watch.test.cjs mouse-figma-copy.test.cjs mouse-home-transfer.test.cjs mouse-home-capture.test.cjs mouse-home-capture-transfer.test.cjs mouse-home-room-flow.test.cjs
+          node --test --test-concurrency=1 mouse-voice-home.test.cjs mouse-voice-route.test.cjs mouse-voice-ui.test.cjs mouse-voice-target.test.cjs mouse-home-voice-pair.test.cjs
+          node --test --test-concurrency=1 mouse-home-progress.test.cjs mouse-home-mcp.test.cjs mouse-home-chat-adapter.test.cjs mouse-home-chat-runner.test.cjs mouse-orchestration-ui.test.cjs
+          node --test --test-concurrency=1 mouse-private.test.cjs mouse-home-access.test.cjs mouse-home-transport.test.cjs mouse-home-reader.test.cjs mouse-home-access-ui.test.cjs mouse-home-controls.test.cjs mouse-home-native-input.test.cjs mouse-home-provider.test.cjs mouse-home-signin.test.cjs mouse-home-indicator.test.cjs mouse-home-web.test.cjs mouse-ai-address.test.cjs mouse-home-session.test.cjs mouse-home-dialogue.test.cjs mouse-home-extras.test.cjs mouse-home-shell.test.cjs mouse-home-shell-ui.test.cjs mouse-home-shell-settings.test.cjs mouse-home-composer.test.cjs mouse-home-rooms.test.cjs mouse-microphone.test.cjs
+          node --test --test-concurrency=1 mouse-page-translation.test.cjs mouse-translation-language.test.cjs mouse-translation-ui.test.cjs mouse-context-menu.test.cjs
+          node ../tools/mouse664-capture-ui-check.cjs
+      - name: Window 13 Home header and retained permissions
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/mouse94-browser/node_modules/playwright
+        run: |
+          export PLAYWRIGHT_EXECUTABLE="$(node -e 'process.stdout.write(require(process.env.PLAYWRIGHT_MODULE).chromium.executablePath())')"
+          test -x "$PLAYWRIGHT_EXECUTABLE"
+          node --test mouse-home-window13.test.cjs
       - uses: actions/setup-node@v4
         with: {node-version: '24'}
       - name: Installed Control owner, fullscreen, live graphs and revocable viewer access

@@ -7,6 +7,25 @@ const {setTimeout:sleep}=require('node:timers/promises');
 const {nativeHitTarget}=require('./mouse-smoke-hit-target.cjs');
 const {EVENT}=require('./mouse-gesture.cjs');
 
+async function withDeadline(work,phase,timeout=12000){
+ const abort=new AbortController();let timer;
+ const deadline=new Promise((_,reject)=>{timer=setTimeout(()=>{
+  const error=Error('Native proof timed out: '+phase);error.code='MOUSE_NATIVE_PROOF_TIMEOUT';error.phase=phase;
+  reject(error);abort.abort(error);
+ },timeout);});
+ try{return await Promise.race([Promise.resolve().then(()=>work(abort.signal)),deadline]);}
+ finally{clearTimeout(timer);abort.abort();}
+}
+async function waitFor(check,phase,timeout=12000){
+ return withDeadline(async signal=>{
+  while(!signal.aborted){
+   const value=await check();if(signal.aborted)return;
+   if(value)return value;
+   await sleep(24,undefined,{signal});
+  }
+ },phase,timeout);
+}
+
 module.exports=async function run({app,win,browser,store,desktopService,privateMode,homeAccess,trusted,homeAvailable}){
  const profile=process.env.MOUSE_TEST_PROFILE;
  assert.equal(process.env.CI,'true');assert.equal(process.env.GITHUB_ACTIONS,'true');
@@ -18,15 +37,15 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
  assert.equal(path.resolve(app.getPath('userData')),path.resolve(profile));
  assert.ok(!privateMode.current&&!privateMode.busy);
  const shell=win.webContents,js=expression=>shell.executeJavaScript(expression),bank=desktopService.bank;
- async function until(check,label){
-  const end=Date.now()+12000;
-  do{const value=await check();if(value)return value;await sleep(24);}while(Date.now()<end);
-  const state=await js('({room:MouseTest.model.desktopId,classic:!!MouseTest.model.classicTabId,open:MouseTest.desktopUI.isOpen,gesture:MouseTest.desktopUI.gesture.diagnostics()})');
-  throw Error('Mac68 timeout '+label+' '+JSON.stringify(state));
+ const until=waitFor;
+ async function stage(phase,work){
+  const started=Date.now();console.log('MOUSE_NATIVE_STAGE '+JSON.stringify({phase,event:'start'}));
+  try{const value=await withDeadline(work,phase);console.log('MOUSE_NATIVE_STAGE '+JSON.stringify({phase,event:'done',elapsedMs:Date.now()-started}));return value;}
+  catch(error){console.error('MOUSE_NATIVE_STAGE '+JSON.stringify({phase,event:error?.code==='MOUSE_NATIVE_PROOF_TIMEOUT'?'timeout':'failed',elapsedMs:Date.now()-started}));throw error;}
  }
- async function focus(wc){
+ async function focus(wc,signal){
   app.focus({steal:true});win.show();win.focus();
-  await until(()=>win.isFocused(),'window focus');wc.focus();await until(()=>wc.isFocused(),'contents focus');
+  await until(()=>win.isFocused(),'window focus');signal?.throwIfAborted();wc.focus();await until(()=>wc.isFocused(),'contents focus');
  }
  const target=async selector=>until(async()=>{
   const hit=await js('('+nativeHitTarget.toString()+')(document.querySelector('+JSON.stringify(selector)+'))');
@@ -39,7 +58,7 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
  for(const type of ['mouseDown','mouseUp'])shell.sendInputEvent({type,...cancel,button:'left',clickCount:1});
  await until(()=>js('!document.querySelector("#mouse-avatar-picker").open'),'dismiss avatar');
  if(['6.0.92','6.0.93','6.0.94'].includes(app.getVersion())){
-  await require('./mouse-home-native-smoke.cjs')({app,win,browser,store,privateMode,homeAccess,trusted,homeAvailable,js,until,focus,target});
+  await require('./mouse-home-native-smoke.cjs')({app,win,browser,store,privateMode,homeAccess,trusted,homeAvailable,js,until,focus,target,stage});
  }else{
  const available=await js('MouseNative.homeAccess("available")');
  assert.equal(available.configured,false);
@@ -174,14 +193,14 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
   const cue=require('./mouse-home-indicator.cjs').createIndicator({electron,win,browser:{tabs:new Map([[subject.id,subject]])},signal:abort.signal});
   const others=new Set(win.getChildWindows());
   try{
-   await focus(shell);
+   await stage('mascot-focus',signal=>focus(shell,signal));
    assert.equal(cue(subject.id,()=>true),true);
-   const layer=await until(()=>win.getChildWindows().find(w=>!others.has(w)&&w.isVisible()),'visible mascot panel');
+   const layer=await stage('mascot-visible',()=>until(()=>win.getChildWindows().find(w=>!others.has(w)&&w.isVisible()),'visible mascot panel'));
    assert.ok(win.isFocused());assert.equal(layer.isFocused(),false);
-   await until(async()=>!layer.isDestroyed()&&layer.webContents.executeJavaScript('(()=>{const c=document.querySelector("canvas");return !!c&&c.getContext("2d").getImageData(0,0,c.width,c.height).data.some(v=>v>0);})()'),'paint the first mascot frame');
+   await stage('mascot-painted',()=>until(async()=>!layer.isDestroyed()&&layer.webContents.executeJavaScript('(()=>{const c=document.querySelector("canvas");return !!c&&c.getContext("2d").getImageData(0,0,c.width,c.height).data.some(v=>v>0);})()'),'paint the first mascot frame'));
    assert.equal(cue(subject.id,()=>true),false);
    abort.abort();
-   await until(()=>layer.isDestroyed(),'cancel mascot on revoke');
+   await stage('mascot-revoked',()=>until(()=>layer.isDestroyed(),'cancel mascot on revoke'));
    console.log(app.getVersion()==='6.0.94'?'MOUSE_694_MASCOT_OK':app.getVersion()==='6.0.93'?'MOUSE_693_MASCOT_OK':app.getVersion()==='6.0.92'?'MOUSE_692_MASCOT_OK':app.getVersion()==='6.0.91'?'MOUSE_691_MASCOT_OK':app.getVersion()==='6.0.90'?'MOUSE_690_MASCOT_OK':app.getVersion()==='6.0.89'?'MOUSE_689_MASCOT_OK':app.getVersion()==='6.0.88'?'MOUSE_688_MASCOT_OK':app.getVersion()==='6.0.87'?'MOUSE_687_MASCOT_OK':app.getVersion()==='6.0.86'?'MOUSE_686_MASCOT_OK':app.getVersion()==='6.0.85'?'MOUSE_685_MASCOT_OK':app.getVersion()==='6.0.84'?'MOUSE_684_MASCOT_OK':app.getVersion()==='6.0.83'?'MOUSE_683_MASCOT_OK':app.getVersion()==='6.0.82'?'MOUSE_682_MASCOT_OK':app.getVersion()==='6.0.81'?'MOUSE_681_MASCOT_OK':app.getVersion()==='6.0.80'?'MOUSE_680_MASCOT_OK':app.getVersion()==='6.0.79'?'MOUSE_679_MASCOT_OK':'MOUSE_678_MASCOT_OK');
   }finally{abort.abort();}
  }
@@ -511,3 +530,5 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
  }finally{shell.send=send;server.close();server.closeAllConnections();}
  app.quit();
 };
+module.exports.withDeadline=withDeadline;
+module.exports.waitFor=waitFor;
