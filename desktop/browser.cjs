@@ -83,15 +83,8 @@ class BrowserWorkspace{
   wc.on('did-start-navigation',(_e,_url,inPlace,isMainFrame)=>{if(isMainFrame){t.navigationEpoch=(t.navigationEpoch||0)+1;if(!inPlace){t.siteColorEpoch++;t.siteColorPending=true;t.siteColorDocument='';t.siteThemeColor='';if(colorOwner())this.pageStateChanged(t);}if(this.pointerTarget?.id===t.id)this.pointerTarget=null}});
   wc.on('will-redirect',(e,next)=>{if(managedExtension){e.preventDefault();return;}try{address(next)}catch{e.preventDefault()}});
   wc.on('will-frame-navigate',(e,details)=>{if(managedExtension&&!details.isMainFrame)e.preventDefault();});
-  // Developer tools belong to the locally selected website, never the shell or extension.
-  const developerTarget=()=>!managedExtension&&!this.disposed&&!wc.isDestroyed()&&t.project===this.project&&t.visible&&this.tabs.get(t.id)===t&&/^https?:\/\//i.test(wc.getURL());
-  if(this.mouseRoundedPanes)wc.on('before-input-event',(event,input)=>{
-   const shortcut=input.key==='F12'||(process.platform==='darwin'?input.meta&&input.alt&&!input.control:input.control&&input.shift&&!input.meta)&&String(input.key).toLowerCase()==='i';
-   if(input.type!=='keyDown'||!shortcut||!developerTarget())return;
-   event.preventDefault();if(input.isAutoRepeat)return;
-   if(wc.isDevToolsOpened())wc.closeDevTools();else wc.openDevTools({mode:'detach'});
-  });
-  wc.on('context-menu',(_event,params)=>{if(managedExtension||t.project!==this.project||this.pointerEnabled&&!providerFor(wc.getURL()))return;const items=require('./context-menu.cjs').template(wc,params,{clipboard,open:url=>this.mouseOpenFrom?this.mouseOpenFrom(t,address(url)):this.open({url,lane:t.lane||'main'}),media:destination=>this.win.webContents.send('browser:media',{id:t.id,url:params.srcURL,project:t.project,destination})});if(this.mouseRoundedPanes&&developerTarget()){const epoch=t.navigationEpoch||0,url=wc.getURL();items.push({type:'separator'},{label:'Исследовать элемент',click:()=>{if(developerTarget()&&(t.navigationEpoch||0)===epoch&&wc.getURL()===url){wc.openDevTools({mode:'detach'});wc.inspectElement(params.x,params.y);}}});}const extensionItems=this.mouseExtensionContextMenu?.(wc,params)||[];if(extensionItems.length)items.push({type:'separator'},...extensionItems);if(typeof this.mouseContextMenu==='function'){this.mouseContextMenu(t,params,items);return;}Menu.buildFromTemplate(items).popup({window:this.win})});
+  if(this.mouseRoundedPanes){this.mouseDevTools??=require('./mouse-devtools.cjs').create(this);this.mouseDevTools.track(t);}
+  wc.on('context-menu',(_event,params)=>{if(managedExtension||t.project!==this.project||this.pointerEnabled&&!providerFor(wc.getURL()))return;const items=require('./context-menu.cjs').template(wc,params,{clipboard,open:url=>this.mouseOpenFrom?this.mouseOpenFrom(t,address(url)):this.open({url,lane:t.lane||'main'}),media:destination=>this.win.webContents.send('browser:media',{id:t.id,url:params.srcURL,project:t.project,destination})});const inspect=this.mouseDevTools?.contextItem(t,params);if(inspect)items.push({type:'separator'},inspect);const extensionItems=this.mouseExtensionContextMenu?.(wc,params)||[];if(extensionItems.length)items.push({type:'separator'},...extensionItems);if(typeof this.mouseContextMenu==='function'){this.mouseContextMenu(t,params,items);return;}Menu.buildFromTemplate(items).popup({window:this.win})});
   wc.on('focus',()=>{if(t.project===this.project)this.win.webContents.send('browser:focus',{id:t.id})});
   wc.on('page-favicon-updated',(_e,icons)=>{const icon=Array.isArray(icons)?icons[0]||'':'',origin=colorDocument()?siteOrigin(t.siteColorDocument):'',provenanceChanged=!!origin&&t.siteFaviconOrigin!==origin;if(origin)t.siteFaviconOrigin=origin;if(icon===(t.favicon||'')&&!provenanceChanged)return;t.favicon=icon;this.pageStateChanged(t)});
   // Native metadata only: never inspect or wake a page to choose tab paint.
@@ -153,7 +146,7 @@ class BrowserWorkspace{
   for(const [id,t] of this.tabs)if(t.managedExtension===extensionId){this.tabs.delete(id);this.destroy(t)}
   this.emit();
  }
- destroy(t){if(!t)return;this.mouseHtmlFullscreen?.remove(this,t);this.layoutPages?.delete(t);this.win.contentView.removeChildView(t.clipView||t.view);if(!t.view.webContents.isDestroyed())t.view.webContents.close({waitForBeforeUnload:false})}
+ destroy(t){if(!t)return;this.mouseDevTools?.forget(t);this.mouseHtmlFullscreen?.remove(this,t);this.layoutPages?.delete(t);this.win.contentView.removeChildView(t.clipView||t.view);if(!t.view.webContents.isDestroyed())t.view.webContents.close({waitForBeforeUnload:false})}
  async command(action,args={}){
   switch(action){
    case 'project':{const id=String(args.id||'').slice(0,200);if(id!==this.project){this.ai=null;this.provider='';this.contextIds=[]}if(id!==this.project){this.contextScopes.set(this.project,this.contextScope);this.contextScope=this.contextScopes.has(id)?this.contextScopes.get(id):null;this.contextRevision=(this.contextRevision||0)+1;this.agentTools?.stop();this.originalActions?.stop();this.context?.invalidate();this.pointerTarget=null;this.pointerEnabled=false}this.project=id;await this.restore(id);this.layout([]);this.emit();return this.state()}
@@ -275,7 +268,7 @@ class BrowserWorkspace{
   this.mouseHtmlFullscreen?.enforce();
   }finally{this.mouseRoomPresentationObserver?.();}
  }
- dispose(){if(this.disposed)return;this.disposed=true;this.mouseHtmlFullscreen?.detach(this);clearTimeout(this.pageStateTimer);this.pageStateTimer=null;this.mouseCornerMask?.([]);this.mouseCornerMask?.dispose?.();for(const t of [...this.tabs.values(),...this.providers.values()])if(!t.view.webContents.isDestroyed())t.view.webContents.close({waitForBeforeUnload:false});this.tabs.clear();this.providers.clear();this.layoutPages?.clear();this.ai=null}
+ dispose(){if(this.disposed)return;this.mouseDevTools?.dispose();this.disposed=true;this.mouseHtmlFullscreen?.detach(this);clearTimeout(this.pageStateTimer);this.pageStateTimer=null;this.mouseCornerMask?.([]);this.mouseCornerMask?.dispose?.();for(const t of [...this.tabs.values(),...this.providers.values()])if(!t.view.webContents.isDestroyed())t.view.webContents.close({waitForBeforeUnload:false});this.tabs.clear();this.providers.clear();this.layoutPages?.clear();this.ai=null}
 }
 module.exports={BrowserWorkspace,address,readPage};
 

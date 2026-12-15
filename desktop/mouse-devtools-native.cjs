@@ -1,0 +1,69 @@
+'use strict';
+// Native Electron input/inspector test. Every page is an in-memory fixture;
+// this process has a fresh profile and never opens a user's website or account.
+const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const {setTimeout:delay}=require('node:timers/promises');
+const {app,BrowserWindow,session}=require('electron');
+const {BrowserWorkspace}=require('./browser.cjs');
+const {installShell}=require('./mouse-devtools.cjs');
+const profile=fs.mkdtempSync(path.join(os.tmpdir(),'mouse-devtools-native-'));
+app.setPath('userData',profile);app.commandLine.appendSwitch('disable-background-networking');
+app.commandLine.appendSwitch('host-resolver-rules','MAP * ~NOTFOUND');app.disableHardwareAcceleration();
+let win,browser,keys,finished=false;
+function finish(code,error){
+ if(finished)return;finished=true;clearTimeout(watchdog);
+ if(error)console.error('MOUSE_DEVTOOLS_NATIVE_FAILED',error.stack||error);
+ try{keys?.dispose();browser?.dispose();if(win&&!win.isDestroyed())win.destroy();}catch{}
+ app.exit(code);
+}
+const watchdog=setTimeout(()=>finish(1,Error('Native developer tools fixture timed out')),90000);
+app.on('window-all-closed',()=>{});app.once('quit',()=>{try{fs.rmSync(profile,{recursive:true,force:true});}catch{}});
+process.on('uncaughtException',error=>finish(1,error));process.on('unhandledRejection',error=>finish(1,error));
+async function until(check,label,ms=15000){const start=Date.now();while(Date.now()-start<ms){if(await check())return;await delay(50);}throw Error('Timed out: '+label);}
+async function toolsReady(wc,label){await until(()=>wc.isDevToolsOpened()&&wc.devToolsWebContents?.listenerCount('before-input-event')>0,label);}
+async function toolsClosed(wc,label){await until(()=>!wc.isDevToolsOpened()&&!wc.devToolsWebContents,label);}
+async function focusPage(wc,label){win.focus();wc.focus();await until(()=>win.isFocused()&&wc.isFocused(),label);}
+function key(wc,keyCode='F12',modifiers=[]){wc.sendInputEvent({type:'keyDown',keyCode,modifiers});if(!wc.isDestroyed())wc.sendInputEvent({type:'keyUp',keyCode,modifiers});}
+
+async function main(){
+ assert.equal(process.versions.electron,'44.5.0');assert.ok(fs.existsSync(path.join(__dirname,'page-pointer-preload.cjs')),'Build the production page preload before this fixture');
+ const ses=session.fromPartition('mouse-devtools-native',{cache:false}),requests=[];
+ await ses.protocol.handle('https',request=>{
+  requests.push(request.url);assert.ok(request.url.startsWith('https://devtools-fixture.example/'));
+  return new Response('<!doctype html><meta charset="utf-8"><title>Developer tools fixture</title><link rel="icon" href="data:,"><style>body{margin:0}#inspect-target{position:absolute;left:20px;top:20px;width:160px;height:100px;background:#ace}</style><div id="inspect-target">Inspect this fixture</div><script>window.keys=[];addEventListener("keydown",e=>window.keys.push(e.key));</script>',{headers:{'content-type':'text/html'}});
+ });
+ win=new BrowserWindow({width:900,height:700,show:true,webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false}});
+ await win.loadURL('data:text/html,<input id="address" value="Local shell fixture">');
+ browser=new BrowserWorkspace(win,null,{session:ses});browser.mouseRoundedPanes=true;browser.project='fixture';
+ const a=browser.make('https://devtools-fixture.example/a','fixture'),b=browser.make('https://devtools-fixture.example/b','fixture');
+ await until(()=>!a.loading&&!b.loading,'fixture pages');assert.equal(a.error,'');assert.equal(b.error,'');
+ browser.layout([{id:a.id,x:0,y:60,width:440,height:560},{id:b.id,x:450,y:60,width:430,height:560}]);
+ const bank={active:'room',members:{[a.id]:'room',[b.id]:'room'},preferences:()=>({active:'p1',slots:{p1:a.id}})};browser.mouseDesktops={bank};
+ keys=installShell({win,getBrowser:()=>browser});win.show();
+ const wc=a.view.webContents,other=b.view.webContents;await focusPage(wc,'focus page before F12');key(wc);
+ await toolsReady(wc,'page F12 opens native tools');
+ assert.equal(other.isDevToolsOpened(),false);assert.equal(win.webContents.isDevToolsOpened(),false);
+ assert.deepEqual(await wc.executeJavaScript('window.keys'),[]);
+ wc.devToolsWebContents.focus();await until(()=>wc.isDevToolsFocused(),'focus detached tools before F12');key(wc.devToolsWebContents);
+ await toolsClosed(wc,'F12 from detached tools closes them');
+ await focusPage(win.webContents,'focus shell before F12');await win.webContents.executeJavaScript('document.querySelector("#address").focus()');key(win.webContents);
+ await toolsReady(wc,'F12 from shell address opens selected page');assert.equal(win.webContents.isDevToolsOpened(),false);
+ browser.mouseDevTools.closeAll();await toolsClosed(wc,'native tools close');
+ let menu=null;browser.mouseContextMenu=(page,params,rows)=>{menu={page,params,rows};};
+ await focusPage(wc,'focus page before native context click');wc.sendInputEvent({type:'mouseDown',button:'right',clickCount:1,x:45,y:55});wc.sendInputEvent({type:'mouseUp',button:'right',clickCount:1,x:45,y:55});
+ await until(()=>menu,'native right-click context');assert.equal(menu.page,a);
+ const {x,y}=menu.params;assert.equal(await wc.executeJavaScript('document.elementFromPoint('+x+','+y+').id'),'inspect-target');
+ const nativeInspect=wc.inspectElement.bind(wc),inspected=[];wc.inspectElement=(px,py)=>{inspected.push({x:px,y:py});nativeInspect(px,py);};
+ const inspect=menu.rows.find(item=>item.id==='mouse-context-inspect');assert.ok(inspect);assert.equal(inspect.click(),true);
+ await toolsReady(wc,'context action opens native tools');assert.deepEqual(inspected,[{x,y}]);
+ assert.equal(other.isDevToolsOpened(),false);assert.equal(win.webContents.isDevToolsOpened(),false);
+ browser.mouseDevTools.closeAll();await toolsClosed(wc,'tools close before owner change');
+ a.navigationEpoch=(a.navigationEpoch||0)+1;assert.equal(inspect.click(),false);assert.equal(wc.isDevToolsOpened(),false);
+ browser.layout([{id:b.id,x:0,y:60,width:850,height:560}]);assert.equal(browser.mouseDevTools.toggle(a),false);
+ assert.equal(browser.mouseDevTools.toggle(b),true);await toolsReady(other,'second page tools');await browser.command('close',{id:b.id});
+ await until(()=>other.isDestroyed(),'closing owner closes native renderer');assert.equal(browser.tabs.has(b.id),false);
+ const preferences=wc.getLastWebPreferences();assert.equal(preferences.sandbox,true);assert.equal(preferences.contextIsolation,true);assert.equal(preferences.nodeIntegration,false);
+ console.log('MOUSE_DEVTOOLS_NATIVE_OK',JSON.stringify({electron:process.versions.electron,platform:process.platform,pageF12:true,detachedF12:true,addressF12:true,nativeContextInspect:{x,y,element:'inspect-target'},staleMenuRejected:true,hiddenPageRejected:true,ownerClosed:true,shellInspectorOpened:false,requests:requests.length}));
+ finish(0);
+}
+app.whenReady().then(main).catch(error=>finish(1,error));

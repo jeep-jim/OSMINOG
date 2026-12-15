@@ -40,6 +40,7 @@ class PrivateMode {
   const remember=(target,event)=>{const before=target.listeners(event);return()=>{for(const fn of target.listeners(event))if(!before.includes(fn))listeners.push([target,event,fn]);};};
   const collect=[remember(win,'resize'),remember(win,'closed'),remember(win.webContents,'did-start-navigation')];
   const browser=new (require('./browser.cjs').BrowserWorkspace)(win,store,{session:ses,privateMode:true});browser.mouseRoundedPanes=true;browser.mouseTrackPage=wc=>this.trackAdBlockPage?.(wc);browser.mouseAdBlockExceptions=this.adBlockExceptions;browser.mouseAdBlockEnabled=this.adBlockEnabled;
+  browser.mouseDevToolsAvailable=()=>!this.busy&&this.current?.browser===browser&&this.developerToolsAvailable?.()!==false;
   normalBrowser.mouseHtmlFullscreen?.attach(browser);
   require('./mouse-page-tone.cjs').install(browser);
   require('./mouse-page-theme.cjs').install(browser,{ipcMain:this.e.ipcMain,enabled:normalBrowser.mousePageTheme?.enabled!==false});
