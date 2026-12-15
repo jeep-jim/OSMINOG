@@ -1,4 +1,4 @@
-name: Mouse 6.0.99 desktop room and inspector checks
+name: Mouse 6.0.99 explicit messaging and macOS checks
 on:
   push:
     branches: [mouse/desktop99-mac]
@@ -23,7 +23,7 @@ jobs:
           export PLAYWRIGHT_MODULE="$RUNNER_TEMP/check/node_modules/playwright"
           export PLAYWRIGHT_EXECUTABLE="$(find "$HOME/.cache/ms-playwright" -type f -name headless_shell -o -name chrome-headless-shell | head -1)"
           test -x "$PLAYWRIGHT_EXECUTABLE"
-          node --test desktop/mouse-home-controls.test.cjs
+          node --test desktop/mouse-home-controls.test.cjs desktop/mouse-home-access.test.cjs
   mac:
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
