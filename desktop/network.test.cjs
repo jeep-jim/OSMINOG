@@ -16,3 +16,11 @@ test('packaged Mouse user agent removes its own product token while retaining th
  }
  assert.equal(browserUserAgent('Mozilla/5.0 MouseBrowserHelper/1 NotMouseBrowser/2 Chrome/152.0 Safari/537.36'),'Mozilla/5.0 MouseBrowserHelper/1 NotMouseBrowser/2 Chrome/152.0 Safari/537.36');
 });
+
+test('Mouse and legacy desktop product names do not leak into website UA',()=>{
+ const {browserUserAgent}=require('./network.cjs');
+ for(const product of ['Mouse','Mouse Browser','mouse-browser','Trader OS','trader-os-desktop']){
+  const prefix='Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko)';
+  assert.equal(browserUserAgent(prefix+' '+product+'/6.0.94 Chrome/152.0.7977.130 Electron/44.5.0 Safari/537.36'),prefix+' Chrome/152.0.7977.130 Safari/537.36');
+ }
+});
