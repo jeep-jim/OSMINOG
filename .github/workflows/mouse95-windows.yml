@@ -26,13 +26,14 @@ jobs:
         with:
           ref: b910bd62e58cf374ce5088dc326446b12d542358
           path: windows90
+          sparse-checkout: desktop
           persist-credentials: false
       - name: Windows SDK, helper, image decoder and materials
         run: |
           base=../windows90/desktop
           cp -R "$base/mouse-native/native-win" mouse-native/
           cp "$base"/mouse-native/*-windows.* mouse-native/
-          cp "$base"/mouse-voice-native/Listen.cs mouse-voice-native/
+          cp "$base"/mouse-voice-native/{Listen.cs,*.txt} mouse-voice-native/
           cp "$base"/mouse-voice-prepare.py "$base"/mouse-voice-profile.cjs "$base"/mouse-windows-*.cjs "$base"/mouse-heif-*.cjs "$base"/mouse-settings-overlay.cjs "$base"/mouse-color-picker.cjs "$base"/mouse-document-drop.cjs "$base"/mouse-microphone.cjs "$base"/mouse-native-build.cjs .
           mkdir -p third-party
           cp -R "$base/third-party/mouse64-heif" third-party/
