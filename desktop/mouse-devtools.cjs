@@ -27,15 +27,15 @@ function create(browser,{platform=process.platform}={}){
  function selected(){
   if(!available())return null;
   // A detached inspector still owns F12 even if its page has moved off screen.
-  const all=pages(),tools=all.find(page=>owns(page)&&page.view.webContents.isDevToolsFocused?.());if(tools)return tools;
+  const all=pages(),tools=all.find(page=>owns(page)&&(page.mouseDock?.panel.webContents?.isFocused()||page.view.webContents.isDevToolsFocused?.()));if(tools)return tools;
   const shown=all.filter(visible),focused=shown.find(page=>page.view.webContents.isFocused?.());if(focused)return focused;
   const main=mainSelection(),active=shown.find(page=>page.id===main);
   if(visible(lastFocused)&&(!active||lastFocused===active||lastFocused.lane==='side'&&main===lastMain))return lastFocused;
   return active||(shown.length===1?shown[0]:null);
  }
  function close(page,{focus=false}={}){
-  const wc=page?.view?.webContents;if(!wc||wc.isDestroyed()||!wc.isDevToolsOpened?.())return false;
-  wc.closeDevTools();
+  const wc=page?.view?.webContents;if(!wc||wc.isDestroyed()||(!page.mouseDock&&!wc.isDevToolsOpened?.()))return false;
+  wc.closeDevTools();releaseDock(page);
   if(focus&&visible(page)){browser.win.focus?.();wc.focus();}
   return true;
  }

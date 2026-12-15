@@ -42,7 +42,7 @@ async function bounded(promise,label,ms=15000){
  finally{clearTimeout(timer);}
 }
 async function toolsReady(wc,label){
- await until(()=>{const tools=wc.devToolsWebContents;return wc.isDevToolsOpened()&&!!tools&&!tools.isDestroyed()&&tools.getURL().startsWith('devtools://')&&!tools.isLoadingMainFrame();},label);
+ await until(()=>{const tools=wc.devToolsWebContents;return !!tools&&!tools.isDestroyed()&&tools.getURL().startsWith('devtools://')&&!tools.isLoadingMainFrame();},label);
  // Chromium 152's frontend loadCompleted notification precedes target setup.
  // Its exported test promise resolves after that setup and initial UI work.
  // Pin: devtools-frontend 04db1f5240b636511ec4e9058a78f8274a7f65ee.
@@ -53,7 +53,7 @@ async function toolsReady(wc,label){
  })()`),label+' frontend initialization'),true);
  readyTools.add(wc.devToolsWebContents);
 }
-async function toolsFocused(wc,label){await until(()=>{const tools=wc.devToolsWebContents;return !!tools&&!tools.isDestroyed()&&wc.isDevToolsFocused()&&tools.isFocused();},label);}
+async function toolsFocused(wc,label){await until(()=>{const tools=wc.devToolsWebContents;return !!tools&&!tools.isDestroyed()&&tools.isFocused();},label);}
 async function toolsClosed(wc,label){await until(()=>!wc.isDevToolsOpened()&&!wc.devToolsWebContents,label);}
 async function focusPage(wc,label){win.focus();wc.focus();await until(()=>win.isFocused()&&wc.isFocused(),label);}
 function key(wc,keyCode='F12',modifiers=[]){wc.sendInputEvent({type:'keyDown',keyCode,modifiers});if(!wc.isDestroyed())wc.sendInputEvent({type:'keyUp',keyCode,modifiers});}
@@ -138,6 +138,10 @@ async function main(){
  const site=a.view.getBounds(),dock=a.mouseDock.panel.getBounds();
  assert.equal(site.width+dock.width,440);assert.equal(site.x+site.width,dock.x);
  assert.ok(site.width>0&&dock.width>0);
+ assert.equal(wc.devToolsWebContents,a.mouseDock.panel.webContents);
+ assert.ok(wc.devToolsWebContents.isFocused()&&a.mouseDock.panel.getVisible());
+ key(wc.devToolsWebContents,'F11');await until(()=>a.mouseDock.panel.getBounds().width===440,'expand inspector');
+ key(wc.devToolsWebContents,'F11');await until(()=>a.mouseDock.panel.getBounds().width===dock.width,'restore inspector');
  assert.equal(other.isDevToolsOpened(),false);assert.equal(win.webContents.isDevToolsOpened(),false);
  assert.deepEqual(await wc.executeJavaScript('window.keys'),[]);
  assert.equal(menuInvocations,0,'Page input is consumed before the menu');
