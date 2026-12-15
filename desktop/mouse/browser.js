@@ -48,12 +48,28 @@
  async function placeHomeTab(id,pane){if(pane==='p0')return showClassic(id);if(!L.leaves(m.tree).includes(pane)||m.slots[pane]&&!tab(m.slots[pane])?.internal)throw Error('Это окно уже занято');if(Object.hasOwn(m.pinnedPanes,pane))throw Error('Сначала открепите окно');const source=Object.keys(m.slots).find(p=>m.slots[p]===id);if(source&&Object.hasOwn(m.pinnedPanes,source))throw Error('Сначала открепите окно с этой вкладкой');if(!tab(id)||tab(id).lane==='side')throw Error('Вкладка уже закрыта');const old=m.slots[pane]||'';if(source)m.slots[source]=old;m.slots[pane]=id;m.active=pane;m.viewRequest=(m.viewRequest||0)+1;m.classicTabId='';renderTree();save('place-tab');}
  // Moving an outside tab is explicit: occupy an empty slot or add one pane,
  // preserving every existing tab and pinned pane. Previewing never calls this.
- async function placeRoomTab(id,desk=m.desktopId){
-  if(N.platform!=='darwin')return;
+ async function placeRoomTab(id,desk=m.desktopId,drop=null){
   while(m.switching)await deskSwitch;
   if(desk!==m.desktopId||!tab(id)||tab(id).lane==='side')return;
   if(L.leaves(m.tree).some(pane=>m.slots[pane]===id))return;
   if(m.focusPane||m.focusAI){restorePane();await N.window('pane-restore');if(desk!==m.desktopId||m.switching||!tab(id))return;}
+  if(drop){
+   const leaves=L.leaves(m.tree),pane=drop.pane;
+   if(pane){
+    if(!leaves.includes(pane)||Object.hasOwn(L.pins(m),pane)||(m.slots[pane]||'')!==drop.before)throw Error('Место изменилось или закреплено');
+    // The displaced tab remains live outside this room.
+    m.slots[pane]=id;m.active=pane;m.classicTabId='';m.viewRequest=(m.viewRequest||0)+1;
+    renderTree();applySide();save('place-tab');roomTabsUI?.sync();return;
+   }
+   if(Number.isInteger(drop.position)&&drop.position>=leaves.length){
+    const rect=$('#stage').getBoundingClientRect();
+    const next=MouseRoomTabs.newPlacement(m,L,id,{width:rect.width,height:rect.height,gap:MouseAppearance.gap(m.appearance)});
+    if(!next)throw Error('Нет свободного места');
+    Object.assign(m,next);m.classicTabId='';m.viewRequest=(m.viewRequest||0)+1;
+    renderTree();applySide();save('place-tab');roomTabsUI?.sync();return;
+   }
+   return;
+  }
   const target=MouseRoomTabs.placement(m,L);
   if(!target)throw Error(m.locale==='en'?'Free a place in this room or unpin a window.':'Освободите место в комнате или открепите окно.');
   if(target.split){const bounds=document.querySelector('[data-pane="'+target.pane+'"]')?.getBoundingClientRect();split(bounds&&bounds.height>bounds.width?'y':'x',target.pane,id);}
@@ -236,7 +252,7 @@
  async function activateDesktopTab({desk,id}){if(desk!==m.desktopId)await switchDesktop(desk);const t=tab(id);if(!t)throw Error('Вкладка уже закрыта');desktopUI?.close();if(t.lane==='side'){m.classicTabId='';m.aiFolded=null;m.aiOpen=true;m.aiId=t.previewOf&&tab(t.previewOf)?t.previewOf:id;renderAISites();renderTree();applySide();save();return;}await showClassic(id);}
  async function createRoomWindow({desk,from,key,position}){
   while(m.switching)await deskSwitch;
-  if(N.platform!=='darwin'||from!==m.desktopId)throw Error('Комната уже изменилась. Откройте её превью снова.');
+  if(from!==m.desktopId)throw Error('Комната уже изменилась. Откройте её превью снова.');
   const result=await mutateDesktopTabs('open-room-slot',{desk,key,position});
   if(!result?.created||result.created.desk!==desk)throw Error('Не удалось открыть окно в комнате.');
   await desktopUI?.close({immediate:true});
@@ -372,7 +388,7 @@
    m.classicTabId='';m.slots[place]=result.id;m.active=place;renderTree();applySide();save('place-tab');setStatus('');return result;
   }
   let placed=false,reordered=false;
-  if(!pane){
+  if(!pane&&!previous){
    const bounds=$('#stage').getBoundingClientRect(),placement=MouseRoomTabs.newPlacement(m,L,result.id,{width:bounds.width,height:bounds.height,gap:MouseAppearance.gap(m.appearance)});
    if(placement){m.tree=placement.tree;m.slots=placement.slots;if(request===m.viewRequest)m.active=placement.active;placed=true;}
    if(roomTabsUI){m.tabOrder=MouseTabOrder.insertAtRoomBoundary(m.state.tabs,m.tabOrder,result.id,L.leaves(m.tree).map(pane=>m.slots[pane]));reordered=true;}
@@ -527,7 +543,10 @@
  aiPreviewUI=createMouseAIPreviewUI({model:m,tab,favicon,beginDrag,save,layout:requestLayout,navigate:(id,url)=>N.browser('navigate',{id,url}),move:moveAIPreview,error:setStatus});
  addressTools.bind($('#ai-preview-pane .pane-head'),()=>tab(m.aiPreviewId));
  arrangement=createMouseArrangement({N,model:m,returnToGrid,changeDesk:(id,options)=>switchDesktop(id,false,options),transfer:async args=>{m.classicTabId='';return mutateDesktopTabs('move-tab',args);},tabs:mainTabs,renderTabs,renderTree,layout:requestLayout,save,hideHints:()=>browsing.hideHints(),preview:id=>N.desktops('thumbnail',{id}),sidePreview:()=>tab(m.aiPreviewId),moveSidePreview:(id,pane)=>moveAIPreview(pane,id),error:setStatus});
- desktopUI=createMouseDesktopUI({N,model:m,preferences:prefs,switchDesktop,returnToGrid,applyMode,restoreLayout,createRoomWindow,moveTab:args=>mutateDesktopTabs('move-tab',args),closeTab:args=>mutateDesktopTabs('close-tab',args,args.id===m.aiId?{aiOpen:false}:undefined),activateTab:activateDesktopTab,layout:requestLayout,restoreNative:async()=>{await overlays.sync();await layoutNow();},showLive:settingsOverlay.enabled?(dialog,options)=>overlays.show(dialog,options):null,status:setStatus});
+ desktopUI=createMouseDesktopUI({N,model:m,preferences:prefs,switchDesktop,returnToGrid,applyMode,restoreLayout,createRoomWindow,dropRoomTab:async(id,desk,drop)=>{
+   if(desk!==m.desktopId)await switchDesktop(desk);
+   await placeRoomTab(id,desk,drop);
+  },moveTab:args=>mutateDesktopTabs('move-tab',args),closeTab:args=>mutateDesktopTabs('close-tab',args,args.id===m.aiId?{aiOpen:false}:undefined),activateTab:activateDesktopTab,layout:requestLayout,restoreNative:async()=>{await overlays.sync();await layoutNow();},showLive:settingsOverlay.enabled?(dialog,options)=>overlays.show(dialog,options):null,status:setStatus});
  if(N.platform==='darwin'){
   let activation=0,refresh=0;
   const tray=MouseNotificationTray.create({button:desktopUI.button,model:m,native:N,status:setStatus,activate:async({desk,id})=>{
@@ -548,7 +567,7 @@
   window.addEventListener('beforeunload',()=>{activation++;refresh++;tray.dispose();},{once:true});
   if(N.test)desktopUI.notificationTray=tray;
  }
- roomTabsUI=N.platform==='darwin'?MouseRoomTabs.create({N,model:m,L,tabs:mainTabs,favicon,openTab:async(id,desk)=>{if(desk===m.desktopId)await showClassic(id);},placeTab:placeRoomTab,closeTab:async(id,desk)=>{if(desk===m.desktopId)await mutateDesktopTabs('close-tab',{id});},beforeOpen:async()=>{await rememberClassicPreview();await desktopUI?.close({immediate:true});await zoomUI?.close();toneUI?.close();await inputLanguageUI?.close();addressTools?.close();browsing.close();browsing.hideHints();settingsUI.close();flashUI.close(false);},layout:requestLayout,status:setStatus}):null;
+ roomTabsUI=MouseRoomTabs.create({N,model:m,L,tabs:mainTabs,favicon,openTab:async(id,desk)=>{if(desk===m.desktopId)await showClassic(id);},placeTab:placeRoomTab,closeTab:async(id,desk)=>{if(desk===m.desktopId)await mutateDesktopTabs('close-tab',{id});},beforeOpen:async()=>{await rememberClassicPreview();await desktopUI?.close({immediate:true});await zoomUI?.close();toneUI?.close();await inputLanguageUI?.close();addressTools?.close();browsing.close();browsing.hideHints();settingsUI.close();flashUI.close(false);},layout:requestLayout,status:setStatus});
  roomSurfaceUI=N.platform==='darwin'?MouseRoomSurface.create({document,model:m,appearance:MouseAppearance,holdsNative:()=>desktopUI.holdsNative}):null;
  documentsUI=createMouseDocumentsUI({N,layout:requestLayout,status:setStatus,active:()=>selected()?.documentId||'',activate:async(id,context)=>{
   const valid=()=>!context||(m.desktopId===context.desktopId&&!!m.privateMode===context.private);

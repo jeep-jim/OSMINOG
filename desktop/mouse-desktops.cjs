@@ -276,16 +276,16 @@ async function install({browser,store,ipcMain,trusted,win,powerMonitor,screen,pl
   bank.reconcile(tabs);return{...raw,tabs};
  }
  rawLiveState();
- if(platform==='darwin'){
-  bank.followPanel=!browser.privateMode;
+ if(['darwin','win32','linux'].includes(platform)){
+  if(platform==='darwin')bank.followPanel=!browser.privateMode;
   bank.roomSlotKey=(d,tabs)=>createHash('sha256').update(JSON.stringify([stateEpoch,roomContext,bank.active,d.id,roomStructure(d.layout),roomMembers(d.id,tabs,bank.members)])).digest('hex');
-  bank.trayUnread=tab=>!previews.locked&&!tab.internal&&browser.mouseTrayNotifications?.enabled(tab.url)===true?unread(tab.title):0;
+  if(platform==='darwin')bank.trayUnread=tab=>!previews.locked&&!tab.internal&&browser.mouseTrayNotifications?.enabled(tab.url)===true?unread(tab.title):0;
  }
  const previews=new DesktopPreviews({browser,bank,state:rawLiveState});
  const surfaces=new DesktopSurfaces({browser,bank,win,screen,onImage:(id,image,pin)=>previews.rememberImage(id,image,pin)}),clearPreviews=previews.clear.bind(previews);
  previews.clear=()=>{roomContext++;clearPreviews();surfaces.clear();};
  const lock=()=>{previews.lock();surfaces.lock();},unlock=()=>{previews.unlock();surfaces.unlock();};powerMonitor?.on('lock-screen',lock);powerMonitor?.on('unlock-screen',unlock);
- const navigation=(_event,_url,inPlace,mainFrame)=>{if(mainFrame&&!inPlace)roomContext++;};if(platform==='darwin')shellContents.on?.('did-start-navigation',navigation);
+ const navigation=(_event,_url,inPlace,mainFrame)=>{if(mainFrame&&!inPlace)roomContext++;};shellContents.on?.('did-start-navigation',navigation);
  function persist(){
   rawLiveState();const value=bank.snapshot(),preferences=bank.preferences(),signature=JSON.stringify([value,preferences]);
   if(signature===lastPersisted)return queue;
@@ -443,10 +443,10 @@ async function install({browser,store,ipcMain,trusted,win,powerMonitor,screen,pl
    return previews.thumbnail(args.id);
   }
   if(action==='room-thumbnail'){
-   if(platform!=='darwin'||win.isDestroyed?.()||win.isVisible?.()===false)return{src:'',capturedAt:0,url:''};
+   if(win.isDestroyed?.()||win.isVisible?.()===false)return{src:'',capturedAt:0,url:''};
    return previews.roomThumbnail(args.id,args.desk);
   }
-  if(action==='open-room-slot'){if(platform!=='darwin')throw Error('Unknown desktop action');return serial(()=>openRoomSlot(event,args,home));}
+  if(action==='open-room-slot'){return serial(()=>openRoomSlot(event,args,home));}
   if(!['switch','add','rename','apply-mode','previews','remember-preview','move-tab','detach-preview','close-tab','pin-pane','history-state','undo','redo','restore-layout'].includes(action))throw Error('Unknown desktop action');
   if(args.homeShell!==undefined&&(action!=='pin-pane'||typeof args.pinned!=='boolean'))throw Error('Недопустимое действие Mouse');
   const shellPinCheck=action==='pin-pane'?homeShellGuard(args,()=>browser.mouseDesktops?.homeShell,args.pinned?'window:pin':'window:unpin',{id:args.id,pane:args.pane}):null;
