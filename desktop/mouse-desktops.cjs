@@ -134,7 +134,7 @@ class DesktopBank{
   if(Object.keys(pins).length)next.pinnedPanes=pins;else delete next.pinnedPanes;
   this.setLayout(d,next,{},true);return next;
  }
- assertTabUnpinned(id){if(id&&this.items.some(d=>Object.values(L.pins(d.layout)).includes(id)))throw Error('Сначала открепите окно, чтобы закрыть или перенести его вкладку.');}
+ assertTabUnpinned(id){if(id&&this.items.some(d=>Object.values(L.pins(d.layout)).includes(id)))throw Error('Сначала открепите окно, чтобы закрыть или перенести его.');}
  liveLayout(value,desk,tabs){
   const p=layout(value),own=new Map(tabs.filter(t=>this.members[t.id]===desk).map(t=>[t.id,t])),used=new Set();
   for(const [pane,id]of Object.entries(p.slots)){if(!own.has(id)||own.get(id).lane==='side'||used.has(id))delete p.slots[pane];else used.add(id);}
@@ -208,11 +208,11 @@ class DesktopBank{
  }
  move(id,desk,before,tabs,placement){
   this.reconcile(tabs);const page=tabs.find(t=>t.id===id),source=this.members[id],destination=this.items.find(d=>d.id===desk);
-  if(!page||!source)throw Error('Вкладка уже закрыта');
+  if(!page||!source)throw Error('Окно уже закрыто');
   if(!destination)throw Error('Рабочий стол не найден');
-  if(before!==undefined&&(typeof before!=='string'||!tabs.some(t=>t.id===before&&this.members[t.id]===desk)))throw Error('Позиция вкладки уже изменилась');
+  if(before!==undefined&&(typeof before!=='string'||!tabs.some(t=>t.id===before&&this.members[t.id]===desk)))throw Error('Позиция окна уже изменилась');
   if(before===id&&!placement)return{ id,from:source,desk };
-  let arranged=null;if(placement!==undefined){if(!placement||typeof placement!=='object'||Array.isArray(placement)||Object.keys(placement).some(k=>!['pane','edge'].includes(k))||page.lane==='side')throw Error('Некорректное место вкладки');arranged=L.place(destination.layout,id,placement.pane,placement.edge||'');this.assertTabUnpinned(id);}
+  let arranged=null;if(placement!==undefined){if(!placement||typeof placement!=='object'||Array.isArray(placement)||Object.keys(placement).some(k=>!['pane','edge'].includes(k))||page.lane==='side')throw Error('Некорректное место окна');arranged=L.place(destination.layout,id,placement.pane,placement.edge||'');this.assertTabUnpinned(id);}
   if(source!==desk)this.assertTabUnpinned(id);
   const linked=source!==desk&&!page.previewOf?this.ordered(source,tabs).filter(t=>t.previewOf===id).map(t=>t.id):[],moving=[id,...linked],movedIds=new Set(moving),detachedPreview=source!==desk&&!!page.previewOf;
   // Validate the destination and insertion point before changing a relation.
@@ -263,7 +263,7 @@ class DesktopBank{
  }
  select(id){if(!this.items.some(x=>x.id===id))throw Error('Рабочий стол не найден');this.finishHistoryGroup();this.selectionEpoch=(this.selectionEpoch||0)+1;this.active=id;return this.preferences();}
  add(tabs=[]){this.sync(tabs);const empty=this.items.filter(d=>!tabs.some(t=>this.members[t.id]===d.id)),desk=empty.find(d=>d.id!==this.active)||empty[0];if(!desk)throw Error('Все пять столов заняты. Освободите один из них.');return desk.id;}
- describe(tabs){this.sync(tabs);return{active:this.active,items:this.items.map(d=>{const own=this.ordered(d.id,tabs),count=own.reduce((n,t)=>n+unread(t.title),0),placed=this.placed(d.id,tabs),paneCount=placed.size;return{id:d.id,name:d.name,mode:d.layout.mode,history:this.historyState(d.id),unread:Math.min(999999,count),count:own.length,paneCount,hiddenCount:own.length-paneCount,tree:clone(d.layout.tree),slots:{...d.layout.slots},aiOpen:d.layout.aiOpen,aiId:d.layout.aiId,...(this.roomSlotKey?{roomSlotKey:this.roomSlotKey(d,tabs)}:{}),tabs:own.map(t=>({id:t.id,title:String(t.title||t.url||'Новая вкладка').slice(0,1000),url:String(t.url||'').slice(0,8192),favicon:String(t.favicon||'').slice(0,200000),internal:!!t.internal,lane:t.lane||'main',...(t.previewOf?{previewOf:t.previewOf}:{}),...(this.trayUnread?{trayUnread:this.trayUnread(t)}:{}),placed:placed.has(t.id)})),panes:Object.fromEntries(Object.entries(d.layout.slots).map(([p,id])=>[p,own.find(t=>t.id===id)?.title||''])),active:d.id===this.active};})};}
+ describe(tabs){this.sync(tabs);return{active:this.active,items:this.items.map(d=>{const own=this.ordered(d.id,tabs),count=own.reduce((n,t)=>n+unread(t.title),0),placed=this.placed(d.id,tabs),paneCount=placed.size;return{id:d.id,name:d.name,mode:d.layout.mode,history:this.historyState(d.id),unread:Math.min(999999,count),count:own.length,paneCount,hiddenCount:own.length-paneCount,tree:clone(d.layout.tree),slots:{...d.layout.slots},aiOpen:d.layout.aiOpen,aiId:d.layout.aiId,...(this.roomSlotKey?{roomSlotKey:this.roomSlotKey(d,tabs)}:{}),tabs:own.map(t=>({id:t.id,title:String(t.title||t.url||'Новое окно').slice(0,1000),url:String(t.url||'').slice(0,8192),favicon:String(t.favicon||'').slice(0,200000),internal:!!t.internal,lane:t.lane||'main',...(t.previewOf?{previewOf:t.previewOf}:{}),...(this.trayUnread?{trayUnread:this.trayUnread(t)}:{}),placed:placed.has(t.id)})),panes:Object.fromEntries(Object.entries(d.layout.slots).map(([p,id])=>[p,own.find(t=>t.id===id)?.title||''])),active:d.id===this.active};})};}
  snapshot(){return{schema:2,active:this.active,items:clone(this.items),members:{...this.members},...(this.recovery?{recovery:clone(this.recovery)}:{})};}
 }
 async function install({browser,store,ipcMain,trusted,win,powerMonitor,screen,platform=process.platform,canCreateRoomWindow=()=>true}){
@@ -308,7 +308,7 @@ async function install({browser,store,ipcMain,trusted,win,powerMonitor,screen,pl
  browser.layout=panels=>oldLayout((Array.isArray(panels)?panels:[]).filter(p=>bank.members[p.id]===bank.active));
  browser.command=async(action,args={})=>{
   if(pendingRoomTab&&args.id===pendingRoomTab&&['close','navigate','back','forward','reload','stop','mute'].includes(action))throw Error('Создание окна ещё выполняется');
-  if(['close','navigate','back','forward','reload','stop','mute'].includes(action)&&bank.members[args.id]!==bank.active)throw Error('Вкладка принадлежит другому рабочему столу');
+  if(['close','navigate','back','forward','reload','stop','mute'].includes(action)&&bank.members[args.id]!==bank.active)throw Error('Окно принадлежит другому рабочему столу');
   if(action==='close')bank.assertTabUnpinned(args.id);
   const targetDesk=creationDesk||bank.active;
   const result=await oldCommand(action,args);
@@ -487,11 +487,11 @@ async function install({browser,store,ipcMain,trusted,win,powerMonitor,screen,pl
    }
    if(action==='move-tab'||action==='close-tab'){
     const tabs=rawLiveState().tabs,page=tabs.find(t=>t.id===args.id),source=bank.members[args.id];
-    if(typeof args.id!=='string'||!page||!source)throw Error('Вкладка уже закрыта');
+    if(typeof args.id!=='string'||!page||!source)throw Error('Окно уже закрыто');
     if(action==='move-tab'){
-     if(args.sourceDesk!==undefined&&args.sourceDesk!==source)throw Error('Вкладка уже перемещена на другой стол');
+     if(args.sourceDesk!==undefined&&args.sourceDesk!==source)throw Error('Окно уже перемещено на другой стол');
      if(!bank.items.some(d=>d.id===args.desk))throw Error('Рабочий стол не найден');
-     if(args.before!==undefined&&(typeof args.before!=='string'||!tabs.some(t=>t.id===args.before&&bank.members[t.id]===args.desk)))throw Error('Позиция вкладки уже изменилась');
+     if(args.before!==undefined&&(typeof args.before!=='string'||!tabs.some(t=>t.id===args.before&&bank.members[t.id]===args.desk)))throw Error('Позиция окна уже изменилась');
      if(source!==args.desk)bank.assertTabUnpinned(args.id);
      if(source!==args.desk)await browser.mouseBeforeDesktopChange?.();
      const moved=bank.move(args.id,args.desk,args.before,rawLiveState().tabs,args.placement);

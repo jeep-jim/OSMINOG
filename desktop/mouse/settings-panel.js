@@ -118,8 +118,8 @@ globalThis.createMouseSettings=({N,model:m,action,openPage,setTheme,setLocale,se
     <section class="settings-card" data-settings-section="interface" data-pages="appearance" data-keywords="язык русский english language logo favicon" hidden>
      ${heading('settings','blue','Детали интерфейса')}
      <label class="settings-field"><span>Язык интерфейса</span><select id="settings-language"><option value="ru">Русский</option><option value="en">English</option></select></label>
-     ${toggle('showFavicons','Значки сайтов во вкладках')}
-     <div class="dialog-actions"><button type="button" data-settings-action="start-settings">Фон и закладки новой вкладки</button><button type="button" data-settings-action="fullscreen">Полный экран</button></div>
+     ${toggle('showFavicons','Значки сайтов в окнах')}
+     <div class="dialog-actions"><button type="button" data-settings-action="start-settings">Фон и закладки нового окна</button><button type="button" data-settings-action="fullscreen">Полный экран</button></div>
     </section>
     <section class="settings-card" data-settings-section="scale" data-pages="appearance" data-keywords="zoom scale размер шрифт масштаб" hidden>
      ${heading('search','cyan','Масштаб страниц')}
@@ -310,7 +310,7 @@ globalThis.createMouseSettings=({N,model:m,action,openPage,setTheme,setLocale,se
   d.querySelector('[data-settings-action="privacy"]').textContent=m.privateMode?'Вернуться в обычный режим':'Открыть инкогнито';
   for(const input of d.querySelectorAll('#settings-import-bookmarks,#settings-import-passwords,#settings-archive,#settings-archive-folder'))input.disabled=!!m.privateMode;
   $('#settings-version').textContent=N.version;$('#settings-sidebar-version').textContent='v'+N.version;$('#settings-private-note').hidden=!m.privateMode;$('#settings-blockads-label').textContent=m.controlSettings?.blockAds===true?'Включена':'Выключена';$('[data-settings-section=privacy]').dataset.enabled=String(m.controlSettings?.blockAds===true);if(!lastAdBlockState)$('.settings-status-row').dataset.state=m.controlSettings?.blockAds===true?'unknown':'off';const mod=N.platform==='darwin'?'⌘':'Ctrl+';
-  $('#settings-shortcuts').textContent=`${mod}T — новая вкладка · ${mod}L — адрес · ${mod}O — документ · ${mod}W — закрыть вкладку · Esc — закрыть панель.`;
+  $('#settings-shortcuts').textContent=`${mod}T — новое окно · ${mod}L — адрес · ${mod}O — документ · ${mod}W — закрыть окно · Esc — закрыть панель.`;
   document.querySelector('#settings-button')?.setAttribute('aria-expanded',String(opened));
   if(voiceSection){
    if(m.privateMode)voiceSection.hidden=true;

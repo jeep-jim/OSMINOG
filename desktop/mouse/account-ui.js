@@ -283,7 +283,7 @@ globalThis.createMouseAccountUI=({N,model:m,container,onProfile,status})=>{
     (viewer?'<p class="mc-caption" id="mouse-control-role">'+tr('Доступ для просмотра · изменения доступны владельцу.','View-only access · the owner manages changes.')+'</p>':'')+
    '<div class="mc-sections"><button type="button" id="mouse-control-tab-overview">'+tr('Обзор','Overview')+'</button>'+
    '<button type="button" id="mouse-control-tab-people">'+tr('Пользователи','Users')+'</button>'+
-   '<button type="button" id="mouse-control-tab-tiles">'+tr('Новая вкладка','New tab')+'</button></div>'+
+   '<button type="button" id="mouse-control-tab-tiles">'+tr('Новое окно','New window')+'</button></div>'+
    '<section id="mouse-control-overview">'+
     '<div class="mc-summary">'+
      '<div class="mc-stat"><span>'+tr('Аккаунты','Accounts')+'</span><strong id="mouse-control-accounts"></strong></div>'+

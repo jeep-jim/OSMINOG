@@ -101,7 +101,7 @@ globalThis.createMouseVoiceHome=({N,model:m,show,status})=>{
    permission:text('После «Маус, я дома!» начинайте каждую команду со слова «Маус». Mouse слушает локально, даже в Dock. Для паузы скажите «Маус, стоп».','After “Маус, я дома!” begin each command with “Маус”. Listening stays local, even in the Dock. Say “Маус, стоп” to return to standby.'),
    external:text('В чате ИИ команда «Маус, активируйся» отправляет текст, а «Маус, голос» может включить микрофон для сайта.','In an AI chat, “Маус, активируйся” sends a message and “Маус, голос” can enable the site’s microphone.'),
    'chatgpt-label':text('Микрофон для ChatGPT по команде «Маус, голос»','ChatGPT microphone on “Маус, голос”'),
-   'chatgpt-hint':text('По этой команде выбранная вкладка chatgpt.com получит разовый доступ к микрофону без подтверждения. Команду может произнести любой, кто рядом.','Allow one microphone request from the selected chatgpt.com tab per command without a prompt. Anyone nearby can say the command.'),
+   'chatgpt-hint':text('По этой команде выбранное окно chatgpt.com получит разовый доступ к микрофону без подтверждения. Команду может произнести любой, кто рядом.','Allow one microphone request from the selected chatgpt.com window per command without a prompt. Anyone nearby can say the command.'),
    resume:text('Снова слушать команды','Resume listening'),
    guide:text('Что сказать по-русски','What to say in Russian'),
    wake:text('Открывает сохранённый ChatGPT в 13-м окне и приветствует. Доступ к Дому включается отдельной командой. Каждую следующую команду начинайте со слова «Маус».','Opens your saved ChatGPT conversation in window 13 and greets you. Home access uses a separate command. Start each following command with “Маус”.'),
