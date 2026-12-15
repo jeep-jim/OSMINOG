@@ -15,7 +15,7 @@ function checkFixture(app, win, file) {
   assert.equal(process.platform, 'darwin');
   assert.equal(process.arch, 'arm64');
   assert.equal(app.isPackaged, true);
-  assert.ok(['6.0.68','6.0.69','6.0.70','6.0.71','6.0.72','6.0.73','6.0.74','6.0.75','6.0.76','6.0.77','6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83','6.0.84','6.0.85','6.0.86','6.0.87','6.0.88','6.0.89','6.0.90','6.0.91','6.0.92','6.0.93','6.0.94','6.0.96'].includes(app.getVersion()));
+  assert.ok(['6.0.68','6.0.69','6.0.70','6.0.71','6.0.72','6.0.73','6.0.74','6.0.75','6.0.76','6.0.77','6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83','6.0.84','6.0.85','6.0.86','6.0.87','6.0.88','6.0.89','6.0.90','6.0.91','6.0.92','6.0.93','6.0.94','6.0.97'].includes(app.getVersion()));
   const profile = process.env.MOUSE_TEST_PROFILE;
   assert.ok(path.isAbsolute(profile));
   assert.equal(path.dirname(profile), path.resolve(process.env.RUNNER_TEMP));
