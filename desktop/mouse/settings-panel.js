@@ -1,8 +1,8 @@
 'use strict';
 globalThis.createMouseSettings=({N,model:m,action,openPage,setTheme,setLocale,setAppearance,changeLayout,applySide,save,zoom,onSidebar,status,show,onHomeAccess,refreshHomeAccess,onOrchestration,onVoiceHome})=>{
  const d=document.querySelector('#settings-dialog'),body=d.querySelector('.dialog-content');
- const supportsHome=N.platform==='darwin'&&typeof N.homeAccess==='function'&&typeof N.onHomeAccess==='function'&&typeof onHomeAccess==='function';
- const supportsVoice=N.platform==='darwin'&&typeof N.voiceHome==='function'&&typeof N.onVoiceHome==='function'&&typeof onVoiceHome==='function';
+ const supportsHome=['darwin','win32','linux'].includes(N.platform)&&typeof N.homeAccess==='function'&&typeof N.onHomeAccess==='function'&&typeof onHomeAccess==='function';
+ const supportsVoice=['darwin','win32','linux'].includes(N.platform)&&typeof N.voiceHome==='function'&&typeof N.onVoiceHome==='function'&&typeof onVoiceHome==='function';
  const adBlockInfoUrls=new Set(['https://creativecommons.org/licenses/by-sa/3.0/','https://creativecommons.org/licenses/by/3.0/','https://support.google.com/youtube/answer/14129599','https://www.youtube.com/static?template=terms']);
  const shapes={
   voice:'<rect x="9" y="2" width="6" height="13" rx="3"></rect><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"></path>',

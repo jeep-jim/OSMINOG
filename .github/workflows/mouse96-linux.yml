@@ -38,6 +38,7 @@ jobs:
           sha256sum dist-mouse-linux/Mouse-Browser-6.0.96-*
       - name: Inspect pages and stop in-flight navigation
         run: xvfb-run -a ./node_modules/.bin/electron mouse-devtools-native.cjs
+      - run: python -m pip install playwright==1.56.0
       - name: Launch and restart
         run: xvfb-run -a python ../tools/start696.py "$PWD/dist-mouse-linux/linux-unpacked/mouse-browser"
       - uses: actions/upload-artifact@v4
