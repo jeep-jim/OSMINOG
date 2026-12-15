@@ -1,0 +1,34 @@
+name: Verify clean Mouse 99 from pinned DMG
+on:
+  push:
+    branches: [mouse/verify99-dmg]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49569853467
+          name: mouse99-mac-arm64
+      - run: echo "3081e8036da6457fdbc41ebb96cdc28ac22faec04dcef8e382135babb8458532  Mouse-Browser-6.0.99-mac-arm64.dmg" | shasum -a 256 -c -
+      - run: python -m pip install playwright==1.56.0
+      - name: Fresh install and restart using clean profile
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/mount"
+          hdiutil attach Mouse-Browser-6.0.99-mac-arm64.dmg -readonly -nobrowse -mountpoint "$RUNNER_TEMP/mount"
+          trap 'hdiutil detach "$RUNNER_TEMP/mount"' EXIT
+          ditto "$RUNNER_TEMP/mount/Mouse Browser.app" "$RUNNER_TEMP/Mouse Browser.app"
+          app="$RUNNER_TEMP/Mouse Browser.app"
+          codesign --verify --strict --deep "$app"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" = '6.0.99'
+          python tools/start699.py "$app/Contents/MacOS/Mouse Browser"
