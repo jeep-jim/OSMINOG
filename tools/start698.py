@@ -82,7 +82,9 @@ with tempfile.TemporaryDirectory() as root:
                                 wait_state("!!MouseTest.model.classicTabId")
                                 current=page.evaluate("MouseTest.model.classicTabId")
                                 if trial:
-                                    page.locator('#tabstrip .tab-item.active .tab-close').click()
+                                    page.locator('#tabstrip .tab-item.active').hover()
+                                    page.wait_for_timeout(220)
+                                    page.locator('#tabstrip .tab-item.active .tab-close').click(timeout=8000)
                                     wait_state("id=>!MouseTest.model.state.tabs.some(t=>t.id===id)",arg=current)
                                 if page.evaluate("!!MouseTest.model.classicTabId"):
                                     page.locator('#return-to-grid').click()
