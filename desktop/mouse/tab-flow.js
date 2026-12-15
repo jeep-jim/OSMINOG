@@ -10,7 +10,7 @@
  // measured SVG can lag a title/drag layout and keeps rounded feet in square
  // mode. The published Linux presentation retains its existing decoration.
  const platform=root.MouseNative?.platform;
- if(['darwin','win32'].includes(platform)){
+ if(['darwin','win32','linux'].includes(platform)){
   document.documentElement.dataset.platform=platform;
   return;
  }

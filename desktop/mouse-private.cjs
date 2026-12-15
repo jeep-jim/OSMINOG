@@ -82,7 +82,7 @@ class PrivateMode {
    current.desktopService=desktopService;current.pageZoom=await require('./mouse-zoom.cjs').install({win,browser,store,ipcMain:register,trusted});
    register.handle('mouse:init',async event=>{trusted(event);return{privateMode:true,state:browser.state(),preferences:desktopService.preferences()};});
    register.handle('mouse:save',async(event,p,history)=>{trusted(event);if(!p||typeof p!=='object'||JSON.stringify(p).length>100000)throw Error('Invalid private preferences');require('./mouse/layout.js').validate(p.tree);return desktopService.savePreferences(p,history);});
-   const allowed=new Set(['state','open','close','navigate','back','forward','reload','mute','layout','save']);
+   const allowed=new Set(['state','open','close','navigate','back','forward','reload','stop','mute','layout','save']);
    register.handle('mouse:browser',(event,action,args={})=>{trusted(event);if(!allowed.has(action))throw Error('Unsupported private action');return browser.command(action,args);});
    for(const name of ['mouse:privacy','mouse:window','mouse:theme','mouse:appearance','mouse:address','mouse:documents','mouse:desktop-gesture','mouse:adblock-state','mouse:adblock-subscriptions','mouse:adblock-exceptions','mouse:page-arrange-control','mouse:input-language'])handlers.set(name,router.normal.get(name));
    handlers.set('mouse:global-capture-admin',(event,action,args)=>{trusted(event);if(!['state','request','permission'].includes(action))throw Error('Настройки системного сочетания меняются в обычном режиме');return router.normal.get('mouse:global-capture-admin')(event,action,args);});

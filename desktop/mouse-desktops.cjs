@@ -307,8 +307,8 @@ async function install({browser,store,ipcMain,trusted,win,powerMonitor,screen,pl
  browser.save=()=>Promise.all([oldSave(),persist()]);
  browser.layout=panels=>oldLayout((Array.isArray(panels)?panels:[]).filter(p=>bank.members[p.id]===bank.active));
  browser.command=async(action,args={})=>{
-  if(pendingRoomTab&&args.id===pendingRoomTab&&['close','navigate','back','forward','reload','mute'].includes(action))throw Error('Создание окна ещё выполняется');
-  if(['close','navigate','back','forward','reload','mute'].includes(action)&&bank.members[args.id]!==bank.active)throw Error('Вкладка принадлежит другому рабочему столу');
+  if(pendingRoomTab&&args.id===pendingRoomTab&&['close','navigate','back','forward','reload','stop','mute'].includes(action))throw Error('Создание окна ещё выполняется');
+  if(['close','navigate','back','forward','reload','stop','mute'].includes(action)&&bank.members[args.id]!==bank.active)throw Error('Вкладка принадлежит другому рабочему столу');
   if(action==='close')bank.assertTabUnpinned(args.id);
   const targetDesk=creationDesk||bank.active;
   const result=await oldCommand(action,args);
@@ -414,7 +414,7 @@ async function install({browser,store,ipcMain,trusted,win,powerMonitor,screen,pl
   if(!args||typeof args!=='object'||JSON.stringify(args).length>120000)throw Error('Invalid desktop request');
   if(['home-shell-take','home-shell-check','home-shell-finished'].includes(action)){
    const pending=browser.mouseDesktops?.homeShell;
-   if(platform!=='darwin'||browser.privateMode!==false||!pending)throw Error('Управление Mouse недоступно');
+   if(!['darwin','win32','linux'].includes(platform)||browser.privateMode!==false||!pending)throw Error('Управление Mouse недоступно');
    if(action==='home-shell-take')return pending.take(args.ticket);
    if(action==='home-shell-check')return pending.verify(args.ticket);
    return pending.finish(args.ticket,args.ok);
@@ -424,7 +424,7 @@ async function install({browser,store,ipcMain,trusted,win,powerMonitor,screen,pl
   let home;
   if(action==='home-window'||action==='home-finished'){
    const pending=browser.mouseDesktops?.homeWindow;
-   if(platform!=='darwin'||browser.privateMode!==false||!pending)throw Error('Управление недоступно');
+   if(!['darwin','win32','linux'].includes(platform)||browser.privateMode!==false||!pending)throw Error('Управление недоступно');
    if(action==='home-finished')return pending.finish(args.ticket,args.ok);
    home=pending.take(args.ticket);
    args={from:args.from,preferences:args.preferences,id:home.id,desk:home.desk,key:home.key,position:0};

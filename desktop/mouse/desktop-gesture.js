@@ -12,7 +12,7 @@ function createMouseDesktopGesture({N,tray,content,model,switchBehind,switchClos
  let learned=false,supported=false,disposed=false,contextOpen=null,contextDesktop='',contextClassic='',contextSync=null,revision=0,running=false,currentId='',lastResult=null;
  let wheelTotal=0,wheelAxis='',wheelLatched=false,lastWheelAt=-Infinity,lastInput=null;
  const received=new Set();
- const feedback=N.platform==='darwin'?null:globalThis.createMouseDesktopGestureFeedback?.({N,tray,model,changed});
+ const feedback=null;
  const visible=()=>tray.open===true&&!tray.hidden;
  const active=()=>model.desktopId||model.state?.desktopId||model.state?.desktops?.active||'';
  const tools=typeof MouseDesktopWheel!=='undefined'?MouseDesktopWheel:typeof module==='object'?require('./desktop-wheel.js'):null;

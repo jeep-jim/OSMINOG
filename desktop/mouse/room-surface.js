@@ -26,7 +26,7 @@
    const s=A.getSurface(normalized,theme,'bottom'),alpha=s.opacity/100*strength,start=rgb(s.color),end=rgb(s.mode==='gradient'?s.endColor:s.color);
    return{angle:s.mode==='gradient'?s.angle:180,start:[...start,alpha],end:[...end,alpha],base:glass?null:base};
   }
-  if(platform==='darwin'&&!glass)return A.defaultChromePaint(normalized,theme,'bottom',{bg,panel,seam,workspace,bounds,dpr});
+  if(['darwin','win32','linux'].includes(platform)&&!glass)return A.defaultChromePaint(normalized,theme,'bottom',{bg,panel,seam,workspace,bounds,dpr});
   return{angle:180,start:[...panelColor,.92*strength],end:[...base,.94*strength],base:glass?null:base};
  }
  const color=value=>'rgb('+value.slice(0,3).map(number).join(', ')+')';
@@ -125,7 +125,7 @@
   function sync(){
    if(disposed)return lastState;
    const tray=doc.querySelector('#desktop-tray'),fill=tray?.querySelector('#mouse-dock-fill'),opened=!!tray?.open&&!tray.hidden;
-   const requested=html.dataset.glassBottom==='true'&&html.dataset.nativeGlass==='true';
+   const requested=html.dataset.glassBottom==='true'&&(html.dataset.nativeGlass==='true'||html.dataset.softwareGlass==='true');
    let material=requested?'glass':'opaque',plan=null;
    if(opened&&requested){try{plan=planMasks(tray,fill);}catch{}if(!plan)material='opaque-fallback';}
    if(plan){try{applyMasks(plan);}catch{clearMasks();material='opaque-fallback';}}else clearMasks();
@@ -133,7 +133,7 @@
    const footerBounds=footer.getBoundingClientRect(),workspaceBounds=workspace?.getBoundingClientRect();
    const options={bg:styles.getPropertyValue('--bg'),panel:styles.getPropertyValue('--panel'),seam:styles.getPropertyValue('--mouse-grid-seam')||styles.getPropertyValue('--line'),workspace:workspaceBounds,bounds:footerBounds,dpr:win.devicePixelRatio||1,platform:html.dataset.platform,glass:material==='glass'};
    const paint=canonicalPaint(A,model.appearance,theme,options),css=footerCSS(paint);
-   if(header&&options.platform==='darwin'){
+   if(header&&['darwin','win32','linux'].includes(options.platform)){
     const image=A.defaultChromeCSS(A.defaultChromePaint(model.appearance,theme,'top',{...options,bounds:header.getBoundingClientRect()}));
     save(header,'--mouse-top-default-background',savedHeader);set(header,'--mouse-top-default-background',image);
    }

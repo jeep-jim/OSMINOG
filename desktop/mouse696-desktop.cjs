@@ -1,0 +1,14 @@
+'use strict';
+const target=process.platform==='win32'?'windows':'linux';
+const desktop=require('./mouse696-build.cjs'),specific=require('./mouse-'+target+'-build.cjs');
+const {mac,dmg,afterSign,afterPack,...common}=desktop;
+const windows=target==='windows';
+const files=desktop.files.filter(f=>!f.endsWith('.node')&&!f.endsWith('.icns'));
+const heif=['mouse-heif-worker.cjs','mouse-heif-decode.cjs','mouse-heif-color-profile.cjs','node_modules/libheif-js/**','third-party/mouse64-heif/**'];
+module.exports={...common,appId:specific.appId,artifactName:specific.artifactName,directories:specific.directories,
+ extraMetadata:{...specific.extraMetadata,version:'6.0.96'},
+ files:[...files,'mouse-platform.node',...(windows?['mouse-windows*.cjs','!mouse-windows*.test.cjs','icons/mouse-browser.ico',...heif]:['mouse-linux*.cjs','!mouse-linux*.test.cjs'])],
+ asarUnpack:['mouse-platform.node',...(windows?heif:[])],
+ extraResources:windows?[{from:'mouse-voice-runtime',to:'mouse-voice',filter:['**/*']}]:[],
+ ...(windows?{win:specific.win,nsis:specific.nsis}:{linux:specific.linux,appImage:specific.appImage,deb:specific.deb,afterPack:specific.afterPack,executableName:specific.executableName}),
+ publish:null};
