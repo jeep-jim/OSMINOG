@@ -32,12 +32,12 @@ jobs:
           node mouse-native-build.cjs
           node mouse-icon.cjs
 
-      - name: Inspect pages and stop in-flight navigation
-        run: xvfb-run -a ./node_modules/.bin/electron mouse-devtools-native.cjs
       - name: Build installers
         run: |
           npx --no-install electron-builder --config mouse696-desktop.cjs --linux AppImage deb --x64 --publish never
           sha256sum dist-mouse-linux/Mouse-Browser-6.0.96-*
+      - name: Inspect pages and stop in-flight navigation
+        run: xvfb-run -a ./node_modules/.bin/electron mouse-devtools-native.cjs
       - name: Launch and restart
         run: xvfb-run -a python ../tools/start696.py "$PWD/dist-mouse-linux/linux-unpacked/mouse-browser"
       - uses: actions/upload-artifact@v4
