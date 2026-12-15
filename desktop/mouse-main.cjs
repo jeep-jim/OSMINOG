@@ -479,7 +479,7 @@ browser.mouseAdBlockExceptions=adBlockExceptions;browser.mouseAdBlockEnabled=()=
  app.on('child-process-gone',(_e,detail)=>log('CHILD_STOPPED '+detail.type+' '+detail.reason));
  const updateWatch=new (require('./mouse-update-watch.cjs').UpdateWatch)({updates,canCheck:()=>!privateMode?.current&&!exitController.isClosing()});if(!test)updateWatch.start();app.once('will-quit',()=>updateWatch.stop());
  await win.loadURL(entry);show();
- await win.webContents.executeJavaScript("new Promise((resolve,reject)=>{let n=0;const t=setInterval(()=>{const s=document.documentElement.dataset.mouseReady;if(s==='true'){clearInterval(t);resolve()}else if(s==='error'||++n>300){clearInterval(t);reject(Error('Mouse UI failed to start'))}},100)})");
+ await win.webContents.executeJavaScript("new Promise((resolve,reject)=>{let n=0;const t=setInterval(()=>{const s=document.documentElement.dataset.mouseReady;if(s==='true'){clearInterval(t);resolve()}else if(s==='error'||++n>300){clearInterval(t);reject(Error('Mouse UI failed to start '+(document.documentElement.dataset.startFailure||s)))}},100)})");
  log('MOUSE_READY '+app.getVersion());
  if(test&&isMac&&app.isPackaged&&app.getVersion()==='6.0.93'&&process.env.GITHUB_ACTIONS==='true'&&process.argv.includes('--mouse-693-room-capture-smoke')){await require('./native93.cjs')({app});return;}
  if(test&&isMac&&app.isPackaged&&app.getVersion()==='6.0.94'&&process.env.GITHUB_ACTIONS==='true'&&process.argv.includes('--mouse-694-room-capture-smoke')){await require('./native94.cjs')({app});return;}
