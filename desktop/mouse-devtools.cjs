@@ -59,7 +59,7 @@ function create(browser,{platform=process.platform}={}){
     d.full={...bounds};
     const parent=page.clipView||browser.win.contentView;
     if(parent!==d.parent){d.parent.removeChildView(panel);parent.addChildView(panel);d.parent=parent;}
-    const width=d.expanded?0:Math.max(1,Math.floor(bounds.width*.58));
+    const width=d.expanded?0:Math.max(1,Math.min(Math.floor(bounds.width*.58),Math.max(Math.floor(bounds.width*.36),bounds.width-360)));
     page.view.setBounds({...bounds,width:Math.max(1,width)});
     panel.setBounds({...bounds,x:bounds.x+width,width:Math.max(1,bounds.width-width)});
    }};
@@ -72,7 +72,29 @@ function create(browser,{platform=process.platform}={}){
     input(event,key,page);
    });
    wc.setDevToolsWebContents(tools);
-   wc.openDevTools({mode:'right'});tools.focus();
+   const token=require('node:crypto').randomUUID();
+   tools.on('console-message',(_e,info,legacy)=>{
+    if((info?.message??legacy)===token&&page.mouseDock===d)setImmediate(()=>{if(page.mouseDock===d)close(page,{focus:true});});
+   });
+   tools.once('destroyed',()=>{if(page.mouseDock===d)releaseDock(page);});
+   const install=()=>{
+    if(page.mouseDock!==d||tools.isDestroyed()||!tools.getURL().startsWith('devtools://'))return;
+    tools.executeJavaScript(`(()=>{
+     if(!document.body||document.getElementById('mouse-close-tools'))return;
+     const finish=()=>console.info("${token}");
+     const b=document.createElement('button');
+     b.id='mouse-close-tools';b.type='button';b.title='Закрыть инспектор (F12)';b.setAttribute('aria-label',b.title);b.textContent='×';
+     b.style.cssText='position:fixed;right:0;top:0;width:26px;height:26px;z-index:2147483647;font:20px/22px system-ui;border:0;color:inherit;background:Canvas;cursor:pointer;color:CanvasText';
+     b.onclick=finish;
+     document.addEventListener('click',e=>{
+      if(e.composedPath().some(x=>x?.classList?.contains('close-devtools'))){e.preventDefault();e.stopImmediatePropagation();finish();}
+     },true);
+     document.body.appendChild(b);
+    })()`).catch(()=>{});
+   };
+   tools.on('did-finish-load',install);
+   wc.once('devtools-opened',install);
+   wc.openDevTools({mode:'detach'});tools.focus();
   }catch(error){releaseDock(page);throw error;}
  }
  function toggle(page=selected()){

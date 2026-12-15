@@ -158,7 +158,10 @@ async function main(){
  const inspect=menu.rows.find(item=>item.id==='mouse-context-inspect');assert.ok(inspect);assert.equal(inspect.click(),true);
  await toolsReady(wc,'context action opens native tools');assert.deepEqual(inspected,[{x,y}]);
  assert.equal(other.isDevToolsOpened(),false);assert.equal(win.webContents.isDevToolsOpened(),false);
- browser.mouseDevTools.closeAll();await toolsClosed(wc,'tools close before owner change');
+ const ui=a.mouseDock.panel.webContents;
+ await until(()=>ui.executeJavaScript("!!document.getElementById('mouse-close-tools')"),'close control');
+ await ui.executeJavaScript("document.getElementById('mouse-close-tools').click()");
+ await toolsClosed(wc,'tools close before owner change');assert.equal(a.view.getBounds().width,440);
  a.navigationEpoch=(a.navigationEpoch||0)+1;assert.equal(inspect.click(),false);assert.equal(wc.isDevToolsOpened(),false);
  const original=wc.getURL();
  const load=wc.loadURL('https://devtools-fixture.example/paused').catch(e=>e.code);
