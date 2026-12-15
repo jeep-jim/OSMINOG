@@ -24,7 +24,6 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    <div id="home-access-hub-dialogue" hidden><span id="home-access-hub-dialogue-status"></span><button type="button" id="home-access-hub-stop"></button></div>
   <div id="home-access-quick" hidden>
    <button id="home-access-rights" type="button"></button>
-   <button id="home-access-telegram-open" type="button" aria-controls="home-access-options" hidden></button>
    <button id="home-access-end-dialog" type="button" hidden></button>
    <button id="home-access-mic" type="button"></button>
    <span id="home-access-clock" hidden></span>
@@ -50,15 +49,6 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
     <input type="text" id="home-access-code" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="6" placeholder="000000" aria-describedby="home-access-note home-access-disclosure">
     <button type="button" id="home-access-confirm" class="primary"></button>
    </div>
-   <section id="home-access-telegram" aria-labelledby="home-access-telegram-title" hidden>
-    <strong id="home-access-telegram-title"></strong>
-    <p id="home-access-telegram-note"></p>
-    <div class="home-select" id="home-access-telegram-picker">
-     <select id="home-access-telegram-window" autocomplete="off" aria-describedby="home-access-telegram-note" disabled></select>
-    </div>
-    <input id="home-access-telegram-topic" type="text" maxlength="240" autocomplete="off" spellcheck="false" disabled>
-    <button id="home-access-telegram-start" type="button" aria-describedby="home-access-telegram-note" disabled></button>
-   </section>
    <section id="home-access-permissions" hidden aria-labelledby="home-access-permissions-title">
     <strong id="home-access-permissions-title"></strong>
     <div id="home-access-permissions-rows"></div>
@@ -85,8 +75,8 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  // These names describe target windows; only ChatGPT can control the Home.
  const peerNames=new Map([['chatgpt.com','ChatGPT'],['claude.ai','Claude'],['gemini.google.com','Gemini'],
   ['chat.deepseek.com','DeepSeek'],['alice.yandex.ru','Алиса'],['alisa.yandex.ru','Алиса']]);
- const inspectRights=['6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83','6.0.84','6.0.85','6.0.86','6.0.87','6.0.88','6.0.89','6.0.90','6.0.91','6.0.92','6.0.93','6.0.94','6.0.98'].includes(N.version);
- const editRights=['6.0.94','6.0.98'].includes(N.version);
+ const inspectRights=['6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83','6.0.84','6.0.85','6.0.86','6.0.87','6.0.88','6.0.89','6.0.90','6.0.91','6.0.92','6.0.93','6.0.94','6.0.99'].includes(N.version);
+ const editRights=['6.0.94','6.0.99'].includes(N.version);
  const supportsSession=inspectRights||['6.0.76','6.0.77'].includes(N.version);
  const actions=supportsSession||['6.0.71','6.0.72','6.0.73','6.0.74','6.0.75'].includes(N.version);
  let clockTimer;
@@ -103,164 +93,6 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  const noLimit=()=> chatSession()&&control.checked&&unlimited.checked;
  const liveUnlimited=()=> chatSession()&&granted()&&state.unlimited===true;
  const liveTalk=()=> chatSession()&&granted()&&state.talk;
- const telegram=$('telegram'),tgShow=$('telegram-open'),tgPick=$('telegram-window'),
-  tgTopic=$('telegram-topic'),tgStart=$('telegram-start');
- const telegramLive=()=>liveTalk()?.telegram===true;
- const canChooseTelegram=()=>['6.0.81','6.0.82','6.0.83','6.0.84','6.0.85','6.0.86','6.0.87','6.0.88','6.0.89','6.0.90','6.0.91','6.0.92','6.0.93','6.0.94','6.0.98'].includes(N.version)&&chatSession()&&granted()&&!liveTalk()&&
-  state.aiId===view.aiId&&state.control===true&&state.mode==='session'&&
-  (state.unlimited===true||state.expiresAt>Date.now())&&Array.isArray(state.telegramWindows);
- // The native reader supplies the eligible windows. Choosing one never
- // implies consent to send. Native code rechecks its page and recipient.
- const messengers=N.version==='6.0.86';
- function messengerHost(row){
-  try{
-   if(typeof row?.site!=='string'||row.site.length>253)return '';
-   const host=new URL('https://'+row.site).hostname;
-   return host===row.site.toLowerCase()?host:'';
-  }catch{return '';}
- }
- const telegramRows=()=>canChooseTelegram()?state.telegramWindows.filter(row=>
-  (messengers?messengerHost(row):row?.site==='web.telegram.org')&&typeof row.id==='string'&&row.id&&row.id!==view.aiId):[];
- let tgListKey='',tgSelection='';
- const windowKey=row=>row?JSON.stringify([row.id,row.roomId||row.room,row.site]):'';
- function telegramLabel(row){
-  // The tab title can alternate with its unread count every second.
-  const title=cleanTitle(row.title);
-  if(row.site!=='web.telegram.org')return title||messengerHost(row);
-  return !title||/^(?:Telegram Web(?: [AK])?|\d+ (?:уведомлени(?:е|я|й)|notifications?))$/iu.test(title)?'Telegram Web':title;
- }
- const messengerPicker=$('telegram-picker'),messengerButton=document.createElement('button'),
-  messengerMenu=document.createElement('div');
- function messengerCaption(){
-  return t('Выберите окно мессенджера…','Choose a messenger window…');
- }
- function messengerContent(button,row){
-  if(!row){button.textContent=messengerCaption();button.title=button.textContent;return;}
-  const host=messengerHost(row),title=telegramLabel(row);
-  const icon=document.createElement('span');
-  icon.className='mouse-messenger-icon';icon.dataset.brand=host;icon.setAttribute('aria-hidden','true');
-  // Display only a small cached PNG belonging to this same tab and host.
-  // A remote favicon URL must never start a request from the trusted shell.
-  const tab=m.state.tabs?.find(tab=>tab.id===row.id);
-  try{
-   const url=new URL(tab.url),png=tab.favicon;
-   if(url.protocol==='https:'&&url.hostname===host&&!tab.loading&&!tab.privateMode&&!tab.internal&&
-      tab.siteFaviconReady!==false&&typeof png==='string'&&png.length<=65536&&
-      /^data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+/]+={0,2}$/.test(png))
-     icon.style.setProperty('--mouse-messenger-tab-icon','url("'+png+'")');
-  }catch{}
-  const text=document.createElement('span'),name=document.createElement('bdi'),meta=document.createElement('span');
-  text.className='mouse-messenger-caption';
-  name.textContent=title;
-  const room=cleanTitle(roomName(row.roomId,row.room));
-  meta.textContent=[host,room].filter(Boolean).join(' · ');meta.dir='ltr';
-  button.title=title+' · '+meta.textContent;
-  text.append(name,meta);button.replaceChildren(icon,text);
- }
- function closeMessengerList(focus=false){
-  messengerMenu.hidden=true;messengerMenu.replaceChildren();
-  messengerButton.setAttribute('aria-expanded','false');
-  if(focus)messengerButton.focus();
- }
- function openMessengerList(last=false){
-  if(!messengers||!expanded||busy||!canChooseTelegram()||current()?.key!==view.key)return;
-  const rows=telegramRows();
-  if(!rows.length)return;
-  const choices=rows.map((row,index)=>{
-   const option=document.createElement('button');
-   option.type='button';option.tabIndex=-1;
-   option.setAttribute('role','option');option.setAttribute('aria-selected',String(row.id===tgPick.value));
-   messengerContent(option,row);
-   option.addEventListener('click',()=>{
-    if(!option.isConnected||!expanded||busy||!canChooseTelegram()||current()?.key!==view.key)return;
-    const matches=telegramRows().filter(v=>v.id===row.id);
-    if(matches.length!==1||windowKey(matches[0])!==windowKey(row))return;
-    tgPick.value=row.id;
-    tgPick.dispatchEvent(new Event('change',{bubbles:true}));
-    closeMessengerList(true);
-   });
-   option.addEventListener('keydown',e=>{
-    const next={ArrowDown:index+1,ArrowUp:index-1,Home:0,End:rows.length-1}[e.key];
-    if(!Number.isInteger(next))return;
-    e.preventDefault();choices[(next+choices.length)%choices.length].focus();
-   });
-   return option;
-  });
-  messengerMenu.replaceChildren(...choices);
-  messengerMenu.hidden=false;messengerButton.setAttribute('aria-expanded','true');
-  (choices.find(v=>v.getAttribute('aria-selected')==='true')||choices[last?choices.length-1:0]).focus();
- }
- if(messengers){
-  tgPick.hidden=true;messengerPicker.dataset.messenger='true';
-  messengerButton.type='button';messengerButton.id='home-access-messenger-choose';
-  messengerButton.setAttribute('aria-haspopup','listbox');
-  messengerButton.setAttribute('aria-describedby','home-access-telegram-note');
-  messengerMenu.id='home-access-messenger-list';messengerMenu.setAttribute('role','listbox');
-  messengerButton.setAttribute('aria-controls',messengerMenu.id);
-  messengerPicker.append(messengerButton,messengerMenu);closeMessengerList();
-  messengerButton.addEventListener('click',()=>messengerMenu.hidden?openMessengerList():closeMessengerList());
-  messengerButton.addEventListener('keydown',e=>{
-   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();openMessengerList(e.key==='ArrowUp');}
-  });
-  messengerPicker.addEventListener('keydown',e=>{
-   if(e.key==='Escape'&&!messengerMenu.hidden){e.preventDefault();e.stopPropagation();closeMessengerList(true);}
-  });
-  messengerPicker.addEventListener('focusout',e=>{
-   if(!messengerMenu.hidden&&!messengerPicker.contains(e.relatedTarget))closeMessengerList();
-  });
- }
- function clearTelegram(){
-  if(messengers){closeMessengerList();messengerContent(messengerButton,null);}
-  tgSelection=tgListKey='';tgPick.replaceChildren();tgPick.value=tgTopic.value='';
-  tgTopic.disabled=tgPick.disabled=tgStart.disabled=true;
- }
- function telegramChoice(){
-  if(!expanded||busy||state.phase!=='connected'||!tgPick.value||tgTopic.value.length>240||
-     !canChooseTelegram()||current()?.key!==view.key)return false;
-  const matches=telegramRows().filter(item=>item.id===tgPick.value);
-  return matches.length===1&&windowKey(matches[0])===tgSelection;
- }
- function telegramUI(){
-  const rows=telegramRows();
-  const title=t('Автоответы в мессенджере','Messenger auto-replies');
-  tgShow.hidden=expanded||!(messengers?canChooseTelegram():rows.length);
-  tgShow.textContent=title;tgShow.disabled=!!busy;
-  telegram.hidden=!canChooseTelegram();
-  if(telegram.hidden){if(tgListKey)clearTelegram();return;}
-  $('telegram-title').textContent=title;
-  $('telegram-note').textContent=rows.length?
-   t('Mouse передаст в эту беседу ChatGPT только новые входящие сообщения из открытого личного чата. Ответы автоматически уйдут от вашего имени. Доступ к другим окнам приостановится.',
-     'Mouse will send only new incoming messages from the open private chat to this ChatGPT conversation. Replies will be sent automatically on your behalf. Access to other windows will pause.'):
-   t('Откройте личный чат в веб-мессенджере в разрешённом окне и обновите список.','Open a private chat in a shared messenger window and refresh the list.');
-  const key=JSON.stringify([rows.map(row=>[row.id,row.roomId,row.room,row.site,telegramLabel(row)]),m.locale]);
-  if(tgListKey!==key){
-   if(messengers)closeMessengerList();
-   // Never infer a recipient. The user chooses a window and the Mac checks
-   // the actual chat again before showing a separate confirmation.
-   const keep=rows.find(row=>row.id===tgPick.value&&windowKey(row)===tgSelection);
-   if(!keep)clearTelegram();
-   tgListKey=key;
-   const items=rows.map((row,i)=>({id:row.id,label:[rows.length>1?String(i+1):'',messengers?messengerHost(row):'',roomName(row.roomId,row.room),
-    telegramLabel(row)].filter(Boolean).join(' · ').replace(/[\p{Cc}\p{Cf}]/gu,' ')}));
-   fill(tgPick,[{id:'',label:messengerCaption()},...items],keep?.id||'');
-  }
-  $('telegram-picker').hidden=tgTopic.hidden=!rows.length;
-  tgPick.disabled=!!busy||!rows.length;
-  const label=t('Окно мессенджера','Messenger window');
-  tgPick.setAttribute('aria-label',label);
-  if(messengers){
-   if(!expanded||tgPick.disabled)closeMessengerList();
-   messengerButton.disabled=tgPick.disabled;
-   messengerMenu.setAttribute('aria-label',label);
-   messengerContent(messengerButton,rows.find(row=>row.id===tgPick.value));
-  }
-  tgTopic.disabled=tgPick.disabled||!tgPick.value;
-  tgTopic.placeholder=t('Тема или стиль ответа (необязательно)','Topic or reply style (optional)');
-  tgTopic.setAttribute('aria-label',tgTopic.placeholder);
-  tgStart.textContent=busy==='start-telegram'?t('Проверяем чат…','Checking chat…'):
-   rows.length?t('Проверить чат и подтвердить…','Review chat and confirm…'):t('Обновить список','Refresh list');
-  tgStart.disabled=rows.length?!telegramChoice():!!busy;
- }
  // This is a display check. The main process independently validates the live
  // webContents URL and the connector session before issuing or using a grant.
  function current(){
@@ -349,19 +181,11 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   control.checked=false;session.checked=false;timed.checked=false;unlimited.checked=false;minutes.value='5';
  }
  function clearLocal(){
-  clearTelegram();resetControl();code.value='';editing=false;
+  resetControl();code.value='';editing=false;
  }
  function place(){
   if(view.aiId)slot.before(panel);else start.append(panel);
   options.scrollTop=0;
- }
- function fill(select,items,id){
-  select.replaceChildren();
-  for(const entry of items){
-   const option=document.createElement('option');option.value=entry.id;option.textContent=entry.label;
-   select.append(option);
-  }
-  select.value=items.some(item=>item.id===id)?id:items[0]?.id||'';
  }
  function rebuildPicker(){
   picker.replaceChildren();const available=new Set(windows.map(row=>row.id));
@@ -408,16 +232,15 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   const end=$('end-dialog');
   end.hidden=!inspectRights||!liveTalk();
   end.disabled=!!busy;
-  end.textContent=telegramLive()?t('Остановить ответы','Stop replies'):t('Завершить диалог','End conversation');
+  end.textContent=t('Завершить диалог','End conversation');
   const report=$('dialog-report');
-  report.hidden=!telegramLive()&&(!inspectRights||!granted()||!!liveTalk()||!state.talkNotice);
-  const reportText=report.hidden?'':telegramLive()?cleanTitle(state.talk.site):state.talkNotice;
-  report.dataset.telegram=String(telegramLive());
+  report.hidden=(!inspectRights||!granted()||!!liveTalk()||!state.talkNotice);
+  const reportText=report.hidden?'':state.talkNotice;
   report.title=reportText;
   if(report.textContent!==reportText)report.textContent=reportText;
   $('rights').disabled=!!busy;
   $('rights').textContent=editRights?t('Изменить разрешения','Edit permissions'):t('Отключить и настроить','Disconnect and edit');
-  $('mic').hidden=!showTools||telegramLive();
+  $('mic').hidden=!showTools;
   $('mic').textContent=t('Микрофон…','Microphone…');
   $('stop').hidden=!stop;$('stop').textContent=inspectRights&&liveTalk()?t('Отключить всё','Disconnect all'):t('Стоп','Stop');
   $('stop').title=t('Отключить весь доступ к Дому','Disconnect all Home access');
@@ -481,18 +304,16 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   }
   const site=cleanTitle(talk.site),speaker='ChatGPT';
   const peer=cleanTitle(talk.peerName)||peerNames.get(site.toLowerCase())||site||t('Собеседник','Peer');
-  const turn=telegramLive()?(talk.turn==='confirm'?t('Проверка чата','Checking chat'):
-   talk.turn==='source'?speaker+t(' отвечает',' is replying'):
-   talk.turn==='peer'?t('Отправка','Sending'):t('Жду сообщения','Waiting for messages')):
+  const turn=
    talk.turn==='source'?t('Отвечает '+speaker,speaker+' is replying'):
    talk.turn==='peer'?t('Отвечает собеседник','Peer is replying'):t('Ожидание','Waiting');
   const sent=Number.isSafeInteger(talk.sent)&&talk.sent>=0?talk.sent:0;
-  $('status').textContent=telegramLive()?turn:peer+' ↔ '+speaker;
-  $('target').textContent=telegramLive()?'':' · '+turn;
+  $('status').textContent=peer+' ↔ '+speaker;
+  $('target').textContent=' · '+turn;
   $('count').hidden=false;
   $('count').textContent='↑ '+sent;
   $('count').title=t('Отправлено реплик — ','Messages sent — ')+sent;
-  toggle.title=[telegramLive()?peer:$('status').textContent,turn,$('count').title].join(' · ');
+  toggle.title=[$('status').textContent,turn,$('count').title].join(' · ');
  }
  // Reflect the native grant. The expandable sheet never issues a new grant,
  // changes a time limit or edits the underlying selection.
@@ -546,7 +367,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   const additionalPair=editRights&&state.contextPairPhase==='confirm';
   const enabling=busy==='enable',live=started()||enabling,open=granted(),pairing=state.phase==='confirm'||additionalPair,startPage=!view.aiId;
   $('head').hidden=false;switcher.hidden=false;
-  toolsUI(live);telegramUI();
+  toolsUI(live);
   const local=m.state.desktops?.items?.find(room=>room.id===m.desktopId);
   const name=roomName(live&&state.roomId||m.desktopId,live&&state.room||local?.name);
   const title=t('Показать мой Дом ИИ','Show my Home to AI');
@@ -643,15 +464,6 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   if(inspectRights&&liveTalk()){
    $('help').textContent=t('«Завершить диалог» остановит обмен и сохранит подключение. «Отключить всё» закроет доступ к Дому.','End conversation keeps the connection. Disconnect all revokes Home access.');
   }
-  if(telegramLive()){
-   const speaker='ChatGPT';
-   $('help').textContent=t('Остановка во время ответа '+speaker+' отключит доступ к Дому. «Отключить всё» закроет доступ на любом этапе.',
-     'Stopping while '+speaker+' is replying revokes Home access. Disconnect all revokes access at any time.');
-   $('control-note').textContent=state.talk.turn==='confirm'?t('Проверьте имя собеседника в запросе Mouse. Автоответы начнутся после вашего подтверждения.',
-     'Check the recipient in the Mouse prompt. Auto-replies start after your confirmation.'):
-    t('Mouse передаёт сюда новые сообщения из выбранного личного чата и автоматически отправляет ответы в мессенджере от вашего имени. Оставьте обе беседы открытыми.',
-     'Mouse brings new messages from the selected private chat here and sends replies automatically from your messenger account. Keep both chats open.');
-  }
   if(inspectRights&&started()&&!liveTalk()){
    $('disclosure').textContent='ChatGPT'+
     t(' сможет запрашивать текст страниц и ИИ-чатов в пределах выбранной области при смене сайта. Приватные окна и защищённые страницы исключены. Блокировка Mac или смена беседы закрывает доступ.',
@@ -686,10 +498,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    if(next.minutes)minutes.value=String(next.minutes);
    timed.checked=next.mode==='timed';
   }
-  // A short read hides the native window list. Preserve the local draft,
-  // but never accept a start until the Mac returns a fresh connected state.
-  state={...next,
-   ...(next.phase==='reading'&&next.telegramWindows===undefined&&next.aiId===state.aiId&&canChooseTelegram()?{telegramWindows:state.telegramWindows}:{})};
+  state={...next};
   if(started()&&!editing&&next.scope)scope=next.scope;
   if(started()&&!editing&&scope==='selected'&&Array.isArray(next.ids))chosen=new Set(next.ids);
   if(Array.isArray(next.windows)){
@@ -704,7 +513,6 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   if(next.phase!==before&&['confirm','waiting'].includes(next.phase)||next.error)expanded=true;
   if(granted()&&before!=='connected'&&before!=='reading')expanded=editRights;
   if(editRights&&next.contextPairPhase)expanded=true;
-  if(liveTalk()&&busy==='start-telegram')expanded=false;
   if(chatSession()&&next.phase==='off'&&next.notice&&!next.error)expanded=false;
   message=next.error||'';
   render();
@@ -798,20 +606,6 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   expanded=true;void request('enable',accessOptions());
  });
  if(actions){
-  tgShow.addEventListener('click',()=>{
-   if(tgShow.hidden||busy||!canChooseTelegram()||current()?.key!==view.key)return;
-   expanded=true;render();options.scrollTop=0;(messengers?messengerButton:tgPick).focus();
-  });
-  tgPick.addEventListener('change',()=>{
-   tgSelection=windowKey(telegramRows().find(row=>row.id===tgPick.value));
-   tgTopic.value='';telegramUI();
-  });
-  tgTopic.addEventListener('input',()=>{tgStart.disabled=!telegramChoice();});
-  tgStart.addEventListener('click',()=>{
-   if(!expanded||busy||current()?.key!==view?.key||!canChooseTelegram())return;
-   if(!telegramRows().length){void request('state');return;}
-   if(telegramChoice())void request('start-telegram',{id:tgPick.value,topic:tgTopic.value.trim()});
-  });
   minutes.addEventListener('input',render);timed.addEventListener('change',render);
   session.addEventListener('change',()=>{
    if(session.disabled)return;

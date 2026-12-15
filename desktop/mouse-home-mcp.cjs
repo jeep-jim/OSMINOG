@@ -87,29 +87,8 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
   const key=(n,offset)=>'w'+(Math.floor(n/100)*200+n%100+offset+1);
   const fresh=()=>key(aliases++,100);
   const tailOf=h=>h.tail ||= fresh();
-  let picked=[], telegram=[];
+  let picked=[];
   const selection=()=>picked.map(({id,title,site,room,roomId})=>({id,title,site,room,roomId}));
-  // Local shell only. Build this picker from the actual reader, including
-  // live selected-tab pins, the original room and the private-mode checks.
-  const canWatch=()=>canControl&&!direct&&phase==='connected'&&usable()&&sessionConsent()===true&&!extras?.talking?.();
-  // The owner chooses the site. A candidate has no permission to send
-  // until its direct peer and empty editor are verified in the same document.
-  const known=new Set(["web.telegram.org","webk.telegram.org","webz.telegram.org","web.wechat.com","web2.wechat.com","wx.qq.com","wx2.qq.com","wx8.qq.com","web.whatsapp.com","vk.com","www.vk.com","m.vk.com","vk.ru","www.vk.ru","m.vk.ru","web.vk.me","messenger.com","www.messenger.com","facebook.com","www.facebook.com","m.facebook.com","www.instagram.com","instagram.com","discord.com","canary.discord.com","ptb.discord.com","line.me","web.line.me","web.qq.com","im.qq.com","talk.kakao.com","web.kakao.com","web.viber.com","signal.org","app.element.io","web.snapchat.com","www.snapchat.com","app.matrix.org"]);
-  const canPick=row=>{
-    try{
-      if(!row.placed)return false;
-      const u=new URL(browser.tabs.get(row.id).view.webContents.getURL());
-      return u.hostname===row.site&&u.protocol==='https:'&&!u.username&&!u.password&&
-        (u.origin==='https://web.telegram.org'||!!require('./mouse-messenger-watch.cjs').messengerName(u.href));
-    }catch{return false;}
-  };
-  const telegramWindows=()=>canWatch()?telegram.filter(row=>reader.isCurrent(row))
-    .map(({id,title,room,site})=>({id,title,room,site})):[];
-  function telegramWindow(id){
-    if(!canWatch())return;
-    const row=telegram.find(r=>r.id===id);
-    if(row&&reader.isCurrent(row))return row;
-  }
   // Sidebar-only dialogue picker. Reuse the active reader's scope and exact
   // document pins; a title or caller-supplied id never widens that grant.
   function peerRows(){
@@ -135,7 +114,6 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
       }
     }
     if(options.scope==='selected')picked=rows;
-    if(canControl&&!direct)telegram=rows.filter(canPick).sort((a,b)=>Number(known.has(b.site))-Number(known.has(a.site)));
     count=rows.length;
     total=reader.total();
     return rows;
@@ -181,12 +159,11 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
   function refresh(){
     if(!live||!usable()||extras?.talking?.())return;
     const before=count, size=total, labels=picked.length?JSON.stringify(picked):'';
-    const oldTG=JSON.stringify(telegram);
     snapshot();
-    if(count!==before||total!==size||(labels&&labels!==JSON.stringify(picked))||oldTG!==JSON.stringify(telegram))emit();
+    if(count!==before||total!==size||(labels&&labels!==JSON.stringify(picked)))emit();
   }
   const update=next=>{phase=next;emit();};
-  const stop=()=>{end=0;phase='off';policyEpoch++;code=binding='';contextBindings.clear();contextPair=null;handles.clear();picked=[];telegram=[];};
+  const stop=()=>{end=0;phase='off';policyEpoch++;code=binding='';contextBindings.clear();contextPair=null;handles.clear();picked=[];};
   const matchesPair=input=>usable()&&typeof input==='string'&&
     (phase==='confirm'&&!!code&&input===code||phase==='connected'&&pendingContext()?.phase==='confirm'&&input===contextPair.code);
   const confirm=input=>{
@@ -212,7 +189,7 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
     options={...next.options,ids:Array.isArray(next.options.ids)?[...next.options.ids]:[]};
     reader=replacement;extras=next.extras;
     canControl=allowed;controls=replacementControls;policyEpoch++;contextPair=null;
-    handles.clear();picked=[];telegram=[];count=rows.length;
+    handles.clear();picked=[];count=rows.length;
     snapshot();
     return status();
   }
@@ -439,6 +416,6 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
       ...(reply.preview?{preview:reply.preview}:{})};
   }
   return Object.freeze({run,confirm,matchesPair,pairing,hasBinding,canPairContext,beginContext,cancelContext,confirmContext,
-    reconfigure,stop,usable,status,refresh,selection,invoke,telegramWindows,telegramWindow,peerWindows,peerWindow,localOnly});
+    reconfigure,stop,usable,status,refresh,selection,invoke,peerWindows,peerWindow,localOnly});
 }
 module.exports={grant,connectionFailure};

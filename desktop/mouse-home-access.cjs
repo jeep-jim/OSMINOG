@@ -192,7 +192,6 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     if(['connected','reading'].includes(status.phase))active.lease.start();
     const talk=active.talk?.status();
     return {...status,...active.lease.state(),...(talk?{talk}:active.talkNotice?{talkNotice:active.talkNotice}:{}),
-      ...(active.talk&&!talk&&active.lease.allows('send')&&status.phase==='connected'?{telegramWindows:access.telegramWindows()}:{}),
       ...(options.scope==='selected'&&access.selection?{selectedWindows:access.selection()}:{}),
       aiId:options.aiId,ids:options.ids,scope:options.scope,room,
       roomId:active.scopeRoom||active.source.room,control:options.control,shell:options.shell===true};
@@ -279,8 +278,6 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
         if(active!==item)return;
         const reason={
           manual:t('Диалог завершён','Conversation ended'),
-          cancelled:t('Автоответы не включены','Auto-replies cancelled'),
-          unavailable:t('Откройте личный чат в мессенджере на последнем сообщении и очистите поля ввода','Open a private chat in the messenger at its latest message and clear both editors'),
           stopped:t('Собеседник попросил остановиться','The other person asked to stop'),
           review:t('Нужен ваш ответ. Проверьте сообщения','Your reply is needed. Check the messages'),
           limit:t('Слишком много сообщений подряд. Проверьте переписку','Too many messages in quick succession. Check the chat'),
@@ -346,7 +343,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
       const indicate=require('./mouse-home-indicator.cjs').createIndicator({electron,win,browser,signal:item.abort.signal});
       item.access=grant({browser,options:item.options,valid,emit,live:true,approve,extras,indicate,
         progress:progress.record,
-        localOnly:()=>item.talk?.status()?.telegram===true,sessionConsent:()=>item.lease.allows('send')});}
+        sessionConsent:()=>item.lease.allows('send')});}
     catch{
       active=null;item.abort.abort();
       progress.record({action:'access',phase:'error'});
@@ -477,19 +474,6 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
       'Use the Mouse connector in a ChatGPT conversation in window 13.':
       'Используйте коннектор Mouse в беседе ChatGPT в 13-м окне.'};
     if(!configured())return {phase:'off'};
-    if(action==='start-telegram'){
-      // This is a trusted panel action. No MCP command, AI output or page
-      // can switch on automatic replies or nominate a new recipient.
-      if(!active?.talk||active.options.aiId!==options.aiId||active.talk.active())return state();
-      const item=active;
-      const row=item.access.telegramWindow(options.id);
-      item.talkNotice='';
-      if(!row||!item.talk.startTelegram(row,options.topic??'')){
-        item.talkNotice=item.t('Проверьте окно мессенджера, тему и разрешение на управление.','Check the messenger chat, topic and control consent.');
-        emit();
-      }
-      return state();
-    }
     if(action==='stop-talk'){
       if(!active?.talk||active.options.aiId!==options.aiId)return {phase:'off'};
       active.talk.stopConversation();
