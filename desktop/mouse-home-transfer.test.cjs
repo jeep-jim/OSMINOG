@@ -4,15 +4,20 @@ const assert=require('node:assert/strict');
 const {createControls,ControlError}=require('./mouse-home-controls.cjs');
 const {createSession}=require('./mouse-home-session.cjs');
 const {createExtras}=require('./mouse-home-extras.cjs');
+const {createFixture}=require('./test-support/mouse-home-transfer-fixture.cjs');
 
 // All origins are served by a local fixture. No login, network request,
 // external personal message or access to a user's clipboard occurs here.
-const opt={skip:!process.env.PLAYWRIGHT_EXECUTABLE};
+const opt={skip:!process.env.PLAYWRIGHT_EXECUTABLE,timeout:90000};
+let fixtureSequence=0;
 async function scenario(t){
  const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
- const host=await chromium.launch({executablePath:process.env.PLAYWRIGHT_EXECUTABLE,headless:true});
- t.after(()=>host.close());
  const browser={tabs:new Map(),mouseDesktops:{bank:{items:[]}}},abort=new AbortController();
+ const ordinal=++fixtureSequence,lifecycle=createFixture({abort:()=>abort.abort(),
+   emit:event=>console.log('MOUSE_TRANSFER_FIXTURE '+JSON.stringify({fixture:ordinal,...event}))});
+ t.after(()=>lifecycle.close(),{timeout:25000});
+ t.signal.addEventListener('abort',()=>lifecycle.cancel(),{once:true});
+ const host=await lifecycle.launch(chromium,process.env.PLAYWRIGHT_EXECUTABLE);
  const lease=createSession({control:true,mode:'session'});lease.start();
  const prompts=[],events=[];
  const electron={clipboard:{writeText:v=>events.push(v),readImage(){throw Error('no native reads');}}};
@@ -20,16 +25,18 @@ async function scenario(t){
  const state={prompts,events,browser,abort};
  const controls=createControls({extras,resolve:row=>lease.valid()&&!abort.signal.aborted&&browser.tabs.get(row.id)?.view.webContents,
    approve:async details=>{prompts.push(details);await state.onApprove?.(details);return !state.deny&&lease.allows(details.action);}});
- const ctx=await host.newContext();
+ const ctx=lifecycle.wrap(await lifecycle.run('context-create',()=>host.newContext()),'context',['newPage','newCDPSession']);
  async function tab(address,body,resources={}){
-  const page=await ctx.newPage();
+   const ordinal=browser.tabs.size+1;
+   const page=lifecycle.wrap(await ctx.newPage(),'page-'+ordinal,
+     ['route','goto','evaluate','screenshot','bringToFront','waitForFunction','close']);
   await page.route('**/*',r=>{
     const resource=resources[r.request().url()];
     return r.fulfill(resource?{contentType:'image/png',body:resource}:Buffer.isBuffer(body)?{contentType:'image/png',body}:
       {contentType:'text/html; charset=utf-8',body:'<!doctype html><title>Test</title><body>'+body});
   });
   await page.goto(address);
-  const cdp=await ctx.newCDPSession(page);
+   const cdp=lifecycle.wrap(await ctx.newCDPSession(page),'cdp-'+ordinal,['send']);
   const {frameTree}=await cdp.send('Page.getFrameTree');
   const {executionContextId}=await cdp.send('Page.createIsolatedWorld',{frameId:frameTree.frame.id,worldName:'transfer-test'});
   const row={id:'tab-'+browser.tabs.size,site:new URL(address).hostname,title:'Test'};
