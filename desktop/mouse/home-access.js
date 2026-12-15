@@ -2,7 +2,7 @@
 // This controller belongs only to Mouse's trusted desktop shell. A website
 // cannot enable access or read the local picker. Native code verifies each grant.
 globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
- if(N.platform!=='darwin'||typeof N.homeAccess!=='function'||typeof N.onHomeAccess!=='function')return;
+ if(!['darwin','win32'].includes(N.platform)||typeof N.homeAccess!=='function'||typeof N.onHomeAccess!=='function')return;
  const slot=document.querySelector('#ai-slot'),start=slot.querySelector('.empty');
  const panel=document.createElement('section');
  panel.id='home-access';panel.hidden=true;panel.setAttribute('data-mouse-literal-text','');
@@ -85,8 +85,8 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  // These names describe target windows; only ChatGPT can control the Home.
  const peerNames=new Map([['chatgpt.com','ChatGPT'],['claude.ai','Claude'],['gemini.google.com','Gemini'],
   ['chat.deepseek.com','DeepSeek'],['alice.yandex.ru','Алиса'],['alisa.yandex.ru','Алиса']]);
- const inspectRights=['6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83','6.0.84','6.0.85','6.0.86','6.0.87','6.0.88','6.0.89','6.0.90','6.0.91','6.0.92','6.0.93','6.0.94'].includes(N.version);
- const editRights=N.version==='6.0.94';
+ const inspectRights=['6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83','6.0.84','6.0.85','6.0.86','6.0.87','6.0.88','6.0.89','6.0.90','6.0.91','6.0.92','6.0.93','6.0.94','6.0.95'].includes(N.version);
+ const editRights=['6.0.94','6.0.95'].includes(N.version);
  const supportsSession=inspectRights||['6.0.76','6.0.77'].includes(N.version);
  const actions=supportsSession||['6.0.71','6.0.72','6.0.73','6.0.74','6.0.75'].includes(N.version);
  let clockTimer;
@@ -106,7 +106,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  const telegram=$('telegram'),tgShow=$('telegram-open'),tgPick=$('telegram-window'),
   tgTopic=$('telegram-topic'),tgStart=$('telegram-start');
  const telegramLive=()=>liveTalk()?.telegram===true;
- const canChooseTelegram=()=>['6.0.81','6.0.82','6.0.83','6.0.84','6.0.85','6.0.86','6.0.87','6.0.88','6.0.89','6.0.90','6.0.91','6.0.92','6.0.93','6.0.94'].includes(N.version)&&chatSession()&&granted()&&!liveTalk()&&
+ const canChooseTelegram=()=>['6.0.81','6.0.82','6.0.83','6.0.84','6.0.85','6.0.86','6.0.87','6.0.88','6.0.89','6.0.90','6.0.91','6.0.92','6.0.93','6.0.94','6.0.95'].includes(N.version)&&chatSession()&&granted()&&!liveTalk()&&
   state.aiId===view.aiId&&state.control===true&&state.mode==='session'&&
   (state.unlimited===true||state.expiresAt>Date.now())&&Array.isArray(state.telegramWindows);
  // The native reader supplies the eligible windows. Choosing one never
