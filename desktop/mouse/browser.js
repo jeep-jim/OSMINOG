@@ -60,7 +60,7 @@
   else{await placeHomeTab(id,target.pane);applySide();}
   roomTabsUI?.sync();
  }
- function reconcile(fill=false){if(m.classicTabId&&!tab(m.classicTabId)){m.viewRequest=(m.viewRequest||0)+1;m.classicTabId='';if(m.focusPane==='p0'){m.focusPane='';void N.window('pane-restore').catch(e=>setStatus(e.message));}}m.tabOrder=m.tabOrder.filter(id=>tab(id));for(const [url,id]of Object.entries(m.aiSessions))if(!tab(id))delete m.aiSessions[url];if(m.aiId&&!tab(m.aiId))m.aiId='';m.aiPreviewId=m.state.tabs.find(t=>t.previewOf===m.aiId&&t.lane==='side')?.id||'';const ids=L.leaves(m.tree);for(const pane of Object.keys(m.slots))if(!ids.includes(pane))delete m.slots[pane];if(!ids.includes(m.active))m.active=ids[0];const used=new Set();for(const id of ids){if(!tab(m.slots[id])||tab(m.slots[id]).lane==='side'||used.has(m.slots[id]))m.slots[id]='';else used.add(m.slots[id])}if(fill)for(const t of mainTabs()){if(used.has(t.id))continue;const id=ids.find(p=>!m.slots[p]&&!Object.hasOwn(L.pins(m),p));if(!id)break;m.slots[id]=t.id;used.add(t.id)}m.pinnedPanes=L.pins(m);}
+ function reconcile(fill=false){if(m.classicTabId&&!tab(m.classicTabId)&&!classicClosePending){m.viewRequest=(m.viewRequest||0)+1;m.classicTabId='';if(m.focusPane==='p0'){m.focusPane='';void N.window('pane-restore').catch(e=>setStatus(e.message));}}m.tabOrder=m.tabOrder.filter(id=>tab(id));for(const [url,id]of Object.entries(m.aiSessions))if(!tab(id))delete m.aiSessions[url];if(m.aiId&&!tab(m.aiId))m.aiId='';m.aiPreviewId=m.state.tabs.find(t=>t.previewOf===m.aiId&&t.lane==='side')?.id||'';const ids=L.leaves(m.tree);for(const pane of Object.keys(m.slots))if(!ids.includes(pane))delete m.slots[pane];if(!ids.includes(m.active))m.active=ids[0];const used=new Set();for(const id of ids){if(!tab(m.slots[id])||tab(m.slots[id]).lane==='side'||used.has(m.slots[id]))m.slots[id]='';else used.add(m.slots[id])}if(fill)for(const t of mainTabs()){if(used.has(t.id))continue;const id=ids.find(p=>!m.slots[p]&&!Object.hasOwn(L.pins(m),p));if(!id)break;m.slots[id]=t.id;used.add(t.id)}m.pinnedPanes=L.pins(m);}
  function placementPane(preferred=m.active,id=''){const ids=L.leaves(m.tree),pins=L.pins(m),placed=id&&ids.find(p=>m.slots[p]===id);if(placed)return placed;if(ids.includes(preferred)&&!Object.hasOwn(pins,preferred))return preferred;const free=ids.find(p=>!Object.hasOwn(pins,p)&&!m.slots[p])||ids.find(p=>!Object.hasOwn(pins,p));if(!free)throw Error('Все окна закреплены. Открепите окно, чтобы открыть здесь другую вкладку.');return free;}
  function setActive(id){if(id==='p0'||m.classicTabId)return;if(m.switching||m.active===id)return;if(m.focusPane&&m.focusPane!==id){m.focusPane=id;m.active=id;renderTree();return}m.active=id;document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('active',p.dataset.pane===id));renderTabs();syncPaneLabels();save()}
  const iconCache=new Map();
@@ -199,9 +199,32 @@
   if(m.privateMode&&result&&!result.cancelled&&!Object.keys(m.pinnedPanes).length)await N.leaveEmptyPrivate();
   return result;
  }
- async function closeTab(id){return afterClose(await N.browser('close',{id}));}
+ let classicClosePending=false;
+ async function closeTab(id){
+  if(!m.classicTabId||id!==m.classicTabId)return afterClose(await N.browser('close',{id}));
+  if(classicClosePending)return;
+  classicClosePending=true;
+  const desk=m.desktopId,epoch=m.state.snapshot?.epoch;
+  const ordered=MouseTabOrder.headerTabs(m,L,mainTabs(),!!roomTabsUI).tabs.map(t=>t.id);
+  if(!ordered.includes(id))ordered.push(id);
+  const at=ordered.indexOf(id),candidates=[...ordered.slice(0,at).reverse(),...ordered.slice(at+1),...mainTabs().map(t=>t.id).filter(key=>key!==id&&!ordered.includes(key))];
+  const request=m.viewRequest=(m.viewRequest||0)+1;
+  try{
+   const result=await N.browser('close',{id});
+   if(!result||result.cancelled)return result;
+   await afterClose(result);
+   const current=()=>m.desktopId===desk&&m.state.snapshot?.epoch===epoch&&!m.switching&&m.viewRequest===request&&(m.classicTabId===id||!m.classicTabId);
+   if(!current())return result;
+   const next=await N.browser('state');
+   if(!current()||!stateReceiver.refresh(next,desk)||tab(id))return result;
+   const successor=candidates.find(key=>tab(key)&&tab(key).lane!=='side')||mainTabs()[0]?.id;
+   if(successor){m.classicTabId=successor;reconcile();renderTree();applySide();save();}
+   else if(!m.privateMode){await openPage('mouse://start','p0');}
+   return result;
+  }finally{classicClosePending=false;}
+ }
  async function removePane(id){
-  if(id==='p0'){const page=m.classicTabId;if(page&&(await closeTab(page))?.cancelled)return;return returnToGrid();}
+  if(id==='p0'){const page=m.classicTabId;if(page)return closeTab(page);return;}
   const page=m.slots[id];
   const removedLayout=()=>{const tree=L.remove(m.tree,id)||m.tree,slots={...m.slots};delete slots[id];L.assertPins(m,{tree,slots});return{tree,slots,active:L.leaves(tree).includes(m.active)?m.active:L.leaves(tree)[0]};};
   if(page&&tab(page))return mutateDesktopTabs('close-tab',{id:page},removedLayout);
