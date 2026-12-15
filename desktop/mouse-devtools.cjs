@@ -89,7 +89,7 @@ function create(browser,{platform=process.platform}={}){
      document.addEventListener('click',e=>{
       if(e.composedPath().some(x=>x?.classList?.contains('close-devtools'))){e.preventDefault();e.stopImmediatePropagation();finish();}
      },true);
-     document.body.appendChild(b);
+     document.documentElement.appendChild(b);
     })()`).catch(()=>{});
    };
    tools.on('did-finish-load',install);

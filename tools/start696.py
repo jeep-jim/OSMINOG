@@ -42,6 +42,19 @@ with tempfile.TemporaryDirectory() as root:
                 if 'MOUSE_READY 6.0.96' in data:
                     time.sleep(4)
                     if p.poll()!=None: raise RuntimeError('Mouse exited')
+                    if attempt:
+                        with sync_playwright() as pw:
+                            browser=pw.chromium.connect_over_cdp('http://127.0.0.1:'+str(port),timeout=10000)
+                            page=next(t for c in browser.contexts for t in c.pages if t.url.startswith('file:') and t.url.endswith('/mouse/index.html'))
+                            page.wait_for_function("!!document.querySelector('#flash-button svg[data-mingcute=flash]')",timeout=15000)
+                            for _ in range(3):
+                                page.evaluate("document.getElementById('theme-button').click()")
+                                page.wait_for_timeout(700)
+                                state=page.evaluate("({...document.documentElement.dataset})")
+                                if state.get('glassTop')=='true' and state.get('glassBottom')=='true':
+                                    print('MOUSE96_GLASS_FLASH_PASS',state.get('platform'),state.get('nativeGlass'),state.get('softwareGlass'))
+                                    break
+                            else: raise RuntimeError('Glass did not activate '+str(state))
                     print('startup pass',attempt)
                     break
                 time.sleep(1)

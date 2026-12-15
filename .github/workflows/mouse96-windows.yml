@@ -58,6 +58,7 @@ jobs:
           npx --no-install electron-builder --config mouse696-desktop.cjs --win nsis --x64 --publish never
           sha256sum dist-mouse-windows/Mouse-Browser-6.0.96-*
       - run: python -m pip install playwright==1.56.0
+      - run: node node_modules/electron/cli.js mouse-devtools-native.cjs
       - name: Launch and restart
         run: python ../tools/start696.py "dist-mouse-windows/win-unpacked/Mouse Browser.exe"
       - uses: actions/upload-artifact@v4

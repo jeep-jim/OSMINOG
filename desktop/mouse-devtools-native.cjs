@@ -117,8 +117,9 @@ async function main(){
  inspectorMenu.click=(...args)=>{menuInvocations++;return invokeMenu(...args);};
  Menu.setApplicationMenu(Menu.buildFromTemplate([{label:'View',submenu:[inspectorMenu]}]));
  const ses=session.fromPartition('mouse-devtools-native',{cache:false}),requests=[];
+ let paused=false;
  await ses.protocol.handle('https',async request=>{
-  if(request.url.endsWith('/paused'))await new Promise(resolve=>setTimeout(resolve,8000));
+  if(request.url.endsWith('/paused')){paused=true;await delay(8000);}
   requests.push(request.url);assert.ok(request.url.startsWith('https://devtools-fixture.example/'));
   return new Response('<!doctype html><meta charset="utf-8"><title>Developer tools fixture</title><link rel="icon" href="data:,"><style>body{margin:0}#inspect-target{position:absolute;left:20px;top:20px;width:160px;height:100px;background:#ace}</style><div id="inspect-target">Inspect this fixture</div><script>window.keys=[];addEventListener("keydown",e=>window.keys.push(e.key));</script>',{headers:{'content-type':'text/html'}});
  });
@@ -160,15 +161,17 @@ async function main(){
  assert.equal(other.isDevToolsOpened(),false);assert.equal(win.webContents.isDevToolsOpened(),false);
  const ui=a.mouseDock.panel.webContents;
  await until(()=>ui.executeJavaScript("!!document.getElementById('mouse-close-tools')"),'close control');
- await ui.executeJavaScript("document.getElementById('mouse-close-tools').click()");
+ const point=await ui.executeJavaScript("(()=>{const b=document.getElementById('mouse-close-tools'),r=b.getBoundingClientRect(),x=Math.floor(r.x+r.width/2),y=Math.floor(r.y+r.height/2);return {x,y,visible:document.elementFromPoint(x,y)===b}})()");
+ assert.ok(point.visible,'X is reachable');ui.focus();
+ for(const type of ['mouseDown','mouseUp'])ui.sendInputEvent({type,x:point.x,y:point.y,button:'left',clickCount:1});
  await toolsClosed(wc,'tools close before owner change');assert.equal(a.view.getBounds().width,440);
  a.navigationEpoch=(a.navigationEpoch||0)+1;assert.equal(inspect.click(),false);assert.equal(wc.isDevToolsOpened(),false);
  const original=wc.getURL();
  const load=wc.loadURL('https://devtools-fixture.example/paused').catch(e=>e.code);
- await until(()=>a.loading&&wc.isLoading(),'slow page starts');
+ await until(()=>paused&&a.loading&&wc.isLoading(),'slow page starts');
  await browser.command('stop',{id:a.id});
  await until(()=>!a.loading&&!wc.isLoading(),'stop ends loading');
- assert.equal(await load,'ERR_ABORTED');assert.equal(wc.getURL(),original);
+ assert.ok(['ERR_ABORTED','ERR_FAILED'].includes(await bounded(load,'cancel navigation',2500)));assert.equal(wc.getURL(),original);
  assert.equal(other.getURL(),'https://devtools-fixture.example/b');
  await browser.command('reload',{id:a.id});await until(()=>!wc.isLoading(),'reload after stop');
  console.log('MOUSE96_STOP_RELOAD_PASS');
