@@ -9,18 +9,32 @@ const {installShell}=require('./mouse-devtools.cjs');
 const profile=fs.mkdtempSync(path.join(os.tmpdir(),'mouse-devtools-native-'));
 app.setPath('userData',profile);app.commandLine.appendSwitch('disable-background-networking');
 app.commandLine.appendSwitch('host-resolver-rules','MAP * ~NOTFOUND');app.disableHardwareAcceleration();
-let win,browser,keys,finished=false;
+let win,browser,keys,finished=false,stage='startup';
+function focusState(){
+ const state={stage,platform:process.platform,electron:process.versions.electron};
+ try{
+  state.windowFocused=!!win&&!win.isDestroyed()&&win.isFocused();
+  state.pages=[...(browser?.tabs.values()||[])].map((page,index)=>{
+   const wc=page.view.webContents;if(wc.isDestroyed())return {index,destroyed:true};
+   const tools=wc.devToolsWebContents;
+   return {index,pageFocused:wc.isFocused(),toolsOpened:wc.isDevToolsOpened(),toolsFocused:wc.isDevToolsFocused(),
+    toolsContentsFocused:!!tools&&!tools.isDestroyed()&&tools.isFocused(),toolsOwnerIsMain:!!tools&&BrowserWindow.fromWebContents(tools)===win};
+  });
+ }catch{state.unavailable=true;}
+ return state;
+}
 function finish(code,error){
  if(finished)return;finished=true;clearTimeout(watchdog);
- if(error)console.error('MOUSE_DEVTOOLS_NATIVE_FAILED',error.stack||error);
+ if(error){console.error('MOUSE_DEVTOOLS_NATIVE_STATE',JSON.stringify(focusState()));console.error('MOUSE_DEVTOOLS_NATIVE_FAILED',error.stack||error);}
  try{keys?.dispose();browser?.dispose();if(win&&!win.isDestroyed())win.destroy();}catch{}
  app.exit(code);
 }
 const watchdog=setTimeout(()=>finish(1,Error('Native developer tools fixture timed out')),90000);
 app.on('window-all-closed',()=>{});app.once('quit',()=>{try{fs.rmSync(profile,{recursive:true,force:true});}catch{}});
 process.on('uncaughtException',error=>finish(1,error));process.on('unhandledRejection',error=>finish(1,error));
-async function until(check,label,ms=15000){const start=Date.now();while(Date.now()-start<ms){if(await check())return;await delay(50);}throw Error('Timed out: '+label);}
+async function until(check,label,ms=15000){stage=label;const start=Date.now();while(Date.now()-start<ms){if(await check())return;await delay(50);}throw Error('Timed out: '+label);}
 async function toolsReady(wc,label){await until(()=>wc.isDevToolsOpened()&&wc.devToolsWebContents?.listenerCount('before-input-event')>0,label);}
+async function toolsFocused(wc,label){await until(()=>{const tools=wc.devToolsWebContents;return !!tools&&!tools.isDestroyed()&&wc.isDevToolsFocused()&&tools.isFocused();},label);}
 async function toolsClosed(wc,label){await until(()=>!wc.isDevToolsOpened()&&!wc.devToolsWebContents,label);}
 async function focusPage(wc,label){win.focus();wc.focus();await until(()=>win.isFocused()&&wc.isFocused(),label);}
 function key(wc,keyCode='F12',modifiers=[]){wc.sendInputEvent({type:'keyDown',keyCode,modifiers});if(!wc.isDestroyed())wc.sendInputEvent({type:'keyUp',keyCode,modifiers});}
@@ -42,9 +56,13 @@ async function main(){
  keys=installShell({win,getBrowser:()=>browser});win.show();
  const wc=a.view.webContents,other=b.view.webContents;await focusPage(wc,'focus page before F12');key(wc);
  await toolsReady(wc,'page F12 opens native tools');
+ // The initial native open activates the detached inspector. Calling its
+ // WebContents.focus() on macOS reactivates the inherited inspected-page
+ // owner window instead (Electron 44.5.0 WebContents::Focus/DevToolsOpened).
+ await toolsFocused(wc,'initial detached tools focus');
  assert.equal(other.isDevToolsOpened(),false);assert.equal(win.webContents.isDevToolsOpened(),false);
  assert.deepEqual(await wc.executeJavaScript('window.keys'),[]);
- wc.devToolsWebContents.focus();await until(()=>wc.isDevToolsFocused(),'focus detached tools before F12');key(wc.devToolsWebContents);
+ await toolsFocused(wc,'focus detached tools before F12');key(wc.devToolsWebContents);
  await toolsClosed(wc,'F12 from detached tools closes them');
  await focusPage(win.webContents,'focus shell before F12');await win.webContents.executeJavaScript('document.querySelector("#address").focus()');key(win.webContents);
  await toolsReady(wc,'F12 from shell address opens selected page');assert.equal(win.webContents.isDevToolsOpened(),false);

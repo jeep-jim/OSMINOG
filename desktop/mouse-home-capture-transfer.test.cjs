@@ -140,7 +140,10 @@ async function fixture(t){
 
 test('94 approved editor crop and annotation paste the exported pixels; a fresh copy invalidates old paste handles',opt,async t=>{
  const f=await fixture(t);assert.doesNotMatch(await f.destination.list(),/Вставить PNG/);
- await f.open();assert.equal(f.browser.mouseCanCaptureRoom(),false);await f.region('[0,0,50,50]');
+ // Keep the installed smoke's quarter-pixel margin and full precision. This
+ // used to fail in controls.perform before reaching the real editor.
+ const region=JSON.stringify([0,0,120.25/240*100,80.25/160*100]);
+ await f.open();assert.equal(f.browser.mouseCanCaptureRoom(),false);await f.region(region);
  await f.source.act(/ · type · Mouse · Скриншотер · JSON/,JSON.stringify({tool:'rect',points:[[10,10],[90,90]],color:'#ff0000',width:4}));
  const copied=await f.copy();assert.match(copied.text,/PNG 120×80/);assert.doesNotMatch(copied.text,/base64|data:image/);
  assert.equal(Object.hasOwn(copied,'captureTransfer'),false);assert.doesNotMatch(copied.text,/homeSource|ticket/);
@@ -158,6 +161,26 @@ test('94 approved editor crop and annotation paste the exported pixels; a fresh 
  assert.match(await f.destination.list(),/Вставить PNG 120×80/,'A completed immutable copy survives closing its editor');
  assert.equal(f.clipboardReads,0);assert.deepEqual(f.nativeReads,['source']);
  assert.equal(f.approvals.filter(action=>action==='native_clipboard').length,2);
+ assert.deepEqual(f.errors,[]);
+});
+
+test('94 full-precision room crop and editor drawing retain approved numeric coordinates and pixels',opt,async t=>{
+ const f=await fixture(t),region=JSON.stringify([0,0,(128+1/3)/240*100,(96+1/3)/160*100]);
+ const room=await f.source.act(/ · type · Mouse · Снимок области комнаты · /,region);
+ assert.match(room.text,/PNG 129×97/);
+ await f.open();await f.region(region);
+ const target=await f.shellPage.evaluate(()=>editor.homeTarget());
+ assert.deepEqual([target.width,target.height],[128,96]);
+ const draw=JSON.stringify({tool:'line',points:[[100/6,100*5/12],[100*5/6,100*5/12]],color:'#ee364b',width:4});
+ await f.source.act(/ · type · Mouse · Скриншотер · JSON/,draw);
+ const copied=await f.copy();assert.match(copied.text,/PNG 128×96/);
+ const pasted=await f.paste();
+ assert.deepEqual([pasted.width,pasted.height],[128,96]);
+ assert.deepEqual(pasted.pixels,[[18,52,86,255],[18,52,86,255],[238,54,75,255]]);
+ assert.deepEqual(Buffer.from(pasted.base64,'base64'),Buffer.from(copied.preview.data,'base64'));
+ assert.equal(f.tasks.find(task=>task.id==='capture:region').value,region);
+ assert.equal(f.tasks.find(task=>task.id==='capture:draw').value,draw);
+ assert.equal(f.clipboardReads,0);assert.deepEqual(f.nativeReads,['source','source']);
  assert.deepEqual(f.errors,[]);
 });
 

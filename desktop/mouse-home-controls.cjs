@@ -1266,6 +1266,19 @@ function createControls({resolve,approve,extras,roomCapture}) {
        !r[2]||!r[3]||r[0]+r[2]>100||r[1]+r[3]>100)reject(DENIED);
     return r;
   }
+  function secretInput(item,value){
+    // Native capture geometry may contain long fractional digit sequences.
+    // Validate its schema first, then scan only its text for secrets. Preserve
+    // the original value for consent and execution; page input stays unchanged.
+    if(item.capture&&item.region||item.role==='crop'){crop(value);return '';}
+    if(item.extra!==true||item.action!=='apply_setting'||!['capture:region','capture:draw'].includes(item.target))return value;
+    try{
+      require('./mouse/home-shell.js').request(item.target,value);
+      // Retain every original string, including duplicate JSON keys whose
+      // earlier values would disappear after parsing the complete object.
+      return (value.match(/"(?:\\.|[^"\\])*"/g)||[]).map(token=>JSON.parse(token)).join('\n');
+    }catch{reject(DENIED);}
+  }
   function pointer(value,role){
     let parsed;try{parsed=JSON.parse(value);}catch{reject(DENIED);}
     const points=role==='canvasDrag'?parsed:[parsed];
@@ -1617,7 +1630,7 @@ function createControls({resolve,approve,extras,roomCapture}) {
         const multiline=item.composer&&item.role==='composer-input'||item.extra&&item.textPolicy==='note';
         const max=multiline?20000:800;
         if (action==='click' && value || action==='type' && (!value.trim() || value.length>max ||
-            UNSAFE.test(multiline?value.replace(/[\r\n\t]/g,''):value) || !multiline&&PROTECTED.test(value) || SECRET.test(value))) reject(DENIED);
+            UNSAFE.test(multiline?value.replace(/[\r\n\t]/g,''):value) || !multiline&&PROTECTED.test(value) || SECRET.test(secretInput(item,value)))) reject(DENIED);
       } else if (action==='scroll') {
         if (target && value) reject(DENIED);
         value=value||target;

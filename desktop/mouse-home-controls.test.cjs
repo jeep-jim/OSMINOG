@@ -21,7 +21,7 @@ function fixture(extras) {
       assert.equal(world,1488);assert.equal(gesture,false);
       const op=JSON.parse(code.slice(code.lastIndexOf(')({')+2,-1));
       state.scripts.push(op.command);
-      if (op.command==='list') return [
+      if (op.command==='list') return state.rows||[
         {kind:'click',caption:'Next'}, {kind:'type',caption:'Сообщение'},
         {kind:'click',caption:'Password'}, {kind:'click',caption:'Secret',href:'javascript:alert()'},
         {kind:'click',caption:'Card',href:'https://example.org/?token=private'},
@@ -38,6 +38,99 @@ function fixture(extras) {
   const list=()=>controls.list(row),act=args=>controls.perform(row,args);
   return {row,state,wc,controls,list,act};
 }
+
+function captureInputs() {
+  const commands=require('./mouse/home-shell.js'),prepared=[],performed=[];
+  const items=commands.catalogue.filter(item=>['capture:region','capture:draw'].includes(item.id));
+  const f=fixture({
+    list:()=>items.map(item=>({...item,target:item.id,description:'Mouse · '+item.label})),
+    prepare:(_wc,item,value)=>{prepared.push({target:item.target,value});return commands.request(item.target,value).value;},
+    perform:async(_row,_wc,op,valid)=>{assert.equal(valid(),true);performed.push(op);return 'applied';},
+    deadline:()=>Infinity,record(){}
+  });
+  const target=async id=>{
+    const caption='Mouse · '+items.find(item=>item.id===id).label;
+    const line=(await f.list()).split('\n').find(line=>line.endsWith(' · '+caption));
+    assert.ok(line);return line.split(' · ')[0];
+  };
+  return Object.assign(f,{prepared,performed,target,
+    input:async(id,value)=>f.act({action:'type',target:await target(id),value})});
+}
+
+test('capture coordinates retain full floating-point precision through approval and dispatch',async()=>{
+  const f=captureInputs();
+  // The installed fixture computes these percentages from a quarter-pixel
+  // crop margin. Decimal digits are coordinates, not card-number text.
+  const x=128.25/1040*100,y=96.25/760*100;
+  const region=JSON.stringify([0,0,x,y]);
+  const draw=JSON.stringify({tool:'line',points:[[x,y],[90-x,90-y]],color:'#ff0000',width:4});
+  for(const [id,value] of [['capture:region',region],['capture:draw',draw]]){
+    const handle=await f.target(id);
+    assert.equal(await f.act({action:'type',target:handle,value}),'applied');
+    assert.deepEqual(f.prepared.at(-1),{target:id,value});
+    assert.deepEqual(f.performed.at(-1),{action:'apply_setting',target:id,value});
+    assert.equal(f.state.prompts.at(-1).action,'apply_setting');
+    assert.equal(f.state.prompts.at(-1).value,value);
+    await assert.rejects(f.act({action:'type',target:handle,value}),ControlError);
+  }
+  assert.equal(f.state.prompts.length,2);assert.equal(f.performed.length,2);
+  // The exception belongs only to validated native capture parameters.
+  const page=fixture();await page.list();
+  await assert.rejects(page.act({action:'type',target:'c2',value:region}),ControlError);
+  assert.deepEqual(page.state.prompts,[]);
+});
+
+test('capture parameter validation keeps malformed geometry and sensitive annotation text out of approval',async()=>{
+  const f=captureInputs(),point=[128.25/1040*100,96.25/760*100];
+  for(const value of ['[0,0,0,20]','[0,0,101,20]','[90,0,20,20]',
+    '[0,0,"12.33173076923077",20]','[0,0,null,20]','[0,0,1e999,20]',
+    '[0,0,12.33173076923077,20,1]','[0,0,12.33173076923077,20']){
+    await assert.rejects(f.input('capture:region',value),ControlError,value);
+  }
+  for(const text of ['4242424242424242','4242 4242 4242 4242','api key: private','Пароль: private']){
+    await assert.rejects(f.input('capture:draw',JSON.stringify({tool:'text',points:[point],text})),ControlError);
+  }
+  const escaped=JSON.stringify({tool:'text',points:[point],text:'4'.repeat(16)}).replace('4'.repeat(16),'\\u0034'.repeat(16));
+  await assert.rejects(f.input('capture:draw',escaped),ControlError);
+  const duplicate='{"tool":"text","points":'+JSON.stringify([point])+',"text":"4242424242424242","text":"Note"}';
+  await assert.rejects(f.input('capture:draw',duplicate),ControlError);
+  for(const data of [
+    {tool:'line',points:[point,[101,50]]},
+    {tool:'line',points:[point,[50,50]],width:17},
+    {tool:'line',points:[point,[50,50]],text:'hidden'},
+    {tool:'text',points:[point],text:'Note',unexpected:4242424242424242}
+  ])await assert.rejects(f.input('capture:draw',JSON.stringify(data)),ControlError);
+  assert.deepEqual(f.state.prompts,[]);assert.deepEqual(f.performed,[]);
+  const benign=JSON.stringify({tool:'text',points:[point],text:'Заметка',font:24});
+  assert.equal(await f.input('capture:draw',benign),'applied');
+  assert.equal(f.performed.at(-1).value,benign);
+});
+
+test('validated capture coordinates still require current context and explicit approval',async()=>{
+  const value=JSON.stringify([0,0,128.25/1040*100,96.25/760*100]);
+  for(const mutate of [f=>{f.state.approved=false;},f=>{f.state.valid=false;},
+    f=>{f.state.url+='#changed';},f=>{f.wc.mainFrame.routingId++;}]){
+    const f=captureInputs();f.state.during=()=>mutate(f);
+    await assert.rejects(f.input('capture:region',value),ControlError);
+    assert.equal(f.state.prompts.length,1);assert.deepEqual(f.performed,[]);
+  }
+});
+
+test('page image crop validates numeric geometry before requesting approval',async()=>{
+  const f=fixture({list:()=>[],deadline:()=>Infinity,record(){}});
+  f.state.rows=[{kind:'type',caption:'Picture region',role:'crop'}];
+  f.state.approved=false;
+  for(const value of ['[0,0,"12.33173076923077",20]','[0,0,0,20]','[90,0,20,20]']){
+    const target=(await f.list()).split(' · ')[0];
+    await assert.rejects(f.act({action:'type',target,value}),ControlError);
+  }
+  assert.deepEqual(f.state.prompts,[]);
+  const value=JSON.stringify([0,0,128.25/1040*100,96.25/760*100]);
+  const target=(await f.list()).split(' · ')[0];
+  await assert.rejects(f.act({action:'type',target,value}),error=>error instanceof ControlError&&/не подтвердил/.test(error.message));
+  assert.equal(f.state.prompts.length,1);assert.equal(f.state.prompts[0].value,value);
+  assert.deepEqual(f.state.runs,[]);
+});
 
 test('one confirmed command per listing and fresh opaque IDs, no tap by selector or cross-window reuse',async()=>{
   const {row,state,controls,list,act}=fixture();

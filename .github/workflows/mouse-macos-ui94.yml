@@ -75,8 +75,10 @@ jobs:
           node --check mouse-browser-compat-native.cjs
           node --test mouse-devtools.test.cjs network.test.cjs
           node -e "Promise.resolve().then(() => require('./mouse694-build.cjs').beforePack()).catch(error => { console.error(error); process.exitCode = 1; })"
-          node node_modules/electron/cli.js mouse-devtools-native.cjs
-          node node_modules/electron/cli.js mouse-browser-compat-native.cjs --whatsapp
+          native_status=0
+          node node_modules/electron/cli.js mouse-devtools-native.cjs || native_status=$?
+          node node_modules/electron/cli.js mouse-browser-compat-native.cjs --whatsapp || native_status=$?
+          exit "$native_status"
       - name: Retained profiles and input, rooms, neutral tab paint and screenshot tools
         run: |
           npm test
@@ -231,6 +233,13 @@ jobs:
               raise
           result = subprocess.CompletedProcess(child.args, child.returncode, stdout)
           print(result.stdout, flush=True)
+          if result.returncode:
+              # Keep only the fixture's bounded report, never its profile or credentials.
+              failure = pathlib.Path(os.environ['MOUSE_TEST_PROFILE']) / 'editor-transfer' / 'editor-transfer-native.json'
+              if failure.is_file() and not failure.is_symlink() and failure.stat().st_size <= 262144:
+                  diagnostics = pathlib.Path(os.environ['RUNNER_TEMP']) / 'mouse94-editor'
+                  diagnostics.mkdir(exist_ok=True)
+                  shutil.copyfile(failure, diagnostics / 'native-editor-transfer-failure.json')
           result.check_returncode()
           if installed != {name: identity(bundle / path) for name, path in members.items()}:
               raise RuntimeError('Installed screenshot editor changed package bytes')
