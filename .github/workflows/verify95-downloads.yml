@@ -1,0 +1,29 @@
+name: Mouse public desktop download verification
+on:
+  push:
+    branches: [mouse/verify95-downloads]
+permissions: {}
+jobs:
+  public:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Check catalog and installer bytes against the three public channels
+        run: |
+          set -eu
+          curl --fail -sS -A Mouse95-public-verifier -H 'Cache-Control: no-cache' https://mouse.black/downloads.json > catalog.json
+          cat catalog.json
+          python3 - <<'PY'
+          import json,subprocess,hashlib
+          catalog=open('catalog.json').read()
+          for path in ["channels/mouse/macos-arm64.json","platforms/windows/mouse-x64/latest.json","platforms/linux/mouse-x64/latest.json"]:
+              feed=json.loads(subprocess.check_output(['curl','-fsS','https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/main/'+path+'?audit95='+__import__('os').environ['GITHUB_SHA']]))
+              name=feed['url'].split('/')[-1]
+              print(name,flush=True)
+              if feed['version']!='6.0.95': continue
+              assert '/downloads/'+name in catalog
+              subprocess.run(['curl','-fsS','--retry','3','--max-time','180','https://mouse.black/downloads/'+name,'-o','install.bin'],check=True)
+              with open('install.bin','rb') as f: digest=hashlib.file_digest(f,'sha256').hexdigest()
+              assert feed['digest']=='sha256:'+digest
+              print('PASS',name,digest,flush=True)
+          PY
