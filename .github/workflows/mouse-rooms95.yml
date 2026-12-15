@@ -19,7 +19,7 @@ jobs:
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       CSC_FOR_PULL_REQUEST: 'true'
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 65
     defaults:
       run:
@@ -30,7 +30,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
       - run: npm ci --no-audit --no-fund
-      - run: node --test mouse-devtools.test.cjs mouse-room-tabs.test.cjs
+      - run: node --test mouse-devtools.test.cjs mouse-room-tabs.test.cjs rooms95.test.cjs
       - run: node -e "Promise.resolve().then(()=>require('./mouse695-build.cjs').beforePack()).catch(e=>{console.error(e);process.exitCode=1})"
       - run: node node_modules/electron/cli.js mouse-devtools-native.cjs
       - name: Verify version-specific entry points and generate upgrade checks
