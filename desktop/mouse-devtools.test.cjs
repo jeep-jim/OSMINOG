@@ -1,6 +1,6 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict'),{EventEmitter}=require('node:events');
-const {create,installShell,shortcut}=require('./mouse-devtools.cjs');
+const {create,installShell,menuItem,shortcut}=require('./mouse-devtools.cjs');
 
 function fixture(){
  const events=[],all=[];let focused=null,active=true,allowed=true,selection='a';
@@ -23,18 +23,33 @@ function fixture(){
  }
  function key(wc,input={type:'keyDown',key:'F12'}){let prevented=0;wc.emit('before-input-event',{preventDefault:()=>prevented++},input);return prevented;}
  const shellKeys=installShell({win,getBrowser:()=>browser,isAvailable:()=>allowed});
- return{events,browser,bank,controller,shell,win,page,key,select:id=>{selection=id;},allow:value=>{allowed=value;},focus:wc=>wc.focus(),dispose:()=>{controller.dispose();shellKeys.dispose();active=false;},all};
+ const menu=menuItem({getBrowser:()=>browser,isAvailable:()=>allowed});
+ return{events,browser,bank,controller,shell,win,page,key,menu,select:id=>{selection=id;},allow:value=>{allowed=value;},focus:wc=>wc.focus(),dispose:()=>{controller.dispose();shellKeys.dispose();active=false;},all};
 }
 
-test('native page F12 toggles its own inspector and repeats cannot close it',t=>{
+test('page F12 opens its own inspector and the application menu closes the focused detached inspector',t=>{
  const f=fixture();t.after(f.dispose);const a=f.page('a'),b=f.page('b');f.select('b');a.view.webContents.focus();
  assert.equal(f.key(a.view.webContents),1);assert.equal(a.view.webContents.opened,true);assert.equal(b.view.webContents.opened,false);
  assert.equal(f.key(a.view.webContents,{type:'keyDown',key:'F12',isAutoRepeat:true}),1);assert.equal(a.view.webContents.opened,true);
  const tools=a.view.webContents.devToolsWebContents;
- assert.equal(f.key(tools),1);assert.equal(a.view.webContents.opened,false);assert.equal(tools.listenerCount('before-input-event'),0);
+ assert.equal(tools.listenerCount('before-input-event'),0);
+ assert.equal(f.menu.accelerator,'F12');assert.equal(f.menu.click(),true);assert.equal(a.view.webContents.opened,false);
  assert.equal(f.key(a.view.webContents),1);assert.equal(a.view.webContents.opened,true);
- assert.equal(a.view.webContents.devToolsWebContents.listenerCount('before-input-event'),1);
+ assert.equal(a.view.webContents.devToolsWebContents.listenerCount('before-input-event'),0);
  assert.deepEqual(f.events.filter(e=>e[0]==='open').map(e=>e.slice(1)),[['a',{mode:'detach'}],['a',{mode:'detach'}]]);
+});
+
+test('the shared menu resolves the current browser and refuses unavailable application state',t=>{
+ const normal=fixture(),privateMode=fixture();t.after(normal.dispose);t.after(privateMode.dispose);
+ const a=normal.page('a'),b=privateMode.page('b');normal.select('a');privateMode.select('b');
+ normal.controller.toggle(a);privateMode.controller.toggle(b);
+ let current=normal.browser,allowed=false;
+ const menu=menuItem({getBrowser:()=>current,isAvailable:()=>allowed});
+ assert.equal(menu.click(),false);assert.equal(a.view.webContents.opened,true);assert.equal(b.view.webContents.opened,true);
+ allowed=true;current=privateMode.browser;
+ assert.equal(menu.click(),true);assert.equal(b.view.webContents.opened,false);assert.equal(a.view.webContents.opened,true);
+ current=null;assert.equal(menu.click(),false);assert.equal(a.view.webContents.opened,true);
+ current=normal.browser;assert.equal(menu.click(),true);assert.equal(a.view.webContents.opened,false);
 });
 
 test('F12 from the shell uses the current room selection rather than the shell or a formerly selected page',t=>{
@@ -47,7 +62,7 @@ test('F12 from the shell uses the current room selection rather than the shell o
 test('a visible side page remains the address-bar target, and the application menu closes its focused inspector',t=>{
  const f=fixture();t.after(f.dispose);f.page('a');const side=f.page('chat',{lane:'side',provider:true});
  side.view.webContents.focus();f.shell.focus();assert.equal(f.key(f.shell),1);assert.equal(side.view.webContents.opened,true);
- side.visible=false;assert.equal(f.controller.toggle(),true);assert.equal(side.view.webContents.opened,false);
+ side.visible=false;assert.equal(f.menu.click(),true);assert.equal(side.view.webContents.opened,false);
 });
 
 test('Inspect element keeps guest coordinates and rejects stale navigation, frame, room and ownership',t=>{

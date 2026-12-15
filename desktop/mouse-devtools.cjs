@@ -53,24 +53,14 @@ function create(browser,{platform=process.platform}={}){
  }
  function track(page){
   if(disposed||records.has(page)||page.managedExtension)return;
-  const wc=page.view.webContents,record={listeners:[],tools:null,toolsInput:null};records.set(page,record);
+  const wc=page.view.webContents,record={listeners:[]};records.set(page,record);
   const listen=(name,fn)=>{wc.on(name,fn);record.listeners.push([name,fn]);};
-  const detach=()=>{if(record.tools&&record.toolsInput)record.tools.removeListener('before-input-event',record.toolsInput);record.tools=null;record.toolsInput=null;};
   listen('focus',()=>remember(page));
   listen('before-input-event',(event,value)=>input(event,value,page));
   listen('devtools-opened',()=>{
-   detach();
-   if(!available()||!owns(page)){close(page);return;}
-   const tools=wc.devToolsWebContents;if(!tools||tools.isDestroyed())return;
-   record.tools=tools;record.toolsInput=(event,value)=>{
-    if(!shortcut(value,platform)||wc.isDestroyed()||!wc.isDevToolsOpened())return;
-    event.preventDefault();if(!value.isAutoRepeat)close(page,{focus:true});
-   };
-   tools.on('before-input-event',record.toolsInput);
+   if(!available()||!owns(page))close(page);
   });
-  listen('devtools-closed',detach);
   listen('destroyed',()=>forget(page));
-  record.detach=detach;
  }
  function contextItem(page,params){
   if(!visible(page)||!Number.isSafeInteger(params?.x)||!Number.isSafeInteger(params?.y)||params.x<0||params.y<0)return null;
@@ -82,7 +72,7 @@ function create(browser,{platform=process.platform}={}){
  }
  function forget(page){
   const record=records.get(page);if(!record)return;
-  close(page);record.detach();for(const[name,fn]of record.listeners)page.view.webContents.removeListener(name,fn);
+  close(page);for(const[name,fn]of record.listeners)page.view.webContents.removeListener(name,fn);
   records.delete(page);if(lastFocused===page){lastFocused=null;lastMain='';}
  }
  function closeAll(){for(const page of records.keys())close(page);lastFocused=null;lastMain='';}
@@ -97,4 +87,11 @@ function installShell({win,getBrowser,isAvailable=()=>true}){
  shell.on('before-input-event',input);win.once('closed',dispose);return{dispose};
 }
 
-module.exports={create,installShell,shortcut};
+function menuItem({getBrowser,isAvailable=()=>true}){
+ // Managed Electron DevTools use a different native delegate and do not emit
+ // before-input-event. Their unhandled keys use the application menu instead.
+ return {id:'mouse-developer-tools',label:'Инструменты разработчика',accelerator:'F12',
+  click:()=>isAvailable()&&getBrowser()?.mouseDevTools?.toggle()===true};
+}
+
+module.exports={create,installShell,menuItem,shortcut};
