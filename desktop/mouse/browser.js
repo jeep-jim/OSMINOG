@@ -804,7 +804,7 @@
    if(!await check())ok=false;
   }finally{if(taken)await N.desktops('home-shell-finished',{ticket,ok}).catch(()=>{});}
  }
- N.onActivateTab?.(value=>safe(async()=>{if(value.homeShell&&N.platform==='darwin')return applyHomeShell(value.homeShell);if(value.homeWindow&&N.platform==='darwin')return applyHomeWindow(value.homeWindow);if(!m.ready||m.switching||value.desk!==m.desktopId)return;const request=m.viewRequest=(m.viewRequest||0)+1,next=await N.browser('state');if(request===m.viewRequest&&stateReceiver.refresh(next,value.desk)&&tab(value.id))await showClassic(value.id);}));
+ N.onActivateTab?.(value=>safe(async()=>{if(value.homeShell&&['darwin','win32'].includes(N.platform))return applyHomeShell(value.homeShell);if(value.homeWindow&&['darwin','win32'].includes(N.platform))return applyHomeWindow(value.homeWindow);if(!m.ready||m.switching||value.desk!==m.desktopId)return;const request=m.viewRequest=(m.viewRequest||0)+1,next=await N.browser('state');if(request===m.viewRequest&&stateReceiver.refresh(next,value.desk)&&tab(value.id))await showClassic(value.id);}));
  function receiveState(state){
   globalThis.MouseDesktopSlide?.trace?.('state.begin');try{
   if(!m.ready){globalThis.MouseDesktopSlide?.trace?.('state.queue');stateReceiver.queue(state);return}if(m.switching||state.desktopId&&m.desktopId!==state.desktopId||!stateReceiver.canAccept(state)){globalThis.MouseDesktopSlide?.trace?.('state.reject');return;}

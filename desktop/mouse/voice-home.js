@@ -1,7 +1,7 @@
 'use strict';
 // Only the trusted Mouse shell has this API. Opening the panel never starts the microphone.
 globalThis.createMouseVoiceHome=({N,model:m,show,status})=>{
- if(N.platform!=='darwin'||typeof N.voiceHome!=='function'||typeof N.onVoiceHome!=='function')return;
+ if(!['darwin','win32'].includes(N.platform)||typeof N.voiceHome!=='function'||typeof N.onVoiceHome!=='function')return;
  const text=(ru,en)=>m.locale==='en'?en:ru;
  const mic='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/></svg>';
  const indicator=document.createElement('div');

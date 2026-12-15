@@ -16,6 +16,7 @@ jobs:
         working-directory: desktop
     steps:
       - run: git config --global core.autocrlf false
+        working-directory: .
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
       - uses: actions/setup-node@v4

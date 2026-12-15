@@ -1,6 +1,6 @@
 'use strict';
 globalThis.createMouseConnectionInbox=({N,model,show,status,changed})=>{
- if(N.platform!=='darwin'||typeof N.connectionInbox!=='function')return null;
+ if(!['darwin','win32'].includes(N.platform)||typeof N.connectionInbox!=='function')return null;
  const d=document.createElement('dialog');d.id='connection-inbox-dialog';d.setAttribute('aria-labelledby','connection-inbox-title');
  d.innerHTML='<header><strong id="connection-inbox-title">Запрос на подключение</strong><button type="button" id="connection-inbox-close" aria-label="Закрыть">×</button></header><ul id="connection-inbox-list"></ul><p id="connection-inbox-status" role="status"></p>';
  document.body.append(d);

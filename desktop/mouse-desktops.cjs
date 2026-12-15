@@ -414,7 +414,7 @@ async function install({browser,store,ipcMain,trusted,win,powerMonitor,screen,pl
   if(!args||typeof args!=='object'||JSON.stringify(args).length>120000)throw Error('Invalid desktop request');
   if(['home-shell-take','home-shell-check','home-shell-finished'].includes(action)){
    const pending=browser.mouseDesktops?.homeShell;
-   if(platform!=='darwin'||browser.privateMode!==false||!pending)throw Error('Управление Mouse недоступно');
+   if(!['darwin','win32'].includes(platform)||browser.privateMode!==false||!pending)throw Error('Управление Mouse недоступно');
    if(action==='home-shell-take')return pending.take(args.ticket);
    if(action==='home-shell-check')return pending.verify(args.ticket);
    return pending.finish(args.ticket,args.ok);
@@ -424,7 +424,7 @@ async function install({browser,store,ipcMain,trusted,win,powerMonitor,screen,pl
   let home;
   if(action==='home-window'||action==='home-finished'){
    const pending=browser.mouseDesktops?.homeWindow;
-   if(platform!=='darwin'||browser.privateMode!==false||!pending)throw Error('Управление недоступно');
+   if(!['darwin','win32'].includes(platform)||browser.privateMode!==false||!pending)throw Error('Управление недоступно');
    if(action==='home-finished')return pending.finish(args.ticket,args.ok);
    home=pending.take(args.ticket);
    args={from:args.from,preferences:args.preferences,id:home.id,desk:home.desk,key:home.key,position:0};
