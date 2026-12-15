@@ -2,7 +2,7 @@
 (function(root){
  const page=Object.freeze({id:'surfaces',title:'Панели и фон',description:'Свои цвета для верхней панели, нижней панели и пространства между окнами.',icon:'surfaces',tone:'pink'});
  const definitions=Object.freeze([
-  {id:'top',title:'Верхняя панель',hint:'Панель навигации и вкладок',icon:'workspace',tone:'blue'},
+  {id:'top',title:'Верхняя панель',hint:'Панель навигации и окон',icon:'workspace',tone:'blue'},
   {id:'bottom',title:'Нижняя панель',hint:'Кнопки Дома и комнаты',icon:'settings',tone:'purple'},
   {id:'workspace',title:'Фон комнаты',hint:'Пространство между окнами Дома',icon:'appearance',tone:'pink'}
  ]);

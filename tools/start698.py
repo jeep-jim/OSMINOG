@@ -1,0 +1,114 @@
+import socket
+from playwright.sync_api import sync_playwright
+import os,subprocess,sys,tempfile,time
+from pathlib import Path
+sys.stdout.reconfigure(encoding='utf-8')
+sys.stderr.reconfigure(encoding='utf-8')
+with tempfile.TemporaryDirectory() as root:
+    profile=Path(root)/'profile'
+    profile.mkdir()
+    for attempt in range(2):
+        log=profile/'mouse-startup.log'
+        if log.exists(): log.unlink()
+        with socket.socket() as sock:
+            sock.bind(('127.0.0.1',0))
+            port=sock.getsockname()[1]
+        p=subprocess.Popen([sys.argv[1],'--remote-debugging-address=127.0.0.1','--remote-debugging-port='+str(port)],env=dict(os.environ,MOUSE_TEST_PROFILE=str(profile),CI='true',MOUSE_TEST_MINIMIZE='yes'))
+        try:
+            if not attempt and sys.platform in ('win32','darwin'):
+                with sync_playwright() as pw:
+                    for n in range(45):
+                        try:
+                            browser=pw.chromium.connect_over_cdp('http://127.0.0.1:'+str(port),timeout=4000)
+                            break
+                        except Exception:
+                            if n==44 or p.poll()!=None: raise
+                            time.sleep(1)
+                    events=browser.new_browser_cdp_session()
+                    for n in range(60):
+                        events.send('Browser.getVersion')
+                        pages=[page for ctx in browser.contexts for page in ctx.pages]
+                        welcome=next((page for page in pages if page.url.startswith('file:') and page.url.endswith('/mouse/welcome.html')),None)
+                        if welcome:
+                            welcome.locator('[data-language="ru"]').click(timeout=15000)
+                            welcome.locator('[data-ob="language-next"]').click(timeout=15000)
+                            welcome.locator('[data-ob="dismiss"]').click(timeout=15000,no_wait_after=True)
+                            print('Clean onboarding completed')
+                            break
+                        if log.exists() and 'MOUSE_READY 6.0.98' in log.read_text(errors='replace'): break
+                        time.sleep(1)
+                    else: raise RuntimeError('No welcome page in isolated Mouse fixture '+str([p.url.split('/')[-1] for p in pages])+' '+(log.read_text(errors='replace')[-900:] if log.exists() else 'no log'))
+            for _ in range(120):
+                if p.poll()!=None: raise RuntimeError('Mouse exited before readiness '+str(p.returncode)+' '+(log.read_text(errors='replace')[-2200:] if log.exists() else 'no log'))
+                data=log.read_text(errors='replace') if log.exists() else ''
+                if any(x in data for x in ('STARTUP_FAILED','PRELOAD_ERROR','Uncaught Exception')):
+                    raise RuntimeError('Startup error: '+data[-1600:])
+                if 'MOUSE_READY 6.0.98' in data:
+                    time.sleep(4)
+                    if p.poll()!=None: raise RuntimeError('Mouse exited')
+                    if attempt:
+                        with sync_playwright() as pw:
+                            browser=pw.chromium.connect_over_cdp('http://127.0.0.1:'+str(port),timeout=10000)
+                            page=next(t for c in browser.contexts for t in c.pages if t.url.startswith('file:') and t.url.endswith('/mouse/index.html'))
+                            page.wait_for_function("!!document.querySelector('#flash-button svg[data-mingcute=flash]')",timeout=15000)
+                            avatar=page.locator('#mouse-avatar-picker[open]')
+                            if avatar.count():
+                                avatar.locator('.avatar-picker-close').evaluate('(button)=>button.click()')
+                                avatar.wait_for(state='hidden',timeout=12000)
+                            for _ in range(3):
+                                page.evaluate("document.getElementById('theme-button').click()")
+                                page.wait_for_timeout(700)
+                                state=page.evaluate("({...document.documentElement.dataset})")
+                                if state.get('reducedTransparency')=='true' and state.get('glassRequestedTop')=='true' and state.get('glassRequestedBottom')=='true':
+                                    if state.get('glassTop')!='false' or state.get('glassBottom')!='false': raise RuntimeError('Accessibility setting ignored')
+                                    print('MOUSE98_GLASS_ACCESSIBILITY_FLASH_PASS',state.get('platform'))
+                                    break
+                                if state.get('glassTop')=='true' and state.get('glassBottom')=='true':
+                                    print('MOUSE98_GLASS_FLASH_PASS',state.get('platform'),state.get('nativeGlass'),state.get('softwareGlass'))
+                                    break
+                            else: raise RuntimeError('Glass did not activate '+str(state))
+                            page.evaluate("""()=>{
+                              const m=MouseTest.model;
+                              window.room98=()=>JSON.stringify([m.desktopId,m.tree,m.slots,m.active,m.pinnedPanes]);
+                              window.original98=room98();
+                            }""")
+                            for trial in range(2):
+                                page.locator('#new-tab').click()
+                                page.wait_for_function("!!MouseTest.model.classicTabId")
+                                current=page.evaluate("MouseTest.model.classicTabId")
+                                if trial:
+                                    page.locator('#tabstrip .tab-item.active .tab-close').click()
+                                    page.wait_for_function("id=>!MouseTest.model.state.tabs.some(t=>t.id===id)",arg=current)
+                                if page.evaluate("!!MouseTest.model.classicTabId"):
+                                    page.locator('#return-to-grid').click()
+                                page.wait_for_function("!MouseTest.model.classicTabId")
+                                page.wait_for_timeout(350)
+                                assert page.evaluate("room98()===original98"),'Grid changed on +'
+                                assert page.evaluate("id=>MouseTest.model.state.tabs.some(t=>t.id===id)",current)==(trial==0)
+                            print('MOUSE98_GRID_PASS')
+                            before=page.evaluate("""async()=>{
+                              const t=window.MouseTest,m=t.model;
+                              const a=await t.openPage('mouse://start');
+                              const b=await t.openPage('mouse://start');
+                              if(!await t.showClassic(a.id))throw Error('classic setup failed');
+                              window.snapshot97=()=>JSON.stringify([m.desktopId,m.classicTabId,m.slots,m.tree,m.state.tabs.map(x=>x.id)]);
+                              if(m.classicTabId!==a.id)throw Error('wrong classic tab');
+                              return snapshot97()
+                            }""")
+                            page.locator('[data-window=minimize]').click(timeout=10000)
+                            for _ in range(100):
+                                if 'MOUSE98_RESTORED' in log.read_text(errors='replace'): break
+                                time.sleep(.15)
+                            else: raise RuntimeError('Window did not minimize and restore: '+log.read_text(errors='replace')[-850:])
+                            time.sleep(.6)
+                            if page.evaluate("snapshot97()")!=before: raise RuntimeError('Classic state changed')
+                            print('MOUSE98_CLASSIC_MINIMIZE_RESTORE_PASS')
+                    print('startup pass',attempt)
+                    break
+                time.sleep(1)
+            else: raise RuntimeError('No Mouse readiness: '+data[-1300:])
+        finally:
+            if p.poll()==None:
+                p.terminate()
+                try: p.wait(timeout=10)
+                except subprocess.TimeoutExpired: p.kill();p.wait()

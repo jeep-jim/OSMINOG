@@ -103,7 +103,7 @@
   function begin(source){
    if(drag||finishing||m.switching)return false;if(m.classicTabId)returnToGrid?.();
    m.arrangeRequest=(m.arrangeRequest||0)+1;drag={...source};m.swapDrag=true;hideHints();document.body.classList.add('mouse-tab-dragging');
-   const ghost=document.createElement('div');ghost.id='mouse-drag-label';const cover=document.createElement('div');cover.className='drag-preview drag-fallback';cover.append(vector('0 0 32 24','M1 7h30M5 4h1m3 0h1',{x:1,y:1,width:30,height:22,rx:4}));const name=document.createElement('span');name.className='drag-name';name.textContent=source.label||label('Вкладка','Tab');ghost.append(cover,name);ghost.setAttribute('aria-hidden','true');document.body.append(ghost);
+   const ghost=document.createElement('div');ghost.id='mouse-drag-label';const cover=document.createElement('div');cover.className='drag-preview drag-fallback';cover.append(vector('0 0 32 24','M1 7h30M5 4h1m3 0h1',{x:1,y:1,width:30,height:22,rx:4}));const name=document.createElement('span');name.className='drag-name';name.textContent=source.label||label('Окно','Tab');ghost.append(cover,name);ghost.setAttribute('aria-hidden','true');document.body.append(ghost);
    const session=drag;source.preview?.then(({src})=>{if(drag!==session||!ghost.isConnected||!/^data:image\//.test(src||''))return;const image=document.createElement('img');image.className='drag-preview';image.src=src;image.alt='';cover.replaceWith(image);});
    makeDeskTargets();captureCovers();layout();return true;
   }
@@ -127,7 +127,7 @@
   async function finish(x,y,token,releaseDestination){
    if(!drag||finishing)return;finishing=true;const source={...drag},session=drag,request=m.arrangeRequest;
    try{
-    if(source.token){if(token!==source.token)throw Error(label('Перенос отменён: источник изменился.','Drag cancelled: the source changed.'));const receipt=await N.pageArrange('take',{token});if(receipt.id!==source.tabId||receipt.desk!==source.desk)throw Error('Источник вкладки изменился');}
+    if(source.token){if(token!==source.token)throw Error(label('Перенос отменён: источник изменился.','Drag cancelled: the source changed.'));const receipt=await N.pageArrange('take',{token});if(receipt.id!==source.tabId||receipt.desk!==source.desk)throw Error('Источник окна изменился');}
     if(request!==m.arrangeRequest||drag!==session)return;await edgeWork;if(request!==m.arrangeRequest||drag!==session)return;
     if(releaseDestination!==undefined&&releaseDestination!==m.desktopId)throw Error(label('Перенос отменён: рабочий стол изменился.','Drag cancelled: the destination desktop changed.'));
     const target=targetAt(x,y);cleanup();if(!target)return;
