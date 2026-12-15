@@ -35,6 +35,8 @@ jobs:
       - run: node node_modules/electron/cli.js mouse-devtools-native.cjs
       - name: Verify version-specific entry points and generate upgrade checks
         run: |
+          node --check mouse/home-access.js
+          grep -q "editRights=.*'6.0.95'" mouse/home-access.js
           git grep -l -E '6\.0\.94|MOUSE_694' -- '*.cjs' 'mouse/*.js' | head -100 || true
           python3 -B ../tools/mouse695-prepare.py
       - name: Package 6.0.95 for macOS arm64
