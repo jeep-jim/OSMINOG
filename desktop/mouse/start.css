@@ -70,9 +70,9 @@
    Private artwork, loading/update mascot, footer brand and Dock are separate. */
 :root:not([data-private=true]) .favicon.mouse-logo{filter:none!important}
 /* Dark Mac chrome needs a light Mouse mark; white home tiles need black ink. */
-:root[data-platform=darwin][data-theme=dark]:not([data-private=true]) .favicon.mouse-logo,
-:root[data-platform=darwin][data-theme=dark] :is(.desk-favicon,.desk-chip-favicon)[src="mouse-head.svg"]{filter:invert(1)!important}
-:root[data-platform=darwin][data-theme=dark] .home-page .home-site-icon[data-mouse-site=true] img{filter:brightness(0)!important}
+:root[data-platform][data-theme=dark]:not([data-private=true]) .favicon.mouse-logo,
+:root[data-platform][data-theme=dark] :is(.desk-favicon,.desk-chip-favicon)[src="mouse-head.svg"]{filter:invert(1)!important}
+:root[data-platform][data-theme=dark] .home-page .home-site-icon[data-mouse-site=true] img{filter:brightness(0)!important}
 
 /* Use the search column as the centre line, including incomplete rows. */
 :root[data-private=true] .home-page .home-content > :is(.private-welcome,.home-favorites,.home-open-tabs){width:100%;max-width:760px;margin-inline:auto}

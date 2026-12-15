@@ -1,6 +1,6 @@
 /* 643 shared Mac and Windows presentation. Each component owns its paint;
    changing a bar color preserves OS controls, tab labels and Nora's image. */
-:root:is([data-platform=darwin],[data-platform=win32]) .toolbar{
+:root:is([data-platform],[data-platform=win32]) .toolbar{
  /* Resolve against this bar's local palette, including custom header colors. */
  --mouse-active-tab-surface:var(--bg);
  --mouse-active-tab-ink:var(--text);
@@ -8,32 +8,32 @@
 
 /* The selected tab shares its neighbours' base paint. Only its lower half
    fades into the local header; titles never change the strip's geometry. */
-:root:is([data-platform=darwin],[data-platform=win32]) .toolbar #tabstrip .tab-item{
+:root:is([data-platform],[data-platform=win32]) .toolbar #tabstrip .tab-item{
  flex:0 1 230px;min-width:var(--mouse-tab-min-width,0px);max-width:230px;transition:none;
 }
-:root:is([data-platform=darwin],[data-platform=win32]) .toolbar #tabstrip .tab-item.active{
+:root:is([data-platform],[data-platform=win32]) .toolbar #tabstrip .tab-item.active{
  background:var(--mouse-active-tab-surface);color:var(--mouse-active-tab-ink);
  border-color:transparent;box-shadow:none;
 }
 /* Keep an exact transparent final pixel row at either display scale. */
-:root:is([data-platform=darwin],[data-platform=win32])[data-theme]:not([data-glass-top=true]) .toolbar #tabstrip .tab-item.active{
+:root:is([data-platform],[data-platform=win32])[data-theme]:not([data-glass-top=true]) .toolbar #tabstrip .tab-item.active{
  background:linear-gradient(180deg in srgb,var(--mouse-active-tab-surface) 50%,transparent calc(100% - 1px))!important;
  opacity:1;
 }
-:root[data-platform=darwin][data-theme]:not([data-glass-top=true]) .toolbar #tabstrip .tab-item.active .tab-title{font-weight:600}
-:root:is([data-platform=darwin],[data-platform=win32])[data-surface-top=custom] .toolbar{--mouse-active-tab-surface:var(--panel)}
-:root:is([data-platform=darwin],[data-platform=win32]) .toolbar #tabstrip .tab-item :is(.tab-title,.tab-close,.tab-mute){color:inherit}
-:root:is([data-platform=darwin],[data-platform=win32]) .toolbar #tabstrip .tab-title{background:transparent!important;box-shadow:none}
-:root:is([data-platform=darwin],[data-platform=win32])[data-pane-mode=square] .toolbar #tabstrip .tab-item,
-:root:is([data-platform=darwin],[data-platform=win32])[data-pane-mode=square] .toolbar #tabstrip .tab-item>button{
+:root[data-platform][data-theme]:not([data-glass-top=true]) .toolbar #tabstrip .tab-item.active .tab-title{font-weight:600}
+:root:is([data-platform],[data-platform=win32])[data-surface-top=custom] .toolbar{--mouse-active-tab-surface:var(--panel)}
+:root:is([data-platform],[data-platform=win32]) .toolbar #tabstrip .tab-item :is(.tab-title,.tab-close,.tab-mute){color:inherit}
+:root:is([data-platform],[data-platform=win32]) .toolbar #tabstrip .tab-title{background:transparent!important;box-shadow:none}
+:root:is([data-platform],[data-platform=win32])[data-pane-mode=square] .toolbar #tabstrip .tab-item,
+:root:is([data-platform],[data-platform=win32])[data-pane-mode=square] .toolbar #tabstrip .tab-item>button{
  border-radius:0;
 }
 
 /* Windows keeps its existing local control surfaces. Mac tools share the bar
    paint, including custom gradients; only fields and tab cards own a surface. */
 :root[data-platform=win32][data-surface-top=custom] .toolbar>:is(button,select),
-:root:is([data-platform=darwin],[data-platform=win32])[data-surface-top=custom] .toolbar input,
-:root:is([data-platform=darwin],[data-platform=win32])[data-surface-top=custom] .toolbar #tabstrip .tab-item:not(.active),
+:root:is([data-platform],[data-platform=win32])[data-surface-top=custom] .toolbar input,
+:root:is([data-platform],[data-platform=win32])[data-surface-top=custom] .toolbar #tabstrip .tab-item:not(.active),
 :root[data-platform=win32][data-surface-bottom=custom] #statusbar :is(button,select,input,.brand,.layout-label,#status):not(#desktops-button){
  background:var(--panel)!important;color:var(--text);border-color:var(--line);box-shadow:none;
 }
@@ -58,121 +58,121 @@
 
 /* Mac header/footer tools share the bar's surface until hovered. Tab cards and
    the native-colour window controls keep their own distinct presentation. */
-:root[data-platform=darwin][data-theme] :is(.toolbar,#statusbar) :is(button,select):not([data-window]):not(.tab-title,#desktops-button,#new-tab){
+:root[data-platform][data-theme] :is(.toolbar,#statusbar) :is(button,select):not([data-window]):not(.tab-title,#desktops-button,#new-tab){
  background:transparent!important;box-shadow:none!important;
 }
-:root[data-platform=darwin][data-theme] :is(.toolbar,#statusbar) :is(button,select):not([data-window]):not(.tab-title,#desktops-button,#new-tab):hover{
+:root[data-platform][data-theme] :is(.toolbar,#statusbar) :is(button,select):not([data-window]):not(.tab-title,#desktops-button,#new-tab):hover{
  background:var(--hover)!important;
 }
-:root[data-platform=darwin][data-theme] :is(.toolbar,#statusbar) :is(button,select):not([data-window]):is([aria-pressed=true],[aria-expanded=true]){color:var(--accent)}
-:root[data-platform=darwin][data-theme] #statusbar :is(.layout-label,#status){background:transparent!important;box-shadow:none!important}
+:root[data-platform][data-theme] :is(.toolbar,#statusbar) :is(button,select):not([data-window]):is([aria-pressed=true],[aria-expanded=true]){color:var(--accent)}
+:root[data-platform][data-theme] #statusbar :is(.layout-label,#status){background:transparent!important;box-shadow:none!important}
 /* Nora's shaped image is the icon itself; keep it without adding a rectangle. */
-:root[data-platform=darwin][data-theme] #statusbar #desktops-button,
-:root[data-platform=darwin][data-theme] #statusbar #desktops-button:is(:hover,:active,[aria-expanded=true]){background-color:transparent!important;box-shadow:none!important}
+:root[data-platform][data-theme] #statusbar #desktops-button,
+:root[data-platform][data-theme] #statusbar #desktops-button:is(:hover,:active,[aria-expanded=true]){background-color:transparent!important;box-shadow:none!important}
 
 /* Square grid tabs meet the top edge. The space below is actual workspace
    backdrop, matching the gaps between panes, never a painted header rule.
    Rounded mode keeps its original 4px toolbar inset, 9px tabs and 6px gap. */
-:root[data-platform=darwin][data-pane-mode=square][data-view-mode=grid] .toolbar{padding-top:var(--chrome-inset);padding-bottom:0;border-bottom:0!important}
-:root[data-platform=darwin][data-pane-mode=square][data-view-mode=grid] #workspace{padding-top:var(--workspace-gap)}
-:root[data-platform=darwin][data-pane-mode=square][data-view-mode=grid] .toolbar #tabstrip{align-self:stretch;height:auto;margin-block:0;padding-block:0;gap:var(--mouse-tab-gap,1px)}
-:root[data-platform=darwin][data-pane-mode=square][data-view-mode=grid] .toolbar #tabstrip .tab-item,
-:root[data-platform=darwin][data-pane-mode=square][data-view-mode=grid] .toolbar #tabstrip .tab-item>button{margin-block:0;border-radius:0}
-:root[data-platform=darwin][data-pane-mode=square][data-view-mode=grid][data-theme] .toolbar #tabstrip .tab-item:not(.active){
+:root[data-platform][data-pane-mode=square][data-view-mode=grid] .toolbar{padding-top:var(--chrome-inset);padding-bottom:0;border-bottom:0!important}
+:root[data-platform][data-pane-mode=square][data-view-mode=grid] #workspace{padding-top:var(--workspace-gap)}
+:root[data-platform][data-pane-mode=square][data-view-mode=grid] .toolbar #tabstrip{align-self:stretch;height:auto;margin-block:0;padding-block:0;gap:var(--mouse-tab-gap,1px)}
+:root[data-platform][data-pane-mode=square][data-view-mode=grid] .toolbar #tabstrip .tab-item,
+:root[data-platform][data-pane-mode=square][data-view-mode=grid] .toolbar #tabstrip .tab-item>button{margin-block:0;border-radius:0}
+:root[data-platform][data-pane-mode=square][data-view-mode=grid][data-theme] .toolbar #tabstrip .tab-item:not(.active){
  background:color-mix(in srgb,var(--panel) 50%,transparent)!important;background-image:none!important;
 }
-:root[data-platform=darwin][data-pane-mode=square][data-view-mode=grid] .toolbar{--mouse-active-tab-surface:color-mix(in srgb,var(--panel) 50%,transparent)}
+:root[data-platform][data-pane-mode=square][data-view-mode=grid] .toolbar{--mouse-active-tab-surface:color-mix(in srgb,var(--panel) 50%,transparent)}
 /* Compose the existing MingCute T and plus without replacing either asset. */
-:root[data-platform=darwin] #statusbar #footer-library>#global-zoom-button{display:inline-flex;align-items:center;justify-content:center;gap:0;width:25px;min-width:25px;padding:0}
-:root[data-platform=darwin] #statusbar #global-zoom-button>.mouse-text-plus{display:inline-flex;align-items:center;width:8px;height:8px;margin-left:-2px;align-self:flex-start;margin-top:3px;pointer-events:none}
-:root[data-platform=darwin] #statusbar #global-zoom-button>.mouse-text-plus>svg{display:block;width:8px;height:8px;flex:none}
+:root[data-platform] #statusbar #footer-library>#global-zoom-button{display:inline-flex;align-items:center;justify-content:center;gap:0;width:25px;min-width:25px;padding:0}
+:root[data-platform] #statusbar #global-zoom-button>.mouse-text-plus{display:inline-flex;align-items:center;width:8px;height:8px;margin-left:-2px;align-self:flex-start;margin-top:3px;pointer-events:none}
+:root[data-platform] #statusbar #global-zoom-button>.mouse-text-plus>svg{display:block;width:8px;height:8px;flex:none}
 @media(prefers-reduced-motion:reduce){:root[data-platform=darwin] .toolbar .traffic-space button{transition:none}}
 
 /* Small pane actions are one quiet row. Address/menu/copy controls keep their
    own layout and focus rules, including the independent favicon drag target. */
-:root:is([data-platform=darwin],[data-platform=win32]) #stage .pane>.pane-head>[data-pane-action]:not(.pane-address-copy,.pane-address-menu),
-:root:is([data-platform=darwin],[data-platform=win32]) :is(#ai-panel,#ai-chat-pane)>.ai-controls>button[data-action]{
+:root:is([data-platform],[data-platform=win32]) #stage .pane>.pane-head>[data-pane-action]:not(.pane-address-copy,.pane-address-menu),
+:root:is([data-platform],[data-platform=win32]) :is(#ai-panel,#ai-chat-pane)>.ai-controls>button[data-action]{
  background:transparent;box-shadow:none;border:0;
 }
-:root:is([data-platform=darwin],[data-platform=win32]) #stage .pane>.pane-head>[data-pane-action]:not(.pane-address-copy,.pane-address-menu):hover,
-:root:is([data-platform=darwin],[data-platform=win32]) :is(#ai-panel,#ai-chat-pane)>.ai-controls>button[data-action]:hover{
+:root:is([data-platform],[data-platform=win32]) #stage .pane>.pane-head>[data-pane-action]:not(.pane-address-copy,.pane-address-menu):hover,
+:root:is([data-platform],[data-platform=win32]) :is(#ai-panel,#ai-chat-pane)>.ai-controls>button[data-action]:hover{
  background:var(--hover);
 }
 
 /* Keep the reload hit target in place; its circle follows the glyph's box,
    rather than the wider button whose centre sits to the right of the icon. */
-:root[data-platform=darwin] #stage .pane>.pane-head>[data-pane-action=reload]{background:transparent!important}
-:root[data-platform=darwin] #stage .pane>.pane-head>[data-pane-action=reload]>.mouse-reload-glyph{border-radius:50%}
-:root[data-platform=darwin] #stage .pane>.pane-head>[data-pane-action=reload]:hover>.mouse-reload-glyph{background:var(--hover);box-shadow:0 0 0 2px var(--hover)}
-:root[data-platform=darwin] #stage .pane>.pane-head>[data-pane-action=reload].mouse-reload-feedback>.mouse-reload-glyph{background:var(--selected);box-shadow:0 0 0 2px var(--selected)}
+:root[data-platform] #stage .pane>.pane-head>[data-pane-action=reload]{background:transparent!important}
+:root[data-platform] #stage .pane>.pane-head>[data-pane-action=reload]>.mouse-reload-glyph{border-radius:50%}
+:root[data-platform] #stage .pane>.pane-head>[data-pane-action=reload]:hover>.mouse-reload-glyph{background:var(--hover);box-shadow:0 0 0 2px var(--hover)}
+:root[data-platform] #stage .pane>.pane-head>[data-pane-action=reload].mouse-reload-feedback>.mouse-reload-glyph{background:var(--selected);box-shadow:0 0 0 2px var(--selected)}
 
 /* A square split is exactly the integer-DIP gap used by pixelLayout/native
    placement. Its visual guide stays inside that one-pixel gap; only the
    transparent pointer target extends over neighbouring chrome. */
-:root:is([data-platform=darwin],[data-platform=win32])[data-pane-mode=square] #workspace .split>.divider[data-axis=x]::before{
+:root:is([data-platform],[data-platform=win32])[data-pane-mode=square] #workspace .split>.divider[data-axis=x]::before{
  left:0;width:1px;transform:none;border-radius:0;
 }
-:root:is([data-platform=darwin],[data-platform=win32])[data-pane-mode=square] #workspace .split>.divider[data-axis=y]::before{
+:root:is([data-platform],[data-platform=win32])[data-pane-mode=square] #workspace .split>.divider[data-axis=y]::before{
  top:0;height:1px;transform:none;border-radius:0;
 }
-:root:is([data-platform=darwin],[data-platform=win32])[data-pane-mode=square] #workspace :is(#settings-dialog,#library-dialog){
+:root:is([data-platform],[data-platform=win32])[data-pane-mode=square] #workspace :is(#settings-dialog,#library-dialog){
  border-left:0;box-shadow:none;
 }
 
 /* Settings has one panel and simple section rules. Removing the outer cards
    also removes the repeated left insets highlighted in the owner's capture. */
-:root:is([data-platform=darwin],[data-platform=win32]) #settings-dialog .settings-main{padding:20px 22px 26px}
-:root:is([data-platform=darwin],[data-platform=win32]) #settings-dialog .settings-sections{gap:20px}
-:root:is([data-platform=darwin],[data-platform=win32]) #settings-dialog .settings-sections>.settings-card[data-settings-section]{
+:root:is([data-platform],[data-platform=win32]) #settings-dialog .settings-main{padding:20px 22px 26px}
+:root:is([data-platform],[data-platform=win32]) #settings-dialog .settings-sections{gap:20px}
+:root:is([data-platform],[data-platform=win32]) #settings-dialog .settings-sections>.settings-card[data-settings-section]{
  margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;
 }
-:root:is([data-platform=darwin],[data-platform=win32]) #settings-dialog .settings-sections>.settings-card[data-settings-section]:not([hidden])~.settings-card[data-settings-section]:not([hidden]){
+:root:is([data-platform],[data-platform=win32]) #settings-dialog .settings-sections>.settings-card[data-settings-section]:not([hidden])~.settings-card[data-settings-section]:not([hidden]){
  padding-top:20px;border-top:1px solid var(--settings-rule);
 }
-:root:is([data-platform=darwin],[data-platform=win32]) #settings-dialog :is(.settings-eyebrow,h2,h3){text-transform:none;letter-spacing:normal}
-:root:is([data-platform=darwin],[data-platform=win32]) #settings-dialog #settings-page-title{font-size:21px;line-height:1.3}
-:root:is([data-platform=darwin],[data-platform=win32]) #settings-dialog .settings-card-heading{margin-bottom:12px}
-:root:is([data-platform=darwin],[data-platform=win32]) #settings-dialog .settings-nav-item{border-radius:7px}
-:root:is([data-platform=darwin],[data-platform=win32]) #settings-dialog .mouse-tone-controls{gap:18px}
-:root:is([data-platform=darwin],[data-platform=win32]) #settings-dialog .mouse-tone-controls .mouse-tone-group{
+:root:is([data-platform],[data-platform=win32]) #settings-dialog :is(.settings-eyebrow,h2,h3){text-transform:none;letter-spacing:normal}
+:root:is([data-platform],[data-platform=win32]) #settings-dialog #settings-page-title{font-size:21px;line-height:1.3}
+:root:is([data-platform],[data-platform=win32]) #settings-dialog .settings-card-heading{margin-bottom:12px}
+:root:is([data-platform],[data-platform=win32]) #settings-dialog .settings-nav-item{border-radius:7px}
+:root:is([data-platform],[data-platform=win32]) #settings-dialog .mouse-tone-controls{gap:18px}
+:root:is([data-platform],[data-platform=win32]) #settings-dialog .mouse-tone-controls .mouse-tone-group{
  padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;
 }
-:root:is([data-platform=darwin],[data-platform=win32]) #settings-dialog .mouse-tone-controls .mouse-tone-group+.mouse-tone-group{
+:root:is([data-platform],[data-platform=win32]) #settings-dialog .mouse-tone-controls .mouse-tone-group+.mouse-tone-group{
  padding-top:18px;border-top:1px solid var(--settings-rule);
 }
-:root:is([data-platform=darwin],[data-platform=win32]) #settings-dialog .mouse-tone-controls .mouse-tone-reset{
+:root:is([data-platform],[data-platform=win32]) #settings-dialog .mouse-tone-controls .mouse-tone-reset{
  padding:5px 0;border:0;border-radius:0;background:transparent;box-shadow:none;
 }
-:root:is([data-platform=darwin],[data-platform=win32]) #settings-dialog :is(.surface-theme-switch,.surface-mode){
+:root:is([data-platform],[data-platform=win32]) #settings-dialog :is(.surface-theme-switch,.surface-mode){
  padding:0;border:0;border-radius:0;background:transparent;
 }
-:root:is([data-platform=darwin],[data-platform=win32]) #settings-dialog .settings-quick-link{border-radius:7px;box-shadow:none}
+:root:is([data-platform],[data-platform=win32]) #settings-dialog .settings-quick-link{border-radius:7px;box-shadow:none}
 
 /* Decorated action icons and their labels share one row throughout Settings. */
-:root[data-platform=darwin] #settings-dialog :is(.dialog-actions button,button[data-settings-action]):has(>svg){
+:root[data-platform] #settings-dialog :is(.dialog-actions button,button[data-settings-action]):has(>svg){
  display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:7px;
 }
-:root[data-platform=darwin] #settings-dialog :is(.dialog-actions button,button[data-settings-action])>svg{
+:root[data-platform] #settings-dialog :is(.dialog-actions button,button[data-settings-action])>svg{
  width:16px;height:16px;flex:0 0 16px;
 }
 /* Subscription labels must not inherit the generic stacked form label. */
-:root[data-platform=darwin] #settings-dialog .filter-list-heading{flex-direction:row;margin:4px 0}
-:root[data-platform=darwin] #settings-dialog .filter-list-heading>input{flex:0 0 16px;width:16px;height:16px;margin:0}
-:root[data-platform=darwin] #settings-dialog .filter-list-heading>strong{min-width:0;overflow-wrap:anywhere}
+:root[data-platform] #settings-dialog .filter-list-heading{flex-direction:row;margin:4px 0}
+:root[data-platform] #settings-dialog .filter-list-heading>input{flex:0 0 16px;width:16px;height:16px;margin:0}
+:root[data-platform] #settings-dialog .filter-list-heading>strong{min-width:0;overflow-wrap:anywhere}
 
 /* Every single-select uses the same inset, including hover. A background
    shorthand from an older card rule must not remove its chevron. */
-:root:is([data-platform=darwin],[data-platform=win32]) #settings-dialog select:not([multiple]),
-:root:is([data-platform=darwin],[data-platform=win32]) #settings-dialog select:not([multiple]):hover{
+:root:is([data-platform],[data-platform=win32]) #settings-dialog select:not([multiple]),
+:root:is([data-platform],[data-platform=win32]) #settings-dialog select:not([multiple]):hover{
  appearance:none;-webkit-appearance:none;padding-inline:14px 37px;
  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%238592a7' stroke-width='1.4'%3E%3Cpath d='m2 4 4 4 4-4'/%3E%3C/svg%3E");
  background-repeat:no-repeat;background-position:right 14px center;background-size:12px;
 }
 @container(max-width:420px){
- :root:is([data-platform=darwin],[data-platform=win32]) #settings-dialog .settings-main{padding:18px 16px 24px}
+ :root:is([data-platform],[data-platform=win32]) #settings-dialog .settings-main{padding:18px 16px 24px}
 }
 @media(forced-colors:active){
- :root:is([data-platform=darwin],[data-platform=win32]) #settings-dialog select:not([multiple]){appearance:auto;-webkit-appearance:auto;background-image:none}
+ :root:is([data-platform],[data-platform=win32]) #settings-dialog select:not([multiple]){appearance:auto;-webkit-appearance:auto;background-image:none}
 }
 
 /* Home's expanded Mac room preview shows twelve equal capacity positions.

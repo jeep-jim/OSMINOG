@@ -74,7 +74,7 @@ globalThis.createMouseAIPanel=({N,presets,selected,open,safe,model,layout,homeCh
   b.onclick=()=>safe(()=>{const t=selected();if(t&&t[action])return N.browser(action,{id:t.id});});controls.prepend(b);
  }
  let access,revision=0,retry,attempt=0,discovery,wasOpen=false;
- const supported=N.platform==='darwin'&&typeof N.homeAccess==='function'&&typeof N.onHomeAccess==='function';
+ const supported=['darwin','win32','linux'].includes(N.platform)&&typeof N.homeAccess==='function'&&typeof N.onHomeAccess==='function';
  function acceptHome(result){
   if(model.privateMode||!result||typeof result.enabled!=='boolean')return false;
   clearTimeout(retry);attempt=0;

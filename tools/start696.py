@@ -1,0 +1,53 @@
+import socket
+from playwright.sync_api import sync_playwright
+import os,subprocess,sys,tempfile,time
+from pathlib import Path
+with tempfile.TemporaryDirectory() as root:
+    profile=Path(root)/'profile'
+    profile.mkdir()
+    for attempt in range(2):
+        log=profile/'mouse-startup.log'
+        if log.exists(): log.unlink()
+        with socket.socket() as sock:
+            sock.bind(('127.0.0.1',0))
+            port=sock.getsockname()[1]
+        p=subprocess.Popen([sys.argv[1],'--remote-debugging-address=127.0.0.1','--remote-debugging-port='+str(port)],env=dict(os.environ,MOUSE_TEST_PROFILE=str(profile),CI='true'))
+        try:
+            if not attempt and sys.platform in ('win32','darwin'):
+                with sync_playwright() as pw:
+                    for n in range(45):
+                        try:
+                            browser=pw.chromium.connect_over_cdp('http://127.0.0.1:'+str(port),timeout=4000)
+                            break
+                        except Exception:
+                            if n==44 or p.poll()!=None: raise
+                            time.sleep(1)
+                    for n in range(60):
+                        pages=[page for ctx in browser.contexts for page in ctx.pages]
+                        welcome=next((page for page in pages if page.url.startswith('file:') and page.url.endswith('/mouse/welcome.html')),None)
+                        if welcome:
+                            welcome.locator('[data-language="ru"]').click(timeout=15000)
+                            welcome.locator('[data-ob="language-next"]').click(timeout=15000)
+                            welcome.locator('[data-ob="dismiss"]').click(timeout=15000,no_wait_after=True)
+                            print('Clean onboarding completed')
+                            break
+                        if log.exists() and 'MOUSE_READY 6.0.96' in log.read_text(errors='replace'): break
+                        time.sleep(1)
+                    else: raise RuntimeError('No welcome page in isolated Mouse fixture')
+            for _ in range(120):
+                if p.poll()!=None: raise RuntimeError('Mouse exited before readiness')
+                data=log.read_text(errors='replace') if log.exists() else ''
+                if any(x in data for x in ('STARTUP_FAILED','PRELOAD_ERROR','Uncaught Exception')):
+                    raise RuntimeError('Startup error: '+data[-1600:])
+                if 'MOUSE_READY 6.0.96' in data:
+                    time.sleep(4)
+                    if p.poll()!=None: raise RuntimeError('Mouse exited')
+                    print('startup pass',attempt)
+                    break
+                time.sleep(1)
+            else: raise RuntimeError('No Mouse readiness: '+data[-1300:])
+        finally:
+            if p.poll()==None:
+                p.terminate()
+                try: p.wait(timeout=10)
+                except subprocess.TimeoutExpired: p.kill();p.wait()

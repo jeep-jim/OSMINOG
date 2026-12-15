@@ -25,7 +25,7 @@
   return match?'#'+(match[1].length===3?Array.from(match[1],c=>c+c).join(''):match[1]).toUpperCase():null;
  }
  function markup({heading,platform}){
-  const mac=platform==='darwin';
+  const mac=['darwin','win32','linux'].includes(platform);
   const colorControl=(def,field,label)=>{
    const suffix=field==='endColor'?'end-color':'color',id='surface-'+def.id+'-'+suffix,value=field==='endColor'?'#121B2A':'#253144',title=label+': '+def.title;
    return `<div class="surface-color-field" ${field==='endColor'?`data-surface-gradient="${def.id}"`:''}><label for="${id}-value" ${field==='color'?`data-surface-color-label="${def.id}"`:''}>${label}</label><div class="surface-color-control"><input type="color" id="${id}" data-surface="${def.id}" data-surface-field="${field}" value="${value}" aria-label="${title}"><input type="text" class="surface-color-code" id="${id}-value" data-surface="${def.id}" data-surface-hex="${field}" value="${value}" maxlength="32" spellcheck="false" autocomplete="off" autocapitalize="characters" aria-label="HEX · ${title}" aria-describedby="${id}-hint"><button type="button" class="surface-color-pick" data-surface="${def.id}" data-surface-pick="${field}" title="Взять цвет с экрана" aria-label="Пипетка · ${title}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 5 5 5M12 7l5 5-8 8H4v-5Z"/><path d="m15 6 3-3a2.1 2.1 0 0 1 3 3l-3 3"/></svg></button></div><div class="surface-color-actions"><button type="button" data-surface="${def.id}" data-surface-copy="${field}">Копировать</button><button type="button" data-surface="${def.id}" data-surface-paste="${field}">Вставить</button></div><small id="${id}-hint" class="surface-color-hint" aria-live="polite"></small></div>`;
@@ -84,7 +84,7 @@
      const p=presets.find(item=>item.id===button.dataset.surfacePreset),colors=p[selected];button.style.setProperty('--surface-swatch',A.surfaceCSS({...value,color:colors[0],endColor:colors[1],opacity:100}));button.setAttribute('aria-pressed',String(value.color===colors[0]&&(value.mode==='solid'||value.endColor===colors[1])));
     }
     let paint=glass?A.glassCSS(model.appearance,selected,name):A.surfaceCSS(value);
-    if(N.platform==='darwin'&&name!=='workspace'&&!glass&&!saved?.[name])paint=A.defaultChromeCSS(A.defaultChromePaint(model.appearance,selected,name,{workspace:{left:0,top:22,width:300,height:75},bounds:{left:0,width:300}}));
+    if(['darwin','win32','linux'].includes(N.platform)&&name!=='workspace'&&!glass&&!saved?.[name])paint=A.defaultChromeCSS(A.defaultChromePaint(model.appearance,selected,name,{workspace:{left:0,top:22,width:300,height:75},bounds:{left:0,width:300}}));
     preview.style.setProperty('--preview-'+name,paint);
    }
    $('#surface-theme-reset').disabled=!configured;

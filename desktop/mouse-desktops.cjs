@@ -307,8 +307,8 @@ async function install({browser,store,ipcMain,trusted,win,powerMonitor,screen,pl
  browser.save=()=>Promise.all([oldSave(),persist()]);
  browser.layout=panels=>oldLayout((Array.isArray(panels)?panels:[]).filter(p=>bank.members[p.id]===bank.active));
  browser.command=async(action,args={})=>{
-  if(pendingRoomTab&&args.id===pendingRoomTab&&['close','navigate','back','forward','reload','mute'].includes(action))throw Error('Создание окна ещё выполняется');
-  if(['close','navigate','back','forward','reload','mute'].includes(action)&&bank.members[args.id]!==bank.active)throw Error('Вкладка принадлежит другому рабочему столу');
+  if(pendingRoomTab&&args.id===pendingRoomTab&&['close','navigate','back','forward','reload','stop','mute'].includes(action))throw Error('Создание окна ещё выполняется');
+  if(['close','navigate','back','forward','reload','stop','mute'].includes(action)&&bank.members[args.id]!==bank.active)throw Error('Вкладка принадлежит другому рабочему столу');
   if(action==='close')bank.assertTabUnpinned(args.id);
   const targetDesk=creationDesk||bank.active;
   const result=await oldCommand(action,args);

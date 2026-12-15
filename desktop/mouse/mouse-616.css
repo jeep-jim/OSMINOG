@@ -11,3 +11,11 @@ button[data-loading=true]{color:var(--accent)}
 button.mouse-reload-feedback{background:var(--selected)!important}
 @keyframes mouse-reload-spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){button[data-loading=true] .mouse-reload-glyph{animation:none}button[data-loading=true]{box-shadow:inset 0 0 0 1px var(--accent)}}
+
+/* Keep the progress ring until the pointer or keyboard focuses the stop button. */
+button[data-loading=true]:is(:hover,:focus-visible):is([data-pane-action=reload],[data-action$=reload]){position:relative;cursor:pointer}
+button[data-loading=true]:is(:hover,:focus-visible) .mouse-reload-glyph{visibility:hidden}
+button[data-loading=true]:is(:hover,:focus-visible):is([data-pane-action=reload],[data-action$=reload])::after{
+ content:"";position:absolute;inset:0;margin:auto;width:13px;height:13px;pointer-events:none;
+ background:linear-gradient(45deg,transparent 44%,currentColor 45% 55%,transparent 56%),linear-gradient(-45deg,transparent 44%,currentColor 45% 55%,transparent 56%);
+}
