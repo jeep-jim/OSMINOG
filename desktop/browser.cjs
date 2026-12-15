@@ -178,6 +178,11 @@ class BrowserWorkspace{
    case 'open':return this.open(args);
    case 'close':{const t=this.get(args.id);for(const child of [...this.tabs.values()])if(child.project===t.project&&child.previewOf===t.id){this.tabs.delete(child.id);this.destroy(child);}this.tabs.delete(t.id);this.destroy(t);this.save();this.emit();return this.state()}
    case 'navigate':{const t=this.get(args.id);if(t.managedExtension)throw Error('Адрес вкладки расширения изменить нельзя');t.url=address(args.url);await t.view.webContents.loadURL(t.url);return this.state()}
+   case 'stop':{
+    const page=this.get(args.id),wc=page.view.webContents;
+    if(!wc.isDestroyed()&&wc.isLoading())wc.stop();
+    return this.state();
+   }
    case 'back':case 'forward':case 'reload':{const wc=this.get(args.id).view.webContents,h=wc.navigationHistory;if(action==='reload')wc.reload();else if(action==='back'&&h.canGoBack())h.goBack();else if(action==='forward'&&h.canGoForward())h.goForward();return this.state()}
    case 'mute':{if(!this.mouseRoundedPanes||typeof args.muted!=='boolean')throw Error('Invalid tab audio state');const wc=this.get(args.id).view.webContents;wc.setAudioMuted(args.muted);this.emit();return{muted:wc.isAudioMuted()};}
    case 'layout':this.layout(args.panels);return true;

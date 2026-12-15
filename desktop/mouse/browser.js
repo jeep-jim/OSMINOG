@@ -603,7 +603,7 @@
   return showClassic(result.id,{remember:false});
  }
  contextUI=createMouseContextMenu({N,model:m,L,openAdjacent,returnToGrid,showClassic,togglePaneFullscreen:toggleRoomWindow,show:(dialog,options)=>overlays.show(dialog,options),flush:()=>globalThis.MouseFlush?.(),activate:activateDesktopTab,setActive,changeLayout,split,pinPane,restoreFocused:async()=>{if(m.focusPane||m.focusAI){restorePane();await N.window('pane-restore');}},status:setStatus});
- chromeControls=createMouseChromeControls({model:m,tab});chromeControls.fullscreen(nativeFullscreen);
+ chromeControls=createMouseChromeControls({model:m,tab,stop:id=>safe(()=>N.browser('stop',{id}))});chromeControls.fullscreen(nativeFullscreen);
  async function applyHomeWindow({ticket,from,desk,switchTo,focus}){
   let ok=false;
   const ready=()=>m.ready&&!m.privateMode&&!m.switching&&!m.drag&&m.desktopId===from;
