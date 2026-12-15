@@ -560,11 +560,11 @@
    await desktopUI.close({immediate:true});roomTabsUI?.close();addressTools?.close();browsing.close();settingsUI?.close();flashUI?.close(false);await zoomUI?.close();toneUI?.close();await inputLanguageUI?.close();
    if(!valid())return false;await activateDesktopTab({desk,id});return valid()&&m.desktopId===desk&&!!tab(id);
   }});
-  const renderDesktop=desktopUI.render;desktopUI.render=state=>{renderDesktop(state);tray.sync(m.state);};
-  N.onPreviewsCleared?.(()=>{activation++;const ticket=++refresh,epoch=m.state.snapshot?.epoch,desk=m.desktopId;tray.clear();
+  const renderDesktop=desktopUI.render;desktopUI.render=state=>{renderDesktop(state);tray?.sync(m.state);};
+  N.onPreviewsCleared?.(()=>{activation++;const ticket=++refresh,epoch=m.state.snapshot?.epoch,desk=m.desktopId;tray?.clear();
    if(m.ready)void N.browser('state').then(state=>{if(ticket===refresh&&m.state.snapshot?.epoch===epoch&&m.desktopId===desk)receiveState(state);}).catch(()=>{});
   });
-  window.addEventListener('beforeunload',()=>{activation++;refresh++;tray.dispose();},{once:true});
+  window.addEventListener('beforeunload',()=>{activation++;refresh++;tray?.dispose();},{once:true});
   if(N.test)desktopUI.notificationTray=tray;
  }
  roomTabsUI=MouseRoomTabs.create({N,model:m,L,tabs:mainTabs,favicon,openTab:async(id,desk)=>{if(desk===m.desktopId)await showClassic(id);},placeTab:placeRoomTab,closeTab:async(id,desk)=>{if(desk===m.desktopId)await mutateDesktopTabs('close-tab',{id});},beforeOpen:async()=>{await rememberClassicPreview();await desktopUI?.close({immediate:true});await zoomUI?.close();toneUI?.close();await inputLanguageUI?.close();addressTools?.close();browsing.close();browsing.hideHints();settingsUI.close();flashUI.close(false);},layout:requestLayout,status:setStatus});
