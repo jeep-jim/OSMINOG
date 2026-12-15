@@ -195,11 +195,11 @@ test('a changed actual native stack or sidebar navigation refuses a mixed frame'
  }
 });
 test('production editor reads a frozen frame before any show or focus and releases failures',async()=>{
- const source=fs.readFileSync(path.join(__dirname,'mouse/capture.js'),'utf8'),start=source.indexOf(" async function open(kind='browser')"),end=source.indexOf('\n async function openImage',start),body=source.slice(start,end);assert.ok(start>0&&end>start);
+ const source=fs.readFileSync(path.join(__dirname,'mouse/capture.js'),'utf8'),start=source.indexOf(" async function open(kind='browser',"),end=source.indexOf('\n async function openImage',start),body=source.slice(start,end);assert.ok(start>0&&end>start);
  for(const fail of [false,true]){
   const order=[];let resolve;const context=vm.createContext({N:{capture:()=>{order.push('read');return new Promise(r=>resolve=r);}},priority:{begin:()=>{order.push('begin');return()=>order.push('release');}},compose:async data=>{assert.equal(data,'frozen');order.push('compose');if(fail)throw Error('decode');return data;},show:async()=>order.push('show'),d:{},reset:()=>order.push('reset'),locale:()=> 'ru',c:{focus:()=>order.push('focus')},feedback:()=>order.push('feedback')});
-  vm.runInContext('let busy=false,opened=false,full,releasePriority,session=0;const release=()=>{releasePriority?.();releasePriority=null;};'+body+';globalThis.open=open;',context);
-  const pending=context.open();assert.deepEqual(order,['begin','read']);resolve('frozen');if(fail){await assert.rejects(pending,/decode/);assert.deepEqual(order,['begin','read','compose','release']);}else{await pending;assert.deepEqual(order,['begin','read','compose','show','reset','focus','feedback']);}
+  vm.runInContext('let busy=false,opened=false,full,releasePriority,session=0,homeSource='';const release=()=>{releasePriority?.();releasePriority=null;};'+body+';globalThis.open=open;',context);
+  const pending=context.open();await Promise.resolve();assert.deepEqual(order,['begin','read']);resolve('frozen');if(fail){await assert.rejects(pending,/decode/);assert.deepEqual(order,['begin','read','compose','release']);}else{await pending;assert.deepEqual(order,['begin','read','compose','show','reset','focus','feedback']);}
  }
 });
 
