@@ -28,7 +28,7 @@ globalThis.MouseTranslation=(()=>{
   };
   const mode=Object.hasOwn(labels,status)?labels[status]:null;
   const prior=live.get(pane);
-  const show=!!tab?.translationId&&!tab.internal&&!tab.error&&!tab.loading&&typeof N.translatePage==='function'&&
+  const show=!!tab?.translationId&&!tab.internal&&!tab.error&&typeof N.translatePage==='function'&&
    (mode||typeof lang==='string'&&/^[a-z]{2,3}$/.test(lang)&&lang!==target);
   const key=show?JSON.stringify([tab.id,tab.translationId,target,lang]):'';
   if((prior?.key||'')===key)return;

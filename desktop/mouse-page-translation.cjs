@@ -3,6 +3,7 @@ const {randomUUID}=require('node:crypto');
 const {isIP}=require('node:net');
 const {GOOGLE_TRANSLATE}=require('./mouse-extension-defaults.cjs');
 const {detectLanguage}=require('./mouse-translation-language.cjs');
+const {inlinePage,samplePage}=require('./mouse-translation-page.cjs');
 
 const TARGETS=new Set('en ru uk hi fa tr pt kk uz ar ur id es it fr de zh-CN ms ja ko zh-TW az hy ka ky tg mn be pl cs sk ro hu bg sr hr sl lt lv et fi sv da no nl el he sw vi th bn ta te mr gu ml pa ne my km lo tl ca eu gl af sq mk is ga cy ps am'.split(' '));
 
@@ -21,90 +22,6 @@ function publicPage(value){
   return u.href;
  }catch{return '';}
 }
-// Private per-document state in the isolated world. Only text crosses the
-// network; references to nodes, original whitespace and undo data stay local.
-function inlinePage(op){
- const previous=globalThis.__mouseInlineTranslation;
- function restore(){
-  if(!previous)return;
-  for(const item of previous.nodes){
-   const {node,original,written}=item;
-   if(written!==undefined&&node.isConnected&&node.data===written&&node.parentElement===item.parent)node.data=original;
-  }
-  delete globalThis.__mouseInlineTranslation;
- }
- if(op.kind==='restore'){
-  if(previous?.id!==op.id)return false;
-  restore();return true;
- }
- const root=document.body;
- if(location.href!==op.url||!root||document.contentType!=='text/html'||document.designMode==='on'||
-    document.querySelector('meta[name=google][content~=notranslate i],html[translate=no],body[translate=no]'))return null;
- const excluded='script,style,template,textarea,input,select,option,code,pre,kbd,samp,svg,noscript,iframe,'+
-   '[hidden],[aria-hidden=true],[translate=no],.notranslate,[contenteditable],[role=textbox],[role=log],[role=searchbox],'+
-   '[autocomplete],[data-private],[data-sensitive],[aria-live=assertive]';
- function eligible(el){
-  if(!el||el.isContentEditable||el.closest(excluded))return false;
-  if(el.closest('form')?.querySelector('input[type=password],input[autocomplete^="cc-"],input[autocomplete="one-time-code"]'))return false;
-  if(el.checkVisibility?!el.checkVisibility({visibilityProperty:true,opacityProperty:true}):!el.getClientRects().length)return false;
-  return getComputedStyle(el).webkitTextSecurity==='none';
- }
- if(op.kind==='collect'){
-  // Only an explicit refresh reads newly visible text. Keep previous
-  // translations in place and never submit our own output for translation.
-  const refresh=!!op.refresh&&previous?.id===op.refresh;
-  const nodes=refresh?previous.nodes.filter(item=>item.written!==undefined&&item.node.isConnected&&
-    item.node.parentElement===item.parent&&item.node.data===item.written):[];
-  if(!refresh)restore();
-  const retained=nodes.length,known=new Set(nodes.map(item=>item.node));
-  const texts=[],ids=new Map(),walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
-  let units=0,checked=0,visited=0,truncated=false;
-  for(let node;(node=walker.nextNode());){
-   if(++visited>32000||checked>=6500){truncated=true;break;}
-   if(known.has(node))continue;
-   if(nodes.length>=6500){truncated=true;break;}
-   const original=node.data,parent=node.parentElement;
-   if(original.length>96000){truncated=true;continue;}
-   const raw=original.trim();
-   if(!raw||!/[\p{L}]/u.test(raw))continue;
-   checked++;
-   if(!eligible(parent)||/(?:https?:\/\/|[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:\d[ -]?){13,19}|\b(?:bearer|password|token|api[_-]?key)\s*[:= ]\s*\S+|\b[\w-]{48,}\b)/i.test(raw))continue;
-   if(units+raw.length>96000||texts.length>=2400){truncated=true;break;}
-   units+=raw.length;
-   const left=original.indexOf(raw),item={node,parent,original,left,end:left+raw.length,parts:[]};
-   let rest=raw;
-   while(rest){
-    let stop=Math.min(rest.length,2700);
-    if(stop<rest.length){
-     const space=rest.lastIndexOf(' ',stop);
-     if(space>1500)stop=space;
-     if(/[\uD800-\uDBFF]/.test(rest[stop-1]))stop--;
-    }
-    const phrase=rest.slice(0,stop),suffix=rest.slice(stop),next=suffix.trimStart();
-    if(!ids.has(phrase)){ids.set(phrase,texts.length);texts.push(phrase);}
-    item.parts.push({index:ids.get(phrase),separator:suffix.slice(0,suffix.length-next.length)});
-    rest=next;
-   }
-   nodes.push(item);
-  }
-  globalThis.__mouseInlineTranslation={id:op.id,nodes,values:[]};
-  return {texts,truncated,retained};
- }
- if(op.kind!=='apply'||previous?.id!==op.id)return null;
- for(let i=0;i<op.lines.length;i++)previous.values[op.start+i]=op.lines[i];
- let count=0;
- for(const item of previous.nodes){
-  if(item.written!==undefined||item.parts.some(p=>previous.values[p.index]===undefined))continue;
-  const {node,original,left,end,parent}=item;
-  if(!node.isConnected||node.parentElement!==parent||node.data!==original||!eligible(parent))continue;
-  const body=item.parts.map(p=>previous.values[p.index]+p.separator).join('');
-  item.written=original.slice(0,left)+body+original.slice(end);
-  if(item.written!==original)node.data=item.written;
-  count++;
- }
- return count;
-}
-
 async function requestBatch(texts,target,signal){
  if(!TARGETS.has(target)||!texts.length||texts.length>64)throw Error('Invalid translation batch');
  // No page address, cookies, HTML, form data, referrer or navigation. The
@@ -132,47 +49,83 @@ async function requestBatch(texts,target,signal){
 
 const INLINE='('+inlinePage.toString()+')';
 function inPage(r,kind,data={}){
- const input={kind,id:r.job,...(kind==='restore'?{}:{url:r.raw}),...data};
+ const input={kind,id:r.job,url:r.raw,...data};
+ if(r.execute)return r.execute(input);
  return r.wc.executeJavaScriptInIsolatedWorld(1492,[{code:INLINE+'('+JSON.stringify(input)+')'}]);
 }
-// Runs in an isolated world. Do not read form values, editable text, messages
-// or arbitrary page scripts. Bound traversal even on long feeds and SPAs.
-function samplePage(){
- const root=document.body;
- if(!root||document.contentType!=='text/html'||document.designMode==='on'||
-    document.querySelector('input[type=password],meta[name=google][content~=notranslate i],html[translate=no],body[translate=no]'))return null;
- let text='',seen=0,checks=0;
- const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
- for(let node;seen++<1600&&checks<220&&text.length<6000&&(node=walker.nextNode());){
-  const el=node.parentElement;
-  if(!el||el.isContentEditable||el.closest('script,style,template,textarea,input,select,option,code,pre,kbd,samp,svg,noscript,[hidden],[aria-hidden=true],[translate=no],.notranslate,[role=textbox],[role=log]'))continue;
-  const part=node.data.slice(0,900).trim();
-  if(part.length<2)continue;
-  checks++;
-  if(el.checkVisibility?!el.checkVisibility({visibilityProperty:true,opacityProperty:true}):!el.getClientRects().length)continue;
-  text+=part+' ';
- }
- return {text:text.slice(0,6000),declared:(document.documentElement.lang||'').slice(0,40)};
-}
 const SAMPLE='('+samplePage.toString()+')()';
+// Electron's WebContents execution wrapper waits for did-stop-loading. The
+// private, typed preload route calls the same isolated-world API in renderer
+// instead. Bind every operation to its real frame and per-document nonce.
+function createPageExecutor(wc,{acceptDocument=()=>true,onDocument=()=>{},timeout=5000}={}){
+ const pending=new Map();let document=null,disposed=false;
+ const current=(binding,raw=binding?.raw)=>!!binding&&!!document&&!disposed&&!wc.isDestroyed()&&
+  document.documentToken===binding.documentToken&&document.frame===binding.frame&&
+  wc.mainFrame===binding.frame&&wc.getURL()===raw;
+ function settle(id,ok,value){
+  const item=pending.get(id);if(!item)return;
+  pending.delete(id);clearTimeout(item.timer);
+  if(ok)item.resolve(value);else item.reject(Error('Page translation document unavailable'));
+ }
+ function invalidate(){document=null;for(const id of pending.keys())settle(id,false);}
+ function receiveDocument(event,packet){
+  if(disposed||wc.isDestroyed()||!acceptDocument()||event.sender!==wc||event.senderFrame!==wc.mainFrame||
+     !packet||typeof packet.documentToken!=='string'||!/^[a-f0-9]{32}$/.test(packet.documentToken)||
+     typeof packet.url!=='string'||packet.url!==wc.getURL()||!publicPage(packet.url))return;
+  const same=current(document)&&document.raw===packet.url&&document.documentToken===packet.documentToken;
+  if(!same){invalidate();document={frame:event.senderFrame,raw:packet.url,documentToken:packet.documentToken};}
+  onDocument(!same);
+ }
+ function receiveResult(event,packet){
+  const item=packet&&pending.get(packet.requestId);
+  if(!item||event.sender!==wc||event.senderFrame!==item.binding.frame||
+     packet.documentToken!==item.binding.documentToken||packet.url!==item.raw)return;
+  if(!current(item.binding,item.raw)){settle(packet.requestId,false);return;}
+  let bounded=false;
+  try{bounded=(JSON.stringify(packet.value)?.length||0)<=1100000;}catch{}
+  settle(packet.requestId,packet.ok===true&&bounded,packet.value);
+ }
+ function run(binding,op){
+  const raw=op.kind==='restore'?wc.getURL():binding.raw;
+  if(!current(binding,raw)||pending.size>=8)return Promise.reject(Error('Page translation document unavailable'));
+  const requestId=randomUUID(),input=op.kind==='restore'?{...op,url:raw}:op;
+  return new Promise((resolve,reject)=>{
+   const timer=setTimeout(()=>settle(requestId,false),timeout);timer.unref?.();
+   pending.set(requestId,{binding,raw,timer,resolve,reject});
+   try{binding.frame.send('mouse:translation-evaluate',{requestId,documentToken:binding.documentToken,url:raw,op:input});}
+   catch{settle(requestId,false);}
+  });
+ }
+ function probe(){try{if(!disposed&&!wc.isDestroyed())wc.mainFrame.send('mouse:translation-probe');}catch{}}
+ function dispose(){
+  if(disposed)return;disposed=true;invalidate();
+  wc.ipc.removeListener('mouse:translation-document',receiveDocument);wc.ipc.removeListener('mouse:translation-result',receiveResult);
+  wc.removeListener('destroyed',dispose);
+ }
+ wc.ipc.on('mouse:translation-document',receiveDocument);wc.ipc.on('mouse:translation-result',receiveResult);wc.once('destroyed',dispose);
+ return {get document(){return current(document)&&document.raw===wc.getURL()?document:null;},run,probe,invalidate,dispose};
+}
 function createPageTranslation({browser,extensions,available,locale,delay=400,late=1800,translate=withStaticFallback}){
- const records=new WeakMap();
+ const records=new WeakMap(),transports=new WeakMap(),attached=new WeakSet(),navigating=new WeakSet();
  const enabled=()=>!browser.privateMode&&!browser.disposed&&available()&&extensions.chromiumId(GOOGLE_TRANSLATE.id)===GOOGLE_TRANSLATE.id;
  const language=()=>locale()==='en'?'en':'ru';
  function inspect(tab){
   if(!tab||tab.internal||tab.lane==='side'||tab.previewOf||tab.provider||tab.ephemeral||tab.managedExtension||
-     tab.privateMode||tab.error||tab.project!==browser.project||browser.tabs.get(tab.id)!==tab||!enabled())return null;
+     tab.privateMode||tab.error||navigating.has(tab)||tab.project!==browser.project||browser.tabs.get(tab.id)!==tab||!enabled())return null;
   const bank=browser.mouseDesktops?.bank;
   if(bank&&(!bank.active||bank.members[tab.id]!==bank.active))return null;
   const wc=tab.view?.webContents;
-  if(!wc||wc.isDestroyed()||wc.session!==browser.session||wc.isLoadingMainFrame?.())return null;
+  if(!wc||wc.isDestroyed()||wc.session!==browser.session)return null;
   const raw=wc.getURL();
   if(!publicPage(raw))return null;
-  return {wc,raw,epoch:tab.navigationEpoch||0,frame:wc.mainFrame,room:bank?.active};
+  const transport=transports.get(tab),document=transport?.document;
+  if(wc.ipc&&!document)return null;
+  return {wc,raw,epoch:tab.navigationEpoch||0,frame:wc.mainFrame,room:bank?.active,
+   ...(document?{documentToken:document.documentToken,execute:op=>transport.run(document,op)}:{})};
  }
  function matches(tab,binding){
   const now=inspect(tab);
-  return !!now&&now.room===binding.room&&now.wc===binding.wc&&now.frame===binding.frame&&now.raw===binding.raw&&now.epoch===binding.epoch;
+  return !!now&&now.room===binding.room&&now.wc===binding.wc&&now.frame===binding.frame&&now.raw===binding.raw&&now.epoch===binding.epoch&&now.documentToken===binding.documentToken;
  }
  async function undo(r){
   try{if(r.job&&!r.wc.isDestroyed()&&r.wc.mainFrame===r.frame)await inPage(r,'restore');}catch{/* A replaced document has no nodes to restore. */}
@@ -183,38 +136,56 @@ function createPageTranslation({browser,extensions,available,locale,delay=400,la
   clearTimeout(r.timer);records.delete(tab);r.abort?.abort();void undo(r);
   if(r.token&&!browser.disposed)browser.pageStateChanged(tab);
  }
- function schedule(tab){
-  if(!tab.visible||tab.loading)return;
+ function schedule(tab,resample=false){
+  if(!tab.visible)return;
   const previous=records.get(tab);
-  if(previous&&matches(tab,previous))return;
+  if(previous&&matches(tab,previous)&&(!resample||previous.token!==undefined||previous.status))return;
   if(previous)clear(tab);
   const owner=inspect(tab);if(!owner)return;
   const r={...owner};records.set(tab,r);
   const alive=()=>records.get(tab)===r&&matches(tab,r)&&tab.visible;
-  async function scan(second){
+  async function scan(attempt=0){
    if(!alive()){if(records.get(tab)===r)clear(tab);return;}
    try{
-    const result=await r.wc.executeJavaScriptInIsolatedWorld(1492,[{code:SAMPLE}]);
+    const result=await (r.execute?r.execute({kind:'sample'}):r.wc.executeJavaScriptInIsolatedWorld(1492,[{code:SAMPLE}]));
     if(!alive()||!result||typeof result.text!=='string'||typeof result.declared!=='string')return;
     const text=result.text.slice(0,6000),declared=result.declared.slice(0,40);
-    if(!second&&text.trim().length<180){
-     r.timer=setTimeout(()=>scan(true),late);r.timer.unref?.();return;
-    }
     // Hold language codes only. Switching the Mouse interface language does
     // not require a second pass over the document or a network operation.
     r.ru=detectLanguage(text,declared,'ru');r.en=detectLanguage(text,declared,'en');
     if(!r.ru&&!r.en)return;
     r.token=randomUUID();browser.pageStateChanged(tab);
    }catch{/* A document may be replaced, suspended, or closed mid-read. */}
-   finally{if(records.get(tab)===r&&!tab.visible&&!r.token)clear(tab);}
+   finally{
+    if(records.get(tab)===r&&!tab.visible&&!r.token)clear(tab);
+    // Initial parser/SPA content can be sparse. Keep retries bounded and
+    // restart only on document-ready/load milestones, never after dismissal.
+    else if(alive()&&r.token===undefined&&attempt<4){r.timer=setTimeout(()=>scan(attempt+1),late);r.timer.unref?.();}
+   }
   }
-  r.timer=setTimeout(()=>scan(false),delay);r.timer.unref?.();
+  r.timer=setTimeout(()=>scan(),delay);r.timer.unref?.();
  }
  function attach(tab){
+  if(attached.has(tab))return;attached.add(tab);
   const wc=tab.view.webContents;
-  wc.on('did-start-navigation',(_event,_url,_same,main)=>{if(main)clear(tab);});
-  wc.on('did-stop-loading',()=>schedule(tab));
-  wc.on('did-navigate-in-page',(_e,_url,main)=>{if(main){clear(tab);schedule(tab);}});
+  if(wc.ipc){
+   const transport=createPageExecutor(wc,{acceptDocument:()=>!navigating.has(tab),onDocument:changed=>{
+    if(changed)clear(tab);schedule(tab,true);
+   }});
+   transports.set(tab,transport);transport.probe();
+  }
+  const ready=()=>{navigating.delete(tab);transports.get(tab)?.probe();schedule(tab,true);};
+  wc.on('did-start-navigation',(_event,_url,inPlace,main)=>{
+   if(!main)return;
+   navigating.add(tab);
+   // A hash/SPA commit keeps the same DOM. Restore after its new URL is
+   // known, so queued preload IPC cannot lose the undo to the URL change.
+   if(!inPlace){clear(tab);transports.get(tab)?.invalidate();}
+  });
+  wc.on('did-navigate',ready);
+  wc.on('dom-ready',()=>{transports.get(tab)?.probe();schedule(tab,true);});
+  wc.on('did-stop-loading',ready);
+  wc.on('did-navigate-in-page',(_e,_url,main)=>{if(main){clear(tab);ready();}});
   wc.once('destroyed',()=>{const r=records.get(tab);clearTimeout(r?.timer);records.delete(tab);r?.abort?.abort();});
  }
  function snapshot(tab){
@@ -265,7 +236,12 @@ function createPageTranslation({browser,extensions,available,locale,delay=400,la
    display(tab,r,!count?'empty':result.truncated?'partial':'done');
   }catch{
    if(records.get(tab)!==r)return;
-   if(!current()){clear(tab);return;}
+   if(!current()){
+    // A same-document transition has not committed its new URL yet. Stop
+    // batches now, but let the commit handler restore any written nodes.
+    if(navigating.has(tab)){r.abort.abort();return;}
+    clear(tab);return;
+   }
    r.abort.abort();
    // A provider failure must not leave a partially translated document
    // without a reliable way back to the original.
@@ -278,8 +254,8 @@ function createPageTranslation({browser,extensions,available,locale,delay=400,la
   const old=records.get(tab);
   if(old?.status==='working')return false;
   clearTimeout(old?.timer);old?.abort?.abort();
-  const {wc,raw,epoch,frame,room}=binding;
-  const r={wc,raw,epoch,frame,room,target:lang,locale:language(),refresh:refresh?old?.job:undefined,job:randomUUID(),abort:new AbortController()};
+  const {wc,raw,epoch,frame,room,documentToken,execute}=binding;
+  const r={wc,raw,epoch,frame,room,documentToken,execute,target:lang,locale:language(),refresh:refresh?old?.job:undefined,job:randomUUID(),abort:new AbortController()};
   records.set(tab,r);display(tab,r,'working');void run(tab,r);
   return true;
  }
@@ -389,4 +365,4 @@ async function withStaticFallback(texts,target,signal){
  }
 }
 
-module.exports={widgetBatch,allowedWidgetURL,publicPage,requestBatch,samplePage,createPageTranslation};
+module.exports={widgetBatch,allowedWidgetURL,publicPage,requestBatch,samplePage,createPageExecutor,createPageTranslation};

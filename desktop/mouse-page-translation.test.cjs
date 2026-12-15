@@ -10,6 +10,7 @@ const {createMouseExtensions}=require('./mouse-extensions.cjs');
 const PAGE='https://news.example.org/world/story?edition=uk&page=2';
 const ENGLISH='The city has opened a new library for people who live in the area. You can find and read the latest news and information about it on this website. We also have more details about how you can use the new rooms with your family.';
 const RUSSIAN='На этом сайте вы можете узнать последние новости нашего города. Здесь есть информация о том, где можно читать книги и как найти новые статьи. Если вы хотите узнать больше, то сегодня мы также расскажем о том, что будет в нашей библиотеке.';
+const KOREAN='이 도서관에서는 새로운 책과 지역 소식을 읽을 수 있습니다. 오늘 가족과 함께 방문하여 다양한 문화 프로그램을 만나 보세요.';
 
 test('public page addresses are normalized and lose fragments',()=>{
   assert.equal(publicPage('HTTPS://News.Example.ORG:443/world/./story?edition=uk&page=2#secret'),PAGE);
@@ -170,6 +171,31 @@ test('the context menu uses the clicked page and language even without an automa
   assert.deepEqual(f.reads,[]);
 });
 
+test('usable Korean DOM offers translation and the context action works while resources are still loading',async t=>{
+  const f=fixture(t);
+  f.tab.loading=true;f.wc.busy=true;
+  f.wc.sample=()=>({text:KOREAN,declared:'ko'});
+  f.wc.emit('dom-ready');await f.tick();
+  assert.equal(f.service.snapshot(f.tab).translationRu,'ko');
+  assert.deepEqual(f.requests,[],'an offer must not send page text');
+  const menu=f.service.contextItem(f.tab);
+  assert.equal(menu.label,'Перевести страницу на русский');
+  assert.equal(menu.click(),true);await f.tick(1);
+  assert.equal(f.service.snapshot(f.tab).translationStatus,'done');
+  assert.equal(f.requests.length,1);assert.equal(f.requests[0].lang,'ru');
+  assert.equal(f.tab.loading,true);assert.equal(f.wc.isLoadingMainFrame(),true);
+  assert.equal(f.service.contextItem(f.tab).click(),true);
+  assert.equal(f.operations.at(-1).kind,'restore');
+});
+
+test('manual translation does not wait for an automatic offer on a still-loading document',async t=>{
+  const f=fixture(t);f.tab.loading=true;f.wc.busy=true;
+  const menu=f.service.contextItem(f.tab);
+  assert.ok(menu);assert.equal(menu.click(),true);await f.tick(1);
+  assert.equal(f.service.snapshot(f.tab).translationStatus,'done');
+  assert.deepEqual(f.reads,[]);assert.equal(f.requests.length,1);
+});
+
 test('a manual translation consumes just that page’s open offer',async t=>{
   const f=fixture(t),other=f.add('two');
   f.service.refresh();await f.tick();
@@ -270,7 +296,7 @@ test('no sampling or menu in private mode, ineligible views, other sessions or w
 test('both menu and offer refuse changed document, visibility, profile, tab or room at click time',async t=>{
   const mutations={
     epoch:f=>{f.tab.navigationEpoch++;},frame:f=>{f.wc.mainFrame={};},url:f=>{f.wc.raw=PAGE+'&new=1';},
-    loading:f=>{f.wc.busy=true;},hidden:f=>{f.tab.visible=false;},dead:f=>{f.wc.dead=true;},
+    navigation:f=>{f.wc.busy=true;f.wc.emit('did-start-navigation',{},PAGE,false,true);},hidden:f=>{f.tab.visible=false;},dead:f=>{f.wc.dead=true;},
     replacement:f=>{f.browser.tabs.set('one',{...f.tab});},closed:f=>{f.browser.tabs.delete('one');},
     room:f=>{f.bank.active='next';},moved:f=>{f.bank.members.one=f.bank.active='next';},
     private:f=>{f.browser.privateMode=true;},blocked:f=>{f.state.available=false;},unloaded:f=>{f.state.id=null;},

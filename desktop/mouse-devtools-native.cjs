@@ -10,9 +10,12 @@ const profile=fs.mkdtempSync(path.join(os.tmpdir(),'mouse-devtools-native-'));
 app.setPath('userData',profile);app.commandLine.appendSwitch('disable-background-networking');
 app.commandLine.appendSwitch('host-resolver-rules','MAP * ~NOTFOUND');app.disableHardwareAcceleration();
 let win,browser,keys,finished=false,stage='startup',menuInvocations=0,nativeMenuInput='none';
+const detachedCycles=[],readyTools=new WeakSet();
 function focusState(){
- const state={stage,platform:process.platform,electron:process.versions.electron,menuInvocations,nativeMenuInput};
+ const state={stage,platform:process.platform,electron:process.versions.electron,menuInvocations,nativeMenuInput,detachedCycles};
  try{
+  const item=Menu.getApplicationMenu()?.getMenuItemById('mouse-developer-tools');
+  state.menuModel={present:!!item,enabled:item?.enabled,visible:item?.visible,accelerator:item?.accelerator};
   state.windowFocused=!!win&&!win.isDestroyed()&&win.isFocused();
   state.pages=[...(browser?.tabs.values()||[])].map((page,index)=>{
    const wc=page.view.webContents;if(wc.isDestroyed())return {index,destroyed:true};
@@ -33,13 +36,30 @@ const watchdog=setTimeout(()=>finish(1,Error('Native developer tools fixture tim
 app.on('window-all-closed',()=>{});app.once('quit',()=>{try{fs.rmSync(profile,{recursive:true,force:true});}catch{}});
 process.on('uncaughtException',error=>finish(1,error));process.on('unhandledRejection',error=>finish(1,error));
 async function until(check,label,ms=15000){stage=label;const start=Date.now();while(Date.now()-start<ms){if(await check())return;await delay(50);}throw Error('Timed out: '+label);}
-async function toolsReady(wc,label){await until(()=>{const tools=wc.devToolsWebContents;return wc.isDevToolsOpened()&&!!tools&&!tools.isDestroyed()&&tools.getURL().startsWith('devtools://')&&!tools.isLoadingMainFrame();},label);}
+async function bounded(promise,label,ms=15000){
+ stage=label;let timer;
+ try{return await Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Timed out: '+label)),ms);})]);}
+ finally{clearTimeout(timer);}
+}
+async function toolsReady(wc,label){
+ await until(()=>{const tools=wc.devToolsWebContents;return wc.isDevToolsOpened()&&!!tools&&!tools.isDestroyed()&&tools.getURL().startsWith('devtools://')&&!tools.isLoadingMainFrame();},label);
+ // Chromium 152's frontend loadCompleted notification precedes target setup.
+ // Its exported test promise resolves after that setup and initial UI work.
+ // Pin: devtools-frontend 04db1f5240b636511ec4e9058a78f8274a7f65ee.
+ assert.equal(await bounded(wc.devToolsWebContents.executeJavaScript(`(async()=>{
+  const main=globalThis.Main?.Main?.instanceForTest;
+  if(typeof main?.readyForTest!=='function')throw Error('Pinned DevTools readyForTest is unavailable');
+  await main.readyForTest();return true;
+ })()`),label+' frontend initialization'),true);
+ readyTools.add(wc.devToolsWebContents);
+}
 async function toolsFocused(wc,label){await until(()=>{const tools=wc.devToolsWebContents;return !!tools&&!tools.isDestroyed()&&wc.isDevToolsFocused()&&tools.isFocused();},label);}
 async function toolsClosed(wc,label){await until(()=>!wc.isDevToolsOpened()&&!wc.devToolsWebContents,label);}
 async function focusPage(wc,label){win.focus();wc.focus();await until(()=>win.isFocused()&&wc.isFocused(),label);}
 function key(wc,keyCode='F12',modifiers=[]){wc.sendInputEvent({type:'keyDown',keyCode,modifiers});if(!wc.isDestroyed())wc.sendInputEvent({type:'keyUp',keyCode,modifiers});}
 async function detachedF12(owner){
  const tools=owner.devToolsWebContents,before=menuInvocations;
+ assert.ok(readyTools.has(tools),'Wait for the complete pinned frontend before dispatching F12');
  assert.ok(tools&&!tools.isDestroyed());assert.equal(owner.isDevToolsFocused(),true);assert.equal(tools.isFocused(),true);
  if(process.platform!=='darwin'){nativeMenuInput='sendInputEvent';key(tools);return;}
  // Match Electron 44.5.0 spec/api-web-contents.spec.ts's native macOS menu
@@ -59,9 +79,43 @@ async function detachedF12(owner){
   nativeMenuInput='cdp-native-f12-closed-before-reply';
  }finally{if(!tools.isDestroyed()&&tools.debugger.isAttached())tools.debugger.detach();}
 }
+async function closeWithDetachedF12(owner,label){
+ const tools=owner.devToolsWebContents,before=menuInvocations;
+ const cycle={label,frontendReady:readyTools.has(tools),nativeInputs:[],closed:false};detachedCycles.push(cycle);
+ const observe=(_event,input)=>{if(cycle.nativeInputs.length<8)cycle.nativeInputs.push({type:input.type,key:input.key,code:input.code,modifiers:input.modifiers});};
+ tools.on('input-event',observe);
+ try{
+  cycle.frontendBefore=await bounded(tools.executeJavaScript(`(()=>{
+   globalThis.__mouseNativeKeys=[];
+   addEventListener('keydown',event=>{
+    if(event.key!=='F12'||globalThis.__mouseNativeKeys.length>=8)return;
+    const key={key:event.key,code:event.code,keyCode:event.keyCode,trusted:event.isTrusted,prevented:event.defaultPrevented};
+    globalThis.__mouseNativeKeys.push(key);
+    setTimeout(()=>{key.prevented=event.defaultPrevented;},0);
+   },true);
+   return {readyState:document.readyState,visibility:document.visibilityState,focused:document.hasFocus(),activeTag:document.activeElement?.tagName};
+  })()`),label+' passive input observation');
+  await toolsFocused(owner,label+' native focus');
+  await detachedF12(owner);await toolsClosed(owner,label);
+  assert.equal(menuInvocations,before+1,'One native F12 must invoke the production menu exactly once');
+  cycle.closed=true;cycle.menuInvocations=menuInvocations-before;
+ }catch(error){
+  const failedStage=stage;
+  cycle.menuInvocations=menuInvocations-before;
+  if(!tools.isDestroyed())try{cycle.frontendAfter=await bounded(tools.executeJavaScript('({keys:globalThis.__mouseNativeKeys,readyState:document.readyState,visibility:document.visibilityState,focused:document.hasFocus(),activeTag:document.activeElement?.tagName})'),label+' input disposition',2000);}catch(observationError){cycle.observationError=String(observationError.message||observationError);}
+  stage=failedStage;
+  throw error;
+ }finally{tools.removeListener('input-event',observe);}
+}
 
 async function main(){
  assert.equal(process.versions.electron,'44.5.0');assert.ok(fs.existsSync(path.join(__dirname,'page-pointer-preload.cjs')),'Build the production page preload before this fixture');
+ // Match Mouse startup: install the menu before loading the browser.
+ // Electron's macOS implementation schedules NSApp.setMainMenu on the next
+ // default native run-loop pass, rather than completing it synchronously.
+ const inspectorMenu=menuItem({getBrowser:()=>browser}),invokeMenu=inspectorMenu.click;
+ inspectorMenu.click=(...args)=>{menuInvocations++;return invokeMenu(...args);};
+ Menu.setApplicationMenu(Menu.buildFromTemplate([{label:'View',submenu:[inspectorMenu]}]));
  const ses=session.fromPartition('mouse-devtools-native',{cache:false}),requests=[];
  await ses.protocol.handle('https',request=>{
   requests.push(request.url);assert.ok(request.url.startsWith('https://devtools-fixture.example/'));
@@ -75,9 +129,7 @@ async function main(){
  browser.layout([{id:a.id,x:0,y:60,width:440,height:560},{id:b.id,x:450,y:60,width:430,height:560}]);
  const bank={active:'room',members:{[a.id]:'room',[b.id]:'room'},preferences:()=>({active:'p1',slots:{p1:a.id}})};browser.mouseDesktops={bank};
  keys=installShell({win,getBrowser:()=>browser});
- const inspectorMenu=menuItem({getBrowser:()=>browser}),invokeMenu=inspectorMenu.click;
- inspectorMenu.click=(...args)=>{menuInvocations++;return invokeMenu(...args);};
- Menu.setApplicationMenu(Menu.buildFromTemplate([{label:'View',submenu:[inspectorMenu]}]));win.show();
+ win.show();
  const wc=a.view.webContents,other=b.view.webContents;await focusPage(wc,'focus page before F12');key(wc);
  await toolsReady(wc,'page F12 opens native tools');
  // The initial native open activates the detached inspector. Calling its
@@ -87,12 +139,11 @@ async function main(){
  assert.equal(other.isDevToolsOpened(),false);assert.equal(win.webContents.isDevToolsOpened(),false);
  assert.deepEqual(await wc.executeJavaScript('window.keys'),[]);
  assert.equal(menuInvocations,0,'Page input is consumed before the menu');
- await toolsFocused(wc,'focus detached tools before F12');await detachedF12(wc);
- await toolsClosed(wc,'F12 from detached tools closes them');
+ await closeWithDetachedF12(wc,'F12 from detached tools closes them');
  assert.equal(menuInvocations,1,'A real detached-window F12 invokes the production menu once');
  await focusPage(win.webContents,'focus shell before F12');await win.webContents.executeJavaScript('document.querySelector("#address").focus()');key(win.webContents);
  await toolsReady(wc,'F12 from shell address opens selected page');assert.equal(win.webContents.isDevToolsOpened(),false);assert.equal(menuInvocations,1);
- browser.mouseDevTools.closeAll();await toolsClosed(wc,'native tools close');
+ await closeWithDetachedF12(wc,'F12 closes tools opened from shell address');assert.equal(menuInvocations,2);
  let menu=null;browser.mouseContextMenu=(page,params,rows)=>{menu={page,params,rows};};
  await focusPage(wc,'focus page before native context click');wc.sendInputEvent({type:'mouseDown',button:'right',clickCount:1,x:45,y:55});wc.sendInputEvent({type:'mouseUp',button:'right',clickCount:1,x:45,y:55});
  await until(()=>menu,'native right-click context');assert.equal(menu.page,a);
@@ -107,7 +158,7 @@ async function main(){
  assert.equal(browser.mouseDevTools.toggle(b),true);await toolsReady(other,'second page tools');await browser.command('close',{id:b.id});
  await until(()=>other.isDestroyed(),'closing owner closes native renderer');assert.equal(browser.tabs.has(b.id),false);
  const preferences=wc.getLastWebPreferences();assert.equal(preferences.sandbox,true);assert.equal(preferences.contextIsolation,true);assert.equal(preferences.nodeIntegration,false);
- console.log('MOUSE_DEVTOOLS_NATIVE_OK',JSON.stringify({electron:process.versions.electron,platform:process.platform,pageF12:true,detachedF12:true,detachedMenuInvocations:menuInvocations,nativeMenuInput,addressF12:true,nativeContextInspect:{x,y,element:'inspect-target'},staleMenuRejected:true,hiddenPageRejected:true,ownerClosed:true,shellInspectorOpened:false,requests:requests.length}));
+ console.log('MOUSE_DEVTOOLS_NATIVE_OK',JSON.stringify({electron:process.versions.electron,platform:process.platform,pageF12:true,detachedF12:true,detachedMenuInvocations:menuInvocations,nativeMenuInput,detachedCycles,addressF12:true,nativeContextInspect:{x,y,element:'inspect-target'},staleMenuRejected:true,hiddenPageRejected:true,ownerClosed:true,shellInspectorOpened:false,requests:requests.length}));
  finish(0);
 }
 app.whenReady().then(main).catch(error=>finish(1,error));

@@ -10,7 +10,7 @@ from pathlib import Path
 import re
 import subprocess
 
-BASE = '3a137bb193a6571738457410f81e6b3deed2584a'
+BASE = 'f6fa7739e4d3718b24eb30404059b260e8edea34'
 PREVIOUS = 'b4baa1637c06eee0fc47db5c9b9577e27e0de3cd'
 DMG92_SHA = '0456360cf6a599076bb7a9fc5c7e77b6ba49cc94deb9c72d5819a02527475a8a'
 DMG92_SIZE = 186358914
@@ -466,6 +466,9 @@ def render(name, original, *, supplemental=None):
                     'desktop/mouse-home-chat-runner.test.cjs', 'desktop/mouse-orchestration-ui.test.cjs',
                      'desktop/mouse671-entitlements.plist',
                     'desktop/mouse-page-translation.cjs', 'desktop/mouse-translation-language.cjs',
+                    'desktop/mouse-translation-page.cjs', 'desktop/mouse-translation-page.test.cjs',
+                    'desktop/mouse-translation-transport.test.cjs', 'desktop/mouse-translation-native.cjs',
+                    'desktop/mouse-build.cjs', 'desktop/mouse-page-preload.cjs', 'desktop/mouse-page-activity.test.cjs',
                     'desktop/mouse/page-translation.js', 'desktop/mouse/page-translation.css', 'desktop/mouse/index.html',
                     'desktop/mouse-page-translation.test.cjs', 'desktop/mouse-translation-language.test.cjs',
                     'desktop/mouse-translation-ui.test.cjs', 'desktop/mouse-context-menu.test.cjs',

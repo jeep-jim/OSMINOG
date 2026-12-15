@@ -73,11 +73,14 @@ jobs:
           node --check mouse-devtools.cjs
           node --check mouse-devtools-native.cjs
           node --check mouse-browser-compat-native.cjs
-          node --test mouse-devtools.test.cjs network.test.cjs mouse-ai-address.test.cjs
+          node --check mouse-translation-native.cjs
+          node --check mouse-translation-page.cjs
+          node --test mouse-devtools.test.cjs network.test.cjs mouse-ai-address.test.cjs mouse-translation-page.test.cjs mouse-translation-transport.test.cjs
           node -e "Promise.resolve().then(() => require('./mouse694-build.cjs').beforePack()).catch(error => { console.error(error); process.exitCode = 1; })"
           native_status=0
           node node_modules/electron/cli.js mouse-devtools-native.cjs || native_status=$?
           node node_modules/electron/cli.js mouse-browser-compat-native.cjs --whatsapp || native_status=$?
+          node node_modules/electron/cli.js mouse-translation-native.cjs || native_status=$?
           exit "$native_status"
       - name: Retained profiles and input, rooms, neutral tab paint and screenshot tools
         run: |
@@ -202,7 +205,7 @@ jobs:
           for(const name of ['mouse-home-orchestra.cjs','mouse/orchestration.js','mouse/orchestration.css','mouse/ai-switches.js','mouse/ai-switches.css'])assert(!asar.listPackage(archive).includes('/'+name),name+' must not be shipped');
           for(const name of asar.listPackage(archive))assert.doesNotMatch(name, /\/(?:mouse-control-smoke-main\.cjs|control-owner\.json|password\.txt|key\.txt)$/i);
           const additions = require('./mouse694-build.cjs').files.filter(name => /^mouse-(voice-|home-|668-)|^native9[234]\.cjs$/.test(name));
-          for(const name of new Set([...additions,'mouse-devtools.cjs','network.cjs','mouse/home-shell.js','mouse/notebook.js','mouse/chrome-surface-settings.js','mouse/documents.js','mouse/input-language-ui.js','mouse-shell.cjs','mouse-notebook.cjs','mouse-documents.cjs','mouse-library.cjs','mouse-browsing.cjs','mouse-input-language.cjs','mouse-control-lifecycle.cjs','mouse-account-control.cjs','mouse-account-client.cjs','mouse/account-ui.js','mouse/control-ops.js','mouse/control-tiles.js','mouse/mouse-control.css','mouse/control-tools.css','mouse/start.js','mouse-start.cjs','mouse/recommendation-cache.cjs','mouse/recommendation-countries.js','mouse/recommendations.js','mouse-settings-overlay.cjs','mouse-settings.cjs','mouse-messenger-watch.cjs','mouse-figma-copy.cjs','mouse/voice-home.js','mouse/voice-home.css','mouse/voice-route.js','mouse/settings-overlay.js','mouse/context-menu.js','mouse/overlays.js','mouse-home-progress.cjs','mouse-home-chat-adapter.cjs','mouse-home-chat-runner.cjs','mouse-page-translation.cjs','mouse-translation-language.cjs','mouse-context-menu.cjs','mouse/page-translation.js','mouse/page-translation.css','mouse-home-transport.cjs','mouse-home-session.cjs','mouse-home-access.cjs','mouse-home-dialogue.cjs','mouse-home-controls.cjs','mouse-home-mcp.cjs','mouse-home-indicator.cjs','mouse/extensions.js','mouse/extensions.css','browser.cjs','mouse-private.cjs','mouse/start.css','mouse-microphone.cjs','mouse-preload.cjs','mouse/home-access.js','mouse/home-access.css','mouse/settings-panel.js','mouse/mouse-612-ui.js','mouse/mouse-634-ai.css','mouse-desktops.cjs','mouse-main.cjs','mouse-macos-system-icon.cjs','mouse-gesture.cjs','mouse-gesture-feedback.cjs','mouse/desktop-gesture.js','mouse/index.html','mouse/browser.js','mouse/mac-workspace-polish.css','mouse/icon-contrast.js','mouse/capture.js','mouse/capture-editor.css','mouse/capture-eyedropper.svg','mouse-665-workspace-restore.cjs'])){
+          for(const name of new Set([...additions,'mouse-devtools.cjs','network.cjs','mouse-translation-page.cjs','page-pointer-preload.cjs','mouse/home-shell.js','mouse/notebook.js','mouse/chrome-surface-settings.js','mouse/documents.js','mouse/input-language-ui.js','mouse-shell.cjs','mouse-notebook.cjs','mouse-documents.cjs','mouse-library.cjs','mouse-browsing.cjs','mouse-input-language.cjs','mouse-control-lifecycle.cjs','mouse-account-control.cjs','mouse-account-client.cjs','mouse/account-ui.js','mouse/control-ops.js','mouse/control-tiles.js','mouse/mouse-control.css','mouse/control-tools.css','mouse/start.js','mouse-start.cjs','mouse/recommendation-cache.cjs','mouse/recommendation-countries.js','mouse/recommendations.js','mouse-settings-overlay.cjs','mouse-settings.cjs','mouse-messenger-watch.cjs','mouse-figma-copy.cjs','mouse/voice-home.js','mouse/voice-home.css','mouse/voice-route.js','mouse/settings-overlay.js','mouse/context-menu.js','mouse/overlays.js','mouse-home-progress.cjs','mouse-home-chat-adapter.cjs','mouse-home-chat-runner.cjs','mouse-page-translation.cjs','mouse-translation-language.cjs','mouse-context-menu.cjs','mouse/page-translation.js','mouse/page-translation.css','mouse-home-transport.cjs','mouse-home-session.cjs','mouse-home-access.cjs','mouse-home-dialogue.cjs','mouse-home-controls.cjs','mouse-home-mcp.cjs','mouse-home-indicator.cjs','mouse/extensions.js','mouse/extensions.css','browser.cjs','mouse-private.cjs','mouse/start.css','mouse-microphone.cjs','mouse-preload.cjs','mouse/home-access.js','mouse/home-access.css','mouse/settings-panel.js','mouse/mouse-612-ui.js','mouse/mouse-634-ai.css','mouse-desktops.cjs','mouse-main.cjs','mouse-macos-system-icon.cjs','mouse-gesture.cjs','mouse-gesture-feedback.cjs','mouse/desktop-gesture.js','mouse/index.html','mouse/browser.js','mouse/mac-workspace-polish.css','mouse/icon-contrast.js','mouse/capture.js','mouse/capture-editor.css','mouse/capture-eyedropper.svg','mouse-665-workspace-restore.cjs'])){
             assert.deepEqual(asar.extractFile(process.env.ASAR,name),fs.readFileSync(name),name);
           }
           JS
@@ -285,6 +288,7 @@ jobs:
           proof = pathlib.Path('mouse94-proof')
           proof.mkdir()
           shutil.copyfile('mouse-browser-compat-native.json', proof / 'website-compatibility.json')
+          shutil.copyfile('mouse-translation-native.json', proof / 'early-page-translation.json')
           profile = pathlib.Path(os.environ['MOUSE_TEST_PROFILE']).resolve()
           editor = proof / 'editor-transfer'
           shutil.copytree(profile / 'editor-transfer', editor)

@@ -8,6 +8,9 @@ if(typeof location!=='undefined'&&/^https?:$/.test(location.protocol)&&typeof we
  webFrame.insertCSS(MouseScrollbarCSS,{cssOrigin:'user'});
 }
 if(process.isMainFrame){
+ if(typeof MouseTranslationPage!=='undefined'&&typeof location!=='undefined'&&/^https?:$/.test(location.protocol)&&!process.argv?.includes('--mouse-private-page')){
+  MouseTranslationPage.install({ipcRenderer,webFrame,window,document,location,crypto:globalThis.crypto});
+ }
  // Finder drops belong to this real gesture, not to a page-callable bridge.
  // Existing site upload targets and cancelled drop handlers retain ownership.
  if(process.platform==='darwin'&&typeof window!=='undefined'&&typeof location!=='undefined'&&/^https?:$/.test(location.protocol)){

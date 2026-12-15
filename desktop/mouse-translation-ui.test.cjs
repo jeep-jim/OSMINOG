@@ -66,6 +66,28 @@ test('translation controls reserve space, stay inside narrow panes and never ope
  assert.deepEqual(await page.evaluate(()=>window.calls),[{action:'dismiss',id:'active',token:'offer',target:'ru'},
   {action:'translate',id:'active',token:'second',target:'en'}]);
 });
+test('a validated offer and translation controls remain visible while the page is still loading',options,async t=>{
+ const page=await fixture(t);
+ await page.setContent('<section class="pane"><div class="page-slot"></div></section>');
+ await page.addScriptTag({content:read('page-translation.js')});
+ await page.evaluate(()=>{
+  window.requests=[];
+  window.render=state=>MouseTranslation.sync(document.querySelector('.pane'),
+   {id:'slow',loading:true,translationId:'early-offer',translationRu:'ko',...state},'ru',
+   {translatePage:async request=>{requests.push(request);return true;}},()=>{});
+  render({});
+ });
+ assert.equal(await page.locator('.page-translation').count(),1);
+ assert.deepEqual(await page.evaluate(()=>requests),[]);
+ await page.locator('.page-translation-action').click();
+ assert.deepEqual(await page.evaluate(()=>requests),[{action:'translate',id:'slow',token:'early-offer',target:'ru'}]);
+ await page.evaluate(()=>render({translationId:'working',translationStatus:'working'}));
+ assert.equal(await page.locator('.page-translation-action').textContent(),'Отменить');
+ await page.evaluate(()=>render({translationId:'done',translationStatus:'done'}));
+ assert.equal(await page.locator('.page-translation-action').textContent(),'Показать оригинал');
+ await page.evaluate(()=>render({error:'navigation failed'}));
+ assert.equal(await page.locator('.page-translation').count(),0);
+});
 test('direct translation updates the same document, preserves interactive state, and restores only unchanged translated nodes',options,async t=>{
  const page=await fixture(t);
  const {createPageTranslation}=require('./mouse-page-translation.cjs');
