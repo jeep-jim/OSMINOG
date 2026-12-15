@@ -53,7 +53,7 @@ function create(browser,{platform=process.platform}={}){
  }
  function track(page){
   if(disposed||records.has(page)||page.managedExtension)return;
-  const wc=page.view.webContents,record={listeners:[]};records.set(page,record);
+  const wc=page.view.webContents,record={wc,listeners:[]};records.set(page,record);
   const listen=(name,fn)=>{wc.on(name,fn);record.listeners.push([name,fn]);};
   listen('focus',()=>remember(page));
   listen('before-input-event',(event,value)=>input(event,value,page));
@@ -72,7 +72,9 @@ function create(browser,{platform=process.platform}={}){
  }
  function forget(page){
   const record=records.get(page);if(!record)return;
-  close(page);for(const[name,fn]of record.listeners)page.view.webContents.removeListener(name,fn);
+  // Native WebContentsView releases its contents reference during destruction.
+  // Listener removal belongs to the original JS emitter retained at track().
+  close(page);for(const[name,fn]of record.listeners)record.wc.removeListener(name,fn);
   records.delete(page);if(lastFocused===page){lastFocused=null;lastMain='';}
  }
  function closeAll(){for(const page of records.keys())close(page);lastFocused=null;lastMain='';}

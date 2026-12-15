@@ -94,6 +94,19 @@ test('closing a page removes its inspector handlers and disposing shell routing 
  f.dispose();assert.equal(f.shell.listenerCount('before-input-event'),1);assert.equal(f.shell.listeners('before-input-event')[0],other);
 });
 
+test('destroyed cleanup uses the tracked contents after the native view releases its reference',()=>{
+ const f=fixture(),a=f.page('a'),wc=a.view.webContents,other=()=>{};
+ wc.on('before-input-event',other);
+ let current=wc;Object.defineProperty(a.view,'webContents',{get:()=>current});
+ // Production mouse-stability unlinks first, then native destruction clears
+ // WebContentsView's weak contents reference before emitting destroyed.
+ f.browser.tabs.delete(a.id);wc.destroyed=true;current=undefined;
+ assert.doesNotThrow(()=>wc.emit('destroyed'));
+ assert.deepEqual(wc.listeners('before-input-event'),[other]);
+ assert.equal(wc.listenerCount('focus'),0);assert.equal(wc.listenerCount('devtools-opened'),0);assert.equal(wc.listenerCount('destroyed'),0);
+ assert.doesNotThrow(()=>f.controller.forget(a));assert.doesNotThrow(f.dispose);
+});
+
 test('only F12 and the separate Mac inspector shortcut are consumed; existing AI shortcuts remain intact',()=>{
  for(const platform of ['darwin','win32','linux']){
   assert.equal(shortcut({type:'keyDown',key:'F12'},platform),true);

@@ -124,6 +124,8 @@ async function main(){
  win=new BrowserWindow({width:900,height:700,show:true,webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false}});
  await win.loadURL('data:text/html,<input id="address" value="Local shell fixture">');
  browser=new BrowserWorkspace(win,null,{session:ses});browser.mouseRoundedPanes=true;browser.project='fixture';
+ const rawDestroy=browser.destroy;require('./mouse-stability.cjs').installWorkspace(browser);
+ assert.notEqual(browser.destroy,rawDestroy,'Use the production workspace destruction path');
  const a=browser.make('https://devtools-fixture.example/a','fixture'),b=browser.make('https://devtools-fixture.example/b','fixture');
  await until(()=>!a.loading&&!b.loading,'fixture pages');assert.equal(a.error,'');assert.equal(b.error,'');
  browser.layout([{id:a.id,x:0,y:60,width:440,height:560},{id:b.id,x:450,y:60,width:430,height:560}]);
@@ -157,8 +159,9 @@ async function main(){
  browser.layout([{id:b.id,x:0,y:60,width:850,height:560}]);assert.equal(browser.mouseDevTools.toggle(a),false);
  assert.equal(browser.mouseDevTools.toggle(b),true);await toolsReady(other,'second page tools');await browser.command('close',{id:b.id});
  await until(()=>other.isDestroyed(),'closing owner closes native renderer');assert.equal(browser.tabs.has(b.id),false);
+ assert.equal(other.listenerCount('before-input-event'),0,'Native destruction removes developer-tools input routing');
  const preferences=wc.getLastWebPreferences();assert.equal(preferences.sandbox,true);assert.equal(preferences.contextIsolation,true);assert.equal(preferences.nodeIntegration,false);
- console.log('MOUSE_DEVTOOLS_NATIVE_OK',JSON.stringify({electron:process.versions.electron,platform:process.platform,pageF12:true,detachedF12:true,detachedMenuInvocations:menuInvocations,nativeMenuInput,detachedCycles,addressF12:true,nativeContextInspect:{x,y,element:'inspect-target'},staleMenuRejected:true,hiddenPageRejected:true,ownerClosed:true,shellInspectorOpened:false,requests:requests.length}));
+ console.log('MOUSE_DEVTOOLS_NATIVE_OK',JSON.stringify({electron:process.versions.electron,platform:process.platform,pageF12:true,detachedF12:true,detachedMenuInvocations:menuInvocations,nativeMenuInput,detachedCycles,addressF12:true,nativeContextInspect:{x,y,element:'inspect-target'},staleMenuRejected:true,hiddenPageRejected:true,ownerClosed:true,workspaceSafety:!!browser.mouseSafety,ownerContentsReleased:b.view.webContents==null,shellInspectorOpened:false,requests:requests.length}));
  finish(0);
 }
 app.whenReady().then(main).catch(error=>finish(1,error));

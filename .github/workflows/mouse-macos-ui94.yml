@@ -69,6 +69,7 @@ jobs:
       - name: Native room 4 screenshot, staged PNG and isolated Google AI fixture
         run: node node_modules/electron/cli.js native87.cjs
       - name: Native F12, inspect element and real website user agent
+        timeout-minutes: 3
         run: |
           node --check mouse-devtools.cjs
           node --check mouse-devtools-native.cjs
