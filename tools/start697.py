@@ -51,6 +51,10 @@ with tempfile.TemporaryDirectory() as root:
                             browser=pw.chromium.connect_over_cdp('http://127.0.0.1:'+str(port),timeout=10000)
                             page=next(t for c in browser.contexts for t in c.pages if t.url.startswith('file:') and t.url.endswith('/mouse/index.html'))
                             page.wait_for_function("!!document.querySelector('#flash-button svg[data-mingcute=flash]')",timeout=15000)
+                            avatar=page.locator('#mouse-avatar-picker[open]')
+                            if avatar.count():
+                                avatar.locator('.avatar-picker-close').evaluate('(button)=>button.click()')
+                                avatar.wait_for(state='hidden',timeout=12000)
                             for _ in range(3):
                                 page.evaluate("document.getElementById('theme-button').click()")
                                 page.wait_for_timeout(700)
