@@ -20,7 +20,7 @@ jobs:
               feed=json.loads(subprocess.check_output(['curl','-fsS','https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/main/'+path+'?audit95='+__import__('os').environ['GITHUB_SHA']]))
               name=feed['url'].split('/')[-1]
               print(name,flush=True)
-              if feed['version']!='6.0.95': continue
+              assert feed['version']=='6.0.95'
               assert '/downloads/'+name in catalog
               subprocess.run(['curl','-fsS','--retry','3','--max-time','180','https://mouse.black/downloads/'+name,'-o','install.bin'],check=True)
               with open('install.bin','rb') as f: digest=hashlib.file_digest(f,'sha256').hexdigest()
