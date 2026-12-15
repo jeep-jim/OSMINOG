@@ -47,6 +47,8 @@ jobs:
           node --check mouse-preload.cjs
           node --test mouse-devtools.test.cjs mouse-room-tabs.test.cjs
           npm run prepare:runtime
+          npm install --prefix "$RUNNER_TEMP/gyp95" --no-audit --no-fund --ignore-scripts node-gyp@12.2.0
+          export npm_config_node_gyp="$(cygpath -w "$RUNNER_TEMP/gyp95/node_modules/node-gyp/bin/node-gyp.js")"
           node mouse-native-build.cjs
           node mouse-icon.cjs
           node mouse-windows-icon.cjs
