@@ -4,7 +4,23 @@ import os,subprocess,sys,tempfile,time
 from pathlib import Path
 sys.stdout.reconfigure(encoding='utf-8')
 sys.stderr.reconfigure(encoding='utf-8')
-with tempfile.TemporaryDirectory() as root:
+import errno
+from contextlib import contextmanager
+@contextmanager
+def isolated_profile():
+    directory=tempfile.TemporaryDirectory()
+    try:
+        yield directory.name
+    finally:
+        # A Chromium helper can finish flushing after its parent exits.
+        for turn in range(12):
+            try:
+                directory.cleanup()
+                break
+            except OSError as error:
+                if turn==11 or error.errno not in (errno.ENOTEMPTY,errno.EACCES,errno.EBUSY): raise
+                time.sleep(.5)
+with isolated_profile() as root:
     profile=Path(root)/'profile'
     profile.mkdir()
     for attempt in range(2):
