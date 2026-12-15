@@ -2,6 +2,8 @@ import socket
 from playwright.sync_api import sync_playwright
 import os,subprocess,sys,tempfile,time
 from pathlib import Path
+sys.stdout.reconfigure(encoding='utf-8')
+sys.stderr.reconfigure(encoding='utf-8')
 with tempfile.TemporaryDirectory() as root:
     profile=Path(root)/'profile'
     profile.mkdir()
@@ -35,7 +37,7 @@ with tempfile.TemporaryDirectory() as root:
                         time.sleep(1)
                     else: raise RuntimeError('No welcome page in isolated Mouse fixture')
             for _ in range(120):
-                if p.poll()!=None: raise RuntimeError('Mouse exited before readiness')
+                if p.poll()!=None: raise RuntimeError('Mouse exited before readiness '+str(p.returncode)+' '+(log.read_text(errors='replace')[-2200:] if log.exists() else 'no log'))
                 data=log.read_text(errors='replace') if log.exists() else ''
                 if any(x in data for x in ('STARTUP_FAILED','PRELOAD_ERROR','Uncaught Exception')):
                     raise RuntimeError('Startup error: '+data[-1600:])
