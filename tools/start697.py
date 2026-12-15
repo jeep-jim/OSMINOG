@@ -24,7 +24,9 @@ with tempfile.TemporaryDirectory() as root:
                         except Exception:
                             if n==44 or p.poll()!=None: raise
                             time.sleep(1)
+                    events=browser.new_browser_cdp_session()
                     for n in range(60):
+                        events.send('Browser.getVersion')
                         pages=[page for ctx in browser.contexts for page in ctx.pages]
                         welcome=next((page for page in pages if page.url.startswith('file:') and page.url.endswith('/mouse/welcome.html')),None)
                         if welcome:
@@ -35,7 +37,7 @@ with tempfile.TemporaryDirectory() as root:
                             break
                         if log.exists() and 'MOUSE_READY 6.0.97' in log.read_text(errors='replace'): break
                         time.sleep(1)
-                    else: raise RuntimeError('No welcome page in isolated Mouse fixture')
+                    else: raise RuntimeError('No welcome page in isolated Mouse fixture '+str([p.url.split('/')[-1] for p in pages])+' '+(log.read_text(errors='replace')[-900:] if log.exists() else 'no log'))
             for _ in range(120):
                 if p.poll()!=None: raise RuntimeError('Mouse exited before readiness '+str(p.returncode)+' '+(log.read_text(errors='replace')[-2200:] if log.exists() else 'no log'))
                 data=log.read_text(errors='replace') if log.exists() else ''
@@ -49,10 +51,18 @@ with tempfile.TemporaryDirectory() as root:
                             browser=pw.chromium.connect_over_cdp('http://127.0.0.1:'+str(port),timeout=10000)
                             page=next(t for c in browser.contexts for t in c.pages if t.url.startswith('file:') and t.url.endswith('/mouse/index.html'))
                             page.wait_for_function("!!document.querySelector('#flash-button svg[data-mingcute=flash]')",timeout=15000)
+                            avatar=page.locator('#mouse-avatar-picker[open]')
+                            if avatar.count():
+                                avatar.locator('.avatar-picker-close').evaluate('(button)=>button.click()')
+                                avatar.wait_for(state='hidden',timeout=12000)
                             for _ in range(3):
                                 page.evaluate("document.getElementById('theme-button').click()")
                                 page.wait_for_timeout(700)
                                 state=page.evaluate("({...document.documentElement.dataset})")
+                                if state.get('reducedTransparency')=='true' and state.get('glassRequestedTop')=='true' and state.get('glassRequestedBottom')=='true':
+                                    if state.get('glassTop')!='false' or state.get('glassBottom')!='false': raise RuntimeError('Accessibility setting ignored')
+                                    print('MOUSE97_GLASS_ACCESSIBILITY_FLASH_PASS',state.get('platform'))
+                                    break
                                 if state.get('glassTop')=='true' and state.get('glassBottom')=='true':
                                     print('MOUSE97_GLASS_FLASH_PASS',state.get('platform'),state.get('nativeGlass'),state.get('softwareGlass'))
                                     break
