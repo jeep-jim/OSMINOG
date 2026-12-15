@@ -18,6 +18,38 @@ function observeNativeClick(selector,token){
  return true;
 }
 
+function traceNativeClose({browser,win,page,ordinal,mark}){
+ assert.ok(Number.isSafeInteger(ordinal)&&ordinal>0);
+ const restorers=[],wc=page.view.webContents,root=page.clipView||page.view;
+ const report=(phase,event)=>{try{mark({ordinal,phase,event});}catch{/* Observation must not replace the native outcome. */}};
+ function restore(){
+  let failed;
+  while(restorers.length)try{restorers.pop()();}catch(error){failed??=error;}
+  if(failed)throw failed;
+ }
+ function wrap(owner,name,phase,matches=()=>true){
+  const descriptor=Object.getOwnPropertyDescriptor(owner,name),original=owner[name];
+  assert.equal(typeof original,'function');
+  owner[name]=function(...args){
+   if(!matches(args))return Reflect.apply(original,this,args);
+   report(phase,'enter');
+   try{const result=Reflect.apply(original,this,args);report(phase,'exit');return result;}
+   catch(error){report(phase,'throw');throw error;}
+  };
+  restorers.push(()=>{if(descriptor)Object.defineProperty(owner,name,descriptor);else delete owner[name];});
+ }
+ try{
+  wrap(browser,'destroy','close-destroy',args=>args[0]===page);
+  wrap(win.contentView,'removeChildView','close-detach-root',args=>args[0]===root);
+  if(page.clipView)wrap(page.clipView,'removeChildView','close-detach-child',args=>args[0]===page.view);
+  wrap(wc,'close','close-webcontents');
+  const entering=()=>report('close-destroyed-event','enter'),leaving=()=>report('close-destroyed-event','exit');
+  wc.prependListener('destroyed',entering);restorers.push(()=>wc.removeListener('destroyed',entering));
+  wc.on('destroyed',leaving);restorers.push(()=>wc.removeListener('destroyed',leaving));
+ }catch(error){try{restore();}catch{report('close-restore','throw');}throw error;}
+ return restore;
+}
+
 async function editorTransferProof({app,win,browser,bridge,binding,secondBinding,shellCommand,js,until,state,sourceId,destinationId}){
  const fs=require('node:fs'),path=require('node:path'),{createHash}=require('node:crypto'),electron=require('electron');
  const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -525,10 +557,16 @@ module.exports=async function run({app,win,browser,store,privateMode,homeAccess,
  }finally{
   if(replaced)await stage('home-cleanup-service',()=>reinstall());
   let index=0;
-  for(const id of owned)if(browser.tabs.has(id))await stage('home-cleanup-owned-tab-'+(++index),()=>browser.command('close',{id}));
+  for(const id of owned)if(browser.tabs.has(id)){
+   const ordinal=++index,restore=traceNativeClose({browser,win,page:browser.tabs.get(id),ordinal,
+    mark:value=>console.log('MOUSE_NATIVE_CLOSE '+JSON.stringify(value))});
+   try{await stage('home-cleanup-owned-tab-'+ordinal,()=>browser.command('close',{id}));}
+   finally{restore();}
+  }
   if(customProtocol)await stage('home-cleanup-protocol',()=>browser.session.protocol.unhandle('https'));
   await stage('home-cleanup-ai-panel',async signal=>{if(!wasOpen&&await js('MouseTest.model.aiOpen')){signal.throwIfAborted();await js('Promise.resolve(MouseTest.action("ai")).then(()=>true)');}});
   await stage('home-cleanup-flush',()=>js('MouseFlush().then(()=>true)'));
  }
 };
 module.exports.observeNativeClick=observeNativeClick;
+module.exports.traceNativeClose=traceNativeClose;

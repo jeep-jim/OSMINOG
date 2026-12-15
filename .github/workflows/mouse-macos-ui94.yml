@@ -76,34 +76,13 @@ jobs:
           node --check mouse-translation-native.cjs
           node --check mouse-translation-page.cjs
           node --test mouse-devtools.test.cjs network.test.cjs mouse-ai-address.test.cjs mouse-translation-page.test.cjs mouse-translation-transport.test.cjs mouse-native-smoke-deadline.test.cjs
+          python3 -B -m unittest discover -s ../tools -p 'test_mouse694_native_process.py'
           node -e "Promise.resolve().then(() => require('./mouse694-build.cjs').beforePack()).catch(error => { console.error(error); process.exitCode = 1; })"
           native_status=0
           node node_modules/electron/cli.js mouse-devtools-native.cjs || native_status=$?
           node node_modules/electron/cli.js mouse-browser-compat-native.cjs --whatsapp || native_status=$?
           node node_modules/electron/cli.js mouse-translation-native.cjs || native_status=$?
           exit "$native_status"
-      - name: Retained profiles and input, rooms, neutral tab paint and screenshot tools
-        run: |
-          npm test
-          node --test mouse-665-native-input.test.cjs mouse-694-build-contract.test.cjs
-          for file in mouse/voice-home.js mouse/voice-route.js mouse-voice-*.cjs mouse/settings-overlay.js mouse/context-menu.js mouse/overlays.js mouse-home-progress.cjs mouse-home-chat-adapter.cjs mouse-home-chat-runner.cjs mouse-page-translation.cjs mouse-translation-language.cjs mouse-context-menu.cjs mouse/page-translation.js mouse-home-access.cjs mouse-home-reader.cjs mouse-home-mcp.cjs mouse-home-transport.cjs mouse-home-controls.cjs mouse-home-provider.cjs mouse-home-signin.cjs mouse-home-indicator.cjs mouse-home-web.cjs mouse-home-session.cjs mouse-home-dialogue.cjs mouse-home-extras.cjs mouse-home-rooms.cjs mouse-microphone.cjs browser.cjs mouse/home-access.js mouse/extensions.js mouse/browser.js mouse/settings-panel.js mouse/mouse-612-ui.js mouse-main.cjs mouse-preload.cjs mouse-settings.cjs mouse-home-shell.cjs mouse-home-composer.cjs mouse-home-native-guard.cjs mouse-shell.cjs mouse-notebook.cjs mouse-documents.cjs mouse-library.cjs mouse-browsing.cjs mouse-input-language.cjs mouse/home-shell.js mouse/notebook.js mouse/capture.js mouse/chrome-surface-settings.js mouse/documents.js mouse/input-language-ui.js native94.cjs; do
-            node --check "$file"
-          done
-          node --test mouse-extensions-ui.test.cjs
-          node --test mouse-settings.test.cjs mouse-settings-ui.test.cjs mouse-adblock-subscriptions-ui.test.cjs
-          node --test --test-concurrency=1 mouse-home-native-guard.test.cjs mouse-home-document-guard.test.cjs mouse-notebook.test.cjs mouse-pane-pins.test.cjs mouse-search.test.cjs mouse-input-language.test.cjs browser-state.test.cjs
-          node --test mouse-voice-home.test.cjs
-          node --test --test-concurrency=2 mouse-control-lifecycle.test.cjs mouse-control-view-ui.test.cjs mouse-control-ops.test.cjs mouse-account-ui.test.cjs mouse-account-client.test.cjs mouse-recommendations.test.cjs mouse-home-voice-pair.test.cjs
-          node --test mouse-gesture.test.cjs mouse-desktop-slide.test.cjs mouse-burrow.test.cjs mouse-desktop-previews.test.cjs mouse-workspace-gestures.test.cjs mouse-media-metadata.test.cjs mouse-665-tab-accent.test.cjs mouse-665-site-accent-smoke.test.cjs mouse-665-glass-tabs.test.cjs mouse-665-theme-tones.test.cjs mouse-665-workspace-restore.test.cjs mouse-665-capture-preservation.test.cjs mouse-662-archive-edit.test.cjs mouse-664-capture.test.cjs mouse-capture.test.cjs
-          python3 -B -m unittest discover -s ../tools -p 'test_mouse665_site_accent.py'
-          python3 -B -m unittest discover -s ../tools -p 'test_mouse665_gestures_evidence.py'
-      - name: Check installed account, vault, updater and acceptance contracts
-        working-directory: .
-        run: |
-          python3 -B tools/mouse694-prepare.py
-          node --test tools/mouse694-account-upgrade.test.cjs tools/mouse694-update-button.test.cjs
-          node --test desktop/mouse-macos-system-icon.test.cjs tools/mouse694-system-icon.test.cjs
-          python3 -B -m unittest discover -s tools -p 'test_mouse694_*.py'
       - name: Prepare native runtime and package an unpublished arm64 candidate
         run: |
           npm run prepare:runtime
@@ -203,23 +182,110 @@ jobs:
               return {'size': path.stat().st_size, 'sha256': digest}
           installed = {name: identity(bundle / path) for name, path in members.items()}
           # BEGIN MOUSE94_NATIVE_PROCESS
-          def run_native_smoke(command, profile, diagnostics, timeout=240, interval=1):
-              import codecs, pathlib, subprocess, time
+          def sample_native_process(pid, report, timeout):
+              import subprocess
+              return subprocess.run(['/usr/bin/sample', str(pid), '1', '-file', str(report)],
+                                    stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                    timeout=timeout, check=False).returncode
+
+
+          def run_native_smoke(command, profile, diagnostics, timeout=240, interval=1, *, stage_timeout=20, sampler=None):
+              import codecs, hashlib, json, pathlib, subprocess, tempfile, time
               deadline = time.monotonic() + timeout
               child = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
               decoder = codecs.getincrementaldecoder('utf-8')(errors='replace')
-              emitted, output, failed = 0, b'', True
+              emitted, output, failed, pending, active, discarding = 0, b'', True, '', None, False
+              phases = {'home-cleanup-service', 'home-cleanup-protocol', 'home-cleanup-ai-panel', 'home-cleanup-flush',
+                        'mascot-focus', 'mascot-visible', 'mascot-painted', 'mascot-revoked',
+                        *('home-cleanup-owned-tab-' + str(index) for index in range(1, 5))}
+              def observe(fragment, final):
+                  nonlocal pending, active, discarding
+                  if discarding:
+                      _, newline, fragment = fragment.partition('\n')
+                      if not newline:
+                          return
+                      discarding = False
+                  lines = (pending + fragment).split('\n')
+                  pending = lines.pop()
+                  if final and pending:
+                      lines.append(pending)
+                      pending = ''
+                  if len(pending) > 2048:
+                      pending = ''
+                      discarding = True
+                  for line in lines:
+                      if len(line) > 1024 or not line.startswith('MOUSE_NATIVE_STAGE '):
+                          continue
+                      try:
+                          pairs = json.loads(line[len('MOUSE_NATIVE_STAGE '):], object_pairs_hook=lambda rows: rows)
+                          if not isinstance(pairs, list) or any(not isinstance(row, tuple) or len(row) != 2 for row in pairs):
+                              continue
+                          record = dict(pairs)
+                          if len(record) != len(pairs) or set(record) not in ({'phase', 'event'}, {'phase', 'event', 'elapsedMs'}):
+                              continue
+                          phase, event = record['phase'], record['event']
+                          if not isinstance(phase, str) or phase not in phases or event not in ('start', 'done', 'failed', 'timeout'):
+                              continue
+                          if event == 'start':
+                              if set(record) == {'phase', 'event'} and active is None:
+                                  active = (phase, time.monotonic())
+                          elif type(record.get('elapsedMs')) is int and 0 <= record['elapsedMs'] <= 240000:
+                              if active is not None and active[0] == phase:
+                                  active = None
+                      except (ValueError, TypeError):
+                          continue
               def emit(raw, final=False):
                   nonlocal emitted
                   if len(raw) < emitted:
                       raise RuntimeError('Native smoke output unexpectedly shrank')
-                  print(decoder.decode(raw[emitted:], final=final), end='', flush=True)
+                  fragment = decoder.decode(raw[emitted:], final=final)
+                  print(fragment, end='', flush=True)
                   emitted = len(raw)
+                  observe(fragment, final)
+              def capture_stall(phase, began):
+                  directory = pathlib.Path(diagnostics)
+                  directory.mkdir(parents=True, exist_ok=True)
+                  facts = {'schema': 1, 'fixtureOnly': True, 'passed': False, 'physicalUserDeviceVerified': False,
+                           'phase': phase, 'processId': child.pid, 'stageDeadlineSeconds': stage_timeout,
+                           'stageElapsedMs': round((time.monotonic() - began) * 1000), 'globalDeadlineSeconds': timeout,
+                           'sample': {'attempted': False, 'durationSeconds': 1, 'timeoutSeconds': 0,
+                                      'outcome': 'global-deadline', 'exitCode': None, 'report': None}}
+                  sample = facts['sample']
+                  budget = min(5, max(0, deadline - time.monotonic()))
+                  if budget > 0 and child.poll() is not None:
+                      sample['outcome'] = 'process-exited'
+                  elif budget > 0:
+                      sample.update(attempted=True, timeoutSeconds=budget)
+                      with tempfile.TemporaryDirectory(prefix='mouse94-native-sample-') as temporary:
+                          report = pathlib.Path(temporary) / 'native-main-thread-sample.txt'
+                          try:
+                              code = (sampler or sample_native_process)(child.pid, report, budget)
+                              sample.update(outcome='completed' if type(code) is int and code == 0 else 'failed',
+                                            exitCode=code if type(code) is int else None)
+                          except subprocess.TimeoutExpired:
+                              sample['outcome'] = 'timeout'
+                          except Exception as error:
+                              sample['outcome'] = 'unavailable'
+                              sample['errorType'] = type(error).__name__
+                          if report.is_file() and not report.is_symlink():
+                              with report.open('rb') as stream:
+                                  raw = stream.read(1048577)
+                              if raw:
+                                  truncated, raw = len(raw) > 1048576, raw[:1048576]
+                                  (directory / report.name).write_bytes(raw)
+                                  sample['report'] = {'name': report.name, 'size': len(raw),
+                                                      'sha256': hashlib.sha256(raw).hexdigest(), 'truncated': truncated}
+                  (directory / 'native-main-thread-stall.json').write_text(json.dumps(facts, indent=2) + '\n')
+                  print('MOUSE_NATIVE_STALL ' + json.dumps({'phase': phase, 'sample': sample['outcome']}), flush=True)
               try:
                   while True:
                       remaining = deadline - time.monotonic()
                       if remaining <= 0:
                           raise subprocess.TimeoutExpired(command, timeout, output=output)
+                      if active is not None and time.monotonic() - active[1] >= stage_timeout:
+                          phase, began = active
+                          capture_stall(phase, began)
+                          raise RuntimeError('Native stage stalled: ' + phase)
                       try:
                           output, _ = child.communicate(timeout=min(interval, remaining))
                           break
@@ -343,6 +409,28 @@ jobs:
               'passed': True, 'physicalUserDeviceVerified': False,
           }, indent=2) + '\n')
           PY
+      - name: Retained profiles and input, rooms, neutral tab paint and screenshot tools
+        run: |
+          npm test
+          node --test mouse-665-native-input.test.cjs mouse-694-build-contract.test.cjs
+          for file in mouse/voice-home.js mouse/voice-route.js mouse-voice-*.cjs mouse/settings-overlay.js mouse/context-menu.js mouse/overlays.js mouse-home-progress.cjs mouse-home-chat-adapter.cjs mouse-home-chat-runner.cjs mouse-page-translation.cjs mouse-translation-language.cjs mouse-context-menu.cjs mouse/page-translation.js mouse-home-access.cjs mouse-home-reader.cjs mouse-home-mcp.cjs mouse-home-transport.cjs mouse-home-controls.cjs mouse-home-provider.cjs mouse-home-signin.cjs mouse-home-indicator.cjs mouse-home-web.cjs mouse-home-session.cjs mouse-home-dialogue.cjs mouse-home-extras.cjs mouse-home-rooms.cjs mouse-microphone.cjs browser.cjs mouse/home-access.js mouse/extensions.js mouse/browser.js mouse/settings-panel.js mouse/mouse-612-ui.js mouse-main.cjs mouse-preload.cjs mouse-settings.cjs mouse-home-shell.cjs mouse-home-composer.cjs mouse-home-native-guard.cjs mouse-shell.cjs mouse-notebook.cjs mouse-documents.cjs mouse-library.cjs mouse-browsing.cjs mouse-input-language.cjs mouse/home-shell.js mouse/notebook.js mouse/capture.js mouse/chrome-surface-settings.js mouse/documents.js mouse/input-language-ui.js native94.cjs; do
+            node --check "$file"
+          done
+          node --test mouse-extensions-ui.test.cjs
+          node --test mouse-settings.test.cjs mouse-settings-ui.test.cjs mouse-adblock-subscriptions-ui.test.cjs
+          node --test --test-concurrency=1 mouse-home-native-guard.test.cjs mouse-home-document-guard.test.cjs mouse-notebook.test.cjs mouse-pane-pins.test.cjs mouse-search.test.cjs mouse-input-language.test.cjs browser-state.test.cjs
+          node --test mouse-voice-home.test.cjs
+          node --test --test-concurrency=2 mouse-control-lifecycle.test.cjs mouse-control-view-ui.test.cjs mouse-control-ops.test.cjs mouse-account-ui.test.cjs mouse-account-client.test.cjs mouse-recommendations.test.cjs mouse-home-voice-pair.test.cjs
+          node --test mouse-gesture.test.cjs mouse-desktop-slide.test.cjs mouse-burrow.test.cjs mouse-desktop-previews.test.cjs mouse-workspace-gestures.test.cjs mouse-media-metadata.test.cjs mouse-665-tab-accent.test.cjs mouse-665-site-accent-smoke.test.cjs mouse-665-glass-tabs.test.cjs mouse-665-theme-tones.test.cjs mouse-665-workspace-restore.test.cjs mouse-665-capture-preservation.test.cjs mouse-662-archive-edit.test.cjs mouse-664-capture.test.cjs mouse-capture.test.cjs
+          python3 -B -m unittest discover -s ../tools -p 'test_mouse665_site_accent.py'
+          python3 -B -m unittest discover -s ../tools -p 'test_mouse665_gestures_evidence.py'
+      - name: Check installed account, vault, updater and acceptance contracts
+        working-directory: .
+        run: |
+          python3 -B tools/mouse694-prepare.py
+          node --test tools/mouse694-account-upgrade.test.cjs tools/mouse694-update-button.test.cjs
+          node --test desktop/mouse-macos-system-icon.test.cjs tools/mouse694-system-icon.test.cjs
+          python3 -B -m unittest discover -s tools -p 'test_mouse694_*.py'
       - name: Check window 13 permissions, progress, web exchanges, incognito, Home access, provider mocks, consent, page translation and the screenshot editor with Chromium
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/mouse94-browser/node_modules/playwright
