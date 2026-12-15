@@ -76,7 +76,7 @@ jobs:
           node --check mouse-browser-compat-native.cjs
           node --check mouse-translation-native.cjs
           node --check mouse-translation-page.cjs
-          node --test mouse-devtools.test.cjs network.test.cjs mouse-ai-address.test.cjs mouse-translation-page.test.cjs mouse-translation-transport.test.cjs mouse-native-smoke-deadline.test.cjs
+          node --test mouse-devtools.test.cjs network.test.cjs mouse-ai-address.test.cjs mouse-translation-page.test.cjs mouse-translation-transport.test.cjs mouse-native-smoke-deadline.test.cjs mouse-631-smoke-helpers.test.cjs
           python3 -B -m unittest discover -s ../tools -p 'test_mouse694_native_process.py'
           node -e "Promise.resolve().then(() => require('./mouse694-build.cjs').beforePack()).catch(error => { console.error(error); process.exitCode = 1; })"
           native_status=0

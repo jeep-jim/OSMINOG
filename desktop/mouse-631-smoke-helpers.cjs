@@ -45,6 +45,82 @@ function closeFixtureServer(server){
  });
 }
 
+function recordFixtureResponse(receipt,response){
+ receipt.requests=Math.min(99,(receipt.requests||0)+1);let finished=false;
+ response.once('finish',()=>{finished=true;receipt.finished=Math.min(99,(receipt.finished||0)+1);receipt.status=response.statusCode;});
+ response.once('close',()=>{if(!finished)receipt.aborted=Math.min(99,(receipt.aborted||0)+1);});
+}
+
+// Optional, passive diagnostics for one owned loopback navigation. Capture the
+// new contents before make() calls loadURL; publish only the returned owner's
+// record. No URL, renderer evaluation, response body or persistent observer.
+function observeFixtureLoad({app,browser,url,index,requests=()=>({}),emit=row=>console.error('MOUSE_NATIVE_HTTP_LOAD '+JSON.stringify(row))}){
+ const expected=new URL(url);
+ assert.ok(expected.protocol==='http:'&&expected.hostname==='127.0.0.1'&&expected.port&&
+  !expected.username&&!expected.password&&!expected.search&&!expected.hash&&Number.isInteger(index)&&index>0&&index<=100&&expected.pathname==='/page/'+index+'/');
+ const original=browser.make,descriptor=Object.getOwnPropertyDescriptor(browser,'make'),candidates=new Map();
+ let making=false,stopped=false,selected=null,page=null,resultMatchesCreated=false;
+ const read=fn=>{try{return fn();}catch{return null;}};
+ const code=value=>String(value||'').slice(0,1024).match(/\bERR_[A-Z0-9_]{1,64}\b/)?.[0]||'';
+ const classify=value=>{
+  if(value===url)return 'expected';if(!value)return 'empty';if(value==='about:blank')return 'about-blank';
+  try{const u=new URL(value);return ['http:','https:'].includes(u.protocol)?u.hostname==='127.0.0.1'?'other-loopback':'other-http':'other-scheme';}catch{return 'invalid';}
+ };
+ const detach=row=>{for(const [name,fn]of row.listeners)row.wc.removeListener(name,fn);row.listeners=[];};
+ function observe(wc,creationEventObserved){
+  const row={wc,creationEventObserved,listeners:[],events:[],failedLoad:null,preloadError:null,rendererGone:null};candidates.set(wc,row);
+  const record=(event,detail={})=>{row.events.push({event,...detail});if(row.events.length>16)row.events.shift();};
+  const on=(name,fn)=>{wc.on(name,fn);row.listeners.push([name,fn]);};
+  for(const event of ['did-start-loading','did-stop-loading','did-finish-load','destroyed'])on(event,()=>record(event));
+  for(const event of ['did-start-navigation','did-redirect-navigation'])on(event,(_e,next,inPlace,main)=>{
+   if(main)record(event,{urlMatches:next===url,urlClass:classify(next),inPlace:!!inPlace});
+  });
+  on('did-navigate',(_e,next,status)=>record('did-navigate',{urlMatches:next===url,urlClass:classify(next),status:Number.isInteger(status)&&status>=0&&status<=999?status:null}));
+  for(const event of ['did-fail-load','did-fail-provisional-load'])on(event,(_e,errorCode,description,next,main)=>{
+   if(!main)return;row.failedLoad={event,code:Number.isInteger(errorCode)?errorCode:null,errorCode:code(description),urlMatches:next===url,urlClass:classify(next)};record(event,row.failedLoad);
+  });
+  on('preload-error',(_e,_path,error)=>{row.preloadError={errorCode:code(error?.code),name:['Error','TypeError','SyntaxError','ReferenceError'].includes(error?.name)?error.name:'other'};record('preload-error',row.preloadError);});
+  on('render-process-gone',(_e,detail)=>{row.rendererGone={reason:['clean-exit','abnormal-exit','killed','crashed','oom','launch-failed','integrity-failure'].includes(detail?.reason)?detail.reason:'other',exitCode:Number.isInteger(detail?.exitCode)?detail.exitCode:null};record('render-process-gone',row.rendererGone);});
+  return row;
+ }
+ function created(_event,wc){
+  if(!making||stopped||read(()=>wc.session)!==browser.session||candidates.has(wc)||candidates.size>=4)return;
+  observe(wc,true);
+ }
+ function select(value){
+  page=value;const wc=read(()=>value.view.webContents);
+  // Constructor notification may precede session availability. The exact
+  // returned owner's current state is still useful; do not invent its history.
+  selected=candidates.get(wc)||(wc?observe(wc,false):null);
+  for(const row of candidates.values())if(row!==selected)detach(row);
+ }
+ function make(...args){
+  const owned=!stopped&&this===browser&&args[0]===url&&args[1]===browser.project&&args[2]!==true,previous=making;
+  if(owned)making=true;
+  try{const value=Reflect.apply(original,this,args);if(owned)select(value);return value;}
+  finally{making=previous;}
+ }
+ app.on('web-contents-created',created);browser.make=make;
+ function report(phase){
+  try{
+   const wc=selected?.wc,alive=!!wc&&read(()=>!wc.isDestroyed())===true,current=alive?read(()=>wc.getURL()):null;
+   const http=read(requests)||{},count=key=>Number.isInteger(http[key])?Math.max(0,Math.min(99,http[key])):0;
+   emit({phase,index,contentsObserved:!!wc,creationEventObserved:selected?.creationEventObserved||false,webContentsId:Number.isInteger(wc?.id)?wc.id:null,
+    resultMatchesCreated,samePage:!!page&&browser.tabs.get(page.id)===page,sameContents:!!wc&&read(()=>page.view.webContents===wc)===true,
+    loading:page?!!page.loading:null,errorPresent:page?!!page.error:null,errorCode:code(page?.error),
+    urlMatches:current===url,urlClass:classify(current),destroyed:wc?!alive:null,
+    nativeLoading:alive?read(()=>wc.isLoading()):null,nativeMainFrameLoading:alive?read(()=>wc.isLoadingMainFrame()):null,
+    http:{requests:count('requests'),finished:count('finished'),aborted:count('aborted'),status:Number.isInteger(http.status)&&http.status>=100&&http.status<=599?http.status:null},
+    failedLoad:selected?.failedLoad||null,preloadError:selected?.preloadError||null,rendererGone:selected?.rendererGone||null,events:selected?.events||[]});
+  }catch{ /* A diagnostic must never replace the original native failure. */ }
+ }
+ return {bind(value){resultMatchesCreated=value===page;},report,stop(){
+  if(stopped)return;stopped=true;app.removeListener('web-contents-created',created);
+  if(browser.make===make){if(descriptor)Object.defineProperty(browser,'make',descriptor);else delete browser.make;}
+  for(const row of candidates.values())detach(row);
+ }};
+}
+
 async function* captureAttempts(begin,{now=()=>performance.now(),wait=sleep}={}){
  // Native tooltip dismissal can still be compositing after pointer parking.
  // Spread failed frames over the existing acquisition-start window. A passing
@@ -131,9 +207,16 @@ async function createFixture(ctx,name,budgetMs){
   await until(()=>pageJS(record,`scrollY===${130+index}`),'page '+index+' scroll state');
   record.before=await identity(record);return record;
  }
- async function open(url,index,{waitLoad=true,prepare=true}={}){
-  const result=await browser.command('open',{url,lane:'main'}),record={id:result.id,index,desk:bank.active,page:browser.get(result.id)};created.push(record);
-  if(waitLoad)await until(()=>!record.page.loading&&!record.page.error&&record.page.view.webContents.getURL()===url,'HTTP page '+index+' loads',15000);
+ async function open(url,index,{waitLoad=true,prepare=true,diagnostics=null}={}){
+  const observed=diagnostics?observeFixtureLoad({...diagnostics,app,browser,url,index}):null;let record;
+  try{
+   observed?.report('start');
+   const result=await browser.command('open',{url,lane:'main'});record={id:result.id,index,desk:bank.active,page:browser.get(result.id)};created.push(record);
+   observed?.bind(record.page);observed?.report('opened');
+   if(waitLoad)await until(()=>!record.page.loading&&!record.page.error&&record.page.view.webContents.getURL()===url,'HTTP page '+index+' loads',15000);
+   observed?.report(waitLoad?'loaded':'wait-skipped');
+  }catch(error){observed?.report('failed');throw error;}
+  finally{observed?.stop();}
   return prepare?preparePage(record):record;
  }
  async function setLayout(records){
@@ -231,4 +314,4 @@ async function createFixture(ctx,name,budgetMs){
  return{...ctx,name,started,deadline,js,pageJS,until,frame,bank,created,switchDesk,open,preparePage,setLayout,identity,assertIdentity,nativeState,captureContent,cleanup};
 }
 
-module.exports={createFixture,pageHTML,colorFor,bounded,sleep,sha256,fixtureWindowBounds,containsRect,captureAttempts,closeFixtureServer};
+module.exports={createFixture,pageHTML,colorFor,bounded,sleep,sha256,fixtureWindowBounds,containsRect,captureAttempts,closeFixtureServer,recordFixtureResponse,observeFixtureLoad};

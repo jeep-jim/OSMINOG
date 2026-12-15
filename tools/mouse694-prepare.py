@@ -10,7 +10,7 @@ from pathlib import Path
 import re
 import subprocess
 
-BASE = '4a2497e6a8f8e467c999b1dd392ac1e62effd4e9'
+BASE = '171e1752a0c7e20d18c2af72685177fcfbde72fa'
 PREVIOUS = 'b4baa1637c06eee0fc47db5c9b9577e27e0de3cd'
 DMG92_SHA = '0456360cf6a599076bb7a9fc5c7e77b6ba49cc94deb9c72d5819a02527475a8a'
 DMG92_SIZE = 186358914
@@ -499,6 +499,7 @@ def render(name, original, *, supplemental=None):
                     'desktop/mouse-home-rooms.cjs', 'desktop/mouse-home-rooms.test.cjs',
                     'desktop/mouse-microphone.cjs', 'desktop/mouse-microphone.test.cjs',
                     'desktop/mouse-668-gesture-smoke.cjs', 'desktop/mouse-home-native-smoke.cjs', 'desktop/mouse-desktops.cjs',
+                    'desktop/mouse-631-smoke-helpers.cjs', 'desktop/mouse-631-smoke-helpers.test.cjs',
                     'desktop/mouse-home-web.cjs', 'desktop/mouse-home-web.test.cjs',
                     'desktop/mouse/mouse-634-ai.css', 'desktop/mouse-ai-address.test.cjs',
                     'desktop/mouse-668-welcome-smoke.cjs', 'desktop/mouse-gesture.cjs',

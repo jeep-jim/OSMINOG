@@ -207,11 +207,14 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
  // Exercise two populated grids. Use the same local origin, positioned
  // hit regions, and native view measurements as the installed Mac65 proof.
  process.chdir(profile);
- const {createFixture,pageHTML}=require('./mouse-631-smoke-helpers.cjs');
+  const {createFixture,pageHTML,recordFixtureResponse}=require('./mouse-631-smoke-helpers.cjs');
  const fixture=await createFixture({app,win,browser,store},'668-gestures',125000);
+  const loadRequests=new Map();
  const server=require('node:http').createServer((request,response)=>{
   const match=/^\/page\/(\d+)\/$/.exec(request.url||'');
   if(!match){response.writeHead(404);response.end();return;}
+   const number=Number(match[1]);
+   if(number>=1&&number<=8){let receipt=loadRequests.get(number);if(!receipt){receipt={};loadRequests.set(number,receipt);}recordFixtureResponse(receipt,response);}
   response.setHeader('Content-Type','text/html; charset=utf-8');
   response.setHeader('Cache-Control','no-store');
   response.end(pageHTML(Number(match[1])).replace('</body>',
@@ -226,7 +229,7 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
   rooms.push(bank.active);
   const group=[];
   for(let i=0;i<4;i++){
-   const number=pages.length+1,record=await fixture.open(baseURL+'/page/'+number+'/',number);
+    const number=pages.length+1,record=await fixture.open(baseURL+'/page/'+number+'/',number,{diagnostics:{requests:()=>loadRequests.get(number)||{}}});
    pages.push(record);group.push(record);
   }
   await fixture.setLayout(group);

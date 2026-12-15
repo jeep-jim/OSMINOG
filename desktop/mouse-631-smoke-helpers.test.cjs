@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const {fixtureWindowBounds,containsRect,pageHTML,captureAttempts,closeFixtureServer}=require('./mouse-631-smoke-helpers.cjs');
+const {fixtureWindowBounds,containsRect,pageHTML,captureAttempts,closeFixtureServer,recordFixtureResponse,observeFixtureLoad}=require('./mouse-631-smoke-helpers.cjs');
 
 test('fixture teardown closes an unused Chromium-style preconnection without waiting for its HTTP timeout',async t=>{
  const http=require('node:http'),net=require('node:net'),{once}=require('node:events');
@@ -99,4 +99,126 @@ test('a delayed pacing timer cannot start an acquisition beyond the existing dea
  const result=await observeCaptures({waitOvershoot:4000});
  assert.deepEqual(result.frames,[{sequence:1,at:0,accepted:false}]);
  assert.deepEqual(result.waits,[{at:100,ms:300}]);assert.equal(result.elapsed,4400);
+});
+
+function loadFixture({loading=false,error='ERR_CONNECTION_REFUSED',currentURL,failCommand=false,emitFailure=false,creationEvent='captured'}={}){
+ const {EventEmitter}=require('node:events'),app=new EventEmitter(),url='http://127.0.0.1:8123/page/1/',events=[],created=[];
+ const failure=Error('Owned original load failure'),session={},native={url:currentURL||url,loading,dead:false},wc=new EventEmitter();
+ Object.assign(wc,{id:17,session,getURL:()=>native.url,isDestroyed:()=>native.dead,isLoading:()=>native.loading,isLoadingMainFrame:()=>native.loading,
+  executeJavaScript:()=>assert.fail('Diagnostic must never read page DOM')});
+ const foreign=new EventEmitter();Object.assign(foreign,{id:999,session});
+ const unrelated=()=>{};app.on('web-contents-created',unrelated);wc.on('did-fail-load',unrelated);
+ const browser={session,project:'owned-project',tabs:new Map(),make(next,project,ai){
+  assert.equal(this,browser);assert.equal(next,url);assert.equal(project,browser.project);assert.equal(ai,false);
+  app.emit('web-contents-created',{},foreign);foreign.emit('preload-error',{},'private-file',Error('foreign secret'));
+  if(creationEvent==='session-unavailable')delete wc.session;
+  if(creationEvent!=='missed')app.emit('web-contents-created',{},wc);
+  wc.session=session;wc.emit('did-start-loading');wc.emit('did-start-navigation',{},next,false,true);
+  const page={id:'owned-page',view:{webContents:wc},loading,error};browser.tabs.set(page.id,page);
+  if(error)wc.emit('did-fail-load',{},-102,error,native.url,true);
+  else{wc.emit('did-navigate',{},next,200,'OK');wc.emit('did-finish-load');wc.emit('did-stop-loading');}
+  return page;
+ },async command(action,args){assert.equal(action,'open');if(failCommand)throw failure;return{id:this.make(args.url,this.project,false).id};},get(id){return this.tabs.get(id);}};
+ const original=Object.getOwnPropertyDescriptor(browser,'make');
+ const source=require('node:fs').readFileSync(require.resolve('./mouse-631-smoke-helpers.cjs'),'utf8');
+ const start=source.indexOf(' async function open('),end=source.indexOf('\n async function setLayout(',start);
+ assert.ok(start>=0&&end>start);
+ const open=new Function('scope','const {app,browser,bank,created,until,preparePage,observeFixtureLoad}=scope;return ('+source.slice(start,end).trim()+');')({
+  app,browser,bank:{active:'owned-room'},created,observeFixtureLoad,
+  until:async(check,label,ms)=>{assert.equal(ms,15000);assert.equal(label,'HTTP page 1 loads');if(!await check())throw failure;return true;},
+  preparePage:()=>assert.fail('This diagnostic test ends before page preparation')
+ });
+ const diagnostics={requests:()=>({requests:2,finished:1,aborted:1,status:200}),emit:row=>{if(emitFailure)throw Error('Owned diagnostic output failure');events.push(row);}};
+ const stopped=()=>{
+  assert.deepEqual(Object.getOwnPropertyDescriptor(browser,'make'),original);
+  assert.deepEqual(app.listeners('web-contents-created'),[unrelated]);
+  assert.deepEqual(wc.listeners('did-fail-load'),[unrelated]);
+  for(const name of ['did-start-loading','did-stop-loading','did-navigate','preload-error','render-process-gone']){
+   assert.equal(wc.listenerCount(name),0,name);assert.equal(foreign.listenerCount(name),0,name);
+  }
+ };
+ return{open,diagnostics,events,failure,url,created,browser,app,wc,native,stopped};
+}
+
+test('owned load diagnostic records the actual failed predicate and an error emitted inside browser.command, preserving failure and cleanup',async()=>{
+ const f=loadFixture();await assert.rejects(f.open(f.url,1,{prepare:false,diagnostics:f.diagnostics}),error=>error===f.failure);
+ const report=f.events.at(-1);assert.equal(report.phase,'failed');assert.equal(report.loading,false);assert.equal(report.errorPresent,true);
+ assert.equal(report.errorCode,'ERR_CONNECTION_REFUSED');assert.equal(report.urlMatches,true);
+ assert.equal(report.webContentsId,17);assert.equal(report.resultMatchesCreated,true);assert.equal(report.samePage,true);
+ assert.equal(report.creationEventObserved,true);
+ assert.equal(report.failedLoad.code,-102);assert.equal(report.failedLoad.errorCode,'ERR_CONNECTION_REFUSED');
+ assert.deepEqual(report.http,{requests:2,finished:1,aborted:1,status:200});assert.equal(report.preloadError,null);
+ assert.equal(f.created.length,1);f.stopped();
+});
+
+test('owned load snapshot falls back to the exact returned contents when its creation event is missed or its session was unavailable',async()=>{
+ for(const creationEvent of ['missed','session-unavailable']){
+  const f=loadFixture({creationEvent});
+  await assert.rejects(f.open(f.url,1,{prepare:false,diagnostics:f.diagnostics}),error=>error===f.failure);
+  const report=f.events.at(-1);
+  assert.equal(report.contentsObserved,true);assert.equal(report.creationEventObserved,false);assert.equal(report.webContentsId,17);
+  assert.equal(report.resultMatchesCreated,true);assert.equal(report.sameContents,true);assert.equal(report.samePage,true);
+  assert.equal(report.loading,false);assert.equal(report.errorPresent,true);assert.equal(report.errorCode,'ERR_CONNECTION_REFUSED');
+  assert.equal(report.nativeLoading,false);assert.equal(report.urlMatches,true);
+  assert.deepEqual(report.events,[]);assert.equal(report.failedLoad,null);assert.equal(report.preloadError,null);
+  assert.doesNotMatch(JSON.stringify(f.events),/foreign secret|private-file|999/);f.stopped();
+ }
+});
+
+test('owned load diagnostic distinguishes pending load and wrong URL without changing the exact 15 second predicate',async()=>{
+ for(const options of [{loading:true,error:''},{error:'',currentURL:'https://private.invalid/secret?token=private-token'}]){
+  const f=loadFixture(options);await assert.rejects(f.open(f.url,1,{prepare:false,diagnostics:f.diagnostics}),error=>error===f.failure);
+  const report=f.events.at(-1);assert.equal(report.loading,!!options.loading);assert.equal(report.errorPresent,false);
+  assert.equal(report.urlMatches,!options.currentURL);assert.equal(report.nativeLoading,!!options.loading);
+  assert.doesNotMatch(JSON.stringify(f.events),/private-token|private\.invalid/);f.stopped();
+ }
+});
+
+test('owned load diagnostic remains default-off and its optional output cannot mask a command failure',async()=>{
+ const off=loadFixture();await assert.rejects(off.open(off.url,1,{prepare:false}),error=>error===off.failure);
+ assert.deepEqual(off.events,[]);off.stopped();
+ const failing=loadFixture({failCommand:true,emitFailure:true});
+ await assert.rejects(failing.open(failing.url,1,{prepare:false,diagnostics:failing.diagnostics}),error=>error===failing.failure);
+ assert.equal(failing.created.length,0);failing.stopped();
+});
+
+test('owned load diagnostic preserves a successful open and cleans up every temporary observer',async()=>{
+ const f=loadFixture({error:''}),record=await f.open(f.url,1,{prepare:false,diagnostics:f.diagnostics});
+ assert.equal(record.page,f.browser.tabs.get(record.id));assert.equal(f.events.at(-1).phase,'loaded');
+ assert.equal(f.events.at(-1).nativeMainFrameLoading,false);assert.equal(f.events.at(-1).urlMatches,true);f.stopped();
+});
+
+test('owned load diagnostic caps events and counters, redacts native faults, and keeps captured contents after view destruction',()=>{
+ const f=loadFixture({error:''}),events=[];
+ const observed=observeFixtureLoad({app:f.app,browser:f.browser,url:f.url,index:1,
+  requests:()=>({requests:100000,finished:100000,aborted:-9,status:9999,secret:'private-token'}),emit:row=>events.push(row)});
+ try{
+  const page=f.browser.make(f.url,f.browser.project,false);observed.bind(page);
+  for(let i=0;i<40;i++)f.wc.emit('did-start-navigation',{},'https://private.invalid/?token=private-token',false,true);
+  f.wc.emit('preload-error',{},'/private/file/path',Object.assign(Error('private-token'),{code:'ERR_FAILED'}));
+  f.wc.emit('render-process-gone',{}, {reason:'crashed',exitCode:9,private:'private-token'});
+  f.native.dead=true;page.view.webContents=null;f.wc.emit('destroyed');observed.report('failed');
+  const report=events.at(-1),serialized=JSON.stringify(report);
+  assert.equal(report.events.length,16);assert.equal(report.destroyed,true);assert.equal(report.webContentsId,17);assert.equal(report.sameContents,false);
+  assert.deepEqual(report.preloadError,{errorCode:'ERR_FAILED',name:'Error'});assert.deepEqual(report.rendererGone,{reason:'crashed',exitCode:9});
+  assert.deepEqual(report.http,{requests:99,finished:99,aborted:0,status:null});
+  assert.ok(serialized.length<6000);assert.doesNotMatch(serialized,/private-token|private\.invalid|private\/file|foreign secret/);
+ }finally{observed.stop();observed.stop();}
+ f.stopped();
+});
+
+test('owned load diagnostic rejects non-fixture URLs before installing observers',()=>{
+ for(const url of ['https://127.0.0.1:8123/page/1/','http://example.invalid:8123/page/1/','http://127.0.0.1:8123/page/1/?secret=x']){
+  const f=loadFixture();assert.throws(()=>observeFixtureLoad({app:f.app,browser:f.browser,url,index:1}),assert.AssertionError);f.stopped();
+ }
+});
+
+test('fixture HTTP receipt observes a real owned response finishing and separately records an aborted response',async t=>{
+ const http=require('node:http'),{once,EventEmitter}=require('node:events'),receipt={};
+ const server=http.createServer((_req,res)=>{recordFixtureResponse(receipt,res);res.writeHead(200);res.end('Owned fixture response');});
+ t.after(()=>server.listening?closeFixtureServer(server):undefined);server.listen(0,'127.0.0.1');await once(server,'listening');
+ await new Promise((resolve,reject)=>http.get({hostname:'127.0.0.1',port:server.address().port,path:'/page/1/'},res=>{res.resume();res.on('end',resolve);res.on('error',reject);}).on('error',reject));
+ assert.deepEqual(receipt,{requests:1,finished:1,status:200});
+ const aborted={},response=new EventEmitter();recordFixtureResponse(aborted,response);response.emit('close');response.emit('close');
+ assert.deepEqual(aborted,{requests:1,aborted:1});
 });
