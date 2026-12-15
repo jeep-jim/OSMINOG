@@ -25,7 +25,7 @@ async function scenario(t){
  const state={prompts,events,browser,abort};
  const controls=createControls({extras,resolve:row=>lease.valid()&&!abort.signal.aborted&&browser.tabs.get(row.id)?.view.webContents,
    approve:async details=>{prompts.push(details);await state.onApprove?.(details);return !state.deny&&lease.allows(details.action);}});
- const ctx=lifecycle.wrap(await lifecycle.run('context-create',()=>host.newContext()),'context',['newPage','newCDPSession']);
+ const ctx=lifecycle.wrap(await host.newContext(),'context',['newPage','newCDPSession']);
  async function tab(address,body,resources={}){
    const ordinal=browser.tabs.size+1;
    const page=lifecycle.wrap(await ctx.newPage(),'page-'+ordinal,

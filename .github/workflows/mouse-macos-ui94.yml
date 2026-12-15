@@ -84,6 +84,25 @@ jobs:
           node node_modules/electron/cli.js mouse-browser-compat-native.cjs --whatsapp || native_status=$?
           node node_modules/electron/cli.js mouse-translation-native.cjs || native_status=$?
           exit "$native_status"
+      - name: Install pinned Chromium UI dependencies
+        timeout-minutes: 5
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/mouse94-browser/node_modules/playwright
+          MOUSE_664_CAPTURE_UI_OUTPUT: ${{ runner.temp }}/mouse94-editor
+        run: |
+          npm install --prefix "$RUNNER_TEMP/mouse94-browser" --package-lock=false --ignore-scripts playwright@1.62.1
+          "$RUNNER_TEMP/mouse94-browser/node_modules/.bin/playwright" install chromium
+          export PLAYWRIGHT_EXECUTABLE="$(node -e 'process.stdout.write(require(process.env.PLAYWRIGHT_MODULE).chromium.executablePath())')"
+          test -x "$PLAYWRIGHT_EXECUTABLE"
+      - name: Chromium group 1 - messenger, Figma and image transfer
+        timeout-minutes: 7
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/mouse94-browser/node_modules/playwright
+          MOUSE_664_CAPTURE_UI_OUTPUT: ${{ runner.temp }}/mouse94-editor
+        run: |
+          export PLAYWRIGHT_EXECUTABLE="$(node -e 'process.stdout.write(require(process.env.PLAYWRIGHT_MODULE).chromium.executablePath())')"
+          test -x "$PLAYWRIGHT_EXECUTABLE"
+          node --test --test-concurrency=1 mouse-messenger-watch.test.cjs mouse-figma-copy.test.cjs mouse-home-transfer-fixture.test.cjs mouse-home-transfer.test.cjs mouse-home-capture.test.cjs mouse-home-capture-transfer.test.cjs mouse-home-room-flow.test.cjs
       - name: Prepare native runtime and package an unpublished arm64 candidate
         run: |
           npm run prepare:runtime
@@ -432,25 +451,6 @@ jobs:
           node --test tools/mouse694-account-upgrade.test.cjs tools/mouse694-update-button.test.cjs
           node --test desktop/mouse-macos-system-icon.test.cjs tools/mouse694-system-icon.test.cjs
           python3 -B -m unittest discover -s tools -p 'test_mouse694_*.py'
-      - name: Install pinned Chromium UI dependencies
-        timeout-minutes: 5
-        env:
-          PLAYWRIGHT_MODULE: ${{ runner.temp }}/mouse94-browser/node_modules/playwright
-          MOUSE_664_CAPTURE_UI_OUTPUT: ${{ runner.temp }}/mouse94-editor
-        run: |
-          npm install --prefix "$RUNNER_TEMP/mouse94-browser" --package-lock=false --ignore-scripts playwright@1.62.1
-          "$RUNNER_TEMP/mouse94-browser/node_modules/.bin/playwright" install chromium
-          export PLAYWRIGHT_EXECUTABLE="$(node -e 'process.stdout.write(require(process.env.PLAYWRIGHT_MODULE).chromium.executablePath())')"
-          test -x "$PLAYWRIGHT_EXECUTABLE"
-      - name: Chromium group 1 - messenger, Figma and image transfer
-        timeout-minutes: 7
-        env:
-          PLAYWRIGHT_MODULE: ${{ runner.temp }}/mouse94-browser/node_modules/playwright
-          MOUSE_664_CAPTURE_UI_OUTPUT: ${{ runner.temp }}/mouse94-editor
-        run: |
-          export PLAYWRIGHT_EXECUTABLE="$(node -e 'process.stdout.write(require(process.env.PLAYWRIGHT_MODULE).chromium.executablePath())')"
-          test -x "$PLAYWRIGHT_EXECUTABLE"
-          node --test --test-concurrency=1 mouse-messenger-watch.test.cjs mouse-figma-copy.test.cjs mouse-home-transfer-fixture.test.cjs mouse-home-transfer.test.cjs mouse-home-capture.test.cjs mouse-home-capture-transfer.test.cjs mouse-home-room-flow.test.cjs
       - name: Chromium group 2 - voice controls and Home pairing
         timeout-minutes: 5
         env:

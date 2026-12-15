@@ -4,8 +4,8 @@
 // use no timeout; a test timeout alone also does not bound its after hook.
 function createFixture({operationMs=30000,cleanupMs=5000,abort=()=>{},emit=()=>{}}={}){
   let server,host,endpoint='',failure,closing=false,closePromise;
-  const disposed=new WeakMap(),pending=new Set();
-  const mark=(phase,status)=>{try{emit({phase,status});}catch{}};
+  const disposed=new WeakMap(),pending=new Set(),contexts=new Set();
+  const mark=(phase,status,details)=>{try{emit({phase,status,...details});}catch{}};
   const remember=(error,phase)=>{
     failure??=error;
     abort();
@@ -31,6 +31,10 @@ function createFixture({operationMs=30000,cleanupMs=5000,abort=()=>{},emit=()=>{
   }
   const exited=child=>child.exitCode!==null||child.signalCode!==null;
   const waitExit=child=>exited(child)?Promise.resolve():new Promise(resolve=>child.once('exit',resolve));
+  function stopContext(value){
+    if(!disposed.has(value))disposed.set(value,run('context-close',()=>value.close(),cleanupMs,true));
+    return disposed.get(value);
+  }
   function stopClient(value){
     if(!disposed.has(value))disposed.set(value,run('client-close',()=>value.close(),cleanupMs,true));
     return disposed.get(value);
@@ -39,8 +43,11 @@ function createFixture({operationMs=30000,cleanupMs=5000,abort=()=>{},emit=()=>{
     if(!disposed.has(value))disposed.set(value,(async()=>{
       const child=value.process();
       try{
-        await run('browser-close',async()=>{await value.close();await waitExit(child);},cleanupMs,true);
+        await run('browser-close',async()=>{
+          await value.close();mark('browser-close-returned','done');await waitExit(child);
+        },cleanupMs,true);
       }catch(error){
+        mark('browser-close-state','observed',{childExited:exited(child),exitCode:child.exitCode,signalCode:child.signalCode});
         // A failed close remains a failed test. Kill only this owned browser,
         // after the failure is recorded; never retry the scenario or its input.
         remember(error,'browser-close');
@@ -82,6 +89,14 @@ function createFixture({operationMs=30000,cleanupMs=5000,abort=()=>{},emit=()=>{
       }
       host=value;
       if(closing||failure){await stopClient(value);throw failure||Error('Transfer fixture is closed');}
+      const newContext=value.newContext;
+      Object.defineProperty(value,'newContext',{configurable:true,writable:true,value:function(...args){
+        return run('context-create',async()=>{
+          const context=await Reflect.apply(newContext,this,args);contexts.add(context);
+          if(closing||failure){await stopContext(context);throw failure||Error('Transfer fixture is closed');}
+          return context;
+        });
+      }});
     });
     return host;
   }
@@ -99,6 +114,10 @@ function createFixture({operationMs=30000,cleanupMs=5000,abort=()=>{},emit=()=>{
     if(!closePromise){
       closing=true;abort();
       closePromise=(async()=>{
+        // Connected Browser.close only disconnects the client. Await disposal
+        // of its explicitly created contexts before that disconnect, so remote
+        // context cleanup cannot race the server's Browser.close command.
+        for(const context of contexts)try{await stopContext(context);}catch(error){remember(error,'context-close');}
         if(host)try{await stopClient(host);}catch(error){remember(error,'client-close');}
         if(server)try{await stopServer(server);}catch(error){remember(error,'browser-close');}
         // An expected-rejection assertion must not accidentally accept a
