@@ -28,7 +28,7 @@ async function install({app,win,browser,store,libraryService,ipcMain,trusted,dia
  }
  function persist(){const value={quadroStartTabs:[...tabs.values()],quadroStartPage:{...preferences}},signature=JSON.stringify(value);if(signature===lastPersisted)return queue;lastPersisted=signature;queue=queue.catch(()=>{}).then(()=>store.set(value)).catch(error=>{if(lastPersisted===signature)lastPersisted='';throw error;});return queue;}
  const state=browser.state.bind(browser);
- browser.state=()=>{const s=state();return{...s,tabs:[...s.tabs,...[...tabs.keys()].map(id=>({id,lane:'main',url:START,title:'Новая вкладка',internal:true,loading:false,back:false,forward:false,favicon:''}))]};};
+ browser.state=()=>{const s=state();return{...s,tabs:[...s.tabs,...[...tabs.keys()].map(id=>({id,lane:'main',url:START,title:'Новое окно',internal:true,loading:false,back:false,forward:false,favicon:''}))]};};
  const save=browser.save.bind(browser);browser.save=()=>Promise.all([save(),persist()]);
  const command=browser.command.bind(browser);
  browser.command=async(action,args={})=>{
@@ -81,7 +81,7 @@ async function install({app,win,browser,store,libraryService,ipcMain,trusted,dia
   }
   if(action==='background'){
    if(privateMode)throw Error('Собственный фон меняется только в обычном режиме');
-   const result=await dialog.showOpenDialog(win,{title:'Фон новой вкладки',properties:['openFile'],filters:[{name:'Изображения',extensions:['png','jpg','jpeg','webp']}]});
+   const result=await dialog.showOpenDialog(win,{title:'Фон нового окна',properties:['openFile'],filters:[{name:'Изображения',extensions:['png','jpg','jpeg','webp']}]});
    if(result.canceled||!result.filePaths[0])return{canceled:true};return setBackground(result.filePaths[0]);
   }
   throw Error('Unsupported start-page action');

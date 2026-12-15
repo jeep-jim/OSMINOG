@@ -99,7 +99,7 @@ class BrowserWorkspace{
   wc.on('did-navigate',()=>{if(colorOwner()){t.siteColorDocument=wc.getURL();t.siteColorPending=false;}this.pageStateChanged(t);this.save()});wc.on('did-navigate-in-page',(_e,_url,main)=>{if(main===false)return;if(colorOwner()&&!t.siteColorPending)t.siteColorDocument=wc.getURL();this.pageStateChanged(t);this.save()});
   wc.on('did-fail-load',(_e,code,description,_url,main)=>{if(main&&code!==-3){t.error=description;t.loading=false;this.pageStateChanged(t)}});
   wc.on('preload-error',(_e,_path,error)=>{t.error='Не удалось загрузить коннектор: '+error.message;this.pageStateChanged(t)});
-  wc.on('render-process-gone',()=>{t.siteColorEpoch++;t.siteColorPending=true;t.siteColorDocument='';t.siteThemeColor='';t.error='Вкладка остановлена. Нажмите обновить.';this.pageStateChanged(t)});
+  wc.on('render-process-gone',()=>{t.siteColorEpoch++;t.siteColorPending=true;t.siteColorDocument='';t.siteThemeColor='';t.error='Окно остановлено. Нажмите обновить.';this.pageStateChanged(t)});
   wc.once('destroyed',()=>{t.siteColorEpoch++;t.siteColorPending=true;t.siteColorDocument='';t.siteThemeColor='';t.siteFaviconOrigin='';});
   if(!ai)this.tabs.set(t.id,t);
   this.mouseHtmlFullscreen?.track(this,t);
@@ -107,7 +107,7 @@ class BrowserWorkspace{
   if(!managedExtension&&!ai)this.mouseTranslation?.attach(t);
   wc.loadURL(url).catch(e=>{t.error=e.message;this.pageStateChanged(t)});return t;
  }
- get(id){const t=this.tabs.get(id)||[...this.providers.values()].find(t=>t.id===id);if(!t||t.project!==this.project)throw Error('Вкладка не принадлежит открытому проекту');if(t.view?.webContents?.isDestroyed?.()){this.mouseSafety?.forget(t);throw Error('Вкладка уже закрыта');}return t}
+ get(id){const t=this.tabs.get(id)||[...this.providers.values()].find(t=>t.id===id);if(!t||t.project!==this.project)throw Error('Окно не принадлежит открытому проекту');if(t.view?.webContents?.isDestroyed?.()){this.mouseSafety?.forget(t);throw Error('Окно уже закрыто');}return t}
  selectProvider(provider,thread='main',{background=false}={}){
   if(!Object.hasOwn(PROVIDERS,provider)&&provider!=='')throw Error('Неизвестный ИИ');
   if(!provider){this.ai=null;this.provider='';this.layout(this.panels);this.emit();return null}
@@ -177,14 +177,14 @@ class BrowserWorkspace{
    case 'close-provider':{const entry=[...this.providers.entries()].find(([,t])=>t.id===args.id&&t.project===this.project);if(!entry)throw Error('Диалог не принадлежит проекту');this.providers.delete(entry[0]);if(this.ai===entry[1]){this.ai=null;this.provider=''}this.destroy(entry[1]);this.save();this.emit();return this.state()}
    case 'open':return this.open(args);
    case 'close':{const t=this.get(args.id);for(const child of [...this.tabs.values()])if(child.project===t.project&&child.previewOf===t.id){this.tabs.delete(child.id);this.destroy(child);}this.tabs.delete(t.id);this.destroy(t);this.save();this.emit();return this.state()}
-   case 'navigate':{const t=this.get(args.id);if(t.managedExtension)throw Error('Адрес вкладки расширения изменить нельзя');t.url=address(args.url);await t.view.webContents.loadURL(t.url);return this.state()}
+   case 'navigate':{const t=this.get(args.id);if(t.managedExtension)throw Error('Адрес окна расширения изменить нельзя');t.url=address(args.url);await t.view.webContents.loadURL(t.url);return this.state()}
    case 'stop':{
     const page=this.get(args.id),wc=page.view.webContents;
     if(!wc.isDestroyed()&&wc.isLoading())wc.stop();
     return this.state();
    }
    case 'back':case 'forward':case 'reload':{const wc=this.get(args.id).view.webContents,h=wc.navigationHistory;if(action==='reload')wc.reload();else if(action==='back'&&h.canGoBack())h.goBack();else if(action==='forward'&&h.canGoForward())h.goForward();return this.state()}
-   case 'mute':{if(!this.mouseRoundedPanes||typeof args.muted!=='boolean')throw Error('Invalid tab audio state');const wc=this.get(args.id).view.webContents;wc.setAudioMuted(args.muted);this.emit();return{muted:wc.isAudioMuted()};}
+   case 'mute':{if(!this.mouseRoundedPanes||typeof args.muted!=='boolean')throw Error('Invalid window audio state');const wc=this.get(args.id).view.webContents;wc.setAudioMuted(args.muted);this.emit();return{muted:wc.isAudioMuted()};}
    case 'layout':this.layout(args.panels);return true;
    case 'provider':{
     this.selectProvider(args.provider,args.thread||'main');return this.state();
@@ -201,7 +201,7 @@ class BrowserWorkspace{
     }
     if(this.project!==expected||revision!==(this.contextRevision||0))throw Error('Проект или доступ изменился во время чтения');return result;
    }
-   case 'drag-read':{const d=this.dragTransfer;this.dragTransfer=null;if(!d||args.token!==d.token||Date.now()-d.at>60000||d.project!==this.project)throw Error('Начните перенос из открытой вкладки заново');const t=this.get(d.id);if(t.view.webContents.getURL()!==d.source||t.navigationEpoch!==d.epoch)throw Error('Источник изменился');return d.url?require('./media.cjs').readMedia(this,d.id,d.url):{project:d.project,text:d.text,mime:'text/plain',name:'Выделенный текст'}}
+   case 'drag-read':{const d=this.dragTransfer;this.dragTransfer=null;if(!d||args.token!==d.token||Date.now()-d.at>60000||d.project!==this.project)throw Error('Начните перенос из открытого окна заново');const t=this.get(d.id);if(t.view.webContents.getURL()!==d.source||t.navigationEpoch!==d.epoch)throw Error('Источник изменился');return d.url?require('./media.cjs').readMedia(this,d.id,d.url):{project:d.project,text:d.text,mime:'text/plain',name:'Выделенный текст'}}
    case 'media-read':return require('./media.cjs').readMedia(this,args.id,args.url);
    case 'capture':{const t=this.get(args.id),img=await t.view.webContents.capturePage();return{url:t.view.webContents.getURL(),title:t.title,src:img.toDataURL(),...img.getSize()}}
    case 'copy-context':{if(typeof args.text!=='string'||args.text.length>150000)throw Error('Слишком большой контекст');clipboard.writeText(args.text);return true}

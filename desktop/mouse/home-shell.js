@@ -19,14 +19,14 @@
  add('zoom:set','Масштаб всех страниц · 25–500 %, шаг 5','apply_setting','type');
  add('panel:tone','Открыть · Оттенки белого и чёрного');
  add('panel:inputLanguage','Открыть · Язык ввода');
- add('panel:startSettings','Открыть · Фон и закладки новой вкладки');
+ add('panel:startSettings','Открыть · Фон и закладки нового окна');
  add('input-language:select','Язык ввода · ru, en, точное имя или ID раскладки','apply_setting','type');
  add('tone:set','Оттенки · JSON {theme:light|dark|glass, whiteTone/blackTone:0..100, whiteTemperature/blackTemperature:-100..100}','apply_setting','type');
  add('tone:preset','Оттенки · JSON {theme:light|dark|glass, family:white|black, preset:имя|reset}','apply_setting','type');
  add('surface:set','Панели · JSON {theme:light|dark, surface:top|bottom|workspace, color/endColor:#RRGGBB, mode:solid|gradient, angle:0..359, opacity:0..100, glass:true|false}','apply_setting','type');
  add('surface:preset','Панели · JSON {theme:light|dark, surface:top|bottom|workspace|all, preset:slate|blue|violet|rose|forest|sand|standard|lavender}','apply_setting','type');
  for(const [id,label]of Object.entries({pin:'Закрепить выбранное окно',unpin:'Открепить выбранное окно',fullscreen:'Развернуть выбранное окно',restore:'Восстановить выбранное окно','split-x':'Разделить выбранное окно справа','split-y':'Разделить выбранное окно снизу',bookmark:'Добавить выбранное окно в закладки'}))add('window:'+id,label,'apply_setting');
- add('window:reopen','Вернуть последнюю закрытую вкладку · отдельное подтверждение','native_file');
+ add('window:reopen','Вернуть последнюю закрытое окно · отдельное подтверждение','native_file');
  add('window:app-fullscreen','Развернуть окно Mouse на весь экран','apply_setting');
  add('window:app-restore','Выйти из полного экрана Mouse','apply_setting');
  add('ai:show','Показать панель ИИ','apply_setting');
