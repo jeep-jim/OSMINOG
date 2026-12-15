@@ -1013,3 +1013,19 @@ Publisher `4a2124bff14e0545bd1dd94a50027cc014919a80`, [run46934390137](https://g
 Прямой GET downloads.json из наблюдения curl6 (Could not resolve host: mouse.black), альтернативный web-fetch недоступен. Свежий самостоятельный raw каталог и полный GET недоступны; публичная выдача подтверждена на момент внешнего аудита по оригинальному логу, коду verifier, API и evidence93. Доказательств дефекта сайта нет.
 
 Только документационный [skip ci] коммит на parent `95933872df00a6129e115bddc1490aadc1615d6a`, исходные blobs roadmap `e3419068b4a67ca4cdb1468f3a3fd4942374255a`, журнал `b0a6e538c999984cc27bfea112e3747c67507316`; roadmap 7909→7997B. Чужие записи Mac93 и предыдущая история сохранены. Сервер, сайт, код, таймеры, CI, feeds/pins, DNS, права и АвтоЦена не меняются. Постоянный контроль сохраняется.
+
+
+### 15 декабря 2026, 14:52 KRAT — публичная выдача Mac 6.0.94 подтверждена по внешнему gate
+
+Свежие AGENTS.md, desktop/AGENTS.md, roadmap и журнал сверены. Official desktop feeds на Releases main `d9e9bfa689fb97bd47eb70bb5d09923eb11265be`: Mac darwin/arm64 6.0.94 blob `486005f0d00e1f6849f19cd62db400079bfef137`, Windows win32/x64 6.0.90 blob `81469c1dea1d5362927ed3d0e71326ad1cc15dd9`, Linux x64 6.0.42 blob `a2785eb072ab4e564d063e5618c2f5fb8c516da6`. Windows/Linux не изменились относительно прошлого аудита.
+
+[Mac Release API](https://api.github.com/repos/jeep-jim/OSMINOG-Releases/releases/tags/quadro-macos-v6.0.94-arm64): release482797422, draft=false/prerelease=true, publishedAt 06:58:59 UTC (13:58:59 KRAT), asset883774635 uploaded. Имя Mouse-Browser-6.0.94-mac-arm64.dmg, URL, размер185135427B и полный SHA256 `19ef33b071db4ed619b7cdfb45ad9eb752a8504ff16e7ca1abaf4502f8826a2e` совпадают с feed. Source `9692fdcf08d1cf0d37d12f27b306713a404b4fc2` / run49475422956 указан в feed.
+
+[Website job152334406185/run49479937896](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/49479937896/job/152334406185) — 5/5 jobs SUCCESS; оригинальный лог pass=true 07:06:12.0059912 UTC (14:06:12 KRAT, 7м13с после выпуска), publishedPlatforms=[macos], androidTvPreserved=true. Прочитан [точный verifier](https://github.com/jeep-jim/OSMINOG-Releases/blob/4aac28fac1584243541817e7553c2b39cb207457/tools/mouse694-macos-site.py): HTTPS, запрет redirects, HEAD200/GET200/Range206, attachment, полный поток до EOF, точный размер и SHA256, Range prefix; строгая сверка каталога с feeds и относительными /downloads/<имя>, /, /ru/, /en/, downloads-current.js, Git blobs и повторная сверка metadata после загрузок. Website artifact16852208973 57172B/digest sha256:efd9feeb7111cb5a6bcb6dbe26c187b6f6b7a51a27ab13be9f049c8aa3ff190c совпадает с API и оригинальным логом; архив отдельно не распакован.
+
+- [Mac DMG](https://mouse.black/downloads/Mouse-Browser-6.0.94-mac-arm64.dmg) 185135427B, SHA256 выше: полный HTTPS GET/HEAD/Range и отсутствие redirects подтверждены внешним gate на 14:06:12.
+- Windows90/Linux42: каталог и кнопки сверены внешним verifier; он также проверил полный Windows90 GET, Linux не скачивал. Наблюдение неизменившиеся установщики не скачивало.
+
+Прямой GET downloads.json и нового DMG из наблюдения curl6 (Could not resolve host: mouse.black; для DMG HTTP000/0B), web-fetch недоступен. Свежего самостоятельного raw каталога и полного GET нет; вывод о публичной выдаче относится к моменту успешного внешнего gate, не к моменту наблюдения. Новых доказательств неисправности сайта нет.
+
+Только документационный [skip ci] коммит на parent `d151a2620f15e9896d9c7ef067b152541e78fee7`, исходные blobs roadmap `b05a4fc0db43bbe051d64a2b9469d17da4a201ef`, журнал `64a7ff55091a68eae1557603df544a71a237474b`; roadmap 7997→7995B. Прежние записи сохранены. Сервер, сайт, код, таймеры, CI, feeds/pins, DNS, права и АвтоЦена не меняются. Постоянный контроль сохраняется.
