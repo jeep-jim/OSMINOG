@@ -27,7 +27,7 @@
   return{left,width,toolsMaxWidth:Math.max(0,available-width-gap),scrollingTools:toolsWidth>available-width-gap};
  }
  function create({button,model:m,native:N,activate,status=()=>{},document:doc=button?.ownerDocument||root.document}){
-  if(N?.platform!=='darwin'||!button||!doc)return null;
+  if(!['darwin','win32','linux'].includes(N?.platform)||!button||!doc)return null;
   const footer=button.closest('#statusbar'),tools=doc.querySelector('#footer-right'),view=doc.defaultView||root;
   if(!footer)return null;
   const make=(tag,cls)=>{const node=doc.createElement(tag);node.className=cls;return node;};

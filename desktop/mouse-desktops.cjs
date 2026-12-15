@@ -279,7 +279,7 @@ async function install({browser,store,ipcMain,trusted,win,powerMonitor,screen,pl
  if(['darwin','win32','linux'].includes(platform)){
   if(platform==='darwin')bank.followPanel=!browser.privateMode;
   bank.roomSlotKey=(d,tabs)=>createHash('sha256').update(JSON.stringify([stateEpoch,roomContext,bank.active,d.id,roomStructure(d.layout),roomMembers(d.id,tabs,bank.members)])).digest('hex');
-  if(platform==='darwin')bank.trayUnread=tab=>!previews.locked&&!tab.internal&&browser.mouseTrayNotifications?.enabled(tab.url)===true?unread(tab.title):0;
+  bank.trayUnread=tab=>!previews.locked&&!tab.internal&&browser.mouseTrayNotifications?.enabled(tab.url)===true?unread(tab.title):0;
  }
  const previews=new DesktopPreviews({browser,bank,state:rawLiveState});
  const surfaces=new DesktopSurfaces({browser,bank,win,screen,onImage:(id,image,pin)=>previews.rememberImage(id,image,pin)}),clearPreviews=previews.clear.bind(previews);
