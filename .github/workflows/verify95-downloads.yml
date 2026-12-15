@@ -11,7 +11,7 @@ jobs:
       - name: Check catalog and installer bytes against the three public channels
         run: |
           set -eu
-          curl --fail -sS -A Mouse95-public-verifier -H 'Cache-Control: no-cache' https://mouse.black/downloads.json > catalog.json
+          curl --connect-timeout 12 --retry 4 --retry-all-errors --fail -sS -A Mouse95-public-verifier -H 'Cache-Control: no-cache' https://mouse.black/downloads.json > catalog.json
           cat catalog.json
           python3 - <<'PY'
           import json,subprocess,hashlib
@@ -22,7 +22,7 @@ jobs:
               print(name,flush=True)
               assert feed['version']=='6.0.95'
               assert '/downloads/'+name in catalog
-              subprocess.run(['curl','-fsS','--retry','3','--max-time','180','https://mouse.black/downloads/'+name,'-o','install.bin'],check=True)
+              subprocess.run(['curl','-fsS','--connect-timeout','12','--retry-all-errors','--retry','3','--max-time','180','https://mouse.black/downloads/'+name,'-o','install.bin'],check=True)
               with open('install.bin','rb') as f: digest=hashlib.file_digest(f,'sha256').hexdigest()
               assert feed['digest']=='sha256:'+digest
               print('PASS',name,digest,flush=True)
