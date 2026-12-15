@@ -245,7 +245,8 @@ class BrowserWorkspace{
      const previous=this.mouseSurfaceHold&&t.view.getVisible?.()===false?t.view.getBounds?.():null;
      const resized=previous&&(previous.width!==viewBounds.width||previous.height!==viewBounds.height);
      const parent=t.clipView||this.win.contentView,children=resized?parent.children:null,index=Array.isArray(children)?children.indexOf(t.view):-1;
-     if(index>=0){
+     if(t.mouseDock)t.mouseDock.resize(viewBounds);
+     else if(index>=0){
       // Chromium's hidden NativeViewHost does not resize its native widget.
       // Electron propagates detached WebContentsView bounds to WebContents.
       // Keep this same hidden view, owner and sibling index; never show it to
@@ -260,6 +261,7 @@ class BrowserWorkspace{
    }
    // A native view (or a newly created clip parent) may disagree with the last
    // logical flag. A surface hold must keep every real guest hidden as well.
+   t.mouseDock?.panel.setVisible(show);
    if(show!==!!t.visible||(t.view.getVisible?.()??show)!==show||(t.clipView?.getVisible?.()??show)!==show){t.view.setVisible(show);t.clipView?.setVisible(show);t.visible=show;if(show)this.mouseTranslation?.schedule(t)}
   }
   this.layoutPages=selected;

@@ -134,18 +134,17 @@ async function main(){
  win.show();
  const wc=a.view.webContents,other=b.view.webContents;await focusPage(wc,'focus page before F12');key(wc);
  await toolsReady(wc,'page F12 opens native tools');
- // The initial native open activates the detached inspector. Calling its
- // WebContents.focus() on macOS reactivates the inherited inspected-page
- // owner window instead (Electron 44.5.0 WebContents::Focus/DevToolsOpened).
- await toolsFocused(wc,'initial detached tools focus');
+ await toolsFocused(wc,'initial docked tools focus');
+ const site=a.view.getBounds(),dock=a.mouseDock.panel.getBounds();
+ assert.equal(site.width+dock.width,440);assert.equal(site.x+site.width,dock.x);
+ assert.ok(site.width>0&&dock.width>0);
  assert.equal(other.isDevToolsOpened(),false);assert.equal(win.webContents.isDevToolsOpened(),false);
  assert.deepEqual(await wc.executeJavaScript('window.keys'),[]);
  assert.equal(menuInvocations,0,'Page input is consumed before the menu');
- await closeWithDetachedF12(wc,'F12 from detached tools closes them');
- assert.equal(menuInvocations,1,'A real detached-window F12 invokes the production menu once');
+ key(wc.devToolsWebContents);await toolsClosed(wc,'docked F12');assert.equal(a.view.getBounds().width,440);
  await focusPage(win.webContents,'focus shell before F12');await win.webContents.executeJavaScript('document.querySelector("#address").focus()');key(win.webContents);
- await toolsReady(wc,'F12 from shell address opens selected page');assert.equal(win.webContents.isDevToolsOpened(),false);assert.equal(menuInvocations,1);
- await closeWithDetachedF12(wc,'F12 closes tools opened from shell address');assert.equal(menuInvocations,2);
+ await toolsReady(wc,'F12 from shell address opens selected page');assert.equal(win.webContents.isDevToolsOpened(),false);assert.equal(menuInvocations,0);
+ key(wc.devToolsWebContents);await toolsClosed(wc,'address dock F12');
  let menu=null;browser.mouseContextMenu=(page,params,rows)=>{menu={page,params,rows};};
  await focusPage(wc,'focus page before native context click');wc.sendInputEvent({type:'mouseDown',button:'right',clickCount:1,x:45,y:55});wc.sendInputEvent({type:'mouseUp',button:'right',clickCount:1,x:45,y:55});
  await until(()=>menu,'native right-click context');assert.equal(menu.page,a);
@@ -161,7 +160,7 @@ async function main(){
  await until(()=>other.isDestroyed(),'closing owner closes native renderer');assert.equal(browser.tabs.has(b.id),false);
  assert.equal(other.listenerCount('before-input-event'),0,'Native destruction removes developer-tools input routing');
  const preferences=wc.getLastWebPreferences();assert.equal(preferences.sandbox,true);assert.equal(preferences.contextIsolation,true);assert.equal(preferences.nodeIntegration,false);
- console.log('MOUSE_DEVTOOLS_NATIVE_OK',JSON.stringify({electron:process.versions.electron,platform:process.platform,pageF12:true,detachedF12:true,detachedMenuInvocations:menuInvocations,nativeMenuInput,detachedCycles,addressF12:true,nativeContextInspect:{x,y,element:'inspect-target'},staleMenuRejected:true,hiddenPageRejected:true,ownerClosed:true,workspaceSafety:!!browser.mouseSafety,ownerContentsReleased:b.view.webContents==null,shellInspectorOpened:false,requests:requests.length}));
+ console.log('MOUSE_DEVTOOLS_NATIVE_OK',JSON.stringify({electron:process.versions.electron,platform:process.platform,pageF12:true,dockedF12:true,detachedMenuInvocations:menuInvocations,nativeMenuInput,detachedCycles,addressF12:true,nativeContextInspect:{x,y,element:'inspect-target'},staleMenuRejected:true,hiddenPageRejected:true,ownerClosed:true,workspaceSafety:!!browser.mouseSafety,ownerContentsReleased:b.view.webContents==null,shellInspectorOpened:false,requests:requests.length}));
  finish(0);
 }
 app.whenReady().then(main).catch(error=>finish(1,error));

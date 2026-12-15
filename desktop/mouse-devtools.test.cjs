@@ -36,7 +36,7 @@ test('page F12 opens its own inspector and the application menu closes the focus
  assert.equal(f.menu.accelerator,'F12');assert.equal(f.menu.click(),true);assert.equal(a.view.webContents.opened,false);
  assert.equal(f.key(a.view.webContents),1);assert.equal(a.view.webContents.opened,true);
  assert.equal(a.view.webContents.devToolsWebContents.listenerCount('before-input-event'),0);
- assert.deepEqual(f.events.filter(e=>e[0]==='open').map(e=>e.slice(1)),[['a',{mode:'detach'}],['a',{mode:'detach'}]]);
+ assert.deepEqual(f.events.filter(e=>e[0]==='open').map(e=>e.slice(1)),[['a',{mode:'right'}],['a',{mode:'right'}]]);
 });
 
 test('the shared menu resolves the current browser and refuses unavailable application state',t=>{

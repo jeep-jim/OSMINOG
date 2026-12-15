@@ -39,11 +39,47 @@ function create(browser,{platform=process.platform}={}){
   if(focus&&visible(page)){browser.win.focus?.();wc.focus();}
   return true;
  }
+ function releaseDock(page){
+  const d=page.mouseDock;if(!d)return;
+  delete page.mouseDock;
+  d.parent.removeChildView(d.panel);
+  if(page.view.webContents&&!page.view.webContents.isDestroyed())page.view.setBounds(d.full);
+  const tools=d.panel.webContents;
+  if(tools&&!tools.isDestroyed())tools.close();
+ }
+ function openDock(page){
+  const wc=page.view.webContents;
+  if(page.mouseDock){page.mouseDock.panel.webContents.focus();return;}
+  if(!wc.setDevToolsWebContents){wc.openDevTools({mode:'right'});return;}
+  const {WebContentsView}=require('electron');
+  const panel=new WebContentsView({webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false}});
+  const tools=panel.webContents;
+  const d=page.mouseDock={panel,parent:page.clipView||browser.win.contentView,full:page.view.getBounds(),expanded:false,
+   resize(bounds){
+    d.full={...bounds};
+    const parent=page.clipView||browser.win.contentView;
+    if(parent!==d.parent){d.parent.removeChildView(panel);parent.addChildView(panel);d.parent=parent;}
+    const width=d.expanded?0:Math.max(1,Math.floor(bounds.width*.58));
+    page.view.setBounds({...bounds,width:Math.max(1,width)});
+    panel.setBounds({...bounds,x:bounds.x+width,width:Math.max(1,bounds.width-width)});
+   }};
+  try{
+   d.parent.addChildView(panel);d.resize(d.full);
+   tools.on('before-input-event',(event,key)=>{
+    if(key.type==='keyDown'&&key.key==='F11'){
+     event.preventDefault();if(!key.isAutoRepeat){d.expanded=!d.expanded;d.resize(d.full);}return;
+    }
+    input(event,key,page);
+   });
+   wc.setDevToolsWebContents(tools);
+   wc.openDevTools({mode:'right'});tools.focus();
+  }catch(error){releaseDock(page);throw error;}
+ }
  function toggle(page=selected()){
   if(!available()||!owns(page))return false;
   if(close(page,{focus:true}))return true;
   if(!visible(page))return false;
-  remember(page);page.view.webContents.openDevTools({mode:'detach'});return true;
+  remember(page);openDock(page);return true;
  }
  function input(event,value,page){
   if(!shortcut(value,platform))return false;
@@ -60,6 +96,7 @@ function create(browser,{platform=process.platform}={}){
   listen('devtools-opened',()=>{
    if(!available()||!owns(page))close(page);
   });
+  listen('devtools-closed',()=>releaseDock(page));
   listen('destroyed',()=>forget(page));
  }
  function contextItem(page,params){
@@ -67,14 +104,14 @@ function create(browser,{platform=process.platform}={}){
   const wc=page.view.webContents,url=wc.getURL(),epoch=page.navigationEpoch||0,frame=wc.mainFrame,{x,y}=params;
   return{id:'mouse-context-inspect',label:'Исследовать элемент',click:()=>{
    if(!visible(page)||wc.getURL()!==url||(page.navigationEpoch||0)!==epoch||wc.mainFrame!==frame)return false;
-   remember(page);wc.openDevTools({mode:'detach'});wc.inspectElement(x,y);return true;
+   remember(page);openDock(page);wc.inspectElement(x,y);return true;
   }};
  }
  function forget(page){
   const record=records.get(page);if(!record)return;
   // Native WebContentsView releases its contents reference during destruction.
   // Listener removal belongs to the original JS emitter retained at track().
-  close(page);for(const[name,fn]of record.listeners)record.wc.removeListener(name,fn);
+  close(page);releaseDock(page);for(const[name,fn]of record.listeners)record.wc.removeListener(name,fn);
   records.delete(page);if(lastFocused===page){lastFocused=null;lastMain='';}
  }
  function closeAll(){for(const page of records.keys())close(page);lastFocused=null;lastMain='';}

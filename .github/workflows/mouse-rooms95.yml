@@ -1,0 +1,22 @@
+name: Mouse 6.0.95 desktop room and inspector checks
+on:
+  push:
+    branches: [mouse/rooms95-desktop]
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci --no-audit --no-fund
+      - run: node --test mouse-devtools.test.cjs
+      - run: node -e "Promise.resolve().then(()=>require('./mouse694-build.cjs').beforePack()).catch(e=>{console.error(e);process.exitCode=1})"
+      - run: node node_modules/electron/cli.js mouse-devtools-native.cjs
