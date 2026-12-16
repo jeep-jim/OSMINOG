@@ -432,7 +432,6 @@
  }
 
  const aiIcons=createMouseAIIcons({N,tabs:()=>m.state.tabs,sessions:()=>m.aiSessions});
- m.openConnectorPage=url=>openPage(url);
  function rememberFold(fold){
   if(m.privateMode)return;
   try{localStorage.setItem('mouse.side.fold.'+m.desktopId,fold?'1':'0');}catch{}
