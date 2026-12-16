@@ -530,3 +530,10 @@ test('Mac warns on several scrambled words even without dictionary hits',()=>{
  const f=fixture({anchored:true}),field=f.control('dsjfkjsef sgjkdjkg gjdjdfgs hrkytjptyl');
  f.type(field);f.frame();assert.equal(f.notices.at(-1)?.original,field.value);
 });
+test('Caps Lock punctuation and incidental English fragments in a Russian message',()=>{
+ const c=require('./mouse/input-correction.js');
+ const line="B 'NJ X\\ PF RJCFZ [ETNF CDBN GJ CTHTLBYT R NJVE ;T B YT HF,JNFTN TO\\ YT GHTLKFUFTN GTHDJL";
+ const got=c.detect(line);
+ require('node:assert/strict').ok(got?.replacement.endsWith('НЕ ПРЕДЛАГАЕТ ПЕРВОД'));
+ require('node:assert/strict').equal(c.detect('PLEASE SEND THIS TO THE OFFICE'),null);
+});
