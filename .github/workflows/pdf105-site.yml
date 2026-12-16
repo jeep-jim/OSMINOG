@@ -1,0 +1,36 @@
+name: Mouse 105 published download check
+on:
+  push:
+    branches: [mouse/pdf105-check]
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Check Mouse-Browser-6.0.105-mac-arm64.dmg
+        run: |
+          set -eu
+          for n in $(seq 1 40); do
+            curl -fsS --max-time 15 "https://mouse.black/downloads.json" > catalog.json || true
+            if grep -Fq '/downloads/Mouse-Browser-6.0.105-mac-arm64.dmg' catalog.json; then break; fi
+            sleep 15
+          done
+          grep -Fq '/downloads/Mouse-Browser-6.0.105-mac-arm64.dmg' catalog.json
+          test "$(curl -fsS --retry 3 -o package.bin -w '%{http_code}' https://mouse.black/downloads/Mouse-Browser-6.0.105-mac-arm64.dmg)" = 200
+          stat -c %s package.bin
+          echo '49f0243e328552e2ca11d39997085fe3ea768b198946a7dbfe61914ca3e05d13  package.bin' | sha256sum -c -
+          echo 'Verified Mouse-Browser-6.0.105-mac-arm64.dmg'
+      - name: Check Mouse-Browser-6.0.105-Windows-x64.exe
+        run: |
+          set -eu
+          for n in $(seq 1 40); do
+            curl -fsS --max-time 15 "https://mouse.black/downloads.json" > catalog.json || true
+            if grep -Fq '/downloads/Mouse-Browser-6.0.105-Windows-x64.exe' catalog.json; then break; fi
+            sleep 15
+          done
+          grep -Fq '/downloads/Mouse-Browser-6.0.105-Windows-x64.exe' catalog.json
+          test "$(curl -fsS --retry 3 -o package.bin -w '%{http_code}' https://mouse.black/downloads/Mouse-Browser-6.0.105-Windows-x64.exe)" = 200
+          stat -c %s package.bin
+          echo 'c07da658fbb4f2769aa9386946047a6f90a4090c9d02522dac1e48279b278f19  package.bin' | sha256sum -c -
+          echo 'Verified Mouse-Browser-6.0.105-Windows-x64.exe'
