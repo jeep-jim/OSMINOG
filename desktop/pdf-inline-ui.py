@@ -1,13 +1,15 @@
+import sys
+sys.stdout.reconfigure(encoding='utf-8')
 from playwright.sync_api import sync_playwright
 import threading,http.server
-http.server.SimpleHTTPRequestHandler.extensions_map.update({'.mjs':'application/javascript','.js':'application/javascript'})
+http.server.SimpleHTTPRequestHandler.extensions_map.update({'.mjs':'application/javascript; charset=utf-8','.js':'application/javascript; charset=utf-8'})
 server=http.server.ThreadingHTTPServer(('127.0.0.1',0),http.server.SimpleHTTPRequestHandler)
 threading.Thread(target=server.serve_forever,daemon=True).start()
 url='http://127.0.0.1:%s/'%server.server_port
 with sync_playwright() as pw:
  b=pw.chromium.launch()
  p=b.new_page();p.set_default_timeout(10000);p.on('pageerror',lambda e: print('ERR',e));p.on('console',lambda m:print(m.text[:120]) if m.type=='log' else None)
- p.route(url+'fixture',lambda r:r.fulfill(content_type='text/html',body='<!doctype html>'))
+ p.route(url+'fixture',lambda r:r.fulfill(content_type='text/html; charset=utf-8',body='<!doctype html>'))
  p.goto(url+'fixture')
  p.set_content('<!doctype html><div class="document-pane"><div class="document-editor-host"></div></div>')
  for f in ['documents.css','document-pdf-text.css']:p.add_style_tag(path=f)
