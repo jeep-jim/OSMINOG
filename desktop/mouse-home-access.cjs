@@ -464,11 +464,6 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     if(!enabled)return {phase:'off'};
     if(!options||typeof options!=='object'||Array.isArray(options)||JSON.stringify(options).length>8192)throw Error('Invalid request');
     if(active&&!active.access.usable())off();
-    if(action==='connector-origin'){
-      if(origin||active||typeof options.url!=='string')return null;
-      const site=pinnedOrigin(options.url.trim());
-      return site?site+'/':null;
-    }
     if(action==='hub-state')return hub(options);
     if(action==='hub-clear'){if(conversation(browser,options.aiId))progress.clear();return hub(options);}
     if(action==='microphone')return browser.mouseMicrophone?.settings();
