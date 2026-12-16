@@ -181,7 +181,8 @@
    if(!pdfHeader){head.querySelectorAll('.pdf-history').forEach(el=>el.remove())}
    else if(!head.querySelector('.pdf-history')){
     for(const redo of [true,false]){
-     const control=el('button','pdf-history',redo?'↷':'↶');control.type='button';control.title=redo?'Повторить правку':'Отменить правку';control.setAttribute('aria-label',control.title);
+     const control=el('button','pdf-history');control.type='button';control.title=redo?'Вернуть шаг':'Отменить шаг';
+     control.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:scaleX('+(redo?-1:1)+')"><path d="M9 4 3 10l6 6M4 10h10a7 7 0 0 1 7 7v2"/></svg>';control.append(document.createTextNode(control.title));control.setAttribute('aria-label',control.title);
      control.onclick=ev=>{ev.stopPropagation();const id=tab(paneTabId(p.dataset.pane))?.documentId;safe(()=>documentsUI?.records.get(id)?.editor?.navigateHistory?.(redo))};head.prepend(control);
     }
    }

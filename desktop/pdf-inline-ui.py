@@ -16,10 +16,29 @@ with sync_playwright() as pw:
  p.evaluate('()=>{Map.prototype.getOrInsertComputed??=function(k,f){if(!this.has(k))this.set(k,f(k));return this.get(k)}}')
  for f in ['document-vendor/pdf-lib.min.js','document-pdf-model.js','document-pdf-text.js','document-pdf.js']:p.add_script_tag(url=url+f)
  p.evaluate("""async()=>{let d=await PDFLib.PDFDocument.create(),page=d.addPage([420,480]);page.drawText('Before',{size:18,x:35,y:385});d.addPage();window.ed=await createMousePDFEditor({host:document.querySelector('.document-editor-host'),document:{bytes:await d.save()},status:console.log,onChange:()=>{}})}""")
- p.locator('[data-source-id]').first.click();p.locator('.inlineBox input').first.fill('After');p.locator('.inlineBox button').last.click();p.keyboard.press('Enter');p.wait_for_timeout(450)
+ p.locator('nav [data-pdf-tool=edit]').click();p.wait_for_timeout(300);p.locator('[data-source-id]').first.click();p.locator('.inlineBox input').first.fill('After');p.locator('.inlineBox button').last.click();p.keyboard.press('Enter');p.wait_for_timeout(450)
  assert p.evaluate("""async()=>{let d=await PDFLib.PDFDocument.load((await ed.exportChanges()).bytes);return (await MousePDFText.inspect(PDFLib,d,1)).runs.map(r=>[r.before,r.state.size])}""")==[['After',19]]
  for redo,expected in [(False,'Before'),(True,'After')]:
   p.evaluate("redo=>ed.navigateHistory(redo)",redo)
   p.wait_for_timeout(400)
   assert p.evaluate("""async()=>{let d=await PDFLib.PDFDocument.load((await ed.exportChanges()).bytes);return (await MousePDFText.inspect(PDFLib,d,1)).runs[0].before}""")==expected
  p.locator('aside canvas').last.click();p.wait_for_timeout(200);assert p.evaluate('ed.getView().page')==2
+ p.locator('aside button').last.click()
+ assert p.locator('aside button').last.bounding_box()['y']>600
+ p.locator('nav button').last.click()
+ assert p.locator('nav.wide').count()==1
+ p.locator('nav [data-pdf-tool=pen]').click()
+ p.wait_for_timeout(350)
+ r=p.locator('.document-pdf-ink').bounding_box()
+ p.mouse.move(r['x']+50,r['y']+60)
+ p.mouse.down()
+ p.mouse.move(r['x']+210,r['y']+85,steps=4)
+ p.mouse.up()
+ a,b=p.evaluate("ed.getDraft().pdf.edits.at(-1).points")
+ assert a[1]==b[1]
+ p.keyboard.press('Control+z')
+ p.wait_for_timeout(200)
+ assert p.locator('.pdfMark').count()==0
+ p.keyboard.press('Control+Shift+z')
+ p.wait_for_timeout(200)
+ assert p.locator('.pdfMark').count()==1
