@@ -304,9 +304,11 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
       if(['open_panel','open_capture','apply_setting','write_note','native_clipboard','native_file'].includes(action)&&item.options.shell!==true)return false;
       if(item.talk?.active())return false;
       if(action==='talk')return !!item.talk&&item.talk.confirm(proposal,value,signal);
-      if(item.lease.allows(action))return true;
+      if(action==='mac_visual'&&(process.platform!=='darwin'||!item.options.shell))return false;
+      if(action!=='mac_visual'&&item.lease.allows(action))return true;
       if(!electron.dialog)return false;
       const labels={
+        mac_visual:t('Действие на Mac','Mac action'),
         open_adjacent:t('Открыть рядом','Open alongside'),open_room:t('Открыть в комнате','Open in room'),
         switch_room:t('Сменить комнату','Switch room'),focus_window:t('Показать окно','Focus window'),
         close_window:t('Закрыть окно','Close window'),copy:t('Скопировать текст или изображение','Copy text or image'),
