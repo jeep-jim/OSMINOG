@@ -12,7 +12,7 @@ jobs:
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       CSC_FOR_PULL_REQUEST: 'true'
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 65
     defaults:
       run:
@@ -53,10 +53,11 @@ jobs:
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" = '6.0.108'
           /usr/libexec/PlistBuddy -c 'Print :NSCameraUsageDescription' "$app/Contents/Info.plist"
           /usr/libexec/PlistBuddy -c 'Print :NSMicrophoneUsageDescription' "$app/Contents/Info.plist"
-          codesign -d --entitlements - "$app" > "$RUNNER_TEMP/rights.plist"
-          plutil -p "$RUNNER_TEMP/rights.plist"
-          grep -q 'com.apple.security.device.camera' "$RUNNER_TEMP/rights.plist"
-          grep -q 'com.apple.security.device.audio-input' "$RUNNER_TEMP/rights.plist"
+          codesign -d --entitlements - --xml "$app" > "$RUNNER_TEMP/rights.plist"
+          cat "$RUNNER_TEMP/rights.plist"
+          plutil -lint "$RUNNER_TEMP/rights.plist"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.security.device.camera' "$RUNNER_TEMP/rights.plist")" = true
+          test "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.security.device.audio-input' "$RUNNER_TEMP/rights.plist")" = true
           shasum -a 256 dist-mouse/*.dmg dist-mouse/*.zip
       - uses: actions/upload-artifact@v4
         with:
