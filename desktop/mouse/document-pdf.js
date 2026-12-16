@@ -118,7 +118,7 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
    };
    runLayer.append(b);
   }
-  status(runLayer.childElementCount?'Перетащите изображение или выберите его для удаления и замены.':'На странице нет отдельных доступных изображений.');
+  status('PDF · '+page+' / '+pdf.numPages);
  }
 
  for(const btn of host.querySelectorAll('[data-pdf-tool=text],[data-pdf-tool=highlight],[data-pdf-tool=pen]'))btn.remove();
@@ -214,7 +214,7 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
   input.value=currentText(run);input.maxLength=4000;size.type='number';size.min=1;size.max=512;size.step='any';size.style.width='55px';
   const prev=pendingText.get(run.sourceId)||edits.findLast(e=>e.sourceId===run.sourceId);
   size.value=prev?.size||run.state.size;const initial=input.value,oldSize=size.value;
-  function resize(){input.style.font=(rect.height*.8*Number(size.value)/run.state.size)+'px "'+run.sourceFont+'",sans-serif';input.style.width=Math.max(rect.width,32,input.scrollWidth)+'px'}
+  function resize(){input.style.width=rect.width+"px";input.style.font=(rect.height*.8*Number(size.value)/run.state.size)+'px "'+run.sourceFont+'",sans-serif';input.style.width=Math.max(rect.width,32,input.scrollWidth)+'px'}
   function update(){if(!size.value||!size.validity.valid)return;resize();replacement.value=input.value;activeSize=Number(size.value);try{stageText()}catch(e){status(e.message)}}
   for(const d of [-1,1]){const b=document.createElement('button');b.textContent=d<0?'−':'+';b.onmousedown=e=>e.preventDefault();b.onclick=()=>{size.value=Math.max(1,Math.min(512,+size.value+d));update()};if(d===1)menu.append(size);menu.append(b)}
   box.append(input,menu);runLayer.append(box);resize();input.focus();
@@ -247,7 +247,7 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
    const [l,t,r,d]=viewport.convertToViewportRectangle([p.x,p.y,p.x+p.width,p.y+p.height]);
    Object.assign(b.style,{left:Math.min(l,r)+'px',top:Math.min(t,d)+'px',width:Math.abs(l-r)+'px',height:Math.abs(t-d)+'px'});
    b.onkeydown=e=>{if(['Backspace','Delete'].includes(e.key)){e.preventDefault();pictures.splice(pictures.indexOf(p),1);b.remove();changed()}};
-   b.onpointerdown=e=>{b.focus();b.setPointerCapture(e.pointerId);const a=point(e);b.onpointermove=f=>b.style.transform='translate('+(f.clientX-e.clientX)+'px,'+(f.clientY-e.clientY)+'px)';b.onpointerup=f=>{const z=point(f);p.x+=z[0]-a[0];p.y+=z[1]-a[1];changed();showPictures()};b.onpointercancel=showPictures};sheet.append(b);
+   b.onpointerdown=e=>{b.focus();b.setPointerCapture(e.pointerId);const a=point(e);b.onpointermove=f=>b.style.transform='translate('+(f.clientX-e.clientX)+'px,'+(f.clientY-e.clientY)+'px)';b.onpointerup=f=>{const z=point(f);if(Math.hypot(z[0]-a[0],z[1]-a[1])<1){b.style.transform='';b.onpointermove=b.onpointerup=null;return}p.x+=z[0]-a[0];p.y+=z[1]-a[1];changed();showPictures()};b.onpointercancel=showPictures};sheet.append(b);
   }
  }
  async function translate(area){
@@ -266,9 +266,9 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
  // Set initial UI without starting a second render concurrently with startup.
  for(const control of host.querySelectorAll('[data-pdf-tool]'))control.setAttribute('aria-pressed',String(control.dataset.pdfTool===tool));ink.dataset.tool=tool;host.querySelector('.document-pdf-replace-panel').hidden=tool!=='edit';host.querySelector('.document-pdf-settings').hidden=!['text','highlight','pen'].includes(tool);runLayer.hidden=false;
  host.querySelector('[data-pdf=undo]').disabled=!state.history.length&&!pendingText.size;
- try{await draw();}catch(error){disposed=true;renderTask?.cancel();renderedPage?.cleanup();await task.destroy().catch(()=>{});throw error;}status('PDF · '+pdf.numPages+' стр. · «Изменить текст» — правка исходных фрагментов; «Надпись» — добавление текста.');
+ try{await draw();}catch(error){disposed=true;renderTask?.cancel();renderedPage?.cleanup();await task.destroy().catch(()=>{});throw error;}status('PDF · '+pdf.numPages+' стр. · Нажмите на текст для правки');
  async function exportChanges(){
-  if(applying)throw Error('Дождитесь применения замены текста');const allEdits=[...edits,...pendingText.values()];new MousePDFEdits({edits:allEdits,rotations});if(!pictures.length&&!allEdits.length&&!Object.values(rotations).some(Boolean))return{bytes:bytes.slice()};
+  const allEdits=[...edits,...pendingText.values()];new MousePDFEdits({edits:allEdits,rotations});if(!pictures.length&&!allEdits.length&&!Object.values(rotations).some(Boolean))return{bytes:bytes.slice()};
   const library=await mouseLoadPDFLibrary(),{PDFDocument,rgb,degrees}=library,out=await PDFDocument.load(bytes.slice(),{updateMetadata:false});await MousePDFText.apply({document:out,edits:allEdits,PDFLib:library,loadFallback:fallback});const embedded=edits.some(e=>e.type==='text')?await fallback(out):null;
   const toColor=hex=>rgb(parseInt(hex.slice(1,3),16)/255,parseInt(hex.slice(3,5),16)/255,parseInt(hex.slice(5,7),16)/255);
   for(const [n,value]of Object.entries(rotations)){const target=out.getPage(Number(n)-1);target.setRotation(degrees((target.getRotation().angle+value)%360));}
