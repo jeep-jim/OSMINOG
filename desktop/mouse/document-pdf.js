@@ -17,7 +17,7 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
  if(globalThis.MouseNative?.test)base.dataset.workerOffMainThread=String(task._worker?.port instanceof Worker);
  const past=[],future=[];
  function captureEdit(){return {page,edits:edits.slice(),rotations:{...rotations},pictures:pictures.map(p=>({...p}))}}
- function changed(staging=false){
+ function changed(staging=false){if(translation)resetTranslation();
   if(!staging){
    const keys=new Set();
    for(let i=edits.length-1;i>=0;i--){const id=edits[i].sourceId;if(!id)continue;if(keys.has(id))edits.splice(i,1);else keys.add(id)}
@@ -25,7 +25,7 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
    past.push(lastEdit);future.length=0;lastEdit=captureEdit()}
   onChange();undo.disabled=!past.length&&!pendingText.size;
  }
- async function navigateHistory(redo){
+ async function navigateHistory(redo){if(translation)resetTranslation();
   if(applying)await inFlight;
   if(disposed||applying)return;
   const from=redo?future:past,to=redo?past:future;
@@ -103,7 +103,7 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
   }catch{status('Выберите изображение и нажмите ⌘V или Ctrl+V.');}
  };
  const pasteEvents=new AbortController();document.addEventListener('paste',e=>{
-  if(!host.isConnected||!host.getClientRects().length||!e.isTrusted)return;
+  if(translation||!host.isConnected||!host.getClientRects().length||!e.isTrusted)return;
   const f=Array.from(e.clipboardData?.files||[]).find(f=>/^image\/(png|jpeg|webp)$/.test(f.type));
   if(f){e.preventDefault();addPicture(f);}
  },{signal:pasteEvents.signal});
@@ -228,6 +228,18 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
  .pdfdesk .inlineBox div input{width:57px;text-align:center;font-size:12px}
  .pdfdesk .pdfGrid:hover,.pdfdesk .pdfGrid:focus{background:#ea695970!important;outline:1px solid #d45547;cursor:pointer}
  .pdfdesk .translator{color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 15px 80px #0005;padding:20px;width:min(900px,88vw)}
+ .pdf-language-strip:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 14px;background:var(--panel);color:var(--text);font-size:12px;border-block:1px solid var(--line)}
+ .pdf-language-strip span{flex:1;min-width:125px}
+ .pdf-language-strip :is(button,select){font:inherit;color:inherit;background:#8295ae25;padding:7px 10px;border:0;border-radius:8px;cursor:pointer}
+ .pdf-language-strip [data-all]{background:#12834e;color:#fff}
+ .pdf-language-strip [hidden]{display:none!important}
+ .pdf-language-strip [data-dismiss],.pdfdesk .translator [data-close]{font:22px/1 system-ui!important;width:32px;height:32px;padding:0!important;background:transparent!important;cursor:pointer}
+ .pdfdesk .translator [data-close]:hover,.pdf-language-strip [data-dismiss]:hover{background:#8998a83d!important}
+ .pdfdesk .translator button:disabled{opacity:.55;cursor:default}
+ .pdf-reading{position:absolute;inset:0;z-index:12;overflow:hidden;user-select:text}
+ .pdf-reading span{position:absolute;white-space:nowrap;display:block;transform-origin:0 0;text-align:left;background:white;color:#111;cursor:text}
+ .pdf-reading span:hover{background:#e0f8ec}
+ .pdf-reading-mode .document-pdf-sheet{pointer-events:none}
  .translator::backdrop{background:#0f1c3059;backdrop-filter:blur(3px)}
  .translator header,.translator footer,.translator section{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
  .translator strong,.translator small{margin-right:auto}
@@ -272,7 +284,7 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
    if(v.width*v.height>16000000)return;
    c.width=v.width;c.height=v.height;c.style.cssText='width:100%;height:100%;display:block';
    await p.render({canvasContext:c.getContext('2d'),viewport:v}).promise;
-   if(!disposed&&visible.has(slot)&&!slot.contains(sheet)&&gen===previewGeneration){slot.replaceChildren(c);slot.key=key}
+   if(!disposed&&visible.has(slot)&&!slot.contains(sheet)&&gen===previewGeneration){slot.replaceChildren(c);slot.key=key;paintTranslation(slot)}
   }catch{}finally{slot.busy=false}
  }
  const visible=new Set(),observer=new IntersectionObserver(entries=>{
@@ -285,7 +297,7 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
    const copy=document.createElement('canvas');copy.width=base.width;copy.height=base.height;copy.style.cssText='display:block;width:100%;height:100%';
    const c=copy.getContext('2d');c.drawImage(base,0,0);c.drawImage(ink,0,0);old.append(copy);old.key=null;
   }
-  slot.replaceChildren(sheet);sheet.style.visibility='visible';sheet.style.transform='';sheet.style.transformOrigin='0 0';
+  slot.replaceChildren(sheet);paintTranslation(slot);sheet.style.visibility='visible';sheet.style.transform='';sheet.style.transformOrigin='0 0';
  }
  function go(n){
   if(applying||!slots[n-1])return;page=n;scroll.scrollTop=slots[n-1].offsetTop-deck.offsetTop;safeDraw();
@@ -317,28 +329,140 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
   const slot=slots[page-1],a=slot.getBoundingClientRect(),fx=(r.left+cx-a.left)/scale,fy=(r.top+cy-a.top)/scale;
   zooming=true;scale=Math.max(.35,Math.min(2.5,value));slots.forEach(dimensions);
   const b=slot.getBoundingClientRect();scroll.scrollTop+=b.top+fy*scale-r.top-cy;scroll.scrollLeft+=b.left+fx*scale-r.left-cx;
-  sheet.style.transform='scale('+scale/viewport.scale+')';
+  sheet.style.transform='scale('+scale/viewport.scale+')';if(translation)visible.forEach(paintTranslation);
   foot.querySelector('.document-pdf-scale').textContent=Math.round(scale*100)+'%';
   clearTimeout(zoomTimer);zoomTimer=setTimeout(()=>{zooming=false;safeDraw();visible.forEach(neighbor)},120)
  }
  scroll.onwheel=e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();zoom(scale*Math.exp(-e.deltaY*.003),e.clientX,e.clientY)};
  for(const dir of ['minus','plus'])foot.querySelector('[data-pdf='+dir+']').onclick=()=>zoom(scale+(dir==='plus'?.1:-.1));
- function mode(key,title,path){const b=icon(bar,title,path,()=>{if(!applying){if(key==='translate'&&tool==='translate'){translate(null).catch(e=>status(e.message));return}color.value=key==='highlight'?'#ffda22':'#202020';setTool(key)}});b.dataset.pdfTool=key;return b}
+ function mode(key,title,path){const b=icon(bar,title,path,()=>{if(!applying){if(translation)resetTranslation();color.value=key==='highlight'?'#ffda22':'#202020';setTool(key)}});b.dataset.pdfTool=key;return b}
  mode('select','Курсор','M4 3l16 10-7 1-4 7z');
  mode('edit','Текст и размер шрифта','M4 7V4h16v3M12 4v16m-4 0h8');
  const picker=document.createElement('input');picker.type='file';picker.accept='image/png,image/jpeg,image/webp';picker.onchange=()=>{addPicture(picker.files[0]);picker.value=''};
  icon(bar,'Добавить изображение','M3 4h18v16H3zM3 16l6-6 6 6 3-3 3 3M16 8h1',()=>picker.click());
  mode('highlight','Маркер','M4 16L16 4l5 5L9 21H4zM7 13l5 5');
  mode('pen','Линия · Delete для удаления выбранной линии','M4 20L20 4M3 18v3h3M18 3h3v3');
- mode('translate','Выделить область для Google Переводчика','M2 5h12M8 2v3M4 9l7 7M12 5Q10 13 3 16M12 21l5-13 5 13M14 17h6');
+ mode('translate','Перевести выделенный текст','M2 5h12M8 2v3M4 9l7 7M12 5Q10 13 3 16M12 21l5-13 5 13M14 17h6');
  icon(bar,'Поделиться сохранённым файлом','M12 15V2m-5 5 5-5 5 5M4 11v10h16V11',()=>fileAction('share'));
  icon(bar,'Показать в папке','M2 6h7l2 2h11v12H2z',()=>fileAction('reveal'));
  icon(bar,'Отменить','M8 4L3 9l5 5M3 9h11a6 6 0 010 12',()=>undo.click());
  icon(bar,'Повернуть','M4 10a8 8 0 118 10M4 4v6h6',()=>host.querySelector('[data-pdf=rotate]').click());
- const labels=['Курсор','Текст','Изображение','Маркер','Линия','Переводчик','Поделиться','Показать в папке','Отменить шаг','Повернуть'];
+ const labels=['Курсор','Текст','Изображение','Маркер','Линия','Перевести выделение','Поделиться','Показать в папке','Отменить шаг','Повернуть'];
  [...bar.children].forEach((b,i)=>{const label=document.createElement('span');label.textContent=labels[i];b.append(label)});
- const whole=icon(bar,'Перевести всю страницу','M5 3h14v18H5zM8 8h8M8 12h8M8 16h5',()=>translate(null).catch(e=>status(e.message)));
- const tag=document.createElement('span');tag.textContent='Перевести страницу';whole.append(tag);
+ const languages=['ru','en','zh-CN','ko','ja','de','fr','es','ar'];
+ function fillLanguages(select){
+  for(const code of languages)select.add(new Option(new Intl.DisplayNames('ru',{type:'language'}).of(code),code));
+  select.value=host.dataset.pdfLang||'ru';
+ }
+ const whole=icon(bar,'Перевести весь документ','M5 3h14v18H5zM8 8h8M8 12h8M8 16h5',toggleDocument);
+ const tag=document.createElement('span');tag.textContent=whole.title;whole.append(tag);
+ const strip=document.createElement('div');
+ strip.className='pdf-language-strip';strip.hidden=true;
+ strip.innerHTML='<span role="status"></span><select aria-label="Язык перевода документа"></select><button data-all>Перевести весь документ</button><button data-original>Показать оригинал</button><button data-dismiss title="Закрыть" aria-label="Закрыть">×</button>';
+ host.before(strip);
+ const docLang=strip.querySelector('select'),docStatus=strip.querySelector('span'),startAll=strip.querySelector('[data-all]'),original=strip.querySelector('[data-original]');
+ fillLanguages(docLang);
+ let translation=null;
+ const translationCache=new Map();
+ function resetTranslation(){
+  translation=null;
+  for(const node of deck.querySelectorAll('.pdf-reading'))node.remove();
+  strip.hidden=true;whole.setAttribute('aria-pressed','false');
+  tag.textContent=whole.title='Перевести весь документ';whole.setAttribute('aria-label',whole.title);
+  host.classList.remove('pdf-reading-mode');
+ }
+ function toggleDocument(){
+  if(!strip.hidden){resetTranslation();return}
+  docLang.value=host.dataset.pdfLang||'ru';strip.hidden=false;startAll.textContent='Перевести весь документ';startAll.hidden=false;original.hidden=true;docLang.disabled=false;
+  docStatus.textContent='Текст всех страниц будет отправлен в Google. PDF останется без изменений.';
+ }
+ strip.querySelector('[data-dismiss]').onclick=original.onclick=resetTranslation;
+ function pageLines(content,v){
+  const blocks=[];
+  for(const item of content.items){
+   if(!item.str?.trim())continue;
+   const [a,b,c,d,x,y]=engine.Util.transform(v.transform,item.transform);
+   const h=Math.hypot(c,d),w=item.width;
+   if(!h||!w||!Number.isFinite(x+y+w+h))continue;
+   const angle=Math.atan2(b,a),prev=blocks.at(-1);
+   if(prev&&!prev.end&&Math.abs(prev.angle)<.01&&Math.abs(angle)<.01&&Math.abs(prev.y-y)<h*.2&&Math.abs(h-prev.h)<h*.2){
+    const gap=x-prev.x-prev.w;
+    if(gap>=-h*.18&&gap<h*.62){
+     prev.source+=(gap>h*.16&&!/\s$/.test(prev.source)&&!/^\s/.test(item.str)?' ':'')+item.str;
+     prev.w=x+w-prev.x;prev.end=item.hasEOL;continue
+    }
+   }
+   blocks.push({x,y,h,w,angle,source:item.str,end:item.hasEOL});
+  }
+  return blocks;
+ }
+ function paintTranslation(slot){
+  if(!translation||!slot)return;
+  const data=translation.pages.get(slot.n);if(!data)return;
+  slot.querySelector('.pdf-reading')?.remove();
+  const layer=document.createElement('div');layer.className='pdf-reading';layer.lang=translation.lang;
+  const measure=document.createElement('canvas').getContext('2d');
+  const k=parseFloat(slot.style.width)/data.width;
+  for(const row of data.rows){
+   if(!row.result||row.result===row.source.trim())continue;
+   const label=document.createElement('span');label.textContent=row.result;label.title=row.source+' → '+row.result;
+   const size=row.h*k,available=row.w*k;
+   measure.font=size+'px Arial, sans-serif';
+   const fit=Math.min(1,available/Math.max(1,measure.measureText(row.result).width));
+   Object.assign(label.style,{left:row.x*k+'px',top:row.y*k+'px',font:measure.font,lineHeight:size+'px',width:available/fit+'px',height:size+'px',transform:'rotate('+row.angle+'rad) translateY(-84%) scaleX('+fit+')'});
+   layer.append(label)
+  }
+  slot.append(layer);
+ }
+ async function translateRows(rows,job){
+  const unique=[...new Set(rows.map(r=>r.source.trim()).filter(t=>/\p{L}/u.test(t)))];
+  const key=t=>job.lang+'\n'+t;
+  async function batch(lines){
+   if(!lines.length||translation!==job||disposed)return;
+   const source=lines.join('\n');
+   if(source.length>1200){
+    if(lines.length===1){
+     const parts=Array.from(source),pieces=[];
+     while(parts.length&&translation===job){
+      const part=parts.splice(0,550).join('');
+      if(part.trim())pieces.push(await MouseNative.documents('translate-region',{id:doc.id,source:part,target:job.lang}))
+     }
+     if(translation===job)translationCache.set(key(source),pieces.join(' '));return
+    }
+    const half=Math.ceil(lines.length/2);await batch(lines.slice(0,half));await batch(lines.slice(half));return
+   }
+   const response=await MouseNative.documents('translate-region',{id:doc.id,source,target:job.lang});
+   if(translation!==job)return;
+   const results=response.trim().split(/\r?\n/);
+   if(results.length!==lines.length&&lines.length>1){
+    const half=Math.ceil(lines.length/2);await batch(lines.slice(0,half));await batch(lines.slice(half));return
+   }
+   lines.forEach((s,i)=>translationCache.set(key(s),lines.length===1?response.trim():results[i].trim()));
+  }
+  await batch(unique.filter(t=>!translationCache.has(key(t))));
+  for(const row of rows)row.result=translationCache.get(key(row.source.trim()))
+ }
+ startAll.onclick=async()=>{
+  if(applying||disposed||translation&&!translation.failed)return;if(translation?.failed){for(const node of deck.querySelectorAll('.pdf-reading'))node.remove()}
+  const job={pages:new Map(),lang:docLang.value};translation=job;
+  host.dataset.pdfLang=job.lang;host.classList.add('pdf-reading-mode');startAll.hidden=true;original.hidden=false;docLang.disabled=true;
+  tag.textContent=whole.title='Показать оригинал';whole.setAttribute('aria-pressed','true');whole.setAttribute('aria-label',whole.title);
+  const order=[page,...slots.map(s=>s.n).filter(n=>n!==page)];
+  let done=0,empty=0;
+  try{
+   for(const n of order){
+    if(disposed||translation!==job)return;
+    docStatus.textContent='Перевод · страница '+n+' из '+order.length;
+    const p=await pdf.getPage(n),v=p.getViewport({scale:1,rotation:(p.rotate+(rotations[n]||0))%360}),content=await p.getTextContent();
+    if(disposed||translation!==job)return;
+    const rows=pageLines(content,v);if(!rows.length)empty++;
+    await translateRows(rows,job);if(disposed||translation!==job)return;
+    job.pages.set(n,{rows,width:v.width});done++;
+    const slot=slots[n-1];if(visible.has(slot)||slot.contains(sheet))paintTranslation(slot);
+   }
+   docStatus.textContent='Перевод · '+(done-empty)+' из '+done+' стр.'+(empty?' · Без текстового слоя: '+empty:'')+' · Режим чтения';
+  }catch(err){if(translation===job){docStatus.textContent='Перевод остановлен. '+err.message;startAll.textContent='Повторить';startAll.hidden=false;job.failed=true}}
+ };
  const fold=icon(bar,'Развернуть или свернуть инструменты','M15 5l-7 7 7 7',()=>{fold.firstChild.style.transform=bar.classList.toggle('wide')?'rotate(180deg)':''});
  const lab=document.createElement('span');lab.textContent='Свернуть';fold.append(lab);
  document.addEventListener('keydown',e=>{
@@ -474,22 +598,23 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
    });return selected.join('').trim();
   }
   const dlg=document.createElement('dialog');dlg.className='translator';
-  dlg.innerHTML='<header><strong>Перевод · стр. '+page+'</strong><select></select><button data-full>Перевести всю страницу</button><button data-close>Показать оригинал</button></header><section><label>Оригинал<textarea readonly></textarea></label><label>Перевод<textarea readonly></textarea></label></section><footer><small>Выбранный текст отправляется в Google при нажатии «Перевести»</small><button data-copy>Копировать перевод</button><button data-start>Перевести</button></footer>';
+  dlg.innerHTML='<header><strong>Перевод выделения · стр. '+page+'</strong><select aria-label="Язык перевода"></select><button data-start>Перевести выделение</button><button data-close title="Закрыть" aria-label="Закрыть">×</button></header><section><label>Оригинал<textarea readonly></textarea></label><label>Перевод<textarea readonly></textarea></label></section><footer><small>В Google отправится только выделенный текст</small><button data-copy disabled>Копировать перевод</button></footer>';
   const [src,dst]=dlg.querySelectorAll('textarea'),lang=dlg.querySelector('select');
-  for(const code of ['ru','en','zh-CN','ko','ja','de','fr','es','ar'])lang.add(new Option(new Intl.DisplayNames('ru',{type:'language'}).of(code),code));
-  lang.value=host.dataset.pdfLang||'ru';src.value=extract(!area);src.placeholder='Нет текста в выделении. Для скана нужно распознавание.';
-  const start=dlg.querySelector('[data-start]'),full=dlg.querySelector('[data-full]');
+  fillLanguages(lang);src.value=extract(false);src.placeholder='Нет текста в выделении. Для скана нужно распознавание.';
+  const start=dlg.querySelector('[data-start]'),copy=dlg.querySelector('[data-copy]');
+  start.disabled=!src.value;
+  lang.onchange=()=>{dst.value='';copy.disabled=true};
   async function perform(){
    if(!src.value||start.disabled)return;
-   host.dataset.pdfLang=lang.value;start.disabled=full.disabled=lang.disabled=true;dst.value='';
+   host.dataset.pdfLang=lang.value;start.disabled=copy.disabled=lang.disabled=true;dst.value='';start.textContent='Перевожу…';
    try{
     const chunks=[];let buf='';
     for(const c of src.value){if(buf.length>=1150||buf.length>880&&/\s/.test(c)){chunks.push(buf);buf=''}buf+=c}
     if(buf)chunks.push(buf);
     for(const chunk of chunks){if(!dlg.open)return;dst.value+=await MouseNative.documents('translate-region',{id:doc.id,source:chunk,target:lang.value})+'\n'}
-   }catch(e){dst.value+='\n'+e.message}finally{start.disabled=full.disabled=lang.disabled=false}
+   copy.disabled=!dst.value.trim()}catch(e){dst.value+='\n'+e.message}finally{start.disabled=lang.disabled=false;start.textContent='Перевести выделение'}
   }
-  start.onclick=perform;full.onclick=()=>{src.value=extract(true);perform()};
+  start.onclick=perform;
   dlg.querySelector('[data-close]').onclick=()=>dlg.close();dlg.querySelector('[data-copy]').onclick=()=>navigator.clipboard.writeText(dst.value);
   host.append(dlg);dlg.onclose=()=>dlg.remove();dlg.showModal();
  }
@@ -505,5 +630,5 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
   for(const e of edits){if(['replace','image','grid'].includes(e.type))continue;const target=out.getPage(e.page-1),colour=toColor(e.color);if(e.type==='text'){const lines=e.text.split('\n');for(let i=0;i<lines.length;i++)target.drawText(lines[i],{x:e.x,y:e.y-i*e.size*1.2,size:e.size,font:embedded,color:colour});}else if(e.type==='highlight')target.drawRectangle({x:Math.min(e.x,e.x2),y:Math.min(e.y,e.y2),width:Math.abs(e.x2-e.x),height:Math.abs(e.y2-e.y),color:colour,opacity:.28});else if(e.type==='pen')for(let i=1;i<e.points.length;i++)target.drawLine({start:{x:e.points[i-1][0],y:e.points[i-1][1]},end:{x:e.points[i][0],y:e.points[i][1]},thickness:e.width,color:colour});}
   for(const p of pictures)out.getPage(p.page-1).drawImage(await out.embedPng(p.png),{x:p.x,y:p.y,width:p.width,height:p.height});return{bytes:new Uint8Array(await out.save())};
  }
- return{navigateHistory,exportChanges,getView:()=>({page,scale,tool,selectedId}),getDraft:()=>({pdf:{...state.snapshot(),pictures:structuredClone(pictures),pending:structuredClone([...pendingText.values()])}}),dispose(){pasteEvents.abort();thumbs.disconnect();observer.disconnect();clearTimeout(scrollTimer);clearTimeout(zoomTimer);host.classList.remove('pdfdesk');disposed=true;epoch++;renderTask?.cancel();renderedPage?.cleanup();void task.destroy();void inspectorPromise?.then(reader=>reader.dispose()).catch(()=>{});host.replaceChildren();}};
+ return{navigateHistory,exportChanges,getView:()=>({page,scale,tool,selectedId}),getDraft:()=>({pdf:{...state.snapshot(),pictures:structuredClone(pictures),pending:structuredClone([...pendingText.values()])}}),dispose(){resetTranslation();strip.remove();translationCache.clear();pasteEvents.abort();thumbs.disconnect();observer.disconnect();clearTimeout(scrollTimer);clearTimeout(zoomTimer);host.classList.remove('pdfdesk');disposed=true;epoch++;renderTask?.cancel();renderedPage?.cleanup();void task.destroy();void inspectorPromise?.then(reader=>reader.dispose()).catch(()=>{});host.replaceChildren();}};
 };
