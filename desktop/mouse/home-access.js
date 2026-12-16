@@ -45,6 +45,11 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
     <label id="home-access-timed-choice"><input type="checkbox" id="home-access-timed" autocomplete="off"><span id="home-access-routine"></span></label>
    </div>
    <p id="home-access-note"><span id="home-access-help"></span><strong id="home-access-command" hidden></strong></p>
+   <div id="home-access-connect" hidden>
+    <button type="button" id="home-access-apps"></button>
+    <input id="home-access-origin" type="url" autocomplete="off" spellcheck="false" maxlength="4096" style="width:100%">
+   </div>
+   <button type="button" id="home-access-setup" hidden></button>
    <div id="home-access-pair" hidden>
     <input type="text" id="home-access-code" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="6" placeholder="000000" aria-describedby="home-access-note home-access-disclosure">
     <button type="button" id="home-access-confirm" class="primary"></button>
@@ -60,7 +65,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    </div>
    <p id="home-access-control-note" hidden></p>
    <p id="home-access-disclosure" hidden></p>
-   <button type="button" id="home-access-setup" hidden></button>
+
   </div>
    <details id="home-access-hub-progress" hidden>
     <summary id="home-access-hub-progress-label"></summary><div class="home-access-hub-actions"><button type="button" id="home-access-hub-clear"></button></div>
@@ -72,11 +77,19 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   picker=$('windows'),code=$('code'),confirm=$('confirm'),setup=$('setup'),radios=panel.querySelectorAll('input[type=radio]');
  const t=(ru,en)=>m.locale==='en'?en:ru;
  const control=$('control');
+ const foldKey='mouse.home.collapsed';
+ let collapsed=false;
+ try{collapsed=localStorage.getItem(foldKey)==='1';}catch{}
+ function remember(value){
+  collapsed=value;
+  try{localStorage.setItem(foldKey,value?'1':'0');}catch{}
+ }
+
  // These names describe target windows; only ChatGPT can control the Home.
  const peerNames=new Map([['chatgpt.com','ChatGPT'],['claude.ai','Claude'],['gemini.google.com','Gemini'],
   ['chat.deepseek.com','DeepSeek'],['alice.yandex.ru','Алиса'],['alisa.yandex.ru','Алиса']]);
- const inspectRights=['6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83','6.0.84','6.0.85','6.0.86','6.0.87','6.0.88','6.0.89','6.0.90','6.0.91','6.0.92','6.0.93','6.0.94','6.0.99'].includes(N.version);
- const editRights=['6.0.94','6.0.99'].includes(N.version);
+ const inspectRights=['6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83','6.0.84','6.0.85','6.0.86','6.0.87','6.0.88','6.0.89','6.0.90','6.0.91','6.0.92','6.0.93','6.0.94','6.0.99','6.0.101'].includes(N.version);
+ const editRights=['6.0.94','6.0.99','6.0.101'].includes(N.version);
  const supportsSession=inspectRights||['6.0.76','6.0.77'].includes(N.version);
  const actions=supportsSession||['6.0.71','6.0.72','6.0.73','6.0.74','6.0.75'].includes(N.version);
  let clockTimer;
@@ -417,7 +430,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   $('room').textContent=t('Текущая комната','Current room');$('room').title=name;
   $('pick').textContent=t('Выбрать окна','Choose windows')+(scope==='selected'&&chosen.size?' · '+chosen.size:'');
   const locked=live&&!editing||!!busy;
-  $('control-choice').hidden=live&&!editing||!view.chat||!view.configured;
+  $('control-choice').hidden=live&&!editing;
   control.disabled=locked||!view.chat||!view.configured;
   $('control-label').textContent=editRights?t('Управление Mouse','Mouse control'):t('Разрешить управление комнатами и окнами?','Allow control of rooms and windows?');
   $('control-note').hidden=!live&&!control.checked;
@@ -433,8 +446,8 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   const waiting=phase==='waiting';
   $('note').hidden=false;
   $('help').textContent=!view.configured?
-   t('Для управления из ChatGPT подключите личный коннектор Mouse. После подключения откройте беседу ChatGPT в этом окне и включите доступ.',
-     'To control Home from ChatGPT, connect your personal Mouse connector. Then open a ChatGPT conversation in this window and turn on access.'):
+   t('В этом аккаунте ChatGPT подключите приложение Mouse. Если его нет в списке, запросите доступ у владельца приложения. Вставьте адрес коннектора ниже и войдите. Затем откройте беседу, включите доступ и выберите @Mouse → «Дай код подключения».',
+     'Connect Mouse in this ChatGPT account. If missing, ask the app owner for access. Paste your connector URL below and sign in. Then open a chat, turn on access and select @Mouse to request a pairing code.'):
    waiting?t('Скажите «Маус, дай код» или отправьте в этой беседе сообщение','Say “Маус, дай код” or send this message in this chat'):
    additionalPair?t('Введите 6 цифр из ответа нужной беседы ChatGPT. Это дополнительное подключение получит те же окна, права и срок; текущее продолжает работать. «Стоп» отключит их все. На подтверждение — 5 минут после запроса кода.',
     'Enter the 6 digits from the intended ChatGPT conversation. This additional connection shares the same windows, permissions and expiry; your existing connection stays active. Stop revokes all connections. Confirm within 5 minutes of requesting the code.'):
@@ -454,7 +467,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    'ChatGPT'+t(' по запросу читает текст сайтов и ИИ-чатов ',' can request text from sites and AI chats ')+coverage+
     t(', даже после перехода на другой сайт. ', ', even after you visit another site. '),
    t('Приватные окна и защищённые страницы исключены. ','Private windows and protected pages are excluded. '),
-   t('До отключения, смены беседы или блокировки Mac. При переходе в другую комнату доступ остаётся в выбранных пределах.','Until you disconnect, switch chats or lock your Mac. Switching rooms keeps the original scope.'),
+   t('До отключения, смены беседы или блокировки компьютера. При переходе в другую комнату доступ остаётся в выбранных пределах.','Until you disconnect, switch chats or lock your computer. Switching rooms keeps the original scope.'),
   ].join(''):'';
   if(liveTalk()){
    $('help').textContent=t('Смена комнаты не прервёт разговор. Кнопка «Стоп» завершит его и отключит доступ.','Switching rooms keeps this conversation going. Stop ends the conversation and disconnects access.');
@@ -466,14 +479,19 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   }
   if(inspectRights&&started()&&!liveTalk()){
    $('disclosure').textContent='ChatGPT'+
-    t(' сможет запрашивать текст страниц и ИИ-чатов в пределах выбранной области при смене сайта. Приватные окна и защищённые страницы исключены. Блокировка Mac или смена беседы закрывает доступ.',
-      ' can request pages and AI chat text within the scope, including after navigation. Private windows and protected pages are excluded. Locking your Mac or switching chats revokes access.')+
+    t(' сможет запрашивать текст страниц и ИИ-чатов в пределах выбранной области при смене сайта. Приватные окна и защищённые страницы исключены. Блокировка компьютера или смена беседы закрывает доступ.',
+      ' can request pages and AI chat text within the scope, including after navigation. Private windows and protected pages are excluded. Locking your computer or switching chats revokes access.')+
     (scope==='selected'?'':t(' Новые окна этой области также доступны.',' New windows in this scope are included.'));
    if(!control.checked)$('control-note').hidden=true;
   }
   $('error').hidden=!message;$('error').textContent=message;
-  setup.hidden=live||!view.configured||state.needsLogin!==true;setup.disabled=!!busy||setup.hidden;
-  setup.textContent=t('Войти в коннектор','Sign in to connector');
+  $('connect').hidden=live||view.configured;
+  $('apps').textContent=t('Приложения ChatGPT','ChatGPT apps');
+  $('origin').placeholder=t('Адрес коннектора Mouse (https://…)','Mouse connector URL (https://…)');
+  $('origin').setAttribute('aria-label',$('origin').placeholder);
+  if(view.configured)$('origin').value='';
+  setup.hidden=live||view.configured&&state.needsLogin!==true;setup.disabled=!!busy||setup.hidden;
+  setup.textContent=!view.configured?t('Проверить адрес и открыть','Check URL and open'):t('Войти в коннектор','Sign in to connector');
   hubUI();
   if(view.aiId)layout();
  }
@@ -514,6 +532,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   if(granted()&&before!=='connected'&&before!=='reading')expanded=editRights;
   if(editRights&&next.contextPairPhase)expanded=true;
   if(chatSession()&&next.phase==='off'&&next.notice&&!next.error)expanded=false;
+  if(collapsed)expanded=false;
   message=next.error||'';
   render();
   // A real list query can finish between frames. Give that event one short
@@ -531,12 +550,12 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    if(view!==owner||requestId!==serial)return;
    // Native events may have advanced a session while a request was outstanding.
    if(events===stamp){
-    if(result?.error&&!result.phase){message=result.error;expanded=true;}else receive(result);
+    if(result?.error&&!result.phase){message=result.error;expanded=!collapsed;}else receive(result);
    }
   }catch{
    if(view===owner&&requestId===serial){
     if(action==='enable'&&!started())resetControl();
-    expanded=true;message=t('Mouse не смог выполнить запрос. Попробуйте ещё раз.','Mouse could not complete the request. Please try again.');
+    expanded=!collapsed;message=t('Mouse не смог выполнить запрос. Попробуйте ещё раз.','Mouse could not complete the request. Please try again.');
    }
   }finally{
    if(view===owner&&requestId===serial){busy='';render();}
@@ -571,7 +590,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   resetHub();view=next;state={phase:'off'};busy='';message='';clearLocal();
   panel.hidden=!view;code.value='';switcher.checked=false;switcher.disabled=true;
   if(!view){globalThis.clearTimeout?.(hubTimer);hub={activity:[]};layout();return;}
-  expanded=!view.aiId||scope!=='room';
+  expanded=!collapsed&&(!view.aiId||scope!=='room');
   place();
   render();
   if(view.chat||scope==='selected'&&view.web)void request('state');
@@ -583,7 +602,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   events++;receive(next);
  });
  toggle.addEventListener('click',()=>{
-  expanded=!expanded;
+  expanded=!expanded;remember(!expanded);
   if(expanded)void refreshHub();else {++hubSerial;globalThis.clearTimeout?.(hubTimer);}
   if(expanded&&inspectRights)options.scrollTop=0;render();
   if(expanded&&view&&!started())void request('state');
@@ -647,12 +666,26 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  code.addEventListener('input',()=>{code.value=code.value.replace(/\D/g,'').slice(0,6);confirm.disabled=!!busy||code.value.length!==6||editRights&&state.contextPairPhase==='confirm'&&state.phase!=='connected';});
  code.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();pair();}});
  confirm.addEventListener('click',pair);
- setup.addEventListener('click',()=>{if(!setup.disabled&&!setup.hidden)void request('setup',{locale:m.locale});});
+ $('apps').onclick=()=>m.openConnectorPage('https://chatgpt.com/#settings/Connectors').catch(()=>{message=t('Не удалось открыть настройки ChatGPT','Cannot open ChatGPT settings');render();});
+ setup.onclick=async()=>{
+  if(setup.disabled||setup.hidden||!view)return;
+  if(view.configured)return void request('setup',{locale:m.locale});
+  const owner=view;
+  setup.disabled=true;
+  try{
+   const url=await N.homeAccess('connector-origin',{url:$('origin').value});
+   if(owner!==view)return;
+   if(!url){message=t('Нужен адрес доверенного коннектора Mouse. Не вводите пароль или код.','Enter a trusted Mouse connector URL, never a password or code.');return;}
+   $('origin').value='';message='';
+   await m.openConnectorPage(url);
+  }catch{message=t('Не удалось открыть коннектор.','Cannot open connector.');}
+  finally{if(owner===view)render();}
+ };
  globalThis.MouseLocale?.onChange?.(()=>{if(view){rebuildPicker();render();}});
  function reveal(){
   sync();
   if(!view||panel.hidden)return false;
-  expanded=true;
+  remember(false);expanded=true;
   render();options.scrollTop=0;
   toggle.focus?.({preventScroll:true});void refreshHub();
   return true;
