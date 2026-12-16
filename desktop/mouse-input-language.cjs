@@ -156,8 +156,14 @@ function install({win,ipcMain,trusted,getBrowser,isTransition=()=>false,platform
   if(event.sender===shell){try{trusted(event);if(live()){if(anchored)clear();lastTarget={kind:'shell',wc:shell,frame:event.senderFrame};}}catch{}return;}
   const source=owner(event);if(source){if(anchored&&current&&current.wc!==source.wc)clear();lastTarget={...source,kind:'page'};}
  }
+ let lastAlertAt=0;
  async function command(event,action,args={}){
   trusted(event);if(!live())throw Error('Input language is unavailable during a browser transition');
+  if(action==='correction-alert'&&anchored){
+   const now=Date.now();
+   if(win.isFocused()&&now-lastAlertAt>=1200){lastAlertAt=now;require('electron').shell.beep();}
+   return {ok:true};
+  }
   if(action==='state')return refresh()||adapter.state();
   if(action==='scroll'&&anchored){
    if(!plain(args)||Object.keys(args).length!==5||!['token','x','y','deltaX','deltaY'].every(key=>Object.hasOwn(args,key))||!TOKEN.test(args.token||'')||!['x','y','deltaX','deltaY'].every(key=>Number.isFinite(args[key]))||Math.abs(args.deltaX)>1024||Math.abs(args.deltaY)>1024)throw Error('Invalid correction scroll');
