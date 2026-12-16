@@ -23,7 +23,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
       - run: npm ci --no-audit --no-fund
-      - run: node --test pdf103.test.cjs pdf-inline.test.cjs mouse-document-pdf-text.test.cjs mouse-input-correction.test.cjs mouse-input-language.test.cjs mouse-global-capture.test.cjs mac-visual.test.cjs mouse-devtools.test.cjs mouse-room-tabs.test.cjs rooms98.test.cjs mouse-home-access.test.cjs mouse-home-controls.test.cjs
+      - run: node --test pdf-opening.test.cjs pdf103.test.cjs pdf-inline.test.cjs mouse-document-pdf-text.test.cjs mouse-input-correction.test.cjs mouse-input-language.test.cjs mouse-global-capture.test.cjs mac-visual.test.cjs mouse-devtools.test.cjs mouse-room-tabs.test.cjs rooms98.test.cjs mouse-home-access.test.cjs mouse-home-controls.test.cjs
       - run: node -e "Promise.resolve().then(()=>require('./mouse6108-build.cjs').beforePack()).catch(e=>{console.error(e);process.exitCode=1})"
       - run: node node_modules/electron/cli.js mouse-devtools-native.cjs
       - run: node node_modules/electron/cli.js mac-visual-native.cjs
@@ -84,14 +84,14 @@ jobs:
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" = '6.0.108'
           python tools/start6108.py "$app/Contents/MacOS/Mouse Browser"
 
-      - name: Verify update button and installed profile from 6.0.106
+      - name: Verify update button and installed profile from 6.0.107
         working-directory: .
         run: |
           set -euo pipefail
           python3 -B tools/check108-upgrade.py
           dmg="$PWD/Mouse-Browser-6.0.108-mac-arm64.dmg"
-          mkdir "$RUNNER_TEMP/proof106"
-          cd "$RUNNER_TEMP/proof106"
-          python3 "$GITHUB_WORKSPACE/tools/mouse699-from106-update-button.py" "$dmg" --from-version 6.0.106
-          python3 "$GITHUB_WORKSPACE/tools/mouse699-from106-upgrade.py" "$dmg" --from-version 6.0.106
-          python3 "$GITHUB_WORKSPACE/tools/mouse699-from106-upgrade-evidence.py" --directory "$PWD" --platform darwin --previous 6.0.106 --package "$dmg" --output "$PWD/upgrade-acceptance.json"
+          mkdir "$RUNNER_TEMP/proof107"
+          cd "$RUNNER_TEMP/proof107"
+          python3 "$GITHUB_WORKSPACE/tools/mouse699-from107-update-button.py" "$dmg" --from-version 6.0.107
+          python3 "$GITHUB_WORKSPACE/tools/mouse699-from107-upgrade.py" "$dmg" --from-version 6.0.107
+          python3 "$GITHUB_WORKSPACE/tools/mouse699-from107-upgrade-evidence.py" --directory "$PWD" --platform darwin --previous 6.0.107 --package "$dmg" --output "$PWD/upgrade-acceptance.json"
