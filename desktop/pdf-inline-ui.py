@@ -88,3 +88,25 @@ with sync_playwright() as pw:
  p.mouse.wheel(0,570)
  p.wait_for_timeout(700)
  assert p.evaluate('ed.getView().page')==2
+
+ p.evaluate("""async()=>{
+ ed.dispose()
+ const P=PDFLib,d=await P.PDFDocument.create(),page=d.addPage([420,480]),ctx=d.context
+ const names='A Be Ve Ge De Ie Zhe Ze Ii Iishort Ka El Em En O Pe Er Es Te U Ef Kha Tse Che Sha Shcha Hardsign Yeri Softsign Ereversed IU IA'.split(' ').map(n=>n+'cyrillic')
+ const font=ctx.register(ctx.obj({Type:'Font',Subtype:'TrueType',BaseFont:'ArialMT',Encoding:{Type:'Encoding',BaseEncoding:'WinAnsiEncoding',Differences:[192,...names]},FirstChar:32,LastChar:223,Widths:Array(192).fill(550)}))
+ page.node.set(P.PDFName.of('Resources'),ctx.obj({Font:{F1:font}}))
+ const hex=t=>Array.from(t,c=>(c.charCodeAt(0)-1040+192).toString(16)).join('')
+ const body=['ИВАНОВ','СЕРГЕЙ','ПЕТРОВИЧ'].map((t,i)=>'1 0 0 1 '+(30+51*i)+' 300 Tm <'+hex(t)+'> Tj').join(' ')
+ page.node.set(P.PDFName.of('Contents'),ctx.register(ctx.flateStream('BT /F1 14 Tf '+body+' ET')))
+ window.ed=await createMousePDFEditor({host:document.querySelector('.document-editor-host'),document:{bytes:await d.save()},status:console.log,onChange:()=>{}})
+ }""")
+ p.locator('nav [data-pdf-tool=edit]').click()
+ p.locator('[data-source-id]').nth(1).click()
+ field=p.locator('.inlineBox > input').first
+ assert field.input_value()=='ИВАНОВ СЕРГЕЙ ПЕТРОВИЧ',field.input_value()
+ field.fill('ИВАНОВ ОЛЕГ ПЕТРОВИЧ')
+ assert p.evaluate("""async()=>{const d=await PDFLib.PDFDocument.load((await ed.exportChanges()).bytes);return (await MousePDFText.inspect(PDFLib,d,1)).runs.map(r=>r.before).join('')}""")=='ИВАНОВ ОЛЕГ ПЕТРОВИЧ'
+ p.locator('[data-source-id]').first.click()
+ field.wait_for()
+ p.locator('.document-pdf-scroll').click(position={'x':10,'y':10})
+ assert p.locator('.inlineBox,[data-source-id][aria-pressed=true]').count()==0

@@ -537,7 +537,13 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
   input.setSelectionRange(i,i);
   input.oninput=size.oninput=fonts.onchange=update;
   box.onkeydown=e=>{if(e.isComposing)return;if(e.key==='Escape'){input.value=initial;size.value=originalSize;fonts.value=originalKey;update()}if(['Enter','Escape'].includes(e.key)){e.preventDefault();e.target.blur()}};
-  box.addEventListener('focusout',e=>{if(box.contains(e.relatedTarget))return;box.remove();if(pendingText.has(run.sourceId))inFlight=applyButton.onclick()});
+  const finish=()=>{
+   if(flushInline!==finish)return;
+   flushInline=null;box.remove();selectRun('');
+   if(pendingText.has(run.sourceId))inFlight=applyButton.onclick();
+  };
+  flushInline=finish;
+  box.addEventListener('focusout',e=>{if(!box.contains(e.relatedTarget))finish()});
  }
  function drawGrid(info){
   if(tool!=='pen')return;
@@ -554,7 +560,13 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
  }
  let activeSize=null;
  const pictures=structuredClone(doc.draft?.pdf?.pictures||[]);
- let lastEdit=captureEdit(),inFlight=null;
+ let lastEdit=captureEdit(),inFlight=null,flushInline=null;
+ host.addEventListener('pointerdown',e=>{
+  if(e.target.closest('.inlineBox'))return;
+  flushInline?.();
+  if(selectedId&&!e.target.closest('[data-source-id]'))selectRun('');
+ },{capture:true,signal:pasteEvents.signal});
+ async function flushText(){flushInline?.();await inFlight}
  undo.onclick=()=>navigateHistory(false);
  async function addPicture(file,pos){
   const n=page,v=viewport;if(!file||!v)return;
@@ -623,6 +635,7 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
  host.querySelector('[data-pdf=undo]').disabled=!state.history.length&&!pendingText.size;
  try{await setupDeck();await draw();}catch(error){disposed=true;renderTask?.cancel();renderedPage?.cleanup();await task.destroy().catch(()=>{});throw error;}status('PDF · '+pdf.numPages+' стр. · Нажмите на текст для правки');
  async function exportChanges(){
+  await flushText();
   const allEdits=[...edits,...pendingText.values()];new MousePDFEdits({edits:allEdits,rotations});if(!pictures.length&&!allEdits.length&&!Object.values(rotations).some(Boolean))return{bytes:bytes.slice()};
   const library=await mouseLoadPDFLibrary(),{PDFDocument,rgb,degrees}=library,out=await PDFDocument.load(bytes.slice(),{updateMetadata:false});await MousePDFText.apply({document:out,edits:allEdits,PDFLib:library,loadFallback:fallback});const embedded=edits.some(e=>e.type==='text')?await fallback(out):null;
   const toColor=hex=>rgb(parseInt(hex.slice(1,3),16)/255,parseInt(hex.slice(3,5),16)/255,parseInt(hex.slice(5,7),16)/255);
@@ -630,5 +643,5 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
   for(const e of edits){if(['replace','image','grid'].includes(e.type))continue;const target=out.getPage(e.page-1),colour=toColor(e.color);if(e.type==='text'){const lines=e.text.split('\n');for(let i=0;i<lines.length;i++)target.drawText(lines[i],{x:e.x,y:e.y-i*e.size*1.2,size:e.size,font:embedded,color:colour});}else if(e.type==='highlight')target.drawRectangle({x:Math.min(e.x,e.x2),y:Math.min(e.y,e.y2),width:Math.abs(e.x2-e.x),height:Math.abs(e.y2-e.y),color:colour,opacity:.28});else if(e.type==='pen')for(let i=1;i<e.points.length;i++)target.drawLine({start:{x:e.points[i-1][0],y:e.points[i-1][1]},end:{x:e.points[i][0],y:e.points[i][1]},thickness:e.width,color:colour});}
   for(const p of pictures)out.getPage(p.page-1).drawImage(await out.embedPng(p.png),{x:p.x,y:p.y,width:p.width,height:p.height});return{bytes:new Uint8Array(await out.save())};
  }
- return{navigateHistory,exportChanges,getView:()=>({page,scale,tool,selectedId}),getDraft:()=>({pdf:{...state.snapshot(),pictures:structuredClone(pictures),pending:structuredClone([...pendingText.values()])}}),dispose(){resetTranslation();strip.remove();translationCache.clear();pasteEvents.abort();thumbs.disconnect();observer.disconnect();clearTimeout(scrollTimer);clearTimeout(zoomTimer);host.classList.remove('pdfdesk');disposed=true;epoch++;renderTask?.cancel();renderedPage?.cleanup();void task.destroy();void inspectorPromise?.then(reader=>reader.dispose()).catch(()=>{});host.replaceChildren();}};
+ return{navigateHistory,flushText,exportChanges,getView:()=>({page,scale,tool,selectedId}),getDraft:()=>({pdf:{...state.snapshot(),pictures:structuredClone(pictures),pending:structuredClone([...pendingText.values()])}}),dispose(){resetTranslation();strip.remove();translationCache.clear();pasteEvents.abort();thumbs.disconnect();observer.disconnect();clearTimeout(scrollTimer);clearTimeout(zoomTimer);host.classList.remove('pdfdesk');disposed=true;epoch++;renderTask?.cancel();renderedPage?.cleanup();void task.destroy();void inspectorPromise?.then(reader=>reader.dispose()).catch(()=>{});host.replaceChildren();}};
 };

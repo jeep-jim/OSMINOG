@@ -89,8 +89,11 @@ globalThis.createMouseDocumentsUI=({N,active,activate,status:browserStatus})=>{
  async function exportDocument(id){
   const r=records.get(id);
   if(r?.kind!=='pdf')throw Error('Только для просмотра');
-  await r.writing;if(r.draftError)throw r.draftError;
-  return (await ensureEditor(r)).exportChanges();
+  const editor=await ensureEditor(r);
+  await editor.flushText?.();
+  while(r.writing)await r.writing;
+  if(r.draftError)throw r.draftError;
+  return editor.exportChanges();
  }
  async function save(id=active()){
   if(typeof id!=='string')id=active();
