@@ -72,3 +72,11 @@ test('a stale editor close cannot release the current capture suspension',()=>{
  const f=fixture();f.service.captureSession(true,7);f.service.captureSession(true,8);f.service.captureSession(false,7);assert.equal(f.service.activeSession,8);f.service.captureSession(false,8);assert.equal(f.service.activeSession,0);
  assert.deepEqual(f.events.filter(event=>event[1]==='mouse:capture-session').map(event=>event[2]),[{id:7,active:true},{id:8,active:true},{id:8,active:false}]);
 });
+
+test('Control+A never falls through to sharing UI, explicit source choice still works',async()=>{
+ const f=fixture();await f.service.init();const calls=[];
+ f.service.nativeCapture={status:()=>({granted:false,pickerAvailable:true}),capture:async(id,choose)=>{calls.push(choose);return null}};
+ await assert.rejects(f.service.acquire({id:2}),{code:'SCREEN_PERMISSION_DENIED'});
+ assert.deepEqual(calls,[]);
+ await f.service.acquire({id:2},true);assert.deepEqual(calls,[true]);
+});
