@@ -119,7 +119,7 @@ class GlobalCapture {
    native:status.pickerAvailable&&status.granted?()=>this.nativeCapture.capture(Number(display.id),false):null,
    // A consent picker changes the source screen. The caller holding an open
    // native menu must return a permission error instead and leave it intact.
-   picker:status.pickerAvailable&&!preserveNativeMenu?()=>{
+   picker:choose&&status.pickerAvailable&&!preserveNativeMenu?()=>{
     // A menu may open while the asynchronous backends fail. Check at the UI
     // boundary as well: their earlier no-menu snapshot cannot permit a picker
     // to replace a newer own menu before any preserved frame exists.
@@ -164,7 +164,7 @@ class GlobalCapture {
    this.pending=null;
    if(this.editor&&!this.editor.isDestroyed())this.editor.destroy();this.editor=null;
    const denied=this.isMac&&require('./mouse-capture-policy.cjs').permissionError(error);
-   if(denied&&!this.nativeStatus().pickerAvailable&&!nativeFailure){await this.explainPermission();return;}
+   if(denied&&!nativeFailure&&!choose){await this.explainPermission();return;}
    this.lastError=denied?(nativeMenuSource?'Для снимка открытого меню разрешите Mouse запись экрана в настройках macOS и повторите снимок.':'macOS не разрешила захват текущей сборке. Запись в настройках могла остаться от предыдущей версии. Разрешение запуска приложения и запись экрана — разные разрешения.'):String(error.message||'Не удалось создать скриншот').slice(0,500);
    // An unsuccessful native-menu capture returns control to the same menu.
    // Show the error in Mouse's existing status channel; a new modal alert would
