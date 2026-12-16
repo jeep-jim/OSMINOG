@@ -31,6 +31,8 @@ function points(raw){
   return list;
 }
 function createExtras({browser,win,electron,scope,lease,signal,rooms,talk,shellEnabled=false,send=exchange}){
+  const visual=process.platform==='darwin'&&shellEnabled?
+    require('./mouse/mac-visual.cjs').createVisual({electron,win,browser,lease,signal,scope,shellEnabled}):null;
   const pending=new WeakMap();
   const bank=browser.mouseDesktops.bank;
   const roomAction=rooms||require('./mouse-home-rooms.cjs').createRooms({browser,win,electron,scope,lease});
@@ -64,7 +66,7 @@ function createExtras({browser,win,electron,scope,lease,signal,rooms,talk,shellE
     pending.delete(wc);
   }
   function list(row,wc){
-    const controls=[];
+    const controls=visual?visual.list(row,wc):[];
     const add=(action,label,kind='type',target='')=>controls.push({kind,action,target,description:'Mouse · '+label});
     const d=draft(wc);
     if(d&&!d.requested)add('send','Отправить только что введённую реплику в этот чат','click');
@@ -107,6 +109,7 @@ function createExtras({browser,win,electron,scope,lease,signal,rooms,talk,shellE
   }
   async function perform(row,wc,{action,target,value,proposal,shellProof,captureSource},valid){
     if(!valid()||signal.aborted)throw Error();
+    if(action==='mac_visual'&&visual)return visual.perform(row,wc,{target,value},valid);
     if(shellActions.has(action))return shell.perform(row,{action,target,value,shellProof,captureSource},valid);
     if(action==='talk'){
       if(!valid()||proposal?.b.wc!==wc||!talk?.start(proposal,value))throw new ControlError('Разговор не запущен. Проверьте выбранные чаты и разрешение.');
