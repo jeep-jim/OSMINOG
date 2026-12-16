@@ -1,0 +1,36 @@
+name: PDF translation and object checks
+on:
+  push:
+    branches: [mouse/pdf104-smoke]
+permissions:
+  contents: read
+jobs:
+  translation:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Translate synthetic Chinese sample through document handler
+        run: |
+          mkdir -p desktop/node_modules/electron
+          echo 'exports.net={fetch:globalThis.fetch}' > desktop/node_modules/electron/index.js
+          node <<'JS'
+          const {DocumentService}=require('./desktop/mouse-documents.cjs')
+          const service=Object.create(DocumentService.prototype)
+          service.own=()=>({name:'example.pdf'})
+          service.handle('translate-region',{id:'example',source:'汽车',target:'ru'}).then(value=>{
+            console.log('Sample',value);require('assert').match(value,/машин|авто/i)
+          })
+          JS
+  objects:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install playwright==1.56.0 && python -m playwright install chromium --only-shell
+      - run: python ../pdf-object-test.py
+        working-directory: desktop/mouse
