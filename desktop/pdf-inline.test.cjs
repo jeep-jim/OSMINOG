@@ -37,6 +37,6 @@ test('repeated text edits retain font, clickable width and adjacent position',as
   assert.ok(text==='Hi'?w<width:w>width);width=w;
  }
  const run=(await T.inspect(P,doc,1)).runs[0];
- await assert.rejects(T.apply({document:doc,PDFLib:P,edits:[{type:'replace',page:1,sourceId:run.sourceId,before:run.before,text:'Ж'}]}),/шрифте/);
+ await assert.rejects(T.apply({document:doc,PDFLib:P,edits:[{type:'replace',page:1,sourceId:run.sourceId,before:run.before,text:'Ж'}]}),/Times-Bold.*не содержит/);
  assert.equal((await T.inspect(P,doc,1)).runs[0].before,run.before);
 });
