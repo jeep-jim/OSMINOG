@@ -1,0 +1,24 @@
+name: Google PDF translation live sample
+on:
+  push:
+    branches: [mouse/pdf106-live]
+permissions:
+  contents: read
+jobs:
+  sample:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: |
+          mkdir -p desktop/node_modules/electron
+          echo 'exports.net={fetch:globalThis.fetch}' > desktop/node_modules/electron/index.js
+          node <<'JS'
+          const {DocumentService}=require('./desktop/mouse-documents.cjs');
+          const service=Object.create(DocumentService.prototype);
+          service.own=()=>({name:'test.pdf'});
+          service.handle('translate-region',{id:'test',source:'汽车\n毛重（千克）',target:'ru'}).then(t=>{console.log(JSON.stringify(t));require('assert').match(t,/машин|авто/i);require('assert').match(t,/масс|вес/i)})
+          JS
