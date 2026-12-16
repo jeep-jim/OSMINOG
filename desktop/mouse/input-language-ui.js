@@ -15,6 +15,31 @@ globalThis.createMouseInputLanguageUI=({N,model:m,layout,status,beforeOpen})=>{
  const anchored=N.platform==='darwin';if(anchored)bubble.dataset.anchor='field';
  document.body.append(menu,bubble);let state={available:false,currentId:'',layouts:[]},proposal=null,closing=false,opening=false,openEpoch=0,busy=false,lastId='',preferred='';
  const en=()=>m.locale==='en',key='mousePreferredInputLayout';try{preferred=localStorage.getItem(key)||'';}catch{}
+ const pref='mouseSuggestInputCorrection';
+ let enabled=true,lastAlert=0,lastPhrase='',lastOwner='';
+ if(anchored){
+  try{enabled=localStorage.getItem(pref)!=='off';}catch{}
+  const row=document.createElement('label');
+  row.className='layout-suggestion-setting';
+  row.innerHTML='<input type="checkbox" role="switch" id="mouse-suggest-layout"><span></span>';
+  const control=row.querySelector('input');
+  control.checked=enabled;
+  row.querySelector('span').textContent=en()?'Suggest keyboard layout corrections':'Предлагать автоисправление текста';
+  control.onchange=()=>{
+   enabled=control.checked;
+   try{localStorage.setItem(pref,enabled?'on':'off');}catch{}
+   if(!enabled){proposal=null;shell?.invalidate();renderProposal();}
+   lastAlert=0;
+  };
+  menu.prepend(row);
+ }
+ function alertOnce(value){
+  const now=Date.now(),owner=value.source+':'+(value.pageId||'');
+  const next=value.original.trim().replace(/\s+/g,' ');
+  const fresh=owner!==lastOwner||now-lastAlert>12000||!next.startsWith(lastPhrase)&&!lastPhrase.startsWith(next);
+  if(fresh&&now-lastAlert>1200)void N.inputLanguage('correction-alert').catch(()=>{});
+  lastAlert=now;lastPhrase=next;lastOwner=owner;
+ }
  const short=language=>typeof language==='string'&&language?language.split(/[-_]/)[0].toUpperCase().slice(0,3):'⌨';
  const active=()=>state.layouts.find(x=>x.id===state.currentId)||state.layouts.find(x=>x.active);
  const next=()=>state.layouts.find(x=>x.id!==state.currentId&&x.id===preferred)||state.layouts.find(x=>x.id!==state.currentId&&x.id===lastId)||state.layouts.find(x=>x.id!==state.currentId);
@@ -33,6 +58,7 @@ globalThis.createMouseInputLanguageUI=({N,model:m,layout,status,beforeOpen})=>{
   const current=active(),target=next(),available=state.available===true&&!!current;
   button.textContent=available?short(current.language):'⌨';button.dataset.language=available?current.language:'';button.dataset.layout=available?current.id:'';button.dataset.available=String(available);button.disabled=busy;
   button.title=available?(en()?'Input: ':'Ввод: ')+current.label+(target?' · '+(en()?'Switch to ':'Переключить на ')+target.label:''):(en()?'Input language is unavailable':'Язык ввода недоступен');button.setAttribute('aria-label',button.title);more.title=en()?'Choose an input language':'Выбрать язык ввода';more.setAttribute('aria-label',more.title);more.disabled=busy;
+  if(anchored)menu.querySelector('.layout-suggestion-setting span').textContent=en()?'Suggest keyboard layout corrections':'Предлагать автоисправление текста';
   menu.setAttribute('aria-label',en()?'Input language':'Язык ввода');menu.querySelector('header strong').textContent=en()?'Input language':'Язык ввода';menu.querySelector('.mouse-quick-close').setAttribute('aria-label',en()?'Close input languages':'Закрыть языки ввода');
   const list=menu.querySelector('.input-language-list');list.replaceChildren();
   for(const item of state.layouts){const row=document.createElement('button'),code=document.createElement('span'),name=document.createElement('span'),check=document.createElement('span');row.type='button';row.dataset.inputLayout=item.id;row.setAttribute('aria-pressed',String(item.id===state.currentId));code.className='input-language-code';code.textContent=short(item.language);name.textContent=item.label;check.textContent=item.id===state.currentId?'✓':'';check.setAttribute('aria-hidden','true');row.append(code,name,check);row.onpointerdown=e=>e.preventDefault();row.onclick=()=>void select(item.id,true);list.append(row);}
@@ -46,9 +72,9 @@ globalThis.createMouseInputLanguageUI=({N,model:m,layout,status,beforeOpen})=>{
   bubble.querySelector('blockquote').textContent=proposal.replacement.length>180?proposal.replacement.slice(0,179)+'…':proposal.replacement;bubble.querySelector('[data-input-correction=accept]').textContent=anchored?(en()?'Apply':'Применить'):(en()?'OK':'ОК');bubble.querySelector('[data-input-correction=reject]').textContent=anchored?(en()?'Cancel':'Отменить'):(en()?'Keep it':'Оставить');position();layout();
  }
  const shellAnchor=raw=>raw?{field:{x:(raw.x-raw.offsetX)*raw.scale,y:(raw.y-raw.offsetY)*raw.scale,width:raw.width*raw.scale,height:raw.height*raw.scale},viewport:{x:0,y:0,width:innerWidth,height:innerHeight}}:null;
- function suggest(source,value){if(!value){if(proposal?.source===source){proposal=null;renderProposal();}return;}if(!value.token||typeof value.replacement!=='string'||typeof value.original!=='string'||anchored&&source==='page'&&value.desktopId&&value.desktopId!==m.desktopId)return;proposal={...value,source,...(anchored&&source==='shell'?{anchor:shellAnchor(value.anchor)}:{})};closeMenu();renderProposal();}
- const shell=globalThis.MouseInputCorrection?.listen({document,window,anchored,suspended:()=>globalThis.MouseCapturePriority?.active()===true,onSuggestion:value=>suggest('shell',value),onGeometry:value=>{if(proposal?.source==='shell'&&proposal.token===value.token){proposal.anchor=shellAnchor(value.anchor);position();layout();}}});
- async function decide(accept){const current=proposal;if(!current||busy)return;proposal=null;renderProposal();try{const result=current.source==='shell'?(accept?shell.accept(current.token):shell.reject(current.token)):await N.inputLanguage(accept?'accept':'reject',{token:current.token});if(accept){if(result?.ok){const target=state.layouts.find(x=>x.language?.split(/[-_]/)[0]===result.to);if(target&&target.id!==state.currentId)await select(target.id);status(en()?'Keyboard layout corrected':'Раскладка текста исправлена');}else status(en()?'The text changed. The suggestion was cancelled.':'Текст уже изменился. Предложение отменено.');}}catch(error){status(error.message);}}
+ function suggest(source,value){if(!enabled)return;if(!value){if(proposal?.source===source){lastOwner='';proposal=null;renderProposal();}return;}if(!value.token||typeof value.replacement!=='string'||typeof value.original!=='string'||anchored&&source==='page'&&value.desktopId&&value.desktopId!==m.desktopId)return;proposal={...value,source,...(anchored&&source==='shell'?{anchor:shellAnchor(value.anchor)}:{})};closeMenu();renderProposal();if(anchored&&proposal&&!bubble.hidden)alertOnce(proposal);}
+ const shell=globalThis.MouseInputCorrection?.listen({document,window,anchored,suspended:()=>!enabled||globalThis.MouseCapturePriority?.active()===true,onSuggestion:value=>suggest('shell',value),onGeometry:value=>{if(proposal?.source==='shell'&&proposal.token===value.token){proposal.anchor=shellAnchor(value.anchor);position();layout();}}});
+ async function decide(accept){const current=proposal;if(!current||busy)return;lastOwner='';proposal=null;renderProposal();try{const result=current.source==='shell'?(accept?shell.accept(current.token):shell.reject(current.token)):await N.inputLanguage(accept?'accept':'reject',{token:current.token});if(accept){if(result?.ok){const target=state.layouts.find(x=>x.language?.split(/[-_]/)[0]===result.to);if(target&&target.id!==state.currentId)await select(target.id);status(en()?'Keyboard layout corrected':'Раскладка текста исправлена');}else status(en()?'The text changed. The suggestion was cancelled.':'Текст уже изменился. Предложение отменено.');}}catch(error){status(error.message);}}
  for(const b of bubble.querySelectorAll('button')){b.onpointerdown=e=>e.preventDefault();b.onclick=()=>void decide(b.dataset.inputCorrection==='accept');}
  if(anchored)document.addEventListener('wheel',event=>{
   const current=proposal,v=current?.anchor?.viewport;
