@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   pdf:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
@@ -21,3 +21,4 @@ jobs:
       - run: python -m playwright install chromium --only-shell
       - run: python ../pdf-inline-ui.py
         working-directory: desktop/mouse
+
