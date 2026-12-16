@@ -58,13 +58,32 @@ with sync_playwright() as pw:
  field.press('Enter')
  p.wait_for_timeout(400)
  assert p.evaluate("""async()=>{let d=await PDFLib.PDFDocument.load((await ed.exportChanges()).bytes);return (await MousePDFText.inspect(PDFLib,d,3)).runs.map(r=>r.before).join('')}""")=='HELLO!'
- p.locator('nav [title="Перевести всю страницу"]').click()
- p.locator('dialog textarea').first.wait_for()
- assert p.locator('dialog textarea').count()==2
- print('source',p.locator('dialog textarea').first.input_value())
- p.locator('[data-close]').click()
+ p.evaluate("""()=>{window.calls=[];window.MouseNative={documents:async(k,args)=>{calls.push(args.source);return args.source==='HELLO!'?'Привет!':'После'}}}""")
+ p.locator('nav [data-pdf-tool=translate]').click()
+ p.wait_for_timeout(400)
+ r=p.locator('.document-pdf-ink').bounding_box()
+ p.mouse.move(r['x']+18,r['y']+95)
+ p.mouse.down()
+ p.mouse.move(r['x']+136,r['y']+150,steps=5)
+ p.mouse.up()
+ p.locator('dialog [data-close]').wait_for()
+ assert p.locator('dialog [data-full]').count()==0
+ assert p.evaluate('calls.length')==0
+ p.locator('dialog header [data-start]').click()
+ p.wait_for_function("document.querySelector('dialog textarea:last-of-type') && document.querySelectorAll('dialog textarea')[1].value.trim()==='Привет!'")
+ p.locator('dialog [data-close]').click()
+ p.locator('nav [title="Перевести весь документ"]').click()
+ assert p.locator('dialog').count()==0 and p.evaluate('calls.length')==1
+ p.locator('[data-all]').click()
+ p.wait_for_function("document.querySelector('.pdf-language-strip span').textContent.includes('Режим чтения')")
+ assert p.evaluate("calls.includes('After')&&calls.includes('HELLO!')")
+ assert p.locator('.pdf-reading span').filter(has_text='Привет!').count()==1
  p.locator('aside canvas').first.click()
- p.wait_for_timeout(500)
+ p.wait_for_timeout(600)
+ p.locator('.pdf-reading span').filter(has_text='После').first.wait_for()
+ assert p.evaluate("""async()=>{let d=await PDFLib.PDFDocument.load((await ed.exportChanges()).bytes);return (await MousePDFText.inspect(PDFLib,d,1)).runs[0].before}""")=='After'
+ p.locator('[data-original]').click()
+ assert p.locator('.pdf-reading').count()==0
  p.locator('.document-pdf-scroll').hover()
  p.mouse.wheel(0,570)
  p.wait_for_timeout(700)
