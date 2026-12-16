@@ -13,7 +13,7 @@ if(process.isMainFrame){
  }
  // Finder drops belong to this real gesture, not to a page-callable bridge.
  // Existing site upload targets and cancelled drop handlers retain ownership.
- if(process.platform==='darwin'&&typeof window!=='undefined'&&typeof location!=='undefined'&&/^https?:$/.test(location.protocol)){
+ if(['darwin','win32'].includes(process.platform)&&typeof window!=='undefined'&&typeof location!=='undefined'&&/^https?:$/.test(location.protocol)){
   const uploadTarget=event=>(event.composedPath?.()||[event.target]).some(node=>node?.isContentEditable||node?.matches?.('input,textarea,[contenteditable],[role="textbox"]'));
   window.addEventListener('dragover',event=>{if(event.isTrusted&&!event.defaultPrevented&&!uploadTarget(event)&&Array.from(event.dataTransfer?.types||[]).includes('Files'))event.preventDefault();});
   window.addEventListener('drop',event=>{
