@@ -122,6 +122,29 @@ class DocumentService{
  }
  async handle(action,args={}){
   if(!args||typeof args!=='object'||Array.isArray(args))throw Error('Неверный запрос документа');
+  if(['reveal','share','translate-region'].includes(action)){
+   const r=this.own(args.id),file=r.savedPath||r.originalPath;
+   const {shell,ShareMenu,net}=require('electron');
+   if(action==='translate-region'){
+    if(typeof args.source!=='string'||!args.source.trim()||args.source.length>1500||!['ru','en','zh-CN','ko','ja','de','fr','es','ar'].includes(args.target))throw Error('Выберите до 1500 символов');
+    const res=await net.fetch('https://translate.googleapis.com/translate_a/single?'+new URLSearchParams({client:'gtx',sl:'auto',tl:args.target,dt:'t',q:args.source}),{credentials:'omit',signal:AbortSignal.timeout(15000)});
+    if(!res.ok)throw Error('Перевод недоступен');return (await res.json())[0].map(row=>row[0]).join('');
+   }
+   if(action==='reveal'){shell.showItemInFolder(file);return true}
+   if(r.dirty)throw Error('Сначала сохраните изменения');
+   if(this.platform==='darwin'){new ShareMenu({filePaths:[file]}).popup({window:this.win});return true}
+   if(this.platform==='win32'){
+    // Pass the path as data only. Ask the Windows shell for its Share verb.
+    const script="$ErrorActionPreference='Stop'; $p=$env:MOUSE_SHARE_FILE; $dir=(New-Object -ComObject Shell.Application).NameSpace([IO.Path]::GetDirectoryName($p)); $item=$dir.ParseName([IO.Path]::GetFileName($p)); if(!$item){exit 1}; $item.InvokeVerb('ModernShare'); Start-Sleep -Seconds 2";
+    await new Promise((resolve,reject)=>require('node:child_process').execFile(
+     path.join(process.env.SystemRoot,'System32','WindowsPowerShell','v1.0','powershell.exe'),
+     ['-NoProfile','-NonInteractive','-STA','-Command',script],
+     {windowsHide:true,timeout:12000,env:{...process.env,MOUSE_SHARE_FILE:file}},
+     err=>err?reject(Error('Не удалось открыть меню «Поделиться»')):resolve()));
+    return true;
+   }
+   throw Error('Меню «Поделиться» недоступно');
+  }
   if(action==='state')return this.state();if(action==='read')return this.read(args.id);if(action==='draft')return this.draft(args.id,args.draft,args.expectedRevision);
   if(this.preparing&&!['state','read','draft'].includes(action))throw Error('Завершите выбор сохранения документов');
   if(action==='release'){const r=this.own(args.id);if(r.dirty)throw Error('Сначала сохраните или закройте документ через его вкладку');this.records.delete(args.id);this.changed();return true;}

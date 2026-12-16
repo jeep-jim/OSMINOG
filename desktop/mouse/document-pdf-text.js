@@ -149,15 +149,25 @@
      patches.push({start:image.start,end:image.end,text:body});continue;
     }
     const run=info.runs.find(r=>r.sourceId===e.sourceId);if(!run||run.before!==e.before)fail('Исходный фрагмент PDF изменился. Откройте документ заново: замена не сохранена');if(typeof e.text!=='string'||e.text.length>4000||/[\r\n\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(e.text))fail('Замена PDF должна быть одной строкой до 4000 символов');
+    const size=e.size??run.state.size;
+    if(!Number.isFinite(size)||size<=0||size>10000)fail('Неверный размер текста');
     let encoded=run.font.encode(e.text),advance=0,body;
-    if(encoded){for(const glyph of encoded.glyphs)advance+=glyph.width*run.state.size/1000+run.state.char+(glyph.space?run.state.word:0);body='[<'+encoded.hex+'> '+numeric((advance-run.advance)*1000/run.state.size)+'] TJ';}
+    if(encoded){for(const glyph of encoded.glyphs)advance+=glyph.width*size/1000+run.state.char+(glyph.space?run.state.word:0);body='[<'+encoded.hex+'> '+numeric((advance-run.advance)*1000/size)+'] TJ';}
     else{
      if(!fallback){if(!loadFallback)fail('Для новых символов нужен встроенный шрифт');fallback=await loadFallback(doc);}
      const supported=new Set(fallback.getCharacterSet());if([...e.text].some(c=>!supported.has(c.codePointAt(0))))fail('Встроенный шрифт не содержит все символы замены');
      if(!fallbackName){const N=P.PDFName.of,resources=(target.node.Resources()||doc.context.obj({})).clone(doc.context),fonts=(resources.lookup(N('Font'))||doc.context.obj({})).clone(doc.context);resources.set(N('Font'),fonts);target.node.set(N('Resources'),resources);fallbackName=fonts.uniqueKey('MouseText');fonts.set(fallbackName,fallback.ref);}
      encoded=fallback.encodeText(e.text);const glyphCount=encoded.asBytes().length/2;
-     advance=fallback.widthOfTextAtSize(e.text,run.state.size)+glyphCount*run.state.char;
-     body=String(fallbackName)+' '+numeric(run.state.size)+' Tf ['+String(encoded)+' '+numeric((advance-run.advance)*1000/run.state.size)+'] TJ '+name(run.state.font)+' '+numeric(run.state.size)+' Tf';fallbacks++;
+     advance=fallback.widthOfTextAtSize(e.text,size)+glyphCount*run.state.char;
+     body=String(fallbackName)+' '+numeric(size)+' Tf ['+String(encoded)+' '+numeric((advance-run.advance)*1000/size)+'] TJ '+name(run.state.font)+' '+numeric(size)+' Tf';fallbacks++;
+    }
+    if(size!==run.state.size)body=name(run.state.font)+' '+numeric(size)+' Tf '+body+' '+name(run.state.font)+' '+numeric(run.state.size)+' Tf';
+    if(e.dx||e.dy){
+     const {ctm:m,tm:t,line:l,hscale:h,size:original}=run.state,det=m[0]*m[3]-m[1]*m[2];
+     if(!Number.isFinite(e.dx)||!Number.isFinite(e.dy)||Math.abs(det)<1e-8)fail('Невозможно переместить текст');
+     const moved=[...t];moved[4]+=(m[3]*e.dx-m[2]*e.dy)/det;moved[5]+=(m[0]*e.dy-m[1]*e.dx)/det;
+     const advanceBefore=((t[4]-l[4])*l[0]+(t[5]-l[5])*l[1])/(l[0]*l[0]+l[1]*l[1]);
+     body=moved.map(numeric).join(' ')+' Tm '+body+' '+l.map(numeric).join(' ')+' Tm ['+numeric(-(advanceBefore/h+run.advance)*1000/original)+'] TJ';
     }
     patches.push({start:run.start,end:run.end,text:run.prefix+body});
    }

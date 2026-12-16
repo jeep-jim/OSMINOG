@@ -1,0 +1,23 @@
+name: PDF inline win
+on:
+  push:
+    branches: [mouse/pdf-inline-win]
+permissions:
+  contents: read
+jobs:
+  pdf:
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: node --check desktop/mouse/document-pdf.js
+      - run: node --test desktop/pdf-inline.test.cjs
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m pip install playwright==1.56.0
+      - run: python -m playwright install chromium --only-shell
+      - run: python ../pdf-inline-ui.py
+        working-directory: desktop/mouse
