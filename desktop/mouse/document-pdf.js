@@ -15,7 +15,24 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
  host.innerHTML='<div class="document-pdf-tools"><button data-pdf="prev" type="button" aria-label="Предыдущая страница">←</button><span class="document-pdf-page"></span><button data-pdf="next" type="button" aria-label="Следующая страница">→</button><button data-pdf="minus" type="button" aria-label="Уменьшить масштаб">−</button><span class="document-pdf-scale"></span><button data-pdf="plus" type="button" aria-label="Увеличить масштаб">+</button><button data-pdf="rotate" type="button">↻ Повернуть</button><span class="document-tool-spacer"></span><button data-pdf-tool="select" type="button">Просмотр</button><button data-pdf-tool="edit" type="button">Изменить текст</button><button data-pdf-tool="text" type="button">Надпись</button><button data-pdf-tool="highlight" type="button">Маркер</button><button data-pdf-tool="pen" type="button">Перо</button><button data-pdf="undo" type="button" disabled>Отменить</button></div><div class="document-pdf-replace-panel" hidden><label>Фрагмент <select class="document-pdf-replace-choice" aria-label="Исходный текст PDF"></select></label><label class="document-pdf-replace-input">Текст <textarea class="document-pdf-replacement" rows="2" maxlength="4000" aria-label="Новый текст PDF" placeholder="Выберите текст на странице"></textarea></label><button data-pdf="replace" type="button" disabled>Применить</button><p class="document-pdf-replace-hint" role="status"></p></div><div class="document-pdf-settings" hidden><label>Надпись <input class="document-pdf-text" maxlength="4000" placeholder="Текст для добавления"></label><label>Размер <input class="document-pdf-font" type="number" min="6" max="72" value="14"></label><label>Цвет <input class="document-pdf-color" type="color" value="#24a565"></label><span>Надписи и отметки добавляются на страницу.</span></div><div class="document-pdf-scroll"><div class="document-pdf-sheet"><canvas class="document-pdf-base"></canvas><canvas class="document-pdf-ink"></canvas><div class="document-pdf-runs" hidden></div></div></div>';
  const base=host.querySelector('.document-pdf-base'),ink=host.querySelector('.document-pdf-ink'),sheet=host.querySelector('.document-pdf-sheet'),text=host.querySelector('.document-pdf-text'),font=host.querySelector('.document-pdf-font'),color=host.querySelector('.document-pdf-color'),runLayer=host.querySelector('.document-pdf-runs'),choice=host.querySelector('.document-pdf-replace-choice'),replacement=host.querySelector('.document-pdf-replacement'),hint=host.querySelector('.document-pdf-replace-hint'),applyButton=host.querySelector('[data-pdf=replace]');let viewport;
  if(globalThis.MouseNative?.test)base.dataset.workerOffMainThread=String(task._worker?.port instanceof Worker);
- function changed(){onChange();host.querySelector('[data-pdf=undo]').disabled=!state.history.length&&!pendingText.size;}
+ const past=[],future=[];
+ function captureEdit(){return {page,edits:edits.slice(),rotations:{...rotations},pictures:pictures.map(p=>({...p}))}}
+ function changed(staging=false){
+  if(!staging){past.push(lastEdit);if(past.length>40)past.shift();future.length=0;lastEdit=captureEdit()}
+  onChange();undo.disabled=!past.length&&!pendingText.size;
+ }
+ async function navigateHistory(redo){
+  if(applying)await inFlight;
+  if(disposed||applying)return;
+  const from=redo?future:past,to=redo?past:future;
+  if(pendingText.size){if(!redo){pendingText.clear();onChange();safeDraw()}return}
+  if(!from.length)return;
+  const restore=from.pop(),next=new MousePDFEdits(restore);
+  to.push(captureEdit());page=restore.page;
+  edits.splice(0,edits.length,...next.edits);state.points=next.points;state.characters=next.characters;state.history.length=0;
+  for(const k of Object.keys(rotations))delete rotations[k];Object.assign(rotations,next.rotations);
+  pictures.splice(0,pictures.length,...restore.pictures.map(p=>({...p})));lastEdit=captureEdit();selectedId='';imageChoice=null;undo.disabled=!past.length;onChange();safeDraw()
+ }
  const replacements=list=>list.filter(e=>e.type==='replace'||e.type==='image');
  const replacementKey=list=>JSON.stringify(replacements(list));
  async function fallback(out){const fontBytes=await mouseLoadPDFExportRuntime();out.registerFontkit(fontkit);return out.embedFont(fontBytes,{subset:true});}
@@ -25,7 +42,7 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
  async function inspector(){if(!inspectorPromise)inspectorPromise=(async()=>{const library=await mouseLoadPDFLibrary();return MousePDFText.open({bytes,PDFLib:library});})().catch(error=>{inspectorPromise=null;throw error;});return inspectorPromise;}
  function appliedText(run){for(let i=edits.length-1;i>=0;i--)if(edits[i].type==='replace'&&edits[i].sourceId===run.sourceId)return edits[i].text;return run.before;}
  function currentText(run){return pendingText.get(run.sourceId)?.text??appliedText(run);}
- function stageText(){const run=pageInfo?.runs.find(r=>r.sourceId===selectedId);if(!run)return;replacement.value=replacement.value.replace(/[\r\n]+/g,' ');const entry={type:'replace',page:run.page,sourceId:run.sourceId,before:run.before,dx:edits.findLast(e=>e.sourceId===run.sourceId)?.dx||0,dy:edits.findLast(e=>e.sourceId===run.sourceId)?.dy||0,size:activeSize??run.state.size,text:replacement.value},next=new Map(pendingText);if(entry.text===appliedText(run)&&entry.size===(edits.findLast(e=>e.sourceId===run.sourceId)?.size??run.state.size))next.delete(run.sourceId);else next.set(run.sourceId,entry);new MousePDFEdits({edits:[...edits,...next.values()],rotations});pendingText.clear();for(const [id,value]of next)pendingText.set(id,value);changed();}
+ function stageText(){const run=pageInfo?.runs.find(r=>r.sourceId===selectedId);if(!run)return;replacement.value=replacement.value.replace(/[\r\n]+/g,' ');const entry={type:'replace',page:run.page,sourceId:run.sourceId,before:run.before,dx:edits.findLast(e=>e.sourceId===run.sourceId)?.dx||0,dy:edits.findLast(e=>e.sourceId===run.sourceId)?.dy||0,size:activeSize??run.state.size,text:replacement.value},next=new Map(pendingText);if(entry.text===appliedText(run)&&entry.size===(edits.findLast(e=>e.sourceId===run.sourceId)?.size??run.state.size))next.delete(run.sourceId);else next.set(run.sourceId,entry);new MousePDFEdits({edits:[...edits,...next.values()],rotations});pendingText.clear();for(const [id,value]of next)pendingText.set(id,value);changed(true);}
  replacement.oninput=()=>{try{stageText();hint.textContent='Правка сохранена в черновике окна. «Применить» обновит страницу; «Сохранить» запишет её в PDF.';}catch(error){hint.textContent=error.message;const run=pageInfo?.runs.find(r=>r.sourceId===selectedId);if(run)replacement.value=currentText(run);}};
  function selectRun(id,focus=false){selectedId=id;const run=pageInfo?.runs.find(r=>r.sourceId===id);choice.value=id;replacement.value=run?currentText(run):'';replacement.disabled=!run||applying;applyButton.disabled=!run||applying;for(const control of runLayer.children)control.setAttribute('aria-pressed',String(control.dataset.sourceId===id));if(run){hint.textContent='Изменяется исходный текст. Размер и положение сохраняются; строки не переносятся автоматически. Для отсутствующих символов используется DejaVu Sans.';if(focus)replacement.focus();}}
  function positionRuns(){runLayer.replaceChildren();if(!viewport||!pageInfo||pageInfo.page!==page)return;for(const run of pageInfo.runs){const corners=run.corners.map(p=>viewport.convertToViewportPoint(...p)),xs=corners.map(p=>p[0]),ys=corners.map(p=>p[1]),left=Math.min(...xs),top=Math.min(...ys),width=Math.max(...xs)-left,height=Math.max(...ys)-top;if(![left,top,width,height].every(Number.isFinite))continue;const button=document.createElement('button');button.type='button';button.className='document-pdf-run';button.dataset.sourceId=run.sourceId;button.setAttribute('aria-label','Изменить: '+currentText(run));button.setAttribute('aria-pressed',String(run.sourceId===selectedId));Object.assign(button.style,{left:left+'px',top:top+'px',width:Math.max(8,width)+'px',height:Math.max(8,height)+'px'});const prior=edits.findLast(e=>e.sourceId===run.sourceId),dx=prior?.dx||0,dy=prior?.dy||0;
@@ -161,6 +178,11 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
  const scroll=sheet.parentElement,rail=document.createElement('aside'),pages=document.createElement('div'),bar=document.createElement('nav'),foot=document.createElement('div');
  const style=document.createElement('style');
  style.textContent=`
+ .pane[data-pdf-native]>.pane-head{display:flex!important;align-items:center}
+ .pane[data-pdf-native]>.pane-head>:not(.pdf-history):not([data-pane-action=fullscreen]):not([data-pane-action=remove]){display:none!important}
+ .pane[data-pdf-native]>.pane-head>[data-pane-action=fullscreen]{margin-left:auto!important}
+ .pane-head .pdf-history{display:none!important}
+ .pane[data-pdf-native]>.pane-head>.pdf-history{display:inline-flex!important;align-items:center;justify-content:center;font-size:19px;flex:0 0 25px}
  .document-pane:has(.pdfdesk) .document-notice,.pdfdesk>:is(.document-pdf-tools,.document-pdf-settings,.document-pdf-replace-panel){display:none!important}
  .document-pane:has(.pdfdesk) .document-save-main{background:#12834e!important;color:white!important;font-size:14px;padding:9px 22px;border-radius:10px;order:5}
  .pdfdesk{flex-direction:row!important}.pdfdesk aside{width:168px;display:flex;flex-direction:column}.pdfdesk aside>div:first-child{overflow:auto;flex:1}
@@ -221,10 +243,12 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
   const ctx=base.getContext('2d');ctx.font=input.style.font;let i=0;while(i<input.value.length&&ctx.measureText(input.value.slice(0,i+1)).width<event.clientX-input.getBoundingClientRect().left)i++;input.setSelectionRange(i,i);
   input.oninput=size.oninput=update;
   box.onkeydown=e=>{if(e.isComposing)return;if(e.key==='Escape'){input.value=initial;size.value=oldSize;update()}if(['Enter','Escape'].includes(e.key)){e.preventDefault();e.target.blur()}};
-  box.onfocusout=e=>{if(box.contains(e.relatedTarget))return;box.remove();if(pendingText.has(run.sourceId))applyButton.onclick();activeSize=null};
+  box.onfocusout=e=>{if(box.contains(e.relatedTarget))return;box.remove();if(pendingText.has(run.sourceId))inFlight=applyButton.onclick();activeSize=null};
  }
  let activeSize=null;
  const pictures=structuredClone(doc.draft?.pdf?.pictures||[]);
+ let lastEdit=captureEdit(),inFlight=null;
+ undo.onclick=()=>navigateHistory(false);
  async function addPicture(file,pos){
   const n=page,v=viewport;if(!file||!v)return;
   try{
@@ -275,5 +299,5 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
   for(const e of edits){if(['replace','image'].includes(e.type))continue;const target=out.getPage(e.page-1),colour=toColor(e.color);if(e.type==='text'){const lines=e.text.split('\n');for(let i=0;i<lines.length;i++)target.drawText(lines[i],{x:e.x,y:e.y-i*e.size*1.2,size:e.size,font:embedded,color:colour});}else if(e.type==='highlight')target.drawRectangle({x:Math.min(e.x,e.x2),y:Math.min(e.y,e.y2),width:Math.abs(e.x2-e.x),height:Math.abs(e.y2-e.y),color:colour,opacity:.28});else if(e.type==='pen')for(let i=1;i<e.points.length;i++)target.drawLine({start:{x:e.points[i-1][0],y:e.points[i-1][1]},end:{x:e.points[i][0],y:e.points[i][1]},thickness:e.width,color:colour});}
   for(const p of pictures)out.getPage(p.page-1).drawImage(await out.embedPng(p.png),{x:p.x,y:p.y,width:p.width,height:p.height});return{bytes:new Uint8Array(await out.save())};
  }
- return{exportChanges,getView:()=>({page,scale,tool,selectedId}),getDraft:()=>({pdf:{...state.snapshot(),pictures:structuredClone(pictures),pending:structuredClone([...pendingText.values()])}}),dispose(){pasteEvents.abort();thumbs.disconnect();clearTimeout(zoomTimer);host.classList.remove('pdfdesk');disposed=true;epoch++;renderTask?.cancel();renderedPage?.cleanup();void task.destroy();void inspectorPromise?.then(reader=>reader.dispose()).catch(()=>{});host.replaceChildren();}};
+ return{navigateHistory,exportChanges,getView:()=>({page,scale,tool,selectedId}),getDraft:()=>({pdf:{...state.snapshot(),pictures:structuredClone(pictures),pending:structuredClone([...pendingText.values()])}}),dispose(){pasteEvents.abort();thumbs.disconnect();clearTimeout(zoomTimer);host.classList.remove('pdfdesk');disposed=true;epoch++;renderTask?.cancel();renderedPage?.cleanup();void task.destroy();void inspectorPromise?.then(reader=>reader.dispose()).catch(()=>{});host.replaceChildren();}};
 };

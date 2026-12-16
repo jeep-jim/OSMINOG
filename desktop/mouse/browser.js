@@ -175,6 +175,16 @@
    text(p.querySelector('.empty h2'),item?(item.loading?'Загрузка страницы…':item.error?'Страница не загрузилась':'Окно страницы'):'Свободное окно');prop(p.querySelector('[data-pane-action=open]'),'hidden',!!item);
    // A title or MediaSession update owns labels, not the content mount. In
    // particular, do not re-enter every document editor when a song changes.
+   const pdfHeader=item?.documentKind==='pdf'&&item.documentId;
+   p.toggleAttribute('data-pdf-native',!!pdfHeader);
+   const head=p.querySelector('.pane-head');
+   if(!pdfHeader){head.querySelectorAll('.pdf-history').forEach(el=>el.remove())}
+   else if(!head.querySelector('.pdf-history')){
+    for(const redo of [true,false]){
+     const control=el('button','pdf-history',redo?'↷':'↶');control.type='button';control.title=redo?'Повторить правку':'Отменить правку';control.setAttribute('aria-label',control.title);
+     control.onclick=ev=>{ev.stopPropagation();const id=tab(paneTabId(p.dataset.pane))?.documentId;safe(()=>documentsUI?.records.get(id)?.editor?.navigateHistory?.(redo))};head.prepend(control);
+    }
+   }
    const binding=JSON.stringify([item?.id||'',!!item?.internal,item?.documentId||'']);if(paneBindings.get(pageSlot)!==binding){paneBindings.set(pageSlot,binding);home.mount(pageSlot,p.dataset.pane,!item||item.internal&&!item.documentId);}
    bindings.push({slot:pageSlot,item,key:item?.documentId?JSON.stringify([item.documentId,item.title,item.documentKind,item.revision,item.dirty,item.hasSavedCopy,item.private]):''});
   }
