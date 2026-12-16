@@ -432,6 +432,7 @@
  }
 
  const aiIcons=createMouseAIIcons({N,tabs:()=>m.state.tabs,sessions:()=>m.aiSessions});
+ m.signInMouse=()=>openPage('https://mouse-home-mac-a86d.mav90909090.chatgpt.site/');
  const aiPanel=createMouseAIPanel({N,presets,selected:()=>tab(m.aiId),open:openAI,safe,model:m,layout:requestLayout,homeChanged:()=>{settingsUI?.syncHomeAccess?.();}});
  async function configureHome(enabled){
   const unavailable=m.locale==='en'?'Cannot open Home access. Try again.':'Не удалось открыть доступ к Дому. Повторите попытку.';
