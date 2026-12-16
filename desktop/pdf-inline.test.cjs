@@ -19,3 +19,24 @@ test('Remove a vector line and one rectangle edge without changing the remaining
  const out=await T.inspect(P,await P.PDFDocument.load(await doc.save()),1);
  assert.equal(out.grid.length,3);
 });
+
+test('repeated text edits retain font, clickable width and adjacent position',async()=>{
+ let doc=await P.PDFDocument.create(),p=doc.addPage(),font=await doc.embedFont(P.StandardFonts.TimesRomanBold);
+ p.drawText('Hi',{font,size:14,x:15,y:400});
+ let width=0;
+ for(const text of ['Hello Mouse','Hi','A much longer line']){
+  const info=await T.inspect(P,doc,1),run=info.runs[0];
+  const edit={type:'replace',page:1,sourceId:run.sourceId,before:run.before,text};
+  const corners=T.editedCorners(info,run,edit);
+  await T.apply({document:doc,PDFLib:P,edits:[edit]});
+  doc=await P.PDFDocument.load(await doc.save());
+  const after=(await T.inspect(P,doc,1)).runs[0];
+  assert.equal(after.before,text);assert.equal(after.sourceFont,'Times-Bold');
+  assert.deepEqual(after.corners,corners);
+  const w=after.corners[1][0]-after.corners[0][0];
+  assert.ok(text==='Hi'?w<width:w>width);width=w;
+ }
+ const run=(await T.inspect(P,doc,1)).runs[0];
+ await assert.rejects(T.apply({document:doc,PDFLib:P,edits:[{type:'replace',page:1,sourceId:run.sourceId,before:run.before,text:'Ж'}]}),/шрифте/);
+ assert.equal((await T.inspect(P,doc,1)).runs[0].before,run.before);
+});
