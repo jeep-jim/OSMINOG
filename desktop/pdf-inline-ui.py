@@ -11,7 +11,7 @@ with sync_playwright() as pw:
  p.goto(url+'fixture')
  p.set_content('<!doctype html><div class="document-pane"><div class="document-editor-host"></div></div>')
  for f in ['documents.css','document-pdf-text.css']:p.add_style_tag(path=f)
- p.evaluate('Map.prototype.getOrInsertComputed??=function(k,f){if(!this.has(k))this.set(k,f(k));return this.get(k)}')
+ p.evaluate('()=>{Map.prototype.getOrInsertComputed??=function(k,f){if(!this.has(k))this.set(k,f(k));return this.get(k)}}')
  for f in ['document-vendor/pdf-lib.min.js','document-pdf-model.js','document-pdf-text.js','document-pdf.js']:p.add_script_tag(url=url+f)
  p.evaluate("""async()=>{let d=await PDFLib.PDFDocument.create(),page=d.addPage([420,480]);page.drawText('Before',{size:18,x:35,y:385});d.addPage();window.ed=await createMousePDFEditor({host:document.querySelector('.document-editor-host'),document:{bytes:await d.save()},status:console.log,onChange:()=>{}})}""")
  p.locator('[data-source-id]').first.click();p.locator('.inlineBox input').first.fill('After');p.locator('.inlineBox button').last.click();p.keyboard.press('Enter');p.wait_for_timeout(450)
