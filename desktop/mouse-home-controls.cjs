@@ -1589,6 +1589,13 @@ function createControls({resolve,approve,extras,roomCapture}) {
           const result=await extras.perform(row,wc,{action:item.action,target:item.target,value,...(item.proposal?{proposal:item.proposal}:{}),
             ...(item.shellProof?{shellProof:item.shellProof}:{}),
             ...(item.target==='capture:editor'?{captureSource:()=>editorCapture(row,wc,session,item.editorPlan)}:{})},valid);
+          if(item.action==='mac_visual'&&result?.preview){
+            current(row,session);
+            const eligible=()=>roomCapture?.authorized(row)===true&&result.eligible();
+            if(!eligible())reject(UNAVAILABLE);
+            extras.record();
+            return {...result,eligible};
+          }
           if(item.target==='capture:copy'&&result?.captureTransfer){
             current(row,session);
             const copied=result.captureTransfer;
