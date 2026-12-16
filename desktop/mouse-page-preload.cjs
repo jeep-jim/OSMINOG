@@ -37,7 +37,7 @@ if(process.isMainFrame){
  }
  if(typeof MouseInputCorrection!=='undefined'&&typeof window!=='undefined'&&/^https?:$/.test(location.protocol)){
   let correction=null;
-  const startCorrection=()=>{if(!correction)correction=MouseInputCorrection.listen({document,window,anchored:process.platform==='darwin',onSuggestion:value=>ipcRenderer.send('mouse:input-correction-proposal',value),onGeometry:value=>ipcRenderer.send('mouse:input-correction-geometry',value)});};
+  const startCorrection=()=>{if(!correction)correction=MouseInputCorrection.listen({document,window,anchored:['darwin','win32'].includes(process.platform),onSuggestion:value=>ipcRenderer.send('mouse:input-correction-proposal',value),onGeometry:value=>ipcRenderer.send('mouse:input-correction-geometry',value)});};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',startCorrection,{once:true});else startCorrection();
   window.addEventListener('pageshow',startCorrection);window.addEventListener('pagehide',()=>{correction?.dispose();correction=null;});
   document.addEventListener('focusin',event=>{
@@ -46,7 +46,7 @@ if(process.isMainFrame){
    if(target?.matches?.('input,textarea,[contenteditable="true"],[contenteditable=""]')||target?.isContentEditable)ipcRenderer.send('mouse:input-focus');
   },true);
   ipcRenderer.on('mouse:input-correction-command',(_event,value)=>{
-   if(!value||!['accept','reject',...(process.platform==='darwin'?['invalidate']:[])].includes(value.action)||typeof value.token!=='string')return;
+   if(!value||!['accept','reject',...(['darwin','win32'].includes(process.platform)?['invalidate']:[])].includes(value.action)||typeof value.token!=='string')return;
    let result={ok:false,reason:'stale-target'};
    try{if(correction)result=correction[value.action==='invalidate'?'cancel':value.action](value.token);}catch{result={ok:false,reason:'stale-target'};}
    if(value.requestId)ipcRenderer.send('mouse:input-correction-result',{token:value.token,requestId:value.requestId,result});
