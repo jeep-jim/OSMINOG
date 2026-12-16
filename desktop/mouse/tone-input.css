@@ -91,3 +91,11 @@
 #mouse-suggest-layout::before{content:"";display:block;width:17px;height:17px;margin:2px;background:white;border-radius:50%;box-shadow:0 1px 3px #0003}
 #mouse-suggest-layout:checked::before{transform:translateX(15px)}
 #mouse-suggest-layout:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+
+#input-language-menu label.layout-suggestion-setting{
+ display:grid!important;grid-template-columns:36px minmax(0,1fr)!important;
+ grid-auto-flow:column!important;align-items:center!important;justify-items:start!important;
+ text-align:left!important;gap:10px!important;width:100%;box-sizing:border-box;
+}
+#input-language-menu .layout-suggestion-setting #mouse-suggest-layout{grid-column:1;grid-row:1;margin:0!important;justify-self:start}
+#input-language-menu .layout-suggestion-setting>span{grid-column:2;grid-row:1;white-space:normal;line-height:1.25;font-size:12px}
