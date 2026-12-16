@@ -96,12 +96,13 @@ with isolated_profile() as root:
                                 for _ in range(100):
                                     if page.evaluate(expression,arg): return
                                     page.wait_for_timeout(100)
-                                raise RuntimeError('Missing state '+expression+' '+str(page.evaluate("({classic:!!MouseTest.model.classicTabId,modal:document.querySelector('dialog[open]')?.id,view:document.documentElement.dataset.viewMode})")))
+                                raise RuntimeError('Missing state '+expression+' '+str(page.evaluate("({events:window.closeEvents,classic:!!MouseTest.model.classicTabId,modal:document.querySelector('dialog[open]')?.id,view:document.documentElement.dataset.viewMode})")))
                             for trial in range(2):
                                 page.locator('#new-tab').click()
                                 wait_state("!!MouseTest.model.classicTabId")
                                 current=page.evaluate("MouseTest.model.classicTabId")
                                 if trial:
+                                    page.evaluate("""()=>{window.closeEvents=[];for(const name of ['pointerdown','click'])document.addEventListener(name,e=>closeEvents.push([name,e.target.className,e.target.closest('.tab-item')?.dataset.pinned,e.target.closest('.tab-item')?.dataset.tab===MouseTest.model.classicTabId]),true)}""")
                                     page.locator('#tabstrip .tab-item.active').hover()
                                     page.wait_for_timeout(220)
                                     page.locator('#tabstrip .tab-item.active .tab-close').click(timeout=8000)
