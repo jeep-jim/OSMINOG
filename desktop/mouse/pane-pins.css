@@ -6,3 +6,7 @@
 .pane-head button:disabled,.tab-close:disabled{cursor:default;opacity:.35}
 .divider[data-pinned=true]{cursor:default}
 .divider[data-pinned=true]:hover,.divider[data-pinned=true]:focus{background:transparent}
+
+.tab-item[data-pinned=true] .tab-close>span{display:none;pointer-events:none}
+.tab-item[data-pinned=true]:hover .tab-close>svg,.tab-item[data-pinned=true] .tab-close:focus-visible>svg{display:none!important}
+.tab-item[data-pinned=true]:hover .tab-close>span,.tab-item[data-pinned=true] .tab-close:focus-visible>span{display:inline}
