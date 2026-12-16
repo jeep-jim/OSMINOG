@@ -23,7 +23,7 @@ test('Remove a vector line and one rectangle edge without changing the remaining
 test('repeated text edits retain font, clickable width and adjacent position',async()=>{
  let doc=await P.PDFDocument.create(),p=doc.addPage(),font=await doc.embedFont(P.StandardFonts.TimesRomanBold);
  p.drawText('Hi',{font,size:14,x:15,y:400});
- let width=0;
+ doc=await P.PDFDocument.load(await doc.save());let width=0;
  for(const text of ['Hello Mouse','Hi','A much longer line']){
   const info=await T.inspect(P,doc,1),run=info.runs[0];
   const edit={type:'replace',page:1,sourceId:run.sourceId,before:run.before,text};
