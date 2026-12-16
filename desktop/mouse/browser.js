@@ -522,6 +522,7 @@
   applySide();save();
  }
  async function action(name){
+  if(N.platform==='darwin'&&name==='updates'&&$('#update-dialog').open){$('#update-dialog').close();return;}
   if(name==='screenshot')return capture.open();
   roomTabsUI?.close();
   if(name==='return-to-grid')return m.focusPane&&!m.classicTabId?togglePaneFullscreen(m.focusPane):returnClassicWithPreview();
