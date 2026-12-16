@@ -53,12 +53,13 @@ with sync_playwright() as pw:
  p.locator('[data-source-id]').nth(2).click()
  field=p.locator('.inlineBox > input')
  print('field',field.input_value())
- assert field.input_value().replace(' ','')=='HELLO'
+ assert field.input_value()=='HELLO'
  field.fill('HELLO!')
  field.press('Enter')
  p.wait_for_timeout(400)
  assert p.evaluate("""async()=>{let d=await PDFLib.PDFDocument.load((await ed.exportChanges()).bytes);return (await MousePDFText.inspect(PDFLib,d,3)).runs.map(r=>r.before).join('')}""")=='HELLO!'
  p.locator('nav [title="Перевести всю страницу"]').click()
+ p.locator('dialog textarea').first.wait_for()
  assert p.locator('dialog textarea').count()==2
  print('source',p.locator('dialog textarea').first.input_value())
  p.locator('[data-close]').click()

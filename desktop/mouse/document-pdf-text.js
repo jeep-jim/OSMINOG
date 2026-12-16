@@ -118,6 +118,11 @@
        const pts=pathOps.filter(o=>o.op!=='h').map(o=>o.v),axis=k=>pts.map(v=>v[k]),x=Math.min(...axis(0)),y=Math.min(...axis(1)),w=Math.max(...axis(0))-x,h=Math.max(...axis(1))-y;
        if(Math.min(w,h)<2&&Math.max(w,h)>12){if(w>h)add([x,y+h/2],[x+w,y+h/2]);else add([x+w/2,y],[x+w/2,y+h])}
       }
+      if(pathOps.length===5&&op==='S'&&a.op==='m'&&pathOps[4].op==='h'&&pathOps.slice(1,4).every(o=>o.op==='l'&&o.m===a.m)){
+       const pts=pathOps.slice(0,4).map(o=>o.v);
+       const edges=pts.map((p,i)=>p.map(numeric).join(' ')+' m '+pts[(i+1)%4].map(numeric).join(' ')+' l');
+       pts.forEach((p,i)=>add(p,pts[(i+1)%4],i,edges));
+      }
       if(pathOps.length>2&&op==='S'&&a.op==='m'&&pathOps.every(o=>['m','l'].includes(o.op)&&o.v.length===2&&o.m===a.m)){
        for(let j=1;j<pathOps.length;j++){
         const seg=pathOps[j];if(seg.op!=='l')continue;

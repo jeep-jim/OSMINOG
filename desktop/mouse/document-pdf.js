@@ -358,7 +358,9 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
   while(last+1<blocks.length&&join(blocks[last],blocks[last+1]))last++;
   const group=blocks.slice(first,last+1),parts=group.map(b=>pageInfo.runs.find(r=>r.sourceId===b.id));
   let value='';
-  parts.forEach((r,i)=>{const v=currentText(r);if(v&&i&&group[i].x-group[i-1].x-group[i-1].w>rect.height*.15&&!/\s$/.test(value)&&!/^\s/.test(v))value+=' ';value+=v});
+  const stride=group.slice(1).map((b,i)=>b.x-group[i].x);
+  const fixed=parts.every(r=>[...r.before].length===1)&&stride.length>=2&&stride.every(d=>Math.abs(d-stride[0])<.08*rect.height);
+  parts.forEach((r,i)=>{const v=currentText(r);if(v&&i&&!fixed&&group[i].x-group[i-1].x-group[i-1].w>rect.height*.19&&!/\s$/.test(value)&&!/^\s/.test(v))value+=' ';value+=v});
   return {parts,value,rect:{...rect,left:group[0].x,width:group.at(-1).x+group.at(-1).w-group[0].x}};
  }
  function inline(run,rect,event){
