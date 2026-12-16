@@ -1,0 +1,24 @@
+name: Verify published Mouse 104 downloads
+on:
+  push:
+    branches: [mouse/pdf104-site-check]
+permissions: {}
+jobs:
+  site:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Check HTTPS response, size and SHA-256
+        run: |
+          set -eu
+          curl -fsS --retry 3 https://mouse.black/downloads.json > catalog.json
+          grep -Fq '/downloads/Mouse-Browser-6.0.104-mac-arm64.dmg' catalog.json
+          test "$(curl -fsS --retry 3 -o package.bin -w '%{http_code}' https://mouse.black/downloads/Mouse-Browser-6.0.104-mac-arm64.dmg)" = 200
+          test "$(stat -c %s package.bin)" = 185116654
+          echo '0d8abea58c4f4feb4a30dc879cceb90f04a95b0306368aaaeed82f162d0d498a  package.bin' | sha256sum -c -
+          echo 'Verified Mouse-Browser-6.0.104-mac-arm64.dmg'
+          grep -Fq '/downloads/Mouse-Browser-6.0.104-Windows-x64.exe' catalog.json
+          test "$(curl -fsS --retry 3 -o package.bin -w '%{http_code}' https://mouse.black/downloads/Mouse-Browser-6.0.104-Windows-x64.exe)" = 200
+          test "$(stat -c %s package.bin)" = 168017559
+          echo 'e016ae575cca454e8ee6dc2a392c3888149bb5954618f8346db3d05fed0f9ac1  package.bin' | sha256sum -c -
+          echo 'Verified Mouse-Browser-6.0.104-Windows-x64.exe'
