@@ -33,3 +33,12 @@ test('escaped strings, hex, CMap ranges and malformed/inline-image/ActualText ca
 });
 test('q/Q nested inside BT is rejected rather than guessing text-matrix semantics',async()=>{const doc=await P.PDFDocument.create(),page=doc.addPage(),font=await doc.embedFont(P.StandardFonts.Helvetica);page.node.set(P.PDFName.of('Resources'),doc.context.obj({Font:{F1:font.ref}}));page.node.set(P.PDFName.of('Contents'),doc.context.register(doc.context.flateStream('BT /F1 14 Tf 20 100 Td (before) Tj q (nested) Tj Q (after) Tj ET BT /F1 14 Tf 20 40 Td (safe) Tj ET')));const info=await(await Text.open({bytes:await doc.save(),PDFLib:P})).inspectPage(1);assert.deepEqual(info.runs.map(r=>r.before),['safe']);assert.ok(info.unsupported.length);});
 
+test('Mixed script insertion keeps both sides and survives reopening without choosing a font',async()=>{
+ const bytes=await fixture(),info=await(await Text.open({bytes,PDFLib:P})).inspectPage(1);
+ const run=info.runs.find(r=>r.before===TEXT);
+ const output=await edit(bytes,[{...change(run,'ABCЖЯ123'),fontKey:run.state.font}]);
+ assert.equal(output.fallbacks,1);
+ const reopened=await extract(output.bytes);
+ assert.ok(reopened[0].text.replace(/\s/g,'').includes('ABCЖЯ123'));
+ assert.ok(reopened[0].text.includes('KEEP AFTER'));
+});

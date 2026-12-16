@@ -46,7 +46,7 @@ jobs:
           node --check mouse/browser.js
           node --check mouse-main.cjs
           node --check mouse-preload.cjs
-          node --test mouse-site-permissions.test.cjs pdf103.test.cjs pdf-inline.test.cjs mouse-document-pdf-text.test.cjs mouse-input-correction.test.cjs mouse-devtools.test.cjs mouse-room-tabs.test.cjs rooms98.test.cjs mouse-home-access.test.cjs mouse-home-controls.test.cjs
+          node --test pdf-opening.test.cjs mouse-site-permissions.test.cjs pdf103.test.cjs pdf-inline.test.cjs mouse-document-pdf-text.test.cjs mouse-input-correction.test.cjs mouse-devtools.test.cjs mouse-room-tabs.test.cjs rooms98.test.cjs mouse-home-access.test.cjs mouse-home-controls.test.cjs
           npm run prepare:runtime
           npm install --prefix "$RUNNER_TEMP/gyp95" --no-audit --no-fund --ignore-scripts node-gyp@12.2.0
           export npm_config_node_gyp="$(cygpath -w "$RUNNER_TEMP/gyp95/node_modules/node-gyp/bin/node-gyp.js")"

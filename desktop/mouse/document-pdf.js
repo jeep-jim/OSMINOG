@@ -245,7 +245,9 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
  .translator::backdrop{background:#0f1c3059;backdrop-filter:blur(3px)}
  .translator header,.translator footer,.translator section{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
  .translator strong,.translator small{margin-right:auto}
- .translator section{margin:18px 0}
+ .pdfdesk .translator section{margin:18px 0;padding:0 16px;gap:12px}
+ .pdfdesk .translator section>label{margin:0;padding:0}
+ .pdfdesk .translator header select{appearance:none;padding-right:36px!important;background-image:linear-gradient(45deg,transparent 45%,currentColor 46% 65%,transparent 66%),linear-gradient(-45deg,transparent 45%,currentColor 46% 65%,transparent 66%)!important;background-size:5px 5px!important;background-position:right 17px center,right 12px center!important;background-repeat:no-repeat!important}
  .translator label{flex:1;min-width:160px;font-size:13px}
  .translator textarea{display:block;width:100%;height:43vh;box-sizing:border-box;background:var(--bg);color:inherit;padding:14px;border:1px solid var(--line);border-radius:12px;font:15px/1.6 system-ui;margin-top:8px;resize:none}
  .pdfdesk .translator button,.translator select{padding:8px 12px;font-size:13px!important;background:#8594ab22!important;border-radius:9px;color:inherit}
@@ -594,7 +596,13 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
    }finally{bmp.close()}
   }catch(e){status(e.message)}
  }
- sheet.ondragover=e=>e.preventDefault();sheet.ondrop=e=>{e.preventDefault();const r=sheet.getBoundingClientRect();addPicture(e.dataTransfer.files[0],[e.clientX-r.left,e.clientY-r.top])};
+ // Leave documents to the window's native file handler.
+ sheet.ondragover=e=>{if(Array.from(e.dataTransfer.items||[]).some(i=>i.type.startsWith('image/')))e.preventDefault()};
+ sheet.ondrop=e=>{
+  const files=e.dataTransfer.files,file=files[0];
+  if(files.length!==1||!file.type.startsWith('image/')||/\.pdf$/i.test(file.name))return;
+  e.preventDefault();const r=sheet.getBoundingClientRect();addPicture(file,[e.clientX-r.left,e.clientY-r.top]);
+ };
  function showPictures(){
   sheet.querySelectorAll('.placed').forEach(b=>b.remove());
   for(const p of pictures.filter(p=>p.page===page)){

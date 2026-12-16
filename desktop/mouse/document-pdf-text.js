@@ -212,8 +212,19 @@
    const encoded=alt.font.encode(e.text);
    if(encoded)return {chosen:alt,encoded};
   }
-  const missing=Array.from(new Set([...e.text].filter(c=>!chosen.font.encode(c)))).slice(0,8).join(' ');
-  fail('Шрифт '+family(chosen)+' не содержит доступных символов «'+missing+'». Черновик сохранён в окне. Измените текст или выберите шрифт вручную.');
+  // Subsets can cover different parts of the same line.
+  const fonts=[chosen],seen=new Set([chosen.font]);
+  for(const alt of info.runs)if(!seen.has(alt.font)&&family(chosen)&&family(alt)===family(chosen)){
+   seen.add(alt.font);fonts.push(alt);
+  }
+  const spans=[],cache=new Map();
+  for(const c of e.text){
+   if(!cache.has(c))cache.set(c,fonts.find(r=>r.font.encode(c))||null);
+   const face=cache.get(c);
+   if(spans.at(-1)?.face===face)spans.at(-1).text+=c;
+   else spans.push({face,text:c});
+  }
+  return {chosen,encoded:null,spans};
  }
  function editedCorners(info,run,e){
   if(!e||!e.text)return run.corners;
@@ -260,18 +271,26 @@
     const run=info.runs.find(r=>r.sourceId===e.sourceId);if(!run||run.before!==e.before)fail('Исходный фрагмент PDF изменился. Откройте документ заново: замена не сохранена');if(typeof e.text!=='string'||e.text.length>4000||/[\r\n\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(e.text))fail('Замена PDF должна быть одной строкой до 4000 символов');
     const size=e.size??run.state.size;
     if(!Number.isFinite(size)||size<=0||size>10000)fail('Неверный размер текста');
-    const {chosen,encoded:initial}=encodingFor(info,run,e);
-    let encoded=initial,advance=0,body;
-    if(encoded){for(const glyph of encoded.glyphs)advance+=glyph.width*size/1000+run.state.char+(glyph.space?run.state.word:0);body='[<'+encoded.hex+'> '+numeric((advance-run.advance)*1000/size)+'] TJ';}
-    else{
-     if(!fallback){if(!loadFallback)fail('Для новых символов нужен встроенный шрифт');fallback=await loadFallback(doc);}
-     const supported=new Set(fallback.getCharacterSet());if([...e.text].some(c=>!supported.has(c.codePointAt(0))))fail('Встроенный шрифт не содержит все символы замены');
+    const {chosen,encoded,spans}=encodingFor(info,run,e);
+    let advance=0,body='',usedFallback=false;
+    for(const span of spans||[{face:encoded?chosen:null,text:e.text}]){
+     if(span.face){
+      const part=encoded||span.face.font.encode(span.text);
+      for(const g of part.glyphs)advance+=g.width*size/1000+run.state.char+(g.space?run.state.word:0);
+      body+=name(span.face.state.font)+' '+numeric(size)+' Tf <'+part.hex+'> Tj ';
+     }else{
+      if(!fallback){if(!loadFallback)fail('Шрифт '+chosen.sourceFont+' не содержит все символы замены');fallback=await loadFallback(doc);}
+      const supported=new Set(fallback.getCharacterSet());
+      if([...span.text].some(c=>!supported.has(c.codePointAt(0))))fail('Встроенный шрифт DejaVu Sans не содержит недостающие символы. Правка осталась в черновике.');
      if(!fallbackName){const N=P.PDFName.of,resources=(target.node.Resources()||doc.context.obj({})).clone(doc.context),fonts=(resources.lookup(N('Font'))||doc.context.obj({})).clone(doc.context);resources.set(N('Font'),fonts);target.node.set(N('Resources'),resources);fallbackName=fonts.uniqueKey('MouseText');fonts.set(fallbackName,fallback.ref);}
-     encoded=fallback.encodeText(e.text);const glyphCount=encoded.asBytes().length/2;
-     advance=fallback.widthOfTextAtSize(e.text,size)+glyphCount*run.state.char;
-     body=String(fallbackName)+' '+numeric(size)+' Tf ['+String(encoded)+' '+numeric((advance-run.advance)*1000/size)+'] TJ '+name(run.state.font)+' '+numeric(size)+' Tf';fallbacks++;
+      const part=fallback.encodeText(span.text);
+      advance+=fallback.widthOfTextAtSize(span.text,size)+part.asBytes().length/2*run.state.char;
+      body+=String(fallbackName)+' '+numeric(size)+' Tf '+String(part)+' Tj ';
+      usedFallback=true;
+     }
     }
-    if(chosen!==run&&encoded?.hex!==undefined)body=name(chosen.state.font)+' '+numeric(size)+' Tf '+body+' '+name(run.state.font)+' '+numeric(size)+' Tf';
+    if(usedFallback)fallbacks++;
+    body+=name(run.state.font)+' '+numeric(size)+' Tf ['+numeric((advance-run.advance)*1000/size)+'] TJ';
     if(size!==run.state.size)body=name(run.state.font)+' '+numeric(size)+' Tf '+body+' '+name(run.state.font)+' '+numeric(run.state.size)+' Tf';
     if(e.dx||e.dy){
      const {ctm:m,tm:t,line:l,hscale:h,size:original}=run.state,det=m[0]*m[3]-m[1]*m[2];
