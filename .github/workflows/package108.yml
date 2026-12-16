@@ -54,6 +54,7 @@ jobs:
           /usr/libexec/PlistBuddy -c 'Print :NSCameraUsageDescription' "$app/Contents/Info.plist"
           /usr/libexec/PlistBuddy -c 'Print :NSMicrophoneUsageDescription' "$app/Contents/Info.plist"
           codesign -d --entitlements - "$app" > "$RUNNER_TEMP/rights.plist"
+          plutil -p "$RUNNER_TEMP/rights.plist"
           grep -q 'com.apple.security.device.camera' "$RUNNER_TEMP/rights.plist"
           grep -q 'com.apple.security.device.audio-input' "$RUNNER_TEMP/rights.plist"
           shasum -a 256 dist-mouse/*.dmg dist-mouse/*.zip
