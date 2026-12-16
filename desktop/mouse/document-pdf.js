@@ -25,7 +25,7 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
   if(applying)await inFlight;
   if(disposed||applying)return;
   const from=redo?future:past,to=redo?past:future;
-  if(pendingText.size){if(!redo){pendingText.clear();onChange();safeDraw()}return}
+  if(pendingText.size){if(!redo){const staged=captureEdit();staged.edits.push(...pendingText.values());future.push(staged);pendingText.clear();onChange();safeDraw()}return}
   if(!from.length)return;
   const restore=from.pop(),next=new MousePDFEdits(restore);
   to.push(captureEdit());page=restore.page;
@@ -243,7 +243,7 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
   const ctx=base.getContext('2d');ctx.font=input.style.font;let i=0;while(i<input.value.length&&ctx.measureText(input.value.slice(0,i+1)).width<event.clientX-input.getBoundingClientRect().left)i++;input.setSelectionRange(i,i);
   input.oninput=size.oninput=update;
   box.onkeydown=e=>{if(e.isComposing)return;if(e.key==='Escape'){input.value=initial;size.value=oldSize;update()}if(['Enter','Escape'].includes(e.key)){e.preventDefault();e.target.blur()}};
-  box.onfocusout=e=>{if(box.contains(e.relatedTarget))return;box.remove();if(pendingText.has(run.sourceId))inFlight=applyButton.onclick();activeSize=null};
+  box.addEventListener('focusout',e=>{if(box.contains(e.relatedTarget))return;box.remove();if(pendingText.has(run.sourceId))inFlight=applyButton.onclick();activeSize=null});
  }
  let activeSize=null;
  const pictures=structuredClone(doc.draft?.pdf?.pictures||[]);
