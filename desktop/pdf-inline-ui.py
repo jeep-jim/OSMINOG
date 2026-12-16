@@ -15,14 +15,14 @@ with sync_playwright() as pw:
  for f in ['documents.css','document-pdf-text.css']:p.add_style_tag(path=f)
  p.evaluate('()=>{Map.prototype.getOrInsertComputed??=function(k,f){if(!this.has(k))this.set(k,f(k));return this.get(k)}}')
  for f in ['document-vendor/pdf-lib.min.js','document-pdf-model.js','document-pdf-text.js','document-pdf.js']:p.add_script_tag(url=url+f)
- p.evaluate("""async()=>{let d=await PDFLib.PDFDocument.create(),page=d.addPage([420,480]);page.drawText('Before',{size:18,x:35,y:385});d.addPage();window.ed=await createMousePDFEditor({host:document.querySelector('.document-editor-host'),document:{bytes:await d.save()},status:console.log,onChange:()=>{}})}""")
+ p.evaluate("""async()=>{let d=await PDFLib.PDFDocument.create(),page=d.addPage([420,480]);page.drawText('Before',{size:18,x:35,y:385});d.addPage();let g=d.addPage([420,480]);for(const [i,c] of [...'HELLO'].entries())g.drawText(c,{size:14,x:30+11*i,y:360});g.drawLine({start:{x:30,y:320},end:{x:220,y:320},thickness:1});window.ed=await createMousePDFEditor({host:document.querySelector('.document-editor-host'),document:{bytes:await d.save()},status:console.log,onChange:()=>{}})}""")
  p.locator('nav [data-pdf-tool=edit]').click();p.wait_for_timeout(300);p.locator('[data-source-id]').first.click();p.locator('.inlineBox input').first.fill('After');p.locator('.inlineBox button').last.click();p.keyboard.press('Enter');p.wait_for_timeout(450)
  assert p.evaluate("""async()=>{let d=await PDFLib.PDFDocument.load((await ed.exportChanges()).bytes);return (await MousePDFText.inspect(PDFLib,d,1)).runs.map(r=>[r.before,r.state.size])}""")==[['After',19]]
  for redo,expected in [(False,'Before'),(True,'After')]:
   p.evaluate("redo=>ed.navigateHistory(redo)",redo)
   p.wait_for_timeout(400)
   assert p.evaluate("""async()=>{let d=await PDFLib.PDFDocument.load((await ed.exportChanges()).bytes);return (await MousePDFText.inspect(PDFLib,d,1)).runs[0].before}""")==expected
- p.locator('aside canvas').last.click();p.wait_for_timeout(200);assert p.evaluate('ed.getView().page')==2
+ p.locator('aside canvas').nth(1).click();p.wait_for_timeout(200);assert p.evaluate('ed.getView().page')==2
  p.locator('aside button').last.click()
  assert p.locator('aside button').last.bounding_box()['y']>600
  p.locator('nav button').last.click()
@@ -42,3 +42,30 @@ with sync_playwright() as pw:
  p.keyboard.press('Control+Shift+z')
  p.wait_for_timeout(200)
  assert p.locator('.pdfMark').count()==1
+
+ p.locator('aside button').last.click()
+ p.locator('aside canvas').last.click()
+ p.wait_for_timeout(500)
+ assert p.evaluate('ed.getView().page')==3
+ print('grid',p.locator('.pdfGrid').count())
+ p.locator('nav [data-pdf-tool=edit]').click()
+ p.wait_for_timeout(400)
+ p.locator('[data-source-id]').nth(2).click()
+ field=p.locator('.inlineBox > input')
+ print('field',field.input_value())
+ assert field.input_value()=='HELLO'
+ field.fill('HELLO!')
+ field.press('Enter')
+ p.wait_for_timeout(400)
+ assert p.evaluate("""async()=>{let d=await PDFLib.PDFDocument.load((await ed.exportChanges()).bytes);return (await MousePDFText.inspect(PDFLib,d,3)).runs.map(r=>r.before).join('')}""")=='HELLO!'
+ p.locator('nav [title="Перевести всю страницу"]').click()
+ p.locator('dialog textarea').first.wait_for()
+ assert p.locator('dialog textarea').count()==2
+ print('source',p.locator('dialog textarea').first.input_value())
+ p.locator('[data-close]').click()
+ p.locator('aside canvas').first.click()
+ p.wait_for_timeout(500)
+ p.locator('.document-pdf-scroll').hover()
+ p.mouse.wheel(0,570)
+ p.wait_for_timeout(700)
+ assert p.evaluate('ed.getView().page')==2
