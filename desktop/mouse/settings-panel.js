@@ -148,6 +148,7 @@ globalThis.createMouseSettings=({N,model:m,action,openPage,setTheme,setLocale,se
     <section class="settings-card" data-settings-section="adblock-exclusions" data-pages="privacy" data-keywords="adblock exception allowlist сайт исключения домен адрес url www реклама" hidden></section>
     <section class="settings-card" data-settings-section="private-browsing" data-pages="privacy" data-keywords="private incognito history bookmarks инкогнито приватность история закладки" hidden>
      ${heading('privacy','slate','История и приватный режим')}
+     <div class="dialog-actions"><button type="button" id="mouse-site-rules">Разрешения сайтов</button></div>
      <div class="dialog-actions" data-vault-entry hidden><button type="button" data-settings-action="passwords">Пароли и защита на этом компьютере</button></div>
      <div class="dialog-actions"><button type="button" data-settings-action="privacy">Открыть инкогнито</button><button type="button" data-settings-action="history">История</button><button type="button" data-settings-action="bookmarks">Закладки</button></div>
      <p class="hint">В истории можно найти и удалить выбранные записи. Данные обычного профиля не переносятся в инкогнито.</p>
@@ -307,6 +308,10 @@ globalThis.createMouseSettings=({N,model:m,action,openPage,setTheme,setLocale,se
   const appearance=MouseAppearance.normalize(m.appearance);$('#settings-square-grid').checked=appearance.paneMode==='square';toneControls.sync();$('#settings-appearance-private').hidden=!m.privateMode;
   const count=String(MouseLayout.leaves(m.tree).length),select=$('#settings-layout');if(![...select.options].some(option=>option.value===count)){const option=document.createElement('option');option.value=count;option.textContent=count;select.append(option);}select.value=count;$('#settings-ai-width').max=Math.max(240,document.querySelector('#workspace').clientWidth-280);$('#settings-ai-width').value=m.aiWidth;
   for(const input of d.querySelectorAll('[data-setting]')){const key=input.dataset.setting;input.checked=key==='blockAds'?m.controlSettings?.[key]===true:m.controlSettings?.[key]!==false;input.disabled=!!m.privateMode;}
+  const rulesButton=d.querySelector('#mouse-site-rules');
+  rulesButton.hidden=!!m.privateMode||!N.sitePermissions;
+  rulesButton.textContent=profileText('Разрешения сайтов','Site permissions');
+  rulesButton.onclick=()=>void run(()=>N.sitePermissions());
   d.querySelector('[data-settings-action="privacy"]').textContent=m.privateMode?'Вернуться в обычный режим':'Открыть инкогнито';
   for(const input of d.querySelectorAll('#settings-import-bookmarks,#settings-import-passwords,#settings-archive,#settings-archive-folder'))input.disabled=!!m.privateMode;
   $('#settings-version').textContent=N.version;$('#settings-sidebar-version').textContent='v'+N.version;$('#settings-private-note').hidden=!m.privateMode;$('#settings-blockads-label').textContent=m.controlSettings?.blockAds===true?'Включена':'Выключена';$('[data-settings-section=privacy]').dataset.enabled=String(m.controlSettings?.blockAds===true);if(!lastAdBlockState)$('.settings-status-row').dataset.state=m.controlSettings?.blockAds===true?'unknown':'off';const mod=N.platform==='darwin'?'⌘':'Ctrl+';
@@ -398,3 +403,4 @@ globalThis.createMouseSettings=({N,model:m,action,openPage,setTheme,setLocale,se
  N.onZoom(zoomState);N.onUpdate(updateState);N.onSettings?.(sync);N.onAdBlockState?.(s=>{adBlockSerial++;adBlockState(s);});N.onLibrary(()=>{if(opened)void run(archiveState);});
  return{open,close,openAccount,promptAvatar,selectPage,sync,syncHomeAccess,isOpen:()=>opened,filter,account:accountUI,avatarPicker};
 };
+

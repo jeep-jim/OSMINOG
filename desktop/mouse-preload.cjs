@@ -3,7 +3,7 @@ const {contextBridge,ipcRenderer,webUtils}=require('electron');
 const on=(channel,callback)=>{const listener=(_event,data)=>callback(data);ipcRenderer.on(channel,listener);return()=>ipcRenderer.removeListener(channel,listener)};
 if(process.isMainFrame)contextBridge.exposeInMainWorld('MouseNative',Object.freeze({
  platform:process.platform,arch:process.arch,
- ...(process.platform==='darwin'&&(process.argv.includes('--mouse-version=6.0.85')||process.argv.includes('--mouse-version=6.0.86')||process.argv.includes('--mouse-version=6.0.87')||process.argv.includes('--mouse-version=6.0.88')||process.argv.includes('--mouse-version=6.0.89')||process.argv.includes('--mouse-version=6.0.90')||process.argv.includes('--mouse-version=6.0.91')||process.argv.includes('--mouse-version=6.0.92')||process.argv.includes('--mouse-version=6.0.93')||process.argv.includes('--mouse-version=6.0.94')||process.argv.includes('--mouse-version=6.0.99')||process.argv.includes('--mouse-version=6.0.100')||process.argv.includes('--mouse-version=6.0.103')||process.argv.includes('--mouse-version=6.0.107'))?{
+ ...(process.platform==='darwin'&&(process.argv.includes('--mouse-version=6.0.85')||process.argv.includes('--mouse-version=6.0.86')||process.argv.includes('--mouse-version=6.0.87')||process.argv.includes('--mouse-version=6.0.88')||process.argv.includes('--mouse-version=6.0.89')||process.argv.includes('--mouse-version=6.0.90')||process.argv.includes('--mouse-version=6.0.91')||process.argv.includes('--mouse-version=6.0.92')||process.argv.includes('--mouse-version=6.0.93')||process.argv.includes('--mouse-version=6.0.94')||process.argv.includes('--mouse-version=6.0.99')||process.argv.includes('--mouse-version=6.0.100')||process.argv.includes('--mouse-version=6.0.103')||process.argv.includes('--mouse-version=6.0.106'))?{
    voiceHome:(action,args)=>ipcRenderer.invoke('mouse:voice-home',action,args),
    onVoiceHome:cb=>on('mouse:voice-state',cb),
    onVoiceHomeRequest:cb=>on('mouse:voice-route',cb)}:{}),
@@ -22,6 +22,7 @@ if(process.isMainFrame)contextBridge.exposeInMainWorld('MouseNative',Object.free
  extensions:(action,args)=>ipcRenderer.invoke('mouse:extensions',action,args),
  onExtensions:cb=>on('mouse:extensions-changed',cb),onExtensionTab:cb=>on('mouse:extension-tab',cb),
  translatePage:request=>ipcRenderer.invoke('mouse:translate-page',request),
+ sitePermissions:target=>ipcRenderer.invoke('mouse:site-permissions',target),
  contextMenu:args=>ipcRenderer.invoke('mouse:context-menu',args),onContextAction:cb=>on('mouse:context-action',cb),
  settings:(action,args)=>ipcRenderer.invoke('mouse:settings',action,args),onSettings:cb=>on('mouse:settings-state',cb),
  inputLanguage:(action,args)=>ipcRenderer.invoke('mouse:input-language',action,args),onInputLanguage:cb=>on('mouse:input-language-state',cb),onInputSuggestion:cb=>on('mouse:input-suggestion',cb),
@@ -66,3 +67,4 @@ if(process.isMainFrame&&typeof document!=='undefined')document.addEventListener(
  const target=event.composedPath?.()[0]||event.target;
  if(target?.matches?.('input,textarea,[contenteditable="true"],[contenteditable=""]')||target?.isContentEditable)ipcRenderer.send('mouse:input-focus');
 },true);
+

@@ -29,11 +29,16 @@ class BrowserWorkspace{
   if(!options.privateMode)this.connectionDiagnostics.attach(this.session);
   const fullscreenAllowed=wc=>this.mouseHtmlFullscreen?.canEnter(this,[...this.tabs.values(),...this.providers.values()].find(t=>t.view.webContents===wc))===true;
   this.session.setPermissionCheckHandler((wc,permission,origin,details)=>{
+   if(this.sitePermissions&&permission!=='fullscreen')return this.sitePermissions.check(wc,permission,origin,details);
    if(permission==='media')return this.mouseMicrophone?.check(wc,origin,details)===true;
    return permission==='fullscreen'&&fullscreenAllowed(wc);
   });
   this.session.setPermissionRequestHandler(async(wc,permission,callback,details)=>{
    if(permission==='fullscreen'){callback(fullscreenAllowed(wc));return;}
+   if(this.sitePermissions){
+    const granted=await this.sitePermissions.request(wc,permission,details).catch(()=>false);
+    callback(granted===true);return;
+   }
    if(permission==='media'&&(this.mouseMicrophone||this.privateMode&&process.platform==='darwin')){
     const allowed=this.mouseMicrophone?await this.mouseMicrophone.request(wc,details):false;
     callback(allowed===true);return;
@@ -84,7 +89,7 @@ class BrowserWorkspace{
   wc.on('will-redirect',(e,next)=>{if(managedExtension){e.preventDefault();return;}try{address(next)}catch{e.preventDefault()}});
   wc.on('will-frame-navigate',(e,details)=>{if(managedExtension&&!details.isMainFrame)e.preventDefault();});
   if(this.mouseRoundedPanes){this.mouseDevTools??=require('./mouse-devtools.cjs').create(this);this.mouseDevTools.track(t);}
-  wc.on('context-menu',(_event,params)=>{if(managedExtension||t.project!==this.project||this.pointerEnabled&&!providerFor(wc.getURL()))return;const items=require('./context-menu.cjs').template(wc,params,{clipboard,open:url=>this.mouseOpenFrom?this.mouseOpenFrom(t,address(url)):this.open({url,lane:t.lane||'main'}),media:destination=>this.win.webContents.send('browser:media',{id:t.id,url:params.srcURL,project:t.project,destination})});const inspect=this.mouseDevTools?.contextItem(t,params);if(inspect)items.push({type:'separator'},inspect);const extensionItems=this.mouseExtensionContextMenu?.(wc,params)||[];if(extensionItems.length)items.push({type:'separator'},...extensionItems);if(typeof this.mouseContextMenu==='function'){this.mouseContextMenu(t,params,items);return;}Menu.buildFromTemplate(items).popup({window:this.win})});
+  wc.on('context-menu',(_event,params)=>{if(managedExtension||t.project!==this.project||this.pointerEnabled&&!providerFor(wc.getURL()))return;const items=require('./context-menu.cjs').template(wc,params,{clipboard,open:url=>this.mouseOpenFrom?this.mouseOpenFrom(t,address(url)):this.open({url,lane:t.lane||'main'}),media:destination=>this.win.webContents.send('browser:media',{id:t.id,url:params.srcURL,project:t.project,destination})});const permissions=this.sitePermissions?.item(wc);if(permissions)items.push({type:'separator'},permissions);const inspect=this.mouseDevTools?.contextItem(t,params);if(inspect)items.push({type:'separator'},inspect);const extensionItems=this.mouseExtensionContextMenu?.(wc,params)||[];if(extensionItems.length)items.push({type:'separator'},...extensionItems);if(typeof this.mouseContextMenu==='function'){this.mouseContextMenu(t,params,items);return;}Menu.buildFromTemplate(items).popup({window:this.win})});
   wc.on('focus',()=>{if(t.project===this.project)this.win.webContents.send('browser:focus',{id:t.id})});
   wc.on('page-favicon-updated',(_e,icons)=>{const icon=Array.isArray(icons)?icons[0]||'':'',origin=colorDocument()?siteOrigin(t.siteColorDocument):'',provenanceChanged=!!origin&&t.siteFaviconOrigin!==origin;if(origin)t.siteFaviconOrigin=origin;if(icon===(t.favicon||'')&&!provenanceChanged)return;t.favicon=icon;this.pageStateChanged(t)});
   // Native metadata only: never inspect or wake a page to choose tab paint.
@@ -278,6 +283,7 @@ class BrowserWorkspace{
  dispose(){if(this.disposed)return;this.mouseDevTools?.dispose();this.disposed=true;this.mouseHtmlFullscreen?.detach(this);clearTimeout(this.pageStateTimer);this.pageStateTimer=null;this.mouseCornerMask?.([]);this.mouseCornerMask?.dispose?.();for(const t of [...this.tabs.values(),...this.providers.values()])if(!t.view.webContents.isDestroyed())t.view.webContents.close({waitForBeforeUnload:false});this.tabs.clear();this.providers.clear();this.layoutPages?.clear();this.ai=null}
 }
 module.exports={BrowserWorkspace,address,readPage};
+
 
 
 

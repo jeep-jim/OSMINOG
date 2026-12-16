@@ -20,3 +20,17 @@ jobs:
         working-directory: desktop
       - run: python ../pdf-inline-ui.py
         working-directory: desktop/mouse
+  permissions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - run: node --test mouse-site-permissions.test.cjs
+      - run: npm ci --no-audit --no-fund
+      - run: xvfb-run -a timeout 60s node_modules/.bin/electron mouse-site-electron.cjs

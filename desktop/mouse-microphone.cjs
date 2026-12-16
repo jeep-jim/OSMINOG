@@ -209,7 +209,8 @@ function createMicrophone({electron, browser, win, available}) {
     finally { busy = false; }
   }
 
-  return Object.freeze({settings, status, request, check, prepareVoice, cancelVoice});
+  return Object.freeze({settings, status, request, check, prepareVoice, cancelVoice,hasVoice:wc=>!!voice&&same(voice.p,page(wc)),revoke:wc=>{grants.delete(wc);if(voice?.p?.wc===wc)cancelVoice()}});
 }
 
 module.exports = {createMicrophone};
+
