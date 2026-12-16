@@ -62,6 +62,7 @@ SUPPLEMENTAL = tuple('tools/mouse666-' + suffix for suffix in (
 
 def supplemental_pins(previous):
     versions = {
+        '107': ('47cb723aa376428b398219ff3b044295ec192e97','dd785cd98d335c034d5ded3eb81635946ec5a96db28dbe9bd55157dfafe314df',186378926),
         '106': ('506b5cacf47f12b57c921de51801b6e20660d7a8','34c24efeec47986f80d96c794c390fba70227e7fa0906da78dc5de1d09c69330',185122909),
         '105': ('e9309b52adf960fe192e2652103779bc7459026c','49f0243e328552e2ca11d39997085fe3ea768b198946a7dbfe61914ca3e05d13',185128395),
         '104': ('4c5729c8541f94336c32413e2432c57ddbccef8d','0d8abea58c4f4feb4a30dc879cceb90f04a95b0306368aaaeed82f162d0d498a',185116654),
@@ -622,7 +623,7 @@ def prepare(*, verify=False):
         if not target.is_file() or target.read_bytes() != expected:
             raise ValueError('Missing or altered generated tool: ' + name)
         result[name] = source
-    for supplemental in ('90', '91', '93', '94', '95', '97', '98', '99', '100', '102', '103', '104', '105', '106'):
+    for supplemental in ('90', '91', '93', '94', '95', '97', '98', '99', '100', '102', '103', '104', '105', '106', '107'):
         for source in SUPPLEMENTAL:
             name = source.replace('mouse666', 'mouse699_from' + supplemental if Path(source).name.startswith('test_') else 'mouse699-from' + supplemental)
             target = ROOT / name

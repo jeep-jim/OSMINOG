@@ -1,0 +1,49 @@
+name: Verify clean Mouse 108 from pinned DMG
+on:
+  push:
+    branches: [mouse/verify108-mac]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: jeep-jim/OSMINOG
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Verify pinned archive and hash the installed image
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/jeep-jim/OSMINOG/actions/artifacts/17012456907/zip > "$RUNNER_TEMP/Mouse108.zip"
+          echo "8cea46836622874ae1f8ea8262173bacd78cb1e8e337f31e7e0a28bc55d85472  $RUNNER_TEMP/Mouse108.zip" | shasum -a 256 -c -
+          unzip "$RUNNER_TEMP/Mouse108.zip" Mouse-Browser-6.0.108-mac-arm64.dmg
+          shasum -a 256 Mouse-Browser-6.0.108-mac-arm64.dmg
+      - run: python -m pip install playwright==1.56.0
+      - name: Fresh install and restart using clean profile
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/mount"
+          hdiutil attach Mouse-Browser-6.0.108-mac-arm64.dmg -readonly -nobrowse -mountpoint "$RUNNER_TEMP/mount"
+          trap 'hdiutil detach "$RUNNER_TEMP/mount"' EXIT
+          ditto "$RUNNER_TEMP/mount/Mouse Browser.app" "$RUNNER_TEMP/Mouse Browser.app"
+          app="$RUNNER_TEMP/Mouse Browser.app"
+          codesign --verify --strict --deep "$app"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" = '6.0.108'
+          python tools/start6108.py "$app/Contents/MacOS/Mouse Browser"
+
+      - name: Verify update button and installed profile from 6.0.107
+        run: |
+          set -euo pipefail
+          python3 -B tools/check108-upgrade.py
+          dmg="$PWD/Mouse-Browser-6.0.108-mac-arm64.dmg"
+          mkdir "$RUNNER_TEMP/proof107"
+          cd "$RUNNER_TEMP/proof107"
+          python3 "$GITHUB_WORKSPACE/tools/mouse699-from107-update-button.py" "$dmg" --from-version 6.0.107
+          python3 "$GITHUB_WORKSPACE/tools/mouse699-from107-upgrade.py" "$dmg" --from-version 6.0.107
+          python3 "$GITHUB_WORKSPACE/tools/mouse699-from107-upgrade-evidence.py" --directory "$PWD" --platform darwin --previous 6.0.107 --package "$dmg" --output "$PWD/upgrade-acceptance.json"
