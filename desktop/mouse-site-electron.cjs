@@ -7,7 +7,7 @@ app.whenReady().then(async()=>{
  ses.protocol.handle('https',()=>new Response('<!doctype html><title>Fixture</title>',{headers:{'Content-Type':'text/html'}}));
  const win=new BrowserWindow({webPreferences:{session:ses,sandbox:true,contextIsolation:true,nodeIntegration:false}});
  const wc=win.webContents,tab={view:{webContents:wc,getVisible:()=>true},visible:true},browser={session:ses,tabs:new Map([[1,tab]]),providers:new Map()};
- const api=require('./mouse-site-permissions.cjs').create({browser,win,available:()=>true,electron:{app,dialog:{showMessageBox:async()=>({response:2})}}});
+ const api=require('./mouse-site-permissions.cjs').create({mac:false,browser,win,available:()=>true,electron:{app,dialog:{showMessageBox:async()=>({response:2})}}});
  ses.setPermissionCheckHandler((...args)=>api.check(...args));
  ses.setPermissionRequestHandler((w,k,cb,d)=>api.request(w,k,d).then(v=>{console.log(k,d.mediaTypes,d.isMainFrame,v);cb(v)},()=>cb(false)));
  await win.loadURL('https://video.test/');
