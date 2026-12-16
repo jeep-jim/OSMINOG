@@ -16,11 +16,14 @@ function createMouseInputCorrectionTools(){
   ru:new Set(('а без более больше браузер будет будем будете будут будь быть в вам вами вас ваш ваша ваши ваше ввести ввода ввод время все всего всех вся вы где да даже два две день для до добрый его если есть ещё ее её же за зачем здесь здравствуйте знать и из или имя им их как какой какая какие когда конечно кто куда ладно ли лишь лучше любой люди меня мир мне много можно мой моя мы на надо назад нам нас наш наша наши не него нет них но новая новые новый нужно ну о об один одна окно он она они оно опять от очень первый перед по под пожалуйста пока полное полный после потом потому почему привет при пример примера примере примеры просто пусть раз работы работать работает раскладка раскладки раскладке русский русского с сам самый сейчас себе сегодня свой сделать слово слова снова со сообщение сообщения спасибо строка строку там такая такие такой также так теперь тебе тебя текст текста тексте тексты текстом текста то того тоже только том тот три тут ты у уже узнать управления хорошо хочу чем через что чтобы эта эти это этого этой этот я язык языка языки явный верной верный неверной неверный демонстрация демонстрации пользователь пользователя пользователю пользователей проверка проверки проверить приветствие попробуйте правка исправить исправление интерфейс интерфейса настройки настройка кнопку кнопка нажатие открыть закрыть сохранить страница страницы светлая светлый тёмная тёмный темная темный температура темы тему тема').split(/\s+/))
  };
  for(const word of 'самом деле понял поняла когда уже напиши сделай смотри сейчас сегодня нужно надо хочу хотел просто почему написал пишу клавиатуре опять помоги работает раскладка раскладку переключить включить включи отключи исправь давай бро жду проверь отправь покажи где открыто открой сколько стоит машину приветствую пожалуйста приветик здравствуй завтра хорошо'.split(' '))words.ru.add(word);
+ for(const word of 'это что за по к тому же свит свитч работает работать ещё предлагает перевод переключатель подсказка почему середине хочу могу всё текст меня раскладка кнопка опять снова'.split(' '))words.ru.add(word);
  const letters={en:/[a-z]+/g,ru:/[а-яё]+/g};
  function convert(text,from,to){
   if(typeof text!=='string'||!maps[from]||!maps[to])return null;
   if(from===to)return text;
-  return Array.from(text,char=>maps[from].get(char)??char).join('');
+  const caps=from==='en'&&!/[a-z]/.test(text)&&/[A-Z].*[A-Z]/.test(text);
+  const mapped=Array.from(text,char=>maps[from].get(char)??char).join('');
+  return caps?mapped.toUpperCase():mapped;
  }
  function score(text,language){
   const tokens=text.toLowerCase().match(letters[language])||[];
@@ -44,11 +47,13 @@ function createMouseInputCorrectionTools(){
   const unfinished=unfinishedWord?(replacement.match(to==='ru'?/[а-яё]+$/i:/[a-z]+$/i)?.[0].length||0):0;
   const sourceText=unfinished?text.slice(0,-unfinished):text;
   const source=score(sourceText,from),target=score(replacement,to);
-  if(source.known>=2||source.ratio>=.4)return null;
+  if(source.ratio>=.4||source.known>=2&&!(latin&&!/[a-z]/.test(text)&&target.strong>=2&&source.ratio<.15&&target.ratio>=.42))return null;
   return{proposal:{original:text,replacement,from,to},target};
  }
  function detect(text){
   const value=candidate(text),target=value?.target;
+  // Caps Lock leaves punctuation unshifted. Require multiple independent words.
+  if(value?.proposal.from==='en'&&!/[a-z]/.test(text)&&target.strong&&target.count>=4&&target.ratio>=.42&&target.count*2>=target.words)return value.proposal;
   if(!target||target.total<4||!target.strong||target.ratio<.62||target.unknownSingles||target.count*2<target.words)return null;
   return value.proposal;
  }
