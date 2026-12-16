@@ -511,3 +511,22 @@ test('capture focus lease preserves a field suggestion but never authorizes chan
   if(mutate)assert.equal(field.value,example+'changed');else assert.equal(field.value,converted);
  }
 });
+
+test('Mac layout prompt covers typed Russian in Latin keys and a mixed chat suffix',()=>{
+ const text='z yf cfvjv ltkt yt gjyzk rjulf ns e;t';
+ assert.equal(tools.detect(text).replacement,'я на самом деле не понял когда ты уже');
+ for(const prefix of ['','Пишу по-русски: ']){
+  const f=fixture({anchored:true}),field=f.control(prefix);
+  f.type(field);f.frame();
+  for(const c of text){appendTrustedCharacter(f,field,c);f.frame();}
+  const p=f.notices.at(-1);
+  assert.equal(p?.replacement,'я на самом деле не понял когда ты уже');
+  assert.equal(field.value,prefix+text);
+  assert.equal(f.controller.accept(p.token).ok,true);
+  assert.equal(field.value,prefix+p.replacement);
+ }
+});
+test('Mac warns on several scrambled words even without dictionary hits',()=>{
+ const f=fixture({anchored:true}),field=f.control('dsjfkjsef sgjkdjkg gjdjdfgs hrkytjptyl');
+ f.type(field);f.frame();assert.equal(f.notices.at(-1)?.original,field.value);
+});
