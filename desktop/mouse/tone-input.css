@@ -80,3 +80,14 @@
 @media(forced-colors:active){:root[data-platform=darwin] .mouse-input-bubble[data-anchor=field]{background:Canvas;color:CanvasText;outline:1px solid CanvasText}:root[data-platform=darwin] .mouse-input-bubble[data-anchor=field] [data-input-correction]{background:ButtonFace;color:ButtonText;outline:1px solid ButtonText}}
 @media(max-height:620px){.mouse-quick-panel{padding:12px}.mouse-tone-controls .mouse-tone-group{padding:11px}.mouse-tone-help{margin-block:8px}.mouse-tone-range{margin-top:8px}}
 @media(forced-colors:active){#settings-dialog .settings-field>select{appearance:auto;background-image:none}.mouse-tone-swatch{border-color:CanvasText}}
+
+:root[data-platform=darwin] #statusbar #input-language-button{
+ flex:0 0 34px!important;min-width:34px!important;width:34px!important;padding:0!important;
+ font-size:13px!important;font-weight:700;line-height:1.1;white-space:nowrap;
+}
+#input-language-menu .layout-suggestion-setting{display:flex;align-items:center;gap:11px;margin:0 0 14px;padding:3px 0 14px;border-bottom:1px solid var(--line);font-size:13px;font-weight:550;cursor:pointer}
+#mouse-suggest-layout{appearance:none;display:block;flex:0 0 36px;width:36px;height:21px;padding:0;margin:0;border:none;border-radius:12px;background:#818894;cursor:pointer}
+#mouse-suggest-layout:checked{background:#179961}
+#mouse-suggest-layout::before{content:"";display:block;width:17px;height:17px;margin:2px;background:white;border-radius:50%;box-shadow:0 1px 3px #0003}
+#mouse-suggest-layout:checked::before{transform:translateX(15px)}
+#mouse-suggest-layout:focus-visible{outline:2px solid currentColor;outline-offset:3px}
