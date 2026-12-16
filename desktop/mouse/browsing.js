@@ -160,6 +160,6 @@ globalThis.createMouseBrowsing=({N,openPage,selected,show,restore,status,locale,
   input.form?.addEventListener('submit',()=>hideHints());
  }
  document.addEventListener('pointerdown',e=>{if(globalThis.MouseCapturePriority?.active())return;if(anchor&&e.target!==anchor&&!pop.contains(e.target))hideHints()});window.addEventListener('resize',hideHints);
- async function action(name){if(names[name])return open(name);if(name==='bookmark'){const t=selected();if(!t||t.internal){status(tr('Сначала откройте сайт','Open a site first'));return}await N.library('bookmark',{id:t.id});status(tr('Добавлено в закладки','Bookmark saved'));return}if(name==='reopen'){const item=await N.library('reopen');if(item)await openPage(item.url);else status(tr('Нет закрытых окон','No recently closed windows'));return}}
+ async function action(name){if(N.platform==='darwin'&&names[name]&&d.open&&kind===name){d.close();return;}if(names[name])return open(name);if(name==='bookmark'){const t=selected();if(!t||t.internal){status(tr('Сначала откройте сайт','Open a site first'));return}await N.library('bookmark',{id:t.id});status(tr('Добавлено в закладки','Bookmark saved'));return}if(name==='reopen'){const item=await N.library('reopen');if(item)await openPage(item.url);else status(tr('Нет закрытых окон','No recently closed windows'));return}}
  return{action,bind,hideHints,bounds,open,render,close:()=>{if(d.open)d.close()},isOpen:()=>d.open};
 };
