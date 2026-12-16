@@ -1,0 +1,17 @@
+name: PDF 105
+on:
+  push:
+    branches: [mouse/pdf105-ui]
+permissions:
+  contents: read
+jobs:
+  ui:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install playwright==1.56.0 && python -m playwright install chromium --only-shell
+      - run: python ../pdf-inline-ui.py
+        working-directory: desktop/mouse

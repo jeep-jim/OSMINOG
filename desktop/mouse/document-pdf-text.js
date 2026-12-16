@@ -50,10 +50,23 @@
   else{widths=get(font,'Widths');first=num(font,'FirstChar',0);defaultWidth=num(get(font,'FontDescriptor'),'MissingWidth',NaN);if(Object.values(P.StandardFonts).includes(fontName))standard=P.StandardFontEmbedder.for(fontName);}
   let map;const cmap=get(font,'ToUnicode');if(cmap){const decoded=decodedStream(P,cmap);if(decoded.length>MAX_CONTENT)fail('Слишком большая таблица символов PDF');map=parseCMap(binary(decoded));}
   else if(!isCID){
-   const enc=encoding instanceof P.PDFDict?get(encoding,'BaseEncoding')?.decodeText?.():encoding?.decodeText?.();if(encoding instanceof P.PDFDict&&get(encoding,'Differences'))fail('У шрифта нет однозначной таблицы символов');if(!['WinAnsiEncoding','StandardEncoding',undefined].includes(enc)||(!encoding&&!standard))fail('У шрифта нет однозначной таблицы символов');map=new Map();
+   const enc=encoding instanceof P.PDFDict?get(encoding,'BaseEncoding')?.decodeText?.():encoding?.decodeText?.();if(!['WinAnsiEncoding','StandardEncoding',undefined].includes(enc)||(!encoding&&!standard))fail('У шрифта нет однозначной таблицы символов');map=new Map();
    if(enc==='WinAnsiEncoding'){const win=P.StandardFontEmbedder.for('Helvetica').encoding;for(const cp of win.supportedCodePoints){const code=win.encodeUnicodeCodePoint(cp).code;if(code>=32)map.set(code.toString(16).padStart(2,'0').toUpperCase(),String.fromCodePoint(cp));}}
    else if(standard&&!['Symbol','ZapfDingbats'].includes(fontName)){for(let code=32;code<127;code++)map.set(code.toString(16).padStart(2,'0').toUpperCase(),code===39?'\u2019':code===96?'\u2018':String.fromCharCode(code));}
    else fail('У шрифта нет однозначной таблицы символов');
+   const diff=encoding instanceof P.PDFDict&&get(encoding,'Differences');
+   if(diff){
+    const letters='A Be Ve Ghe De Ie Zhe Ze Ii Iishort Ka El Em En O Pe Er Es Te U Ef Kha Tse Che Sha Shcha Hardsign Yeri Softsign Ereversed IU IA'.split(' ');
+    const glyphs=new Map([['Iocyrillic','Ё'],['iocyrillic','ё'],['nbspace',' '],['numero','№']]);
+    letters.forEach((n,i)=>{const c=String.fromCharCode(1040+i);glyphs.set(n+'cyrillic',c);glyphs.set(n.toLowerCase()+'cyrillic',c.toLowerCase());glyphs.set('afii'+(10017+i+(i>=6)),c);glyphs.set('afii'+(10065+i+(i>=6)),c.toLowerCase())});
+    let code=0;
+    for(let i=0;i<diff.size();i++){
+     const v=diff.lookup(i);if(v instanceof P.PDFNumber){code=v.asNumber();continue}
+     const key=code.toString(16).padStart(2,'0').toUpperCase(),n=v.decodeText(),cp=Number.parseInt(n.slice(3),16);
+     const ch=glyphs.get(n)||(/^uni[0-9a-f]{4}$/i.test(n)?String.fromCharCode(cp):null);
+     if(ch)map.set(key,ch);else map.delete(key);code++;
+    }
+   }
   }else fail('У шрифта нет таблицы Unicode');
   const lengths=new Set([...map.keys()].map(k=>k.length/2));if(lengths.size!==1)fail('Переменная длина кодов шрифта пока не поддерживается');const codeSize=[...lengths][0];if(isCID?codeSize!==2:codeSize!==1)fail('Неоднозначная кодировка шрифта PDF');
   const reverse=new Map(),observed=new Set();for(const [key,value]of map)if(!reverse.has(value))reverse.set(value,key);
@@ -65,11 +78,60 @@
  async function inspect(P,doc,pageNumber){
   const target=doc.getPage(pageNumber-1),context=doc.context,N=P.PDFName.of,resources=target.node.Resources(),fonts=resources?.lookup(N('Font')),contents=target.node.Contents(),streams=contents instanceof P.PDFArray?contents.asArray():contents?[contents]:[];
   let source='';for(const ref of streams){const data=decodedStream(P,context.lookup(ref));if(source.length+data.length>MAX_CONTENT)fail('Страница слишком велика для редактирования текста');source+=binary(data)+'\n';}
-  const digest=hex(new Uint8Array(await root.crypto.subtle.digest('SHA-256',rawBytes(source)))),tokens=tokenize(source),images=[],runs=[],unsupported=[];let operands=[],active=false,textObjectUnsafe=false,textObjectStart=0,marked=[],stack=[],state={ctm:identity(),tm:identity(),line:identity(),font:'',size:0,char:0,word:0,hscale:1,rise:0,leading:0,mode:0,positionKnown:true},fontCache=new Map();
+  // Inline only self-contained vector forms. Keep the original form object intact for other pages.
+  const formOps=tokenize(source),expansions=[];
+  let expanded=source.length;
+  for(let i=1;i<formOps.length;i++){
+   if(formOps[i].value!=='Do'||formOps[i-1].kind!=='name')continue;
+   const obj=resources?.lookup(N('XObject'))?.lookup(N(formOps[i-1].value)),d=obj?.dict;
+   if(!d||d.lookup(N('Subtype'))!==N('Form')||d.has(N('Group'))||d.has(N('OC')))continue;
+   try{
+    const raw=binary(decodedStream(P,obj));
+    if(raw.length>100000||expanded+raw.length+300>MAX_CONTENT)continue;
+    const ops=tokenize(raw);let depth=0;
+    if(ops.some(t=>t.kind==='operator'&&(!['m','l','h','re','q','Q','f','S','s','f*','W','W*','n','cm','rg','RG','G','g','J','j','w','d','M'].includes(t.value)||(t.value==='q'&&++depth>32)||(t.value==='Q'&&--depth<0)))||depth)continue;
+    const arr=k=>d.lookup(N(k))?.asArray().map(n=>n.asNumber()),[x,y,r,b]=arr('BBox'),mat=arr('Matrix')||identity();
+    if(mat.length!==6||![x,y,r,b,...mat].every(Number.isFinite))continue;
+    const text='q '+mat.map(numeric).join(' ')+' cm '+[x,y,r-x,b-y].map(numeric).join(' ')+' re W n\n'+raw+'\nQ';
+    expansions.push({start:formOps[i-1].start,end:formOps[i].end,text});expanded+=text.length;
+   }catch{}
+  }
+  for(const e of expansions.reverse())source=source.slice(0,e.start)+e.text+source.slice(e.end);
+  const digest=hex(new Uint8Array(await root.crypto.subtle.digest('SHA-256',rawBytes(source)))),tokens=tokenize(source),images=[],grid=[],runs=[],unsupported=[];let operands=[],active=false,textObjectUnsafe=false,textObjectStart=0,marked=[],stack=[],state={ctm:identity(),tm:identity(),line:identity(),font:'',size:0,char:0,word:0,hscale:1,rise:0,leading:0,mode:0,positionKnown:true},fontCache=new Map();
   const copy=s=>({...s,ctm:[...s.ctm],tm:[...s.tm],line:[...s.line]});
   const nextLine=(x,y)=>{state.line=multiply(state.line,[1,0,0,1,x,y]);state.tm=[...state.line];state.positionKnown=true;};
   const fontCodec=()=>{if(!fontCache.has(state.font)){try{const font=fonts?.lookup(N(state.font));if(!(font instanceof P.PDFDict))fail('Шрифт фрагмента не найден');fontCache.set(state.font,codec(P,context,font));}catch(error){fontCache.set(state.font,error);}}const item=fontCache.get(state.font);if(item instanceof Error)throw item;return item;};
+  let pathOps=[],clipped=false;
   for(const t of tokens){if(t.kind!=='operator'){operands.push(t);if(operands.length>10000)fail('Слишком много операндов PDF');continue;}const op=t.value,values=operands.map(v=>v.value),numbers=count=>operands.length===count&&operands.every(v=>v.kind==='number'&&Number.isFinite(v.value)),start=operands[0]?.start??t.start;
+   if(!active){
+    if(['m','l','re','c','v','y','h'].includes(op))pathOps.push({op,start,end:t.end,v:values,m:state.ctm});
+    if(['W','W*'].includes(op))clipped=true;
+    if(['n','f','F','f*','S','s','B','B*','b','b*'].includes(op)){
+     const a=pathOps[0],b=pathOps[1];
+     if(!clipped&&a&&grid.length<12000&&['f','f*','F','S','s'].includes(op)){
+      const add=(u,v,side=0,edges=null)=>{
+       const from=point(a.m,...u),to=point(a.m,...v);
+       if(Math.min(Math.abs(from[0]-to[0]),Math.abs(from[1]-to[1]))>.05||Math.hypot(to[0]-from[0],to[1]-from[1])<4)return;
+       grid.push({sourceId:pageNumber+':'+a.start+':'+(t.end+side)+':'+digest,page:pageNumber,start:a.start,end:t.end,from,to,edges,side});
+      };
+      if(a.op==='m'&&['f','f*'].includes(op)&&pathOps.length>=4&&pathOps.length<=6&&pathOps.slice(1).every(o=>o.op==='l'||o.op==='h')){
+       const pts=pathOps.filter(o=>o.op!=='h').map(o=>o.v),axis=k=>pts.map(v=>v[k]),x=Math.min(...axis(0)),y=Math.min(...axis(1)),w=Math.max(...axis(0))-x,h=Math.max(...axis(1))-y;
+       if(Math.min(w,h)<2&&Math.max(w,h)>12){if(w>h)add([x,y+h/2],[x+w,y+h/2]);else add([x+w/2,y],[x+w/2,y+h])}
+      }
+      if(pathOps.length===2&&a.op==='m'&&b.op==='l'&&a.m===b.m&&a.v.length===2&&b.v.length===2&&['S','s'].includes(op))add(a.v,b.v);
+      if((pathOps.length===1||pathOps.length===2&&b.op==='h')&&a.op==='re'&&a.v.length===4){
+       const [x,y,w,h]=a.v,pts=[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
+       if(['S','s'].includes(op)&&Math.min(Math.abs(w),Math.abs(h))>2){
+        const edges=pts.map((p,i)=>p.map(numeric).join(' ')+' m '+pts[(i+1)%4].map(numeric).join(' ')+' l');
+        pts.forEach((p,i)=>add(p,pts[(i+1)%4],i,edges));
+       }else if(Math.min(Math.abs(w)*Math.hypot(a.m[0],a.m[1]),Math.abs(h)*Math.hypot(a.m[2],a.m[3]))<=2.5){
+        if(Math.abs(w)>Math.abs(h))add([x,y+h/2],[x+w,y+h/2]);else add([x+w/2,y],[x+w/2,y+h]);
+       }
+      }
+     }
+     pathOps=[];clipped=false
+    }
+   }
    // q/Q inside BT differs between legacy PDF and the PDF 2.0 errata. Do not
    // offer a fragment if its geometry depends on that ambiguous combination.
    if(active&&(op==='q'||op==='Q')){textObjectUnsafe=true;runs.length=textObjectStart;}
@@ -116,18 +178,25 @@
    }
    operands=[];
   }
-  return{page:pageNumber,source,images,runs,unsupported:[...new Set(unsupported)],hasForms:tokens.some(t=>t.kind==='operator'&&t.value==='Do')};
+  return{page:pageNumber,source,grid,images,runs,unsupported:[...new Set(unsupported)],hasForms:tokens.some(t=>t.kind==='operator'&&t.value==='Do')};
  }
  async function open({bytes,PDFLib:P}){
   const doc=await P.PDFDocument.load(bytes.slice(),{updateMetadata:false});let cached=null;
   return{async inspectPage(page){if(cached?.page!==page)cached=await inspect(P,doc,page);return cached;},dispose(){cached=null;}};
  }
  async function apply({document:doc,edits,PDFLib:P,loadFallback}){
-  const selected=new Map();for(const e of edits||[])if(['replace','image'].includes(e.type))selected.set(e.sourceId,e);
+  const selected=new Map();for(const e of edits||[])if(['replace','image','grid'].includes(e.type))selected.set(e.sourceId,e);
   if(!selected.size)return{replacements:0,fallbacks:0};const pages=new Map();for(const e of selected.values()){if(!pages.has(e.page))pages.set(e.page,[]);pages.get(e.page).push(e);}
   let fallback=null,fallbacks=0;const prepared=[];
   for(const [pageNumber,changes]of pages){const info=await inspect(P,doc,pageNumber),patches=[],target=doc.getPage(pageNumber-1);let fallbackName;
    for(const e of changes){
+    if(e.type==='grid'){
+     const line=info.grid.find(x=>x.sourceId===e.sourceId);if(!line)fail('Линия изменилась');
+     let patch=patches.find(p=>p.start===line.start);
+     if(!patch){patch={start:line.start,end:line.end,text:'',edges:line.edges?.slice()};patches.push(patch)}
+     if(patch.edges){patch.edges[line.side]='';patch.text=patch.edges.filter(Boolean).join(' ')+' S'}
+     continue;
+    }
     if(e.type==='image'){
      const image=info.images.find(x=>x.sourceId===e.sourceId);
      if(!image)fail('Изображение изменилось. Откройте исходный PDF заново.');
@@ -151,7 +220,7 @@
     const run=info.runs.find(r=>r.sourceId===e.sourceId);if(!run||run.before!==e.before)fail('Исходный фрагмент PDF изменился. Откройте документ заново: замена не сохранена');if(typeof e.text!=='string'||e.text.length>4000||/[\r\n\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(e.text))fail('Замена PDF должна быть одной строкой до 4000 символов');
     const size=e.size??run.state.size;
     if(!Number.isFinite(size)||size<=0||size>10000)fail('Неверный размер текста');
-    let encoded=run.font.encode(e.text),advance=0,body;
+    const chosen=info.runs.find(r=>r.state.font===e.fontKey)||run;let encoded=e.fontKey==='@standard'?null:chosen.font.encode(e.text),advance=0,body;
     if(encoded){for(const glyph of encoded.glyphs)advance+=glyph.width*size/1000+run.state.char+(glyph.space?run.state.word:0);body='[<'+encoded.hex+'> '+numeric((advance-run.advance)*1000/size)+'] TJ';}
     else{
      if(!fallback){if(!loadFallback)fail('Для новых символов нужен встроенный шрифт');fallback=await loadFallback(doc);}
@@ -161,6 +230,7 @@
      advance=fallback.widthOfTextAtSize(e.text,size)+glyphCount*run.state.char;
      body=String(fallbackName)+' '+numeric(size)+' Tf ['+String(encoded)+' '+numeric((advance-run.advance)*1000/size)+'] TJ '+name(run.state.font)+' '+numeric(size)+' Tf';fallbacks++;
     }
+    if(chosen!==run&&encoded?.hex!==undefined)body=name(chosen.state.font)+' '+numeric(size)+' Tf '+body+' '+name(run.state.font)+' '+numeric(size)+' Tf';
     if(size!==run.state.size)body=name(run.state.font)+' '+numeric(size)+' Tf '+body+' '+name(run.state.font)+' '+numeric(run.state.size)+' Tf';
     if(e.dx||e.dy){
      const {ctm:m,tm:t,line:l,hscale:h,size:original}=run.state,det=m[0]*m[3]-m[1]*m[2];
