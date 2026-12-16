@@ -182,11 +182,11 @@
     else parts=op==='TJ'&&operands[0]?.kind==='array'?operands[0].value:operands;
     try{
      if(!active||textObjectUnsafe||state.size<=0||state.hscale<=0||!state.positionKnown||state.mode>=3||marked.some(Boolean))fail('Скрытый текст, маска или специальная разметка PDF пока не редактируются');
-     const font=fontCodec();let before='',advance=0;
+     const font=fontCodec();let before='',advance=0,visible=0;
      if(!parts.length||parts.some(p=>!['string','number'].includes(p.kind))||(op!=='TJ'&&(parts.length!==1||parts[0].kind!=='string')))fail('Неподдерживаемый текстовый оператор PDF');
-     for(const part of parts){if(part.kind==='number')advance-=part.value*state.size/1000;else{const decoded=font.decode(part.bytes);before+=decoded.text;for(const glyph of decoded.glyphs)advance+=glyph.width*state.size/1000+state.char+(glyph.space?state.word:0);}}
+     for(const part of parts){if(part.kind==='number')advance-=part.value*state.size/1000;else{const decoded=font.decode(part.bytes);before+=decoded.text;for(const glyph of decoded.glyphs)advance+=glyph.width*state.size/1000+state.char+(glyph.space?state.word:0);if(decoded.text)visible=advance;}}
      if(before.length>4000)fail('Слишком длинный фрагмент текста PDF');
-     const matrix=multiply(state.ctm,state.tm),corners=[[0,state.rise-state.size*.25],[advance*state.hscale,state.rise-state.size*.25],[advance*state.hscale,state.rise+state.size],[0,state.rise+state.size]].map(p=>point(matrix,...p));
+     const matrix=multiply(state.ctm,state.tm),corners=[[0,state.rise-state.size*.25],[visible*state.hscale,state.rise-state.size*.25],[visible*state.hscale,state.rise+state.size],[0,state.rise+state.size]].map(p=>point(matrix,...p));
      if(before.trim()){if(runs.length>=MAX_RUNS)fail('Слишком много текстовых фрагментов на странице');runs.push({sourceId:pageNumber+':'+start+':'+t.end+':'+digest,page:pageNumber,before,sourceFont:font.name,corners,start,end:t.end,prefix,advance,state:copy(state),font});}
      state.tm=multiply(state.tm,[1,0,0,1,advance*state.hscale,0]);
     }catch(error){unsupported.push(error.message);state.positionKnown=false;}
@@ -198,6 +198,31 @@
  async function open({bytes,PDFLib:P}){
   const doc=await P.PDFDocument.load(bytes.slice(),{updateMetadata:false});let cached=null;
   return{async inspectPage(page){if(cached?.page!==page)cached=await inspect(P,doc,page);return cached;},dispose(){cached=null;}};
+ }
+ function encodingFor(info,run,e){
+  const chosen=info.runs.find(r=>r.state.font===e.fontKey)||run;
+  if(e.fontKey==='@standard'&&e.text)return {chosen,encoded:null};
+  const exact=chosen.font.encode(e.text);
+  if(exact)return {chosen,encoded:exact};
+  const family=r=>r.sourceFont.replace(/^[A-Z]{6}\+/,'');
+  const tried=new Set([chosen.font]);
+  for(const alt of info.runs){
+   if(tried.has(alt.font)||!family(chosen)||family(alt)!==family(chosen))continue;
+   tried.add(alt.font);
+   const encoded=alt.font.encode(e.text);
+   if(encoded)return {chosen:alt,encoded};
+  }
+  const missing=Array.from(new Set([...e.text].filter(c=>!chosen.font.encode(c)))).slice(0,8).join(' ');
+  fail('В шрифте '+family(chosen)+' нет доступных символов «'+missing+'». Черновик сохранён в окне. Измените текст или выберите шрифт вручную.');
+ }
+ function editedCorners(info,run,e){
+  if(!e||!e.text)return run.corners;
+  const {state:s}=run,size=e.size??s.size,m=multiply(s.ctm,s.tm);
+  const {encoded}=encodingFor(info,run,e);
+  if(!encoded)return run.corners;
+  const w=encoded.glyphs.reduce((n,g)=>n+g.width*size/1000+s.char+(g.space?s.word:0),0)*s.hscale;
+  const low=s.rise-size*.25,high=s.rise+size;
+  return [[0,low],[w,low],[w,high],[0,high]].map(p=>point(m,...p));
  }
  async function apply({document:doc,edits,PDFLib:P,loadFallback}){
   const selected=new Map();for(const e of edits||[])if(['replace','image','grid'].includes(e.type))selected.set(e.sourceId,e);
@@ -235,7 +260,8 @@
     const run=info.runs.find(r=>r.sourceId===e.sourceId);if(!run||run.before!==e.before)fail('Исходный фрагмент PDF изменился. Откройте документ заново: замена не сохранена');if(typeof e.text!=='string'||e.text.length>4000||/[\r\n\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(e.text))fail('Замена PDF должна быть одной строкой до 4000 символов');
     const size=e.size??run.state.size;
     if(!Number.isFinite(size)||size<=0||size>10000)fail('Неверный размер текста');
-    const chosen=info.runs.find(r=>r.state.font===e.fontKey)||run;let encoded=e.fontKey==='@standard'?null:chosen.font.encode(e.text),advance=0,body;
+    const {chosen,encoded:initial}=encodingFor(info,run,e);
+    let encoded=initial,advance=0,body;
     if(encoded){for(const glyph of encoded.glyphs)advance+=glyph.width*size/1000+run.state.char+(glyph.space?run.state.word:0);body='[<'+encoded.hex+'> '+numeric((advance-run.advance)*1000/size)+'] TJ';}
     else{
      if(!fallback){if(!loadFallback)fail('Для новых символов нужен встроенный шрифт');fallback=await loadFallback(doc);}
@@ -262,5 +288,6 @@
   for(const {target,source}of prepared)target.node.set(P.PDFName.of('Contents'),doc.context.obj([doc.context.register(doc.context.flateStream(rawBytes(source)))]));
   return{replacements:selected.size,fallbacks};
  }
- const api={open,apply,inspect,tokenize,parseCMap,MAX_CONTENT,MAX_RUNS};root.MousePDFText=api;if(typeof module==='object'&&module.exports)module.exports=api;
+ const api={editedCorners,open,apply,inspect,tokenize,parseCMap,MAX_CONTENT,MAX_RUNS};root.MousePDFText=api;if(typeof module==='object'&&module.exports)module.exports=api;
 })(globalThis);
+

@@ -50,7 +50,9 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
  function stageText(){const run=pageInfo?.runs.find(r=>r.sourceId===selectedId);if(!run)return;replacement.value=replacement.value.replace(/[\r\n]+/g,' ');const entry={type:'replace',page:run.page,sourceId:run.sourceId,before:run.before,dx:edits.findLast(e=>e.sourceId===run.sourceId)?.dx||0,dy:edits.findLast(e=>e.sourceId===run.sourceId)?.dy||0,size:activeSize??run.state.size,text:replacement.value},next=new Map(pendingText);if(entry.text===appliedText(run)&&entry.size===(edits.findLast(e=>e.sourceId===run.sourceId)?.size??run.state.size))next.delete(run.sourceId);else next.set(run.sourceId,entry);new MousePDFEdits({edits:[...edits,...next.values()],rotations});pendingText.clear();for(const [id,value]of next)pendingText.set(id,value);changed(true);}
  replacement.oninput=()=>{try{stageText();hint.textContent='Правка сохранена в черновике окна. «Применить» обновит страницу; «Сохранить» запишет её в PDF.';}catch(error){hint.textContent=error.message;const run=pageInfo?.runs.find(r=>r.sourceId===selectedId);if(run)replacement.value=currentText(run);}};
  function selectRun(id,focus=false){selectedId=id;const run=pageInfo?.runs.find(r=>r.sourceId===id);choice.value=id;replacement.value=run?currentText(run):'';replacement.disabled=!run||applying;applyButton.disabled=!run||applying;for(const control of runLayer.children)control.setAttribute('aria-pressed',String(control.dataset.sourceId===id));if(run){hint.textContent='Изменяется исходный текст. Размер и положение сохраняются; строки не переносятся автоматически. Для отсутствующих символов используется DejaVu Sans.';if(focus)replacement.focus();}}
- function positionRuns(){runLayer.replaceChildren();if(!viewport||!pageInfo||pageInfo.page!==page)return;for(const run of pageInfo.runs){const corners=run.corners.map(p=>viewport.convertToViewportPoint(...p)),xs=corners.map(p=>p[0]),ys=corners.map(p=>p[1]),left=Math.min(...xs),top=Math.min(...ys),width=Math.max(...xs)-left,height=Math.max(...ys)-top;if(![left,top,width,height].every(Number.isFinite))continue;const button=document.createElement('button');button.type='button';button.className='document-pdf-run';button.dataset.sourceId=run.sourceId;button.setAttribute('aria-label','Изменить: '+currentText(run));button.setAttribute('aria-pressed',String(run.sourceId===selectedId));Object.assign(button.style,{left:left+'px',top:top+'px',width:Math.max(8,width)+'px',height:Math.max(8,height)+'px'});const prior=edits.findLast(e=>e.sourceId===run.sourceId),dx=prior?.dx||0,dy=prior?.dy||0;
+ function positionRuns(){runLayer.replaceChildren();if(!viewport||!pageInfo||pageInfo.page!==page)return;for(const run of pageInfo.runs){const saved=edits.findLast(e=>e.sourceId===run.sourceId);
+ if(saved?.type==='replace'&&saved.text==='')continue;
+ const corners=MousePDFText.editedCorners(pageInfo,run,saved).map(p=>viewport.convertToViewportPoint(...p)),xs=corners.map(p=>p[0]),ys=corners.map(p=>p[1]),left=Math.min(...xs),top=Math.min(...ys),width=Math.max(...xs)-left,height=Math.max(...ys)-top;if(![left,top,width,height].every(Number.isFinite))continue;const button=document.createElement('button');button.type='button';button.className='document-pdf-run';button.dataset.sourceId=run.sourceId;button.setAttribute('aria-label','Изменить: '+currentText(run));button.setAttribute('aria-pressed',String(run.sourceId===selectedId));Object.assign(button.style,{left:left+'px',top:top+'px',width:Math.max(8,width)+'px',height:Math.max(8,height)+'px'});const prior=edits.findLast(e=>e.sourceId===run.sourceId),dx=prior?.dx||0,dy=prior?.dy||0;
  const a=viewport.convertToViewportPoint(0,0),z=viewport.convertToViewportPoint(dx,dy),rect={left:left+z[0]-a[0],top:top+z[1]-a[1],width,height};
  button.style.left=rect.left+'px';button.style.top=rect.top+'px';
  let dragged=false;
@@ -62,7 +64,7 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
   button.onpointerup=f=>{
    button.onpointercancel();if(Math.hypot(f.clientX-e.clientX,f.clientY-e.clientY)<4)return;
    dragged=true;const end=point(f);
-   try{state.append({type:'replace',page,sourceId:run.sourceId,before:run.before,text:currentText(run),size:prior?.size||run.state.size,dx:dx+end[0]-origin[0],dy:dy+end[1]-origin[1]});changed();safeDraw()}catch(err){status(err.message)}
+   try{state.append({type:'replace',page,sourceId:run.sourceId,before:run.before,text:currentText(run),size:prior?.size||run.state.size,fontKey:prior?.fontKey,dx:dx+end[0]-origin[0],dy:dy+end[1]-origin[1]});changed();safeDraw()}catch(err){status(err.message)}
   };
  };
  button.dataset.w=width;button.dataset.h=height;button.onclick=e=>{if(!dragged&&tool==='edit')inline(run,rect,e)};button.ondblclick=e=>{if(!dragged&&tool==='select')inline(run,rect,e)};runLayer.append(button);}}
@@ -477,7 +479,8 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
   let first=blocks.findIndex(b=>b.id===run.sourceId),last=first;
   if(first<0||tool!=='edit')return {parts:[run],rect,value:currentText(run)};
   const borders=pageInfo.grid.map(g=>[viewport.convertToViewportPoint(...g.from),viewport.convertToViewportPoint(...g.to)]).filter(([a,b])=>Math.abs(a[0]-b[0])<1&&Math.min(a[1],b[1])<rect.top+rect.height/2&&Math.max(a[1],b[1])>rect.top+rect.height/2);
-  const join=(a,b)=>b.x-a.x-a.w<rect.height*.76&&b.x-a.x-a.w>-rect.height*.4&&!borders.some(([p])=>p[0]>a.x+a.w/2&&p[0]<b.x+b.w/2);
+  const face=b=>pageInfo.runs.find(r=>r.sourceId===b.id)?.sourceFont.replace(/^[A-Z]{6}\+/,'');
+  const join=(a,b)=>face(a)===face(b)&&b.x-a.x-a.w<rect.height*.76&&b.x-a.x-a.w>-rect.height*.4&&!borders.some(([p])=>p[0]>a.x+a.w/2&&p[0]<b.x+b.w/2);
   while(first>0&&join(blocks[first-1],blocks[first]))first--;
   while(last+1<blocks.length&&join(blocks[last],blocks[last+1]))last++;
   const group=blocks.slice(first,last+1),parts=group.map(b=>pageInfo.runs.find(r=>r.sourceId===b.id));
@@ -488,12 +491,21 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
   return {parts,value,rect:{...rect,left:group[0].x,width:group.at(-1).x+group.at(-1).w-group[0].x}};
  }
  function inline(run,rect,event){
-  if(applying||runLayer.querySelector('.inlineBox'))return;
+  if(applying){
+   const id=run.sourceId,x=event.clientX;
+   Promise.resolve(inFlight).then(()=>{
+    if(disposed||applying||page!==run.page||tool!=='edit')return;
+    const b=[...runLayer.querySelectorAll('[data-source-id]')].find(b=>b.dataset.sourceId===id);
+    if(b)inline(run,{left:parseFloat(b.style.left),top:parseFloat(b.style.top),width:+b.dataset.w,height:+b.dataset.h},{clientX:x});
+   });
+   return;
+  }
+  if(runLayer.querySelector('.inlineBox'))return;
   const group=layoutLine(run,rect);rect=group.rect;run=group.parts[0];imageChoice=null;selectRun(run.sourceId);
   const box=document.createElement('section'),input=document.createElement('input'),menu=document.createElement('div'),size=document.createElement('input'),fonts=document.createElement('select');
   box.className='inlineBox';box.style.left=rect.left+'px';box.style.top=rect.top+'px';menu.style[rect.top<42?'top':'bottom']='100%';
-  const prev=edits.findLast(e=>e.sourceId===run.sourceId),initial=group.value;
-  const unit=rect.height*.8/run.state.size,real=unit*(prev?.size||run.state.size)/scale;
+  const prev=pendingText.get(run.sourceId)||edits.findLast(e=>e.sourceId===run.sourceId),initial=group.value;
+  const unit=rect.height*.8/(prev?.size||run.state.size),real=unit*(prev?.size||run.state.size)/scale;
   const clean=n=>n.replace(/^[A-Z]{6}\+/,'');
   const seen=new Set();
   for(const r of [run,...pageInfo.runs]){
@@ -501,7 +513,7 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
    seen.add(name);fonts.add(new Option(name,r.state.font))
   }
   fonts.add(new Option('DejaVu Sans','@standard'));fonts.value=prev?.fontKey||run.state.font;
-  const originalKey=fonts.value;
+  const originalKey=fonts.value,priorPending=new Map(pendingText);
   input.value=initial;input.maxLength=4000;size.type='number';size.min=.1;size.max=512;size.step='any';size.value=+real.toFixed(2);const originalSize=size.value;
   size.title='Размер в пунктах';fonts.title='Шрифт строки';menu.append(fonts);
   function resize(){
@@ -516,11 +528,11 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
   }
   function update(){
    if(!size.value||!size.validity.valid)return;resize();
-   const next=new Map(pendingText);for(const r of group.parts)next.delete(r.sourceId);
+   const next=new Map(priorPending);
    if(input.value!==initial||size.value!==originalSize||fonts.value!==originalKey){
     
     for(const [i,r]of group.parts.entries()){
-     const old=edits.findLast(e=>e.sourceId===r.sourceId);
+     const old=priorPending.get(r.sourceId)||edits.findLast(e=>e.sourceId===r.sourceId);
      const same=input.value===initial&&size.value===originalSize&&fonts.value===originalKey,txt=same?currentText(r):i?'':input.value;
      const ratio=size.value===originalSize?1:+size.value/real;
      const key=fonts.value===originalKey?(old?.fontKey||r.state.font):fonts.value;
@@ -645,3 +657,4 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
  }
  return{navigateHistory,flushText,exportChanges,getView:()=>({page,scale,tool,selectedId}),getDraft:()=>({pdf:{...state.snapshot(),pictures:structuredClone(pictures),pending:structuredClone([...pendingText.values()])}}),dispose(){resetTranslation();strip.remove();translationCache.clear();pasteEvents.abort();thumbs.disconnect();observer.disconnect();clearTimeout(scrollTimer);clearTimeout(zoomTimer);host.classList.remove('pdfdesk');disposed=true;epoch++;renderTask?.cancel();renderedPage?.cleanup();void task.destroy();void inspectorPromise?.then(reader=>reader.dispose()).catch(()=>{});host.replaceChildren();}};
 };
+
