@@ -110,3 +110,13 @@ with sync_playwright() as pw:
  field.wait_for()
  p.locator('.document-pdf-scroll').click(position={'x':10,'y':10})
  assert p.locator('.inlineBox,[data-source-id][aria-pressed=true]').count()==0
+
+ for i,value in enumerate(['ИВАНОВ АЛЕКСАНДР ПЕТРОВИЧ','ИВАНОВ ЛЕВ ПЕТРОВИЧ']):
+  run=p.locator('[data-source-id]').first
+  run.click(position={'x':int(run.bounding_box()['width'])-3,'y':6})
+  assert field.input_value()==['ИВАНОВ ОЛЕГ ПЕТРОВИЧ','ИВАНОВ АЛЕКСАНДР ПЕТРОВИЧ'][i]
+  field.fill(value)
+  assert p.evaluate("""async()=>{const d=await PDFLib.PDFDocument.load((await ed.exportChanges()).bytes);return (await MousePDFText.inspect(PDFLib,d,1)).runs.map(r=>[r.before,r.sourceFont])}""")==[[value,'ArialMT']]
+  if i==0:
+   p.evaluate("""async()=>{const bytes=(await ed.exportChanges()).bytes;ed.dispose();window.ed=await createMousePDFEditor({host:document.querySelector('.document-editor-host'),document:{bytes},status:console.log,onChange:()=>{}})}""")
+   p.locator('nav [data-pdf-tool=edit]').click()

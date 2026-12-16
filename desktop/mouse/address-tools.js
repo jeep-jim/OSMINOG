@@ -31,6 +31,14 @@
   async function choose(index){const row=rows[index],current=owner;if(!row||!current)return;close();if(row.kind==='open')await activateTab({desk:row.desk,id:row.id});else await navigate(current.getTab()?.id,row.url);}
   function render(){
    if(!source||!owner)return;iconObserver?.disconnect();const desktops=['darwin','win32','linux'].includes(N.platform)&&root.MouseLocale?.roomName?{...source.desktops,items:(source.desktops?.items||[]).map(room=>({...room,name:root.MouseLocale.roomName(room,{platform:N.platform,locale:model.locale})}))}:source.desktops;rows=entries(desktops,source.history,filter.value);active=-1;list.replaceChildren();const serial=generation;
+   const tab=owner.getTab();
+   if(!model.privateMode&&N.sitePermissions&&/^https:\/\//i.test(tab?.url||'')){
+    const permission=make('button','mouse-address-more',tr('Разрешения сайта','Site permissions')+' · '+new URL(tab.url).host);
+    permission.type='button';
+    const target={id:tab.id,url:tab.url};
+    permission.onclick=()=>{if(serial!==generation)return;close();void run(()=>N.sitePermissions(target))};
+    list.append(permission);
+   }
    iconObserver=new IntersectionObserver(changes=>{for(const change of changes)if(change.isIntersecting){const img=change.target;iconObserver.unobserve(img);const row=rows[Number(img.dataset.index)];if(!row)continue;void (row.kind==='open'?N.favicon(row.id):N.library('icon',{kind:'history',url:row.url})).then(value=>{if(serial===generation&&img.isConnected&&isOpen()&&/^data:image\//.test(value||''))img.src=value;}).catch(()=>{});}},{root:list,rootMargin:'40px'});
    let section='';for(const [index,row]of rows.slice(0,limit).entries()){
     const group=row.kind==='open'?'desk:'+row.desk:'history';
