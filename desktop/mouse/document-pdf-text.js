@@ -213,7 +213,7 @@
    if(encoded)return {chosen:alt,encoded};
   }
   const missing=Array.from(new Set([...e.text].filter(c=>!chosen.font.encode(c)))).slice(0,8).join(' ');
-  fail('В шрифте '+family(chosen)+' нет доступных символов «'+missing+'». Черновик сохранён в окне. Измените текст или выберите шрифт вручную.');
+  fail('Шрифт '+family(chosen)+' не содержит доступных символов «'+missing+'». Черновик сохранён в окне. Измените текст или выберите шрифт вручную.');
  }
  function editedCorners(info,run,e){
   if(!e||!e.text)return run.corners;
