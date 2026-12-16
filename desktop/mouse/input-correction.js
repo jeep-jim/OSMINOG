@@ -15,6 +15,7 @@ function createMouseInputCorrectionTools(){
   en:new Set(('a about after again all also am an and any are as at back be because been before better between both browser but by can change check click code color come consent control could day did different do does doing done down each easy end english even every example file find first for form from get give go good got great had has have he hello help her here him his home how i if in input into is it its just keep keyboard know language last layout left let like link list little local long look made make many may me mean message might more most move much my name need never new next no normal not now of off ok old on once one only open or other our out over own page part people please point quick really right russian said same save say screen search second see select send set she should show site so some something state still stop such system take test text than that the their them then there these they thing think this those through time to today too try two type typed under until up use used user using value very want was way we well were what when where which while who why will window with word work world would write wrong yes yet you your').split(/\s+/)),
   ru:new Set(('а без более больше браузер будет будем будете будут будь быть в вам вами вас ваш ваша ваши ваше ввести ввода ввод время все всего всех вся вы где да даже два две день для до добрый его если есть ещё ее её же за зачем здесь здравствуйте знать и из или имя им их как какой какая какие когда конечно кто куда ладно ли лишь лучше любой люди меня мир мне много можно мой моя мы на надо назад нам нас наш наша наши не него нет них но новая новые новый нужно ну о об один одна окно он она они оно опять от очень первый перед по под пожалуйста пока полное полный после потом потому почему привет при пример примера примере примеры просто пусть раз работы работать работает раскладка раскладки раскладке русский русского с сам самый сейчас себе сегодня свой сделать слово слова снова со сообщение сообщения спасибо строка строку там такая такие такой также так теперь тебе тебя текст текста тексте тексты текстом текста то того тоже только том тот три тут ты у уже узнать управления хорошо хочу чем через что чтобы эта эти это этого этой этот я язык языка языки явный верной верный неверной неверный демонстрация демонстрации пользователь пользователя пользователю пользователей проверка проверки проверить приветствие попробуйте правка исправить исправление интерфейс интерфейса настройки настройка кнопку кнопка нажатие открыть закрыть сохранить страница страницы светлая светлый тёмная тёмный темная темный температура темы тему тема').split(/\s+/))
  };
+ for(const word of 'самом деле понял поняла когда уже напиши сделай смотри сейчас сегодня нужно надо хочу хотел просто почему написал пишу клавиатуре опять помоги работает раскладка раскладку переключить включить включи отключи исправь давай бро жду проверь отправь покажи где открыто открой сколько стоит машину приветствую пожалуйста приветик здравствуй завтра хорошо'.split(' '))words.ru.add(word);
  const letters={en:/[a-z]+/g,ru:/[а-яё]+/g};
  function convert(text,from,to){
   if(typeof text!=='string'||!maps[from]||!maps[to])return null;
@@ -214,7 +215,34 @@ function createMouseInputCorrectionTools(){
    if(start>lineStart){const gap=snapshot.text.slice(start,caret).search(/\s/);if(gap<0)return;start+=gap+1;}
    while(start<caret&&/\s/.test(snapshot.text[start]))start++;
    if(start===0&&/[a-zа-яё]/i.test(snapshot.before||''))return;
-   const proposal=detect(snapshot.text.slice(start,caret))||(anchored&&previous?.target===target?continuation(previous,snapshot,start,caret):null);if(!proposal)return;
+   const line=snapshot.text.slice(start,caret);
+   let proposal=detect(line);
+   if(anchored&&!proposal){
+    // Long consonant runs across several words are a layout warning even
+    // outside the short vocabulary. Never apply a guess automatically.
+    const run=line.match(/[a-z][a-z\[\];',. \u00a0]+$/i)?.[0];
+    if(run&&run.length>=17&&/^[a-z]/i.test(run)&&!/(?:https?:|www\.|@|:\/\/|[={}<>_])/i.test(line)){
+     const parts=run.toLowerCase().split(/\s+/).filter(Boolean);
+     if(parts.length>=3&&!parts.some(w=>words.en.has(w))&&parts.filter(w=>/[bcdfghjklmnpqrstvwxyz]{5}/.test(w)).length>=2){
+      const warning=candidate(run);
+      if(warning){start=caret-run.length;proposal=warning.proposal;}
+     }
+    }
+   }
+   if(anchored&&!proposal){
+    // Only the final run in a different layout is eligible. Preserve the prefix.
+    const suffix=line.match(/(?:^|[а-яё][\s:!?.,—–-]+)([a-z][a-z\[\];',.\/\x60 \u00a0-]*)$/i);
+    if(suffix&&suffix[1].length<line.length){
+     const offset=caret-suffix[1].length;
+     const part=detect(suffix[1]);
+     if(part){start=offset;proposal=part;}
+    }
+    if(!proposal&&previous?.target===target&&previous.start>=start){
+     proposal=continuation(previous,snapshot,previous.start,caret);
+     if(proposal)start=previous.start;
+    }
+   }
+   if(!proposal)return;
    if(anchored&&dismissed.get(target)===proposal.original.trim().replace(/\s+/g,' '))return;
    offer(target,snapshot,start,caret,proposal);
   }
