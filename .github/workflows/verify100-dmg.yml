@@ -17,9 +17,9 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 49694435216
+          run-id: 49696085156
           name: mouse100-mac-arm64
-      - run: echo "ce7d552e2f20eda3fb4e0a74c853738b98d8795b17bbf8e5c5e027a7b75533ab  Mouse-Browser-6.0.100-mac-arm64.dmg" | shasum -a 256 -c -
+      - run: echo "10d69072018ef3acaffe09252185e712e36cdb8c69fe75aac5e325e74da7c565  Mouse-Browser-6.0.100-mac-arm64.dmg" | shasum -a 256 -c -
       - run: python -m pip install playwright==1.56.0
       - name: Fresh install and restart using clean profile
         run: |
