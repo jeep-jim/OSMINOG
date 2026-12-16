@@ -1,0 +1,45 @@
+name: Verify clean Mouse 103 from pinned DMG
+on:
+  push:
+    branches: [mouse/verify103-mac]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49755780127
+          name: mouse103-mac-arm64
+      - run: echo "8cc8e62d4eea730f2794d50742be7dfe60ba33486ab51ed7ee27eaadf45db160  Mouse-Browser-6.0.103-mac-arm64.dmg" | shasum -a 256 -c -
+      - run: python -m pip install playwright==1.56.0
+      - name: Fresh install and restart using clean profile
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/mount"
+          hdiutil attach Mouse-Browser-6.0.103-mac-arm64.dmg -readonly -nobrowse -mountpoint "$RUNNER_TEMP/mount"
+          trap 'hdiutil detach "$RUNNER_TEMP/mount"' EXIT
+          ditto "$RUNNER_TEMP/mount/Mouse Browser.app" "$RUNNER_TEMP/Mouse Browser.app"
+          app="$RUNNER_TEMP/Mouse Browser.app"
+          codesign --verify --strict --deep "$app"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" = '6.0.103'
+          python tools/start6103.py "$app/Contents/MacOS/Mouse Browser"
+
+      - name: Verify update button and installed profile from 6.0.102
+        run: |
+          set -euo pipefail
+          python3 -B tools/check103-upgrade.py
+          dmg="$PWD/Mouse-Browser-6.0.103-mac-arm64.dmg"
+          mkdir "$RUNNER_TEMP/proof102"
+          cd "$RUNNER_TEMP/proof102"
+          python3 "$GITHUB_WORKSPACE/tools/mouse699-from102-update-button.py" "$dmg" --from-version 6.0.102
+          python3 "$GITHUB_WORKSPACE/tools/mouse699-from102-upgrade.py" "$dmg" --from-version 6.0.102
+          python3 "$GITHUB_WORKSPACE/tools/mouse699-from102-upgrade-evidence.py" --directory "$PWD" --platform darwin --previous 6.0.102 --package "$dmg" --output "$PWD/upgrade-acceptance.json"
