@@ -1,6 +1,5 @@
 'use strict';
-// Documents are ordinary pane tabs. This release deliberately exposes viewing
-// only; the native DocumentService independently rejects all draft/save calls.
+// Editing is enabled only for PDFs approved by DocumentService.
 globalThis.createMouseDocumentsUI=({N,active,activate,status:browserStatus})=>{
  const records=new Map();let busy=0,transactionHeld=false,syncing=Promise.resolve();
  const button=document.createElement('button');button.id='documents-button';button.type='button';button.title='Открыть документ в окне · '+(N.platform==='win32'?'Ctrl+O':'⌘O');button.setAttribute('aria-label',button.title);button.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 2h8l4 4v16H6zM14 2v5h4M9 11h6M9 15h6M9 18h4"/></svg>';button.append(document.createTextNode(' Открыть документ…'));document.querySelector('#settings-document-actions').append(button);
@@ -9,12 +8,18 @@ globalThis.createMouseDocumentsUI=({N,active,activate,status:browserStatus})=>{
  const safe=(fn,r)=>Promise.resolve().then(fn).catch(error=>{if(!r||records.get(r.id)===r)status(r,error.message);});
  function draw(){
   const locked=blocked();button.disabled=locked;
-  for(const r of records.values())if(r.node){const waiting=locked||!!r.loading;if(r.node.getAttribute('aria-busy')!==String(waiting))r.node.setAttribute('aria-busy',String(waiting));r.host.inert=waiting;r.node.querySelector('.document-open').disabled=waiting;const name=r.node.querySelector('.document-name');if(name.textContent!==r.name)name.textContent=name.title=r.name;}
+  for(const r of records.values())if(r.node){const waiting=locked||!!r.loading;
+   if(r.save){r.save.disabled=waiting;r.save.textContent=r.dirty?'Сохранить •':'Сохранить';}if(r.node.getAttribute('aria-busy')!==String(waiting))r.node.setAttribute('aria-busy',String(waiting));r.host.inert=waiting;r.node.querySelector('.document-open').disabled=waiting;const name=r.node.querySelector('.document-name');if(name.textContent!==r.name)name.textContent=name.title=r.name;}
  }
  function record(info){let r=records.get(info.id);if(!r){r={...info,editor:null,node:null,host:null,loading:null,loadedRevision:null,token:0,visible:false,view:null,suspendTimer:0};records.set(r.id,r);}return r;}
  function makePane(r){
   if(r.node)return r.node;const node=document.createElement('section');node.className='document-pane';node.dataset.documentId=r.id;node.dataset.kind=r.kind;node.dataset.readOnly='true';node.setAttribute('aria-label','Просмотр документа '+r.name);
   node.innerHTML='<header class="document-heading"><span class="document-product-icon" aria-hidden="true">▤</span><div class="document-heading-title"><strong class="document-name"></strong><small class="document-format"></small></div><button class="document-open" type="button">Открыть…</button></header><div class="document-notice" role="status"></div><main class="document-editor-host"></main><footer class="document-footer"><span>Только просмотр</span><span>'+(N.platform==='win32'?'На этом компьютере':'На этом Mac')+'</span></footer>';
+  if(r.kind==='pdf'){
+   r.save=document.createElement('button');r.save.type='button';r.save.textContent='Сохранить';
+   r.save.onclick=()=>void save(r.id);node.querySelector('.document-open').before(r.save);
+   node.dataset.readOnly='false';node.querySelector('.document-footer span').textContent='PDF · Редактирование';
+  }
   r.node=node;r.host=node.querySelector('.document-editor-host');node.querySelector('.document-format').textContent=({pdf:'PDF',docx:'Word · DOCX',xlsx:'Excel · XLSX',text:'Текст · UTF-8',image:'Изображение'})[r.kind]||'Документ';node.querySelector('.document-open').onclick=()=>void safe(openFile,r);draw();return node;
  }
  function rememberView(r){if(r.editor?.getView)r.view=r.editor.getView();}
@@ -26,18 +31,18 @@ globalThis.createMouseDocumentsUI=({N,active,activate,status:browserStatus})=>{
   if(records.get(r.id)!==r)throw Error('Документ закрыт');makePane(r);rememberView(r);disposeEditor(r);const token=r.token;
   const work=(async()=>{
    const data=await N.documents('read',{id:r.id});if(records.get(r.id)!==r||token!==r.token)throw Error('Документ закрыт');status(r,'Открываю '+data.name+'…');let editor;
-   const options={host:r.host,document:{...data,view:r.view},readOnly:true,status:message=>status(r,message)};
+   const options={host:r.host,document:{...data,view:r.view},readOnly:data.kind!=='pdf'||data.readOnly===true,onChange:()=>draft(r),status:message=>status(r,message)};
    if(data.kind==='pdf')editor=await createMousePDFEditor(options);
    else if(data.kind==='docx'){editor=await createMouseWordEditor(options);status(r,'Word · Только просмотр');}
    else if(data.kind==='xlsx'){editor=await createMouseSheetEditor(options);status(r,'Excel · Только просмотр');}
-   else if(N.platform==='darwin'&&data.kind==='image')editor=createMouseDocumentImage(options);
+   else if(['darwin','win32'].includes(N.platform)&&data.kind==='image')editor=createMouseDocumentImage(options);
    else{const field=document.createElement('textarea');field.className='document-text';field.spellcheck=false;field.readOnly=true;field.setAttribute('aria-readonly','true');field.setAttribute('aria-label',data.name);field.value=new TextDecoder('utf-8',{fatal:true}).decode(data.bytes);r.host.append(field);editor={getView:()=>({top:field.scrollTop,left:field.scrollLeft,start:field.selectionStart,end:field.selectionEnd}),dispose:()=>field.remove()};if(r.view){field.scrollTop=r.view.top||0;field.scrollLeft=r.view.left||0;field.setSelectionRange(r.view.start||0,r.view.end||0);}status(r,'Текстовый документ · UTF-8 · Только просмотр');}
    if(records.get(r.id)!==r||token!==r.token){editor?.dispose();throw Error('Документ закрыт');}
    r.editor=editor;r.loadedRevision=data.revision;r.revision=data.revision;return editor;
   })();r.loading=work;draw();try{return await work;}finally{if(r.loading===work)r.loading=null;draw();}
  }
  function suspendLater(r){
-  if(r.suspendTimer||r.visible||!r.editor&&!r.loading)return;
+  if(r.dirty||r.writing||r.suspendTimer||r.visible||!r.editor&&!r.loading)return;
   r.suspendTimer=setTimeout(()=>{r.suspendTimer=0;if(r.visible||blocked())return;rememberView(r);disposeEditor(r);},1200);
  }
  function mount(slots){
@@ -54,7 +59,7 @@ globalThis.createMouseDocumentsUI=({N,active,activate,status:browserStatus})=>{
  async function openFile({check=async()=>true,ticket,context}={}){
   if(blocked())return;busy++;draw();try{if(!await check())return;document.querySelector('#settings-dialog[open]')?.close();const info=await N.documents('open',ticket?{homeShell:{ticket}}:undefined);if(!info||!await check())return;const r=record(info);Object.assign(r,info);const accepted=await activate(info.id,context);if(accepted===false||!await check()||ticket&&active()!==info.id)return;await ensureEditor(r);if(!await check()||ticket&&active()!==info.id||records.get(info.id)!==r)return;return info;}finally{busy--;draw();}
  }
- if(N.platform==='darwin'&&N.dropDocuments&&N.onDocumentsOpened){
+ if(['darwin','win32'].includes(N.platform)&&N.dropDocuments&&N.onDocumentsOpened){
   const accepts=event=>event.isTrusted&&!event.defaultPrevented&&!(event.composedPath?.()||[event.target]).some(node=>node?.isContentEditable||node?.matches?.('input[type="file"],[data-native-file-drop="ignore"]'));
   window.addEventListener('dragover',event=>{if(accepts(event)&&Array.from(event.dataTransfer?.types||[]).includes('Files')){event.preventDefault();event.dataTransfer.dropEffect=blocked()?'none':'copy';}});
   window.addEventListener('drop',event=>{if(!accepts(event))return;const files=Array.from(event.dataTransfer?.files||[]);if(!files.length)return;event.preventDefault();if(blocked()){browserStatus('Дождитесь завершения действия с документом');return;}void safe(()=>N.dropDocuments(files));});
@@ -64,10 +69,37 @@ globalThis.createMouseDocumentsUI=({N,active,activate,status:browserStatus})=>{
    const accepted=await activate(info.id,{desktopId:value.desktopId,private:value.private});if(accepted===false||records.get(info.id)!==r)return;await ensureEditor(r);
   }));
  }
- async function exportDocument(){throw Error('Документы открываются только для просмотра');}
- async function save(){browserStatus('Документ открыт только для просмотра');return false;}
+ function draft(r){
+  if(!r.editor||r.kind!=='pdf')return;
+  r.dirty=true;draw();
+  const send=async()=>{do{
+   r.again=false;
+   await N.documents('draft',{id:r.id,expectedRevision:r.loadedRevision,draft:r.editor.getDraft()});
+  }while(r.again);};
+  if(r.writing){r.again=true;return;}
+  r.draftError=null;
+  r.writing=send().catch(e=>{r.draftError=e;status(r,e.message);}).finally(()=>{r.writing=null;});
+ }
+ async function exportDocument(id){
+  const r=records.get(id);
+  if(r?.kind!=='pdf')throw Error('Только для просмотра');
+  await r.writing;if(r.draftError)throw r.draftError;
+  return (await ensureEditor(r)).exportChanges();
+ }
+ async function save(id=active()){
+  if(typeof id!=='string')id=active();
+  const r=records.get(id);if(blocked()||r?.kind!=='pdf')return false;
+  busy++;draw();
+  try{
+   const expectedRevision=r.revision,payload=await exportDocument(id);
+   const saved=await N.documents('save',{id,expectedRevision,...payload});
+   if(!saved.saved)return false;
+   rememberView(r);disposeEditor(r);Object.assign(r,saved);
+   if(r.visible)await ensureEditor(r);status(r,'PDF сохранён · '+r.name);return true;
+  }catch(e){status(r,e.message);return false;}finally{busy--;draw();}
+ }
  async function closeDocument(id=active()){if(blocked()||!id)return false;const result=await N.browser('close',{id});return!result?.cancelled;}
- async function flush(){await syncing;}
+ async function flush(){await syncing;for(const r of records.values()){await r.writing;if(r.draftError)throw r.draftError;}}
  button.onclick=()=>void safe(openFile);N.onDocuments?.(state=>void safe(()=>sync(state)));document.addEventListener('keydown',event=>{if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='s'&&active()){event.preventDefault();void save();}});
  globalThis.MouseDocumentsTransaction=held=>{transactionHeld=held===true;draw();if(!transactionHeld)for(const r of records.values()){if(r.visible&&(!r.editor||r.loadedRevision!==r.revision))void safe(()=>ensureEditor(r),r);suspendLater(r);}return true;};
  globalThis.MouseExportDocument=exportDocument;globalThis.MouseFlushDocuments=flush;void sync().catch(()=>{});
