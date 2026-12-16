@@ -65,7 +65,7 @@
  async function inspect(P,doc,pageNumber){
   const target=doc.getPage(pageNumber-1),context=doc.context,N=P.PDFName.of,resources=target.node.Resources(),fonts=resources?.lookup(N('Font')),contents=target.node.Contents(),streams=contents instanceof P.PDFArray?contents.asArray():contents?[contents]:[];
   let source='';for(const ref of streams){const data=decodedStream(P,context.lookup(ref));if(source.length+data.length>MAX_CONTENT)fail('Страница слишком велика для редактирования текста');source+=binary(data)+'\n';}
-  const digest=hex(new Uint8Array(await root.crypto.subtle.digest('SHA-256',rawBytes(source)))),tokens=tokenize(source),runs=[],unsupported=[];let operands=[],active=false,textObjectUnsafe=false,textObjectStart=0,marked=[],stack=[],state={ctm:identity(),tm:identity(),line:identity(),font:'',size:0,char:0,word:0,hscale:1,rise:0,leading:0,mode:0,positionKnown:true},fontCache=new Map();
+  const digest=hex(new Uint8Array(await root.crypto.subtle.digest('SHA-256',rawBytes(source)))),tokens=tokenize(source),images=[],runs=[],unsupported=[];let operands=[],active=false,textObjectUnsafe=false,textObjectStart=0,marked=[],stack=[],state={ctm:identity(),tm:identity(),line:identity(),font:'',size:0,char:0,word:0,hscale:1,rise:0,leading:0,mode:0,positionKnown:true},fontCache=new Map();
   const copy=s=>({...s,ctm:[...s.ctm],tm:[...s.tm],line:[...s.line]});
   const nextLine=(x,y)=>{state.line=multiply(state.line,[1,0,0,1,x,y]);state.tm=[...state.line];state.positionKnown=true;};
   const fontCodec=()=>{if(!fontCache.has(state.font)){try{const font=fonts?.lookup(N(state.font));if(!(font instanceof P.PDFDict))fail('Шрифт фрагмента не найден');fontCache.set(state.font,codec(P,context,font));}catch(error){fontCache.set(state.font,error);}}const item=fontCache.get(state.font);if(item instanceof Error)throw item;return item;};
@@ -76,6 +76,17 @@
    if(op==='q'){if(stack.length>=64)fail('Слишком глубокое состояние PDF');stack.push(copy(state));}
    else if(op==='Q'){if(!stack.length)fail('Неверное состояние PDF');state=stack.pop();}
    else if(op==='cm'){if(!numbers(6))fail('Неверная матрица PDF');state.ctm=multiply(state.ctm,values);}
+   else if(op==='Do'&&!active&&operands.length===1&&operands[0].kind==='name'){
+    const x=resources?.lookup(N('XObject'))?.lookup(N(values[0]));
+    if(x?.dict?.lookup(N('Subtype'))===N('Image')){
+     const [a,b,c,d]=state.ctm,det=a*d-b*c;
+     if(Number.isFinite(det)&&Math.abs(det)>1e-8){
+      if(images.length>=1000)fail('Слишком много изображений');
+      images.push({page:pageNumber,sourceId:pageNumber+':'+start+':'+t.end+':'+digest,start,end:t.end,
+       matrix:[...state.ctm],corners:[[0,0],[1,0],[1,1],[0,1]].map(([x,y])=>point(state.ctm,x,y))});
+     }
+    }
+   }
    else if(op==='BT'){if(active)fail('Вложенный текстовый блок PDF');active=true;textObjectUnsafe=false;textObjectStart=runs.length;state.tm=state.line=identity();state.positionKnown=true;}
    else if(op==='ET')active=false;
    else if(op==='Tf'){if(operands.length!==2||operands[0].kind!=='name'||operands[1].kind!=='number')fail('Неверный шрифт PDF');state.font=values[0];state.size=values[1];}
@@ -105,18 +116,39 @@
    }
    operands=[];
   }
-  return{page:pageNumber,source,runs,unsupported:[...new Set(unsupported)],hasForms:tokens.some(t=>t.kind==='operator'&&t.value==='Do')};
+  return{page:pageNumber,source,images,runs,unsupported:[...new Set(unsupported)],hasForms:tokens.some(t=>t.kind==='operator'&&t.value==='Do')};
  }
  async function open({bytes,PDFLib:P}){
   const doc=await P.PDFDocument.load(bytes.slice(),{updateMetadata:false});let cached=null;
   return{async inspectPage(page){if(cached?.page!==page)cached=await inspect(P,doc,page);return cached;},dispose(){cached=null;}};
  }
  async function apply({document:doc,edits,PDFLib:P,loadFallback}){
-  const selected=new Map();for(const e of edits||[])if(e.type==='replace')selected.set(e.sourceId,e);
+  const selected=new Map();for(const e of edits||[])if(['replace','image'].includes(e.type))selected.set(e.sourceId,e);
   if(!selected.size)return{replacements:0,fallbacks:0};const pages=new Map();for(const e of selected.values()){if(!pages.has(e.page))pages.set(e.page,[]);pages.get(e.page).push(e);}
   let fallback=null,fallbacks=0;const prepared=[];
   for(const [pageNumber,changes]of pages){const info=await inspect(P,doc,pageNumber),patches=[],target=doc.getPage(pageNumber-1);let fallbackName;
-   for(const e of changes){const run=info.runs.find(r=>r.sourceId===e.sourceId);if(!run||run.before!==e.before)fail('Исходный фрагмент PDF изменился. Откройте документ заново: замена не сохранена');if(typeof e.text!=='string'||e.text.length>4000||/[\r\n\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(e.text))fail('Замена PDF должна быть одной строкой до 4000 символов');
+   for(const e of changes){
+    if(e.type==='image'){
+     const image=info.images.find(x=>x.sourceId===e.sourceId);
+     if(!image)fail('Изображение изменилось. Откройте исходный PDF заново.');
+     let body='';
+     if(!e.remove){
+      const [a,b,c,d]=image.matrix,det=a*d-b*c;
+      const u=(d*e.dx-c*e.dy)/det,v=(a*e.dy-b*e.dx)/det;
+      let draw=info.source.slice(image.start,image.end);
+      if(e.png){
+       const png=await doc.embedPng(e.png);
+       const N=P.PDFName.of,rs=target.node.Resources().clone(doc.context);
+       const dict=rs.lookup(N('XObject')).clone(doc.context);
+       const key=dict.uniqueKey('MouseImage');
+       dict.set(key,png.ref);rs.set(N('XObject'),dict);target.node.set(N('Resources'),rs);
+       draw=key.toString()+' Do';
+      }
+      body='q 1 0 0 1 '+numeric(u)+' '+numeric(v)+' cm '+draw+' Q';
+     }
+     patches.push({start:image.start,end:image.end,text:body});continue;
+    }
+    const run=info.runs.find(r=>r.sourceId===e.sourceId);if(!run||run.before!==e.before)fail('Исходный фрагмент PDF изменился. Откройте документ заново: замена не сохранена');if(typeof e.text!=='string'||e.text.length>4000||/[\r\n\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(e.text))fail('Замена PDF должна быть одной строкой до 4000 символов');
     let encoded=run.font.encode(e.text),advance=0,body;
     if(encoded){for(const glyph of encoded.glyphs)advance+=glyph.width*run.state.size/1000+run.state.char+(glyph.space?run.state.word:0);body='[<'+encoded.hex+'> '+numeric((advance-run.advance)*1000/run.state.size)+'] TJ';}
     else{
