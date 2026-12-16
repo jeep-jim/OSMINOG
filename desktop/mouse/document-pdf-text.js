@@ -118,6 +118,13 @@
        const pts=pathOps.filter(o=>o.op!=='h').map(o=>o.v),axis=k=>pts.map(v=>v[k]),x=Math.min(...axis(0)),y=Math.min(...axis(1)),w=Math.max(...axis(0))-x,h=Math.max(...axis(1))-y;
        if(Math.min(w,h)<2&&Math.max(w,h)>12){if(w>h)add([x,y+h/2],[x+w,y+h/2]);else add([x+w/2,y],[x+w/2,y+h])}
       }
+      if(pathOps.length>2&&op==='S'&&a.op==='m'&&pathOps.every(o=>['m','l'].includes(o.op)&&o.v.length===2&&o.m===a.m)){
+       for(let j=1;j<pathOps.length;j++){
+        const seg=pathOps[j];if(seg.op!=='l')continue;
+        const old=grid.length;add(pathOps[j-1].v,seg.v);
+        if(grid.length>old)Object.assign(grid.at(-1),{sourceId:pageNumber+':'+seg.start+':'+seg.end+':'+digest,start:seg.start,end:seg.end,substitute:seg.v.map(numeric).join(' ')+' m'});
+       }
+      }
       if(pathOps.length===2&&a.op==='m'&&b.op==='l'&&a.m===b.m&&a.v.length===2&&b.v.length===2&&['S','s'].includes(op))add(a.v,b.v);
       if((pathOps.length===1||pathOps.length===2&&b.op==='h')&&a.op==='re'&&a.v.length===4){
        const [x,y,w,h]=a.v,pts=[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
@@ -193,7 +200,7 @@
     if(e.type==='grid'){
      const line=info.grid.find(x=>x.sourceId===e.sourceId);if(!line)fail('Линия изменилась');
      let patch=patches.find(p=>p.start===line.start);
-     if(!patch){patch={start:line.start,end:line.end,text:'',edges:line.edges?.slice()};patches.push(patch)}
+     if(!patch){patch={start:line.start,end:line.end,text:line.substitute||'',edges:line.edges?.slice()};patches.push(patch)}
      if(patch.edges){patch.edges[line.side]='';patch.text=patch.edges.filter(Boolean).join(' ')+' S'}
      continue;
     }

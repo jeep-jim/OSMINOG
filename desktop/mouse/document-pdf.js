@@ -18,7 +18,11 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
  const past=[],future=[];
  function captureEdit(){return {page,edits:edits.slice(),rotations:{...rotations},pictures:pictures.map(p=>({...p}))}}
  function changed(staging=false){
-  if(!staging){past.push(lastEdit);future.length=0;lastEdit=captureEdit()}
+  if(!staging){
+   const keys=new Set();
+   for(let i=edits.length-1;i>=0;i--){const id=edits[i].sourceId;if(!id)continue;if(keys.has(id))edits.splice(i,1);else keys.add(id)}
+   state.characters=edits.reduce((n,e)=>n+(e.text?.length||0)+(e.before?.length||0),0);
+   past.push(lastEdit);future.length=0;lastEdit=captureEdit()}
   onChange();undo.disabled=!past.length&&!pendingText.size;
  }
  async function navigateHistory(redo){
@@ -30,6 +34,7 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
   const restore=from.pop(),next=new MousePDFEdits(restore);
   to.push(captureEdit());page=restore.page;
   edits.splice(0,edits.length,...next.edits);state.points=next.points;state.characters=next.characters;state.history.length=0;
+  if(page!==slots.find(s=>s.contains(sheet))?.n)scroll.scrollTop=slots[page-1].offsetTop-deck.offsetTop;
   for(const k of Object.keys(rotations))delete rotations[k];Object.assign(rotations,next.rotations);
   pictures.splice(0,pictures.length,...restore.pictures.map(p=>({...p})));lastEdit=captureEdit();selectedId='';imageChoice=null;undo.disabled=!past.length;onChange();safeDraw()
  }
@@ -126,8 +131,12 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
    b.onpointerdown=e=>{
     if(e.button!==0)return;
     choose();b.setPointerCapture(e.pointerId);const start=point(e);
-    b.onpointermove=ev=>{b.style.transform='translate('+(ev.clientX-e.clientX)+'px,'+(ev.clientY-e.clientY)+'px)';};
-    b.onpointercancel=()=>{b.style.transform='';b.onpointermove=b.onpointerup=null;};
+    const ghost=document.createElement('canvas'),w=b.offsetWidth,h=b.offsetHeight,ratio=base.width/viewport.width;
+    ghost.width=Math.min(2000,w*ratio);ghost.height=Math.min(2000,h*ratio);
+    ghost.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.84';
+    ghost.getContext('2d').drawImage(base,left*ratio,top*ratio,w*ratio,h*ratio,0,0,ghost.width,ghost.height);
+    b.onpointermove=ev=>{if(!ghost.isConnected)b.append(ghost);b.style.transform='translate('+(ev.clientX-e.clientX)+'px,'+(ev.clientY-e.clientY)+'px)';};
+    b.onpointercancel=()=>{ghost.remove();b.style.transform='';b.onpointermove=b.onpointerup=null;};
     b.onpointerup=ev=>{
      b.onpointercancel();if(Math.hypot(ev.clientX-e.clientX,ev.clientY-e.clientY)<3)return;
      const end=point(ev);alter({...entry,dx:entry.dx+end[0]-start[0],dy:entry.dy+end[1]-start[1]});
@@ -263,7 +272,7 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
    if(v.width*v.height>16000000)return;
    c.width=v.width;c.height=v.height;c.style.cssText='width:100%;height:100%;display:block';
    await p.render({canvasContext:c.getContext('2d'),viewport:v}).promise;
-   if(!disposed&&!slot.contains(sheet)&&gen===previewGeneration){slot.replaceChildren(c);slot.key=key}
+   if(!disposed&&visible.has(slot)&&!slot.contains(sheet)&&gen===previewGeneration){slot.replaceChildren(c);slot.key=key}
   }catch{}finally{slot.busy=false}
  }
  const visible=new Set(),observer=new IntersectionObserver(entries=>{
@@ -383,10 +392,10 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
    if(!size.value||!size.validity.valid)return;resize();
    const next=new Map(pendingText);for(const r of group.parts)next.delete(r.sourceId);
    if(input.value!==initial||size.value!==originalSize||fonts.value!==originalKey){
-    let offset=0;
+    
     for(const [i,r]of group.parts.entries()){
      const old=edits.findLast(e=>e.sourceId===r.sourceId);
-     const same=input.value===initial,txt=same?currentText(r):i?'':input.value;
+     const same=input.value===initial&&size.value===originalSize&&fonts.value===originalKey,txt=same?currentText(r):i?'':input.value;
      const ratio=size.value===originalSize?1:+size.value/real;
      const key=fonts.value===originalKey?(old?.fontKey||r.state.font):fonts.value;
      next.set(r.sourceId,{type:'replace',page,sourceId:r.sourceId,before:r.before,text:txt,size:(old?.size||r.state.size)*ratio,fontKey:key,dx:old?.dx||0,dy:old?.dy||0});

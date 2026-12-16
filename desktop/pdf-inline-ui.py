@@ -43,6 +43,7 @@ with sync_playwright() as pw:
  p.wait_for_timeout(200)
  assert p.locator('.pdfMark').count()==1
 
+ p.locator('aside button').last.click()
  p.locator('aside canvas').last.click()
  p.wait_for_timeout(500)
  assert p.evaluate('ed.getView().page')==3
