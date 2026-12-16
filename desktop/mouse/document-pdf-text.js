@@ -57,7 +57,7 @@
    const diff=encoding instanceof P.PDFDict&&get(encoding,'Differences');
    if(diff){
     const letters='A Be Ve Ghe De Ie Zhe Ze Ii Iishort Ka El Em En O Pe Er Es Te U Ef Kha Tse Che Sha Shcha Hardsign Yeri Softsign Ereversed IU IA'.split(' ');
-    const glyphs=new Map([['Iocyrillic','Ё'],['iocyrillic','ё'],['nbspace',' '],['numero','№']]);
+    const glyphs=new Map([['Gecyrillic','Г'],['gecyrillic','г'],['afii10023','Ё'],['afii10071','ё'],['Iocyrillic','Ё'],['iocyrillic','ё'],['nbspace',' '],['numero','№']]);
     letters.forEach((n,i)=>{const c=String.fromCharCode(1040+i);glyphs.set(n+'cyrillic',c);glyphs.set(n.toLowerCase()+'cyrillic',c.toLowerCase());glyphs.set('afii'+(10017+i+(i>=6)),c);glyphs.set('afii'+(10065+i+(i>=6)),c.toLowerCase())});
     let code=0;
     for(let i=0;i<diff.size();i++){
@@ -72,7 +72,10 @@
   const reverse=new Map(),observed=new Set();for(const [key,value]of map)if(!reverse.has(value))reverse.set(value,key);
   const width=(code,text)=>{if(isCID)return cidWidths.get(code)??defaultWidth;if(widths instanceof P.PDFArray){const value=widths.lookup(code-first)?.asNumber?.();if(Number.isFinite(value))return value;}if(standard&&[...text].length===1){try{return standard.widthOfTextAtSize(text,1000);}catch{}}if(Number.isFinite(defaultWidth))return defaultWidth;fail('Нет точных размеров символов шрифта');};
   function decode(bytes){if(bytes.length%codeSize)fail('Неполный код символа PDF');const glyphs=[];let text='';for(let i=0;i<bytes.length;i+=codeSize){const key=hex(bytes.subarray(i,i+codeSize)),value=map.get(key);if(value===undefined)fail('В тексте есть символы без таблицы Unicode');const code=parseInt(key,16);glyphs.push({code,width:width(code,value),space:codeSize===1&&code===32});text+=value;observed.add(key);}return{text,glyphs};}
-  function encode(text){let encoded='';for(const c of text){const key=reverse.get(c);if(!key||(!cmap&&!standard&&!observed.has(key)))return null;encoded+=key;}const bytes=Uint8Array.from(encoded.match(/../g)||[],v=>parseInt(v,16));return{hex:encoded,...decode(bytes)};}
+  const descriptor=get(font,'FontDescriptor');
+  const explicitWidths=!cmap&&subtype==='TrueType'&&widths instanceof P.PDFArray&&encoding instanceof P.PDFDict&&get(encoding,'BaseEncoding')?.decodeText?.()==='WinAnsiEncoding'&&get(encoding,'Differences') instanceof P.PDFArray&&(!descriptor||!['FontFile','FontFile2','FontFile3'].some(k=>get(descriptor,k)));
+  function knownWidth(key){const index=parseInt(key,16)-first;return explicitWidths&&index>=0&&index<widths.size()&&widths.lookup(index)?.asNumber?.()>0}
+  function encode(text){let encoded='';for(const c of text){const key=reverse.get(c);if(!key||(!cmap&&!standard&&!observed.has(key)&&!knownWidth(key)))return null;encoded+=key;}const bytes=Uint8Array.from(encoded.match(/../g)||[],v=>parseInt(v,16));return{hex:encoded,...decode(bytes)};}
   return{decode,encode,name:fontName,isCID};
  }
  async function inspect(P,doc,pageNumber){
