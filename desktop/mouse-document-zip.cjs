@@ -103,9 +103,10 @@ function read(input) {
   for(const key of names.keys()) {const parts=key.split('/');parts.pop();while(parts.length){if(names.get(parts.join('/'))==='file')fail('OFFICE_PATH_COLLISION');parts.pop();}}
   const byPath=new Map(entries.map(entry=>[entry.path,entry]));
   const word=byPath.has('word/document.xml'),sheet=byPath.has('xl/workbook.xml');
-  if(word===sheet||!byPath.has('[Content_Types].xml')||!byPath.has('_rels/.rels'))fail('OFFICE_FORMAT','Поддерживаются обычные документы .docx и таблицы .xlsx.');
+  const slides=byPath.has('ppt/presentation.xml'),kind=word?'docx':sheet?'xlsx':'pptx';
+  if([word,sheet,slides].filter(Boolean).length!==1||!byPath.has('[Content_Types].xml')||!byPath.has('_rels/.rels'))fail('OFFICE_FORMAT','Поддерживаются обычные документы .docx, таблицы .xlsx и презентации .pptx.');
   let xmlTotal=0;
-  for(const entry of entries)if(selectedXML(word?'docx':'xlsx',entry.path)){
+  for(const entry of entries)if(selectedXML(kind,entry.path)){
     xmlTotal+=entry.size;if(entry.size>LIMITS.xmlBytes||xmlTotal>LIMITS.xmlTotalBytes)fail('OFFICE_XML_SIZE','Текстовая часть документа слишком велика.');
   }
   const data={bytes,entries,byPath,localOrder,centralOffset,end,total};
@@ -113,7 +114,7 @@ function read(input) {
   for(const entry of entries)unpack(data,entry);
   const types=xmlText(unpack(data,byPath.get('[Content_Types].xml')));
   if(/macroenabled|vbaproject|activex/i.test(types))fail('OFFICE_MACROS','Документы с макросами и ActiveX пока не поддерживаются.');
-  const archive=Object.freeze({kind:word?'docx':'xlsx',entries:Object.freeze(entries.map(({path,size,compressedSize,method,directory})=>Object.freeze({path,size,compressedSize,method,directory})))});
+  const archive=Object.freeze({kind:kind,entries:Object.freeze(entries.map(({path,size,compressedSize,method,directory})=>Object.freeze({path,size,compressedSize,method,directory})))});
   archives.set(archive,data);return archive;
 }
 function extract(archive,path) {
@@ -236,7 +237,31 @@ function resolvePackagePart(target,base='') {
   for(const segment of decoded.split('/')){if(!segment||segment==='.')continue;if(segment==='..'){if(!parts.length)fail('OFFICE_CALC_CHAIN');parts.pop();}else parts.push(segment);}
   return parts.join('/');
 }
+// New slides get new ZIP records. Copy existing compressed entries intact.
+function saveSlides(archive,patches){
+ const known=getArchive(archive).byPath,updates={},added=[];
+ for(const [key,value] of Object.entries(patches)){
+  if(known.has(key)){updates[key]=value;continue}
+  if(!/^ppt\/slides\/(?:slide[1-9]\d{0,5}\.xml|_rels\/slide[1-9]\d{0,5}\.xml\.rels)$/.test(key)||typeof value!=='string')fail('OFFICE_PATCH_PART');
+  const bytes=Buffer.from(value);if(bytes.length>LIMITS.xmlBytes)fail('OFFICE_XML_SIZE');xmlText(bytes);
+  added.push([Buffer.from(key),bytes]);
+ }
+ const original=replace(archive,updates);if(!added.length)return original;
+ const a=getArchive(read(original)),records=[original.subarray(0,a.centralOffset)],directory=[original.subarray(a.centralOffset,a.end)];
+ let offset=a.centralOffset;
+ for(const [name,bytes] of added){
+  const packed=deflateRawSync(bytes),h=Buffer.alloc(30),d=Buffer.alloc(46);
+  h.writeUInt32LE(0x04034b50);h.writeUInt16LE(20,4);h.writeUInt16LE(8,8);h.writeUInt16LE(33,12);
+  h.writeUInt32LE(crc32(bytes),14);h.writeUInt32LE(packed.length,18);h.writeUInt32LE(bytes.length,22);h.writeUInt16LE(name.length,26);
+  d.writeUInt32LE(0x02014b50);d.writeUInt16LE(20,4);h.copy(d,6,4);d.writeUInt32LE(offset,42);
+  records.push(h,name,packed);directory.push(d,name);offset+=30+name.length+packed.length;
+ }
+ const end=Buffer.from(original.subarray(a.end)),count=a.entries.length+added.length;
+ end.writeUInt16LE(count,8);end.writeUInt16LE(count,10);end.writeUInt32LE(directory.reduce((n,b)=>n+b.length,0),12);end.writeUInt32LE(offset,16);
+ const result=Buffer.concat([...records,...directory,end]);read(result);return result;
+}
 function save(archive,patches) {
+  if(archive.kind==='pptx')return saveSlides(archive,patches);
   if(archive.kind!=='xlsx')return replace(archive,patches);
   const data=getArchive(archive);
   if(!patches||typeof patches!=='object'||Array.isArray(patches))fail('OFFICE_PATCH');
@@ -265,6 +290,7 @@ function save(archive,patches) {
 }
 function selectedXML(kind,path) {
   if(path==='[Content_Types].xml'||path==='_rels/.rels')return true;
+  if(kind==='pptx')return path==='[Content_Types].xml'||/^ppt\/(?:presentation\.xml|_rels\/presentation\.xml\.rels|slides\/(?:slide\d+\.xml|_rels\/slide\d+\.xml\.rels)|slideLayouts\/slideLayout\d+\.xml|theme\/theme\d+\.xml)$/.test(path);
   if(kind==='docx')return /^word\/(?:document|styles|numbering|settings|fontTable|header\d*|footer\d*)\.xml$/.test(path)||/^word\/_rels\/(?:document|header\d*|footer\d*)\.xml\.rels$/.test(path);
   return /^xl\/(?:workbook|styles|sharedStrings)\.xml$/.test(path)||path==='xl/_rels/workbook.xml.rels'||/^xl\/worksheets\/[^/]+\.xml$/.test(path);
 }
@@ -327,7 +353,7 @@ function snapshot(archive) {
     if(selectedXML(archive.kind,entry.path)) {
       xmlTotal+=entry.size;if(entry.size>LIMITS.xmlBytes||xmlTotal>LIMITS.xmlTotalBytes)fail('OFFICE_XML_SIZE','Текстовая часть документа слишком велика.');
       parts[entry.path]=xmlText(unpack(data,entry));
-    } else if(/^(?:word|xl)\/media\/[^/]+$/.test(entry.path)&&entry.size<=LIMITS.mediaBytes) {
+    } else if(/^(?:word|xl|ppt)\/media\/[^/]+$/.test(entry.path)&&entry.size<=LIMITS.mediaBytes) {
       const bytes=unpack(data,entry),mime=imageMime(bytes),dimensions=mime&&imageDimensions(bytes,mime);
       if(!dimensions||imagePixels+dimensions.pixels>LIMITS.imageTotalPixels)continue;
       imagePixels+=dimensions.pixels;

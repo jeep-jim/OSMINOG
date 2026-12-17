@@ -84,7 +84,7 @@
  function iconContext(){return JSON.stringify([m.desktopId||'',!!m.privateMode,m.state.snapshot?.epoch||'']);}
  function siteIconKey(t){return JSON.stringify([iconContext(),t.id,t.siteColorEpoch||0,t.url||'',t.favicon||'',!!t.internal,t.documentId||'',!!t.siteColorPending,!!t.siteFaviconReady]);}
  function favicon(t){
-  if(t?.documentId){const icon=el('span','favicon document-tab-icon',({pdf:'PDF',docx:'W',xlsx:'X',text:'T'})[t.documentKind]||'▤');icon.dataset.kind=t.documentKind;icon.setAttribute('aria-hidden','true');return icon;}
+  if(t?.documentId){const icon=el('span','favicon document-tab-icon',({pdf:'PDF',docx:'W',xlsx:'X',pptx:'P',text:'T'})[t.documentKind]||'▤');icon.dataset.kind=t.documentKind;icon.setAttribute('aria-hidden','true');return icon;}
   const im=el('img','favicon'),identity=t?siteIconKey(t):'',context=iconContext();im.alt='';im.draggable=false;
   const current=()=>{const now=t&&tab(t.id);return now&&siteIconKey(now)===identity?now:null;};
   globalThis.MouseIcons.watch(im);
@@ -175,7 +175,7 @@
    text(p.querySelector('.empty h2'),item?(item.loading?'Загрузка страницы…':item.error?'Страница не загрузилась':'Окно страницы'):'Свободное окно');prop(p.querySelector('[data-pane-action=open]'),'hidden',!!item);
    // A title or MediaSession update owns labels, not the content mount. In
    // particular, do not re-enter every document editor when a song changes.
-   const pdfHeader=item?.documentKind==='pdf'&&item.documentId;
+   const pdfHeader=['pdf','docx','xlsx','pptx'].includes(item?.documentKind)&&item.documentId;
    p.toggleAttribute('data-pdf-native',!!pdfHeader);
    const head=p.querySelector('.pane-head');
    if(!pdfHeader){head.querySelectorAll('.pdf-history').forEach(el=>el.remove())}

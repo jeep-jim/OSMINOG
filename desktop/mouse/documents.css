@@ -24,3 +24,46 @@
 .document-pane[data-kind=pdf] .document-heading button{box-sizing:border-box!important;min-width:0!important;width:auto!important;height:30px!important;min-height:30px!important;padding:0 10px!important;font:500 12px/1.2 system-ui!important;white-space:nowrap;border:1px solid var(--line)!important;border-radius:8px!important;flex:none!important;margin:0!important;order:0!important}
 .document-pane[data-kind=pdf] .document-heading .pdf-tabs{min-width:0;order:0}
 .document-pane[data-kind=pdf] .document-heading .document-save-main{background:#148354!important;color:white!important}
+.document-pane:has(.officeDesk) .document-notice{display:none}
+.document-pane:has(.officeDesk) .document-heading{gap:6px;padding:6px 9px}
+.document-pane:has(.officeDesk) .document-heading button,.officeNew,.officeDesk button:not(.mouse-sheet-cell-button),.officeDesk select,.officeDesk input:not([type=color]),.officeTranslation textarea{box-sizing:border-box;min-height:30px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:#8594ab14;color:inherit;font:500 12px system-ui}
+.document-pane .document-heading .officeNew{font:500 12px system-ui;max-width:106px;flex:none;order:0;cursor:pointer}
+.document-pane:has(.officeDesk) .document-heading .document-save-main,.officeTranslation header button:first-of-type,.officeTranslation footer button{background:#148354!important;color:white!important}
+.officeDesk,.officeWork,.slideDesk{display:flex;min-width:0;min-height:0;flex:1;overflow:hidden}
+.officeWork{flex-direction:column}
+.officeRail,.slideTools{display:flex;flex-direction:column;gap:6px;flex:none;padding:7px 5px;border-left:1px solid var(--line);overflow:auto;background:var(--panel)}
+.officeDesk .officeRail button,.officeDesk .slideTools button,.officeDesk .slideTools input{width:32px;height:32px;flex:none;padding:0;font-size:17px;border-color:transparent;cursor:pointer}
+.officeDesk button:hover,.officeDesk button[aria-pressed=true]{background:#16986229!important}
+.officeDesk .word-format-bar,.officeDesk .mouse-sheet-toolbar{padding:6px 9px;gap:6px}
+.officeDesk .word-text[contenteditable]{min-width:3px;white-space:pre-wrap;cursor:text}
+.officeDesk .word-text[contenteditable]:empty:before{content:'\200b'}
+.officeDesk .word-text[contenteditable]:focus{outline:1px solid #149561;border-radius:2px}
+.officeDesk .word-document-scroll,.slideWork{background:#8494ad23}
+.slideRail{width:136px;flex:none;display:flex;flex-direction:column;gap:8px;padding:8px;border-right:1px solid var(--line);overflow:auto}
+.slideRail button{flex:none;cursor:pointer}
+.officeDesk .slideTile{padding:5px;width:100%}
+.officeDesk .slideTile[aria-current=true]{border-color:#149961;background:#15996025}
+.slideThumb,.slidePage{position:relative;container-type:inline-size;width:100%;background:white;color:#111;overflow:hidden;text-align:left;box-shadow:0 3px 16px #0002;line-height:1.15;font-family:Arial,sans-serif}
+.slideThumb{pointer-events:none}
+.slideWork{min-width:0;flex:1;display:grid;place-items:center;padding:18px;overflow:auto;container-type:size}
+.slidePage{width:min(100%,calc(96cqh * var(--ratio,1.77778)));outline:none}
+.slideObj{position:absolute;cursor:move;touch-action:none;box-sizing:border-box;user-select:none;min-height:3px;min-width:3px}
+.slideObj.isPicked{outline:1.5px solid #159962}
+.slideFill,.slideObj img,.slideObj svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;box-sizing:border-box}
+.slideHandle{display:none;position:absolute;bottom:-5px;right:-5px;width:10px;height:10px;background:#149962;border:1px solid white;cursor:nwse-resize}
+.isPicked>.slideHandle{display:block}
+.slideText[contenteditable=true]{outline:1px solid #149962;user-select:text;cursor:text}
+.slideRow{position:relative;white-space:pre-wrap;overflow-wrap:anywhere;font-size:0}
+.slidePlaceholder{font-size:1.5cqw;border:1px dashed #888;overflow:hidden}
+.slideDesk.presenting{position:fixed;inset:0;background:#111;z-index:100000}
+.presenting :is(.slideRail,.slideTools){display:none}
+.presenting .slideWork{padding:0;background:#111}
+.officeTranslation{width:min(880px,86vw);max-height:85vh;border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--panel);color:var(--text);box-shadow:0 16px 60px #0005}
+.officeTranslation::backdrop{background:#0f1c3059;backdrop-filter:blur(3px)}
+.officeTranslation header,.officeTranslation footer,.officeTranslation section{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.officeTranslation strong,.officeTranslation small{margin-right:auto}
+.officeTranslation section{margin:12px 0}
+.officeTranslation label{flex:1;min-width:155px;padding:0;font-size:12px}
+.officeTranslation textarea{display:block;height:42vh;width:100%;margin-top:6px;resize:none;line-height:1.5;background:var(--bg)}
+.officeTranslation select{padding-right:28px;appearance:none;background:linear-gradient(45deg,transparent 45%,currentColor 46% 65%,transparent 66%) right 15px center/5px 5px no-repeat,linear-gradient(-45deg,transparent 45%,currentColor 46% 65%,transparent 66%) right 10px center/5px 5px no-repeat}
+@container(max-width:660px){.slideRail{width:80px;padding:4px}.slideWork{padding:6px}.officeDesk .word-edit-hint{display:none}}
