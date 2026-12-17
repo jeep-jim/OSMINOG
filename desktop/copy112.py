@@ -57,22 +57,22 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
     await navigator.clipboard.write([new ClipboardItem({'image/png':await new Promise(r=>c.toBlob(r))})])
    }""")
    p.keyboard.press('Control+v')
-   p.locator('.officeWork img').first.wait_for(state='attached')
-   assert p.locator('.officeWork img').count()==1
+   p.locator('.officeWork img:not(.slideThumb img)').first.wait_for(state='attached')
+   assert p.locator('.officeWork img:not(.slideThumb img)').count()==1
    p.evaluate("async()=>await ed.navigateHistory(false)")
-   assert p.locator('.officeWork img').count()==0
+   assert p.locator('.officeWork img:not(.slideThumb img)').count()==0
    p.evaluate("async()=>await ed.navigateHistory(true)")
-   assert p.locator('.officeWork img').count()==1
-   pic=p.locator('.officeWork img').first
+   assert p.locator('.officeWork img:not(.slideThumb img)').count()==1
+   pic=p.locator('.officeWork img:not(.slideThumb img)').first
    pic.click()
    p.evaluate("navigator.clipboard.writeText('empty')")
    p.keyboard.press('Control+c')
    p.keyboard.press('Control+v')
-   p.wait_for_function("document.querySelectorAll('.officeWork img').length===2")
+   p.wait_for_function("document.querySelectorAll('.officeWork img:not(.slideThumb img)').length===2")
   out=p.evaluate('async()=>await ed.exportChanges()')
   result=node("""d.draft(r.id,{parts},0);await d.save({id:r.id,expectedRevision:0,parts});d.clear();const reopened=await d.open();console.log(JSON.stringify(d.read(reopened.id)))""",dict(kind=kind,file=file,parts=out['parts']))
   mount(result)
-  assert p.locator(".officeWork img").count()==2
+  assert p.locator(".officeWork img:not(.slideThumb img)").count()==2
   if kind=='docx':
    doc=Document(file);assert doc.paragraphs[0].runs[0].text=="С" and len(doc.inline_shapes)==2 and "d4f6df" in doc._element.xml.lower();assert [x.text for x in doc.paragraphs][:2]==['Слово','Второй абзац'],[x.text for x in doc.paragraphs]
   if kind=='xlsx':
