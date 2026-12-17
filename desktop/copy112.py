@@ -72,6 +72,7 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
   out=p.evaluate('async()=>await ed.exportChanges()')
   result=node("""d.draft(r.id,{parts},0);await d.save({id:r.id,expectedRevision:0,parts});d.clear();const reopened=await d.open();console.log(JSON.stringify(d.read(reopened.id)))""",dict(kind=kind,file=file,parts=out['parts']))
   mount(result)
+  if kind=="pptx":p.locator(".slideTile").last.click()
   assert p.locator(".officeWork img:not(.slideThumb img)").count()==2
   if kind=='docx':
    doc=Document(file);assert doc.paragraphs[0].runs[0].text=="С" and len(doc.inline_shapes)==2 and "d4f6df" in doc._element.xml.lower();assert [x.text for x in doc.paragraphs][:2]==['Слово','Второй абзац'],[x.text for x in doc.paragraphs]
