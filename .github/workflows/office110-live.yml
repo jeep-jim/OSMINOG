@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   translate:
-    runs-on: ubuntu-24.04
+    runs-on: macos-15
     timeout-minutes: 10
     defaults:
       run:
@@ -32,4 +32,4 @@ jobs:
             app.exit(0)
           }).catch(e=>{console.error(e);app.exit(1)});
           ENDJS
-          xvfb-run -a node node_modules/electron/cli.js smoke110.cjs
+          node node_modules/electron/cli.js smoke110.cjs
