@@ -1,4 +1,4 @@
-name: Mouse 6.0.110 windows package checks
+name: Mouse Office 6.0.110 windows package checks
 on:
   push:
     branches: [mouse/office110-win]

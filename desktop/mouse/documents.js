@@ -229,17 +229,54 @@ globalThis.createMouseOffice=async options=>{
    if(locked||!src.value.trim())return;locked=true;start.disabled=lang.disabled=src.disabled=true;action.disabled=true;results=null;dst.value='';shell.dataset.language=lang.value;
    try{
     const batch=full?items.map(x=>x.text):[src.value],out=[],seen=new Map();
+    let previous=0;
+    async function request(source){
+     for(let attempt=0;attempt<3;attempt++){
+      const wait=Math.max(0,previous+([850,2000,4500][attempt])-Date.now());
+      if(wait)await new Promise(resolve=>setTimeout(resolve,wait));
+      if(disposed||!dlg.open)throw Error('Перевод остановлен');
+      previous=Date.now();
+      try{
+       const value=await MouseNative.documents('translate-region',{id:doc.id,target:lang.value,source});
+       if(!value?.trim())throw Error('Нет перевода');
+       return value
+      }catch(error){
+       if(attempt===2)throw error;
+       const limited=/Лимит перевода · (\d+)/.exec(error.message);
+       if(limited){
+        if(+limited[1]>120)throw error;
+        const until=Date.now()+1000*Number(limited[1]);
+        while(Date.now()<until&&dlg.open&&!disposed){
+         note.textContent='Пауза по лимиту сервиса · '+Math.ceil((until-Date.now())/1000)+' с';
+         await new Promise(resolve=>setTimeout(resolve,1000))
+        }
+       }
+      }
+     }
+    }
     for(const [i,t] of batch.entries()){
+     if(disposed||!dlg.open)return;
      note.textContent='Перевод '+(i+1)+' из '+batch.length;
      if(!seen.has(t)){
-      let result='';
-      for(let pos=0;pos<t.length;){
-       if(!dlg.open||disposed)return;let end=Math.min(pos+1400,t.length);
-       if(end<t.length&&/[\uD800-\uDBFF]/.test(t[end-1]))end--;
-       const source=t.slice(pos,end);pos=end;
-       result+=source.trim()?await MouseNative.documents('translate-region',{id:doc.id,target:lang.value,source}):source
+      const group=[];let length=0;
+      for(let j=i;j<batch.length&&group.length<30;j++){
+       const v=batch[j];if(v.length+length>1300||/[\r\n]/.test(v))break;
+       if(!seen.has(v)&&!group.includes(v)){group.push(v);length+=v.length+1}
       }
-      seen.set(t,result)
+      if(group.length>1){
+       const values=(await request(group.join('\n'))).split(/\r?\n/);
+       if(values.length===group.length&&values.every(x=>x.trim()))group.forEach((v,n)=>seen.set(v,values[n]))
+      }
+      if(!seen.has(t)){
+       let result='';
+       for(let pos=0;pos<t.length;){
+        let end=Math.min(pos+1400,t.length);
+        if(end<t.length&&/[\uD800-\uDBFF]/.test(t[end-1]))end--;
+        const source=t.slice(pos,end);pos=end;
+        result+=source.trim()?await request(source):source
+       }
+       seen.set(t,result)
+      }
      }
      out.push(seen.get(t));if(i%25===0||i===batch.length-1)dst.value=out.join('\n')
     }
