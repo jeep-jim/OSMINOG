@@ -22,3 +22,4 @@ jobs:
       - run: python -m pip install playwright==1.56.0 pillow python-docx==1.2.0 openpyxl==3.1.5 python-pptx==1.0.2
       - run: python -m playwright install chromium --only-shell
       - run: python office111-test.py
+      - run: cd mouse && python ../pdf111-ui.py
