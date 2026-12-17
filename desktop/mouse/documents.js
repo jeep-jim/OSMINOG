@@ -63,7 +63,7 @@ function slidesEditor({host,document:doc,onChange,status}){
   const shapes=Array.from(tree(k)?.children||[]).filter(n=>['sp','pic','cxnSp','graphicFrame','grpSp'].includes(n.localName));
   for(const n of shapes){
    const g=geom(n,k),b=el('div','slideObj'),pr=g.pr,kind=one(pr,'prstGeom')?.getAttribute('prst'),line=direct(pr,'ln');
-   place(b,g);b.style.transform='rotate('+attr(g.xf,'rot')/60000+'deg)';canvas.append(b);
+   b._shape=n;place(b,g);b.style.transform='rotate('+attr(g.xf,'rot')/60000+'deg)';canvas.append(b);
    if(n.localName==='pic'){
     const src=doc.media?.[target(k,one(n,'blip')?.getAttributeNS(R,'embed'))]?.dataUrl;
     if(src){const img=el('img');img.src=src;img.draggable=false;b.append(img)}else b.textContent='Изображение'
@@ -190,9 +190,112 @@ function slidesEditor({host,document:doc,onChange,status}){
   }
  };
  const snapshot=()=>({parts:Object.fromEntries([...dirty].map(k=>[k,encode(get(k))]))});
- show();return {getView:()=>({slide:index}),getDraft:snapshot,exportChanges:snapshot,refresh:show,dispose:()=>shell.remove(),currentText:()=>all(selected||get(path()),'t').map(t=>t.textContent).join(' '),
+ show();return {fillBackground(target,v){
+  if(!page.contains(target))throw Error('Выберите слайд или фигуру');
+  const shape=target.closest('.slideObj')?._shape;
+  let pr;
+  if(shape){
+   pr=direct(shape,'spPr');if(!pr||shape.localName!=='sp')throw Error('Выберите фигуру');
+   for(const n of [...pr.children])if(/^(solid|no|grad|blip|patt|grp)Fill$/.test(n.localName))n.remove()
+  }else{
+   const c=one(get(path()),'cSld');direct(c,'bg')?.remove();const bg=add(c,'p:bg');c.prepend(bg);pr=add(bg,'p:bgPr')
+  }
+  const before=[...pr.children].find(n=>!['xfrm','prstGeom','custGeom'].includes(n.localName));
+  const fill=add(pr,'a:solidFill');if(before)pr.insertBefore(fill,before);
+  add(fill,'a:srgbClr',{val:v.slice(1)});touch();show()
+ },getView:()=>({slide:index}),getDraft:snapshot,exportChanges:snapshot,refresh:show,dispose:()=>shell.remove(),currentText:()=>all(selected||get(path()),'t').map(t=>t.textContent).join(' '),
  textItems:()=>paths.flatMap(k=>all(get(k),'t').map(t=>({text:t.textContent,write:s=>{t.textContent=s;dirty.add(k)}}))),
  printNodes:()=>paths.map(k=>{const n=el('div','slidePage');n.style.aspectRatio=W+' / '+H;render(k,n,false);return n})}
+}
+globalThis.mouseBackgroundTool=(rail,host,apply,status)=>{
+ let cancel;
+ const b=button('◩','Цвет фона',()=>{
+  cancel?.();
+  const panel=el('div','mouseFillMenu'),r=b.getBoundingClientRect(),ctrl=new AbortController(),opts={capture:true,signal:ctrl.signal};
+  cancel=()=>{ctrl.abort();panel.remove();host.classList.remove('mouseFilling');cancel=null};
+  panel.style.left=Math.max(0,r.left-196)+'px';panel.style.top=Math.max(0,Math.min(innerHeight-180,r.top))+'px';
+  panel.append(el('strong','','Цвет фона'));
+  function pick(v){
+   panel.remove();host.classList.add('mouseFilling');status('Нажмите на фон. Esc — отмена');
+   host.addEventListener('pointerdown',async e=>{
+    if(e.button)return;
+    e.preventDefault();e.stopImmediatePropagation();cancel();status('');
+    try{await apply(e,v)}catch(err){status(err.message)}
+   },opts)
+  }
+  for(const v of ['#ffffff','#eeeeee','#cccccc','#444444','#000000','#ffdddd','#fff1bc','#d4f6df','#cceaff','#e5ddff']){
+   const sw=button('',v,()=>pick(v));sw.style.background=v;panel.append(sw)
+  }
+  const label=el('label','','Другой цвет'),input=el('input');input.type='color';input.onchange=()=>pick(input.value);label.append(input);panel.append(label);document.body.append(panel);
+  document.addEventListener('pointerdown',e=>{if(!panel.contains(e.target)&&!(host.contains(e.target)&&!panel.isConnected))cancel()},opts);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopImmediatePropagation();cancel()}},opts)
+ });
+ rail.append(b);return ()=>cancel?.()
+};
+const XDR='http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing',PIC='http://schemas.openxmlformats.org/drawingml/2006/picture';
+const relFile=k=>k.replace(/([^/]+)$/,'_rels/$1.rels');
+function related(parts,k,id){
+ const data=parts[relFile(k)],t=data&&rels(xml(data)).get(id);
+ return t?new URL(t,'https://local/'+k).pathname.slice(1):null
+}
+function pictures(doc){
+ const result=new Map();
+ for(const k of Object.keys(doc.parts).filter(k=>/^xl\/worksheets\/[^/]+\.xml$/.test(k))){
+  if(!doc.parts[relFile(k)])continue;
+  const d=one(xml(doc.parts[k]),'drawing'),key=d&&related(doc.parts,k,d.getAttributeNS(R,'id'));
+  if(!key||!doc.parts[key])continue;
+  for(const pic of all(xml(doc.parts[key]),'pic')){
+   const from=one(pic.parentNode,'from'),id=one(pic,'blip')?.getAttributeNS(R,'embed'),media=id&&doc.media[related(doc.parts,key,id)];
+   if(!from||!media)continue;
+   const addr=k+':'+(+one(from,'row')?.textContent+1)+':'+(+one(from,'col')?.textContent+1);
+   if(!result.has(addr))result.set(addr,[]);result.get(addr).push(media.dataUrl)
+  }
+ }
+ return result
+}
+async function clipboardPNG(file){
+ const bitmap=await createImageBitmap(file);
+ try{
+  const {width,height}=bitmap;if(width*height>16000000)throw Error('Слишком большое изображение');
+  const c=el('canvas');c.width=width;c.height=height;c.getContext('2d').drawImage(bitmap,0,0);
+  const data=c.toDataURL('image/png');if(data.length>8000000)throw Error('Слишком большое изображение');
+  const scale=Math.min(1,500/width,650/height)*9525;
+  return {data,cx:Math.round(width*scale),cy:Math.round(height*scale)}
+ }finally{bitmap.close()}
+}
+function pastePicture(parts,out,where,{data,cx,cy}){
+ const word=where.path==='word/document.xml',name='mouse'+Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('')+'.png',extent='cx="'+cx+'" cy="'+cy+'"';
+ const typeKey='[Content_Types].xml',types=xml(parts[typeKey]),media=(word?'word':'xl')+'/media/'+name;
+ const override=(key,type)=>add(types.documentElement,'Override',{PartName:'/'+key,ContentType:type});
+ override(media,'image/png');out[media]=data;
+ function link(key,type,target){
+  const path=relFile(key),d=xml(parts[path]||'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"/>');
+  const id='r'+name.split('.')[0];add(d.documentElement,'Relationship',{Id:id,Type:R+'/'+type,Target:target});out[path]=encode(d);return id
+ }
+ const sheet=xml(parts[where.path]);let key=where.path,d=sheet;
+ if(!word){
+  let n=one(sheet,'drawing');
+  if(n){key=related(parts,key,n.getAttributeNS(R,'id'));if(!/^xl\/drawings\/drawing\d+\.xml$/.test(key))throw Error('Недоступный рисунок листа');d=xml(parts[key])}
+  else{
+   let i=1;while(parts['xl/drawings/drawing'+i+'.xml'])i++;
+   key='xl/drawings/drawing'+i+'.xml';override(key,'application/vnd.openxmlformats-officedocument.drawing+xml');
+   const root=sheet.documentElement;n=add(root,'drawing');n.setAttributeNS(R,'r:id',link(where.path,'drawing','../drawings/drawing'+i+'.xml'));
+   const after=Array.from(root.children).find(x=>/^(legacyDrawing|legacyDrawingHF|picture|oleObjects|controls|webPublishItems|tableParts|extLst)$/.test(x.localName));if(after)root.insertBefore(n,after);
+   out[where.path]=encode(sheet);d=xml('<xdr:wsDr xmlns:xdr="'+XDR+'"/>')
+  }
+ }
+ const id=link(key,'image',(word?'':'../')+'media/'+name),prefix=word?'pic':'xdr';
+ const used=new Set(all(d,word?'docPr':'cNvPr').map(n=>n.getAttribute('id')));let num=1;while(used.has(String(num)))num++;
+ const pic='<z:pic xmlns:z="'+(word?PIC:XDR)+'"><z:nvPicPr><z:cNvPr id="'+num+'" name="'+name+'"/><z:cNvPicPr/></z:nvPicPr><z:blipFill><a:blip r:embed="'+id+'"/><a:stretch><a:fillRect/></a:stretch></z:blipFill><z:spPr><a:xfrm><a:off x="0" y="0"/><a:ext '+extent+'/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></z:spPr></z:pic>';
+ const ns=' xmlns:a="'+A+'" xmlns:r="'+R+'"';
+ if(word){
+  const run=xml('<w:r xmlns:w="'+d.documentElement.namespaceURI+'" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"'+ns+'><w:drawing><wp:inline><wp:extent '+extent+'/><wp:docPr id="'+num+'" name="'+name+'"/><a:graphic><a:graphicData uri="'+PIC+'">'+pic+'</a:graphicData></a:graphic></wp:inline></w:drawing></w:r>').documentElement;
+  const target=all(d,'r')[where.index],body=one(d,'body');
+  if(target)target.after(run);else{const p=add(body,'w:p');body.insertBefore(p,direct(body,'sectPr')||null);p.append(run)}
+ }else{
+  d.documentElement.append(xml('<xdr:oneCellAnchor xmlns:xdr="'+XDR+'"'+ns+'><xdr:from><xdr:col>'+(where.col-1)+'</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>'+(where.row-1)+'</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:ext '+extent+'/>'+pic+'<xdr:clientData/></xdr:oneCellAnchor>').documentElement)
+ }
+ out[key]=encode(d);out[typeKey]=encode(types)
 }
 globalThis.createMouseOffice=async options=>{
  const {host,document:doc,onChange,status}=options;
@@ -207,9 +310,37 @@ globalThis.createMouseOffice=async options=>{
  }
  async function mount(snapshot,view){
   const next={...doc,parts:{...original,...snapshot.parts},draft:snapshot,view};
+  next.media={...doc.media};
+  for(const [k,dataUrl] of Object.entries(snapshot.parts||{}))if(k.endsWith('.png'))next.media[k]={mime:'image/png',dataUrl};
+  if(kind==='xlsx')next.pictures=pictures(next);
   editor=await create({...options,document:next,host:work,onChange:changed});
+  if(kind!=='pptx'){
+   const draft=editor.getDraft.bind(editor),exp=editor.exportChanges.bind(editor);
+   const merge=d=>({...d,parts:{...snapshot.parts,...d.parts}});
+   editor.getDraft=()=>merge(draft());editor.exportChanges=async()=>merge(await exp())
+  }
+  if(kind==='docx'){
+   rail.querySelectorAll('.word-bold,.word-italic').forEach(n=>n.remove());
+   const toolbar=work.querySelector('.word-format-bar');
+   rail.append(...toolbar.querySelectorAll('button'));toolbar.remove()
+  }
  }
  await mount(last,doc.view);
+ const cleanupFill=options.readOnly?null:mouseBackgroundTool(rail,work,(e,v)=>editor.fillBackground(e.target,v),status);
+ let inserting=Promise.resolve();
+ if(kind!=='pptx'&&!options.readOnly)shell.addEventListener('paste',e=>{
+  const file=[...e.clipboardData.files].find(f=>f.type.startsWith('image/'))||[...e.clipboardData.items].find(f=>f.type.startsWith('image/'))?.getAsFile();
+  if(!file)return;e.preventDefault();e.stopImmediatePropagation();
+  inserting=inserting.then(async()=>{
+   const where=editor.pictureTarget(),png=await clipboardPNG(file);if(disposed)return;
+   const snap=await editor.exportChanges(),view=editor.getView();
+   pastePicture({...original,...snap.parts},snap.parts,where,png);
+   if(JSON.stringify(snap).length>31000000)throw Error('Сохраните документ перед вставкой');
+   const before=editor.getDraft();editor.dispose();
+   try{await mount(snap,view)}catch(err){await mount(before,view);throw err}
+   clearTimeout(timer);timer=null;changed();shell.tabIndex=-1;shell.focus({preventScroll:true})
+  }).catch(err=>status(err.message))
+ },true);
  async function navigateHistory(redo){
   if(locked)return;const from=redo?future:history,to=redo?history:future;if(!from.length)return;
   clearTimeout(timer);timer=null;to.push(editor.getDraft());const view=editor.getView();last=from.pop();editor.dispose();await mount(last,view);onChange()
@@ -309,7 +440,7 @@ globalThis.createMouseOffice=async options=>{
   for(const n of nodes){for(const b of n.querySelectorAll('button'))b.replaceWith(b.textContent);d.body.append(n)}
   try{await Promise.all(Array.from(d.images,i=>i.decode().catch(()=>{})));w.onafterprint=()=>setTimeout(()=>iframe.remove(),500);w.print()}finally{setTimeout(()=>iframe.remove(),300000)}
  }
- return {printPDF,navigateHistory,getDraft:()=>editor.getDraft(),getView:()=>editor.getView(),exportChanges:()=>editor.exportChanges(),dispose(){disposed=true;clearTimeout(timer);editor.dispose();shell.remove()}}
+ return {flushText:()=>inserting,printPDF,navigateHistory,getDraft:()=>editor.getDraft(),getView:()=>editor.getView(),exportChanges:async()=>{await inserting;return editor.exportChanges()},dispose(){cleanupFill?.();disposed=true;clearTimeout(timer);editor.dispose();shell.remove()}}
 };
 })();
 
@@ -333,8 +464,12 @@ globalThis.createMouseDocumentsUI=({N,active,activate,status:browserStatus})=>{
   for(const r of records.values())if(r.node){if(editable(r.kind)){
     let tabs=r.node.querySelector('.pdf-tabs');
     if(!tabs){tabs=document.createElement('div');tabs.className='pdf-tabs';tabs.style.cssText='display:flex;overflow:auto;flex:1;gap:5px;white-space:nowrap';r.node.querySelector('.officeNew').before(tabs)}
-    tabs.replaceChildren();
-    for(const item of records.values())if(item.private===r.private){const b=document.createElement('button');b.textContent=item.name+(item.dirty?' •':'');b.disabled=item===r||locked;b.onclick=()=>safe(()=>activate(item.id),r);tabs.append(b)}
+    const offset=tabs.scrollLeft;tabs.replaceChildren();
+    for(const item of records.values())if(item.private===r.private){const b=document.createElement('button');b.textContent=item.name+(item.dirty?' •':'');b.disabled=item===r||locked;b.onclick=()=>safe(()=>activate(item.id),r);const group=document.createElement('div');group.className='docLayer';group.dataset.current=String(item===r);
+     const close=document.createElement('button');close.type='button';close.className='closeLayer';close.textContent='×';close.title='Закрыть '+item.name;close.setAttribute('aria-label',close.title);close.disabled=locked;
+     close.onclick=()=>safe(()=>closeDocument(item.id),r);b.title=item.name;group.append(b,close);tabs.append(group)}
+    tabs.scrollLeft=offset;
+    if(r.visible&&!r.scrolled){r.scrolled=true;requestAnimationFrame(()=>{const current=tabs.querySelector('[data-current=true]');if(current&&current.offsetLeft+current.offsetWidth>tabs.clientWidth)tabs.scrollLeft=current.offsetLeft+current.offsetWidth-tabs.clientWidth})}
    }
    const waiting=locked||!!r.loading;
    if(r.save){r.print.disabled=waiting||!!r.printing;r.save.disabled=waiting;r.save.textContent=r.dirty?'Сохранить •':'Сохранить';}if(r.node.getAttribute('aria-busy')!==String(waiting))r.node.setAttribute('aria-busy',String(waiting));r.host.inert=waiting;r.node.querySelector('.document-open').disabled=waiting;const name=r.node.querySelector('.document-name');if(name.textContent!==r.name)name.textContent=name.title=r.name;}

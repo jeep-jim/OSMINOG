@@ -52,7 +52,7 @@
   }
   async function createMouseWordEditor({host,document,onChange=()=>{},status=()=>{},readOnly=false}) {
     if(!host?.ownerDocument)throw Error('Контейнер Word недоступен.');
-    const html=host.ownerDocument,model=createModel(document),listeners=[],textRecords=new WeakMap(),runRecords=new WeakMap();
+    const html=host.ownerDocument,model=createModel(document),listeners=[],regions=new WeakMap(),textRecords=new WeakMap(),runRecords=new WeakMap();
     let disposed=false,selected=null,capped=false,readOnlyCount=0;
     const count={nodes:0,paragraphs:0,cells:0,images:0,text:0};
     const shell=html.createElement('section');shell.className='mouse-word-editor';shell.setAttribute('aria-label',readOnly?'Просмотр Word':'Редактор Word');shell.dataset.readOnly=String(readOnly);
@@ -92,7 +92,7 @@
       const vertical=value(child(props,'vertAlign'));if(vertical==='superscript'||vertical==='subscript'){el.style.verticalAlign=vertical==='superscript'?'super':'sub';el.style.fontSize='0.8em';}
     }
     function paragraphStyle(el,props) {
-      if(!props)return;const alignment=value(child(props,'jc'));
+      if(!props)return;const fill=attr(child(props,'shd'),'fill');if(/^[a-f0-9]{6}$/i.test(fill))el.style.backgroundColor='#'+fill;const alignment=value(child(props,'jc'));
       if(['left','right','center','both','start','end'].includes(alignment))el.style.textAlign=alignment==='both'?'justify':alignment;
       const space=child(props,'spacing');for(const [name,css] of [['before','marginTop'],['after','marginBottom']]){const n=Number(attr(space,name));if(n>0&&n<4000)el.style[css]=`${n/20}pt`;}
       const indent=child(props,'ind');for(const [name,css] of [['left','paddingLeft'],['right','paddingRight'],['firstLine','textIndent']]){const n=Number(attr(indent,name));if(n>0&&n<4000)el.style[css]=`${n/20}pt`;}
@@ -177,7 +177,7 @@
       if(!readOnly&&!locked&&!p.childNodes.length){
        const run=node.ownerDocument.createElementNS(W,'w:r'),t=node.ownerDocument.createElementNS(W,'w:t');run.append(t);node.append(run);renderRun(run,path,p);
       }
-      if(!p.childNodes.length)p.appendChild(item('br'));parent.appendChild(p);
+      if(!p.childNodes.length)p.appendChild(item('br'));regions.set(p,{node,path});parent.appendChild(p);
     }
     function blocks(node,path,parent,locked=false) {
       for(const current of elementChildren(node)){
@@ -191,7 +191,7 @@
               if(!permit('cells'))return;const td=item('td'),props=child(cell,'tcPr'),span=Number(value(child(props,'gridSpan')));
               if(span>1&&span<=64)td.colSpan=span;
               const fill=color(attr(child(props,'shd'),'fill'));if(fill)td.style.backgroundColor=fill;
-              tr.appendChild(td);blocks(cell,path,td,locked);
+              regions.set(td,{node:cell,path});tr.appendChild(td);blocks(cell,path,td,locked);
             }
           }
         } else if(isW(current,'sdt')){readOnlyCount++;const content=child(current,'sdtContent');if(content)blocks(content,path,parent,true);}
@@ -248,6 +248,19 @@
     }
     if(document.view){scroll.scrollTop=Number(document.view.top)||0;scroll.scrollLeft=Number(document.view.left)||0;}
     return {
+      pictureTarget(){
+        if(selected&&selected.path!=='word/document.xml')throw Error('Установите курсор в основном тексте');
+        return {path:'word/document.xml',index:Array.from(main.getElementsByTagNameNS('*','r')).indexOf(selected?.run)}
+      },
+      fillBackground(target,v){
+        const el=target.closest('td')||target.closest('.word-paragraph'),rec=regions.get(el);
+        if(!rec||readOnly)throw Error('Выберите ячейку или абзац');
+        const {node,path}=rec,make=name=>node.ownerDocument.createElementNS(W,'w:'+name);
+        const name=node.localName+'Pr';let pr=child(node,name);if(!pr){pr=make(name);node.prepend(pr)}
+        let shd=child(pr,'shd');if(!shd){shd=make('shd');pr.insertBefore(shd,elementChildren(pr).find(n=>['tabs','spacing','ind','jc','rPr','tcMar','vAlign','textDirection'].includes(n.localName))||null)}
+        for(const k of ['themeFill','themeFillTint','themeFillShade'])shd.removeAttributeNS(W,k);
+        shd.setAttributeNS(W,'w:val','clear');shd.setAttributeNS(W,'w:fill',v.slice(1));el.style.backgroundColor=v;model.mark(path);notify()
+      },
       getDraft:()=>model.exportChanges(),
       textItems:()=>Array.from(paper.querySelectorAll('[data-word-text]'),el=>({text:el.textContent,write:value=>{const rec=textRecords.get(el);model.setText(rec.path,rec.node,value);el.textContent=value}})),
       currentText:()=>selected?.element.textContent||'',

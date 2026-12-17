@@ -100,7 +100,7 @@
    }catch{}
   }
   for(const e of expansions.reverse())source=source.slice(0,e.start)+e.text+source.slice(e.end);
-  const digest=hex(new Uint8Array(await root.crypto.subtle.digest('SHA-256',rawBytes(source)))),tokens=tokenize(source),images=[],grid=[],runs=[],unsupported=[];let operands=[],active=false,textObjectUnsafe=false,textObjectStart=0,marked=[],stack=[],state={ctm:identity(),tm:identity(),line:identity(),font:'',size:0,char:0,word:0,hscale:1,rise:0,leading:0,mode:0,positionKnown:true},fontCache=new Map();
+  const digest=hex(new Uint8Array(await root.crypto.subtle.digest('SHA-256',rawBytes(source)))),tokens=tokenize(source),images=[],fills=[],grid=[],runs=[],unsupported=[];let operands=[],active=false,textObjectUnsafe=false,textObjectStart=0,marked=[],stack=[],state={ctm:identity(),tm:identity(),line:identity(),font:'',size:0,char:0,word:0,hscale:1,rise:0,leading:0,mode:0,positionKnown:true},fontCache=new Map();
   const copy=s=>({...s,ctm:[...s.ctm],tm:[...s.tm],line:[...s.line]});
   const nextLine=(x,y)=>{state.line=multiply(state.line,[1,0,0,1,x,y]);state.tm=[...state.line];state.positionKnown=true;};
   const fontCodec=()=>{if(!fontCache.has(state.font)){try{const font=fonts?.lookup(N(state.font));if(!(font instanceof P.PDFDict))fail('Шрифт фрагмента не найден');fontCache.set(state.font,codec(P,context,font));}catch(error){fontCache.set(state.font,error);}}const item=fontCache.get(state.font);if(item instanceof Error)throw item;return item;};
@@ -111,6 +111,18 @@
     if(['W','W*'].includes(op))clipped=true;
     if(['n','f','F','f*','S','s','B','B*','b','b*'].includes(op)){
      const a=pathOps[0],b=pathOps[1];
+     if(!clipped&&a&&fills.length<12000&&['f','F','f*','b','b*','B','B*'].includes(op)){
+      const ops=pathOps.filter(o=>o.op!=='h');let pts=[];
+      if(ops.length===1&&a.op==='re'){
+       const [x,y,w,h]=a.v;pts=[[x,y],[x+w,y],[x+w,y+h],[x,y+h]].map(p=>point(a.m,...p))
+      }else if(a.op==='m'&&[4,5].includes(ops.length)&&ops.slice(1).every(o=>o.op==='l')){
+       pts=ops.map(o=>point(o.m,...o.v));if(pts.length===5){const end=pts.pop();if(end.some((v,i)=>v!==pts[0][i]))pts=[]}
+      }
+      if(pts.length===4&&new Set(pts.map(String)).size===4&&pts.every(([x,y],i)=>{const q=pts[(i+1)%4];return x===q[0]||y===q[1]})){
+       const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x1=Math.min(...xs),x2=Math.max(...xs),y1=Math.min(...ys),y2=Math.max(...ys);
+       if(Math.min(x2-x1,y2-y1)>2.5)fills.push({sourceId:pageNumber+':'+a.start+':'+t.end+':'+digest,start:a.start,end:t.end,x1,x2,y1,y2})
+      }
+     }
      if(!clipped&&a&&grid.length<12000&&['f','f*','F','S','s'].includes(op)){
       const add=(u,v,side=0,edges=null)=>{
        const from=point(a.m,...u),to=point(a.m,...v);
@@ -193,7 +205,7 @@
    }
    operands=[];
   }
-  return{page:pageNumber,source,grid,images,runs,unsupported:[...new Set(unsupported)],hasForms:tokens.some(t=>t.kind==='operator'&&t.value==='Do')};
+  return{page:pageNumber,source,grid,images,fills,runs,unsupported:[...new Set(unsupported)],hasForms:tokens.some(t=>t.kind==='operator'&&t.value==='Do')};
  }
  async function open({bytes,PDFLib:P}){
   const doc=await P.PDFDocument.load(bytes.slice(),{updateMetadata:false});let cached=null;
@@ -236,7 +248,7 @@
   return [[0,low],[w,low],[w,high],[0,high]].map(p=>point(m,...p));
  }
  async function apply({document:doc,edits,PDFLib:P,loadFallback,pictures=[]}){
-  const selected=new Map();for(const e of edits||[])if(['replace','image','grid'].includes(e.type))selected.set(e.sourceId,e);
+  const selected=new Map();for(const e of edits||[])if(['replace','image','grid','fill'].includes(e.type))selected.set(e.sourceId,e);
   if(!selected.size&&!pictures.length)return{replacements:0,fallbacks:0};const pages=new Map();for(const e of selected.values()){if(!pages.has(e.page))pages.set(e.page,[]);pages.get(e.page).push(e);}
   for(const p of pictures)if(!pages.has(p.page))pages.set(p.page,[]);
   let fallback=null,fallbacks=0;const prepared=[];
@@ -253,6 +265,12 @@
     layer(pic,key.toString()+' Do',[pic.width,0,0,pic.height,pic.x,pic.y]);
    }
    for(const e of changes){
+    if(e.type==='fill'){
+     const f=info.fills.find(p=>p.sourceId===e.sourceId);
+     if(!f||!/^#[0-9a-f]{6}$/i.test(e.color))fail('Фон изменился');
+     const rgb=e.color.slice(1).match(/../g).map(v=>(parseInt(v,16)/255).toFixed(5)).join(' ');
+     patches.push({start:f.start,end:f.end,text:'q '+rgb+' rg '+info.source.slice(f.start,f.end)+' Q'});continue
+    }
     if(e.type==='grid'){
      const line=info.grid.find(x=>x.sourceId===e.sourceId);if(!line)fail('Линия изменилась');
      let patch=patches.find(p=>p.start===line.start);
