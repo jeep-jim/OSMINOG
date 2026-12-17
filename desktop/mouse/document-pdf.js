@@ -38,7 +38,7 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
   for(const k of Object.keys(rotations))delete rotations[k];Object.assign(rotations,next.rotations);
   pictures.splice(0,pictures.length,...restore.pictures.map(p=>({...p})));lastEdit=captureEdit();selectedId='';imageChoice=null;undo.disabled=!past.length;onChange();safeDraw()
  }
- const replacements=list=>list.filter(e=>e.type==='replace'||e.type==='image'||e.type==='grid');
+ const replacements=list=>list.filter(e=>e.type==='replace'||e.type==='image'||e.type==='grid'||e.type==='fill');
  const replacementKey=list=>JSON.stringify([...replacements(list),...pictures]);
  async function fallback(out){const fontBytes=await mouseLoadPDFExportRuntime();out.registerFontkit(fontkit);return out.embedFont(fontBytes,{subset:true});}
  async function replacementBytes(list){if(!replacements(list).length&&!pictures.length)return{bytes:bytes.slice(),fallbacks:0};const library=await mouseLoadPDFLibrary(),out=await library.PDFDocument.load(bytes.slice(),{updateMetadata:false}),result=await MousePDFText.apply({document:out,edits:list,PDFLib:library,loadFallback:fallback,pictures});return{bytes:new Uint8Array(await out.save()),fallbacks:result.fallbacks};}
@@ -126,7 +126,7 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
  for(const btn of host.querySelectorAll('[data-pdf-tool=text],[data-pdf-tool=highlight],[data-pdf-tool=pen]'))btn.remove();
  function setTool(value){tool=value;if(chosen.size)sheet.focus({preventScroll:true});imageChoice=null;imgButtons();runLayer.replaceChildren();for(const control of host.querySelectorAll('[data-pdf-tool]'))control.setAttribute('aria-pressed',String(control.dataset.pdfTool===tool));ink.dataset.tool=tool;host.querySelector('.document-pdf-replace-panel').hidden=tool!=='edit';host.querySelector('.document-pdf-settings').hidden=!['text','highlight','pen'].includes(tool);runLayer.hidden=false;if(tool==='text')text.focus();safeDraw();}
  function paint(){if(!viewport||disposed)return;const c=ink.getContext('2d');c.clearRect(0,0,ink.width,ink.height);const ratio=ink.width/viewport.width;c.save();c.scale(ratio,ratio);
-  for(const e of [...edits,...(pending?[pending]:[])].filter(e=>e.page===page&&!['replace','image','grid'].includes(e.type))){c.strokeStyle=c.fillStyle=e.color;c.lineWidth=(e.width||2)*scale;c.lineCap='round';c.lineJoin='round';if(e.type==='text'){c.save();c.transform(...viewport.transform);c.scale(1,-1);c.font=e.size+'px sans-serif';c.textBaseline='alphabetic';e.text.split('\n').forEach((line,i)=>c.fillText(line,e.x,-e.y+i*e.size*1.2));c.restore();}else if(e.type==='highlight'){const a=viewport.convertToViewportPoint(e.x,e.y),b=viewport.convertToViewportPoint(e.x2,e.y2);c.globalAlpha=.28;c.fillRect(Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]));c.globalAlpha=1;}else if(e.type==='pen'&&e.points.length){c.beginPath();e.points.forEach((p,i)=>{const v=viewport.convertToViewportPoint(p[0],p[1]);if(i)c.lineTo(v[0],v[1]);else c.moveTo(v[0],v[1]);});c.stroke();}}
+  for(const e of [...edits,...(pending?[pending]:[])].filter(e=>e.page===page&&!['replace','image','grid','fill'].includes(e.type))){c.strokeStyle=c.fillStyle=e.color;c.lineWidth=(e.width||2)*scale;c.lineCap='round';c.lineJoin='round';if(e.type==='text'){c.save();c.transform(...viewport.transform);c.scale(1,-1);c.font=e.size+'px sans-serif';c.textBaseline='alphabetic';e.text.split('\n').forEach((line,i)=>c.fillText(line,e.x,-e.y+i*e.size*1.2));c.restore();}else if(e.type==='highlight'){const a=viewport.convertToViewportPoint(e.x,e.y),b=viewport.convertToViewportPoint(e.x2,e.y2);c.globalAlpha=.28;c.fillRect(Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]));c.globalAlpha=1;}else if(e.type==='pen'&&e.points.length){c.beginPath();e.points.forEach((p,i)=>{const v=viewport.convertToViewportPoint(p[0],p[1]);if(i)c.lineTo(v[0],v[1]);else c.moveTo(v[0],v[1]);});c.stroke();}}
   c.restore();
  }
  async function draw(){pages.querySelector('[aria-pressed=true]')?.removeAttribute('aria-pressed');pages.children[page-1]?.setAttribute('aria-pressed','true');const ticket=++epoch,previous=renderTask;previous?.cancel();if(previous)await previous.promise.catch(()=>{});await ensurePreview();if(ticket!==epoch||disposed)return;if(renderedPage){renderedPage.cleanup();renderedPage=null;}const p=await pdf.getPage(page);if(ticket!==epoch||disposed){p.cleanup();return;}renderedPage=p;const rotation=(p.rotate+(rotations[page]||0))%360;viewport=p.getViewport({scale,rotation});const ratio=Math.min(devicePixelRatio||1,2,Math.sqrt(16000000/(viewport.width*viewport.height)));
@@ -174,7 +174,7 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
  const style=document.createElement('style');
  style.textContent=`
  .pane[data-pdf-native]>.pane-head{display:flex!important;align-items:center}
- .pane[data-pdf-native]>.pane-head>:not(.pdf-history):not([data-pane-action=fullscreen]):not([data-pane-action=remove]){display:none!important}
+ .pane[data-pdf-native]>.pane-head>:not(.pdf-history):not(.activeDocumentName):not([data-pane-action=fullscreen]):not([data-pane-action=remove]){display:none!important}
  .pane[data-pdf-native]>.pane-head>[data-pane-action=fullscreen]{margin-left:auto!important}
  .pane-head .pdf-history{display:none!important}
  .pane[data-pdf-native]>.pane-head>.pdf-history{display:inline-flex!important;align-items:center;justify-content:center;font-size:19px;flex:0 0 25px}
@@ -340,6 +340,13 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
  }
  const whole=icon(bar,'Перевести весь документ','M5 3h14v18H5zM8 8h8M8 12h8M8 16h5',toggleDocument);
  const tag=document.createElement('span');tag.textContent=whole.title;whole.append(tag);
+ const cleanupFill=globalThis.mouseBackgroundTool?.(bar,sheet,async(e,color)=>{
+  const [x,y]=point(e),n=page,info=await (await inspector()).inspectPage(n);
+  if(disposed||page!==n)return;
+  const region=info.fills.slice().reverse().find(f=>x>=f.x1&&x<=f.x2&&y>=f.y1&&y<=f.y2);
+  if(!region)throw Error('Нажмите на прямоугольную заливку PDF. Для сканов смена фона недоступна');
+  state.append({type:'fill',page,color,sourceId:region.sourceId});changed();safeDraw()
+ },status);
  const strip=document.createElement('div');
  strip.className='pdf-language-strip';strip.hidden=true;
  strip.innerHTML='<span role="status"></span><select aria-label="Язык перевода документа"></select><button data-all>Перевести весь документ</button><button data-original>Показать оригинал</button><button data-dismiss title="Закрыть" aria-label="Закрыть">×</button>';
@@ -853,8 +860,8 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
   const library=await mouseLoadPDFLibrary(),{PDFDocument,rgb,degrees}=library,out=await PDFDocument.load(bytes.slice(),{updateMetadata:false});await MousePDFText.apply({document:out,edits:allEdits,PDFLib:library,loadFallback:fallback,pictures});const embedded=edits.some(e=>e.type==='text')?await fallback(out):null;
   const toColor=hex=>rgb(parseInt(hex.slice(1,3),16)/255,parseInt(hex.slice(3,5),16)/255,parseInt(hex.slice(5,7),16)/255);
   for(const [n,value]of Object.entries(rotations)){const target=out.getPage(Number(n)-1);target.setRotation(degrees((target.getRotation().angle+value)%360));}
-  for(const e of edits){if(['replace','image','grid'].includes(e.type))continue;const target=out.getPage(e.page-1),colour=toColor(e.color);if(e.type==='text'){const lines=e.text.split('\n');for(let i=0;i<lines.length;i++)target.drawText(lines[i],{x:e.x,y:e.y-i*e.size*1.2,size:e.size,font:embedded,color:colour});}else if(e.type==='highlight')target.drawRectangle({x:Math.min(e.x,e.x2),y:Math.min(e.y,e.y2),width:Math.abs(e.x2-e.x),height:Math.abs(e.y2-e.y),color:colour,opacity:.28});else if(e.type==='pen')for(let i=1;i<e.points.length;i++)target.drawLine({start:{x:e.points[i-1][0],y:e.points[i-1][1]},end:{x:e.points[i][0],y:e.points[i][1]},thickness:e.width,color:colour});}
+  for(const e of edits){if(['replace','image','grid','fill'].includes(e.type))continue;const target=out.getPage(e.page-1),colour=toColor(e.color);if(e.type==='text'){const lines=e.text.split('\n');for(let i=0;i<lines.length;i++)target.drawText(lines[i],{x:e.x,y:e.y-i*e.size*1.2,size:e.size,font:embedded,color:colour});}else if(e.type==='highlight')target.drawRectangle({x:Math.min(e.x,e.x2),y:Math.min(e.y,e.y2),width:Math.abs(e.x2-e.x),height:Math.abs(e.y2-e.y),color:colour,opacity:.28});else if(e.type==='pen')for(let i=1;i<e.points.length;i++)target.drawLine({start:{x:e.points[i-1][0],y:e.points[i-1][1]},end:{x:e.points[i][0],y:e.points[i][1]},thickness:e.width,color:colour});}
   return{bytes:new Uint8Array(await out.save())};
  }
- return{printPDF,navigateHistory,flushText,exportChanges,getView:()=>({page,scale,tool,selectedId}),getDraft:()=>({pdf:{...state.snapshot(),pictures:structuredClone(pictures),pending:structuredClone([...pendingText.values()])}}),dispose(){resetTranslation();strip.remove();translationCache.clear();pasteEvents.abort();thumbs.disconnect();observer.disconnect();clearTimeout(scrollTimer);clearTimeout(zoomTimer);host.classList.remove('pdfdesk');disposed=true;epoch++;renderTask?.cancel();renderedPage?.cleanup();void task.destroy();void inspectorPromise?.then(reader=>reader.dispose()).catch(()=>{});host.replaceChildren();}};
+ return{printPDF,navigateHistory,flushText,exportChanges,getView:()=>({page,scale,tool,selectedId}),getDraft:()=>({pdf:{...state.snapshot(),pictures:structuredClone(pictures),pending:structuredClone([...pendingText.values()])}}),dispose(){resetTranslation();strip.remove();translationCache.clear();cleanupFill?.();pasteEvents.abort();thumbs.disconnect();observer.disconnect();clearTimeout(scrollTimer);clearTimeout(zoomTimer);host.classList.remove('pdfdesk');disposed=true;epoch++;renderTask?.cancel();renderedPage?.cleanup();void task.destroy();void inspectorPromise?.then(reader=>reader.dispose()).catch(()=>{});host.replaceChildren();}};
 };

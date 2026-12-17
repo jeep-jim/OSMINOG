@@ -186,6 +186,11 @@
      control.onclick=ev=>{ev.stopPropagation();const id=tab(paneTabId(p.dataset.pane))?.documentId;safe(()=>documentsUI?.records.get(id)?.editor?.navigateHistory?.(redo))};head.prepend(control);
     }
    }
+   let docTitle=head.querySelector('.activeDocumentName');
+   if(pdfHeader){
+    if(!docTitle){docTitle=el('span','activeDocumentName');head.querySelectorAll('.pdf-history')[1].after(docTitle)}
+    docTitle.textContent=item.title+(item.dirty?' •':'');docTitle.title=item.title;
+   }else docTitle?.remove();
    const binding=JSON.stringify([item?.id||'',!!item?.internal,item?.documentId||'']);if(paneBindings.get(pageSlot)!==binding){paneBindings.set(pageSlot,binding);home.mount(pageSlot,p.dataset.pane,!item||item.internal&&!item.documentId);}
    bindings.push({slot:pageSlot,item,key:item?.documentId?JSON.stringify([item.documentId,item.title,item.documentKind,item.revision,item.dirty,item.hasSavedCopy,item.private]):''});
   }

@@ -133,7 +133,7 @@ function rewrite(archive,patches,removed=new Set()) {
     if(content.length>LIMITS.fileBytes||/\.(?:xml|rels)$/i.test(path)&&content.length>LIMITS.xmlBytes)fail('OFFICE_PATCH_SIZE');
     if(/\.(?:xml|rels)$/i.test(path)){
       const text=xmlText(content);
-      if(path==='[Content_Types].xml'&&/macroenabled|vbaproject|activex/i.test(text))fail('OFFICE_MACROS');
+  if(path==='[Content_Types].xml'&&/macroenabled|vbaproject|activex/i.test(text))fail('OFFICE_MACROS');
     }
     if(content.equals(unpack(data,entry)))continue;
     total+=content.length-entry.size;if(total>LIMITS.totalBytes)fail('OFFICE_EXPANDED_SIZE');
@@ -241,12 +241,22 @@ function resolvePackagePart(target,base='') {
 function saveSlides(archive,patches){
  const known=getArchive(archive).byPath,updates={},added=[];
  for(const [key,value] of Object.entries(patches)){
+  if(/^(word|xl)\/media\/mouse[a-f0-9]{32}\.png$/.test(key)){
+   if(typeof value!=='string'||!value.startsWith('data:image/png;base64,'))fail('OFFICE_MEDIA_SIZE');
+   const bytes=Buffer.from(value.slice(22),'base64');
+   if(bytes.length>LIMITS.mediaBytes||imageMime(bytes)!=='image/png'||!imageDimensions(bytes,'image/png'))fail('OFFICE_MEDIA_SIZE');
+   if(known.has(key)){if(!unpack(getArchive(archive),known.get(key)).equals(bytes))fail('OFFICE_PATCH_PART');continue}
+   added.push([Buffer.from(key),bytes]);continue
+  }
   if(known.has(key)){updates[key]=value;continue}
+  if(/^(?:word\/_rels\/document\.xml\.rels|xl\/(?:worksheets\/_rels\/[^/]+\.xml\.rels|drawings\/(?:drawing\d+\.xml|_rels\/drawing\d+\.xml\.rels)))$/.test(key)&&typeof value==='string'){
+   const bytes=Buffer.from(value);if(bytes.length>LIMITS.xmlBytes)fail('OFFICE_XML_SIZE');xmlText(bytes);added.push([Buffer.from(key),bytes]);continue
+  }
   if(!/^ppt\/slides\/(?:slide[1-9]\d{0,5}\.xml|_rels\/slide[1-9]\d{0,5}\.xml\.rels)$/.test(key)||typeof value!=='string')fail('OFFICE_PATCH_PART');
   const bytes=Buffer.from(value);if(bytes.length>LIMITS.xmlBytes)fail('OFFICE_XML_SIZE');xmlText(bytes);
   added.push([Buffer.from(key),bytes]);
  }
- const original=replace(archive,updates);if(!added.length)return original;
+ const original=archive.kind==='xlsx'?save(archive,updates):replace(archive,updates);if(!added.length)return original;
  const a=getArchive(read(original)),records=[original.subarray(0,a.centralOffset)],directory=[original.subarray(a.centralOffset,a.end)];
  let offset=a.centralOffset;
  for(const [name,bytes] of added){
@@ -261,7 +271,7 @@ function saveSlides(archive,patches){
  const result=Buffer.concat([...records,...directory,end]);read(result);return result;
 }
 function save(archive,patches) {
-  if(archive.kind==='pptx')return saveSlides(archive,patches);
+  if(archive.kind==='pptx'||Object.keys(patches||{}).some(k=>k.endsWith('.png')||!getArchive(archive).byPath.has(k)))return saveSlides(archive,patches);
   if(archive.kind!=='xlsx')return replace(archive,patches);
   const data=getArchive(archive);
   if(!patches||typeof patches!=='object'||Array.isArray(patches))fail('OFFICE_PATCH');
@@ -282,13 +292,14 @@ function save(archive,patches) {
     }
     if(chain.length)next[relationshipPath]=omitMetadata(xml,chain);
   }
-  const typesPath='[Content_Types].xml',types=xmlText(extract(archive,typesPath)),typeNodes=metadataNodes(types,'Types',PACKAGE_TYPES);
+  const typesPath='[Content_Types].xml',types=xmlText(patches[typesPath]!==undefined?Buffer.from(patches[typesPath]):extract(archive,typesPath)),typeNodes=metadataNodes(types,'Types',PACKAGE_TYPES);
   const chainTypes=typeNodes.filter(node=>node.namespace===PACKAGE_TYPES&&node.name==='Override'&&(node.attributes.ContentType===CHAIN_TYPE||node.attributes.PartName==='/'+CHAIN_PATH));
   for(const node of chainTypes)if(resolvePackagePart(node.attributes.PartName||'')!==CHAIN_PATH)fail('OFFICE_CALC_CHAIN','Редактирование нестандартной цепочки пересчёта Excel пока не поддерживается.');
   if(chainTypes.length)next[typesPath]=omitMetadata(types,chainTypes);
   return rewrite(archive,next,removed);
 }
 function selectedXML(kind,path) {
+      if(kind==='xlsx'&&/^xl\/(?:worksheets\/_rels\/[^/]+\.xml\.rels|drawings\/(?:drawing\d+\.xml|_rels\/drawing\d+\.xml\.rels))$/.test(path))return true;
   if(path==='[Content_Types].xml'||path==='_rels/.rels')return true;
   if(kind==='pptx')return path==='[Content_Types].xml'||/^ppt\/(?:presentation\.xml|_rels\/presentation\.xml\.rels|slides\/(?:slide\d+\.xml|_rels\/slide\d+\.xml\.rels)|slideLayouts\/slideLayout\d+\.xml|theme\/theme\d+\.xml)$/.test(path);
   if(kind==='docx')return /^word\/(?:document|styles|numbering|settings|fontTable|header\d*|footer\d*)\.xml$/.test(path)||/^word\/_rels\/(?:document|header\d*|footer\d*)\.xml\.rels$/.test(path);

@@ -28,7 +28,7 @@
    this.book=xml(parts['xl/workbook.xml'],'workbook.xml',Parser);const rels=xml(parts['xl/_rels/workbook.xml.rels'],'workbook.xml.rels',Parser),relations=new Map(descendants(rels,'Relationship').filter(r=>r.getAttribute('TargetMode')!=='External').map(r=>[r.getAttribute('Id'),r]));
    this.date1904=/^(1|true)$/i.test(child(this.book.documentElement,'workbookPr')?.getAttribute('date1904')||'');
    const strings=parts['xl/sharedStrings.xml']?descendants(xml(parts['xl/sharedStrings.xml'],'sharedStrings.xml',Parser),'si'):[];if(strings.length>MAX_CELLS)throw Error('Слишком много строк в книге');this.strings=strings.map(richText);
-   if(parts['xl/styles.xml']){const styles=xml(parts['xl/styles.xml'],'styles.xml',Parser),formats=new Map(descendants(styles,'numFmt').map(n=>[n.getAttribute('numFmtId'),n.getAttribute('formatCode')]));this.styles=children(child(styles.documentElement,'cellXfs'),'xf').map(n=>({numFmtId:Number(n.getAttribute('numFmtId')||0),formatCode:formats.get(n.getAttribute('numFmtId'))||''}));}
+   if(parts['xl/styles.xml']){const styles=this.styleDoc=xml(parts['xl/styles.xml'],'styles.xml',Parser),formats=new Map(descendants(styles,'numFmt').map(n=>[n.getAttribute('numFmtId'),n.getAttribute('formatCode')]));this.styles=children(child(styles.documentElement,'cellXfs'),'xf').map(n=>({numFmtId:Number(n.getAttribute('numFmtId')||0),formatCode:formats.get(n.getAttribute('numFmtId'))||''}));}
    const sourceSheets=descendants(this.book,'sheet');if(sourceSheets.length>MAX_SHEETS)throw Error('Слишком много листов в книге');const usedPaths=new Set();let count=0;
    for(const entry of sourceSheets){const name=entry.getAttribute('name'),relId=entry.getAttribute('r:id')||Array.from(entry.attributes||[]).find(a=>a.localName==='id')?.value,rel=relations.get(relId),path=partTarget(rel?.getAttribute('Target'),parts);if(!path)continue;const doc=xml(parts[path],path,Parser),sheet={name,id:entry.getAttribute('sheetId'),path,doc,cells:new Map(),rows:new Map(),merges:[],complex:[],protected:!!child(doc.documentElement,'sheetProtection'),maxRow:1,maxCol:1,hidden:entry.getAttribute('state')==='hidden'||entry.getAttribute('state')==='veryHidden'};
     if(!name||this.byName.has(name.toLocaleLowerCase())||usedPaths.has(path))throw Error('Повторяющееся имя или файл листа');usedPaths.add(path);
@@ -47,13 +47,28 @@
    const key=name+'\0'+ref;let result=this.results.get(key);if(!result&&Date.now()<=deadline){result=this.evaluator.cell(name,ref);this.results.set(key,result);}if(!result)return{text:format(c.value,style,this.date1904),status:'pending',message:'Ожидает пересчёта'};
    if(result.status==='calculated')return{text:format(result.value,style,this.date1904),status:'calculated',value:result.value};if(result.status==='error')return{text:result.error,status:'error',message:result.message};return{text:c.value==null?'…':format(c.value,style,this.date1904),status:this.dirty?'stale':'cached',message:result.message+(this.dirty?' · Результат из файла, после изменений не пересчитан':' · Сохранённый результат из файла')};
   }
+  ensureCell(sheet,addr){
+   let c=sheet.cells.get(addr.ref);if(!c){if(this.sheets.reduce((n,s)=>n+s.cells.size,0)>=MAX_CELLS)throw Error('Достигнут предел ячеек');let data=child(sheet.doc.documentElement,'sheetData');if(!data){data=element(sheet.doc.documentElement,'sheetData');const later=children(sheet.doc.documentElement).find(n=>['sheetCalcPr','sheetProtection','protectedRanges','scenarios','autoFilter','sortState','dataConsolidate','customSheetViews','mergeCells','phoneticPr','conditionalFormatting','dataValidations','hyperlinks','printOptions','pageMargins','pageSetup','headerFooter','rowBreaks','colBreaks','customProperties','cellWatches','ignoredErrors','smartTags','drawing','legacyDrawing','legacyDrawingHF','picture','oleObjects','controls','webPublishItems','tableParts','extLst'].includes(n.localName));sheet.doc.documentElement.insertBefore(data,later||null);}let row=sheet.rows.get(addr.row);if(!row){row=element(data,'row');row.setAttribute('r',String(addr.row));const next=children(data,'row').find(n=>Number(n.getAttribute('r'))>addr.row);data.insertBefore(row,next||null);sheet.rows.set(addr.row,row);}const node=element(row,'c');node.setAttribute('r',addr.ref);const next=children(row,'c').find(n=>F.address(n.getAttribute('r'))?.col>addr.col);row.insertBefore(node,next||null);row.removeAttribute('spans');c={ref:addr.ref,node,style:0};sheet.cells.set(addr.ref,c);}
+   return c
+  }
+  fill(sheet,ref,v){
+   const reason=this.readonly(sheet.name,ref);if(reason)throw Error(reason);
+   const root=this.styleDoc?.documentElement,xfs=child(root,'cellXfs'),fills=child(root,'fills');
+   if(!xfs||!fills)throw Error('Нет стилей ячеек');
+   const a=F.address(ref),c=this.ensureCell(sheet,a),xf=children(xfs,'xf')[c.style||0].cloneNode(true);
+   const fill=element(fills,'fill'),pattern=element(fill,'patternFill'),fg=element(pattern,'fgColor');
+   pattern.setAttribute('patternType','solid');fg.setAttribute('rgb','FF'+v.slice(1).toUpperCase());pattern.append(fg);fill.append(pattern);
+   xf.setAttribute('fillId',children(fills,'fill').length);xf.setAttribute('applyFill','1');fills.append(fill);fills.setAttribute('count',children(fills,'fill').length);
+   c.style=children(xfs,'xf').length;this.styles[c.style]=this.styles[Number(c.node.getAttribute('s'))||0];c.node.setAttribute('s',c.style);xfs.append(xf);xfs.setAttribute('count',c.style+1);
+   sheet.maxCol=Math.max(sheet.maxCol,a.col);sheet.maxRow=Math.max(sheet.maxRow,a.row);this.styleDirty=true;this.dirtyParts.add(sheet.path)
+  }
   set(name,ref,input){const sheet=this.sheet(name),addr=F.address(ref),reason=this.readonly(name,ref);if(reason)throw Error(reason);if(typeof input!=='string'||input.length>F.LIMITS.string)throw Error('Слишком длинное значение');if(input===this.input(name,ref))return false;let value=input,type='string',formula;
    if(input.startsWith('=')){if(input.length<2)throw Error('Введите формулу после знака =');try{F.parse(input);}catch(error){throw Error('Формула не изменена: '+error.message);}formula=input.slice(1);value=null;type='blank';}
    else if(input.startsWith("'"))value=input.slice(1);
    else if(input===''){type='blank';value=null;}
    else if(/^(TRUE|FALSE)$/i.test(input)){type='boolean';value=input.toUpperCase()==='TRUE';}
    else if(/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[Ee][+-]?\d+)?$/.test(input.trim())){value=Number(input);if(!Number.isFinite(value))throw Error('Число вне поддерживаемого диапазона');type='number';}
-   let c=sheet.cells.get(addr.ref);if(!c){if(this.sheets.reduce((n,s)=>n+s.cells.size,0)>=MAX_CELLS)throw Error('Достигнут предел ячеек');let data=child(sheet.doc.documentElement,'sheetData');if(!data){data=element(sheet.doc.documentElement,'sheetData');const later=children(sheet.doc.documentElement).find(n=>['sheetCalcPr','sheetProtection','protectedRanges','scenarios','autoFilter','sortState','dataConsolidate','customSheetViews','mergeCells','phoneticPr','conditionalFormatting','dataValidations','hyperlinks','printOptions','pageMargins','pageSetup','headerFooter','rowBreaks','colBreaks','customProperties','cellWatches','ignoredErrors','smartTags','drawing','legacyDrawing','legacyDrawingHF','picture','oleObjects','controls','webPublishItems','tableParts','extLst'].includes(n.localName));sheet.doc.documentElement.insertBefore(data,later||null);}let row=sheet.rows.get(addr.row);if(!row){row=element(data,'row');row.setAttribute('r',String(addr.row));const next=children(data,'row').find(n=>Number(n.getAttribute('r'))>addr.row);data.insertBefore(row,next||null);sheet.rows.set(addr.row,row);}const node=element(row,'c');node.setAttribute('r',addr.ref);const next=children(row,'c').find(n=>F.address(n.getAttribute('r'))?.col>addr.col);row.insertBefore(node,next||null);row.removeAttribute('spans');c={ref:addr.ref,node,style:0};sheet.cells.set(addr.ref,c);}
+   const c=this.ensureCell(sheet,addr);
    for(const node of children(c.node))if(['f','v','is'].includes(node.localName||node.nodeName.split(':').pop()))c.node.removeChild(node);
    c.node.removeAttribute('t');delete c.formula;Object.assign(c,{type,value});
    if(formula!==undefined){c.formula=formula;const f=element(c.node,'f');f.textContent=formula;c.node.insertBefore(f,c.node.firstChild);}
@@ -62,7 +77,7 @@
    sheet.maxRow=Math.max(sheet.maxRow,addr.row);sheet.maxCol=Math.max(sheet.maxCol,addr.col);const dimension=child(sheet.doc.documentElement,'dimension');if(dimension){const previous=range(dimension.getAttribute('ref')),r0=Math.min(previous?.r0||1,addr.row),c0=Math.min(previous?.c0||1,addr.col);dimension.setAttribute('ref',F.column(c0)+r0+':'+F.column(Math.max(previous?.c1||1,sheet.maxCol))+Math.max(previous?.r1||1,sheet.maxRow));}
    this.dirty=true;this.dirtyParts.add(sheet.path);this.results.clear();this.evaluator.reset();return true;
   }
-  exportChanges(){if(!this.dirtyParts.size)return{parts:{}};let calc=child(this.book.documentElement,'calcPr');if(!calc){calc=element(this.book.documentElement,'calcPr');const next=children(this.book.documentElement).find(n=>['oleSize','customWorkbookViews','pivotCaches','smartTagPr','smartTagTypes','webPublishing','fileRecoveryPr','webPublishObjects','extLst'].includes(n.localName));this.book.documentElement.insertBefore(calc,next||null);}calc.setAttribute('fullCalcOnLoad','1');calc.setAttribute('forceFullCalc','1');const serializer=new this.Serializer(),parts={'xl/workbook.xml':serializer.serializeToString(this.book)};for(const sheet of this.sheets)if(this.dirtyParts.has(sheet.path))parts[sheet.path]=serializer.serializeToString(sheet.doc);return{parts};}
+  exportChanges(){if(!this.dirtyParts.size)return{parts:{}};let calc=child(this.book.documentElement,'calcPr');if(!calc){calc=element(this.book.documentElement,'calcPr');const next=children(this.book.documentElement).find(n=>['oleSize','customWorkbookViews','pivotCaches','smartTagPr','smartTagTypes','webPublishing','fileRecoveryPr','webPublishObjects','extLst'].includes(n.localName));this.book.documentElement.insertBefore(calc,next||null);}calc.setAttribute('fullCalcOnLoad','1');calc.setAttribute('forceFullCalc','1');const serializer=new this.Serializer(),parts={'xl/workbook.xml':serializer.serializeToString(this.book)};if(this.styleDirty)parts['xl/styles.xml']=serializer.serializeToString(this.styleDoc);for(const sheet of this.sheets)if(this.dirtyParts.has(sheet.path))parts[sheet.path]=serializer.serializeToString(sheet.doc);return{parts};}
  }
 
  async function createMouseSheetEditor({host,document:input,onChange=()=>{},status=()=>{},readOnly=false}){
@@ -75,8 +90,19 @@
   function updateBar(){addressInput.value=selected;formula.value=workbook.input(sheet.name,selected);edited=false;const locked=workbook.readonly(sheet.name,selected);formula.disabled=!!locked;apply.disabled=!!locked;const shown=workbook.display(sheet.name,selected);info.textContent=locked||shown.message||(shown.status==='calculated'?'Пересчитано в Mouse':'Текст, числа и формулы. Сложное оформление остаётся в исходном файле.');}
   function commit(){if(readOnly||!edited||formula.disabled)return true;try{const changed=workbook.set(sheet.name,selected,formula.value);edited=false;if(changed){onChange();draw();}updateBar();return true;}catch(error){info.textContent=error.message;status(error.message);formula.focus();return false;}}
   function choose(ref,focus=false){if(!commit())return;const a=F.address(ref);if(!a)return;const nextRow=Math.floor((a.row-1)/ROWS)*ROWS+1,nextCol=Math.floor((a.col-1)/COLS)*COLS+1,changed=selected!==a.ref||row!==nextRow||col!==nextCol;selected=a.ref;row=nextRow;col=nextCol;if(changed)draw();updateBar();if(focus&&!formula.disabled){formula.focus();formula.select();}else viewport.focus({preventScroll:true});}
+  function decorate(td,button,r,c){
+   const cell=sheet.cells.get(F.column(c)+r);
+   if(cell&&workbook.styleDoc){
+    const root=workbook.styleDoc.documentElement,xf=child(root,'cellXfs')?.children[cell.style||0],fill=child(root,'fills')?.children[Number(xf?.getAttribute('fillId'))];
+    const rgb=fill?.getElementsByTagNameNS('*','fgColor')[0]?.getAttribute('rgb');
+    if(rgb&&/^[a-f0-9]{6,8}$/i.test(rgb)){td.dataset.fill=rgb;td.style.backgroundColor='#'+rgb.slice(-6)}
+   }
+   for(const src of input.pictures?.get(sheet.path+':'+r+':'+c)||[]){
+    const img=make('img','sheetInlinePicture');img.src=src;button.append(img);button.style.height='auto';td.style.height='auto'
+   }
+  }
   function draw(){if(disposed)return;clearTimeout(renderTimer);renderTimer=null;editor.dataset.sheet=sheet.name;const table=make('table','mouse-sheet-grid'),head=make('thead'),labels=make('tr'),body=make('tbody'),deadline=Date.now()+40;let pending=false;labels.append(make('th','',''));for(let c=col;c<Math.min(16385,col+COLS);c++){const th=make('th','',F.column(c));th.scope='col';labels.append(th);}head.append(labels);
-   for(let r=row;r<Math.min(1048577,row+ROWS);r++){const tr=make('tr'),label=make('th','',String(r));label.scope='row';tr.append(label);for(let c=col;c<Math.min(16385,col+COLS);c++){const ref=F.column(c)+r,td=make('td'),button=make('button','mouse-sheet-cell-button'),shown=workbook.display(sheet.name,ref,deadline),locked=workbook.readonly(sheet.name,ref);pending||=shown.status==='pending';td.dataset.cell=ref;td.dataset.result=shown.status;td.classList.toggle('selected',ref===selected);td.classList.toggle('readonly',!!locked);button.type='button';button.textContent=shown.text||'\u00a0';button.setAttribute('aria-label',ref+(shown.text?' · '+shown.text:''));button.title=ref+(locked?' · '+locked:shown.message?' · '+shown.message:shown.status==='calculated'?' · Пересчитано в Mouse':'');button.onclick=e=>choose(ref,e.detail>1);button.ondblclick=()=>choose(ref,true);td.append(button);tr.append(td);}body.append(tr);}table.append(head,body);viewport.replaceChildren(table);
+   for(let r=row;r<Math.min(1048577,row+ROWS);r++){const tr=make('tr'),label=make('th','',String(r));label.scope='row';tr.append(label);for(let c=col;c<Math.min(16385,col+COLS);c++){const ref=F.column(c)+r,td=make('td'),button=make('button','mouse-sheet-cell-button'),shown=workbook.display(sheet.name,ref,deadline),locked=workbook.readonly(sheet.name,ref);pending||=shown.status==='pending';td.dataset.cell=ref;td.dataset.result=shown.status;td.classList.toggle('selected',ref===selected);td.classList.toggle('readonly',!!locked);button.type='button';button.textContent=shown.text||'\u00a0';button.setAttribute('aria-label',ref+(shown.text?' · '+shown.text:''));button.title=ref+(locked?' · '+locked:shown.message?' · '+shown.message:shown.status==='calculated'?' · Пересчитано в Mouse':'');button.onclick=e=>choose(ref,e.detail>1);button.ondblclick=()=>choose(ref,true);decorate(td,button,r,c);td.append(button);tr.append(td);}body.append(tr);}table.append(head,body);viewport.replaceChildren(table);
    pagerLabel.textContent=F.column(col)+row+' — '+F.column(Math.min(16384,col+COLS-1))+Math.min(1048576,row+ROWS-1);if(pending)renderTimer=setTimeout(draw,24);
   }
   const pagerLabel=make('span','mouse-sheet-page');for(const[label,dr,dc]of[['↑ Строки',-ROWS,0],['↓ Строки',ROWS,0],['← Столбцы',0,-COLS],['→ Столбцы',0,COLS]]){const button=make('button','',label);button.type='button';button.onclick=()=>{if(!commit())return;row=Math.max(1,Math.min(1048576-ROWS+1,row+dr));col=Math.max(1,Math.min(16384-COLS+1,col+dc));draw();};pager.append(button);}pager.append(pagerLabel);
@@ -89,6 +115,8 @@
    const a=F.address(selected),delta={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]}[e.key];if(delta){e.preventDefault();choose(F.column(Math.max(1,Math.min(16384,a.col+delta[1])))+Math.max(1,Math.min(1048576,a.row+delta[0])));}else if(e.key==='Enter'||e.key==='F2'){e.preventDefault();if(!formula.disabled){formula.focus();formula.select();}}};
   draw();updateBar();if(Number.isFinite(view.scrollLeft))viewport.scrollLeft=Math.max(0,view.scrollLeft);if(Number.isFinite(view.scrollTop))viewport.scrollTop=Math.max(0,view.scrollTop);if(input.draft?.pending){const q=input.draft.pending;sheet=workbook.sheet(q.sheet);select.value=sheet.name;choose(q.ref);formula.value=q.text;edited=true}
   return{
+   pictureTarget(){if(sheet.protected)throw Error('Лист защищён');return {path:sheet.path,...F.address(selected)}},
+   fillBackground(target,v){const ref=target.closest('[data-cell]')?.dataset.cell;if(!ref||!commit())throw Error('Выберите ячейку');workbook.fill(sheet,ref,v);choose(ref);draw();onChange()},
    currentText:()=>formula.value,
    textItems(){
     if(!commit())throw Error('Исправьте значение ячейки');
@@ -101,7 +129,7 @@
     for(let start=1;start<=Math.max(sheet.maxCol,1);start+=10){
      const table=make('table');table.style.breakAfter='page';
      for(let r=1;r<=Math.max(sheet.maxRow,1);r++){
-      const tr=make('tr');for(let c=start;c<=Math.min(start+9,Math.max(1,sheet.maxCol));c++)tr.append(make('td','',workbook.display(sheet.name,F.column(c)+r).text));table.append(tr)
+      const tr=make('tr');for(let c=start;c<=Math.min(start+9,Math.max(1,sheet.maxCol));c++){const td=make('td','',workbook.display(sheet.name,F.column(c)+r).text);decorate(td,td,r,c);tr.append(td)}table.append(tr)
      }
      tables.push(table)
     }
