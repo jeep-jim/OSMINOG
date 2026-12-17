@@ -136,7 +136,12 @@ class DocumentService{
    const {shell,ShareMenu,net}=require('electron');
    if(action==='translate-region'){
     if(typeof args.source!=='string'||!args.source.trim()||args.source.length>1500||!['ru','en','zh-CN','ko','ja','de','fr','es','ar'].includes(args.target))throw Error('Выберите до 1500 символов');
+    if(this.translateAfter>Date.now())throw Error('Лимит перевода · '+Math.ceil((this.translateAfter-Date.now())/1000)+' с');
     const res=await net.fetch('https://translate.googleapis.com/translate_a/single?'+new URLSearchParams({client:'gtx',sl:'auto',tl:args.target,dt:'t',q:args.source}),{credentials:'omit',signal:AbortSignal.timeout(15000)});
+    if(res.status===429){
+     const after=res.headers.get('retry-after'),delay=Math.max(60,Number(after)||Math.ceil((Date.parse(after)-Date.now())/1000)||60);
+     this.translateAfter=Date.now()+delay*1000;throw Error('Лимит перевода · '+delay+' с')
+    }
     if(!res.ok)throw Error('Перевод недоступен');return (await res.json())[0].map(row=>row[0]).join('');
    }
    if(action==='reveal'){shell.showItemInFolder(file);return true}
