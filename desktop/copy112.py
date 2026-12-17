@@ -1,0 +1,83 @@
+import json,tempfile,subprocess,os
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+from docx import Document
+from openpyxl import load_workbook
+from pptx import Presentation
+def node(code,data=None):
+ return json.loads(subprocess.run(['node','-e',"""const fs=require('fs'),{DocumentService}=require('./mouse-documents.cjs');
+const {kind,parts,file}=JSON.parse(fs.readFileSync(0,'utf8'));
+const d=new DocumentService({platform:'win32',readOnly:'office-edit',dialog:{showSaveDialog:async()=>({filePath:file}),showOpenDialog:async()=>({filePaths:[file]})}});
+(async()=>{let r=await d.handle('open',{create:kind});if(r.readOnly)throw Error('Read only');
+"""+code+"""})().catch(e=>{console.error(e);process.exitCode=1});"""],input=json.dumps(data),capture_output=False,stdout=subprocess.PIPE,text=True,check=True).stdout)
+with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
+ b=pw.chromium.launch();p=b.new_page();p.set_default_timeout(5000)
+ p.on('pageerror',lambda e:print('OfficeError',e))
+ p.context.grant_permissions(['clipboard-read','clipboard-write'])
+ p.route('https://mouse.test/',lambda route:route.fulfill(content_type='text/html',body='<html></html>'))
+ p.goto('https://mouse.test/')
+ p.set_content('<div class="document-pane"><div class="document-editor-host"></div></div>')
+ for f in ['documents.css','document-word.css','document-sheet.css']:p.add_style_tag(path='mouse/'+f)
+ for f in ['document-word','document-formulas','document-sheet','documents']:p.add_script_tag(path='mouse/'+f+'.js')
+ def mount(d):
+  p.evaluate("""async doc=>{window.ed?.dispose();window.calls=0;window.MouseNative={documents:async(action,data)=>{if(action==='copy-picture'){const blob=await (await fetch(data.png)).blob();return navigator.clipboard.write([new ClipboardItem({'image/png':blob})])}if(action!=='translate-region')throw Error(action);window.calls++;return 'Перевод '+data.source}};window.ed=await createMouseOffice({host:document.querySelector('.document-editor-host'),document:doc,onChange:()=>ed.getDraft(),status:console.log})}""",d)
+ for kind in ['docx','xlsx','pptx']:
+  file=str(Path(tmp)/('test.'+kind))
+  mount(node('console.log(JSON.stringify(d.read(r.id)))',dict(kind=kind)))
+  if kind=='docx':
+   t=p.locator('[data-word-text]').first;t.fill('Слово');t.press('End');t.press('Enter');p.keyboard.insert_text('Второй абзац')
+  if kind=='xlsx':
+   f=p.locator('.mouse-sheet-formula')
+   for ref,value in [('A1','12'),('B1','=SUM(A1,3)'),('A2','Текст')]:
+    p.locator('[data-cell="'+ref+'"] button').click();f.fill(value);f.press('Enter')
+   assert '15' in p.locator('[data-cell="B1"]').inner_text()
+  if kind=='pptx':
+   p.locator('[title="Текст"]').click();p.locator('.slidePage .slideText').first.dblclick();p.keyboard.insert_text('Мой слайд')
+   p.locator('[title="Эллипс"]').click();p.keyboard.press('ArrowRight')
+   p.locator('[title="Добавить слайд"]').click();p.locator('[title="Ромб"]').click()
+  assert p.evaluate('window.calls')==0
+  p.locator('[title="Перевести документ"]').click()
+  p.locator('.officeTranslation [title="Перевести"]').click()
+  p.wait_for_function("document.querySelector('.officeTranslation textarea:last-of-type') && document.querySelectorAll('.officeTranslation textarea')[1].value.includes('Перевод')")
+  p.wait_for_timeout(400)
+  p.locator('.officeTranslation [title="Применить перевод"]').click()
+  assert 'Перевод' in str(p.evaluate('async()=>await ed.exportChanges()'))
+  awaitable=p.evaluate('async()=>await ed.navigateHistory(false)')
+  assert 'Перевод' not in str(p.evaluate('async()=>await ed.exportChanges()'))
+  target={'docx':'[data-word-text]','xlsx':'[data-cell="A1"] button','pptx':'.slidePage .slideObj'}[kind]
+  p.locator('[title="Цвет фона"]').click()
+  p.locator('.mouseFillMenu [title="#d4f6df"]').click()
+  p.locator(target).first.click()
+  if True:
+   p.locator(target).first.click()
+   if kind=='docx':
+    p.keyboard.press('Home');p.keyboard.press('ArrowRight')
+   p.evaluate("""async ()=>{
+    const c=document.createElement('canvas');c.width=50;c.height=35;c.getContext('2d').fillRect(0,0,50,35);
+    await navigator.clipboard.write([new ClipboardItem({'image/png':await new Promise(r=>c.toBlob(r))})])
+   }""")
+   p.keyboard.press('Control+v')
+   p.locator('.officeWork img').first.wait_for(state='attached')
+   assert p.locator('.officeWork img').count()==1
+   p.evaluate("async()=>await ed.navigateHistory(false)")
+   assert p.locator('.officeWork img').count()==0
+   p.evaluate("async()=>await ed.navigateHistory(true)")
+   assert p.locator('.officeWork img').count()==1
+   pic=p.locator('.officeWork img').first
+   pic.click()
+   p.evaluate("navigator.clipboard.writeText('empty')")
+   p.keyboard.press('Control+c')
+   p.keyboard.press('Control+v')
+   p.wait_for_function("document.querySelectorAll('.officeWork img').length===2")
+  out=p.evaluate('async()=>await ed.exportChanges()')
+  result=node("""d.draft(r.id,{parts},0);await d.save({id:r.id,expectedRevision:0,parts});d.clear();const reopened=await d.open();console.log(JSON.stringify(d.read(reopened.id)))""",dict(kind=kind,file=file,parts=out['parts']))
+  mount(result)
+  assert p.locator(".officeWork img").count()==2
+  if kind=='docx':
+   doc=Document(file);assert doc.paragraphs[0].runs[0].text=="С" and len(doc.inline_shapes)==2 and "d4f6df" in doc._element.xml.lower();assert [x.text for x in doc.paragraphs][:2]==['Слово','Второй абзац'],[x.text for x in doc.paragraphs]
+  if kind=='xlsx':
+   ws=load_workbook(file).active;assert len(ws._images)==2 and ws["A1"].fill.fgColor.rgb=="FFD4F6DF";assert ws['A1'].value==12 and ws['B1'].value=='=SUM(A1,3)' and ws['A2'].value=='Текст'
+  if kind=='pptx':
+   prs=Presentation(file);assert "d4f6df" in prs.slides[1]._element.xml.lower();print('slide check',len(prs.slides),[[getattr(shape,'text','-') for shape in slide.shapes] for slide in prs.slides]);assert len(prs.slides)==2 and prs.slides[0].shapes[0].text=='Мой слайд' and len(prs.slides[1].shapes)==3
+  print('Office roundtrip verified',kind)
+ b.close()

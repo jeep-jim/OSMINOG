@@ -95,7 +95,7 @@ class DocumentService{
  async save(args={}){
   if((this.readOnly&&!((this.readOnly==='pdf-edit'&&this.records.get(args.id)?.kind==='pdf'||this.readOnly==='office-edit'&&['pdf','docx','xlsx','pptx'].includes(this.records.get(args.id)?.kind))))||this.records.get(args.id)?.kind==='image')throw error('MOUSE_DOCUMENT_READ_ONLY','Документы открываются только для просмотра');
   const r=this.own(args.id);if(!Number.isInteger(args.expectedRevision)||args.expectedRevision!==r.revision)throw error('MOUSE_DOCUMENT_STALE','Версия документа изменилась');const check=this.guard(r),kind=r.kind;let bytes;
-  if(r.archive){if(!args.parts||typeof args.parts!=='object'||Array.isArray(args.parts)||Object.keys(args.parts).length>256)throw Error('Неверные изменения документа');const allowed=kind==='pptx'?/^(?:\[Content_Types\]\.xml|ppt\/(?:presentation\.xml|_rels\/presentation\.xml\.rels|slides\/(?:slide\d+\.xml|_rels\/slide\d+\.xml\.rels)))$/:kind==='docx'?/^(?:\[Content_Types\]\.xml|word\/(?:(?:document|header\d*|footer\d*)\.xml|_rels\/document\.xml\.rels|media\/mouse[a-f0-9]{32}\.png))$/:/^(?:\[Content_Types\]\.xml|xl\/(?:(?:workbook|styles)\.xml|worksheets\/(?:[^/]+\.xml|_rels\/[^/]+\.xml\.rels)|drawings\/(?:drawing\d+\.xml|_rels\/drawing\d+\.xml\.rels)|media\/mouse[a-f0-9]{32}\.png))$/;for(const [part,value]of Object.entries(args.parts)){if(!allowed.test(part)||typeof value!=='string'||value.length>16*1024*1024||/<!DOCTYPE|<!ENTITY/i.test(value))throw Error('Неподдерживаемая часть документа');}bytes=this.zip().save(r.archive,args.parts);}
+  if(r.archive){if(!args.parts||typeof args.parts!=='object'||Array.isArray(args.parts)||Object.keys(args.parts).length>256)throw Error('Неверные изменения документа');const allowed=kind==='pptx'?/^(?:\[Content_Types\]\.xml|ppt\/(?:media\/mouse[a-f0-9]{32}\.png|presentation\.xml|_rels\/presentation\.xml\.rels|slides\/(?:slide\d+\.xml|_rels\/slide\d+\.xml\.rels)))$/:kind==='docx'?/^(?:\[Content_Types\]\.xml|word\/(?:(?:document|header\d*|footer\d*)\.xml|_rels\/document\.xml\.rels|media\/mouse[a-f0-9]{32}\.png))$/:/^(?:\[Content_Types\]\.xml|xl\/(?:(?:workbook|styles)\.xml|worksheets\/(?:[^/]+\.xml|_rels\/[^/]+\.xml\.rels)|drawings\/(?:drawing\d+\.xml|_rels\/drawing\d+\.xml\.rels)|media\/mouse[a-f0-9]{32}\.png))$/;for(const [part,value]of Object.entries(args.parts)){if(!allowed.test(part)||typeof value!=='string'||value.length>16*1024*1024||/<!DOCTYPE|<!ENTITY/i.test(value))throw Error('Неподдерживаемая часть документа');}bytes=this.zip().save(r.archive,args.parts);}
   else{if(!(args.bytes instanceof Uint8Array))throw Error('Нужны байты документа');bytes=Buffer.from(args.bytes);if(kind==='pdf'&&!bytes.subarray(0,1024).includes(Buffer.from('%PDF-')))throw Error('Неверный PDF');}
   if(bytes.length>MAX_FILE)throw Error('Сохраняемый документ превышает 32 МБ');
   const saveAs=args.saveAs===true||!r.savedPath;let target=r.savedPath;
@@ -131,6 +131,16 @@ class DocumentService{
  }
  async handle(action,args={}){
   if(!args||typeof args!=='object'||Array.isArray(args))throw Error('Неверный запрос документа');
+  if(action==='copy-picture'){
+   this.own(args.id);
+   const {clipboard,nativeImage}=require('electron'),data=args.png;
+   if(typeof data!=='string'||data.length>24000000||!data.startsWith('data:image/png;base64,'))throw Error('Слишком большое изображение');
+   const bytes=Buffer.from(data.slice(22),'base64');
+   if(bytes.length<24||bytes.readUInt32BE(16)*bytes.readUInt32BE(20)>16000000)throw Error('Недопустимый размер изображения');
+   const image=nativeImage.createFromBuffer(bytes);
+   if(image.isEmpty())throw Error('Не удалось скопировать изображение');
+   clipboard.writeImage(image);return true
+  }
   if(['reveal','share','translate-region'].includes(action)){
    const r=this.own(args.id),file=r.savedPath||r.originalPath;
    const {shell,ShareMenu,net}=require('electron');

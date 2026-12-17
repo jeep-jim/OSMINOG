@@ -98,3 +98,6 @@
 .mouse-sheet-grid td[data-fill] .mouse-sheet-cell-button{background:transparent!important}
 .mouse-sheet-grid td[data-fill]{print-color-adjust:exact}
 .sheetInlinePicture{display:block;max-width:100%;object-fit:contain;pointer-events:none}
+
+.officeWork :is(.word-inline-image,.sheetInlinePicture,.slidePage .slideObj img){pointer-events:auto;cursor:pointer}
+.officeWork :is(.word-inline-image,.sheetInlinePicture,.slidePage .slideObj img):focus{outline:2px solid #159962;outline-offset:-2px}

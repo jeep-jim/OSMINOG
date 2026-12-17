@@ -93,10 +93,12 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
    status('Скопируйте изображение и повторите.');
   }catch{status('Выберите изображение и нажмите ⌘V или Ctrl+V.');}
  };
+ let pasteWork=Promise.resolve();
  const pasteEvents=new AbortController();document.addEventListener('paste',e=>{
+  if(e.defaultPrevented||e.target.closest?.('textarea,input,[contenteditable=true]')||(!host.contains(e.target)&&document.querySelectorAll('.document-editor-host').length>1))return;
   if(translation||!host.isConnected||!host.getClientRects().length||!e.isTrusted)return;
   const f=Array.from(e.clipboardData?.files||[]).find(f=>/^image\/(png|jpeg|webp)$/.test(f.type));
-  if(f){e.preventDefault();addPicture(f);}
+  if(f){e.preventDefault();e.stopImmediatePropagation();pasteWork=addPicture(f);}
  },{signal:pasteEvents.signal});
  host.addEventListener('keydown',e=>{
   if(imageChoice&&['Delete','Backspace'].includes(e.key)&&runLayer.contains(e.target)){
@@ -663,15 +665,25 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
    safeDraw()
   }catch(err){status(err.message)}
  }
- function imageMenu(e,o){
-  clearPick();chosen.set(o.key,o);decorate();sheet.focus({preventScroll:true});
-  popup=document.createElement('div');popup.className='objectMenu';popup.style.cssText='position:fixed;z-index:99999;display:grid;padding:5px;border-radius:10px;color:var(--text);background:var(--panel);box-shadow:0 5px 25px #0005;left:'+Math.max(0,Math.min(innerWidth-190,e.clientX))+'px;top:'+Math.max(0,Math.min(innerHeight-220,e.clientY))+'px';
-  for(const [label,fn]of [['Кадрировать',()=>{cropKey=o.key;decorate();status('Тяните оранжевые точки внутрь. Enter — завершить')}],['На передний план',()=>commit('front')],['На задний план',()=>commit('back')],['Копировать',async()=>{
+ async function copyPicture(o){
    const [x,y,r,t]=screen(imgRect(o.v,o.obj)),k=base.width/viewport.width;
    const c=document.createElement('canvas');c.width=Math.ceil((r-x)*k);c.height=Math.ceil((t-y)*k);
    c.getContext('2d').drawImage(base,x*k,y*k,c.width,c.height,0,0,c.width,c.height);
-   await navigator.clipboard.write([new ClipboardItem({'image/png':new Promise(resolve=>c.toBlob(resolve))})])
-  }],['Удалить',()=>commit('delete')]]){
+   if(!o.obj&&o.v.png&&!o.v.clip){
+    const img=new Image();img.src=o.v.png;await img.decode();c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0)
+   }
+   if(globalThis.MouseNative?.documents&&doc.id)await MouseNative.documents('copy-picture',{id:doc.id,png:c.toDataURL()});
+   else await navigator.clipboard.write([new ClipboardItem({'image/png':new Promise(resolve=>c.toBlob(resolve))})])
+ }
+ sheet.addEventListener('copy',e=>{
+  const o=chosen.values().next().value;
+  if(chosen.size!==1||o.kind!=='image'||e.target.closest('input,textarea,[contenteditable=true]'))return;
+  e.preventDefault();e.stopImmediatePropagation();copyPicture(o).catch(err=>status(err.message))
+ },{capture:true,signal:pasteEvents.signal});
+ function imageMenu(e,o){
+  clearPick();chosen.set(o.key,o);decorate();sheet.focus({preventScroll:true});
+  popup=document.createElement('div');popup.className='objectMenu';popup.style.cssText='position:fixed;z-index:99999;display:grid;padding:5px;border-radius:10px;color:var(--text);background:var(--panel);box-shadow:0 5px 25px #0005;left:'+Math.max(0,Math.min(innerWidth-190,e.clientX))+'px;top:'+Math.max(0,Math.min(innerHeight-220,e.clientY))+'px';
+  for(const [label,fn]of [['Кадрировать',()=>{cropKey=o.key;decorate();status('Тяните оранжевые точки внутрь. Enter — завершить')}],['На передний план',()=>commit('front')],['На задний план',()=>commit('back')],['Копировать',()=>copyPicture(o)],['Удалить',()=>commit('delete')]]){
    const b=document.createElement('button');b.textContent=label;b.style.textAlign='left';b.onclick=()=>{closeMenu();sheet.focus({preventScroll:true});Promise.resolve(fn()).catch(err=>status(err.message))};popup.append(b)
   }
   host.append(popup)
@@ -782,7 +794,7 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
   flushInline?.();
   if(selectedId&&!e.target.closest('[data-source-id]'))selectRun('');
  },{capture:true,signal:pasteEvents.signal});
- async function flushText(){flushInline?.();await inFlight}
+ async function flushText(){flushInline?.();await inFlight;await pasteWork}
  undo.onclick=()=>navigateHistory(false);
  async function addPicture(file,pos){
   const n=page,v=viewport;if(!file||!v)return;

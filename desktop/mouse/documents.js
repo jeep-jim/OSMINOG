@@ -15,7 +15,7 @@ function add(parent,tag,attrs={}){
 function rels(doc){return new Map(all(doc,'Relationship').filter(r=>r.getAttribute('TargetMode')!=='External').map(r=>[r.getAttribute('Id'),r.getAttribute('Target')]))}
 function slidesEditor({host,document:doc,onChange,status}){
  const parts=doc.parts,bookKey='ppt/presentation.xml',relKey='ppt/_rels/presentation.xml.rels',typeKey='[Content_Types].xml';
- const cache=new Map(),dirty=new Set(Object.keys(doc.draft?.parts||{})),get=k=>{if(!cache.has(k))cache.set(k,xml(parts[k]));return cache.get(k)};
+ const cache=new Map(),dirty=new Set(Object.keys(doc.draft?.parts||{}).filter(k=>!k.endsWith('.png'))),get=k=>{if(!cache.has(k))cache.set(k,xml(parts[k]));return cache.get(k)};
  const book=get(bookKey),relations=get(relKey),types=get(typeKey),list=one(book,'sldIdLst'),ids=rels(relations),size=one(book,'sldSz');
  const W=Number(size?.getAttribute('cx'))||12192000,H=Number(size?.getAttribute('cy'))||6858000;
  const paths=all(list,'sldId').map(n=>ids.get(n.getAttributeNS(R,'id'))).map(s=>s?.startsWith('/')?s.slice(1):'ppt/'+s);
@@ -190,7 +190,7 @@ function slidesEditor({host,document:doc,onChange,status}){
   }
  };
  const snapshot=()=>({parts:Object.fromEntries([...dirty].map(k=>[k,encode(get(k))]))});
- show();return {fillBackground(target,v){
+ show();return {pictureTarget:()=>({path:path(),slide:true,W,H}),fillBackground(target,v){
   if(!page.contains(target))throw Error('Выберите слайд или фигуру');
   const shape=target.closest('.slideObj')?._shape;
   let pr;
@@ -267,7 +267,7 @@ async function clipboardPNG(file){
 }
 function pastePicture(parts,out,where,{data,cx,cy}){
  const word=where.path==='word/document.xml',name='mouse'+Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('')+'.png',extent='cx="'+cx+'" cy="'+cy+'"';
- const typeKey='[Content_Types].xml',types=xml(parts[typeKey]),media=(word?'word':'xl')+'/media/'+name;
+ const typeKey='[Content_Types].xml',types=xml(parts[typeKey]),media=(word?'word':where.slide?'ppt':'xl')+'/media/'+name;
  const override=(key,type)=>add(types.documentElement,'Override',{PartName:'/'+key,ContentType:type});
  override(media,'image/png');out[media]=data;
  function link(key,type,target){
@@ -275,6 +275,20 @@ function pastePicture(parts,out,where,{data,cx,cy}){
   const id='r'+name.split('.')[0];add(d.documentElement,'Relationship',{Id:id,Type:R+'/'+type,Target:target});out[path]=encode(d);return id
  }
  const sheet=xml(parts[where.path]);let key=where.path,d=sheet;
+ if(where.slide){
+  const tree=one(sheet,'spTree'),id=link(key,'image','../media/'+name);
+  let n=1;const ids=new Set(all(tree,'cNvPr').map(x=>x.getAttribute('id')));while(ids.has(String(n)))n++;
+  const scale=Math.min(1,where.W*.8/cx,where.H*.8/cy),w=Math.round(cx*scale),h=Math.round(cy*scale);
+  const pic=add(tree,'p:pic'),nv=add(pic,'p:nvPicPr');
+  add(nv,'p:cNvPr',{id:n,name});add(nv,'p:cNvPicPr');add(nv,'p:nvPr');
+  const fill=add(pic,'p:blipFill');add(fill,'a:blip').setAttributeNS(R,'r:embed',id);
+  add(add(fill,'a:stretch'),'a:fillRect');
+  const pr=add(pic,'p:spPr'),xf=add(pr,'a:xfrm'),offset=(all(tree,'pic').length-1)%5*100000;
+  add(xf,'a:off',{x:Math.round((where.W-w)/2)+offset,y:Math.round((where.H-h)/2)+offset});
+  add(xf,'a:ext',{cx:w,cy:h});add(add(pr,'a:prstGeom',{prst:'rect'}),'a:avLst');
+  const ext=direct(tree,'extLst');if(ext)tree.insertBefore(pic,ext);
+  out[key]=encode(sheet);out[typeKey]=encode(types);return
+ }
  if(!word){
   let n=one(sheet,'drawing');
   if(n){key=related(parts,key,n.getAttributeNS(R,'id'));if(!/^xl\/drawings\/drawing\d+\.xml$/.test(key))throw Error('Недоступный рисунок листа');d=xml(parts[key])}
@@ -326,7 +340,7 @@ globalThis.createMouseOffice=async options=>{
   for(const [k,dataUrl] of Object.entries(snapshot.parts||{}))if(k.endsWith('.png'))next.media[k]={mime:'image/png',dataUrl};
   if(kind==='xlsx')next.pictures=pictures(next);
   editor=await create({...options,document:next,host:work,onChange:changed});
-  if(kind!=='pptx'){
+  {
    const draft=editor.getDraft.bind(editor),exp=editor.exportChanges.bind(editor);
    const merge=d=>({...d,parts:{...snapshot.parts,...d.parts}});
    editor.getDraft=()=>merge(draft());editor.exportChanges=async()=>merge(await exp())
@@ -340,7 +354,22 @@ globalThis.createMouseOffice=async options=>{
  await mount(last,doc.view);
  const cleanupFill=options.readOnly?null:mouseBackgroundTool(rail,work,(e,v)=>editor.fillBackground(e.target,v),status);
  let inserting=Promise.resolve();
- if(kind!=='pptx'&&!options.readOnly)shell.addEventListener('paste',e=>{
+ const pictureSelector='.word-inline-image,.sheetInlinePicture,.slidePage .slideObj img';
+ work.addEventListener('click',e=>{
+  const img=e.target.closest(pictureSelector);
+  if(!img)return;
+  e.stopPropagation();img.tabIndex=-1;img.focus({preventScroll:true})
+ },true);
+ work.addEventListener('copy',e=>{
+  const img=e.target.closest(pictureSelector)||e.target.closest('.slidePage')?.querySelector('.isPicked img');
+  if(!img||e.target.isContentEditable||!img.naturalWidth)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  const c=el('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;
+  c.getContext('2d').drawImage(img,0,0);
+  const write=globalThis.MouseNative?.documents&&doc.id?MouseNative.documents('copy-picture',{id:doc.id,png:c.toDataURL()}):navigator.clipboard.write([new ClipboardItem({'image/png':new Promise(resolve=>c.toBlob(resolve))})]);
+  write.catch(err=>status(err.message))
+ },true);
+ if(!options.readOnly)shell.addEventListener('paste',e=>{
   const file=[...e.clipboardData.files].find(f=>f.type.startsWith('image/'))||[...e.clipboardData.items].find(f=>f.type.startsWith('image/'))?.getAsFile();
   if(!file)return;e.preventDefault();e.stopImmediatePropagation();
   inserting=inserting.then(async()=>{
