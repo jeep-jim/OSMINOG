@@ -230,6 +230,8 @@ globalThis.mouseBackgroundTool=(rail,host,apply,status)=>{
   document.addEventListener('pointerdown',e=>{if(!panel.contains(e.target)&&!(host.contains(e.target)&&!panel.isConnected))cancel()},opts);
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopImmediatePropagation();cancel()}},opts)
  });
+ b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 12l9-9 9 9-9 9zM3 12h18M5 2l8 8M21 16q-4 6 0 6t0-6Z"/><path fill="currentColor" d="M4 12h16l-8 8Z"/></svg>';
+ if(rail.tagName==='NAV'&&!rail.classList.contains('officeRail'))b.append(el('span','','Цвет фона'));
  rail.append(b);return ()=>cancel?.()
 };
 const XDR='http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing',PIC='http://schemas.openxmlformats.org/drawingml/2006/picture';
@@ -284,14 +286,24 @@ function pastePicture(parts,out,where,{data,cx,cy}){
    out[where.path]=encode(sheet);d=xml('<xdr:wsDr xmlns:xdr="'+XDR+'"/>')
   }
  }
- const id=link(key,'image',(word?'':'../')+'media/'+name),prefix=word?'pic':'xdr';
+ const id=link(key,'image',(word?'':'../')+'media/'+name);
  const used=new Set(all(d,word?'docPr':'cNvPr').map(n=>n.getAttribute('id')));let num=1;while(used.has(String(num)))num++;
  const pic='<z:pic xmlns:z="'+(word?PIC:XDR)+'"><z:nvPicPr><z:cNvPr id="'+num+'" name="'+name+'"/><z:cNvPicPr/></z:nvPicPr><z:blipFill><a:blip r:embed="'+id+'"/><a:stretch><a:fillRect/></a:stretch></z:blipFill><z:spPr><a:xfrm><a:off x="0" y="0"/><a:ext '+extent+'/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></z:spPr></z:pic>';
  const ns=' xmlns:a="'+A+'" xmlns:r="'+R+'"';
  if(word){
   const run=xml('<w:r xmlns:w="'+d.documentElement.namespaceURI+'" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"'+ns+'><w:drawing><wp:inline><wp:extent '+extent+'/><wp:docPr id="'+num+'" name="'+name+'"/><a:graphic><a:graphicData uri="'+PIC+'">'+pic+'</a:graphicData></a:graphic></wp:inline></w:drawing></w:r>').documentElement;
   const target=all(d,'r')[where.index],body=one(d,'body');
-  if(target)target.after(run);else{const p=add(body,'w:p');body.insertBefore(p,direct(body,'sectPr')||null);p.append(run)}
+  if(target){
+   const t=target.children[where.childIndex];
+   if(t?.localName==='t'){
+    const tail=target.cloneNode(false),style=direct(target,'rPr'),suffix=t.cloneNode(false);
+    if(style)tail.append(style.cloneNode(true));
+    suffix.textContent=t.textContent.slice(where.end);t.textContent=t.textContent.slice(0,where.start);
+    for(const node of [t,suffix])node.setAttributeNS('http://www.w3.org/XML/1998/namespace','xml:space','preserve');
+    tail.append(suffix);while(t.nextSibling)tail.append(t.nextSibling);
+    target.after(run,tail)
+   }else target.after(run)
+  }else{const p=add(body,'w:p');body.insertBefore(p,direct(body,'sectPr')||null);p.append(run)}
  }else{
   d.documentElement.append(xml('<xdr:oneCellAnchor xmlns:xdr="'+XDR+'"'+ns+'><xdr:from><xdr:col>'+(where.col-1)+'</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>'+(where.row-1)+'</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:ext '+extent+'/>'+pic+'<xdr:clientData/></xdr:oneCellAnchor>').documentElement)
  }
@@ -322,7 +334,7 @@ globalThis.createMouseOffice=async options=>{
   if(kind==='docx'){
    rail.querySelectorAll('.word-bold,.word-italic').forEach(n=>n.remove());
    const toolbar=work.querySelector('.word-format-bar');
-   rail.append(...toolbar.querySelectorAll('button'));toolbar.remove()
+   if(toolbar){rail.append(...toolbar.querySelectorAll('button'));toolbar.remove()}
   }
  }
  await mount(last,doc.view);

@@ -340,7 +340,7 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
  }
  const whole=icon(bar,'Перевести весь документ','M5 3h14v18H5zM8 8h8M8 12h8M8 16h5',toggleDocument);
  const tag=document.createElement('span');tag.textContent=whole.title;whole.append(tag);
- const cleanupFill=globalThis.mouseBackgroundTool?.(bar,sheet,async(e,color)=>{
+ const cleanupFill=readOnly?null:globalThis.mouseBackgroundTool?.(bar,sheet,async(e,color)=>{
   const [x,y]=point(e),n=page,info=await (await inspector()).inspectPage(n);
   if(disposed||page!==n)return;
   const region=info.fills.slice().reverse().find(f=>x>=f.x1&&x<=f.x2&&y>=f.y1&&y<=f.y2);

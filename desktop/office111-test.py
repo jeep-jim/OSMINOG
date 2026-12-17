@@ -13,6 +13,9 @@ const d=new DocumentService({platform:'win32',readOnly:'office-edit',dialog:{sho
 with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
  b=pw.chromium.launch();p=b.new_page();p.set_default_timeout(5000)
  p.on('pageerror',lambda e:print('OfficeError',e))
+ p.context.grant_permissions(['clipboard-read','clipboard-write'])
+ p.route('https://mouse.test/',lambda route:route.fulfill(content_type='text/html',body='<html></html>'))
+ p.goto('https://mouse.test/')
  p.set_content('<div class="document-pane"><div class="document-editor-host"></div></div>')
  for f in ['documents.css','document-word.css','document-sheet.css']:p.add_style_tag(path='mouse/'+f)
  for f in ['document-word','document-formulas','document-sheet','documents']:p.add_script_tag(path='mouse/'+f+'.js')
@@ -46,18 +49,26 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
   p.locator('.mouseFillMenu [title="#d4f6df"]').click()
   p.locator(target).first.click()
   if kind!='pptx':
-   p.locator(target).first.evaluate("""async el=>{
+   p.locator(target).first.click()
+   if kind=='docx':
+    p.keyboard.press('Home');p.keyboard.press('ArrowRight')
+   p.evaluate("""async ()=>{
     const c=document.createElement('canvas');c.width=50;c.height=35;c.getContext('2d').fillRect(0,0,50,35);
-    const dt=new DataTransfer();dt.items.add(new File([await new Promise(r=>c.toBlob(r))],'test.png',{type:'image/png'}));
-    el.dispatchEvent(new ClipboardEvent('paste',{clipboardData:dt,bubbles:true,cancelable:true}));await ed.flushText()
+    await navigator.clipboard.write([new ClipboardItem({'image/png':await new Promise(r=>c.toBlob(r))})])
    }""")
+   p.keyboard.press('Control+v')
+   p.locator('.officeWork img').first.wait_for(state='attached')
+   assert p.locator('.officeWork img').count()==1
+   p.evaluate("async()=>await ed.navigateHistory(false)")
+   assert p.locator('.officeWork img').count()==0
+   p.evaluate("async()=>await ed.navigateHistory(true)")
    assert p.locator('.officeWork img').count()==1
   out=p.evaluate('async()=>await ed.exportChanges()')
   result=node("""d.draft(r.id,{parts},0);await d.save({id:r.id,expectedRevision:0,parts});d.clear();const reopened=await d.open();console.log(JSON.stringify(d.read(reopened.id)))""",dict(kind=kind,file=file,parts=out['parts']))
   mount(result)
   if kind!="pptx":assert p.locator(".officeWork img").count()==1
   if kind=='docx':
-   doc=Document(file);assert len(doc.inline_shapes)==1 and "d4f6df" in doc._element.xml.lower();assert [x.text for x in doc.paragraphs][:2]==['Слово','Второй абзац'],[x.text for x in doc.paragraphs]
+   doc=Document(file);assert doc.paragraphs[0].runs[0].text=="С" and len(doc.inline_shapes)==1 and "d4f6df" in doc._element.xml.lower();assert [x.text for x in doc.paragraphs][:2]==['Слово','Второй абзац'],[x.text for x in doc.paragraphs]
   if kind=='xlsx':
    ws=load_workbook(file).active;assert len(ws._images)==1 and ws["A1"].fill.fgColor.rgb=="FFD4F6DF";assert ws['A1'].value==12 and ws['B1'].value=='=SUM(A1,3)' and ws['A2'].value=='Текст'
   if kind=='pptx':
