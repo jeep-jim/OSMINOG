@@ -1,7 +1,7 @@
 name: Mouse 6.0.109 Mac package and clean install
 on:
   push:
-    branches: [mouse/pdf109-mac]
+    branches: [mouse/pdf109-mac15]
     paths:
       - '.github/workflows/mouse109-mac.yml'
       - 'desktop/mouse6109-*.cjs'
@@ -12,7 +12,7 @@ jobs:
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       CSC_FOR_PULL_REQUEST: 'true'
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 65
     defaults:
       run:
