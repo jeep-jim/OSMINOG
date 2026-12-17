@@ -30,8 +30,10 @@ with sync_playwright() as pw:
  runs=p.locator('[data-source-id]')
  runs.first.click();runs.last.click(modifiers=['Control'])
  assert p.locator('.objPicked').count()==2
+ p.locator('nav [data-pdf-tool=highlight]').click();p.wait_for_timeout(400)
  p.keyboard.press('ArrowRight');p.wait_for_timeout(500)
  assert p.evaluate("ed.getDraft().pdf.edits.filter(a=>a.dx>0).length")==2
+ p.locator('nav [data-pdf-tool=select]').click();p.wait_for_timeout(400)
  p.keyboard.press('Escape')
  a=runs.first.bounding_box();z=runs.last.bounding_box()
  drag(a['x']-14,a['y']-9,z['x']+z['width']+24,z['y']+z['height']+8)
