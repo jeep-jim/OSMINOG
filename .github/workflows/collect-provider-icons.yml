@@ -1,0 +1,28 @@
+name: Prepare provider PNGs
+on:
+  push:
+    paths: ['.github/workflows/collect-provider-icons.yml']
+    branches: [mouse/local-icons-mac]
+permissions: {}
+jobs:
+  icons:
+    runs-on: ubuntu-latest
+    steps:
+      - run: pip install pillow
+      - run: |
+          python - <<'PY'
+          import io,urllib.request,base64,concurrent.futures
+          from PIL import Image
+          def get(pair):
+            k,h=pair
+            for u in ['https://'+h+'/favicon.ico','https://www.google.com/s2/favicons?domain='+h+'&sz=64','https://icons.duckduckgo.com/ip3/'+h+'.ico']:
+              try:
+                b=urllib.request.urlopen(u,timeout=7).read(500000)
+                im=Image.open(io.BytesIO(b)).convert('RGBA')
+                im.thumbnail((48,48))
+                o=io.BytesIO();im.save(o,'PNG',optimize=True)
+                print('ICONDATA',k,u,base64.b64encode(o.getvalue()).decode(),flush=True)
+                if im.width>=32:break
+              except Exception as e:print(k,str(e))
+          list(concurrent.futures.ThreadPoolExecutor(12).map(get,{"bing":"www.bing.com","duckduckgo":"duckduckgo.com","yandex":"yandex.ru","baidu":"www.baidu.com","naver":"www.naver.com","seznam":"www.seznam.cz","coccoc":"coccoc.com","ecosia":"www.ecosia.org","brave":"search.brave.com","yahoo":"search.yahoo.com","yahoo-jp":"search.yahoo.co.jp"}.items()))
+          PY
