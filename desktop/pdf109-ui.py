@@ -55,8 +55,15 @@ with sync_playwright() as pw:
  r=p.locator('.document-pdf-ink').bounding_box()
  x,y=r['x']+35,r['y']+40
  drag(x,y,x+120,y);x,y=mid(p.locator('[data-grip="1"]'));drag(x,y,x+25,y+10)
+ a,z=p.evaluate('ed.getDraft().pdf.edits.at(-1).points')
+ assert a[1]==z[1] and a[0]!=z[0]
  line=p.locator('.pdfMark');x,y=mid(line);drag(x,y,x+5,y+35)
  assert mid(line)[1]>y+25
+ x,y=r['x']+10,r['y']+70
+ drag(x,y,x,y+80)
+ x,y=mid(p.locator('[data-grip="0"]'));drag(x,y,x+42,y-15)
+ a,z=p.evaluate('ed.getDraft().pdf.edits.at(-1).points')
+ assert a[0]==z[0] and a[1]!=z[1]
  p.keyboard.press('ArrowDown');p.wait_for_timeout(400)
  assert p.evaluate("""async()=>{const d=await PDFLib.PDFDocument.load((await ed.exportChanges()).bytes);const info=await MousePDFText.inspect(PDFLib,d,1);return info.images.length===1&&info.runs.length===2}""")
  p.evaluate("""async()=>{const append=document.body.append.bind(document.body);document.body.append=f=>{append(f);if(f.tagName==='IFRAME')f.contentWindow.print=()=>window.printed=f.contentDocument.images.length};await ed.printPDF()}""")
