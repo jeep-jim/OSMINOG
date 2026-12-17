@@ -22,10 +22,11 @@ jobs:
           cat > smoke110.cjs <<'ENDJS'
           const {app}=require('electron'),{DocumentService}=require('./mouse-documents.cjs');
           app.whenReady().then(async()=>{
+            const {net}=require('electron');const original=net.fetch.bind(net);net.fetch=async(...args)=>{const r=await original(...args);console.log('HTTP',r.status);return r};
             const d=new DocumentService({readOnly:'office-edit'});
             for(const [create,source] of [['docx','Good morning'],['xlsx','Total price'],['pptx','你好']]){
               const r=await d.handle('open',{create});
-              const result=await d.handle('translate-region',{id:r.id,source,target:'ru'});
+              await new Promise(resolve=>setTimeout(resolve,1400));const result=await d.handle('translate-region',{id:r.id,source,target:'ru'});
               console.log('Translator',create,result);
               if(!/[а-яё]/i.test(result))throw Error('Missing translation')
             }
