@@ -10,12 +10,12 @@ globalThis.createMouseDocumentsUI=({N,active,activate,status:browserStatus})=>{
   const locked=blocked();button.disabled=locked;
   for(const r of records.values())if(r.node){if(r.kind==='pdf'){
     let tabs=r.node.querySelector('.pdf-tabs');
-    if(!tabs){tabs=document.createElement('div');tabs.className='pdf-tabs';tabs.style.cssText='display:flex;overflow:auto;flex:1;gap:5px;white-space:nowrap';r.node.querySelector('.document-open').before(tabs)}
+    if(!tabs){tabs=document.createElement('div');tabs.className='pdf-tabs';tabs.style.cssText='display:flex;overflow:auto;flex:1;gap:5px;white-space:nowrap';r.print.before(tabs)}
     tabs.replaceChildren();
     for(const item of records.values())if(item.private===r.private){const b=document.createElement('button');b.textContent=item.name+(item.dirty?' •':'');b.disabled=item===r||locked;b.onclick=()=>safe(()=>activate(item.id),r);tabs.append(b)}
    }
    const waiting=locked||!!r.loading;
-   if(r.save){r.save.disabled=waiting;r.save.textContent=r.dirty?'Сохранить •':'Сохранить';}if(r.node.getAttribute('aria-busy')!==String(waiting))r.node.setAttribute('aria-busy',String(waiting));r.host.inert=waiting;r.node.querySelector('.document-open').disabled=waiting;const name=r.node.querySelector('.document-name');if(name.textContent!==r.name)name.textContent=name.title=r.name;}
+   if(r.save){r.print.disabled=waiting||!!r.printing;r.save.disabled=waiting;r.save.textContent=r.dirty?'Сохранить •':'Сохранить';}if(r.node.getAttribute('aria-busy')!==String(waiting))r.node.setAttribute('aria-busy',String(waiting));r.host.inert=waiting;r.node.querySelector('.document-open').disabled=waiting;const name=r.node.querySelector('.document-name');if(name.textContent!==r.name)name.textContent=name.title=r.name;}
  }
  function record(info){let r=records.get(info.id);if(!r){r={...info,editor:null,node:null,host:null,loading:null,loadedRevision:null,token:0,visible:false,view:null,suspendTimer:0};records.set(r.id,r);}return r;}
  function makePane(r){
@@ -23,7 +23,15 @@ globalThis.createMouseDocumentsUI=({N,active,activate,status:browserStatus})=>{
   node.innerHTML='<header class="document-heading"><span class="document-product-icon" aria-hidden="true">▤</span><div class="document-heading-title"><strong class="document-name"></strong><small class="document-format"></small></div><button class="document-open" type="button">Открыть…</button></header><div class="document-notice" role="status"></div><main class="document-editor-host"></main><footer class="document-footer"><span>Только просмотр</span><span>'+(N.platform==='win32'?'На этом компьютере':'На этом Mac')+'</span></footer>';
   if(r.kind==='pdf'){
    r.save=document.createElement('button');r.save.className='document-save-main';r.save.type='button';r.save.textContent='Сохранить';
-   r.save.onclick=()=>void save(r.id);node.querySelector('.document-open').before(r.save);
+   r.save.onclick=()=>void save(r.id);const open=node.querySelector('.document-open');
+   r.print=document.createElement('button');r.print.type='button';r.print.textContent='Печать';
+   r.print.onclick=()=>void safe(async()=>{
+    if(r.printing||blocked())return;
+    r.printing=true;r.print.disabled=true;
+    try{const editor=await ensureEditor(r);await editor.printPDF()}
+    finally{r.printing=false;draw()}
+   },r);
+   open.before(r.print);open.after(r.save);
    node.dataset.readOnly='false';node.querySelector('.document-footer span').textContent='PDF · Редактирование';
   }
   r.node=node;r.host=node.querySelector('.document-editor-host');node.querySelector('.document-format').textContent=({pdf:'PDF',docx:'Word · DOCX',xlsx:'Excel · XLSX',text:'Текст · UTF-8',image:'Изображение'})[r.kind]||'Документ';node.querySelector('.document-open').onclick=()=>void safe(openFile,r);draw();return node;

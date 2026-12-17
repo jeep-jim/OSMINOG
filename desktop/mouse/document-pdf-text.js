@@ -235,11 +235,23 @@
   const low=s.rise-size*.25,high=s.rise+size;
   return [[0,low],[w,low],[w,high],[0,high]].map(p=>point(m,...p));
  }
- async function apply({document:doc,edits,PDFLib:P,loadFallback}){
+ async function apply({document:doc,edits,PDFLib:P,loadFallback,pictures=[]}){
   const selected=new Map();for(const e of edits||[])if(['replace','image','grid'].includes(e.type))selected.set(e.sourceId,e);
-  if(!selected.size)return{replacements:0,fallbacks:0};const pages=new Map();for(const e of selected.values()){if(!pages.has(e.page))pages.set(e.page,[]);pages.get(e.page).push(e);}
+  if(!selected.size&&!pictures.length)return{replacements:0,fallbacks:0};const pages=new Map();for(const e of selected.values()){if(!pages.has(e.page))pages.set(e.page,[]);pages.get(e.page).push(e);}
+  for(const p of pictures)if(!pages.has(p.page))pages.set(p.page,[]);
   let fallback=null,fallbacks=0;const prepared=[];
-  for(const [pageNumber,changes]of pages){const info=await inspect(P,doc,pageNumber),patches=[],target=doc.getPage(pageNumber-1);let fallbackName;
+  for(const [pageNumber,changes]of pages){const info=changes.length?await inspect(P,doc,pageNumber):null,patches=[],target=doc.getPage(pageNumber-1),layers=[];let fallbackName;
+   function layer(e,draw,matrix){
+    const clip=e.clip;
+    if(!matrix.every(Number.isFinite)||clip&&(!Array.isArray(clip)||clip.length!==4||!clip.every(Number.isFinite)))fail('Некорректные размеры изображения');
+    const mask=clip?clip.map(numeric).join(' ')+' re W n ':'';
+    layers.push({order:e.order??1,body:'q '+mask+matrix.map(numeric).join(' ')+' cm '+draw+' Q'});
+   }
+   for(const pic of pictures.filter(p=>p.page===pageNumber)){
+    const png=await doc.embedPng(pic.png);
+    const key=target.node.newXObject('MousePicture',png.ref);
+    layer(pic,key.toString()+' Do',[pic.width,0,0,pic.height,pic.x,pic.y]);
+   }
    for(const e of changes){
     if(e.type==='grid'){
      const line=info.grid.find(x=>x.sourceId===e.sourceId);if(!line)fail('Линия изменилась');
@@ -264,7 +276,10 @@
        dict.set(key,png.ref);rs.set(N('XObject'),dict);target.node.set(N('Resources'),rs);
        draw=key.toString()+' Do';
       }
-      body='q 1 0 0 1 '+numeric(u)+' '+numeric(v)+' cm '+draw+' Q';
+      if(e.order!=null||e.clip||e.sx||e.sy){
+       const sx=e.sx||1,sy=e.sy||1;
+       layer(e,draw,[a*sx,b*sy,c*sx,d*sy,image.matrix[4]*sx+e.dx,image.matrix[5]*sy+e.dy]);
+      }else body='q 1 0 0 1 '+numeric(u)+' '+numeric(v)+' cm '+draw+' Q';
      }
      patches.push({start:image.start,end:image.end,text:body});continue;
     }
@@ -301,12 +316,20 @@
     }
     patches.push({start:run.start,end:run.end,text:run.prefix+body});
    }
-   let source=info.source;for(const patch of patches.sort((a,b)=>b.start-a.start))source=source.slice(0,patch.start)+patch.text+source.slice(patch.end);prepared.push({target,source});
+   let source=info?.source;for(const patch of patches.sort((a,b)=>b.start-a.start))source=source.slice(0,patch.start)+patch.text+source.slice(patch.end);layers.sort((a,b)=>a.order-b.order);
+   const stream=back=>layers.filter(x=>(x.order<0)===back).map(x=>x.body).join('\n');
+   prepared.push({target,source,back:stream(true),front:stream(false)});
   }
   // Commit only after every source identity and replacement has been validated.
-  for(const {target,source}of prepared)target.node.set(P.PDFName.of('Contents'),doc.context.obj([doc.context.register(doc.context.flateStream(rawBytes(source)))]));
+  for(const {target,source,back,front}of prepared){
+   const stream=s=>doc.context.register(doc.context.flateStream(rawBytes(s)));
+   if(source!==undefined)target.node.set(P.PDFName.of('Contents'),doc.context.obj([stream(source)]));
+   if(back||front){
+    target.node.normalizedEntries();
+    target.node.wrapContentStreams(stream(back+'\nq\n'),stream('\nQ\n'+front+'\n'));
+   }
+  }
   return{replacements:selected.size,fallbacks};
  }
  const api={editedCorners,open,apply,inspect,tokenize,parseCMap,MAX_CONTENT,MAX_RUNS};root.MousePDFText=api;if(typeof module==='object'&&module.exports)module.exports=api;
 })(globalThis);
-
