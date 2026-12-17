@@ -1,0 +1,35 @@
+name: Mouse Office live translation
+on:
+  push:
+    branches: [mouse/office110-translation]
+permissions:
+  contents: read
+jobs:
+  translate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci --no-audit --no-fund
+      - name: Translate synthetic text through the document service
+        run: |
+          cat > smoke110.cjs <<'ENDJS'
+          const {app}=require('electron'),{DocumentService}=require('./mouse-documents.cjs');
+          app.whenReady().then(async()=>{
+            const d=new DocumentService({readOnly:'office-edit'});
+            for(const [create,source] of [['docx','Good morning'],['xlsx','Total price'],['pptx','你好']]){
+              const r=await d.handle('open',{create});
+              const result=await d.handle('translate-region',{id:r.id,source,target:'ru'});
+              console.log('Translator',create,result);
+              if(!/[а-яё]/i.test(result))throw Error('Missing translation')
+            }
+            app.exit(0)
+          }).catch(e=>{console.error(e);app.exit(1)});
+          ENDJS
+          xvfb-run -a node node_modules/electron/cli.js smoke110.cjs
