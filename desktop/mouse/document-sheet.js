@@ -67,6 +67,7 @@
 
  async function createMouseSheetEditor({host,document:input,onChange=()=>{},status=()=>{},readOnly=false}){
   const workbook=new Workbook(input.parts),doc=host.ownerDocument,view=input.view||{};let sheet=workbook.byName.get(String(view.sheetName||'').toLocaleLowerCase())||workbook.sheets.find(s=>!s.hidden)||workbook.sheets[0],selected=F.address(view.selected)?.ref||'A1',row=Number.isInteger(view.rowOffset)?Math.max(1,Math.min(1048576-ROWS+1,view.rowOffset+1)):1,col=Number.isInteger(view.colOffset)?Math.max(1,Math.min(16384-COLS+1,view.colOffset+1)):1,disposed=false,renderTimer=null,edited=false;
+  for(const path of Object.keys(input.draft?.parts||{}))if(path.startsWith('xl/worksheets/'))workbook.dirtyParts.add(path);
   const make=(tag,cls,text)=>{const e=doc.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;},editor=make('section','mouse-sheet-editor'),toolbar=make('div','mouse-sheet-toolbar'),select=make('select','mouse-sheet-select'),addressInput=make('input','mouse-sheet-address'),formula=make('input','mouse-sheet-formula'),apply=make('button','mouse-sheet-apply','Применить'),info=make('p','mouse-sheet-info'),viewport=make('div','mouse-sheet-viewport'),pager=make('nav','mouse-sheet-pager');
   editor.dataset.editor='xlsx';addressInput.setAttribute('aria-label','Адрес ячейки');addressInput.maxLength=12;formula.setAttribute('aria-label','Значение или формула ячейки');formula.maxLength=F.LIMITS.string;formula.placeholder='Значение или =SUM(A1:A3)';select.setAttribute('aria-label','Лист книги');apply.type='button';viewport.tabIndex=0;viewport.setAttribute('aria-label','Таблица');
   for(const s of workbook.sheets){const option=make('option','',s.name+(s.hidden?' · скрытый':''));option.value=s.name;select.append(option);}select.value=sheet.name;
@@ -81,8 +82,21 @@
   const pagerLabel=make('span','mouse-sheet-page');for(const[label,dr,dc]of[['↑ Строки',-ROWS,0],['↓ Строки',ROWS,0],['← Столбцы',0,-COLS],['→ Столбцы',0,COLS]]){const button=make('button','',label);button.type='button';button.onclick=()=>{if(!commit())return;row=Math.max(1,Math.min(1048576-ROWS+1,row+dr));col=Math.max(1,Math.min(16384-COLS+1,col+dc));draw();};pager.append(button);}pager.append(pagerLabel);
   formula.oninput=()=>{if(readOnly){updateBar();return;}edited=true;onChange();};formula.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();commit();}else if(e.key==='Escape'){e.preventDefault();updateBar();}};apply.onclick=commit;
   addressInput.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const a=F.address(addressInput.value.trim());if(a)choose(a.ref);else{status('Введите адрес, например A1');addressInput.value=selected;}}};select.onchange=()=>{const next=select.value;if(!commit()){select.value=sheet.name;return;}sheet=workbook.sheet(next);selected='A1';row=col=1;draw();updateBar();};
-  viewport.onkeydown=e=>{const a=F.address(selected),delta={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]}[e.key];if(delta){e.preventDefault();choose(F.column(Math.max(1,Math.min(16384,a.col+delta[1])))+Math.max(1,Math.min(1048576,a.row+delta[0])));}else if(e.key==='Enter'||e.key==='F2'){e.preventDefault();if(!formula.disabled){formula.focus();formula.select();}}};
-  draw();updateBar();if(Number.isFinite(view.scrollLeft))viewport.scrollLeft=Math.max(0,view.scrollLeft);if(Number.isFinite(view.scrollTop))viewport.scrollTop=Math.max(0,view.scrollTop);return{async exportChanges(){if(readOnly)throw Error('Документ открыт только для просмотра');if(!commit())throw Error('Исправьте значение ячейки перед сохранением');return workbook.exportChanges();},getView(){return{sheetName:sheet.name,rowOffset:row-1,colOffset:col-1,selected,scrollLeft:viewport.scrollLeft,scrollTop:viewport.scrollTop};},dispose(){disposed=true;clearTimeout(renderTimer);editor.remove();}};
+  viewport.onkeydown=e=>{
+   if(!readOnly&&!formula.disabled&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.isComposing&&(e.key.length===1||e.key==='Delete'||e.key==='Backspace')){
+    e.preventDefault();formula.focus();formula.value=e.key.length===1?e.key:'';edited=true;onChange();if(!formula.value)commit();return
+   }
+   const a=F.address(selected),delta={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]}[e.key];if(delta){e.preventDefault();choose(F.column(Math.max(1,Math.min(16384,a.col+delta[1])))+Math.max(1,Math.min(1048576,a.row+delta[0])));}else if(e.key==='Enter'||e.key==='F2'){e.preventDefault();if(!formula.disabled){formula.focus();formula.select();}}};
+  draw();updateBar();if(Number.isFinite(view.scrollLeft))viewport.scrollLeft=Math.max(0,view.scrollLeft);if(Number.isFinite(view.scrollTop))viewport.scrollTop=Math.max(0,view.scrollTop);if(input.draft?.pending){const q=input.draft.pending;sheet=workbook.sheet(q.sheet);select.value=sheet.name;choose(q.ref);formula.value=q.text;edited=true}
+  return{
+   currentText:()=>formula.value,
+   textItems(){
+    if(!commit())throw Error('Исправьте значение ячейки');
+    return workbook.sheets.filter(s=>!s.hidden).flatMap(s=>Array.from(s.cells.values()).filter(c=>!c.formula&&typeof c.value==='string'&&!workbook.readonly(s.name,c.ref)).map(c=>({text:c.value,write:v=>workbook.set(s.name,c.ref,"'"+v)})))
+   },
+   refresh(){draw();updateBar()},
+   getDraft:()=>({...workbook.exportChanges(),pending:edited?{sheet:sheet.name,ref:selected,text:formula.value}:null}),
+   async exportChanges(){if(readOnly)throw Error('Документ открыт только для просмотра');if(!commit())throw Error('Исправьте значение ячейки перед сохранением');return workbook.exportChanges();},getView(){return{sheetName:sheet.name,rowOffset:row-1,colOffset:col-1,selected,scrollLeft:viewport.scrollLeft,scrollTop:viewport.scrollTop};},dispose(){disposed=true;clearTimeout(renderTimer);editor.remove();}};
  }
  const api={Workbook,format,range,partTarget,MAX_CELLS,MAX_SHEETS};if(typeof module==='object'&&module.exports)module.exports=api;else{root.MouseDocumentSheets=Object.freeze(api);root.createMouseSheetEditor=createMouseSheetEditor;}
 })(globalThis);

@@ -30,7 +30,7 @@
     function own(path,node) {const doc=parts.get(path);if(!doc||node?.ownerDocument!==doc)throw Error('Фрагмент не принадлежит документу.');return doc;}
     function mark(path){dirty.add(path);}
     return {
-      parts,
+      parts,mark,
       parse:text=>parseXML(text,Parser),
       setText(path,node,text) {
         own(path,node);if(!isW(node,'t'))throw Error('Этот фрагмент нельзя изменить.');
@@ -174,6 +174,9 @@
       paragraphStyle(p,props);
       if(child(props,'numPr')){p.classList.add('word-list-paragraph');const bullet=item('span','word-list-marker','•');bullet.setAttribute('aria-hidden','true');p.appendChild(bullet);}
       const context={field:0,locked};for(const entry of elementChildren(node))inline(entry,path,p,context);
+      if(!readOnly&&!locked&&!p.childNodes.length){
+       const run=node.ownerDocument.createElementNS(W,'w:r'),t=node.ownerDocument.createElementNS(W,'w:t');run.append(t);node.append(run);renderRun(run,path,p);
+      }
       if(!p.childNodes.length)p.appendChild(item('br'));parent.appendChild(p);
     }
     function blocks(node,path,parent,locked=false) {
@@ -211,7 +214,22 @@
     });
     listen(shell,'beforeinput',event=>{
       if(!findRecord(event.target))return;
-      if(['insertParagraph','insertLineBreak'].includes(event.inputType)){event.preventDefault();say('Редактирование сохраняет структуру абзацев Word. Выберите следующий абзац, чтобы изменить его текст.');}
+      if(!['insertParagraph','insertLineBreak'].includes(event.inputType))return;
+      event.preventDefault();
+      const rec=findRecord(event.target),old=rec.run.parentNode;
+      if(!isW(old,'p')||rec.run.parentNode!==old||old.querySelector('fldChar'))return;
+      const sel=html.getSelection();if(!sel.rangeCount)return;
+      const range=sel.getRangeAt(0),prefix=range.cloneRange();prefix.selectNodeContents(rec.element);prefix.setEnd(range.startContainer,range.startOffset);
+      const n=prefix.toString().length,tail=rec.node.textContent.slice(n+range.toString().length),next=old.cloneNode(false);
+      const props=child(old,'pPr');if(props)next.append(props.cloneNode(true));
+      const run=rec.run.cloneNode(false),txt=rec.node.cloneNode(false),style=child(rec.run,'rPr');
+      if(style)run.append(style.cloneNode(true));run.append(txt);next.append(run);
+      while(rec.node.nextSibling)run.append(rec.node.nextSibling);
+      while(rec.run.nextSibling)next.append(rec.run.nextSibling);
+      old.after(next);model.setText(rec.path,rec.node,rec.node.textContent.slice(0,n));model.setText(rec.path,txt,tail);model.mark(rec.path);
+      const temp=html.createElement('div');paragraph(old,rec.path,temp,false);paragraph(next,rec.path,temp,false);
+      const target=temp.lastElementChild.querySelector('[data-word-text]');
+      rec.element.closest('.word-paragraph').replaceWith(...temp.childNodes);target?.focus();if(target)sel.collapse(target,0);notify();
     });
     listen(shell,'paste',event=>{
       const rec=findRecord(event.target);if(!rec)return;event.preventDefault();
@@ -230,6 +248,9 @@
     }
     if(document.view){scroll.scrollTop=Number(document.view.top)||0;scroll.scrollLeft=Number(document.view.left)||0;}
     return {
+      getDraft:()=>model.exportChanges(),
+      textItems:()=>Array.from(paper.querySelectorAll('[data-word-text]'),el=>({text:el.textContent,write:value=>{const rec=textRecords.get(el);model.setText(rec.path,rec.node,value);el.textContent=value}})),
+      currentText:()=>selected?.element.textContent||'',
       getView:()=>({top:scroll.scrollTop,left:scroll.scrollLeft}),
       exportChanges:async()=>{if(readOnly)throw Error('Документ открыт только для просмотра');if(disposed)throw Error('Документ уже закрыт.');return model.exportChanges();},
       dispose(){if(disposed)return;disposed=true;for(const remove of listeners)remove();shell.remove();selected=null;model.parts.clear();}
