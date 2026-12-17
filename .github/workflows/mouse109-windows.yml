@@ -1,4 +1,4 @@
-name: Mouse 6.0.109 windows package checks
+name: Mouse 6.0.109 PDF windows package checks
 on:
   push:
     branches: [mouse/pdf109-win]

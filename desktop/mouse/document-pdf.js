@@ -56,7 +56,7 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
  const a=viewport.convertToViewportPoint(0,0),z=viewport.convertToViewportPoint(dx,dy),rect={left:left+z[0]-a[0],top:top+z[1]-a[1],width,height};
  button.style.left=rect.left+'px';button.style.top=rect.top+'px';
  bind(button,run.sourceId,'run',run);
- button.dataset.w=width;button.dataset.h=height;button.onclick=e=>{if(tool==='edit')inline(run,rect,e)};button.ondblclick=e=>{if(tool==='select')inline(run,rect,e)};runLayer.append(button);}}
+ button.dataset.w=width;button.dataset.h=height;button.onclick=e=>{if(tool==='edit'&&!chosen.has(run.sourceId)&&!e.ctrlKey&&!e.metaKey)inline(run,rect,e)};button.ondblclick=e=>{if(tool==='select')inline(run,rect,e)};runLayer.append(button);}}
  async function inspectPage(ticket){hint.textContent='Определяем редактируемый текст…';const reader=await inspector(),info=await reader.inspectPage(page);if(disposed||ticket!==epoch)return;pageInfo=info;choice.replaceChildren();const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Выберите фрагмент на странице';choice.append(placeholder);for(let i=0;i<info.runs.length;i++){const option=document.createElement('option');option.value=info.runs[i].sourceId;option.textContent=(i+1)+'. '+currentText(info.runs[i]).slice(0,140);choice.append(option);}selectRun(info.runs.some(r=>r.sourceId===selectedId)?selectedId:'');positionRuns();if(!info.runs.length){const content=await renderedPage.getTextContent();if(disposed||ticket!==epoch)return;hint.textContent=content.items.some(i=>i.str?.trim())?'На странице есть текст со сложной кодировкой или структурой. Его исходные фрагменты пока нельзя безопасно изменить.':'На странице нет доступного текстового слоя: это может быть скан или контуры букв. Для изменения нужен OCR.';}else if(!selectedId)hint.textContent='Нажмите текст на странице или выберите фрагмент: '+info.runs.length+'.'+(info.unsupported.length||info.hasForms?' Часть сложных фрагментов может быть недоступна.':'');}
  const imgMode=document.createElement('button'),erase=document.createElement('button'),paste=document.createElement('button');
  imgMode.dataset.pdfTool='images';imgMode.textContent='Изображения';
@@ -124,7 +124,7 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
  }
 
  for(const btn of host.querySelectorAll('[data-pdf-tool=text],[data-pdf-tool=highlight],[data-pdf-tool=pen]'))btn.remove();
- function setTool(value){if(value==='translate')clearPick();tool=value;imageChoice=null;imgButtons();runLayer.replaceChildren();for(const control of host.querySelectorAll('[data-pdf-tool]'))control.setAttribute('aria-pressed',String(control.dataset.pdfTool===tool));ink.dataset.tool=tool;host.querySelector('.document-pdf-replace-panel').hidden=tool!=='edit';host.querySelector('.document-pdf-settings').hidden=!['text','highlight','pen'].includes(tool);runLayer.hidden=false;if(tool==='text')text.focus();safeDraw();}
+ function setTool(value){tool=value;if(chosen.size)sheet.focus({preventScroll:true});imageChoice=null;imgButtons();runLayer.replaceChildren();for(const control of host.querySelectorAll('[data-pdf-tool]'))control.setAttribute('aria-pressed',String(control.dataset.pdfTool===tool));ink.dataset.tool=tool;host.querySelector('.document-pdf-replace-panel').hidden=tool!=='edit';host.querySelector('.document-pdf-settings').hidden=!['text','highlight','pen'].includes(tool);runLayer.hidden=false;if(tool==='text')text.focus();safeDraw();}
  function paint(){if(!viewport||disposed)return;const c=ink.getContext('2d');c.clearRect(0,0,ink.width,ink.height);const ratio=ink.width/viewport.width;c.save();c.scale(ratio,ratio);
   for(const e of [...edits,...(pending?[pending]:[])].filter(e=>e.page===page&&!['replace','image','grid'].includes(e.type))){c.strokeStyle=c.fillStyle=e.color;c.lineWidth=(e.width||2)*scale;c.lineCap='round';c.lineJoin='round';if(e.type==='text'){c.save();c.transform(...viewport.transform);c.scale(1,-1);c.font=e.size+'px sans-serif';c.textBaseline='alphabetic';e.text.split('\n').forEach((line,i)=>c.fillText(line,e.x,-e.y+i*e.size*1.2));c.restore();}else if(e.type==='highlight'){const a=viewport.convertToViewportPoint(e.x,e.y),b=viewport.convertToViewportPoint(e.x2,e.y2);c.globalAlpha=.28;c.fillRect(Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]));c.globalAlpha=1;}else if(e.type==='pen'&&e.points.length){c.beginPath();e.points.forEach((p,i)=>{const v=viewport.convertToViewportPoint(p[0],p[1]);if(i)c.lineTo(v[0],v[1]);else c.moveTo(v[0],v[1]);});c.stroke();}}
   c.restore();
@@ -138,7 +138,7 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
  base.getContext('2d').drawImage(buffer,0,0);sheet.style.width=viewport.width+'px';sheet.style.height=viewport.height+'px';
  if(currentSheet!==page){clearPick();currentSheet=page}
  objects.clear();runLayer.replaceChildren();paint();
- if(tool!=='translate')await inspectPage(ticket);
+ if(tool!=='translate'||chosen.size)await inspectPage(ticket);
  if(ticket===epoch)await imageBoxes(ticket);
  if(ticket===epoch){
   showPictures();marks();if(pageInfo?.page===page)drawGrid(pageInfo);
@@ -156,7 +156,7 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
  ink.onpointermove=e=>{if(!pending)return;const p=point(e);if(pending.type==='highlight'){pending.x2=p[0];pending.y2=p[1];}else if(tool==='pen'){const [x,y]=pending.points[0];pending.points[1]=Math.abs(p[0]-x)>Math.abs(p[1]-y)?[p[0],y]:[x,p[1]]}else if(pending.points.length<2000&&state.points+pending.points.length<MousePDFEdits.MAX_POINTS)pending.points.push(p);paint();};
  function marks(){
   runLayer.querySelectorAll('.pdfMark').forEach(b=>b.remove());
-  if(tool==='translate')return;
+  if(tool==='translate'&&!chosen.size)return;
   for(const e of edits.filter(e=>e.page===page&&['highlight','pen'].includes(e.type))){
    const line=e.type==='pen',a=viewport.convertToViewportPoint(...(line?e.points[0]:[e.x,e.y])),z=viewport.convertToViewportPoint(...(line?e.points.at(-1):[e.x2,e.y2]));
    const b=document.createElement('button'),x=z[0]-a[0],y=z[1]-a[1];b.className='document-pdf-run pdfMark';b.title='Перетащить · Delete для удаления';
@@ -540,10 +540,10 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
   box.addEventListener('focusout',e=>{if(!box.contains(e.relatedTarget))finish()});
  }
  function drawGrid(info){
-  if(!['select','pen'].includes(tool))return;
+  if(!['select','pen'].includes(tool)&&!chosen.size)return;
   const removed=new Set(edits.filter(e=>e.type==='grid').map(e=>e.sourceId));
   for(const g of info.grid){
-   if(removed.has(g.sourceId))continue;
+   if(removed.has(g.sourceId)||(!['select','pen'].includes(tool)&&!chosen.has(g.sourceId)))continue;
    const a=viewport.convertToViewportPoint(...g.from),z=viewport.convertToViewportPoint(...g.to);
    const b=document.createElement('button');b.className='document-pdf-run pdfGrid';b.title='Удалить линию · Delete или двойной щелчок';
    Object.assign(b.style,{left:Math.min(a[0],z[0])-3+'px',top:Math.min(a[1],z[1])-3+'px',width:Math.abs(z[0]-a[0])+6+'px',height:Math.abs(z[1]-a[1])+6+'px'});
@@ -569,14 +569,19 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
   if(chosen.has(key))chosen.set(key,item);
   b.style.zIndex=kind==='image'?(v.order<0?'0':v.order>0?'5':'1'):kind==='grid'?'2':'3';
   b.style.cursor='move';
-  if(tool==='translate'||(!chosen.has(key)&&(['pen','highlight','images'].includes(tool)&&kind==='run'||kind==='image'&&['edit','highlight','pen'].includes(tool))))b.style.pointerEvents='none';
+  if(!chosen.has(key)&&(tool==='translate'||(['pen','highlight','images'].includes(tool)&&kind==='run'||kind==='image'&&['edit','highlight','pen'].includes(tool))))b.style.pointerEvents='none';
   else b.style.pointerEvents='auto';
  }
  function closeMenu(){popup?.remove();popup=null}
- function clearPick(){chosen.clear();cropKey='';closeMenu();decorate()}
+ function clearPick(){
+  for(const {b,kind} of chosen.values()){
+   if(tool==='translate'||(kind==='run'&&['pen','highlight'].includes(tool))||(kind==='image'&&['edit','highlight','pen'].includes(tool))||(kind==='grid'&&!['select','pen'].includes(tool)))b.style.pointerEvents='none'
+  }
+  chosen.clear();cropKey='';closeMenu();decorate()
+ }
  function decorate(){
   sheet.querySelectorAll('.objGrip').forEach(h=>h.remove());
-  for(const [k,o] of objects)o.b.classList.toggle('objPicked',chosen.has(k));
+  for(const [k,o] of objects){o.b.classList.toggle('objPicked',chosen.has(k));if(chosen.has(k))o.b.style.pointerEvents='auto'}
   if(chosen.size!==1)return;
   const o=chosen.values().next().value;
   function grip(x,y,index,cursor){
@@ -614,6 +619,7 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
      let next;
      if(del)next={...v,remove:true,png:''};
      else if(action==='front'||action==='back')next={...v,order:action==='front'?order:-order};
+     else if(action==='move'&&obj&&!v.clip&&!v.sx&&!v.sy)next={...v,dx:v.dx+dx,dy:v.dy+dy};
      else next=transformImage(o,arg||imgRect(v,obj).map((n,i)=>n+(i%2?dy:dx)),action==='crop');
      if(obj){const i=list.findIndex(a=>a.sourceId===v.sourceId);if(i<0)list.push(next);else list[i]=next}
      else {const i=pics.indexOf(v);if(i>=0)pics.splice(i,1,...(del?[]:[next]))}
@@ -670,11 +676,11 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
   commit('move',z[0]-a[0],z[1]-a[1])
  },capture);
  sheet.addEventListener('pointerdown',e=>{
-  if(e.button!==0||e.target.closest('.inlineBox')||tool==='translate'||translation||applying)return;
+  if(e.button!==0||e.target.closest('.inlineBox')||translation||applying)return;
   const grip=e.target.dataset.grip,ref=e.target.closest('[data-object]'),multi=e.ctrlKey||e.metaKey;
   const o=grip!=null?chosen.values().next().value:objects.get(ref?.dataset.object);
   if(!o&&tool!=='select'){clearPick();return}
-  if(o?.kind==='run'&&tool==='edit'&&!multi&&!chosen.has(o.key))return;
+  if(o?.kind==='run'&&tool==='edit'&&!multi&&!chosen.has(o.key)){clearPick();return}
   e.preventDefault();e.stopImmediatePropagation();sheet.focus({preventScroll:true});
   if(grip==null){
    if(!multi&&(!o||!chosen.has(o.key)))clearPick();
