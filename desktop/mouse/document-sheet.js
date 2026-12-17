@@ -95,6 +95,18 @@
     return workbook.sheets.filter(s=>!s.hidden).flatMap(s=>Array.from(s.cells.values()).filter(c=>!c.formula&&typeof c.value==='string'&&!workbook.readonly(s.name,c.ref)).map(c=>({text:c.value,write:v=>workbook.set(s.name,c.ref,"'"+v)})))
    },
    refresh(){draw();updateBar()},
+   printNodes(){
+    if(sheet.maxRow*sheet.maxCol>200000)throw Error('Лист слишком большой для печати. Сократите диапазон.');
+    const tables=[];
+    for(let start=1;start<=Math.max(sheet.maxCol,1);start+=10){
+     const table=make('table');table.style.breakAfter='page';
+     for(let r=1;r<=Math.max(sheet.maxRow,1);r++){
+      const tr=make('tr');for(let c=start;c<=Math.min(start+9,Math.max(1,sheet.maxCol));c++)tr.append(make('td','',workbook.display(sheet.name,F.column(c)+r).text));table.append(tr)
+     }
+     tables.push(table)
+    }
+    return tables
+   },
    getDraft:()=>({...workbook.exportChanges(),pending:edited?{sheet:sheet.name,ref:selected,text:formula.value}:null}),
    async exportChanges(){if(readOnly)throw Error('Документ открыт только для просмотра');if(!commit())throw Error('Исправьте значение ячейки перед сохранением');return workbook.exportChanges();},getView(){return{sheetName:sheet.name,rowOffset:row-1,colOffset:col-1,selected,scrollLeft:viewport.scrollLeft,scrollTop:viewport.scrollTop};},dispose(){disposed=true;clearTimeout(renderTimer);editor.remove();}};
  }
