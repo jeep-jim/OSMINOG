@@ -250,7 +250,14 @@
     return {
       pictureTarget(){
         if(selected&&selected.path!=='word/document.xml')throw Error('Установите курсор в основном тексте');
-        return {path:'word/document.xml',index:Array.from(main.getElementsByTagNameNS('*','r')).indexOf(selected?.run)}
+        const pos={path:'word/document.xml',index:Array.from(main.getElementsByTagNameNS('*','r')).indexOf(selected?.run)};
+        const sel=html.getSelection();
+        if(selected&&sel?.rangeCount&&selected.element.contains(sel.anchorNode)&&selected.element.contains(sel.focusNode)){
+          const range=sel.getRangeAt(0),prefix=range.cloneRange();prefix.selectNodeContents(selected.element);prefix.setEnd(range.startContainer,range.startOffset);
+          pos.start=prefix.toString().length;pos.end=pos.start+range.toString().length;
+          pos.childIndex=Array.from(selected.run.children).indexOf(selected.node)
+        }
+        return pos
       },
       fillBackground(target,v){
         const el=target.closest('td')||target.closest('.word-paragraph'),rec=regions.get(el);
