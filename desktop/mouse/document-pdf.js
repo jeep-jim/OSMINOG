@@ -691,7 +691,7 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
   commit('move',z[0]-a[0],z[1]-a[1])
  },capture);
  sheet.addEventListener('pointerdown',e=>{
-  if(e.button!==0||e.target.closest('.inlineBox')||translation||applying)return;
+  if(sheet.classList.contains('mouseFilling')||e.button!==0||e.target.closest('.inlineBox')||translation||applying)return;
   const grip=e.target.dataset.grip,ref=e.target.closest('[data-object]'),multi=e.ctrlKey||e.metaKey;
   const o=grip!=null?chosen.values().next().value:objects.get(ref?.dataset.object);
   if(!o&&tool!=='select'){clearPick();return}
