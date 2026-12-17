@@ -67,3 +67,16 @@
 .officeTranslation textarea{display:block;height:42vh;width:100%;margin-top:6px;resize:none;line-height:1.5;background:var(--bg)}
 .officeTranslation select{padding-right:28px;appearance:none;background:linear-gradient(45deg,transparent 45%,currentColor 46% 65%,transparent 66%) right 15px center/5px 5px no-repeat,linear-gradient(-45deg,transparent 45%,currentColor 46% 65%,transparent 66%) right 10px center/5px 5px no-repeat}
 @container(max-width:660px){.slideRail{width:80px;padding:4px}.slideWork{padding:6px}.officeDesk .word-edit-hint{display:none}}
+ .pane[data-pdf-native]>.pane-head{display:flex!important;align-items:center}
+ .pane[data-pdf-native]>.pane-head>:not(.pdf-history):not([data-pane-action=fullscreen]):not([data-pane-action=remove]){display:none!important}
+ .pane[data-pdf-native]>.pane-head>[data-pane-action=fullscreen]{margin-left:auto!important}
+ .pane-head .pdf-history{display:none!important}
+ .pane[data-pdf-native]>.pane-head>.pdf-history{display:inline-flex!important;align-items:center;justify-content:center;font-size:19px;flex:0 0 25px}
+ .pane[data-pdf-native]>.pane-head>.pdf-history{font-size:12px!important;flex:0 0 auto!important;padding:4px 10px!important;width:auto!important;gap:6px;border-radius:8px;background:#8195ac18;white-space:nowrap;align-items:center}
+.officeDesk .slideRail .slideOrder{display:flex;gap:4px;justify-content:center}
+.officeDesk .slideOrder button{flex:1;padding:0 4px}
+.officeDesk .slideObj .slideText:empty:after{content:'\200b'}
+.document-pane:has(.officeDesk) .pdf-tabs{min-width:0}
+.document-pane:has(.officeDesk) .document-heading>button{flex:none;white-space:nowrap}
+.officeDesk .slideTools,.officeDesk .officeRail{scrollbar-width:thin}
+.officeDesk .slideText[contenteditable=true]{user-select:text;cursor:text}

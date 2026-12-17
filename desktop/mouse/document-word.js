@@ -217,7 +217,7 @@
       if(!['insertParagraph','insertLineBreak'].includes(event.inputType))return;
       event.preventDefault();
       const rec=findRecord(event.target),old=rec.run.parentNode;
-      if(!isW(old,'p')||rec.run.parentNode!==old||old.querySelector('fldChar'))return;
+      if(!isW(old,'p')||old.querySelector('fldChar'))return;
       const sel=html.getSelection();if(!sel.rangeCount)return;
       const range=sel.getRangeAt(0),prefix=range.cloneRange();prefix.selectNodeContents(rec.element);prefix.setEnd(range.startContainer,range.startOffset);
       const n=prefix.toString().length,tail=rec.node.textContent.slice(n+range.toString().length),next=old.cloneNode(false);

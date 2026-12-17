@@ -88,7 +88,7 @@ function slidesEditor({host,document:doc,onChange,status}){
       const span=el('span','slideText',t.textContent),rp=one(t.parentNode,'rPr');
       span.style.fontSize=((attr(rp,'sz')||1800)*127/W*100)+'cqw';span.style.color=color(rp,'#192435');span.style.fontWeight=attr(rp,'b')?'700':'400';
       if(interactive){span.ondblclick=e=>{e.stopPropagation();span.contentEditable='plaintext-only';span.focus();document.getSelection().selectAllChildren(span)};
-       span.oninput=()=>{t.textContent=span.textContent;touch(k)};span.onblur=()=>{span.contentEditable='false'}}
+       span.oninput=()=>{t.textContent=span.textContent;touch(k)};span.onblur=()=>{span.contentEditable='false';const thumb=rail.querySelector('[aria-current=true] .slideThumb');if(thumb&&path()===k)render(k,thumb,false)}}
       row.append(span)
      }
     }
@@ -114,6 +114,13 @@ function slidesEditor({host,document:doc,onChange,status}){
  }
  function show(){
   rail.replaceChildren(button('＋ Слайд','Добавить слайд',addSlide));
+  const order=el('div','slideOrder');
+  function moveSlide(step){
+   const j=index+step;if(j<0||j>=paths.length)return;
+   const nodes=all(list,'sldId');if(step<0)nodes[j].before(nodes[index]);else nodes[j].after(nodes[index]);
+   [paths[index],paths[j]]=[paths[j],paths[index]];index=j;touch(bookKey);show()
+  }
+  order.append(button('↑','Слайд выше',()=>moveSlide(-1)),button('↓','Слайд ниже',()=>moveSlide(1)));rail.append(order);
   paths.forEach((k,i)=>{
    const b=button('', 'Слайд '+(i+1),()=>{index=i;selected=null;show()});b.className='slideTile';b.setAttribute('aria-current',String(index===i));
    const thumb=el('div','slideThumb');thumb.style.aspectRatio=W+' / '+H;
@@ -152,6 +159,12 @@ function slidesEditor({host,document:doc,onChange,status}){
  }
  function change(fn){if(!selected)return;fn(selected);touch();show();page.focus()}
  function remove(){change(n=>{n.remove();selected=null})}
+ function fontStep(delta){change(n=>{
+  for(const run of all(n,'r')){
+   let rp=direct(run,'rPr');if(!rp){rp=add(run,'a:rPr');run.prepend(rp)}
+   rp.setAttribute('sz',Math.max(600,Math.min(20000,(attr(rp,'sz')||1800)+delta)))
+  }
+ })}
  const paint=el('input');paint.type='color';paint.value='#17865c';paint.title='Цвет фигуры или текста';
  paint.onchange=()=>change(n=>{
   const prop=direct(n,'spPr');if(!prop||n.localName==='pic')return;
@@ -162,7 +175,7 @@ function slidesEditor({host,document:doc,onChange,status}){
   }
  });
  for(const [symbol,title,kind]of [['Т','Текст','text'],['□','Прямоугольник','rect'],['○','Эллипс','ellipse'],['△','Треугольник','triangle'],['◇','Ромб','diamond'],['→','Стрелка','rightArrow'],['╱','Линия','line']])tools.append(button(symbol,title,()=>insert(kind)));
- tools.append(paint,button('↑','На передний план',()=>change(n=>n.parentNode.append(n))),button('↓','На задний план',()=>change(n=>direct(n.parentNode,'grpSpPr')?.after(n))),button('×','Удалить объект',remove));
+ tools.append(paint,button('А+','Увеличить текст',()=>fontStep(200)),button('А−','Уменьшить текст',()=>fontStep(-200)),button('↑','На передний план',()=>change(n=>n.parentNode.append(n))),button('↓','На задний план',()=>change(n=>direct(n.parentNode,'grpSpPr')?.after(n))),button('×','Удалить объект',remove));
  const step=d=>{index=Math.max(0,Math.min(paths.length-1,index+d));selected=null;show()};
  const stop=()=>{presenting=false;shell.classList.remove('presenting');if(document.fullscreenElement===shell)document.exitFullscreen();show()};
  tools.append(button('▶','Показ слайдов',()=>{selected=null;presenting=true;shell.classList.add('presenting');show();page.focus();shell.requestFullscreen?.().catch(()=>{})}));
@@ -206,7 +219,7 @@ globalThis.createMouseOffice=async options=>{
  function translator(full){
   const dlg=el('dialog','officeTranslation'),title=el('header'),lang=el('select'),src=el('textarea'),dst=el('textarea'),columns=el('section'),foot=el('footer'),note=el('small');
   const selection=window.getSelection(),selected=selection?.anchorNode&&work.contains(selection.anchorNode)?selection.toString():'';
-  const items=editor.textItems().filter(x=>x.text.trim());
+  const items=full?editor.textItems().filter(x=>x.text.trim()):[];
   src.value=full?items.map(x=>x.text).join('\n'):selected||editor.currentText?.()||'';
   src.readOnly=full;dst.readOnly=true;src.placeholder='Исходный текст';dst.placeholder='Перевод';
   for(const code of ['ru','en','zh-CN','ko','ja','de','fr','es','ar'])lang.add(new Option(new Intl.DisplayNames('ru',{type:'language'}).of(code),code));
@@ -228,7 +241,7 @@ globalThis.createMouseOffice=async options=>{
       }
       seen.set(t,result)
      }
-     out.push(seen.get(t));dst.value=out.join('\n')
+     out.push(seen.get(t));if(i%25===0||i===batch.length-1)dst.value=out.join('\n')
     }
     results=out;action.disabled=false;note.textContent=full?'Изменятся доступные текстовые фрагменты. Формулы сохранятся.':'Перевод готов'
    }catch(e){note.textContent=e.message}finally{locked=false;start.disabled=lang.disabled=src.disabled=false}
@@ -250,12 +263,12 @@ globalThis.createMouseOffice=async options=>{
   const b=button(label,title,()=>{try{fn()}catch(e){status(e.message)}});b.onmousedown=e=>e.preventDefault();rail.append(b)
  }
  async function printPDF(){
-  await editor.exportChanges();const iframe=el('iframe');iframe.style.cssText='position:fixed;left:-200vw;width:1024px;height:900px';document.body.append(iframe);
+  await editor.exportChanges();const pages=editor.printNodes?.();const iframe=el('iframe');iframe.style.cssText='position:fixed;left:-200vw;width:1024px;height:900px';document.body.append(iframe);
   const w=iframe.contentWindow,d=w.document;d.title=doc.name;
   const css=el('style');css.textContent=Array.from(document.styleSheets).flatMap(s=>{try{return Array.from(s.cssRules,r=>r.cssText)}catch{return []}}).join('\n')+
   ' @page{size:'+(kind==='docx'?'A4':'A4 landscape')+';margin:10mm}body{display:block!important;overflow:visible!important;color:#111!important;background:white!important;height:auto!important} .word-document-paper,.slidePage{width:100%!important;max-width:none!important;margin:0!important;box-shadow:none!important;break-after:page} .slidePage{position:relative;container-type:inline-size} .slideHandle{display:none} table{border-collapse:collapse;width:100%}td,th{border:1px solid #ddd;padding:4px;overflow-wrap:anywhere}';
   d.head.append(css);
-  const nodes=editor.printNodes?.()||[work.querySelector('.word-document-paper,.mouse-sheet-grid').cloneNode(true)];
+  const nodes=pages||[work.querySelector('.word-document-paper,.mouse-sheet-grid').cloneNode(true)];
   for(const n of nodes){for(const b of n.querySelectorAll('button'))b.replaceWith(b.textContent);d.body.append(n)}
   try{await Promise.all(Array.from(d.images,i=>i.decode().catch(()=>{})));w.onafterprint=()=>setTimeout(()=>iframe.remove(),500);w.print()}finally{setTimeout(()=>iframe.remove(),300000)}
  }

@@ -29,7 +29,7 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
     p.locator('[data-cell="'+ref+'"] button').click();f.fill(value);f.press('Enter')
    assert '15' in p.locator('[data-cell="B1"]').inner_text()
   if kind=='pptx':
-   p.locator('[title="Текст"]').click();p.locator('.slideText').first.dblclick();p.keyboard.insert_text('Мой слайд')
+   p.locator('[title="Текст"]').click();p.locator('.slidePage .slideText').first.dblclick();p.keyboard.insert_text('Мой слайд')
    p.locator('[title="Эллипс"]').click();p.keyboard.press('ArrowRight')
    p.locator('[title="Добавить слайд"]').click();p.locator('[title="Ромб"]').click()
   assert p.evaluate('window.calls')==0
@@ -45,6 +45,6 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
   if kind=='xlsx':
    ws=load_workbook(file).active;assert ws['A1'].value==12 and ws['B1'].value=='=SUM(A1,3)' and ws['A2'].value=='Текст'
   if kind=='pptx':
-   prs=Presentation(file);assert len(prs.slides)==2 and prs.slides[0].shapes[0].text=='Мой слайд' and len(prs.slides[1].shapes)==1
+   prs=Presentation(file);print('slide check',len(prs.slides),[[getattr(shape,'text','-') for shape in slide.shapes] for slide in prs.slides]);assert len(prs.slides)==2 and prs.slides[0].shapes[0].text=='Мой слайд' and len(prs.slides[1].shapes)==1
   print('Office roundtrip verified',kind)
  b.close()
