@@ -241,7 +241,7 @@ function resolvePackagePart(target,base='') {
 function saveSlides(archive,patches){
  const known=getArchive(archive).byPath,updates={},added=[];
  for(const [key,value] of Object.entries(patches)){
-  if(/^(word|xl)\/media\/mouse[a-f0-9]{32}\.png$/.test(key)){
+  if(/^(word|xl|ppt)\/media\/mouse[a-f0-9]{32}\.png$/.test(key)){
    if(typeof value!=='string'||!value.startsWith('data:image/png;base64,'))fail('OFFICE_MEDIA_SIZE');
    const bytes=Buffer.from(value.slice(22),'base64');
    if(bytes.length>LIMITS.mediaBytes||imageMime(bytes)!=='image/png'||!imageDimensions(bytes,'image/png'))fail('OFFICE_MEDIA_SIZE');

@@ -18,6 +18,37 @@ function siteColorState(t){
  const origin=siteOrigin(t.siteColorDocument),ready=!!origin&&!t.siteColorPending&&!t.error;
  return{siteColorEpoch:t.siteColorEpoch||0,siteColorPending:!ready,siteThemeColor:ready?t.siteThemeColor||'':'',siteFaviconReady:!!(ready&&(!t.favicon||t.siteFaviconOrigin===origin))};
 }
+// Runs in each web frame, without a bridge to the browser process.
+function installVideoSpace(){
+ const installed=Symbol.for('mouse.videoSpace');
+ if(window[installed])return;
+ window[installed]=true;
+ let last=null,serial=0;
+ window.addEventListener('play',e=>{if(e.target instanceof HTMLVideoElement){last=e.target;serial++}},true);
+ window.addEventListener('pause',e=>{if(e.target instanceof HTMLVideoElement)serial++},true);
+ window.addEventListener('keydown',e=>{
+  if(!e.isTrusted||e.defaultPrevented||e.isComposing||e.altKey||e.metaKey||e.ctrlKey||e.shiftKey||e.key!==' '||document.hidden)return;
+  if(e.composedPath().some(n=>n instanceof Element&&(n.isContentEditable||n.matches('input,textarea,select,button,a[href],summary,[role="textbox"],[role="button"],[role="slider"],[role="combobox"],[role="checkbox"],[role="menuitem"],[role="switch"]'))))return;
+  const full=document.fullscreenElement;
+  let best=null,score=0;
+  for(const v of document.querySelectorAll('video')){
+   if((full&&!full.contains(v))||v.error||!v.readyState||!v.videoWidth||!v.checkVisibility({opacityProperty:true,visibilityProperty:true}))continue;
+   const r=v.getBoundingClientRect(),w=Math.min(innerWidth,r.right)-Math.max(0,r.left),h=Math.min(innerHeight,r.bottom)-Math.max(0,r.top);
+   if(!full&&v!==document.activeElement&&(w<200||h<110||(v.muted&&v.loop&&!v.controls)))continue;
+   const rank=w*h*(v===last?1.3:1)*(v.paused?1:2);
+   if(rank>score){score=rank;best=v}
+  }
+  if(!best)return;
+  e.preventDefault();
+  if(e.repeat)return;
+  const paused=best.paused,stamp=serial;
+  setTimeout(()=>{
+   if(best.isConnected&&serial===stamp&&best.paused===paused&&!document.hidden){
+    if(paused)best.play().catch(()=>{});else best.pause()
+   }
+  },0)
+ });
+}
 class BrowserWorkspace{
  constructor(win,store,options={}){
   this.privateMode=options.privateMode===true;this.store=store;this.snapshots={};this.restored=new Set();this.saveQueue=Promise.resolve();this.win=win;this.tabs=new Map();this.providers=new Map();this.project='';this.panels=[];this.contextIds=[];this.ai=null;this.provider='';this.disposed=false;
@@ -80,6 +111,12 @@ class BrowserWorkspace{
  make(url,project,ai=false,{background=false,lane,previewOf='',[OPEN_MANAGED_EXTENSION]:managedExtension}={}){
   const view=new WebContentsView({webPreferences:{session:this.session,additionalArguments:this.privateMode?['--mouse-private-page']:[],backgroundThrottling:!background,sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true,allowRunningInsecureContent:false,webviewTag:false,...(this.mouseHtmlFullscreen?{disableHtmlFullscreenWindowResize:true}:{}),...(managedExtension?{}:{preload:path.join(__dirname,'page-pointer-preload.cjs')})}}),wc=view.webContents;
   const t={id:randomUUID(),project,url,title:url,view,loading:true,error:'',visible:false,siteColorEpoch:0,siteColorPending:true,siteColorDocument:'',siteThemeColor:'',siteFaviconOrigin:'',...(managedExtension?{managedExtension}:{}),...(lane==='side'?{lane:'side'}:{}),...(previewOf?{previewOf}:{})};
+  if(!managedExtension)wc.on('did-frame-finish-load',(_event,main,pid,rid)=>{
+   try{
+    const frame=main?wc.mainFrame:require('electron').webFrameMain.fromId(pid,rid);
+    if(frame&&/^https?:/.test(frame.url))void frame.executeJavaScript('('+installVideoSpace.toString()+')()').catch(()=>{})
+   }catch{}
+  });
   const colorOwner=()=>!this.disposed&&!wc.isDestroyed()&&this.tabs.get(t.id)===t;
   const colorDocument=()=>colorOwner()&&!t.siteColorPending&&!!siteOrigin(t.siteColorDocument)&&siteOrigin(wc.getURL())===siteOrigin(t.siteColorDocument);
   view.setBorderRadius?.(0);view.setBounds({x:0,y:0,width:1000,height:800});view.setVisible(false);this.win.contentView.addChildView(view);
@@ -283,6 +320,7 @@ class BrowserWorkspace{
  dispose(){if(this.disposed)return;this.mouseDevTools?.dispose();this.disposed=true;this.mouseHtmlFullscreen?.detach(this);clearTimeout(this.pageStateTimer);this.pageStateTimer=null;this.mouseCornerMask?.([]);this.mouseCornerMask?.dispose?.();for(const t of [...this.tabs.values(),...this.providers.values()])if(!t.view.webContents.isDestroyed())t.view.webContents.close({waitForBeforeUnload:false});this.tabs.clear();this.providers.clear();this.layoutPages?.clear();this.ai=null}
 }
 module.exports={BrowserWorkspace,address,readPage};
+
 
 
 
