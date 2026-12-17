@@ -19,3 +19,8 @@
 :root[data-platform] .document-image-scroll{flex:1;min-height:0;min-width:0;overflow:auto;padding:16px;background:var(--bg)}
 :root[data-platform] .document-image-stage{display:grid;place-items:center;width:max-content;height:max-content}
 :root[data-platform] .document-image-stage img{display:block;max-width:none;flex:none;object-fit:contain;background:repeating-conic-gradient(color-mix(in srgb,var(--muted) 12%,transparent) 0% 25%,transparent 0% 50%) 0 0/16px 16px;box-shadow:0 3px 18px #0002}
+
+.document-pane[data-kind=pdf] .document-heading{gap:6px;padding:6px 9px}
+.document-pane[data-kind=pdf] .document-heading button{box-sizing:border-box!important;min-width:0!important;width:auto!important;height:30px!important;min-height:30px!important;padding:0 10px!important;font:500 12px/1.2 system-ui!important;white-space:nowrap;border:1px solid var(--line)!important;border-radius:8px!important;flex:none!important;margin:0!important;order:0!important}
+.document-pane[data-kind=pdf] .document-heading .pdf-tabs{min-width:0;order:0}
+.document-pane[data-kind=pdf] .document-heading .document-save-main{background:#148354!important;color:white!important}
