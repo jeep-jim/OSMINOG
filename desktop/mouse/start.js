@@ -37,7 +37,7 @@ globalThis.createMouseStart=({N,overlays,navigate,locale,status,currentTabs=()=>
   if(searchOpening||searchPicker.open||searchChoosing)return;searchOpening=true;
   try{
    for(const info of roots.values())info.suggestions?.dismiss();
-   await refresh();if(!anchor.isConnected)return;searchAnchor=anchor;searchPicker.replaceChildren();searchPicker.setAttribute('aria-label',tr('Поисковик','Search engine'));
+   if(!data?.search?.engines?.length)await refresh();if(!anchor.isConnected)return;searchAnchor=anchor;searchPicker.replaceChildren();searchPicker.setAttribute('aria-label',tr('Поисковик','Search engine'));
    const list=make('div','home-search-engine-list');list.setAttribute('role','listbox');list.setAttribute('aria-label',tr('Поисковик','Search engine'));searchPicker.append(list);
    for(const engine of data.search.engines){
     const option=button('',async()=>{

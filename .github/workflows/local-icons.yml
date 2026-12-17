@@ -1,0 +1,14 @@
+name: Offline search icons
+on:
+  push:
+    branches: [mouse/local-icons-mac, mouse/local-icons-win]
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: pip install playwright==1.56.0 && python -m playwright install chromium --only-shell
+      - run: cd desktop && python offline-icons.py
