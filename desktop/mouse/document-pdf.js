@@ -596,6 +596,14 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
    for(const i of [0,1])grip(...viewport.convertToViewportPoint(...pts[i?pts.length-1:0]),i,'crosshair');
   }
  }
+ // Keep the original axis for the whole drag, even past the fixed endpoint.
+ function resizeLine(points,end,pointer){
+  const first=points[0],last=points.at(-1),fixed=end?first:last;
+  const horizontal=Math.abs(last[0]-first[0])>=Math.abs(last[1]-first[1]);
+  const moving=horizontal?[pointer[0],fixed[1]]:[fixed[0],pointer[1]];
+  if(moving[0]===fixed[0]&&moving[1]===fixed[1])return null;
+  return end?[first,moving]:[moving,last];
+ }
  function transformImage(o,target,crop){
   const v=o.v,[x,y,r,t]=imgRect(v,o.obj),[l,b,h,u]=target;
   if(crop)return {...v,clip:[l,b,h-l,u-b]};
@@ -719,7 +727,9 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
     }
     box(l,b,h,u);arg=pdfRect([l,b,h,u])
    }else{
-    arg=structuredClone(o.v.points||[o.v.from,o.v.to]);arg[+grip?arg.length-1:0]=point(f);
+    arg=resizeLine(o.v.points||[o.v.from,o.v.to],+grip,point(f));
+    if(!arg){ghost.style.visibility='hidden';return}
+    ghost.style.visibility='visible';
     const a=viewport.convertToViewportPoint(...arg[0]),z=viewport.convertToViewportPoint(...arg.at(-1));
     box(a[0],a[1],a[0]+Math.hypot(z[0]-a[0],z[1]-a[1]),a[1]+2);ghost.style.transformOrigin='left center';ghost.style.transform='rotate('+Math.atan2(z[1]-a[1],z[0]-a[0])+'rad)'
    }
@@ -727,7 +737,7 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
   const ac=new AbortController(),opts={signal:ac.signal};
   function finishDrag(f){
    ac.abort();ghost.remove();for(const v of chosen.values())v.b.style.translate='';
-   if(f.type==='pointercancel'||!moved||!o)return;
+   if(f.type==='pointercancel'||!moved||!o||(grip!=null&&!arg))return;
    const z=point(f);commit(grip==null?'move':cropKey===o.key?'crop':'resize',z[0]-start[0],z[1]-start[1],arg)
   }
   const owner=ref||sheet;owner.setPointerCapture(e.pointerId);
