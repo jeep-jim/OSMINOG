@@ -665,6 +665,11 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
    safeDraw()
   }catch(err){status(err.message)}
  }
+ let copying=null;
+ function beginCopy(o){
+  const task=copyPicture(o);copying=task;
+  task.catch(err=>status(err.message)).finally(()=>{if(copying===task)copying=null})
+ }
  async function copyPicture(o){
    const [x,y,r,t]=screen(imgRect(o.v,o.obj)),k=base.width/viewport.width;
    const c=document.createElement('canvas');c.width=Math.ceil((r-x)*k);c.height=Math.ceil((t-y)*k);
@@ -672,18 +677,20 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
    if(!o.obj&&o.v.png&&!o.v.clip){
     const img=new Image();img.src=o.v.png;await img.decode();c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0)
    }
+   const blob=new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error('Не удалось скопировать изображение'))));
    if(globalThis.MouseNative?.documents&&doc.id)await MouseNative.documents('copy-picture',{id:doc.id,png:c.toDataURL()});
-   else await navigator.clipboard.write([new ClipboardItem({'image/png':new Promise(resolve=>c.toBlob(resolve))})])
+   else await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
+   return blob
  }
  sheet.addEventListener('copy',e=>{
   const o=chosen.values().next().value;
   if(chosen.size!==1||o.kind!=='image'||e.target.closest('input,textarea,[contenteditable=true]'))return;
-  e.preventDefault();e.stopImmediatePropagation();copyPicture(o).catch(err=>status(err.message))
+  e.preventDefault();e.stopImmediatePropagation();beginCopy(o)
  },{capture:true,signal:pasteEvents.signal});
  function imageMenu(e,o){
   clearPick();chosen.set(o.key,o);decorate();sheet.focus({preventScroll:true});
   popup=document.createElement('div');popup.className='objectMenu';popup.style.cssText='position:fixed;z-index:99999;display:grid;padding:5px;border-radius:10px;color:var(--text);background:var(--panel);box-shadow:0 5px 25px #0005;left:'+Math.max(0,Math.min(innerWidth-190,e.clientX))+'px;top:'+Math.max(0,Math.min(innerHeight-220,e.clientY))+'px';
-  for(const [label,fn]of [['Кадрировать',()=>{cropKey=o.key;decorate();status('Тяните оранжевые точки внутрь. Enter — завершить')}],['На передний план',()=>commit('front')],['На задний план',()=>commit('back')],['Копировать',()=>copyPicture(o)],['Удалить',()=>commit('delete')]]){
+  for(const [label,fn]of [['Кадрировать',()=>{cropKey=o.key;decorate();status('Тяните оранжевые точки внутрь. Enter — завершить')}],['На передний план',()=>commit('front')],['На задний план',()=>commit('back')],['Копировать',()=>beginCopy(o)],['Удалить',()=>commit('delete')]]){
    const b=document.createElement('button');b.textContent=label;b.style.textAlign='left';b.onclick=()=>{closeMenu();sheet.focus({preventScroll:true});Promise.resolve(fn()).catch(err=>status(err.message))};popup.append(b)
   }
   host.append(popup)
@@ -693,6 +700,15 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
  sheet.addEventListener('contextmenu',e=>{const o=objects.get(e.target.closest('[data-object]')?.dataset.object);if(o?.kind==='image'){e.preventDefault();e.stopPropagation();imageMenu(e,o)}},capture);
  sheet.addEventListener('keydown',e=>{
   if(e.target.closest('input,select,textarea,.inlineBox')||!chosen.size)return;
+  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey){
+   const current=chosen.values().next().value;
+   if(e.code==='KeyC'&&chosen.size===1&&current.kind==='image'){
+    e.preventDefault();e.stopImmediatePropagation();beginCopy(current);return
+   }
+   if(e.code==='KeyV'&&copying){
+    e.preventDefault();e.stopImmediatePropagation();pasteWork=copying.then(blob=>addPicture(blob)).catch(err=>status(err.message));return
+   }
+  }
   const delta={ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
   if(!delta&&!['Backspace','Delete','Escape','Enter'].includes(e.key))return;
   e.preventDefault();e.stopImmediatePropagation();

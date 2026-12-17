@@ -46,6 +46,8 @@ with sync_playwright() as pw:
  image=p.locator('[data-object][aria-label^="Изображение"]').first
  image.click()
  p.evaluate("navigator.clipboard.writeText('empty')")
+ print('focus',p.evaluate('document.activeElement.className'),p.locator('.objPicked').count())
+ p.evaluate('''()=>{document.addEventListener("paste",e=>console.log("paste",e.target.className,e.clipboardData.files.length),true)}''')
  p.keyboard.press('Control+c')
  p.keyboard.press('Control+v')
  p.wait_for_function("ed.getDraft().pdf.pictures.length===1")
