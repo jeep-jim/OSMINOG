@@ -366,7 +366,7 @@ globalThis.createMouseOffice=async options=>{
   e.preventDefault();e.stopImmediatePropagation();
   const c=el('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;
   c.getContext('2d').drawImage(img,0,0);
-  const write=globalThis.MouseNative?.documents&&doc.id?MouseNative.documents('copy-picture',{id:doc.id,png:c.toDataURL()}):navigator.clipboard.write([new ClipboardItem({'image/png':new Promise(resolve=>c.toBlob(resolve))})]);
+  const write=navigator.clipboard.write([new ClipboardItem({'image/png':new Promise(resolve=>c.toBlob(resolve))})]);
   write.catch(err=>status(err.message))
  },true);
  if(!options.readOnly)shell.addEventListener('paste',e=>{
