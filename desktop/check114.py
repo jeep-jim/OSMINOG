@@ -85,6 +85,14 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
    image.click();p.keyboard.press('Delete');assert p.locator('.word-inline-image').count()==0
    p.locator('[data-word-text]').first.click();p.keyboard.press('Control+v');image.wait_for(state='attached')
    assert p.locator('.word-inline-image').count()==1
+   split=node('console.log(JSON.stringify(d.read(r.id)))',dict(kind=kind))
+   split['parts']['word/document.xml']='<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Обычный </w:t></w:r><w:r><w:rPr><w:b/></w:rPr><w:t>жирный</w:t></w:r></w:p></w:body></w:document>'
+   mount(split)
+   a=p.locator('[data-word-text]').first.bounding_box();z=p.locator('[data-word-text]').last.bounding_box()
+   p.mouse.move(a['x']+1,a['y']+a['height']/2);p.mouse.down();p.mouse.move(z['x']+z['width']-1,z['y']+z['height']/2,steps=12);p.mouse.up()
+   assert p.evaluate("getSelection().toString()")=='Обычный жирный'
+   p.keyboard.press('Control+a');p.keyboard.press('x');assert p.locator('.word-paragraph').inner_text().strip()=='x'
+   assert '>x<' in p.evaluate("ed.getDraft().parts['word/document.xml']")
   if kind=='xlsx':
    ws=load_workbook(file).active;assert len(ws._images)==1 and ws["A1"].fill.fgColor.rgb=="FFD4F6DF";assert ws['A1'].value==12 and ws['B1'].value=='=SUM(A1,3)' and ws['A2'].value=='Текст'
   if kind=='pptx':
