@@ -122,7 +122,12 @@ function correctionPanel(win,choose){
    if(ticket===version&&typeof answer==='boolean')choose(record,answer)
   }).catch(()=>{})
  }
- return {show,hide,dispose(){hide();if(!wc.isDestroyed())wc.close()}};
+ function above(owner){
+  if(wc.isDestroyed()||!view.getVisible()||win.isDestroyed())return;
+  const children=root.children,index=children.indexOf(view);
+  if(index>=0&&children.indexOf(owner)>index)root.addChildView(view,children.indexOf(owner))
+ }
+ return {show,hide,above,dispose(){hide();if(!wc.isDestroyed())wc.close()}};
 }
 function install({win,ipcMain,trusted,getBrowser,isTransition=()=>false,platform=process.platform,powerMonitor,adapter,convert,now=Date.now,setTimer=setTimeout,clearTimer=clearTimeout,setRepeat=setInterval,clearRepeat=clearInterval}={}){
  if(!win||!ipcMain?.on||!ipcMain?.handle||typeof trusted!=='function'||typeof getBrowser!=='function')throw Error('Input language requires a trusted browser context');
@@ -176,7 +181,7 @@ function install({win,ipcMain,trusted,getBrowser,isTransition=()=>false,platform
    // painting its previous position or fall back to the footer.
    if(record.published!==null){record.published=null;panel?.hide();send(SUGGESTION,null);}return;
   }
-  const encoded=JSON.stringify(anchor);if(record.published===encoded)return;record.published=encoded;
+  const encoded=JSON.stringify(anchor);if(record.published===encoded){panel?.above(record.page.clipView||record.page.view);return;}record.published=encoded;
   send(SUGGESTION,{token:record.token,original:record.original,replacement:record.replacement,from:record.from,to:record.to,source:'page',pageId:record.page.id,desktopId:record.desk,anchor});
  }
  function geometry(event,value){

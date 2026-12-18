@@ -17,7 +17,7 @@ function createMouseInputCorrectionTools(){
  };
  for(const word of 'самом деле понял поняла когда уже напиши сделай смотри сейчас сегодня нужно надо хочу хотел просто почему написал пишу клавиатуре опять помоги работает раскладка раскладку переключить включить включи отключи исправь давай бро жду проверь отправь покажи где открыто открой сколько стоит машину приветствую пожалуйста приветик здравствуй завтра хорошо'.split(' '))words.ru.add(word);
  for(const word of 'это что за по к тому же свит свитч работает работать ещё предлагает перевод переключатель подсказка почему середине хочу могу всё текст меня раскладка кнопка опять снова'.split(' '))words.ru.add(word);
- for(const word of 'бро огонь появляется авто исправление автоисправление мигает позади видно вижу работает переключатель подсказка раскладка исправить текст переводить копируется вставляется'.split(' '))words.ru.add(word);
+ for(const word of 'вот какая началась чате любом исчезает применить форма тест пишу тебе бро огонь появляется авто исправление автоисправление мигает позади видно вижу работает переключатель подсказка раскладка исправить текст переводить копируется вставляется'.split(' '))words.ru.add(word);
  const letters={en:/[a-z]+/g,ru:/[а-яё]+/g};
  function convert(text,from,to){
   if(typeof text!=='string'||!maps[from]||!maps[to])return null;
@@ -68,7 +68,7 @@ function createMouseInputCorrectionTools(){
   const listeners=[],dismissed=anchored?new WeakMap():new WeakSet();let geometryFrame=null,inputFrame=null,inputRevision=0,lastGeometry='';
   function notify(value){try{onSuggestion(value);}catch{/* A presentation failure must not interfere with typing. */}}
   function cancelFrame(name){if(name!=null&&typeof win.cancelAnimationFrame==='function')win.cancelAnimationFrame(name);}
-  function clear(){if(anchored){inputRevision++;cancelFrame(inputFrame);inputFrame=null;}cancelFrame(geometryFrame);geometryFrame=null;lastGeometry='';if(observer){observer.disconnect();observer=null;}if(pending){pending=null;notify(null);}}
+  function clear(){if(anchored){queued=null;inputRevision++;cancelFrame(inputFrame);inputFrame=null;}cancelFrame(geometryFrame);geometryFrame=null;lastGeometry='';if(observer){observer.disconnect();observer=null;}if(pending){pending=null;notify(null);}}
   // Losing an edit snapshot invalidates its authority, not the user's visible
   // choice. A later trusted keystroke can replace it without a hide/show cycle.
   function stale(){if(pending)pending.invalidated=true;}
@@ -332,9 +332,20 @@ function createMouseInputCorrectionTools(){
   function dismiss(){if(!pending)return;if(anchored)dismissed.set(pending.target,pending.proposal.original.trim().replace(/\s+/g,' '));else dismissed.add(pending.target);}
   function reject(id){if(!pending||pending.token!==id)return{ok:false,reason:'stale'};dismiss();clear();return{ok:true};}
   function on(target,type,fn,options=true){target.addEventListener(type,fn,options);listeners.push(()=>target.removeEventListener(type,fn,options));}
-  on(doc,'beforeinput',event=>{if(applying)return;inputRevision++;stale();if(event.isComposing){composing=true;compositionBlocked=true;}if(anchored&&(event.isTrusted!==true||event.isComposing))clear();});
+  // Some chat editors echo an input event from their own change handler.
+  // An echo cannot create consent or extend it to different text.
+  let queued=null;
+  function unchangedEcho(event){
+   if(!anchored||event.isTrusted===true||event.isComposing||composing||compositionBlocked)return false;
+   const target=elementFor(event.composedPath?.()[0]||event.target);
+   if(!target||!liveTarget(target))return false;
+   if(inputFrame!=null&&queued?.revision===inputRevision&&queued.target===target)
+    return same(queued.snapshot,read(target));
+   return pending?.target===target&&valid(pending)
+  }
+  on(doc,'beforeinput',event=>{if(applying||unchangedEcho(event))return;inputRevision++;stale();if(event.isComposing){composing=true;compositionBlocked=true;}if(anchored&&(event.isTrusted!==true||event.isComposing))clear();});
   on(doc,'input',event=>{
-   if(applying)return;const revision=++inputRevision;stale();
+   if(applying||unchangedEcho(event))return;const revision=++inputRevision;stale();
    const path=event.composedPath?.(),target=elementFor(path?.[0]||event.target);
    if(target&&dismissed.has(target)){const snapshot=read(target);if(snapshot&&!snapshot.text.trim())dismissed.delete(target);}
    if(event.isTrusted!==true||event.isComposing||composing||compositionBlocked||event.defaultPrevented||!/^insert(?:Text|ReplacementText|FromPaste)$/.test(event.inputType||'')){if(anchored)clear();return;}
@@ -342,7 +353,7 @@ function createMouseInputCorrectionTools(){
     // React/plain chat editors finish their own input handlers after this
     // capture listener. Take consent from the settled, still-focused field.
     if(anchored&&typeof win.requestAnimationFrame==='function'){
-     const previous=pending;cancelFrame(inputFrame);inputFrame=win.requestAnimationFrame(()=>{inputFrame=null;if(!disposed&&revision===inputRevision){propose(target,previous);if(pending?.invalidated)clear();}});
+     const previous=pending;queued={target,snapshot:read(target),revision};cancelFrame(inputFrame);inputFrame=win.requestAnimationFrame(()=>{queued=null;inputFrame=null;if(!disposed&&revision===inputRevision){propose(target,previous);if(pending?.invalidated)clear();}});
     }else propose(target);
    }
   });
