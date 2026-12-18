@@ -108,7 +108,7 @@
   for(const t of tokens){if(t.kind!=='operator'){operands.push(t);if(operands.length>10000)fail('Слишком много операндов PDF');continue;}const op=t.value,values=operands.map(v=>v.value),numbers=count=>operands.length===count&&operands.every(v=>v.kind==='number'&&Number.isFinite(v.value)),start=operands[0]?.start??t.start;
    if(!active){
     if(['m','l','re','c','v','y','h'].includes(op))pathOps.push({op,start,end:t.end,v:values,m:state.ctm});
-    if(['W','W*'].includes(op))clipped=true;
+    if(['W','W*'].includes(op)){clipped=true;state.hasClip=true;}
     if(['n','f','F','f*','S','s','B','B*','b','b*'].includes(op)){
      const a=pathOps[0],b=pathOps[1];
      if(!clipped&&a&&fills.length<12000&&['f','F','f*','b','b*','B','B*'].includes(op)){
@@ -171,7 +171,7 @@
      const [a,b,c,d]=state.ctm,det=a*d-b*c;
      if(Number.isFinite(det)&&Math.abs(det)>1e-8){
       if(images.length>=1000)fail('Слишком много изображений');
-      images.push({page:pageNumber,sourceId:pageNumber+':'+start+':'+t.end+':'+digest,start,end:t.end,
+      images.push({hasClip:!!state.hasClip,page:pageNumber,sourceId:pageNumber+':'+start+':'+t.end+':'+digest,start,end:t.end,
        matrix:[...state.ctm],corners:[[0,0],[1,0],[1,1],[0,1]].map(([x,y])=>point(state.ctm,x,y))});
      }
     }
@@ -294,7 +294,7 @@
        dict.set(key,png.ref);rs.set(N('XObject'),dict);target.node.set(N('Resources'),rs);
        draw=key.toString()+' Do';
       }
-      if(e.order!=null||e.clip||e.sx||e.sy||e.dx||e.dy){
+      if(e.order!=null||e.clip||e.sx||e.sy||(image.hasClip&&(e.dx||e.dy))){
        const sx=e.sx||1,sy=e.sy||1;
        layer(e,draw,[a*sx,b*sy,c*sx,d*sy,image.matrix[4]*sx+e.dx,image.matrix[5]*sy+e.dy]);
       }else body='q 1 0 0 1 '+numeric(u)+' '+numeric(v)+' cm '+draw+' Q';
