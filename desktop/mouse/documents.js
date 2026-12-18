@@ -586,6 +586,18 @@ globalThis.createMouseDocumentsUI=({N,active,activate,status:browserStatus})=>{
   if(blocked())return;busy++;draw();try{if(!await check())return;document.querySelector('#settings-dialog[open]')?.close();const info=await N.documents('open',ticket?{homeShell:{ticket}}:create?{create}:undefined);if(!info||!await check())return;const r=record(info);Object.assign(r,info);const accepted=await activate(info.id,context);if(accepted===false||!await check()||ticket&&active()!==info.id)return;await ensureEditor(r);if(!await check()||ticket&&active()!==info.id||records.get(info.id)!==r)return;return info;}finally{busy--;draw();}
  }
  if(['darwin','win32'].includes(N.platform)&&N.dropDocuments&&N.onDocumentsOpened){
+  if(N.platform==='win32'){
+   const native=e=>e.isTrusted&&!e.defaultPrevented&&Array.from(e.dataTransfer?.types||[]).includes('Files')&&!e.composedPath().some(n=>n.matches?.('input[type=file],[data-native-file-drop="ignore"]'));
+   window.addEventListener('dragover',e=>{if(native(e)){e.preventDefault();e.dataTransfer.dropEffect=blocked()?'none':'copy'}},true);
+   window.addEventListener('drop',e=>{
+    if(!native(e))return;
+    const files=Array.from(e.dataTransfer.files);
+    if(!files.length||!files.every(f=>/\.(pdf|docx|xlsx|pptx)$/i.test(f.name)))return;
+    e.preventDefault();e.stopImmediatePropagation();
+    if(blocked()){browserStatus('Дождитесь завершения действия с документом');return}
+    void safe(()=>N.dropDocuments(files))
+   },true)
+  }
   const accepts=event=>event.isTrusted&&!event.defaultPrevented&&!(event.composedPath?.()||[event.target]).some(node=>node?.isContentEditable||node?.matches?.('input[type="file"],[data-native-file-drop="ignore"]'));
   window.addEventListener('dragover',event=>{if(accepts(event)&&Array.from(event.dataTransfer?.types||[]).includes('Files')){event.preventDefault();event.dataTransfer.dropEffect=blocked()?'none':'copy';}});
   window.addEventListener('drop',event=>{if(!accepts(event))return;const files=Array.from(event.dataTransfer?.files||[]);if(!files.length)return;event.preventDefault();if(blocked()){browserStatus('Дождитесь завершения действия с документом');return;}void safe(()=>N.dropDocuments(files));});

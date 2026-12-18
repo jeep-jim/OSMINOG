@@ -16,8 +16,9 @@ jobs:
         with: {persist-credentials: false}
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
-      - shell: bash
-        run: git grep -nE "mouse:document-drop|dropDocuments|page-pointer-preload" -- "*.cjs" "mouse/*.js" | cut -c1-260 | head -65
       - run: npm ci --no-audit --no-fund
       - run: node --test mouse-input-correction.test.cjs mouse-input-language.test.cjs
       - run: node node_modules/electron/cli.js layout114.cjs
+      - run: node node_modules/electron/cli.js native114.cjs
+      - run: node node_modules/electron/cli.js drop114.cjs
+        if: always()

@@ -171,7 +171,7 @@
      const [a,b,c,d]=state.ctm,det=a*d-b*c;
      if(Number.isFinite(det)&&Math.abs(det)>1e-8){
       if(images.length>=1000)fail('Слишком много изображений');
-      images.push({hasClip:!!state.hasClip,page:pageNumber,sourceId:pageNumber+':'+start+':'+t.end+':'+digest,start,end:t.end,
+      images.push({resource:values[0],hasClip:!!state.hasClip,page:pageNumber,sourceId:pageNumber+':'+start+':'+t.end+':'+digest,start,end:t.end,
        matrix:[...state.ctm],corners:[[0,0],[1,0],[1,1],[0,1]].map(([x,y])=>point(state.ctm,x,y))});
      }
     }
@@ -209,7 +209,16 @@
  }
  async function open({bytes,PDFLib:P}){
   const doc=await P.PDFDocument.load(bytes.slice(),{updateMetadata:false});let cached=null;
-  return{async inspectPage(page){if(cached?.page!==page)cached=await inspect(P,doc,page);return cached;},dispose(){cached=null;}};
+  return{async isolatedImage(obj){
+   const N=P.PDFName.of,src=doc.getPage(obj.page-1).node.Resources().lookup(N('XObject')).lookup(N(obj.resource));
+   const w=src.dict.lookup(N('Width')).asNumber(),h=src.dict.lookup(N('Height')).asNumber();
+   if(!(w>0&&h>0&&w*h<=16000000))fail('Недопустимый размер изображения');
+   const out=await P.PDFDocument.create(),sheet=out.addPage([w,h]);
+   const ref=out.context.register(P.PDFObjectCopier.for(doc.context,out.context).copy(src));
+   sheet.node.setXObject(N('Item'),ref);
+   sheet.pushOperators(P.concatTransformationMatrix(w,0,0,h,0,0),P.drawObject('Item'));
+   return out.save({useObjectStreams:false})
+  },async inspectPage(page){if(cached?.page!==page)cached=await inspect(P,doc,page);return cached;},dispose(){cached=null;}};
  }
  function encodingFor(info,run,e){
   const chosen=info.runs.find(r=>r.state.font===e.fontKey)||run;
