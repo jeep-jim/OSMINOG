@@ -26,6 +26,12 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
   mount(node('console.log(JSON.stringify(d.read(r.id)))',dict(kind=kind)))
   if kind=='docx':
    t=p.locator('[data-word-text]').first;t.fill('Слово');t.press('End');t.press('Enter');p.keyboard.insert_text('Второй абзац')
+   a=p.locator('[data-word-text]').first.bounding_box();z=p.locator('[data-word-text]').last.bounding_box()
+   p.mouse.move(a['x']+1,a['y']+a['height']/2);p.mouse.down();p.mouse.move(z['x']+z['width']-1,z['y']+z['height']/2,steps=14);p.mouse.up()
+   value=p.evaluate('window.getSelection().toString()')
+   assert 'Слово' in value and 'Второй абзац' in value,repr(value)
+   p.keyboard.press('Control+c');assert 'Второй абзац' in p.evaluate('navigator.clipboard.readText()')
+   p.locator('[data-word-text]').first.click()
    p.locator('.wordToggle').click();p.locator('.word-font').click();p.locator('.wordFontPanel select').select_option('Arial');p.locator('.wordFontPanel input').fill('16');p.locator('.wordFontPanel button').last.click()
   if kind=='xlsx':
    f=p.locator('.mouse-sheet-formula')
