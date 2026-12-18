@@ -355,6 +355,30 @@
     window.addEventListener('pageshow', refreshWhenVisible);
     document.addEventListener('visibilitychange', refreshWhenVisible);
 
+    // Original Mouse 1.0.0 plugin metadata only. Import still requires app access.
+    const releaseLine = document.querySelector('.release-line');
+    if (releaseLine && !document.getElementById('mouse-connector')) {
+      const ru = document.documentElement.lang === 'ru';
+      const link = document.createElement('a');
+      link.id = 'mouse-connector';
+      link.textContent = ru ? 'Скачать коннектор ChatGPT · ZIP' : 'Download ChatGPT connector · ZIP';
+      link.download = 'Mouse.zip';
+      link.href = 'data:application/zip;base64,UEsDBBQAAAAIABo/kl2EQX/GVgAAAIUAAAAJAAAALmFwcC5qc29uq+ZSUFBKLCgoVrJSqAaygbyU1DJdk1RLAxNTAxOzJGMLC0NLwyQzQ4u0RFODVONkg8QUMwu4aqD6zBQgTymxOCU7HmhQfHFmSWpxPEEDwLpruUC4FgBQSwMEFAAAAAgAGj+SXUOX1+ZsAQAA1AQAABkAAAAuY29kZXgtcGx1Z2luL3BsdWdpbi5qc29u7VRdT4MwFH33VzQ8j66MgrA3o4kvThejT+pDgcuo4aOhZWZZ9t9tCwia+Q8Wksttzznlcm7b4xVCDhNCOmvk4CXWKf6UTe0sLNCpomk1dNQjPa5ZBYZ4IwTKYA9lI6B1NHay9Axk2nKhuNZr1ntHqJeY6Ecm0mubZzbv52NkX8xGmOAhBhNKVxOHEnRbMHW/fenl1Ea7Is3R9KlBE8xWjGYkfzWrxOsXtjn5W0jPoQGa1fmrZrRpOglopiNow1Lc28hrBW3OUpicTJlgCS+54mCsf/tYjPMKdk17MP49qUK7OwAZ5Kwr1bZtKqE0Wndl+QMNnXg8256RxaUo2WHk2IJHrGzq3d2leeeap92R+gyoiz3/2fMFieQKXp8fjDGFUkKul8vKiNyiqcCtWOqyKMxwxfYx6R+c6p/cCYWNdLpBxgtG716XQkxoQGiY+FHkxV4SelHOAgJ+SlgWRv3Z2kMrh554mGDiXJ2+AVBLAQIUAxQAAAAIABo/kl2EQX/GVgAAAIUAAAAJAAAAAAAAAAAAAACAAQAAAAAuYXBwLmpzb25QSwECFAMUAAAACAAaP5JdQ5fX5mwBAADUBAAAGQAAAAAAAAAAAAAAgAF9AAAALmNvZGV4LXBsdWdpbi9wbHVnaW4uanNvblBLBQYAAAAAAgACAH4AAAAgAgAAAAA=';
+      link.style.color = 'inherit';
+      link.style.textUnderlineOffset = '3px';
+      const note = document.createElement('p');
+      note.hidden = true;
+      note.id = 'mouse-import-help';
+      note.setAttribute('role', 'status');
+      note.textContent = ru
+        ? 'В ChatGPT откройте «Плагины» → «Добавить ZIP» и выберите Mouse.zip. Для подключения нужен доступ к приложению Mouse в вашем аккаунте.'
+        : 'In ChatGPT, open Plugins → Add ZIP file and select Mouse.zip. Your account needs access to the Mouse app.';
+      link.setAttribute('aria-describedby', note.id);
+      link.addEventListener('click', () => { note.hidden = false; });
+      releaseLine.append(link);
+      releaseLine.after(note);
+      if (location.hash === '#mouse-connector') link.focus();
+    }
     const details = document.querySelector('.install-details');
     document.addEventListener('click', (event) => {
       if (details.open && !details.contains(event.target)) details.open = false;
