@@ -785,6 +785,7 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
   const ac=new AbortController(),opts={signal:ac.signal};
   function finishDrag(f){
    ac.abort();ghost.remove();for(const v of chosen.values())v.b.style.translate='';
+   if(f.type==='pointerup'&&!moved&&!multi&&o?.kind==='run'&&tool==='edit'&&grip==null&&chosen.size===1&&o.b.contains(f.target)){clearPick();return}
    if(f.type==='pointercancel'||!moved||!o||(grip!=null&&!arg))return;
    const z=point(f);commit(grip==null?'move':cropKey===o.key?'crop':'resize',z[0]-start[0],z[1]-start[1],arg)
   }

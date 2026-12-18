@@ -15,7 +15,7 @@ if(process.isMainFrame){
  // Existing site upload targets and cancelled drop handlers retain ownership.
  if(['darwin','win32'].includes(process.platform)&&typeof window!=='undefined'&&typeof location!=='undefined'&&/^https?:$/.test(location.protocol)){
   const uploadTarget=event=>(event.composedPath?.()||[event.target]).some(node=>node?.isContentEditable||node?.matches?.('input,textarea,[contenteditable],[role="textbox"]'));
-  window.addEventListener('dragover',event=>{if(event.isTrusted&&!event.defaultPrevented&&!uploadTarget(event)&&Array.from(event.dataTransfer?.types||[]).includes('Files'))event.preventDefault();});
+  window.addEventListener('dragover',event=>{if(event.isTrusted&&!event.defaultPrevented&&!uploadTarget(event)&&Array.from(event.dataTransfer?.types||[]).includes('Files')){event.preventDefault();if(process.platform==='win32')event.dataTransfer.dropEffect='copy';}});
   window.addEventListener('drop',event=>{
    if(!event.isTrusted||event.defaultPrevented||uploadTarget(event))return;
    const files=Array.from(event.dataTransfer?.files||[]);if(!files.length)return;

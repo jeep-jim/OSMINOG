@@ -1,5 +1,6 @@
 const {app,BrowserWindow,clipboard}=require('electron'),fs=require('fs'),assert=require('assert');
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
+app.commandLine.appendSwitch('force-device-scale-factor','1.25');
 app.whenReady().then(async()=>{
  const {ipcMain,session}=require('electron');
  session.defaultSession.setPermissionRequestHandler((_wc,_p,cb)=>cb(false));
@@ -34,5 +35,18 @@ app.whenReady().then(async()=>{
  console.log('red channel',blue);assert(blue.every(x=>x<40));
  await clipboard.writeText('empty');
  wc.copy();await wait(450);wc.paste();
- await until('ed.getDraft().pdf.pictures.length===1');assert(await run(`(async()=>{const img=new Image();img.src=ed.getDraft().pdf.pictures[0].png;await img.decode();const ctx=document.createElement("canvas").getContext("2d");ctx.drawImage(img,0,0);return ctx.getImageData(5,5,1,1).data[3]===0&&ctx.getImageData(45,5,1,1).data[3]===255})()`));console.log("Native alpha OK");app.exit()
+ await until('ed.getDraft().pdf.pictures.length===1');assert(await run(`(async()=>{const img=new Image();img.src=ed.getDraft().pdf.pictures[0].png;await img.decode();const ctx=document.createElement("canvas").getContext("2d");ctx.drawImage(img,0,0);return ctx.getImageData(5,5,1,1).data[3]===0&&ctx.getImageData(45,5,1,1).data[3]===255})()`));console.log("Native alpha OK")
+ const click=async selector=>{
+  const [x,y]=await run(`(()=>{const a=document.querySelector('${selector}').getBoundingClientRect();return [Math.round(a.x+a.width/2),Math.round(a.y+a.height/2)]})()`);
+  mouse('mouseDown',x,y);await wait(60);mouse('mouseUp',x,y);await wait(150)
+ };
+ await run("document.querySelector('nav [data-pdf-tool=select]').click()");
+ await wait(600);await click('[data-source-id]');
+ await run("document.querySelector('nav [data-pdf-tool=edit]').click()");
+ await wait(600);await click('[data-source-id]');
+ await until("document.querySelector('.inlineBox input')");
+ wc.selectAll();await wc.insertText('Edited');wc.sendInputEvent({type:'keyDown',keyCode:'Enter'});wc.sendInputEvent({type:'keyUp',keyCode:'Enter'});
+ await until("ed.getDraft().pdf.edits.some(e=>e.text==='Edited')");await wait(700);
+ assert(await run("(async()=>{const d=await PDFLib.PDFDocument.load((await ed.exportChanges()).bytes);return (await MousePDFText.inspect(PDFLib,d,1)).runs.some(r=>r.before==='Edited')})()"));
+ console.log('Selected PDF text saved and reopened at 125%');app.exit()
 }).catch(e=>{console.error(e);app.exit(1)})
