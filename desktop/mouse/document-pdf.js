@@ -671,11 +671,24 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
   task.catch(err=>status(err.message)).finally(()=>{if(copying===task)copying=null})
  }
  async function copyPicture(o){
-   const [x,y,r,t]=screen(imgRect(o.v,o.obj)),k=base.width/viewport.width;
-   const c=document.createElement('canvas');c.width=Math.ceil((r-x)*k);c.height=Math.ceil((t-y)*k);
-   c.getContext('2d').drawImage(base,x*k,y*k,c.width,c.height,0,0,c.width,c.height);
-   if(!o.obj&&o.v.png&&!o.v.clip){
-    const img=new Image();img.src=o.v.png;await img.decode();c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0)
+   const c=document.createElement('canvas'),v=o.v;
+   if(v.png){
+    const img=new Image();img.src=v.png;await img.decode();c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0)
+   }else{
+    const job=load(await (await inspector()).isolatedImage(o.obj));
+    try{
+     const p=await (await job.promise).getPage(1),view=p.getViewport({scale:1});
+     c.width=view.width;c.height=view.height;
+     await p.render({canvasContext:c.getContext('2d'),viewport:view,background:'rgba(0,0,0,0)'}).promise
+    }finally{await job.destroy()}
+   }
+   if(v.clip||o.obj){
+    const [x,y,r,t]=imgRect(v,o.obj),[a,b,d,e,u,f]=o.obj?.matrix||[v.width,0,0,v.height,v.x,v.y];
+    const sx=v.sx||1,sy=v.sy||1,k=Math.min(c.width/Math.hypot(a*sx,b*sy),c.height/Math.hypot(d*sx,e*sy),Math.sqrt(15990000/((r-x)*(t-y))));
+    const tmp=document.createElement('canvas');tmp.width=Math.max(1,Math.round((r-x)*k));tmp.height=Math.max(1,Math.round((t-y)*k));
+    const ctx=tmp.getContext('2d');ctx.scale(tmp.width/(r-x),tmp.height/(t-y));
+    ctx.transform(a*sx,-b*sy,-d*sx,e*sy,(u+d)*sx+(v.dx||0)-x,t-(f+e)*sy-(v.dy||0));ctx.drawImage(c,0,0,1,1);
+    c.width=tmp.width;c.height=tmp.height;c.getContext('2d').drawImage(tmp,0,0)
    }
    const blob=new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error('Не удалось скопировать изображение'))));
    if(globalThis.MouseNative?.documents&&doc.id)await MouseNative.documents('copy-picture',{id:doc.id,png:c.toDataURL()});else
