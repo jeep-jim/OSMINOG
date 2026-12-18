@@ -6,6 +6,7 @@ on:
       - 'desktop/mouse/document-pdf-text.js'
       - '.github/workflows/mouse117-mac.yml'
       - 'desktop/mouse6117-*.cjs'
+      - 'tools/check117-upgrade.py'
 permissions:
   contents: read
 jobs:
