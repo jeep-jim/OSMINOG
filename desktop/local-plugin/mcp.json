@@ -1,0 +1,1 @@
+{"mcpServers":{"mouse":{"type":"stdio","command":"${PLUGIN_ROOT}/node.exe","args":["${PLUGIN_ROOT}/main.cjs"],"cwd":"${PLUGIN_ROOT}"}}}

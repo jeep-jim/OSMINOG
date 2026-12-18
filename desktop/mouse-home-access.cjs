@@ -7,7 +7,7 @@ const {listen,pinnedOrigin}=require('./mouse-home-transport.cjs');
 // receive a Home grant; opening another site never grants it control.
 const sideOrigins=new Set(['https://chatgpt.com','https://claude.ai','https://gemini.google.com',
   'https://chat.deepseek.com','https://alice.yandex.ru','https://alisa.yandex.ru']);
-function conversation(browser,aiId) {
+function conversation(browser,aiId,allowStart=false) {
   try{
     const bank=browser.mouseDesktops.bank,room=bank.current(),tab=browser.tabs.get(aiId);
     if(!tab||tab.project!==browser.project||tab.lane!=='side'||tab.previewOf||tab.error||
@@ -16,7 +16,7 @@ function conversation(browser,aiId) {
     if(wc.isDestroyed()||wc.session!==browser.session||wc.isLoadingMainFrame())return null;
     const url=new URL(wc.getURL());
     if(url.protocol!=='https:'||url.username||url.password||url.origin!=='https://chatgpt.com'||
-       !/^\/(?:g\/[^/]+\/)?c\/[\w-]+\/?$/.test(url.pathname))return null;
+       !(allowStart&&url.pathname==='/')&&!/^\/(?:g\/[^/]+\/)?c\/[\w-]+\/?$/.test(url.pathname))return null;
     return {wc,tab,path:url.pathname,room:room.id,frame:wc.mainFrame};
   }catch{return null;}
 }
@@ -103,7 +103,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
         for(const entry of lost)entry.failed(error||Error('closed'));
       };
       // No poller can outlive its last listener, even on a rapid re-grant.
-      void transport(browser.session,ctrl.signal,{usable:alive,localOnly,run},origin).then(()=>end(),end);
+      void (local()?require('./mouse-local.cjs').listenLocal:transport)(browser.session,ctrl.signal,{usable:alive,localOnly,run},origin).then(()=>end(),end);
     }
     return {detach,phase(){
       if(!links.has(link)||!access.usable())return 'error';
@@ -131,7 +131,8 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     return loading;
   }
   void initialize();
-  const configured=()=>!!origin||transport!==listen;
+  const local=()=>!origin&&transport===listen&&process.platform==='win32'&&electron.app?.isPackaged===true;
+  const configured=()=>!!origin||transport!==listen||local();
   // No provider request, list of windows, or read grant follows enrollment.
   // Only a successful top-level visit in the ordinary profile can enroll it.
   function track(wc,tab){
@@ -257,7 +258,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     if(active)return state();
     const {aiId,scope,ids,locale}=options;
     const t=(ru,en)=>locale==='en'?en:ru;
-    const source=conversation(browser,aiId);
+    const source=conversation(browser,aiId,local());
     if(!source)return {phase:'error',error:t('Откройте беседу ChatGPT в 13-м окне и дождитесь загрузки.',
       'Open a ChatGPT conversation in window 13 and wait for it to load.')};
     const item={source,options:{aiId,scope,ids:scope==='selected'&&Array.isArray(ids)?[...ids]:[],control:options.control===true,
@@ -269,7 +270,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     }catch{return {phase:'error',error:t('Укажите от 1 до 60 минут.','Choose 1 to 60 minutes.')};}
     const valid=item.valid=()=>{
       if(active!==item||!enabled||!safe()||!item.lease.valid())return false;
-      const current=conversation(browser,aiId);
+      const current=conversation(browser,aiId,local());
       return !!current&&current.tab===source.tab&&current.wc===source.wc&&current.frame===source.frame&&
         current.path===source.path&&(current.room===source.room||browser.mouseDesktops.bank.followPanel===true);
     };
@@ -527,3 +528,4 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     for(const [target,event,fn] of events)target.removeListener(event,fn);}};
 }
 module.exports={install,conversation,makeLoginWindow};
+

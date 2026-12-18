@@ -1,7 +1,7 @@
-name: Mouse Office 6.0.117 windows package checks
+name: Mouse Local - Windows private test
 on:
   push:
-    branches: [mouse/fixes117-win]
+    branches: [mouse/local-pair-win]
 permissions:
   contents: read
 jobs:
@@ -23,6 +23,10 @@ jobs:
         with: {node-version: '22'}
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
+      - name: Local IPC, Google rejection and connector package
+        run: |
+          node --test chat-login.test.cjs local-test.cjs
+          python pack-local.py
       - name: Restore platform components pinned to published Windows 90
         uses: actions/checkout@v4
         with:
@@ -76,7 +80,10 @@ jobs:
         run: python start6117.py "dist-mouse-windows/win-unpacked/Mouse Browser.exe"
       - uses: actions/upload-artifact@v4
         with:
-          name: mouse117-windows-x64
+          name: Mouse-Local-Windows-test
           if-no-files-found: error
           path: |
             desktop/dist-mouse-windows/Mouse-Browser-6.0.117-Windows-x64.exe
+            desktop/Mouse-Local.zip
+            desktop/Mouse-Setup.html
+

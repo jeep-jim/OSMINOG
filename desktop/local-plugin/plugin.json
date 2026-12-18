@@ -1,0 +1,1 @@
+{"name":"mouse-local","version":"0.1.0","description":"Ask for a pairing code and work with windows you approve in Mouse. Requires Mouse for Windows with local access enabled.","author":{"name":"Mouse"},"extensions":{"com.openai":{"interface":{"displayName":"Mouse Local","shortDescription":"Connect to selected Mouse windows on this PC"}}}}

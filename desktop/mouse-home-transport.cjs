@@ -142,4 +142,4 @@ async function listen(session,signal,access,origin){
     await post(session,origin,'reply',signal,envelope);
   }
 }
-module.exports={listen,pinnedOrigin,safePreview,replyLimits,seal};
+module.exports={encodedReply,listen,pinnedOrigin,safePreview,replyLimits,seal};

@@ -23,15 +23,20 @@ function watchChatSignIn(wc,owner,win,privateMode){
  async function check(){
   const ticket=epoch;
   const live=()=>ticket===epoch&&!wc.isDestroyed()&&!win.isDestroyed()&&owner()&&origin(wc.getURL())===google;
+  if(!fromChat&&origin(wc.getURL())===google){
+   const u=new URL(wc.getURL());
+   if(/^\/(?:v\d+\/)?signin\/rejected\/?$/.test(u.pathname)&&origin(u.searchParams.get('app_domain'))==='https://auth.openai.com')fromChat=true;
+  }
   if(checking||shown||!fromChat||!live()||!wc.isFocused()||!win.isFocused())return;
   checking=true;
   try{
-   const denied=await wc.mainFrame.executeJavaScript(`!document.querySelector('input[type="password"],input[type="email"]')&&Array.from(document.links).some(a=>a.origin==="https://support.google.com"&&a.pathname==="/accounts/answer/7675428")`);
+   const rejected=/^\/(?:v\d+\/)?signin\/rejected\/?$/.test(new URL(wc.getURL()).pathname);
+   const denied=rejected||await wc.mainFrame.executeJavaScript(`!document.querySelector('input[type="password"],input[type="email"]')&&Array.from(document.links).some(a=>a.origin==="https://support.google.com"&&a.pathname==="/accounts/answer/7675428")`);
    if(denied!==true||!live()||!wc.isFocused()||!win.isFocused())return;
    shown=true;
    const buttons=['Вернуться ко входу в ChatGPT','Остаться здесь'];
    if(!privateMode)buttons.push('Открыть ChatGPT в системном браузере');
-   const {response}=await dialog.showMessageBox(win,{type:'info',title:'Mouse',message:'Google ограничил вход в ChatGPT',detail:'Если у аккаунта OpenAI есть пароль, вернитесь ко входу и введите адрес почты. Добавить пароль можно там, где вы уже вошли в ChatGPT, в разделе «Настройки → Безопасность и вход», если доступна кнопка «Добавить».'+(privateMode?'':' Вход в системном браузере останется в нём.'),buttons,defaultId:1,cancelId:1});
+   const {response}=await dialog.showMessageBox(win,{type:'info',title:'Mouse',message:'Google ограничил вход в ChatGPT',detail:'Если у аккаунта OpenAI есть пароль, вернитесь ко входу и введите адрес почты. Добавить пароль можно там, где вы уже вошли в ChatGPT, в разделе «Настройки → Безопасность и вход», если доступна кнопка «Добавить».'+(privateMode?'':' Для входа через Google откройте ChatGPT в Chrome или Edge. Сеанс останется в этом браузере и не перенесётся в Mouse.'),buttons,defaultId:1,cancelId:1});
    if(!live())return;
    if(response===0)await wc.loadURL(login);
    if(response===2&&!privateMode)await require('electron').shell.openExternal('https://chatgpt.com/')
@@ -356,9 +361,3 @@ class BrowserWorkspace{
  dispose(){if(this.disposed)return;this.mouseDevTools?.dispose();this.disposed=true;this.mouseHtmlFullscreen?.detach(this);clearTimeout(this.pageStateTimer);this.pageStateTimer=null;this.mouseCornerMask?.([]);this.mouseCornerMask?.dispose?.();for(const t of [...this.tabs.values(),...this.providers.values()])if(!t.view.webContents.isDestroyed())t.view.webContents.close({waitForBeforeUnload:false});this.tabs.clear();this.providers.clear();this.layoutPages?.clear();this.ai=null}
 }
 module.exports={BrowserWorkspace,address,readPage};
-
-
-
-
-
-
