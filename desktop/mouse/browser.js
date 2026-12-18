@@ -29,6 +29,32 @@
  const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
  const prefs=()=>({desktopId:m.desktopId,mode:m.mode,presetTabs:m.presetTabs,tree:m.tree,tabOrder:MouseTabOrder.ordered(m.state.tabs,m.tabOrder).map(t=>t.id),slots:m.slots,...(Object.keys(m.pinnedPanes).length?{pinnedPanes:m.pinnedPanes}:{}),active:m.active,theme:m.theme,appearance:m.appearance,locale:m.locale,libraryWidth:m.libraryWidth,settingsWidth:m.settingsWidth,flashWidth:m.flashWidth,aiOpen:m.aiOpen,aiWidth:m.aiWidth,aiPreviewRatio:m.aiPreviewRatio,aiId:m.aiId,aiSites:m.aiSites,aiSessions:m.aiSessions});
  function save(reason='layout'){if(!m.ready||m.switching)return;m.saveReason=typeof reason==='string'?reason:'layout';clearTimeout(m.saveTimer);m.saveTimer=setTimeout(()=>{if(m.drag||m.switching)return;const snapshot=structuredClone(prefs());safe(()=>N.save(snapshot,{reason:m.saveReason}));},200)}
+ let pinchPending=false;
+ function applyWindowPinch({x,y,delta,id,desk}){
+  if(pinchPending||m.switching||m.drag||m.swapDrag||m.focusAI||m.settingsOpen||m.libraryOpen||m.flashOpen||htmlFullscreen||desktopUI?.isOpen||document.querySelector('dialog[open]:not([data-nonmodal])')||desk&&desk!==m.desktopId)return;
+  if(!id){
+   const el=document.elementFromPoint(x,y);
+   if(el?.closest('input,textarea,[contenteditable=true],.toolbar'))return;
+   const pane=el?.closest('.pane');if(!pane)return;
+   id=paneTabId(pane.dataset.pane);
+  }
+  const item=tab(id);if(!item||item.documentId||item.lane==='side'||id===m.aiId)return;
+  if(m.classicTabId?(id!==m.classicTabId||delta>=0):(!Object.values(m.slots).includes(id)||delta<=0))return;
+  pinchPending=true;
+  safe(async()=>{try{if(m.classicTabId)await returnClassicWithPreview();else await showClassic(id);}finally{pinchPending=false;}});
+ }
+ N.onWindowPinch?.(applyWindowPinch);
+ if(N.platform==='win32'){let physicalControl=false,pinchAt=-Infinity,pinchDelta=0,pinchFired=false;
+window.addEventListener('keydown',e=>{if(e.isTrusted&&e.key==='Control')physicalControl=true;},true);
+window.addEventListener('keyup',e=>{if(e.isTrusted&&e.key==='Control')physicalControl=false;},true);
+window.addEventListener('blur',()=>{physicalControl=false;pinchAt=-Infinity;});
+window.addEventListener('wheel',e=>{
+ if(!e.isTrusted||!e.ctrlKey||physicalControl||e.deltaMode!==0||e.altKey||e.shiftKey||!e.deltaY||Math.abs(e.deltaY)>=100)return;
+ if(e.timeStamp-pinchAt>300){pinchDelta=0;pinchFired=false;}
+ pinchAt=e.timeStamp;if(pinchFired)return;
+ pinchDelta-=e.deltaY;if(Math.abs(pinchDelta)<14)return;
+ pinchFired=true;applyWindowPinch({x:e.clientX,y:e.clientY,delta:pinchDelta});
+},{capture:true,passive:true});}
  function paneTabId(pane){return pane==='p0'?m.classicTabId:m.slots[pane];}
  function visibleTree(){return m.classicTabId?{id:'p0'}:m.focusPane?{id:m.focusPane}:m.tree;}
  function selected(){return tab(m.classicTabId||m.slots[m.active]);}
@@ -172,7 +198,7 @@
    const slot=p.querySelector('.pane-icon'),key=item?siteIconKey(item):'';if(slot.dataset.key!==key){slot.dataset.key=key;slot.replaceChildren(favicon(item));}
    prop(p.querySelector('[data-pane-action=back]'),'disabled',!item?.back);prop(p.querySelector('[data-pane-action=forward]'),'disabled',!item?.forward);text(p.querySelector('.pane-name'),item?.title||'');
    let mouse=p.querySelector('.page-slot>.empty>.mouse-mascot');if(!mouse){mouse=el('img','mouse-mascot');mouse.src='brand.png';mouse.alt='маскот';p.querySelector('.page-slot>.empty').prepend(mouse);}prop(mouse,'hidden',!item?.loading);prop(mouse.dataset,'busy',String(!!item?.loading));
-   text(p.querySelector('.empty h2'),item?(item.loading?'Загрузка страницы…':item.error?'Страница не загрузилась':'Окно страницы'):'Свободное окно');prop(p.querySelector('[data-pane-action=open]'),'hidden',!!item);
+   const covered=!!item&&!item.internal&&!item.documentId&&!item.portId&&!item.loading&&!item.error;const placeholder=p.querySelector('.empty');if(placeholder)placeholder.style.visibility=covered?'hidden':'';text(p.querySelector('.empty h2'),item?(item.loading?'Загрузка страницы…':item.error?'Страница не загрузилась':'Окно страницы'):'Свободное окно');prop(p.querySelector('[data-pane-action=open]'),'hidden',!!item);
    // A title or MediaSession update owns labels, not the content mount. In
    // particular, do not re-enter every document editor when a song changes.
    const pdfHeader=['pdf','docx','xlsx','pptx'].includes(item?.documentKind)&&item.documentId;
