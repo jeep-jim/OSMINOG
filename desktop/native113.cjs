@@ -1,7 +1,11 @@
 const {app,BrowserWindow,clipboard}=require('electron'),fs=require('fs'),assert=require('assert');
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 app.whenReady().then(async()=>{
- const w=new BrowserWindow({width:1000,height:840,show:true}),wc=w.webContents;
+ const {ipcMain,session}=require('electron');
+ session.defaultSession.setPermissionRequestHandler((_wc,_p,cb)=>cb(false));
+ const w=new BrowserWindow({webPreferences:{preload:require('path').resolve('native113-preload.cjs')},width:1000,height:840,show:true}),wc=w.webContents;
+ const service=new (require('./mouse-documents.cjs').DocumentService)({win:w,ipcMain,trusted:e=>assert.strictEqual(e.sender,wc),readOnly:'office-edit',dialog:{}});
+ const {id}=await service.handle('open',{create:'docx'});
  wc.on('console-message',(_,d,...args)=>console.log('page',d.message||args[0]));
  const run=s=>wc.executeJavaScript(s,true);
  await w.loadFile('fixture113.html');w.focus();wc.focus();
@@ -10,7 +14,7 @@ app.whenReady().then(async()=>{
  c.width=80;c.height=80;const ctx=c.getContext('2d');ctx.fillStyle='blue';ctx.fillRect(0,0,80,80);
  p.drawText('Test',{x:10,y:400});p.pushOperators(PDFLib.pushGraphicsState(),PDFLib.rectangle(100,200,80,80),PDFLib.clip(),PDFLib.endPath());
  p.drawImage(await d.embedPng(c.toDataURL()),{x:100,y:200,width:80,height:80});p.pushOperators(PDFLib.popGraphicsState());
- window.ed=await createMousePDFEditor({host:document.querySelector('main'),document:{id:'native',bytes:await d.save()},onChange(){},status:console.log});
+ window.ed=await createMousePDFEditor({host:document.querySelector('main'),document:{id:${JSON.stringify(id)},bytes:await d.save()},onChange(){},status:console.log});
  window.pic=()=>document.querySelector('[data-object][aria-label^="Изображение"]');
  window.events=[];document.addEventListener('paste',e=>events.push([...e.clipboardData.files].map(x=>x.type)),true);
  })()`);

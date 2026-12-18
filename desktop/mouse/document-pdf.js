@@ -678,6 +678,7 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
     const img=new Image();img.src=o.v.png;await img.decode();c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0)
    }
    const blob=new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error('Не удалось скопировать изображение'))));
+   if(globalThis.MouseNative?.documents&&doc.id)await MouseNative.documents('copy-picture',{id:doc.id,png:c.toDataURL()});else
    await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
    return blob
  }

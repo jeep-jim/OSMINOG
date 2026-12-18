@@ -360,20 +360,31 @@ globalThis.createMouseOffice=async options=>{
   if(!img)return;
   e.stopPropagation();img.tabIndex=-1;img.focus({preventScroll:true})
  },true);
+ let pendingPicture=null;
  work.addEventListener('copy',e=>{
   const img=e.target.closest(pictureSelector)||e.target.closest('.slidePage')?.querySelector('.isPicked img');
   if(!img||e.target.isContentEditable||!img.naturalWidth)return;
   e.preventDefault();e.stopImmediatePropagation();
   const c=el('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;
   c.getContext('2d').drawImage(img,0,0);
-  const write=navigator.clipboard.write([new ClipboardItem({'image/png':new Promise(resolve=>c.toBlob(resolve))})]);
-  write.catch(err=>status(err.message))
+  const blob=new Promise((resolve,reject)=>c.toBlob(v=>v?resolve(v):reject(Error('Ошибка копирования'))));
+  const write=globalThis.MouseNative?.documents&&doc.id?MouseNative.documents('copy-picture',{id:doc.id,png:c.toDataURL()}):navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
+  const task=Promise.all([write,blob]).then(([,file])=>file);pendingPicture=task;
+  task.catch(err=>status(err.message)).finally(()=>{if(pendingPicture===task)pendingPicture=null})
  },true);
  if(!options.readOnly)shell.addEventListener('paste',e=>{
   const file=[...e.clipboardData.files].find(f=>f.type.startsWith('image/'))||[...e.clipboardData.items].find(f=>f.type.startsWith('image/'))?.getAsFile();
   if(!file)return;e.preventDefault();e.stopImmediatePropagation();
+  insertPicture(file)
+ },true);
+ if(!options.readOnly)shell.addEventListener('keydown',e=>{
+  if(pendingPicture&&(e.metaKey||e.ctrlKey)&&e.code==='KeyV'&&!e.shiftKey&&!e.altKey){
+   e.preventDefault();e.stopImmediatePropagation();insertPicture(pendingPicture)
+  }
+ },true);
+ function insertPicture(file){
   inserting=inserting.then(async()=>{
-   const where=editor.pictureTarget(),png=await clipboardPNG(file);if(disposed)return;
+   const where=editor.pictureTarget(),png=await clipboardPNG(await file);if(disposed)return;
    const snap=await editor.exportChanges(),view=editor.getView();
    pastePicture({...original,...snap.parts},snap.parts,where,png);
    if(JSON.stringify(snap).length>31000000)throw Error('Сохраните документ перед вставкой');
@@ -381,7 +392,7 @@ globalThis.createMouseOffice=async options=>{
    try{await mount(snap,view)}catch(err){await mount(before,view);throw err}
    clearTimeout(timer);timer=null;changed();shell.tabIndex=-1;shell.focus({preventScroll:true})
   }).catch(err=>status(err.message))
- },true);
+ }
  async function navigateHistory(redo){
   if(locked)return;const from=redo?future:history,to=redo?history:future;if(!from.length)return;
   clearTimeout(timer);timer=null;to.push(editor.getDraft());const view=editor.getView();last=from.pop();editor.dispose();await mount(last,view);onChange()
