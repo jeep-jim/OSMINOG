@@ -294,7 +294,7 @@
        dict.set(key,png.ref);rs.set(N('XObject'),dict);target.node.set(N('Resources'),rs);
        draw=key.toString()+' Do';
       }
-      if(e.order!=null||e.clip||e.sx||e.sy){
+      if(e.order!=null||e.clip||e.sx||e.sy||e.dx||e.dy){
        const sx=e.sx||1,sy=e.sy||1;
        layer(e,draw,[a*sx,b*sy,c*sx,d*sy,image.matrix[4]*sx+e.dx,image.matrix[5]*sy+e.dy]);
       }else body='q 1 0 0 1 '+numeric(u)+' '+numeric(v)+' cm '+draw+' Q';
@@ -351,3 +351,4 @@
  }
  const api={editedCorners,open,apply,inspect,tokenize,parseCMap,MAX_CONTENT,MAX_RUNS};root.MousePDFText=api;if(typeof module==='object'&&module.exports)module.exports=api;
 })(globalThis);
+

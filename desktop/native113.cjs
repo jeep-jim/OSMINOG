@@ -1,13 +1,33 @@
-const {app,clipboard,nativeImage,BrowserWindow}=require('electron');
-const {DocumentService}=require('./mouse-documents.cjs');
+const {app,BrowserWindow,clipboard}=require('electron'),fs=require('fs'),assert=require('assert');
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
 app.whenReady().then(async()=>{
- console.log('Clipboard methods',Object.getOwnPropertyNames(clipboard),Object.getOwnPropertyNames(Object.getPrototypeOf(clipboard)));
- const w=new BrowserWindow({show:true});await w.loadURL('data:text/html,<body>test</body>');
- const service=new DocumentService({readOnly:'office-edit',dialog:{},platform:process.platform});
- const {id}=await service.handle('open',{create:'docx'});
- const png=await w.webContents.executeJavaScript("(()=>{const c=document.createElement('canvas');c.width=81;c.height=37;c.getContext('2d').fillRect(0,0,81,37);return c.toDataURL()})()");
- await service.handle('copy-picture',{id,png});
- setTimeout(()=>w.webContents.paste(),500);
- const result=await w.webContents.executeJavaScript("new Promise(resolve=>{document.onpaste=async e=>{const b=await createImageBitmap(e.clipboardData.files[0]);resolve([b.width,b.height])};setTimeout(()=>resolve([]),3000)})",true);
- console.log(result);require('assert').deepStrictEqual(result,[81,37]);app.exit()
+ const types=fs.readFileSync('node_modules/electron/electron.d.ts','utf8');
+ console.log(types.match(/(?:class|interface) ClipboardItem[\s\S]{0,900}/g),typeof require('electron').ClipboardItem);
+ const w=new BrowserWindow({width:1000,height:840,show:true}),wc=w.webContents;
+ wc.on('console-message',(_,d)=>console.log('page',d.message));
+ const run=s=>wc.executeJavaScript(s,true);
+ await w.loadFile('fixture113.html');w.focus();wc.focus();
+ await run(`(async()=>{
+ const d=await PDFLib.PDFDocument.create(),p=d.addPage([430,480]),c=document.createElement('canvas');
+ c.width=80;c.height=80;const ctx=c.getContext('2d');ctx.fillStyle='blue';ctx.fillRect(0,0,80,80);
+ p.pushOperators(PDFLib.pushGraphicsState(),PDFLib.rectangle(100,200,80,80),PDFLib.clip(),PDFLib.endPath());
+ p.drawImage(await d.embedPng(c.toDataURL()),{x:100,y:200,width:80,height:80});p.pushOperators(PDFLib.popGraphicsState());
+ window.ed=await createMousePDFEditor({host:document.querySelector('main'),document:{id:'native',bytes:await d.save()},onChange(){},status:console.log});
+ window.pic=()=>document.querySelector('[data-object][aria-label^="Изображение"]');
+ window.events=[];document.addEventListener('paste',e=>events.push([...e.clipboardData.files].map(x=>x.type)),true);
+ })()`);
+ const until=async s=>{for(let n=0;n<80;n++){if(await run('Boolean('+s+')'))return;await wait(100)}throw Error(s+' '+await run('JSON.stringify(events)'))};
+ await until('pic()');
+ const {x,y}=await run('(()=>{const a=pic().getBoundingClientRect();return {x:Math.round(a.x+a.width/2),y:Math.round(a.y+a.height/2)}})()');
+ const mouse=(type,x,y)=>wc.sendInputEvent({type,x,y,button:'left',clickCount:1,modifiers:['leftButtonDown']});
+ mouse('mouseDown',x,y);await wait(80);mouse('mouseMove',x,y+120);await wait(80);mouse('mouseUp',x,y+120);
+ await until('ed.getDraft().pdf.edits.some(e=>Math.abs(e.dy)>80)');
+ await wait(900);
+ const bytes=await run(`(async()=>{const d=await PDFLib.PDFDocument.load((await ed.exportChanges()).bytes);return (await MousePDFText.inspect(PDFLib,d,1)).images[0].matrix})()`);
+ console.log('moved',bytes);assert(bytes[5]<120);
+ const blue=await run(`(()=>{const c=document.querySelector('.document-pdf-base'),a=c.getBoundingClientRect(),b=pic().getBoundingClientRect();return [.1,.5,.9].map(t=>c.getContext('2d').getImageData((b.x+b.width/2-a.x)*c.width/a.width,(b.y+t*b.height-a.y)*c.height/a.height,1,1).data[0])})()`);
+ console.log('red channel',blue);assert(blue.every(x=>x<40));
+ await clipboard.writeText('empty');
+ wc.copy();await wait(450);wc.paste();
+ await until('ed.getDraft().pdf.pictures.length===1');console.log('Native copy paste OK');app.exit()
 }).catch(e=>{console.error(e);app.exit(1)})
