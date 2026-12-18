@@ -456,6 +456,7 @@ window.addEventListener('wheel',e=>{
   // Switching providers preserves the original chat. Never store a pasted
   // conversation path, query or hash as another service in the picker.
   const desk=m.desktopId,url=fromAddress?u.origin+'/':u.href;
+  if(!fromAddress)await restoreChatPanel();
   if(m.classicTabId)await returnToGrid();
   if(m.switching||m.desktopId!==desk)return;
   const request=m.viewRequest=(m.viewRequest||0)+1;
@@ -496,6 +497,7 @@ window.addEventListener('wheel',e=>{
   if(m.focusPane){restorePane();await N.window('pane-restore');}
   if(m.classicTabId)await returnToGrid();
   if(!m.homeAccessEnabled||m.privateMode)return;
+  await restoreChatPanel();
   rememberFold(false);m.aiFolded=null;m.aiOpen=true;renderAISites();applySide();save('ai-panel');
   if(!aiPanel.revealHome()){
    $('#ai-select').focus();
@@ -559,9 +561,16 @@ window.addEventListener('wheel',e=>{
  // aiOpen is also the lifetime of the selected chat in native Home checks.
  // Folding only removes the panel and its views from the current layout.
  // Never save this transient flag or open a new connection on restore.
+ async function restoreChatPanel(){
+  if(N.platform!=='win32')return;
+  if(m.focusAI){restorePane();await N.window('pane-restore');}
+  const w=$('#workspace').clientWidth;
+  if(w>0&&m.aiWidth>w*.55)m.aiWidth=Math.max(240,Math.min(420,Math.round(w*.4)));
+ }
  async function toggleAIPanel(){
   if(m.switching)return;
   const fold=m.aiOpen&&!$('#ai-panel').hidden&&!m.settingsOpen;
+  if(!fold)await restoreChatPanel();
   if(m.classicTabId)returnToGrid();
   if(m.focusPane){restorePane();await N.window('pane-restore');}
   if(m.flashOpen)flashUI.close(false);

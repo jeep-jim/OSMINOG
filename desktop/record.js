@@ -14,18 +14,29 @@ pause.onclick=()=>{
  pause.textContent=hold?'Продолжить':'Пауза';void call('pause',hold)
 };
 onAction(a=>{if(a==='pause')pause.click();else if(a==='stop')stop();else{stop();alert('Маркер отключился. Запись остановлена.')}});
+const retry=document.querySelector('#retry');
+let scanning=false;
+retry.onclick=()=>init();
+window.addEventListener('focus',()=>{if(!working&&!display.options.length)void init()});
 async function init(){
+ if(working||scanning)return;
+ scanning=true;retry.disabled=true;button.disabled=true;const old=display.value;
  try{
   const screens=await call('list');
   display.replaceChildren(...screens.map(s=>new Option(s.name,s.id)));
-  if(!screens.length)throw Error();
+  if(!screens.length)throw Error('Система не вернула ни одного экрана.');
+  if(screens.some(s=>s.id===old))display.value=old;
+  if(display.value==='system-picker')msg.textContent='Нажмите «Начать запись» и выберите экран в окне macOS. Если звук недоступен, выберите «Без звука».';
+  else if(old||msg.dataset.failed)msg.textContent='Экран доступен. Проверьте выбор перед записью.';
   button.disabled=false;
- }catch{msg.textContent='Нет доступа к экрану. Проверьте разрешения системы и откройте панель ещё раз.'}
+  }catch(e){display.replaceChildren();msg.dataset.failed='1';msg.textContent='Экраны недоступны. Проверьте разрешения и нажмите «Обновить список». '+e.message}
+ finally{scanning=false;retry.disabled=false}
 }
 init();
 button.onclick=async()=>{
  if(working){stop();return}
- working=true;cancel=false;
+ if(scanning||!display.value)return;
+ retry.hidden=true;working=true;cancel=false;
  const mode=sound.value,sys=['system','both'].includes(mode),mic=['mic','both'].includes(mode);
  button.disabled=sound.disabled=display.disabled=true;
  let opened=false,error='',pending=Promise.resolve(),queued=0;
@@ -58,22 +69,22 @@ button.onclick=async()=>{
    pending=pending.then(async()=>call('chunk',new Uint8Array(await data.arrayBuffer()))).catch(()=>{error='Ошибка записи файла. Проверьте место на диске.';stop()}).finally(()=>queued-=data.size);
    if(queued>67108864){error='Диск не успевает сохранять видео. Запись остановлена.';stop()}
   };
-  await call('active');if(cancel)return;
+  const tray=await call('active');if(cancel)return;
   recorder.start(1000);pause.hidden=false;pause.textContent='Пауза';
   button.disabled=false;button.className='live';button.textContent='Остановить запись';
   since=Date.now();elapsed=0;
-  function tick(){msg.textContent=(recorder.state==='paused'?'Пауза · ':'● Идёт запись · ')+new Date(elapsed+(recorder.state==='recording'?Date.now()-since:0)).toISOString().slice(11,19)}
+  function tick(){msg.textContent=(tray===false?'Управление только здесь · ':'')+(recorder.state==='paused'?'Пауза · ':'● Идёт запись · ')+new Date(elapsed+(recorder.state==='recording'?Date.now()-since:0)).toISOString().slice(11,19)}
   tick();timer=setInterval(tick,1000);
   await done;await pending;
  }catch(e){
-  error=opened?'Не удалось записать экран. Проверьте доступ к экрану и выбранным источникам звука. '+e.message:'Не удалось создать файл. Выберите новое имя и доступную папку.';
+  error=opened?'Не удалось записать экран. Проверьте доступ к экрану и выбранным источникам звука. '+e.message:'Не удалось начать запись. '+e.message;
  }finally{
   pause.hidden=true;clearInterval(timer);for(const s of streams)for(const t of s.getTracks()){t.onended=null;t.stop()}
   streams=[];if(ctx)await ctx.close().catch(()=>{});ctx=null;recorder=null;
   let path='';
   if(opened)try{path=await call('end')}catch{error='Не удалось завершить сохранение.'}
   msg.textContent=error||(path?'Сохранено · '+path:'Запись отменена');
-  working=false;button.disabled=sound.disabled=display.disabled=false;button.className='';button.textContent='Начать запись';
+  retry.hidden=false;working=false;button.disabled=sound.disabled=display.disabled=false;button.className='';button.textContent='Начать запись';
  }
 };
 
@@ -86,7 +97,7 @@ window.recordCommand=async id=>{
  }
  if(['system','mic','both','silent'].includes(id)&&!working){
   if(!display.options.length)await init();
-  if(!display.options.length)return 'Экран недоступен.';
+  if(!display.options.length||display.options[0].value==='system-picker')return 'Экран недоступен.';
   display.selectedIndex=0;sound.value=id;button.click();
   for(let n=0;n<240&&working&&!recorder?.state?.includes('recording');n++)await new Promise(r=>setTimeout(r,50));
  }

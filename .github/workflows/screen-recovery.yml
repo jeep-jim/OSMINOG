@@ -1,0 +1,24 @@
+name: Mouse screen capture recovery
+on:
+  push:
+    branches: [mouse/record-recovery-win]
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci --no-audit --no-fund
+      - run: node --check mouse/browser.js
+      - run: node --check record.js
+      - run: node --check record.cjs
+      - run: node --test personal.test.cjs
+      - run: node node_modules/electron/cli.js screen-smoke.cjs
