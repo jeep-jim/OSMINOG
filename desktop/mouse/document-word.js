@@ -109,7 +109,66 @@
         if(valid)result.set(entry.getAttribute('Id'),fragments.join('/'));
       }}relationships.set(path,result);return result;
     }
-    function drawImage(node,path,parent) {
+    const font=makeButton('Aa','Шрифт и размер'),panel=item('dialog','wordFontPanel');
+    font.className='word-font';font.removeAttribute('aria-pressed');
+    const face=item('select'),size=item('input'),ok=item('button','','Применить'),cancel=item('button','','Отмена');
+    face.title='Шрифт';size.title='Размер в пунктах';size.type='number';size.min=4;size.max=96;size.step=.5;
+    panel.append('Шрифт',face,'Размер, пт',size,cancel,ok);shell.append(panel);
+    listen(font,'mousedown',e=>e.preventDefault());
+    listen(font,'click',()=>{
+      if(!selected)return;
+      const style=html.defaultView.getComputedStyle(runRecords.get(selected.run).wrapper);
+      const current=style.fontFamily.split(',')[0].replace(/["']/g,'').trim();
+      face.replaceChildren();
+      for(const f of new Set([current,'Arial','Calibri','Cambria','Courier New','Georgia','Helvetica','SimSun','Times New Roman','Verdana',...Array.from(main.getElementsByTagNameNS(W,'rFonts'),n=>attr(n,'ascii'))])){
+        if(f&&/^[\p{L}\p{N} _-]{1,100}$/u.test(f))face.add(new Option(f,f))
+      }
+      size.value=Math.round(parseFloat(style.fontSize)*1.5)/2;panel.showModal()
+    });
+    cancel.onclick=()=>panel.close();
+    ok.onclick=()=>{
+      if(!selected||!face.value||!size.value||!size.reportValidity())return;
+      const {run,path}=selected,make=n=>run.ownerDocument.createElementNS(W,'w:'+n);
+      let pr=child(run,'rPr');if(!pr){pr=make('rPr');run.prepend(pr)}
+      const property=n=>{
+        let x=child(pr,n);
+        if(!x){x=make(n);pr.insertBefore(x,elementChildren(pr).find(y=>n==='rFonts'?y.localName!=='rStyle':['highlight','u','effect','bdr','shd','vertAlign','lang','rPrChange'].includes(y.localName))||null)}
+        return x
+      };
+      const fonts=property('rFonts');
+      for(const k of ['asciiTheme','hAnsiTheme','eastAsiaTheme','cstheme'])fonts.removeAttributeNS(W,k);
+      for(const k of ['ascii','hAnsi','eastAsia','cs'])fonts.setAttributeNS(W,'w:'+k,face.value);
+      for(const k of ['sz','szCs'])property(k).setAttributeNS(W,'w:val',String(Number(size.value)*2));
+      model.mark(path);runStyle(runRecords.get(run).wrapper,pr);panel.close();notify()
+    };
+    let moving=null;
+    function picture(img,node,path){
+      img.tabIndex=0;img.draggable=true;
+      listen(img,'keydown',e=>{
+        if(!['Delete','Backspace'].includes(e.key))return;
+        e.preventDefault();e.stopPropagation();node.remove();img.remove();model.mark(path);notify()
+      });
+      listen(img,'dragstart',e=>{
+        moving={img,node,path};e.dataTransfer.clearData();e.dataTransfer.setData('application/x-mouse-word','1');e.dataTransfer.effectAllowed='move'
+      });
+      listen(img,'dragend',()=>moving=null)
+    }
+    for(const name of ['dragover','drop'])listen(paper,name,e=>{
+      if(!moving)return;
+      e.preventDefault();e.stopPropagation();
+      const p=e.target.closest('.word-paragraph'),dest=regions.get(p);
+      if(!dest||dest.path!==moving.path||p.querySelector('.word-readonly')){e.dataTransfer.dropEffect='none';return}
+      e.dataTransfer.dropEffect='move';if(name==='dragover')return;
+      const {img,node,path}=moving;moving=null;
+      const rec=findRecord(e.target),before=rec&&e.clientX<rec.element.getBoundingClientRect().left+rec.element.offsetWidth/2;
+      const run=node.ownerDocument.createElementNS(W,'w:r'),wrap=item('span','word-run');
+      if(rec&&rec.run.parentNode===dest.node){
+        const ref=runRecords.get(rec.run).wrapper;
+        dest.node.insertBefore(run,before?rec.run:rec.run.nextSibling);p.insertBefore(wrap,before?ref:ref.nextSibling)
+      }else{dest.node.append(run);p.append(wrap)}
+      run.append(node);wrap.append(img);img.focus();model.mark(path);notify()
+    },true);
+    function drawImage(node,path,parent,locked) {
       const blips=node.getElementsByTagNameNS('http://schemas.openxmlformats.org/drawingml/2006/main','blip');
       let rendered=false;
       for(let i=0;i<blips.length;i++){
@@ -119,6 +178,7 @@
         const extent=node.getElementsByTagNameNS('http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing','extent')[0];
         const width=Number(extent?.getAttribute('cx'))/9525,height=Number(extent?.getAttribute('cy'))/9525;
         if(width>0&&height>0&&width<20000&&height<20000){img.style.width=`${Math.min(width,1000)}px`;img.style.aspectRatio=String(width/height);}
+        if(!locked&&!readOnly&&blips.length===1&&isW(node,'drawing'))picture(img,node,path);
         parent.appendChild(img);rendered=true;
       }
       if(!rendered){parent.appendChild(item('span','word-object-placeholder','[Объект Word]'));readOnlyCount++;}
@@ -128,7 +188,7 @@
       if(computed){if(name==='b')return computed.fontWeight==='bold'||Number(computed.fontWeight)>=600;return /italic|oblique/.test(computed.fontStyle);}
       return on(child(child(rec.run,'rPr'),name));
     }
-    function buttons() {
+    function buttons() {font.disabled=!selected;
       for(const [button,name] of [[bold,'b'],[italic,'i']]){button.disabled=!selected;button.setAttribute('aria-pressed',String(!!selected&&formatState(selected,name)));}
     }
     function renderRun(run,path,parent,locked=false) {
@@ -145,7 +205,7 @@
           const rec={path,node,run,element:text};textRecords.set(text,rec);
         } else if(isW(node,'tab'))wrapper.appendChild(item('span','word-tab','\t'));
         else if(isW(node,'br')||isW(node,'cr'))wrapper.appendChild(item('br'));
-        else if(isW(node,'drawing')||isW(node,'pict')||isW(node,'object'))drawImage(node,path,wrapper);
+        else if(isW(node,'drawing')||isW(node,'pict')||isW(node,'object'))drawImage(node,path,wrapper,locked);
         else if(isW(node,'footnoteReference')||isW(node,'endnoteReference'))wrapper.appendChild(item('sup','word-note-reference',attr(node,'id')));
         else if(isW(node,'sym')){wrapper.appendChild(item('span','word-object-placeholder','[Символ]'));readOnlyCount++;}
       }

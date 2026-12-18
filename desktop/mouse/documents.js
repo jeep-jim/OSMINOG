@@ -346,9 +346,9 @@ globalThis.createMouseOffice=async options=>{
    editor.getDraft=()=>merge(draft());editor.exportChanges=async()=>merge(await exp())
   }
   if(kind==='docx'){
-   rail.querySelectorAll('.word-bold,.word-italic').forEach(n=>n.remove());
+   rail.querySelectorAll('.word-bold,.word-italic,.word-font').forEach(n=>n.remove());
    const toolbar=work.querySelector('.word-format-bar');
-   if(toolbar){rail.append(...toolbar.querySelectorAll('button'));toolbar.remove()}
+   if(toolbar){rail.prepend(...toolbar.querySelectorAll('button'));toolbar.remove()}
   }
  }
  await mount(last,doc.view);
@@ -481,6 +481,13 @@ globalThis.createMouseOffice=async options=>{
  }
  for(const [label,title,fn]of [['文','Перевести выделение',()=>translator(false)],['文⁺','Перевести документ',()=>translator(true)],['↶','Отменить',()=>navigateHistory(false)],['↷','Вернуть',()=>navigateHistory(true)]]){
   const b=button(label,title,()=>{try{fn()}catch(e){status(e.message)}});b.onmousedown=e=>e.preventDefault();rail.append(b)
+ }
+ if(kind==='docx'){
+  const toggle=button('‹','Развернуть',()=>{
+   const open=rail.classList.toggle('wordExpanded');
+   toggle.textContent=open?'›':'‹';toggle.title=open?'Свернуть':'Развернуть';toggle.setAttribute('aria-label',toggle.title);toggle.setAttribute('aria-expanded',String(open))
+  });
+  toggle.className='wordToggle';toggle.setAttribute('aria-expanded','false');rail.append(toggle)
  }
  async function printPDF(){
   await editor.exportChanges();const pages=editor.printNodes?.();const iframe=el('iframe');iframe.style.cssText='position:fixed;left:-200vw;width:1024px;height:900px';document.body.append(iframe);
