@@ -537,3 +537,12 @@ test('Caps Lock punctuation and incidental English fragments in a Russian messag
  require('node:assert/strict').ok(got?.replacement.endsWith('НЕ ПРЕДЛАГАЕТ ПЕРВОД'));
  require('node:assert/strict').equal(c.detect('PLEASE SEND THIS TO THE OFFICE'),null);
 });
+
+
+test('offer layout conversion on long mixed-confidence phrases without replacing automatically',()=>{
+ for(const line of ["vfkj njuj xnj yt rjgbhetncz b yt dcnfdkztncz nfr to\\ b gthtvtotybt yt hf,jnftn yjhvfkmyj rfr b nj xnj z ctqxfc gbie f vyt lf;t yt ghtlkj;bkf aeyrwbz ntrcn gthtdtcnb n s 'nj nfr b yt gjxbybkk f z ghjcbk nt,z vyjuj hfp", "lfkmot 'nj nj xnj z ghjcbk nt,z cltkfnm yjhvfkmysq vfktymrbq cdbnx nen rfr yf dth[e f yt 'njn rhbdjq", "jsnfkjf ejfnkj ewkfjn ejkfg bergf irhfg"]){
+  const f=fixture({anchored:true}),field=f.control(line);f.type(field);f.frame();
+  assert.equal(field.value,line);assert.equal(f.notices.at(-1)?.replacement,tools.convert(line,'en','ru'));
+  assert.ok(f.controller.accept(f.notices.at(-1).token).ok);assert.equal(field.value,tools.convert(line,'en','ru'));
+ }
+});
