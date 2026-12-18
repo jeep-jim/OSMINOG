@@ -8,6 +8,8 @@
  for(const [id,label]of Object.entries({home:'Дом и комнаты',notebook:'Блокнот',history:'История окон',searches:'История поиска',bookmarks:'Закладки',downloads:'Загрузки',captures:'Снимки и текст',flash:'Флэш',layout:'Меню раскладки окон',voice:'Настройки голосовых команд'}))add('panel:'+id,'Открыть · '+label);
  add('panel:close','Закрыть открытые панели Mouse');
  for(const [id,label] of Object.entries({system:'Начать · системный звук',mic:'Начать · микрофон',both:'Начать · система и микрофон',silent:'Начать без звука',pause:'Пауза',resume:'Продолжить',stop:'Стоп и сохранить',status:'Состояние'}))add('record:'+id,'Запись экрана · '+label,id==='stop'?'native_file':'open_panel');
+ add('record:mark','Запись · подсветить точку экрана [x,y] в %','apply_setting','type');
+ add('record:clear','Запись · убрать подсветку','apply_setting');
  add('capture:editor','Открыть штатный скриншотер · отдельное подтверждение','open_capture');
  for(const [id,label]of Object.entries({light:'Светлая',dark:'Тёмная',glass:'Стекло'}))add('theme:'+id,'Тема · '+label,'apply_setting');
  add('language:ru','Язык Mouse · Русский','apply_setting');
@@ -60,6 +62,7 @@
   if(['notebook:select','notebook:rename','input-language:select'].includes(id)){
    if(value!==value.trim()||value.length>200||/[\r\n\t]/.test(value))fail();return value;
   }
+  if(id==='record:mark'){let p;try{p=JSON.parse(value)}catch{fail()}if(!Array.isArray(p)||p.length!==2||!p.every(n=>Number.isFinite(n)&&n>=0&&n<=100))fail();return p}
   if(id==='capture:tool'){if(!['move','select','arrow','line','text','ellipse','rect','pencil','marker'].includes(value))fail();return value;}
   if(!['tone:set','tone:preset','surface:set','surface:preset','capture:region','capture:draw'].includes(id))return value;
   let p;try{p=JSON.parse(value);}catch{fail();}

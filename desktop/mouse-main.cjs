@@ -385,7 +385,7 @@ browser.mouseAdBlockExceptions=adBlockExceptions;browser.mouseAdBlockEnabled=()=
  await browser.initNetwork();
  const recorderDownload=event=>libraryService?.recordNativeDownload(event);
  ipcMain.handle('mouse:record-open',e=>{trusted(e);return require('./record.cjs').open(win,recorderDownload)});
- browser.mouseRecordCommand=(id,check)=>require('./record.cjs').command(win,recorderDownload,id,check);
+ browser.mouseRecordCommand=(id,check,value)=>require('./record.cjs').command(win,recorderDownload,id,check,value);
  globalCapture=await new (require('./mouse-global-capture.cjs').GlobalCapture)({electron:require('electron'),app,mainWindow:win,store,trusted,entryDirectory:__dirname,test,platform:process.platform}).init();
  require('./mouse-shell.cjs').install({win,browser,ipcMain,trusted,send,test,captureScreen:()=>globalCapture.request()});
  if(isMac)globalCapture.installNativePriority();

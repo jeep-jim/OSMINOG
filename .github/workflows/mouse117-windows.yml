@@ -64,6 +64,12 @@ jobs:
         working-directory: desktop/mouse
       - run: python ../pdf-inline-ui.py
         working-directory: desktop/mouse
+      - name: Verify delegated recording commands
+        run: |
+          node --check record.cjs
+          node --check record-controls.cjs
+          node --check mouse-home-shell.cjs
+          node -e "const a=require('./mouse/home-shell.js'),t=require('node:assert/strict');a.request('record:mark','[25,75]');t.throws(()=>a.request('record:mark','[120,75]'));a.request('record:clear')"
       - run: clang buttons.c -o mouse-buttons.exe -luser32
       - run: node node_modules/electron/cli.js mouse-devtools-native.cjs
       - name: Launch and restart

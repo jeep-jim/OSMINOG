@@ -185,7 +185,7 @@ function createShell({browser,win,lease,signal,enabled=false}){
    check();
    if(target.startsWith('record:')){
     const task=pending.take(ticket);
-    const result=await browser.mouseRecordCommand(task.id.slice(7),check);
+    const result=await browser.mouseRecordCommand(task.id.slice(7),check,task.value);
     check();return result;
    }
    win.webContents.send('mouse:activate-tab',{homeShell:{ticket,from:desk}});
