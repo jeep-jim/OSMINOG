@@ -309,10 +309,11 @@
         const length=(rec,n,i)=>{const r=html.createRange();r.selectNodeContents(rec.element);r.setEnd(n,i);return r.toString().length};
         const left=a.node.textContent.slice(0,length(a,range.startContainer,range.startOffset))+value;
         const right=b.node.textContent.slice(length(b,range.endContainer,range.endOffset));
+        if(group.some(rec=>!rec.element.getClientRects().length))return;
         if(!group.length||left.length+right.length>LIMITS.text||/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(value))return;
         ordinary();
         for(const rec of group){
-          const text=rec===a?left+right:'';
+          const text=rec===a?left+(a===b?right:''):rec===b?right:'';
           model.setText(rec.path,rec.node,text);rec.element.textContent=text
         }
         a.element.focus();sel.collapse(a.element.firstChild||a.element,left.length);notify()
