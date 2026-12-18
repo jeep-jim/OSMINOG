@@ -3,7 +3,7 @@ const I=require('./mouse-input-language.cjs'),C=require('./mouse/input-correctio
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function until(fn){for(let i=0;i<80;i++){if(await fn())return;await wait(70)}throw Error(String(fn))}
 app.whenReady().then(async()=>{
- const server=http.createServer((_,r)=>r.end('<body style="padding-top:300px"><div contenteditable="true"><p> </p></div>'));
+ const server=http.createServer((_,r)=>r.end('<body style="padding-top:300px"><div contenteditable="true"><p><br></p></div>'));
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const file=n=>path.resolve(n);
  fs.writeFileSync('shell114.cjs',`const {contextBridge,ipcRenderer}=require('electron');contextBridge.exposeInMainWorld('api',{platform:process.platform,inputLanguage:(a,b)=>ipcRenderer.invoke('mouse:input-language',a,b),onInputSuggestion:fn=>ipcRenderer.on('mouse:input-suggestion',(_,v)=>fn(v))})`);
@@ -25,7 +25,9 @@ app.whenReady().then(async()=>{
  await wc.loadURL('http://127.0.0.1:'+server.address().port);win.show();win.focus();wc.focus();
  await wc.executeJavaScript("document.querySelector('div').focus()");await wait(300);
  const line=",hj lf dc\\ jujym yj nfr b yt gjz b yt gjzdkztncz fdnj bccghfdktybt";
+ ipcMain.on(I.PROPOSAL,(_,v)=>console.log('proposal',!!v,wc.isFocused(),win.isFocused()));wc.on('ipc-message',(_,c)=>console.log('ipc',c));
  await wc.insertText(line);
+ await wait(400);console.log(await wc.executeJavaScript("document.body.innerText"),await shell.executeJavaScript("document.querySelector('#input-correction-bubble').hidden"));
  const top=()=>win.contentView.children.at(-1);
  await until(()=>top()!==view&&top().getVisible());
  const panel=top(),run=s=>panel.webContents.executeJavaScript(s);
