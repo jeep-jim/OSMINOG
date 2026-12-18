@@ -1,0 +1,23 @@
+name: Verify recorder
+on:
+  push:
+    branches: [mouse/record-check-1-0]
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: macos-15
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: npm ci --no-audit --no-fund
+      - run: |
+          clang -arch arm64 buttons.c -framework ApplicationServices -o node_modules/electron/dist/Electron.app/Contents/Resources/mouse-buttons
+          node node_modules/electron/cli.js check-record.cjs
