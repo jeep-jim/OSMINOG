@@ -20,3 +20,5 @@ jobs:
       - run: node --test chat-login.test.cjs
       - run: npm ci --no-audit --no-fund
       - run: node node_modules/electron/cli.js chat-login-native.cjs
+      - run: node node_modules/electron/cli.js push-probe.cjs
+        timeout-minutes: 2
