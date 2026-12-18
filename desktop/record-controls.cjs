@@ -10,7 +10,7 @@ function icon(paused){
  return nativeImage.createFromBitmap(buf,{width:16,height:16});
 }
 exports.controls=async w=>{
- let marker,tray,child,paused=false,closed=false;
+ let ready=false,marker,tray,child,paused=false,closed=false;
  const send=action=>{if(!w.isDestroyed())w.webContents.send('record-action',action)};
  function update(){
   tray.setImage(icon(paused));tray.setToolTip(paused?'Mouse · Пауза':'Mouse · Запись экрана');
@@ -32,10 +32,10 @@ exports.controls=async w=>{
   await new Promise((ok,fail)=>{
    const timeout=setTimeout(()=>fail(Error('Нет ответа от маркера')),4000);
    child.once('error',e=>{clearTimeout(timeout);fail(e)});
-   child.once('exit',()=>{clearTimeout(timeout);if(!closed){fail(Error('Маркер недоступен'));send('marker-error')}});
+   child.once('exit',()=>{clearTimeout(timeout);if(!closed){fail(Error('Маркер недоступен'));if(ready)send('marker-error')}});
    require('node:readline').createInterface({input:child.stdout}).on('line',line=>{
     if(closed)return;
-    if(line==='ready'){clearTimeout(timeout);ok();return}
+    if(line==='ready'){ready=true;clearTimeout(timeout);ok();return}
     if(line==='clear')marker.hide();
     if(line==='mark'&&!paused){const {x,y}=screen.getCursorScreenPoint();marker.setPosition(x-37,y-37);marker.showInactive()}
    });

@@ -3,6 +3,6 @@
 [hidden]{display:none}*{box-sizing:border-box}body{background:#192331;color:#eff4fa;font:14px system-ui;margin:20px}label{display:block;color:#bbc7d5;margin-bottom:12px}select,button{display:block;width:100%;font:inherit;padding:8px 12px;border-radius:9px;border:1px solid #415065;background:#222f40;color:inherit;margin-top:5px}button{background:#107c58;font-weight:600;cursor:pointer;color:white}button.live{background:#b33244}p{font-size:13px;color:#c1cfde;overflow-wrap:anywhere}button:disabled{opacity:.55}
 </style>
 <label>Экран<select id="display"></select></label>
-<label>Звук<select id="sound"><option value="system">Системный звук</option><option value="mic">Микрофон</option><option value="both">Системный звук и микрофон</option><option value="silent">Без звука</option></select></label>
+<button id="retry" style="background:#31435b;margin-bottom:10px">Обновить список</button><label>Звук<select id="sound"><option value="system">Системный звук</option><option value="mic">Микрофон</option><option value="both">Системный звук и микрофон</option><option value="silent">Без звука</option></select></label>
 <button id="pause" hidden>Пауза</button><button id="start" disabled>Начать запись</button><p role="status">Весь экран, включая уведомления. Правая кнопка мыши — подсветить, левая — убрать. Пауза и остановка доступны в трее.</p>
 <script src="record.js"></script></html>
