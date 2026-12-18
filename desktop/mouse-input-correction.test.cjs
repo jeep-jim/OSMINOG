@@ -546,3 +546,20 @@ test('offer layout conversion on long mixed-confidence phrases without replacing
   assert.ok(f.controller.accept(f.notices.at(-1).token).ok);assert.equal(field.value,tools.convert(line,'en','ru'));
  }
 });
+test('recognizes the short chat sample and a complete longer message',()=>{
+ for(const line of ['djn ;t [etnf nj rfrfz yfxfkfcm. ',",hj djn z nt,t gbie ntcn d k.,jv xfnt vbuftn ajhvf gthtdjlf yj nen ;t bcxtpftn z t\\ yt vjue ghbvtybnm"]){
+  const f=fixture({anchored:true}),host=f.editable(''),p=f.paragraph(line);f.append(host,p);f.typeSegment(host,p.childNodes[0]);f.frame();
+  assert.equal(f.notices.at(-1)?.original,line);f.controller.dispose()
+ }
+});
+test('duplicate framework input does not hide an unchanged chat suggestion',()=>{
+ const {f,host,first}=anchoredParagraph();
+ f.fire(host,'input',{isTrusted:false,inputType:'insertText'});f.frame();f.frame();
+ assert.equal(f.notices.at(-1)?.original,first.original);f.controller.dispose()
+});
+
+test('synthetic input cannot reuse a chat suggestion after the text changed',()=>{
+ const {f,host,current,first}=anchoredParagraph();
+ current.childNodes[0].data='different';f.fire(host,'input',{isTrusted:false,inputType:'insertText'});f.frame();
+ assert.equal(f.notices.at(-1),null);assert.equal(f.controller.accept(first.token).ok,false);f.controller.dispose()
+});
