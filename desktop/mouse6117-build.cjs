@@ -2,7 +2,7 @@
 const base=require('./mouse699-build.cjs');
 module.exports={...base,mac:{...base.mac,entitlements:'mouse6108-entitlements.plist',entitlementsInherit:'mouse6108-entitlements.plist',extendInfo:{...base.mac.extendInfo,NSAudioCaptureUsageDescription:'Для записи системного звука по вашему выбору.',
  NSCameraUsageDescription:'Для видеозвонков на сайтах, которым вы разрешили доступ.',
- NSMicrophoneUsageDescription:'Для звонков и голосовых сообщений на разрешённых сайтах.'}},fileAssociations:[...['docx','xlsx','pptx'].map(ext=>({ext,name:ext.toUpperCase(),role:'Editor',rank:'Alternate'})),{ext:'pdf',name:'PDF',role:'Editor',rank:'Alternate'}],extraResources:[...(base.extraResources||[]),'mouse-buttons'],files:[...base.files,'mouse-personal.cjs','mouse-personal-data.cjs','record*.cjs','record.html','record.js','mouse/record-button.js','mouse/mac-visual.cjs','mouse-office-templates.cjs','mouse-site-permissions.cjs'],extraMetadata:{...base.extraMetadata,version:'6.0.117'}};
+ NSMicrophoneUsageDescription:'Для звонков и голосовых сообщений на разрешённых сайтах.'}},fileAssociations:[...['docx','xlsx','pptx'].map(ext=>({ext,name:ext.toUpperCase(),role:'Editor',rank:'Alternate'})),{ext:'pdf',name:'PDF',role:'Editor',rank:'Alternate'}],extraResources:[...(base.extraResources||[]),'mouse-buttons'],files:[...base.files,'mouse-personal.cjs','mouse-personal-data.cjs','record*.cjs','record.html','record.js','mouse/record-button.js','mouse/mac-visual.cjs','mouse-office-templates.cjs','mouse-site-permissions.cjs'],extraMetadata:{...base.extraMetadata,version:'6.0.118'}};
 
 
 if(process.platform==='darwin'){
