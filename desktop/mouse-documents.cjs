@@ -131,6 +131,16 @@ class DocumentService{
  }
  async handle(action,args={}){
   if(!args||typeof args!=='object'||Array.isArray(args))throw Error('Неверный запрос документа');
+  if(action==='copy-picture'){
+   this.own(args.id);
+   const {clipboard,ClipboardItem,nativeImage}=require('electron'),data=args.png;
+   if(typeof data!=='string'||data.length>24000000||!data.startsWith('data:image/png;base64,'))throw Error('Слишком большое изображение');
+   const bytes=Buffer.from(data.slice(22),'base64');
+   if(bytes.length<24||bytes.readUInt32BE(16)*bytes.readUInt32BE(20)>16000000)throw Error('Недопустимый размер изображения');
+   const image=nativeImage.createFromBuffer(bytes);
+   if(image.isEmpty())throw Error('Не удалось скопировать изображение');
+   await clipboard.write([new ClipboardItem({'image/png':new Blob([image.toPNG()],{type:'image/png'})})]);return true
+  }
   if(['reveal','share','translate-region'].includes(action)){
    const r=this.own(args.id),file=r.savedPath||r.originalPath;
    const {shell,ShareMenu,net}=require('electron');
