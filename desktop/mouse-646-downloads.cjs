@@ -7,7 +7,7 @@ function create({library,activity,notify=()=>{},isAvailable=()=>true}){
  const terminal=new Set();
  function receive(event){
   if(!isAvailable())return false;
-  if(!event||!['flash','recovery'].includes(event.source)||typeof event.id!=='string'||event.id.length>100||!event.id.startsWith(event.source+':')||!['progressing','completed','interrupted','cancelled'].includes(event.state))throw Error('Invalid native download');
+  if(!event||!['flash','recovery','recording'].includes(event.source)||typeof event.id!=='string'||event.id.length>100||!event.id.startsWith(event.source+':')||!['progressing','completed','interrupted','cancelled'].includes(event.state))throw Error('Invalid native download');
   if(!Number.isSafeInteger(event.receivedBytes)||!Number.isSafeInteger(event.totalBytes)||event.receivedBytes<0||event.totalBytes<0||event.receivedBytes>event.totalBytes)throw Error('Invalid native download bytes');
   if(event.state==='completed'&&(event.receivedBytes!==event.totalBytes||typeof event.path!=='string'||!path.isAbsolute(event.path)))throw Error('Incomplete native download');
   let row=library.data.downloads.find(x=>x.id===event.id);
