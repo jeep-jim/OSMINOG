@@ -44,10 +44,35 @@
  function codec(P,context,font){
   const N=P.PDFName.of,get=(d,k)=>d?.lookup(N(k)),num=(d,k,fallback)=>{const n=get(d,k);return n instanceof P.PDFNumber?n.asNumber():fallback;},fontName=get(font,'BaseFont')?.decodeText?.()||'',subtype=get(font,'Subtype')?.decodeText?.(),encoding=get(font,'Encoding');
   if(!['Type0','Type1','TrueType'].includes(subtype))fail('Этот тип шрифта пока не поддерживается');
-  const isCID=subtype==='Type0';if(isCID&&encoding?.decodeText?.()!=='Identity-H')fail('Вертикальная или составная кодировка пока не поддерживается');
+  const isCID=subtype==='Type0';const gb=isCID&&['UniGB-UTF16-H','UniCNS-UTF16-H','GBK-EUC-H'].includes(encoding?.decodeText?.())&&encoding.decodeText();if(isCID&&!gb&&encoding?.decodeText?.()!=='Identity-H')fail('Вертикальная или составная кодировка пока не поддерживается');
   let widths,first=0,defaultWidth=0,cidWidths=new Map(),standard=null;
   if(isCID){const descendant=get(font,'DescendantFonts')?.lookup?.(0);if(!(descendant instanceof P.PDFDict))fail('Неверный составной шрифт PDF');defaultWidth=num(descendant,'DW',1000);const w=get(descendant,'W');if(w instanceof P.PDFArray){for(let i=0;i<w.size();){const start=w.lookup(i++)?.asNumber?.(),entry=w.lookup(i++);if(!Number.isInteger(start)||start<0||start>65535)fail('Неверные размеры шрифта PDF');if(entry instanceof P.PDFArray){if(start+entry.size()>65536)fail('Слишком большая таблица шрифта');for(let j=0;j<entry.size();j++){const width=entry.lookup(j)?.asNumber?.();if(!Number.isFinite(width))fail('Неверные размеры шрифта PDF');cidWidths.set(start+j,width);}}else{const end=entry?.asNumber?.(),width=w.lookup(i++)?.asNumber?.();if(!Number.isInteger(end)||end<start||end>65535||!Number.isFinite(width))fail('Неверные размеры шрифта PDF');for(let c=start;c<=end;c++)cidWidths.set(c,width);}}}}
   else{widths=get(font,'Widths');first=num(font,'FirstChar',0);defaultWidth=num(get(font,'FontDescriptor'),'MissingWidth',NaN);if(Object.values(P.StandardFonts).includes(fontName))standard=P.StandardFontEmbedder.for(fontName);}
+  if(gb&&!get(font,'ToUnicode')){
+   const utf=gb.endsWith('UTF16-H'),decoder=new TextDecoder(utf?'utf-16be':'gbk',{fatal:true,ignoreBOM:true}),seen=new Map();
+   if([...cidWidths.keys()].some(k=>utf||k!==7716&&(k<814||k>907)))fail('Нет точных размеров составного шрифта');
+   function decode(bytes){
+    const glyphs=[];let text='';
+    for(let i=0;i<bytes.length;){
+     const n=utf||bytes[i]>=128?2:1,part=bytes.subarray(i,i+n);
+     if(part.length!==n)fail('Неполный код символа');
+     const c=decoder.decode(part),code=n===1?part[0]:part[0]*256+part[1];
+     if(c.length!==1||!code)fail('Неоднозначный символ');
+     const cid=n===1?(code===32?7716:814+code-33):-1;
+     glyphs.push({code,width:cidWidths.get(cid)??defaultWidth,space:n===1&&code===32});
+     seen.set(c,hex(part));text+=c;i+=n
+    }
+    return{text,glyphs}
+   }
+   function encode(text){
+    let encoded='';
+    for(const c of text){
+     const key=seen.get(c);if(!key)return null;encoded+=key
+    }
+    return {hex:encoded,...decode(Uint8Array.from(encoded.match(/../g)||[],v=>parseInt(v,16)))}
+   }
+   return{decode,encode,name:fontName,isCID}
+  }
   let map;const cmap=get(font,'ToUnicode');if(cmap){const decoded=decodedStream(P,cmap);if(decoded.length>MAX_CONTENT)fail('Слишком большая таблица символов PDF');map=parseCMap(binary(decoded));}
   else if(!isCID){
    const enc=encoding instanceof P.PDFDict?get(encoding,'BaseEncoding')?.decodeText?.():encoding?.decodeText?.();if(!['WinAnsiEncoding','StandardEncoding',undefined].includes(enc)||(!encoding&&!standard))fail('У шрифта нет однозначной таблицы символов');map=new Map();
@@ -78,9 +103,60 @@
   function encode(text){let encoded='';for(const c of text){const key=reverse.get(c);if(!key||(!cmap&&!standard&&!observed.has(key)&&!knownWidth(key)))return null;encoded+=key;}const bytes=Uint8Array.from(encoded.match(/../g)||[],v=>parseInt(v,16));return{hex:encoded,...decode(bytes)};}
   return{decode,encode,name:fontName,isCID};
  }
+ // Resolve nested form resources in a page-local namespace. Leave shared originals untouched.
+ function expandForms(P,doc,source,base){
+  const N=P.PDFName.of,ctx=doc.context,res=base?.clone(ctx);
+  if(!res?.lookup(N('XObject')))return {source,resources:base};
+  let budget=MAX_CONTENT-source.length,serial=0,changed=false;
+  const categories=['Font','ExtGState','XObject'];
+  for(const key of categories)res.set(N(key),base.lookup(N(key))?.clone(ctx)||ctx.obj({}));
+  function expand(obj,depth){
+   const dict=obj.dict;
+   if(depth>6||!dict||dict.lookup(N('Subtype'))!==N('Form')||['Group','OC','Ref','StructParent','StructParents'].some(k=>dict.has(N(k))))throw Error();
+   const local=dict.lookup(N('Resources')),arr=k=>dict.lookup(N(k))?.asArray().map(n=>n.asNumber());
+   const [x,y,r,b]=arr('BBox'),mat=arr('Matrix')||identity();
+   if(!local||mat.length!==6||![x,y,r,b,...mat].every(Number.isFinite))throw Error();
+   const raw=binary(decodedStream(P,obj));budget-=raw.length+300;if(budget<0)throw Error();
+   const ops=tokenize(raw),names=new Map(),parts=[];let pos=0,level=0,hasText=false;
+   for(let i=0;i<ops.length;i++){
+    const t=ops[i];
+    if(t.kind==='operator'){
+     if(t.value==='q')level++;if(t.value==='Q'&&--level<0)throw Error();
+     if(t.value==='BT')hasText=true;
+     continue
+    }
+    if(t.kind!=='name')continue;
+    const next=ops[i+1],cat=next?.value==='Do'?'XObject':next?.value==='gs'?'ExtGState':ops[i+2]?.value==='Tf'?'Font':null;
+    if(!cat)throw Error();
+    const ref=local.lookup(N(cat))?.get(N(t.value));if(!ref)throw Error();
+    parts.push(raw.slice(pos,t.start));
+    if(cat==='XObject'&&ctx.lookup(ref)?.dict?.lookup(N('Subtype'))===N('Form')){
+     parts.push(expand(ctx.lookup(ref),depth+1));hasText=true;pos=next.end;i++;continue
+    }
+    const key=cat+'/'+t.value,table=res.lookup(N(cat));
+    if(!names.has(key)){
+     let id;do{id=N('MouseForm'+(++serial))}while(table.has(id));
+     names.set(key,id);table.set(id,ref)
+    }
+    parts.push(String(names.get(key)));pos=t.end
+   }
+   if(level||!hasText)throw Error();
+   return 'q '+mat.map(numeric).join(' ')+' cm '+[x,y,r-x,b-y].map(numeric).join(' ')+' re W n\n'+parts.join('')+raw.slice(pos)+'\nQ'
+  }
+  const ops=tokenize(source),chunks=[];let start=0;
+  for(let i=1;i<ops.length&&budget>0;i++){
+   const t=ops[i],name=ops[i-1];if(t.kind!=='operator'||t.value!=='Do'||name.kind!=='name')continue;
+   const obj=base.lookup(N('XObject')).lookup(N(name.value));
+   if(obj?.dict?.lookup(N('Subtype'))!==N('Form'))continue;
+   try{const body=expand(obj,0);chunks.push(source.slice(start,name.start),body);start=t.end;changed=true}catch{}
+  }
+  const out=chunks.join('')+source.slice(start);
+  return changed&&out.length<=MAX_CONTENT?{source:out,resources:res,expanded:true}:{source,resources:base}
+ }
  async function inspect(P,doc,pageNumber){
-  const target=doc.getPage(pageNumber-1),context=doc.context,N=P.PDFName.of,resources=target.node.Resources(),fonts=resources?.lookup(N('Font')),contents=target.node.Contents(),streams=contents instanceof P.PDFArray?contents.asArray():contents?[contents]:[];
+  const target=doc.getPage(pageNumber-1),context=doc.context,N=P.PDFName.of,base=target.node.Resources(),contents=target.node.Contents(),streams=contents instanceof P.PDFArray?contents.asArray():contents?[contents]:[];
   let source='';for(const ref of streams){const data=decodedStream(P,context.lookup(ref));if(source.length+data.length>MAX_CONTENT)fail('Страница слишком велика для редактирования текста');source+=binary(data)+'\n';}
+  const form=expandForms(P,doc,source,base),resources=form.resources,fonts=resources?.lookup(N('Font'));source=form.source;
   // Inline only self-contained vector forms. Keep the original form object intact for other pages.
   const formOps=tokenize(source),expansions=[];
   let expanded=source.length;
@@ -205,12 +281,12 @@
    }
    operands=[];
   }
-  return{page:pageNumber,source,grid,images,fills,runs,unsupported:[...new Set(unsupported)],hasForms:tokens.some(t=>t.kind==='operator'&&t.value==='Do')};
+  return{page:pageNumber,formResources:form.expanded?resources:null,source,grid,images,fills,runs,unsupported:[...new Set(unsupported)],hasForms:tokens.some(t=>t.kind==='operator'&&t.value==='Do')};
  }
  async function open({bytes,PDFLib:P}){
   const doc=await P.PDFDocument.load(bytes.slice(),{updateMetadata:false});let cached=null;
   return{async isolatedImage(obj){
-   const N=P.PDFName.of,src=doc.getPage(obj.page-1).node.Resources().lookup(N('XObject')).lookup(N(obj.resource));
+   const N=P.PDFName.of,src=((await this.inspectPage(obj.page)).formResources||doc.getPage(obj.page-1).node.Resources()).lookup(N('XObject')).lookup(N(obj.resource));
    const w=src.dict.lookup(N('Width')).asNumber(),h=src.dict.lookup(N('Height')).asNumber();
    if(!(w>0&&h>0&&w*h<=16000000))fail('Недопустимый размер изображения');
    const out=await P.PDFDocument.create(),sheet=out.addPage([w,h]);
@@ -262,6 +338,7 @@
   for(const p of pictures)if(!pages.has(p.page))pages.set(p.page,[]);
   let fallback=null,fallbacks=0;const prepared=[];
   for(const [pageNumber,changes]of pages){const info=changes.length?await inspect(P,doc,pageNumber):null,patches=[],target=doc.getPage(pageNumber-1),layers=[];let fallbackName;
+   if(info?.formResources)target.node.set(P.PDFName.of('Resources'),info.formResources);
    function layer(e,draw,matrix){
     const clip=e.clip;
     if(!matrix.every(Number.isFinite)||clip&&(!Array.isArray(clip)||clip.length!==4||!clip.every(Number.isFinite)))fail('Некорректные размеры изображения');

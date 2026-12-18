@@ -266,6 +266,81 @@
     if(capped){const notice=item('p','word-render-notice','Часть документа не показана: достигнут предел предпросмотра. Скрытые фрагменты сохраняются без изменений.');notice.setAttribute('role','status');paper.appendChild(notice);}
     if(readOnlyCount)paper.appendChild(item('p','word-render-notice','Поля, исправления и некоторые встроенные объекты доступны для просмотра. Их исходные данные сохраняются.'));
     function findRecord(target){const el=target?.closest?.('[data-word-text]');return el&&shell.contains(el)?textRecords.get(el):null;}
+    // Keep inline editing local, but remove editing boundaries while selecting across runs.
+    if(!readOnly){
+      let origin=null,continuous=false;
+      const docWindow=html.defaultView;
+      const inside=n=>findRecord(n?.nodeType===3?n.parentElement:n);
+      function ordinary(){
+        if(!continuous)return;
+        continuous=false;
+        for(const el of paper.querySelectorAll('[data-word-text]'))el.contentEditable='plaintext-only'
+      }
+      function join(){
+        if(continuous)return;
+        continuous=true;
+        for(const el of paper.querySelectorAll('[data-word-text]'))el.removeAttribute('contenteditable');
+        paper.tabIndex=-1;paper.focus({preventScroll:true})
+      }
+      function caret(e){
+        const pos=html.caretPositionFromPoint?.(e.clientX,e.clientY)||html.caretRangeFromPoint?.(e.clientX,e.clientY);
+        const n=pos?.offsetNode||pos?.startContainer;
+        return inside(n)?[n,pos.offset??pos.startOffset]:null
+      }
+      listen(paper,'pointerdown',e=>{
+        if(e.button||e.target.closest('img,summary,button'))return;
+        ordinary();origin=caret(e)
+      },true);
+      listen(docWindow,'pointermove',e=>{
+        if(!origin||!(e.buttons&1)||!paper.contains(origin[0]))return;
+        const end=caret(e);if(!end||!continuous&&inside(end[0])===inside(origin[0]))return;
+        e.preventDefault();join();html.getSelection().setBaseAndExtent(...origin,...end)
+      },true);
+      for(const type of ['pointercancel','pointerup','blur'])listen(docWindow,type,()=>origin=null);
+      listen(paper,'dragstart',e=>{if(!e.target.closest('img'))e.preventDefault()});
+      function replaceRange(value){
+        const sel=html.getSelection();if(!sel.rangeCount)return;
+        const range=sel.getRangeAt(0),a=inside(range.startContainer),b=inside(range.endContainer);
+        if(!a||!b||a.path!==b.path||[...paper.querySelectorAll('.word-readonly,img')].some(n=>range.intersectsNode(n))){
+          say('Выделение содержит защищённый текст или изображение');return
+        }
+        const records=[...paper.querySelectorAll('[data-word-text]')].map(findRecord);
+        const group=records.slice(records.indexOf(a),records.indexOf(b)+1);
+        const length=(rec,n,i)=>{const r=html.createRange();r.selectNodeContents(rec.element);r.setEnd(n,i);return r.toString().length};
+        const left=a.node.textContent.slice(0,length(a,range.startContainer,range.startOffset))+value;
+        const right=b.node.textContent.slice(length(b,range.endContainer,range.endOffset));
+        if(!group.length||left.length+right.length>LIMITS.text||/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(value))return;
+        ordinary();
+        for(const rec of group){
+          const text=rec===a?left+right:'';
+          model.setText(rec.path,rec.node,text);rec.element.textContent=text
+        }
+        a.element.focus();sel.collapse(a.element.firstChild||a.element,left.length);notify()
+      }
+      listen(paper,'keydown',e=>{
+        const sel=html.getSelection();
+        if((e.ctrlKey||e.metaKey)&&e.code==='KeyA'&&!e.altKey){
+          const all=[...paper.querySelectorAll('[data-word-text]')].filter(n=>n.getClientRects().length);
+          if(!all.length)return;
+          e.preventDefault();join();const end=all.at(-1);
+          sel.setBaseAndExtent(all[0],0,end,end.childNodes.length);return
+        }
+        if(e.shiftKey&&/^Arrow/.test(e.key)&&sel.rangeCount){
+          const points=[sel.anchorNode,sel.anchorOffset,sel.focusNode,sel.focusOffset];
+          e.preventDefault();join();sel.setBaseAndExtent(...points);
+          sel.modify('extend',/Left|Up/.test(e.key)?'backward':'forward',/Up|Down/.test(e.key)?'line':e.ctrlKey?'word':'character');return
+        }
+        if(!continuous||e.metaKey||e.ctrlKey||e.altKey||e.isComposing)return;
+        if(['Delete','Backspace'].includes(e.key)||e.key.length===1){
+          e.preventDefault();replaceRange(e.key.length===1?e.key:'')
+        }else if(e.key==='Escape'||/^Arrow/.test(e.key)){
+          const node=sel.focusNode,offset=sel.focusOffset,rec=inside(node);ordinary();
+          if(rec){rec.element.focus();sel.collapse(node,offset)}
+        }
+      });
+      listen(paper,'paste',e=>{if(continuous){e.preventDefault();replaceRange(e.clipboardData.getData('text/plain'))}});
+      listen(paper,'cut',e=>{if(continuous){e.preventDefault();e.clipboardData.setData('text/plain',html.getSelection().toString());replaceRange('')}})
+    }
     listen(shell,'focusin',event=>{const rec=findRecord(event.target);if(rec){selected=rec;buttons();}});
     listen(shell,'input',event=>{
       const rec=findRecord(event.target);if(!rec)return;

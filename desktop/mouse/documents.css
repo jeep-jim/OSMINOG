@@ -108,3 +108,4 @@
 .wordFontPanel[open]{display:grid;grid-template-columns:auto auto;align-items:center;gap:12px;padding:16px;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:12px}
 .wordFontPanel :is(input,select){width:180px;padding:5px}
 .officeWork img.word-inline-image[draggable=true]{cursor:grab}
+.officeDesk .word-document-paper,.officeDesk .word-document-paper :is(.word-text,.word-paragraph,.word-run){user-select:text;cursor:text}.officeDesk .word-document-paper .word-text:focus{outline:none;box-shadow:none;background:transparent}
