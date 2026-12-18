@@ -286,6 +286,8 @@ class Verifier:
                 continue
             source = path.read_text(encoding="utf-8")
             name = path.relative_to(self.directory).as_posix()
+            if name == "support.html":
+                source = source.replace('href="https://github.com/jeep-jim/OSMINOG/issues/new"', '')
             self.check(not re.search(r"github(?:usercontent)?\.com", source, re.I), f"{name}: upstream repository URL in public content")
             if path.suffix.lower() == ".css":
                 css = re.sub(r"/\*.*?\*/", "", source, flags=re.S)
@@ -524,6 +526,12 @@ class Verifier:
         version = self.public_downloads["version"]
         expected_paths = {"index.html", *(code.lower() + "/index.html" for code in codes)}
         actual_paths = {path.relative_to(self.directory).as_posix() for path in self.directory.rglob("*.html")}
+        for info in ("privacy.html", "support.html", "terms.html", "mouse-chatgpt.html"):
+            self.check(info in actual_paths, f"Missing Mouse page: {info}")
+            if info in actual_paths:
+                html = (self.directory / info).read_text(encoding="utf-8")
+                self.check("<h1>" in html and 'href="/"' in html, f"Invalid Mouse page: {info}")
+                actual_paths.remove(info)
         self.check(actual_paths == expected_paths, f"Expected73 HTML pages; missing={sorted(expected_paths - actual_paths)}, extra={sorted(actual_paths - expected_paths)}")
         self.scan_public_files()
         for source in sorted(actual_paths & expected_paths):

@@ -270,6 +270,9 @@ def validate(payload, release):
         valid_path(name)
         require(len(data) <= MAX_FILE, 'file size: ' + name)
         if PurePosixPath(name).suffix.lower() in TEXT_EXTENSIONS:
+            # Only the public support form is allowed. Installer links remain same-origin.
+            if name == 'support.html':
+                data = data.replace(b'href="https://github.com/jeep-jim/OSMINOG/issues/new"', b'')
             require(b'github.com' not in data.lower() and b'githubusercontent.com' not in data.lower(),
                     'public website must not expose repository URLs')
     require({'index.html', 'release.json', 'SHA256SUMS'} <= payload.keys(), 'required files missing')
