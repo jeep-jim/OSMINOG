@@ -11,8 +11,9 @@ app.whenReady().then(async()=>{
  fs.writeFileSync('drop114.html','<body><div contenteditable style="height:500px">Word</div></body>');
  await win.loadFile('drop114.html');win.focus();
  const s=fs.readFileSync('mouse/documents.js','utf8');
- await wc.executeJavaScript('(()=>{const N=MouseNative,blocked=()=>false,safe=f=>f();'+s.slice(s.indexOf('  const accepts=event'),s.indexOf('  N.onDocumentsOpened(value'))+'N.onDocumentsOpened(v=>window.result=v.documents.map(d=>d.kind))})()');
+ await wc.executeJavaScript('(()=>{const N=MouseNative,blocked=()=>false,safe=f=>f();'+s.slice(s.lastIndexOf("  if(N.platform==='win32'){",s.indexOf('  const accepts=event')),s.indexOf('  N.onDocumentsOpened(value'))+'N.onDocumentsOpened(v=>window.result=v.documents.map(d=>d.kind))})()');
  const pdf=path.join(dir,'Счёт 1.PDF');fs.writeFileSync(pdf,await require('./mouse/document-vendor/pdf-lib.min.js').PDFDocument.create().then(d=>d.save()));files.push(pdf);
+ ipcMain.on("mouse:document-drop",(_,paths)=>console.log("native files",paths.length));await wc.executeJavaScript("for(const n of ['dragover','drop'])window.addEventListener(n,e=>console.log(n,e.isTrusted,e.dataTransfer.files.length),true)");
  wc.debugger.attach('1.3');
  for(const type of ['dragEnter','dragOver','drop'])await wc.debugger.sendCommand('Input.dispatchDragEvent',{type,x:50,y:50,data:{items:[],files,dragOperationsMask:1}});
  for(let i=0;i<50;i++){await new Promise(r=>setTimeout(r,100));if(await wc.executeJavaScript('!!window.result'))break}
