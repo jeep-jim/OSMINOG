@@ -75,10 +75,60 @@ function proposal(value,convert,{anchored=false}={}){
  const anchor=anchored?cleanAnchor(value.anchor):null;if(anchored&&!anchor)return null;
  return{token:value.token,original:value.original,replacement:value.replacement,from:value.from,to:value.to,...(anchored?{anchor}:{})};
 }
+// A page is a native child above the shell. Keep the correction in its own
+// sandboxed sibling, without moving or resizing the focused page.
+function correctionPanel(win,choose){
+ const {WebContentsView}=require('electron');
+ const view=new WebContentsView({webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false,partition:'mouse-layout-preview'}});
+ const wc=view.webContents,root=win.contentView;
+ view.setVisible(false);view.setBackgroundColor('#00000000');
+ wc.setWindowOpenHandler(()=>({action:'deny'}));
+ wc.on('will-navigate',event=>event.preventDefault());
+ const html=`<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+ <style>*{box-sizing:border-box}body{margin:0;background:#422f61;color:white;font:13px system-ui;padding:11px 14px;height:100vh;display:flex;flex-direction:column;gap:7px}strong{font-size:12px}p{background:#ffffff19;overflow:auto;overflow-wrap:anywhere;white-space:pre-wrap;flex:1;margin:0;padding:6px 9px;border-radius:7px}footer{display:flex;gap:7px;justify-content:end}button{border:0;background:#695680;color:white;font:600 12px system-ui;border-radius:7px;padding:6px 12px;cursor:pointer}#yes{background:#a5ebc4;color:#103321}button:hover{filter:brightness(1.12)}@media(max-height:105px){strong{display:none}body{padding:4px;gap:3px}}@media(max-width:220px){button{padding:5px 3px;font-size:10px}footer{justify-content:center}}</style>
+ <strong></strong><p dir="auto"></p><footer><button id="no"></button><button id="yes"></button></footer>`;
+ const ready=wc.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent(html));
+ let version=0;
+ function hide(){
+  version++;
+  if(!wc.isDestroyed()){
+   view.setVisible(false);
+   if(!win.isDestroyed()&&root.children.includes(view))root.removeChildView(view);
+   void wc.executeJavaScript("document.querySelector('p').textContent='';window.endChoice?.(null)").catch(()=>{})
+  }
+ }
+ async function show(record,bounds,en){
+  const ticket=++version;
+  await ready;
+  if(ticket!==version||wc.isDestroyed()||win.isDestroyed())return;
+  const payload=JSON.stringify([record.replacement,en,record.to]);
+  await wc.executeJavaScript(`(()=>{
+   const [text,en,to]=${payload};
+   window.endChoice?.(null);
+   document.querySelector('strong').textContent=en?'Wrong keyboard layout?':to==='ru'?'Заменить на русский текст?':'Заменить на английский текст?';
+   document.querySelector('p').textContent=text;
+   const yes=document.querySelector('#yes'),no=document.querySelector('#no');
+   yes.textContent=en?'Apply':'Применить';no.textContent=en?'Cancel':'Отменить';
+   window.choice=new Promise(resolve=>{window.endChoice=resolve;
+    yes.onclick=e=>{if(e.isTrusted)resolve(true)};no.onclick=e=>{if(e.isTrusted)resolve(false)};
+    window.onkeydown=e=>{if(e.isTrusted&&e.key==='Escape')resolve(false)}
+   })
+  })()`);
+  if(ticket!==version||wc.isDestroyed()||win.isDestroyed())return;
+  view.setBounds(bounds);view.setBorderRadius?.(12);
+  if(root.children.at(-1)!==view)root.addChildView(view);
+  view.setVisible(true);
+  void wc.executeJavaScript('window.choice').then(answer=>{
+   if(ticket===version&&typeof answer==='boolean')choose(record,answer)
+  }).catch(()=>{})
+ }
+ return {show,hide,dispose(){hide();if(!wc.isDestroyed())wc.close()}};
+}
 function install({win,ipcMain,trusted,getBrowser,isTransition=()=>false,platform=process.platform,powerMonitor,adapter,convert,now=Date.now,setTimer=setTimeout,clearTimer=clearTimeout,setRepeat=setInterval,clearRepeat=clearInterval}={}){
  if(!win||!ipcMain?.on||!ipcMain?.handle||typeof trusted!=='function'||typeof getBrowser!=='function')throw Error('Input language requires a trusted browser context');
  adapter??=createAdapter({windowHandle:()=>win.getNativeWindowHandle()});convert??=require('./mouse/input-correction.js').convert;
  const shell=win.webContents,used=new Set(),anchored=['darwin','win32'].includes(platform);let disposed=false,locked=false,current=null,lastTarget=null,lastState='';
+ let panel=null;
  const live=()=>!disposed&&!locked&&!win.isDestroyed()&&!shell.isDestroyed()&&!isTransition();
  const send=(channel,value)=>{try{if(!win.isDestroyed()&&!shell.isDestroyed())shell.send(channel,value);}catch{}};
  function owner(event,{requireFocus=true}={}){
@@ -103,7 +153,7 @@ function install({win,ipcMain,trusted,getBrowser,isTransition=()=>false,platform
  }
  function finish(record,result={ok:false,reason:'stale-target'},hide=true){
   if(!record)return;
-  if(current===record){current=null;if(hide)send(SUGGESTION,null);}
+  if(current===record){current=null;if(hide){panel?.hide();send(SUGGESTION,null);}}
   clearTimer(record.timer);for(const[name,listener]of record.listeners)try{record.wc.removeListener(name,listener);}catch{}
   if(record.geometryTimer!=null)clearRepeat(record.geometryTimer);
   if(record.resolve){record.resolve(result);record.resolve=null;}
@@ -124,7 +174,7 @@ function install({win,ipcMain,trusted,getBrowser,isTransition=()=>false,platform
   if(!anchor){
    // Keep the one-use record while its native resize settles, but never keep
    // painting its previous position or fall back to the footer.
-   if(record.published!==null){record.published=null;send(SUGGESTION,null);}return;
+   if(record.published!==null){record.published=null;panel?.hide();send(SUGGESTION,null);}return;
   }
   const encoded=JSON.stringify(anchor);if(record.published===encoded)return;record.published=encoded;
   send(SUGGESTION,{token:record.token,original:record.original,replacement:record.replacement,from:record.from,to:record.to,source:'page',pageId:record.page.id,desktopId:record.desk,anchor});
@@ -159,6 +209,23 @@ function install({win,ipcMain,trusted,getBrowser,isTransition=()=>false,platform
  let lastAlertAt=0;
  async function command(event,action,args={}){
   trusted(event);if(!live())throw Error('Input language is unavailable during a browser transition');
+  if(action==='present-correction'&&anchored){
+   const record=current;
+   if(!record||record.token!==args.token||!valid(record)||!record.published||record.resolve||win.isFocused()===false)return false;
+   const {field:f,viewport:v}=JSON.parse(record.published),z=shell.getZoomFactor();
+   const width=Math.min(360,Math.floor(v.width*z)-16),height=Math.min(144,Math.floor(v.height*z)-16);
+   if(width<160||height<75)return false;
+   const left=v.x*z+8,top=v.y*z+8,right=(v.x+v.width)*z-8,bottom=(v.y+v.height)*z-8;
+   const x=Math.max(left,Math.min((f.x+f.width/2)*z-width/2,right-width));
+   const above=f.y*z-height-10,below=(f.y+f.height)*z+10;
+   const y=above>=top?above:below+height<=bottom?below:Math.max(top,Math.min(above,bottom-height));
+   try{
+    panel??=correctionPanel(win,(r,accept)=>{
+     if(current===r&&valid(r)&&live()&&win.isFocused())send(SUGGESTION,{decision:accept,token:r.token})
+    });
+    await panel.show(record,{x:Math.round(x),y:Math.round(y),width,height},args.en===true);return true
+   }catch{panel?.dispose();panel=null;return false}
+  }
   if(action==='correction-alert'&&anchored){
    const now=Date.now();
    if(win.isFocused()&&now-lastAlertAt>=1200){lastAlertAt=now;require('electron').shell.beep();}
@@ -189,7 +256,7 @@ function install({win,ipcMain,trusted,getBrowser,isTransition=()=>false,platform
   if(!valid(record)||anchored&&record.published===null){finish(record);return{ok:false,reason:'stale-target'};}
   if(win.isFocused?.()===false)return{ok:false,reason:'native-window-unfocused'};
   if(action==='reject'){sendCommand(record,'reject');finish(record);return{ok:true};}
-  record.requestId=randomUUID();clearTimer(record.timer);send(SUGGESTION,null);
+  panel?.hide();record.requestId=randomUUID();clearTimer(record.timer);send(SUGGESTION,null);
   const answer=new Promise(resolve=>{record.resolve=resolve;});record.timer=setTimer(()=>finish(record,{ok:false,reason:'correction-timeout'}),RESULT_MS);record.timer?.unref?.();
   // Returning to this same WebContents keeps its original DOM selection. The
   // controller still verifies the exact field, word and range before editing.
@@ -200,8 +267,8 @@ function install({win,ipcMain,trusted,getBrowser,isTransition=()=>false,platform
  ipcMain.on(PROPOSAL,receive);ipcMain.on(RESULT,acknowledge);ipcMain.on(FOCUS,focus);if(anchored)ipcMain.on(GEOMETRY,geometry);ipcMain.handle(CONTROL,command);
  const lock=()=>{locked=true;clear();},unlock=()=>{locked=false;refresh();};
  if(anchored){for(const name of ['lock-screen','suspend'])powerMonitor?.on(name,lock);for(const name of ['unlock-screen','resume'])powerMonitor?.on(name,unlock);}
- win.on('focus',refresh);win.once('closed',dispose);shell.on('did-start-navigation',shellNavigation);shell.on('render-process-gone',clear);
- function dispose(){if(disposed)return;clear();disposed=true;clearRepeat(timer);ipcMain.removeListener(PROPOSAL,receive);ipcMain.removeListener(RESULT,acknowledge);ipcMain.removeListener(FOCUS,focus);ipcMain.removeListener(GEOMETRY,geometry);ipcMain.removeHandler?.(CONTROL);win.removeListener('focus',refresh);win.removeListener('closed',dispose);shell.removeListener('did-start-navigation',shellNavigation);shell.removeListener('render-process-gone',clear);for(const name of ['lock-screen','suspend'])powerMonitor?.removeListener(name,lock);for(const name of ['unlock-screen','resume'])powerMonitor?.removeListener(name,unlock);used.clear();}
+ const blur=()=>{if(panel)clear()};win.on('blur',blur);win.on('focus',refresh);win.once('closed',dispose);shell.on('did-start-navigation',shellNavigation);shell.on('render-process-gone',clear);
+ function dispose(){if(disposed)return;clear();panel?.dispose();panel=null;win.removeListener('blur',blur);disposed=true;clearRepeat(timer);ipcMain.removeListener(PROPOSAL,receive);ipcMain.removeListener(RESULT,acknowledge);ipcMain.removeListener(FOCUS,focus);ipcMain.removeListener(GEOMETRY,geometry);ipcMain.removeHandler?.(CONTROL);win.removeListener('focus',refresh);win.removeListener('closed',dispose);shell.removeListener('did-start-navigation',shellNavigation);shell.removeListener('render-process-gone',clear);for(const name of ['lock-screen','suspend'])powerMonitor?.removeListener(name,lock);for(const name of ['unlock-screen','resume'])powerMonitor?.removeListener(name,unlock);used.clear();}
  return{state:()=>adapter.state(),clear,refresh,dispose};
 }
 function bundlePagePreload(source){
@@ -209,3 +276,4 @@ function bundlePagePreload(source){
  return "'use strict';\nconst MouseInputCorrection=("+create.toString()+")();\n"+source;
 }
 module.exports={createAdapter,cleanState,cleanAnchor,projectAnchor,proposal,install,bundlePagePreload,CONTROL,STATE,SUGGESTION,PROPOSAL,GEOMETRY,COMMAND,RESULT,FOCUS,TOKEN,MAX_WORD,RESULT_MS};
+
