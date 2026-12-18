@@ -1,4 +1,4 @@
-name: Mouse Office 6.0.117 Mac package and clean install
+name: Mouse Office 6.0.117 Mac package and clean install with companion checks
 on:
   push:
     branches: [mouse/fixes117-mac]
