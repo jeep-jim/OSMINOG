@@ -26,6 +26,12 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: node --test pdf-opening.test.cjs pdf103.test.cjs pdf-inline.test.cjs mouse-document-pdf-text.test.cjs mouse-input-correction.test.cjs mouse-input-language.test.cjs mouse-global-capture.test.cjs mac-visual.test.cjs mouse-devtools.test.cjs mouse-room-tabs.test.cjs rooms98.test.cjs mouse-home-access.test.cjs mouse-home-controls.test.cjs
       - run: node -e "Promise.resolve().then(()=>require('./mouse6117-build.cjs').beforePack()).catch(e=>{console.error(e);process.exitCode=1})"
+      - name: Verify delegated recording commands
+        run: |
+          node --check record.cjs
+          node --check record-controls.cjs
+          node --check mouse-home-shell.cjs
+          node -e "const a=require('./mouse/home-shell.js'),t=require('node:assert/strict');a.request('record:mark','[25,75]');t.throws(()=>a.request('record:mark','[120,75]'));a.request('record:clear')"
       - run: clang -arch arm64 buttons.c -framework ApplicationServices -o mouse-buttons
       - run: node node_modules/electron/cli.js mouse-devtools-native.cjs
       - run: node node_modules/electron/cli.js mac-visual-native.cjs

@@ -3,23 +3,23 @@ const {BrowserWindow,session,desktopCapturer,dialog,ipcMain,app}=require('electr
 const path=require('node:path'),fs=require('node:fs/promises'),{pathToFileURL}=require('node:url');
 let panel;
 let remote;
-exports.command=async (owner,download,id,check)=>{
+exports.command=async (owner,download,id,check,value)=>{
  check();
  if(['system','mic','both','silent'].includes(id)){
-  if(panel&&!panel.isDestroyed())throw Error('Закройте открытую панель записи перед новым запуском.');
+  if(panel&&!panel.isDestroyed()&&panel.isMinimized())throw Error('Панель записи уже открыта.');
   await exports.open(owner,download);check();
  }
  if(!remote)throw Error('Запись не запущена.');
- return remote(id,check);
+ return remote(id,check,value);
 };
 exports.open=async (owner,download)=>{
  if(panel&&!panel.isDestroyed()){panel.restore();panel.show();return}
- const partition='record-'+require('node:crypto').randomUUID(),ses=session.fromPartition(partition);
+ const partition='mouse-local-record',ses=session.fromPartition(partition);
  const url=pathToFileURL(path.join(__dirname,'record.html')).href;
  const w=panel=new BrowserWindow({width:420,height:350,minWidth:380,minHeight:335,autoHideMenuBar:true,title:'Запись экрана',backgroundColor:'#192331',webPreferences:{partition,preload:path.join(__dirname,'record-pre.cjs'),backgroundThrottling:false,sandbox:true,contextIsolation:true,nodeIntegration:false}});
  const wc=w.webContents;
  wc.setWindowOpenHandler(()=>({action:'deny'}));wc.on('will-navigate',e=>e.preventDefault());
- let delegated=false,controls,screen,handle,file,busy=false,writing=false,choosing=false;
+ let displayId;let delegated=false,controls,screen,handle,file,busy=false,writing=false,choosing=false;
  const local=f=>!w.isDestroyed()&&f===wc.mainFrame&&f.url===url;
  const permit=(c,p,d)=>c===wc&&local(c.mainFrame)&&p==='media'&&busy&&!d?.mediaTypes?.includes('video');
  ses.setPermissionCheckHandler((c,p,o,d)=>permit(c,p,d));
@@ -42,7 +42,7 @@ exports.open=async (owner,download)=>{
    try{
     const src=(await list()).find(x=>x.id===arg);if(!src)throw Error('Выберите доступный экран');
     file=path.join(app.getPath('temp'),'Mouse-'+require('node:crypto').randomUUID()+'.webm');
-    handle=await fs.open(file,'wx',0o600);screen=src;busy=true;return true;
+    handle=await fs.open(file,'wx',0o600);displayId=src.display_id;screen=src;busy=true;return true;
    }finally{choosing=false}
   }
   if(!busy)throw Error('No recording');
@@ -70,13 +70,14 @@ exports.open=async (owner,download)=>{
   throw Error('Invalid recording state');
  });
  w.on('close',e=>{if(busy&&!wc.isCrashed()){e.preventDefault();w.minimize()}});
- w.on('closed',()=>{remote=null;ipcMain.removeHandler(channel);void finish().catch(()=>{});owner.off('closed',dispose)});
+ w.on('closed',()=>{remote=null;ses.setPermissionRequestHandler(null);ses.setPermissionCheckHandler(null);ses.setDisplayMediaRequestHandler(null);ipcMain.removeHandler(channel);void finish().catch(()=>{});owner.off('closed',dispose)});
  function dispose(){if(!w.isDestroyed())w.destroy()}
  wc.on('render-process-gone',()=>w.destroy());owner.once('closed',dispose);
  await w.loadURL(url);
- remote=async(id,check)=>{
+ remote=async(id,check,value)=>{
   check();
   if(!local(wc.mainFrame))throw Error('Запись недоступна.');
+  if(delegated&&['system','mic','both','silent'].includes(id))throw Error('Запись уже запущена.');
   if(!delegated){
    const audio={system:'системный звук',mic:'микрофон',both:'системный звук и микрофон',silent:'без звука'}[id];
    if(!audio||busy)throw Error('Нет записи из 13-го окна.');
@@ -86,8 +87,13 @@ exports.open=async (owner,download)=>{
    delegated=true;
   }
   check();
+  if(id==='clear'||id==='mark'){
+   if(!controls)throw Error('Запись ещё не началась.');
+   controls.point(displayId,id==='mark'?JSON.parse(value):null);
+   return id==='mark'?'Точка подсвечена.':'Подсветка снята.';
+  }
   const result=await wc.executeJavaScript('window.recordCommand('+JSON.stringify(id)+')',true);
-  if(id==='stop')delegated=false;
+  if(id==='stop'||result==='Нет активной записи.'||result==='Экран недоступен.')delegated=false;
   return result;
  };
 };
