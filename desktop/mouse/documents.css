@@ -101,3 +101,10 @@
 
 .officeWork :is(.word-inline-image,.sheetInlinePicture,.slidePage .slideObj img){pointer-events:auto;cursor:pointer}
 .officeWork :is(.word-inline-image,.sheetInlinePicture,.slidePage .slideObj img):focus{outline:2px solid #159962;outline-offset:-2px}
+
+.officeRail .wordToggle{margin-top:auto}
+.officeDesk .officeRail.wordExpanded button{width:184px;display:grid;grid-template-columns:30px 1fr;align-items:center;justify-items:center;padding:0 4px}
+.officeRail.wordExpanded button::after{content:attr(title);font:12px/1.15 system-ui;text-align:left;justify-self:start}
+.wordFontPanel[open]{display:grid;grid-template-columns:auto auto;align-items:center;gap:12px;padding:16px;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.wordFontPanel :is(input,select){width:180px;padding:5px}
+.officeWork img.word-inline-image[draggable=true]{cursor:grab}
