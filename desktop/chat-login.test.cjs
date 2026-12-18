@@ -21,3 +21,10 @@ test('ordinary sign-in, WhatsApp, spoofed hosts and inactive views are unaffecte
 test('no external navigation in private mode or after leaving the page',async()=>{
  for(const opts of [{priv:true},{old:true}])assert.deepEqual((await run({...opts,answer:2})).outside,[])
 });
+test('OpenAI rejection in a new tab without a help link',async()=>{
+ const url='https://accounts.google.com/v3/signin/rejected?app_domain=https%3A%2F%2Fauth.openai.com';
+ const opts={url,denied:false,from:'about:blank',answer:2};
+ assert.deepEqual((await run(opts)).outside,['https://chatgpt.com/']);
+ assert.equal((await run({...opts,url:url+'.invalid'})).seen.length,0);
+ assert.equal((await run({...opts,visible:false})).seen.length,0);
+});

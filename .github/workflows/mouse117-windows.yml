@@ -1,7 +1,7 @@
 name: Mouse Office 6.0.117 windows package checks
 on:
   push:
-    branches: [mouse/fixes117-win]
+    branches: [mouse/personal-home-win]
 permissions:
   contents: read
 jobs:
@@ -23,6 +23,7 @@ jobs:
         with: {node-version: '22'}
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
+      - run: node --test personal.test.cjs chat-login.test.cjs
       - name: Restore platform components pinned to published Windows 90
         uses: actions/checkout@v4
         with:
