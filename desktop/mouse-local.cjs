@@ -25,7 +25,7 @@ function listenLocal(_session,signal,access){
     try{
      const {name,arguments:params={},session}=JSON.parse(source);
      const args=canonical(name,params);
-     if(!args||!access.usable()||access.localOnly?.()||signal.aborted||typeof session!=='string'||!session.trim()||session.length>2048)throw Error();
+     if(name==='mouse_status'||!args||!access.usable()||access.localOnly?.()||signal.aborted||typeof session!=='string'||!session.trim()||session.length>2048)throw Error();
      const binding=createHmac('sha256',key).update(session).digest('base64');
      const job={id:randomUUID(),name,args,binding,expires:Date.now()+45000};
      const reply=await access.run(job,AbortSignal.any([signal,abort.signal,AbortSignal.timeout(42000)]));

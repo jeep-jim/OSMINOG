@@ -9,7 +9,7 @@ function call(p){
   const dir=path.join(os.homedir(),'.mouse-local'),id=fs.readFileSync(path.join(dir,'endpoint'),'utf8');
   if(!/^[a-f0-9]{48}$/.test(id)||!canonical(p.name,p.arguments||{}))throw Error();
   const meta=p._meta||{},thread=meta['openai/session']||meta['threadId']||meta['thread_id'];
-  if(typeof thread!=='string'||!thread.trim())throw Error();
+  if(typeof thread!=='string'||!thread.trim())return resolve({isError:true,content:[{type:'text',text:'Mouse requires a thread identifier. This client did not provide one. Доступ закрыт, клиент не передал идентификатор беседы.'}]});
   const session=JSON.stringify([instance,thread,meta['openai/subject'],meta['openai/organization']]);
   const socket=net.connect(process.platform==='win32'?'\\\\.\\pipe\\mouse-'+id:path.join(dir,id));
   let data='';
