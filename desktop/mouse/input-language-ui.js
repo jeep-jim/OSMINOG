@@ -28,7 +28,7 @@ globalThis.createMouseInputLanguageUI=({N,model:m,layout,status,beforeOpen})=>{
   control.onchange=()=>{
    enabled=control.checked;
    try{localStorage.setItem(pref,enabled?'on':'off');}catch{}
-   if(!enabled){proposal=null;shell?.invalidate();renderProposal();}
+   if(!enabled){if(proposal?.source==='page')void decide(false);proposal=null;shell?.invalidate();renderProposal();}
    lastAlert=0;
   };
   menu.prepend(row);
@@ -72,7 +72,25 @@ globalThis.createMouseInputLanguageUI=({N,model:m,layout,status,beforeOpen})=>{
   bubble.querySelector('blockquote').textContent=proposal.replacement.length>180?proposal.replacement.slice(0,179)+'…':proposal.replacement;bubble.querySelector('[data-input-correction=accept]').textContent=anchored?(en()?'Apply':'Применить'):(en()?'OK':'ОК');bubble.querySelector('[data-input-correction=reject]').textContent=anchored?(en()?'Cancel':'Отменить'):(en()?'Keep it':'Оставить');position();layout();
  }
  const shellAnchor=raw=>raw?{field:{x:(raw.x-raw.offsetX)*raw.scale,y:(raw.y-raw.offsetY)*raw.scale,width:raw.width*raw.scale,height:raw.height*raw.scale},viewport:{x:0,y:0,width:innerWidth,height:innerHeight}}:null;
- function suggest(source,value){if(!enabled)return;if(!value){if(proposal?.source===source){lastOwner='';proposal=null;renderProposal();}return;}if(!value.token||typeof value.replacement!=='string'||typeof value.original!=='string'||anchored&&source==='page'&&value.desktopId&&value.desktopId!==m.desktopId)return;proposal={...value,source,...(anchored&&source==='shell'?{anchor:shellAnchor(value.anchor)}:{})};closeMenu();renderProposal();if(anchored&&proposal&&!bubble.hidden)alertOnce(proposal);}
+ function suggest(source,value){
+  if(!enabled)return;
+  if(typeof value?.decision==='boolean'){
+   if(proposal?.source==='page'&&proposal.token===value.token)void decide(value.decision);
+   return
+  }
+  if(!value){if(proposal?.source===source){lastOwner='';proposal=null;renderProposal();}return;}if(!value.token||typeof value.replacement!=='string'||typeof value.original!=='string'||anchored&&source==='page'&&value.desktopId&&value.desktopId!==m.desktopId)return;proposal={...value,source,...(anchored&&source==='shell'?{anchor:shellAnchor(value.anchor)}:{})};closeMenu();
+  if(anchored&&source==='page'){
+   const requested=proposal;
+   if(!bubble.hidden){bubble.hidden=true;layout()}
+   void N.inputLanguage('present-correction',{token:value.token,en:en()}).then(shown=>{
+    if(proposal!==requested)return;
+    if(!shown)renderProposal();
+    if(shown||!bubble.hidden)alertOnce(requested)
+   }).catch(()=>{if(proposal===requested)renderProposal()});
+   return
+  }
+  renderProposal();if(anchored&&proposal&&!bubble.hidden)alertOnce(proposal);
+ }
  const shell=globalThis.MouseInputCorrection?.listen({document,window,anchored,suspended:()=>!enabled||globalThis.MouseCapturePriority?.active()===true,onSuggestion:value=>suggest('shell',value),onGeometry:value=>{if(proposal?.source==='shell'&&proposal.token===value.token){proposal.anchor=shellAnchor(value.anchor);position();layout();}}});
  async function decide(accept){const current=proposal;if(!current||busy)return;lastOwner='';proposal=null;renderProposal();try{const result=current.source==='shell'?(accept?shell.accept(current.token):shell.reject(current.token)):await N.inputLanguage(accept?'accept':'reject',{token:current.token});if(accept){if(result?.ok){const target=state.layouts.find(x=>x.language?.split(/[-_]/)[0]===result.to);if(target&&target.id!==state.currentId)await select(target.id);status(en()?'Keyboard layout corrected':'Раскладка текста исправлена');}else status(en()?'The text changed. The suggestion was cancelled.':'Текст уже изменился. Предложение отменено.');}}catch(error){status(error.message);}}
  for(const b of bubble.querySelectorAll('button')){b.onpointerdown=e=>e.preventDefault();b.onclick=()=>void decide(b.dataset.inputCorrection==='accept');}
@@ -109,3 +127,4 @@ globalThis.createMouseInputLanguageUI=({N,model:m,layout,status,beforeOpen})=>{
  return{homeAction,sync:()=>renderState(),close:async()=>{closeMenu();if(proposal)await decide(false);},bounds:()=>!bubble.hidden?bubble.getBoundingClientRect():!menu.hidden?menu.getBoundingClientRect():null,get state(){return state;},get suggestion(){return proposal;}};
 };
 if(typeof module==='object'&&module.exports)module.exports={placeMouseInputBubble};
+
