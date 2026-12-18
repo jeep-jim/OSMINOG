@@ -827,6 +827,40 @@ static napi_value decodeImage(napi_env e,napi_callback_info info){
 #include "mouse-native/capture-priority-napi.h"
 #include "mouse-native/test-window-clip.h"
 #include "mouse-native/system-icon-registration.h"
+struct MousePinchPoint {double x,y,delta;};
+static id mousePinchObserver=nil;
+static napi_threadsafe_function mousePinchFn=nullptr;
+static void stopMousePinch(){
+ if(mousePinchObserver){[NSEvent removeMonitor:mousePinchObserver];mousePinchObserver=nil;}
+ if(mousePinchFn){napi_release_threadsafe_function(mousePinchFn,napi_tsfn_abort);mousePinchFn=nullptr;}
+}
+static void deliverMousePinch(napi_env env,napi_value cb,void*,void* raw){
+ auto p=static_cast<MousePinchPoint*>(raw);
+ if(env&&cb){napi_value args[3],receiver; napi_get_undefined(env,&receiver);
+ napi_create_double(env,p->x,args);napi_create_double(env,p->y,args+1);napi_create_double(env,p->delta,args+2);
+ napi_call_function(env,receiver,cb,3,args,nullptr);}
+ delete p;
+}
+static napi_value watchMousePinch(napi_env e,napi_callback_info info){
+ size_t count=2;napi_value args[2],result,label;napi_get_cb_info(e,info,&count,args,nullptr,nullptr);napi_get_undefined(e,&result);
+ stopMousePinch();if(count!=2)return result;
+ __weak NSWindow* target=windowFrom(e,args[0]);if(!target)return result;
+ napi_create_string_utf8(e,"MousePinch",NAPI_AUTO_LENGTH,&label);
+ if(napi_create_threadsafe_function(e,args[1],nullptr,label,2,1,nullptr,nullptr,nullptr,deliverMousePinch,&mousePinchFn)!=napi_ok)return result;
+ napi_unref_threadsafe_function(e,mousePinchFn);
+ __block double total=0,last=-1;__block bool sent=false;__block NSPoint start;
+ mousePinchObserver=[NSEvent addLocalMonitorForEventsMatchingMask:NSEventMaskMagnify handler:^NSEvent*(NSEvent* ev){
+ NSWindow* w=target;if(!w||ev.window!=w||![w isKeyWindow]||!mousePinchFn)return ev;
+ if(ev.phase&NSEventPhaseCancelled){last=-1;return ev;}
+ if(last<0||(ev.phase&NSEventPhaseBegan)||(ev.phase==NSEventPhaseNone&&ev.timestamp-last>0.35)){
+ total=0;sent=false;NSView* view=w.contentView;start=[view convertPoint:ev.locationInWindow fromView:nil];if(![view isFlipped])start.y=NSHeight(view.bounds)-start.y;}
+ last=ev.timestamp;total+=ev.magnification;
+ if(!sent&&(total>=0.13||total<=-0.13)){sent=true;auto p=new MousePinchPoint{start.x,start.y,total};
+ if(napi_call_threadsafe_function(mousePinchFn,p,napi_tsfn_nonblocking)!=napi_ok)delete p;}
+ if(ev.phase&NSEventPhaseEnded)last=-1;
+ return ev;
+ }];return result;
+}
 static napi_value init(napi_env e,napi_value exports){
  mouse_system_icon::exports(e,exports);
  napi_property_descriptor clipProbe={"testWindowClip",0,testWindowClip,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&clipProbe);
@@ -837,7 +871,7 @@ static napi_value init(napi_env e,napi_value exports){
  napi_property_descriptor sampler={"pickColor",0,pickColor,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&sampler);
  napi_property_descriptor samplerProbe={"testColorSamplerPresentation",0,testColorSamplerPresentation,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&samplerProbe);
  napi_property_descriptor decoder={"decodeImage",0,decodeImage,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&decoder);
- napi_property_descriptor d[]={{"retainWheelOwner",0,retainWheelOwner,0,0,0,napi_default,0},{"passiveWheelOverlay",0,passiveWheelOverlay,0,0,0,napi_default,0},{"wheelState",0,wheelState,0,0,0,napi_default,0},{"testScroll",0,testScroll,0,0,0,napi_default,0},{"testMaterial",0,testMaterial,0,0,0,napi_default,0},{"testWindowPresentation",0,testWindowPresentation,0,0,0,napi_default,0},{"primaryDown",0,primaryDown,0,0,0,napi_default,0},{"testMouse",0,testMouse,0,0,0,napi_default,0},{"install",0,install,0,0,0,napi_default,0},{"state",0,state,0,0,0,napi_default,0},{"reveal",0,reveal,0,0,0,napi_default,0},{"release",0,release,0,0,0,napi_default,0},{"testPointer",0,testPointer,0,0,0,napi_default,0},{"testClick",0,testClick,0,0,0,napi_default,0},{"testRightClick",0,testRightClick,0,0,0,napi_default,0},{"testKey",0,testKey,0,0,0,napi_default,0},{"testCharacter",0,testCharacter,0,0,0,napi_default,0},{"testDialogButtons",0,testDialogButtons,0,0,0,napi_default,0},{"paneCorners",0,paneCorners,0,0,0,napi_default,0}};
+ napi_property_descriptor d[]={{"watchMousePinch",0,watchMousePinch,0,0,0,napi_default,0},{"retainWheelOwner",0,retainWheelOwner,0,0,0,napi_default,0},{"passiveWheelOverlay",0,passiveWheelOverlay,0,0,0,napi_default,0},{"wheelState",0,wheelState,0,0,0,napi_default,0},{"testScroll",0,testScroll,0,0,0,napi_default,0},{"testMaterial",0,testMaterial,0,0,0,napi_default,0},{"testWindowPresentation",0,testWindowPresentation,0,0,0,napi_default,0},{"primaryDown",0,primaryDown,0,0,0,napi_default,0},{"testMouse",0,testMouse,0,0,0,napi_default,0},{"install",0,install,0,0,0,napi_default,0},{"state",0,state,0,0,0,napi_default,0},{"reveal",0,reveal,0,0,0,napi_default,0},{"release",0,release,0,0,0,napi_default,0},{"testPointer",0,testPointer,0,0,0,napi_default,0},{"testClick",0,testClick,0,0,0,napi_default,0},{"testRightClick",0,testRightClick,0,0,0,napi_default,0},{"testKey",0,testKey,0,0,0,napi_default,0},{"testCharacter",0,testCharacter,0,0,0,napi_default,0},{"testDialogButtons",0,testDialogButtons,0,0,0,napi_default,0},{"paneCorners",0,paneCorners,0,0,0,napi_default,0}};
  napi_define_properties(e,exports,sizeof(d)/sizeof(d[0]),d);installMouseInputLanguage(e,exports);return exports;
 }
 NAPI_MODULE(mouse_native_menu,init)

@@ -500,6 +500,14 @@ browser.mouseAdBlockExceptions=adBlockExceptions;browser.mouseAdBlockEnabled=()=
   if(action==='remove')return extensions.remove(args.id);
   throw Error('Действие не поддерживается');
  });
+ if(isMac){
+  const nativePinch=require('./mouse-native-menu.node');
+  nativePinch.watchMousePinch?.(win.getNativeWindowHandle(),(x,y,delta)=>{
+   if(win.isDestroyed()||!win.isFocused()||win.webContents.isDestroyed()||accountProfileLocked||privateMode?.busy||!settingsService.state().desktopGestures)return;
+   const zoom=win.webContents.getZoomFactor();win.webContents.send('mouse:window-pinch',{x:x/zoom,y:y/zoom,delta});
+  });
+  win.once('closed',()=>nativePinch.watchMousePinch?.());
+ }
  const desktopGesture=await require('./mouse-gesture.cjs').install({win,store,ipcMain,trusted,powerMonitor:require('electron').powerMonitor,readNativePhase:isMac?()=>require('./mouse-native-menu.node').wheelState():()=>null,directRooms:isMac,enabled:()=>settingsService.state().desktopGestures,getContext:()=>({privateMode:privateMode.current,busy:privateMode.busy,browser:privateMode.current?.browser||browser,desktopService:privateMode.current?.desktopService||desktopService})});
  app.once('will-quit',()=>desktopGesture.dispose());
  ipcMain.handle('mouse:privacy',(event,reason)=>{
