@@ -94,9 +94,16 @@ async function post(session,ORIGIN,op,signal,body={}){
   if(source.length>5000)throw Error('server');
   return JSON.parse(source);
 }
-async function listen(session,signal,access,origin){
-  if(!origin||pinnedOrigin(origin)!==origin)throw Error('auth');
-  if(!(await post(session,origin,'check',signal)).ok)throw Error('auth');
+async function listen(session,signal,access,origin,personal){
+  if(personal){
+    const helper=require('./mouse-personal.cjs');
+    if(!helper.saved(personal)||personal.origin!==origin)throw Error('auth');
+    const checked=await helper.verify(origin,personal.seed,body=>post(session,origin,'check',signal,body));
+    if(checked.owner!==personal.owner)throw Error('auth');
+  }else{
+    if(!origin||pinnedOrigin(origin)!==origin)throw Error('auth');
+    if(!(await post(session,origin,'check',signal)).ok)throw Error('auth');
+  }
   let retries=0;
   const actions=new Map();
   while(!signal.aborted&&access.usable()){
@@ -142,4 +149,4 @@ async function listen(session,signal,access,origin){
     await post(session,origin,'reply',signal,envelope);
   }
 }
-module.exports={listen,pinnedOrigin,safePreview,replyLimits,seal};
+module.exports={post,listen,pinnedOrigin,safePreview,replyLimits,seal};

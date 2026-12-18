@@ -46,6 +46,8 @@ function makeLoginWindow({BrowserWindow,screen,win,session}){
 function install({electron,win,browser,trusted,available,store,transport=listen,talkIO}){
   const {ipcMain,powerMonitor,BrowserWindow}=electron;
   let active=null,setup=null,loginRequired=null,locked=false,disposed=false,origin='';
+  let personal=null, guiding=false;
+  const wizard=require('./mouse-personal.cjs');
   const key='mouseHomeConnectorOrigin',setting='mouseHomeEnabled',seen=new WeakSet();
   const voicePairing=require('./mouse-home-voice-pair.cjs').createVoicePairing({
     clipboard:electron.clipboard,current:()=>safe()&&enabled&&active&&active.valid()?active:null,
@@ -103,7 +105,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
         for(const entry of lost)entry.failed(error||Error('closed'));
       };
       // No poller can outlive its last listener, even on a rapid re-grant.
-      void transport(browser.session,ctrl.signal,{usable:alive,localOnly,run},origin).then(()=>end(),end);
+      void transport(browser.session,ctrl.signal,{usable:alive,localOnly,run},origin,personal).then(()=>end(),end);
     }
     return {detach,phase(){
       if(!links.has(link)||!access.usable())return 'error';
@@ -121,10 +123,14 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
   let initialized=!store,loading=null,enabled=!profile,revision=0,writes=Promise.resolve();
   function initialize(){
     if(initialized)return Promise.resolve(true);
-    if(!loading)loading=Promise.resolve().then(()=>store.get([key,setting])).then(values=>{
+    if(!loading)loading=Promise.resolve().then(()=>store.get([key,setting,wizard.storageKey])).then(values=>{
       if(disposed||!values||typeof values!=='object')return false;
       if(profile)enabled=values[setting]===undefined||values[setting]===true;
       if(!origin)origin=pinnedOrigin(values[key]);
+      if(!origin){
+        personal=wizard.saved(values[wizard.storageKey]);
+        if(personal)origin=personal.origin;
+      }
       initialized=true;
       return true;
     }).catch(()=>false).finally(()=>{loading=null;});
@@ -138,9 +144,9 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     if(!store||origin||seen.has(wc)||tab.lane==='side'||tab.managedExtension)return;
     seen.add(wc);
     wc.on('did-navigate',async(_event,url,status)=>{
-      const candidate=!origin&&status>=200&&status<300&&pinnedOrigin(url);
+      const candidate=!guiding&&!origin&&status>=200&&status<300&&pinnedOrigin(url);
       if(!candidate)return;
-      if(!await initialize()||!enabled||origin||!safe()||wc.isDestroyed()||wc.session!==browser.session||tab.lane==='side'||
+      if(!await initialize()||!enabled||guiding||origin||!safe()||wc.isDestroyed()||wc.session!==browser.session||tab.lane==='side'||
         browser.tabs.get(tab.id)!==tab||tab.project!==browser.project||wc.getURL()!==url)return;
       origin=candidate;
       emit(profile?capabilities():{phase:'off',configured:true});
@@ -475,6 +481,14 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
        typeof action==='string'&&/^(?:draft-|plan-)/.test(action))return {phase:'error',error:options.locale==='en'?
       'Use the Mouse connector in a ChatGPT conversation in window 13.':
       'Используйте коннектор Mouse в беседе ChatGPT в 13-м окне.'};
+    if(action==='personal-setup'){
+      const ready=()=>safe()&&enabled&&initialized&&!!store&&!active&&!origin&&transport===listen;
+      if(guiding||!ready())return {phase:'off'};
+      guiding=true;
+      return wizard.guide({electron,win,store,session:browser.session,ready,locale:options.locale,commit:value=>{
+        personal=value;origin=value.origin;emit(capabilities());
+      }}).then(r=>r||{phase:'off'}).finally(()=>{guiding=false;});
+    }
     if(!configured())return {phase:'off'};
     if(action==='stop-talk'){
       if(!active?.talk||active.options.aiId!==options.aiId)return {phase:'off'};

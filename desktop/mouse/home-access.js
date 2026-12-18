@@ -367,10 +367,13 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   const additionalPair=editRights&&state.contextPairPhase==='confirm';
   const enabling=busy==='enable',live=started()||enabling,open=granted(),pairing=state.phase==='confirm'||additionalPair,startPage=!view.aiId;
   $('head').hidden=false;switcher.hidden=false;
+  setup.hidden=live||(view.configured&&state.needsLogin!==true);
+  setup.disabled=!!busy||setup.hidden;
+  setup.textContent=view.configured?t('Войти в коннектор','Sign in to connector'):t('Подключить ChatGPT','Connect ChatGPT');
   toolsUI(live);
   const local=m.state.desktops?.items?.find(room=>room.id===m.desktopId);
   const name=roomName(live&&state.roomId||m.desktopId,live&&state.room||local?.name);
-  const title=t('Показать мой Дом ИИ','Show my Home to AI');
+  const title=view.configured?t('Показать мой Дом ИИ','Show my Home to AI'):t('Подключить ChatGPT','Connect ChatGPT');
   const count=chosen.size;
   const nouns={one:'окно',few:'окна',many:'окон'};
   const displayedScope=live&&state.scope||scope;
@@ -410,6 +413,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   if(inspectRights&&started())toggle.title+=' · '+(expanded?t('Скрыть разрешения','Hide permissions'):t('Показать разрешения','Show permissions'));
   toggle.setAttribute('aria-label',toggle.title);
   switcher.setAttribute('aria-label',title);switcher.checked=live;
+  switcher.hidden=!view.configured;
   switcher.disabled=!live&&!validTime()||busy==='disable'||(!live&&(!view.chat||!!busy||scope==='selected'&&!chosen.size));
   toggle.setAttribute('aria-expanded',String(expanded));options.hidden=!expanded;
   $('all').textContent=t('Весь Дом','Entire Home');
@@ -417,12 +421,12 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   $('room').textContent=t('Текущая комната','Current room');$('room').title=name;
   $('pick').textContent=t('Выбрать окна','Choose windows')+(scope==='selected'&&chosen.size?' · '+chosen.size:'');
   const locked=live&&!editing||!!busy;
-  $('control-choice').hidden=live&&!editing;
+  $('control-choice').hidden=!view.configured||live&&!editing;
   control.disabled=locked||!view.chat;
   $('control-label').textContent=editRights?t('Управление Mouse','Mouse control'):t('Разрешить управление комнатами и окнами?','Allow control of rooms and windows?');
   $('control-note').hidden=!live&&!control.checked;
   $('control-note').textContent=controlSummary(live&&!editing);
-  $('scopes').disabled=locked;$('scopes').hidden=live&&!editing;
+  $('scopes').disabled=locked;$('scopes').hidden=!view.configured||live&&!editing;
   for(const radio of radios)radio.checked=radio.value===scope;
   picker.hidden=live&&!editing||scope!=='selected';
   for(const input of picker.querySelectorAll('input'))input.disabled=locked;
@@ -432,7 +436,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   confirm.textContent=t('Подтвердить','Confirm');confirm.disabled=!!busy||!/^\d{6}$/.test(code.value)||additionalPair&&state.phase!=='connected';
   const waiting=phase==='waiting';
   $('note').hidden=false;
-  $('help').textContent=waiting?t('Скажите «Маус, дай код» или отправьте в этой беседе сообщение','Say “Маус, дай код” or send this message in this chat'):
+  $('help').textContent=!view.configured?t('Нажмите «Подключить ChatGPT», чтобы создать личный коннектор в своём аккаунте. Если сайт уже создан, скопируйте его адрес и нажмите ту же кнопку.','Select Connect ChatGPT to create a personal connector. If you already created the site, copy its address and select the same button.'):waiting?t('Скажите «Маус, дай код» или отправьте в этой беседе сообщение','Say “Маус, дай код” or send this message in this chat'):
    additionalPair?t('Введите 6 цифр из ответа нужной беседы ChatGPT. Это дополнительное подключение получит те же окна, права и срок; текущее продолжает работать. «Стоп» отключит их все. На подтверждение — 5 минут после запроса кода.',
     'Enter the 6 digits from the intended ChatGPT conversation. This additional connection shares the same windows, permissions and expiry; your existing connection stays active. Stop revokes all connections. Confirm within 5 minutes of requesting the code.'):
    pairing?t('Введите 6 цифр из ответа ChatGPT или скажите «Маус, скопируй код», затем «Маус, вставь код». Это подтверждает выбранный доступ. На подключение — 5 минут после включения.','Enter the 6 digits from ChatGPT’s reply, or say “Маус, скопируй код”, then “Маус, вставь код”. This confirms the selected access. Pair within 5 minutes of switching on access.'):
@@ -445,7 +449,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    t('только в выбранных окнах','only in selected windows'):
    scope==='home'?t('в открытых и новых окнах всего Дома','in current and new windows across your Home'):
    t('в открытых и новых окнах этой комнаты','in current and new windows in this room');
-  $('disclosure').hidden=!view.chat;
+  $('disclosure').hidden=!view.configured||!view.chat;
   $('disclosure').textContent=view.chat?[
    live?[target,available].filter(Boolean).join(' · ')+'\n':'',
    'ChatGPT'+t(' по запросу читает текст сайтов и ИИ-чатов ',' can request text from sites and AI chats ')+coverage+
@@ -469,8 +473,6 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    if(!control.checked)$('control-note').hidden=true;
   }
   $('error').hidden=!message;$('error').textContent=message;
-  setup.hidden=live||!view.configured||state.needsLogin!==true;setup.disabled=!!busy||setup.hidden;
-  setup.textContent=t('Войти в коннектор','Sign in to connector');
   hubUI();
   if(view.aiId)layout();
  }
@@ -574,6 +576,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   if(view.chat||scope==='selected'&&view.web)void request('state');
  }
  N.onHomeAccess(next=>{
+  if(typeof next?.configured==='boolean'){m.homeConnectorConfigured=next.configured;sync();}
   if(next?.hub){if(view&&expanded)void refreshHub();return;}
   if(next?.draft)return;
   if(!view||!next?.phase||next.aiId!=null&&next.aiId!==view.aiId)return;
@@ -599,7 +602,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  });
  switcher.addEventListener('change',()=>{
   if(started()||busy==='enable'){void request('disable');return;}
-  if(view?.chat&&!view.configured){switcher.checked=false;expanded=true;message=t('Войдите в Mouse через ChatGPT. Для запроса кода подключите приложение Mouse в своём аккаунте.','Sign in to Mouse with ChatGPT. Connect Mouse in your account to request a code.');render();void m.signInMouse().catch(()=>{});return;}
+  if(view&&!view.configured){switcher.checked=false;expanded=true;render();void request('personal-setup',{locale:m.locale});return;}
   if(!view?.chat||!view.configured||current()?.key!==view.key||switcher.disabled){sync();render();return;}
   expanded=true;void request('enable',accessOptions());
  });
@@ -645,7 +648,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  code.addEventListener('input',()=>{code.value=code.value.replace(/\D/g,'').slice(0,6);confirm.disabled=!!busy||code.value.length!==6||editRights&&state.contextPairPhase==='confirm'&&state.phase!=='connected';});
  code.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();pair();}});
  confirm.addEventListener('click',pair);
- setup.addEventListener('click',()=>{if(!setup.disabled&&!setup.hidden)void request('setup',{locale:m.locale});});
+ setup.addEventListener('click',()=>{if(!setup.disabled&&!setup.hidden)void request(view.configured?'setup':'personal-setup',{locale:m.locale});});
  globalThis.MouseLocale?.onChange?.(()=>{if(view){rebuildPicker();render();}});
  function reveal(){
   sync();

@@ -1,7 +1,7 @@
 name: Mouse Office 6.0.117 Mac package and clean install with companion checks
 on:
   push:
-    branches: [mouse/fixes117-mac]
+    branches: [mouse/personal-home-mac]
     paths:
       - 'desktop/mouse/document-pdf-text.js'
       - '.github/workflows/mouse117-mac.yml'
@@ -24,6 +24,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
       - run: npm ci --no-audit --no-fund
+      - run: node --test personal.test.cjs
       - run: node --test pdf-opening.test.cjs pdf103.test.cjs pdf-inline.test.cjs mouse-document-pdf-text.test.cjs mouse-input-correction.test.cjs mouse-input-language.test.cjs mouse-global-capture.test.cjs mac-visual.test.cjs mouse-devtools.test.cjs mouse-room-tabs.test.cjs rooms98.test.cjs mouse-home-access.test.cjs mouse-home-controls.test.cjs
       - run: node -e "Promise.resolve().then(()=>require('./mouse6117-build.cjs').beforePack()).catch(e=>{console.error(e);process.exitCode=1})"
       - name: Verify delegated recording commands
