@@ -1,7 +1,7 @@
 name: Mouse Office compatibility
 on:
   push:
-    branches: [mouse/gesture118-mac]
+    branches: [mouse/capture119-mac]
 permissions:
   contents: read
 jobs:
