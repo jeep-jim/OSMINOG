@@ -139,7 +139,7 @@ class DocumentService{
    if(bytes.length<24||bytes.readUInt32BE(16)*bytes.readUInt32BE(20)>16000000)throw Error('Недопустимый размер изображения');
    const image=nativeImage.createFromBuffer(bytes);
    if(image.isEmpty())throw Error('Не удалось скопировать изображение');
-   clipboard.writeImage(image);return true
+   await clipboard.write({image});return true
   }
   if(['reveal','share','translate-region'].includes(action)){
    const r=this.own(args.id),file=r.savedPath||r.originalPath;
@@ -169,3 +169,4 @@ class DocumentService{
  dispose(){if(this.disposed)return;this.clear();this.disposed=true;this.listeners.clear();}
 }
 module.exports={DocumentService,readRegular,atomicWrite,digest,MAX_FILE,MAX_TOTAL,MAX_OPEN};
+
