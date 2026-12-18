@@ -7,6 +7,7 @@
  for(const [id,label]of Object.entries({overview:'Настройки',appearance:'Настройки оформления',surfaces:'Цвета панелей',workspace:'Комнаты и окна',privacy:'Приватность',imports:'Пароли и перенос',capture:'Настройки снимков',downloads:'Настройки загрузок',documents:'Настройки документов',about:'О Mouse'}))add('settings:'+id,label);
  for(const [id,label]of Object.entries({home:'Дом и комнаты',notebook:'Блокнот',history:'История окон',searches:'История поиска',bookmarks:'Закладки',downloads:'Загрузки',captures:'Снимки и текст',flash:'Флэш',layout:'Меню раскладки окон',voice:'Настройки голосовых команд'}))add('panel:'+id,'Открыть · '+label);
  add('panel:close','Закрыть открытые панели Mouse');
+ for(const [id,label] of Object.entries({system:'Начать · системный звук',mic:'Начать · микрофон',both:'Начать · система и микрофон',silent:'Начать без звука',pause:'Пауза',resume:'Продолжить',stop:'Стоп и сохранить',status:'Состояние'}))add('record:'+id,'Запись экрана · '+label,id==='stop'?'native_file':'open_panel');
  add('capture:editor','Открыть штатный скриншотер · отдельное подтверждение','open_capture');
  for(const [id,label]of Object.entries({light:'Светлая',dark:'Тёмная',glass:'Стекло'}))add('theme:'+id,'Тема · '+label,'apply_setting');
  add('language:ru','Язык Mouse · Русский','apply_setting');

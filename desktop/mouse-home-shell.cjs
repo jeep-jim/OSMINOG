@@ -179,10 +179,15 @@ function createShell({browser,win,lease,signal,enabled=false}){
   };
   const cancel=()=>{expired=true;settle(false);};
   service.homeShell=pending;
-  timer=setTimeout(cancel,action==='native_file'?60000:15000);
+  timer=setTimeout(cancel,target.startsWith('record:')?90000:action==='native_file'?60000:15000);
   signal?.addEventListener('abort',cancel,{once:true});
   try{
    check();
+   if(target.startsWith('record:')){
+    const task=pending.take(ticket);
+    const result=await browser.mouseRecordCommand(task.id.slice(7),check);
+    check();return result;
+   }
    win.webContents.send('mouse:activate-tab',{homeShell:{ticket,from:desk}});
    if(await done!==true)return 'Mouse не подтвердил результат. Проверьте открытую панель перед повтором.';
    check();
