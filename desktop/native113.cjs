@@ -1,22 +1,23 @@
 const {app,BrowserWindow,clipboard}=require('electron'),fs=require('fs'),assert=require('assert');
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 app.whenReady().then(async()=>{
- const types=fs.readFileSync('node_modules/electron/electron.d.ts','utf8');
- console.log(types.match(/(?:class|interface) ClipboardItem[\s\S]{0,900}/g),typeof require('electron').ClipboardItem);
  const w=new BrowserWindow({width:1000,height:840,show:true}),wc=w.webContents;
- wc.on('console-message',(_,d)=>console.log('page',d.message));
+ wc.on('console-message',(_,d,...args)=>console.log('page',d.message||args[0]));
  const run=s=>wc.executeJavaScript(s,true);
  await w.loadFile('fixture113.html');w.focus();wc.focus();
  await run(`(async()=>{
  const d=await PDFLib.PDFDocument.create(),p=d.addPage([430,480]),c=document.createElement('canvas');
  c.width=80;c.height=80;const ctx=c.getContext('2d');ctx.fillStyle='blue';ctx.fillRect(0,0,80,80);
- p.pushOperators(PDFLib.pushGraphicsState(),PDFLib.rectangle(100,200,80,80),PDFLib.clip(),PDFLib.endPath());
+ p.drawText('Test',{x:10,y:400});p.pushOperators(PDFLib.pushGraphicsState(),PDFLib.rectangle(100,200,80,80),PDFLib.clip(),PDFLib.endPath());
  p.drawImage(await d.embedPng(c.toDataURL()),{x:100,y:200,width:80,height:80});p.pushOperators(PDFLib.popGraphicsState());
  window.ed=await createMousePDFEditor({host:document.querySelector('main'),document:{id:'native',bytes:await d.save()},onChange(){},status:console.log});
  window.pic=()=>document.querySelector('[data-object][aria-label^="Изображение"]');
  window.events=[];document.addEventListener('paste',e=>events.push([...e.clipboardData.files].map(x=>x.type)),true);
  })()`);
  const until=async s=>{for(let n=0;n<80;n++){if(await run('Boolean('+s+')'))return;await wait(100)}throw Error(s+' '+await run('JSON.stringify(events)'))};
+ await wait(700);
+ await run("document.querySelector('nav [data-pdf-tool=select]').click()");
+ await wait(600);console.log('objects',await run("Array.from(document.querySelectorAll('[data-object]'),x=>x.outerHTML.slice(0,150))"));
  await until('pic()');
  const {x,y}=await run('(()=>{const a=pic().getBoundingClientRect();return {x:Math.round(a.x+a.width/2),y:Math.round(a.y+a.height/2)}})()');
  const mouse=(type,x,y)=>wc.sendInputEvent({type,x,y,button:'left',clickCount:1,modifiers:['leftButtonDown']});

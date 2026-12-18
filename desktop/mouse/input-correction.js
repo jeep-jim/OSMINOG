@@ -31,6 +31,9 @@ function createMouseInputCorrectionTools(){
   for(const word of tokens){total+=word.length;if(words[language].has(word)){known+=word.length;count++;if(word.length>=4)strong++;}else if(word.length===1)unknownSingles++;}
   return{total,known,strong,count,words:tokens.length,unknownSingles,ratio:total?known/total:0};
  }
+ function likelyRussian(source,target){
+  return source.ratio<.13&&source.strong===0&&target.strong>=2&&target.count>=5&&target.ratio>=.40&&target.count*2>=target.words;
+ }
  function candidate(text,unfinishedWord=false){
   if(typeof text!=='string'||text.length<4||text.length>MAX_PHRASE)return null;
   const latin=/[a-z]/i.test(text),cyrillic=/[а-яё]/i.test(text);
@@ -47,11 +50,12 @@ function createMouseInputCorrectionTools(){
   const unfinished=unfinishedWord?(replacement.match(to==='ru'?/[а-яё]+$/i:/[a-z]+$/i)?.[0].length||0):0;
   const sourceText=unfinished?text.slice(0,-unfinished):text;
   const source=score(sourceText,from),target=score(replacement,to);
-  if(source.ratio>=.4||source.known>=2&&!(latin&&!/[a-z]/.test(text)&&target.strong>=2&&source.ratio<.15&&target.ratio>=.42))return null;
-  return{proposal:{original:text,replacement,from,to},target};
+  if(source.ratio>=.4||source.known>=2&&!(latin&&likelyRussian(source,target))&&!(latin&&!/[a-z]/.test(text)&&target.strong>=2&&source.ratio<.15&&target.ratio>=.42))return null;
+  return{proposal:{original:text,replacement,from,to},target,source};
  }
  function detect(text){
   const value=candidate(text),target=value?.target;
+  if(value?.proposal.from==='en'&&likelyRussian(value.source,target))return value.proposal;
   // Caps Lock leaves punctuation unshifted. Require multiple independent words.
   if(value?.proposal.from==='en'&&!/[a-z]/.test(text)&&target.strong&&target.count>=4&&target.ratio>=.42&&target.count*2>=target.words)return value.proposal;
   if(!target||target.total<4||!target.strong||target.ratio<.62||target.unknownSingles||target.count*2<target.words)return null;
@@ -228,7 +232,8 @@ function createMouseInputCorrectionTools(){
     const run=line.match(/[a-z][a-z\[\];',. \u00a0]+$/i)?.[0];
     if(run&&run.length>=17&&/^[a-z]/i.test(run)&&!/(?:https?:|www\.|@|:\/\/|[={}<>_])/i.test(line)){
      const parts=run.toLowerCase().split(/\s+/).filter(Boolean);
-     if(parts.length>=3&&!parts.some(w=>words.en.has(w))&&parts.filter(w=>/[bcdfghjklmnpqrstvwxyz]{5}/.test(w)).length>=2){
+     if(parts.length>=3&&!parts.some(w=>words.en.has(w))&&(parts.filter(w=>/[bcdfghjklmnpqrstvwxyz]{5}/.test(w)).length>=2||
+        parts.length>=5&&parts.filter(w=>/[bcdfghjklmnpqrstvwxyz]{3}/.test(w)).length>=4&&parts.filter(w=>!/[aeiouy]/.test(w)).length>=1)){
       const warning=candidate(run);
       if(warning){start=caret-run.length;proposal=warning.proposal;}
      }
@@ -361,3 +366,4 @@ function createMouseInputCorrectionTools(){
 }
 if(typeof module==='object'&&module.exports)module.exports={createMouseInputCorrectionTools,...createMouseInputCorrectionTools()};
 else globalThis.MouseInputCorrection=createMouseInputCorrectionTools();
+
