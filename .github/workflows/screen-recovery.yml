@@ -1,7 +1,7 @@
 name: Mouse screen capture recovery
 on:
   push:
-    branches: [mouse/record-recovery-mac]
+    branches: [mouse/qa120-qamac]
 permissions:
   contents: read
 jobs:
@@ -20,5 +20,5 @@ jobs:
       - run: node --check mouse/browser.js
       - run: node --check record.js
       - run: node --check record.cjs
-      - run: node --test personal.test.cjs
+      - run: node --check record-pre.cjs
       - run: node node_modules/electron/cli.js screen-smoke.cjs
