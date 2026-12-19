@@ -18,29 +18,43 @@ function watchChatSignIn(wc,owner,win,privateMode){
  wc.on('will-redirect',(_event,url,_inPlace,main)=>{if(main&&origin(url)==='https://auth.openai.com')note(url)});
  wc.on('did-navigate',(_,url)=>{epoch++;note(url)});
  wc.on('did-navigate-in-page',(_,url,main)=>{if(main){epoch++;note(url);void check()}});
- wc.on('did-finish-load',()=>{void check();if(fromChat&&origin(wc.getURL())===google){const ticket=epoch;setTimeout(()=>{if(epoch===ticket)void check()},1000).unref()}});
- wc.on('focus',()=>void check());
+ const retry=()=>{
+  const ticket=epoch;
+  if(wc.isDestroyed()||origin(wc.getURL())!==google)return;
+  void check();
+  for(const delay of [800,2800,6500])setTimeout(()=>{if(epoch===ticket&&!wc.isDestroyed())void check()},delay).unref();
+ };
+ wc.on('did-finish-load',retry);
+ wc.on('focus',()=>{if(!wc.isDestroyed())void check()});
  async function check(){
   const ticket=epoch;
   const live=()=>ticket===epoch&&!wc.isDestroyed()&&!win.isDestroyed()&&owner()&&origin(wc.getURL())===google;
-  if(!fromChat&&origin(wc.getURL())===google){
-   const u=new URL(wc.getURL());
-   if(/^\/(?:v\d+\/)?signin\/rejected\/?$/.test(u.pathname)&&origin(u.searchParams.get('app_domain'))==='https://auth.openai.com')fromChat=true;
-  }
-  if(checking||shown||!fromChat||!live()||!wc.isFocused()||!win.isFocused())return;
+  if(shown||checking||!live()||!wc.isFocused()||!win.isFocused())return;
+  const u=new URL(wc.getURL());
+  const rejected=/^\/(?:v\d+\/)?signin\/(?:rejected|denied)(?:\/|$)/i.test(u.pathname);
+  if(!fromChat&&origin(u.searchParams.get('app_domain'))==='https://auth.openai.com')fromChat=true;
+  if(!fromChat)return;
   checking=true;
   try{
-   const rejected=/^\/(?:v\d+\/)?signin\/rejected\/?$/.test(new URL(wc.getURL()).pathname);
-   const denied=rejected||await wc.mainFrame.executeJavaScript(`!document.querySelector('input[type="password"],input[type="email"]')&&Array.from(document.links).some(a=>a.origin==="https://support.google.com"&&a.pathname==="/accounts/answer/7675428")`);
+   const denied=rejected||await wc.mainFrame.executeJavaScript(`(()=>{
+    if(document.querySelector('input[type="password"],input[type="email"],input[autocomplete="one-time-code"]'))return false;
+    if(Array.from(document.links).some(a=>a.origin==='https://support.google.com'&&a.pathname.endsWith('/answer/7675428')))return true;
+    return /(?:enable|turn on|включите|включить|требуется).{0,30}javascript|javascript.{0,45}(?:disabled|required|turned off|отключ|включ)|supported browser|поддерживаем.{0,6}браузер/i.test(document.body?.innerText?.slice(0,4000)||'')
+   })()`);
    if(denied!==true||!live()||!wc.isFocused()||!win.isFocused())return;
    shown=true;
-   const buttons=['Вернуться ко входу в ChatGPT','Остаться здесь'];
-   if(!privateMode)buttons.push('Открыть ChatGPT в системном браузере');
-   const {response}=await dialog.showMessageBox(win,{type:'info',title:'Mouse',message:'Google ограничил вход в ChatGPT',detail:'Если у аккаунта OpenAI есть пароль, вернитесь ко входу и введите адрес почты. Добавить пароль можно там, где вы уже вошли в ChatGPT, в разделе «Настройки → Безопасность и вход», если доступна кнопка «Добавить».'+(privateMode?'':' Для входа через Google откройте ChatGPT в Chrome или Edge. Сеанс останется в этом браузере и не перенесётся в Mouse.'),buttons,defaultId:1,cancelId:1});
+   const ru=require('electron').app.getLocale().startsWith('ru');
+   const buttons=ru?['Другой способ входа','Остаться здесь']:['Try another method','Stay here'];
+   if(!privateMode)buttons.push(ru?'Открыть ChatGPT в браузере системы':'Open ChatGPT in default browser');
+   const detail=ru?'Вернитесь в ChatGPT и введите почту своего аккаунта. Если доступно, выберите пароль OpenAI или ключ доступа. Пароль от Gmail здесь вводить не нужно.':'Return to ChatGPT and enter your account email. Use an OpenAI password or passkey if offered. Do not enter your Gmail password in ChatGPT.';
+   const extra=ru?' Если доступен только Google, войдите в обычном браузере. В настройках ChatGPT откройте «Безопасность и вход» и добавьте пароль или ключ доступа, если доступно. Затем вернитесь в Mouse и войдите по почте. Сеанс браузера останется в нём.':'If Google is your only option, sign in using your regular browser. In ChatGPT Settings, open Security and login and add a password or passkey if available. Return to Mouse and sign in with your email. Browser sessions stay separate.';
+   const {response}=await dialog.showMessageBox(win,{type:'info',title:'Mouse',message:ru?'Google не завершил вход в ChatGPT':'Google sign-in to ChatGPT did not finish',detail:detail+(privateMode?'':extra),buttons,defaultId:0,cancelId:1});
    if(!live())return;
-   if(response===0)await wc.loadURL(login);
-   if(response===2&&!privateMode)await require('electron').shell.openExternal('https://chatgpt.com/')
-  }catch{/* Navigating away can destroy the frame. */}finally{checking=false}
+   if(response===2&&!privateMode){
+    await require('electron').shell.openExternal('https://chatgpt.com/');
+    if(live())await wc.loadURL(login);
+   }else if(response===0)await wc.loadURL(login);
+  }catch{/* The original page remains available if navigation fails. */}finally{checking=false}
  }
 }
 function address(value){

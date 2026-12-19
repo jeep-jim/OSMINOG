@@ -1,7 +1,7 @@
 name: Mouse Office compatibility
 on:
   push:
-    branches: [mouse/studio120-win]
+    branches: [mouse/signin121-win]
 permissions:
   contents: read
 jobs:
