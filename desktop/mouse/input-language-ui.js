@@ -66,7 +66,23 @@ globalThis.createMouseInputLanguageUI=({N,model:m,layout,status,beforeOpen})=>{
   renderProposal();position();
  }
  async function select(id,remember=false,{check=async()=>true,ticket}={}){if(busy)return false;busy=true;renderState();try{if(!await check())return false;const value=await N.inputLanguage('select',{id,...(ticket?{homeShell:{ticket}}:{})});if(!await check())return false;renderState(value);if(value.ok!==true){status(en()?'The system could not switch the keyboard layout.':'Система не смогла переключить раскладку.');return false;}if(remember){preferred=id;if(m.privateMode===false)try{localStorage.setItem(key,id);}catch{}}renderState(value);closeMenu();return true;}catch(error){status(error.message);return false;}finally{busy=false;renderState();}}
+ let presented=null;
  function renderProposal(){
+  if(anchored&&proposal?.source==='page'&&!proposal.inlineFallback){
+   bubble.hidden=true;
+   if(presented!==proposal){
+    const item=presented=proposal;
+    const fallback=()=>{
+     if(proposal!==item)return;
+     item.inlineFallback=true;
+     renderProposal();
+    };
+    N.inputLanguage('present-correction',{token:item.token,en:en()})
+     .then(ok=>{if(!ok)fallback()},fallback);
+   }
+   return;
+  }
+  presented=null;
   bubble.hidden=!proposal;if(!proposal){layout();return;}
   bubble.setAttribute('aria-label',en()?'Keyboard layout correction':'Исправление раскладки');bubble.querySelector('strong').textContent=en()?'Looks like the wrong layout':'Похоже, выбрана другая раскладка';bubble.querySelector('p').textContent=en()?(proposal.to==='ru'?'Replace with Russian text?':'Replace with English text?'):(proposal.to==='ru'?'Заменить на русский текст?':'Заменить на английский текст?');
   bubble.querySelector('blockquote').textContent=proposal.replacement.length>180?proposal.replacement.slice(0,179)+'…':proposal.replacement;bubble.querySelector('[data-input-correction=accept]').textContent=anchored?(en()?'Apply':'Применить'):(en()?'OK':'ОК');bubble.querySelector('[data-input-correction=reject]').textContent=anchored?(en()?'Cancel':'Отменить'):(en()?'Keep it':'Оставить');position();layout();
@@ -79,7 +95,7 @@ globalThis.createMouseInputLanguageUI=({N,model:m,layout,status,beforeOpen})=>{
    return
   }
   if(!value){if(proposal?.source===source){lastOwner='';proposal=null;renderProposal();}return;}if(!value.token||typeof value.replacement!=='string'||typeof value.original!=='string'||anchored&&source==='page'&&value.desktopId&&value.desktopId!==m.desktopId)return;proposal={...value,source,...(anchored&&source==='shell'?{anchor:shellAnchor(value.anchor)}:{})};closeMenu();
-  renderProposal();if(anchored&&proposal&&!bubble.hidden)alertOnce(proposal);
+  renderProposal();if(anchored&&proposal&&(!bubble.hidden||presented===proposal))alertOnce(proposal);
  }
  const shell=globalThis.MouseInputCorrection?.listen({document,window,anchored,suspended:()=>!enabled||globalThis.MouseCapturePriority?.active()===true,onSuggestion:value=>suggest('shell',value),onGeometry:value=>{if(proposal?.source==='shell'&&proposal.token===value.token){proposal.anchor=shellAnchor(value.anchor);position();layout();}}});
  async function decide(accept){const current=proposal;if(!current||busy)return;lastOwner='';proposal=null;renderProposal();try{const result=current.source==='shell'?(accept?shell.accept(current.token):shell.reject(current.token)):await N.inputLanguage(accept?'accept':'reject',{token:current.token});if(accept){if(result?.ok){const target=state.layouts.find(x=>x.language?.split(/[-_]/)[0]===result.to);if(target&&target.id!==state.currentId)await select(target.id);status(en()?'Keyboard layout corrected':'Раскладка текста исправлена');}else status(en()?'The text changed. The suggestion was cancelled.':'Текст уже изменился. Предложение отменено.');}}catch(error){status(error.message);}}
@@ -112,7 +128,7 @@ globalThis.createMouseInputLanguageUI=({N,model:m,layout,status,beforeOpen})=>{
   // rejects only this proposal; it must never apply or alter the typed text.
   if(proposal)void decide(false);
  });document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(!menu.hidden||opening||proposal)){e.preventDefault();e.stopImmediatePropagation();if(!menu.hidden||opening)closeMenu({focus:true});if(proposal)void decide(false);}},true);
- const unsubscribe=N.onInputLanguage?.(renderState),unsubscribeSuggestion=N.onInputSuggestion?.(value=>suggest('page',value));N.onPreviewsCleared?.(()=>{closeMenu();shell?.invalidate('context');proposal=null;renderProposal();});window.addEventListener('resize',()=>{position();if(!bubble.hidden||!menu.hidden)layout();});window.addEventListener('beforeunload',()=>{shell?.dispose();unsubscribe?.();unsubscribeSuggestion?.();},{once:true});
+ const unsubscribe=N.onInputLanguage?.(renderState),unsubscribeSuggestion=N.onInputSuggestion?.(value=>suggest('page',value));N.onPreviewsCleared?.(()=>{if(presented&&proposal===presented)void decide(false);closeMenu();shell?.invalidate('context');proposal=null;renderProposal();});window.addEventListener('resize',()=>{position();if(!bubble.hidden||!menu.hidden)layout();});window.addEventListener('beforeunload',()=>{shell?.dispose();unsubscribe?.();unsubscribeSuggestion?.();},{once:true});
  if(N.inputLanguage)void N.inputLanguage('state').then(renderState).catch(()=>renderState());else renderState();
  return{homeAction,sync:()=>renderState(),close:async()=>{closeMenu();if(proposal)await decide(false);},bounds:()=>!bubble.hidden?bubble.getBoundingClientRect():!menu.hidden?menu.getBoundingClientRect():null,get state(){return state;},get suggestion(){return proposal;}};
 };

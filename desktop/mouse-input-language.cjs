@@ -115,9 +115,11 @@ function correctionPanel(win,choose){
    })
   })()`);
   if(ticket!==version||wc.isDestroyed()||win.isDestroyed())return;
-  view.setBounds(bounds);view.setBorderRadius?.(12);
+  const old=view.getBounds();
+  if(!view.getVisible()||Object.keys(bounds).some(k=>bounds[k]!==old[k]))view.setBounds(bounds);
+  if(!view.getVisible())view.setBorderRadius?.(12);
   if(root.children.at(-1)!==view)root.addChildView(view);
-  view.setVisible(true);
+  if(!view.getVisible())view.setVisible(true);
   void wc.executeJavaScript('window.choice').then(answer=>{
    if(ticket===version&&typeof answer==='boolean')choose(record,answer)
   }).catch(()=>{})
@@ -125,7 +127,7 @@ function correctionPanel(win,choose){
  function above(owner){
   if(wc.isDestroyed()||!view.getVisible()||win.isDestroyed())return;
   const children=root.children,index=children.indexOf(view);
-  if(index>=0&&children.indexOf(owner)>index)root.addChildView(view)
+  if(children.includes(owner)&&(index<0||children.indexOf(owner)>index))root.addChildView(view)
  }
  return {show,hide,above,dispose(){hide();if(!wc.isDestroyed())wc.close()}};
 }
@@ -219,7 +221,7 @@ function install({win,ipcMain,trusted,getBrowser,isTransition=()=>false,platform
    if(!record||record.token!==args.token||!valid(record)||!record.published||record.resolve||win.isFocused()===false)return false;
    const {field:f,viewport:v}=JSON.parse(record.published),z=shell.getZoomFactor();
    const width=Math.min(360,Math.floor(v.width*z)-16),height=Math.min(144,Math.floor(v.height*z)-16);
-   if(width<160||height<75)return false;
+   if(width<160||height<75){panel?.hide();return false;}
    const left=v.x*z+8,top=v.y*z+8,right=(v.x+v.width)*z-8,bottom=(v.y+v.height)*z-8;
    const x=Math.max(left,Math.min((f.x+f.width/2)*z-width/2,right-width));
    const above=f.y*z-height-10,below=(f.y+f.height)*z+10;
