@@ -109,7 +109,7 @@ class BrowserWorkspace{
   // Browser profile remains on this device; no proxy, sync endpoint or screen relay.
   this.contextScope=null;this.contextScopes=new Map();this.contextSharing={includeChats:false};this.network={mode:'system',server:''};
   this.session=options.session||session.fromPartition('persist:osminog-browser');
-  if(process.platform==='win32'&&this.session.registerPreloadScript&&!this.session.mousePinchRegistered){
+  if(['win32','linux'].includes(process.platform)&&this.session.registerPreloadScript&&!this.session.mousePinchRegistered){
    this.session.registerPreloadScript({type:'frame',filePath:require('node:path').join(__dirname,'mouse-pinch.cjs')});this.session.mousePinchRegistered=true;
   }
   const ua=this.session.getUserAgent?.();if(ua)this.session.setUserAgent(require('./network.cjs').browserUserAgent(ua));
@@ -177,7 +177,7 @@ class BrowserWorkspace{
   const colorOwner=()=>!this.disposed&&!wc.isDestroyed()&&this.tabs.get(t.id)===t;
   const colorDocument=()=>colorOwner()&&!t.siteColorPending&&!!siteOrigin(t.siteColorDocument)&&siteOrigin(wc.getURL())===siteOrigin(t.siteColorDocument);
   view.setBorderRadius?.(0);view.setBounds({x:0,y:0,width:1000,height:800});view.setVisible(false);this.win.contentView.addChildView(view);
-  if(process.platform==='win32'&&!managedExtension)watchChatSignIn(wc,()=>!this.disposed&&t.project===this.project&&t.visible&&(this.tabs.get(t.id)===t||this.ai===t),this.win,this.privateMode,require('electron').app.getLocale());
+  if(['win32','linux'].includes(process.platform)&&!managedExtension)watchChatSignIn(wc,()=>!this.disposed&&t.project===this.project&&t.visible&&(this.tabs.get(t.id)===t||this.ai===t),this.win,this.privateMode,require('electron').app.getLocale());
   wc.setWindowOpenHandler(({url:next})=>{if(managedExtension)return{action:'deny'};try{if(t.project===this.project){const url=address(next);if(this.mouseOpenFrom&&require('./mouse-page-interactions.cjs').createPageInteractionTools().sameSite(url,wc.getURL()||t.url)){void wc.loadURL(url).catch(error=>{if(!wc.isDestroyed()){t.error=error.message;this.pageStateChanged(t);}});}else if(this.mouseOpenFrom)this.mouseOpenFrom(t,url);else this.open({url,lane:t.provider?'side':t.lane});}}catch{}return{action:'deny'}});
   wc.on('will-navigate',(e,next)=>{if(managedExtension){e.preventDefault();return;}try{const url=address(next);if(t.project===this.project&&this.mousePreviewNavigation?.(t,url)){e.preventDefault();this.mouseOpenFrom(t,url);}}catch{e.preventDefault()}});
   wc.on('did-start-navigation',(_e,_url,inPlace,isMainFrame)=>{if(isMainFrame){t.navigationEpoch=(t.navigationEpoch||0)+1;if(!inPlace){t.siteColorEpoch++;t.siteColorPending=true;t.siteColorDocument='';t.siteThemeColor='';if(colorOwner())this.pageStateChanged(t);}if(this.pointerTarget?.id===t.id)this.pointerTarget=null}});

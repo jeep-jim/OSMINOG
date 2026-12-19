@@ -1,7 +1,7 @@
 name: Native clipboard
 on:
   push:
-    branches: [mouse/signin121-win]
+    branches: [mouse/retire123-linux]
 permissions:
   contents: read
 jobs:

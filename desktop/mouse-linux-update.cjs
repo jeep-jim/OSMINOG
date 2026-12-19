@@ -75,5 +75,6 @@ async function acknowledge(app,target=appImagePath()){
  const stage=await fs.lstat(plan.stage).catch(()=>null);if(!stage?.isDirectory()||stage.isSymbolicLink()||stage.uid!==process.getuid()||(stage.mode&0o077))return;
  await regularOwned(target);if(await fileHash(target)!==plan.hash)return;
  await fs.writeFile(path.join(plan.stage,'READY.tmp'),plan.version,{mode:0o600});await fs.rename(path.join(plan.stage,'READY.tmp'),path.join(plan.stage,'READY'));await fs.unlink(receipt);
+ if(app.isPackaged)setTimeout(()=>Promise.resolve().then(()=>require('./mouse-retire.cjs').linuxBackups(plan,HELPER)).catch(()=>{}),15000).unref();
 }
 module.exports={LinuxInstaller,acknowledge,appImagePath,regularOwned,HELPER};
