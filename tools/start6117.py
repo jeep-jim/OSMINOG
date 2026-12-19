@@ -145,10 +145,11 @@ with isolated_profile() as root:
                                     if guest: break
                                     page.wait_for_timeout(150)
                                 assert guest,'Guest not found'
-                                guest.wait_for_timeout(500)
-                                guest.locator('div').first.click(timeout=5000)
-                                guest.keyboard.type('ghbdtn ',delay=110)
+                                guest.wait_for_timeout(950)
+                                guest.locator('p').first.click(timeout=5000)
+                                guest.keyboard.type('ghbdtn vbh',delay=120)
                                 guest.wait_for_timeout(400)
+                                print("Editor state",guest.evaluate("({html:document.body.innerHTML,focused:document.hasFocus(),width:innerWidth,height:innerHeight})"))
                                 guest.evaluate("""()=>{const p=document.querySelector('p');p.replaceWith(p.cloneNode(true));const t=document.querySelector('p').firstChild;getSelection().collapse(t,t.length)}""")
                                 guest.wait_for_timeout(2000)
                                 print('Correction events',page.evaluate('events125'))

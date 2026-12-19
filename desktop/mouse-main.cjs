@@ -19,6 +19,14 @@ if(isLinux)require('./mouse-linux-compat.cjs').configure(app);
 if(isMac)app.setPath('userData',path.join(app.getPath('appData'),'Trader OS'));
 else{app.setPath('userData',path.join(app.getPath('appData'),'Mouse Browser'));if(isWindows)app.setAppUserModelId('black.mouse.browser.windows');}
 const test=process.env.CI==='true'&&process.env.MOUSE_TEST_PROFILE&&path.isAbsolute(process.env.MOUSE_TEST_PROFILE);
+if(test&&process.env.MOUSE_TEST_MINIMIZE==='yes'){
+ app.on('web-contents-created',(_e,wc)=>wc.on('did-finish-load',()=>{
+   if(/^http:\/\/127\.0\.0\.1:\d+\/editor$/.test(wc.getURL())){
+    setTimeout(()=>{if(!wc.isDestroyed()){wc.focus();console.log('Editor focus',wc.isFocused(),wc.getZoomFactor())}},350);
+   }
+ }));
+ ipcMain.on('mouse:input-correction-proposal',(event,v)=>console.log('Editor proposal',!!v,event.sender.isFocused(),v?.anchor));
+}
 if(test)app.setPath('userData',process.env.MOUSE_TEST_PROFILE);
 fs.mkdirSync(app.getPath('userData'),{recursive:true});
 // The legacy guest keeps its exact path and partitions. Accounts select their

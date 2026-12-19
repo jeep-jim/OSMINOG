@@ -34,9 +34,10 @@ button.onclick=async()=>{
   try{
    desktop=await Promise.race([request,new Promise((_,reject)=>{deadline=setTimeout(()=>{
     expired=true;reject(Error('Экран не ответил вовремя.'))
-   },opened==='picker'?90000:15000)})]);
+   },opened==='picker'?30000:15000)})]);
   }finally{clearTimeout(deadline)}
   streams.push(desktop);retryPicker=false;
+  if(!desktop.getVideoTracks().length)throw Error('macOS не передала видео. Повторите захват экрана.');
   if(sys&&!desktop.getAudioTracks().length)throw Error('Система не предоставила звук экрана. Проверьте разрешения или выберите другой режим.');
   if(mic)streams.push(await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true},video:false}));
   if(cancel)return;

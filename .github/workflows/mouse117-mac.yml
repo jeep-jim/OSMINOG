@@ -121,3 +121,5 @@ jobs:
           python3 "$GITHUB_WORKSPACE/tools/mouse699-from114-update-button.py" "$dmg" --from-version 6.0.114
           python3 "$GITHUB_WORKSPACE/tools/mouse699-from114-upgrade.py" "$dmg" --from-version 6.0.114
           python3 "$GITHUB_WORKSPACE/tools/mouse699-from114-upgrade-evidence.py" --directory "$PWD" --platform darwin --previous 6.0.114 --package "$dmg" --output "$PWD/upgrade-acceptance.json"
+
+# Recheck 01627fba90630f1e1a2ca05a2ccdf9f3a04c210f
