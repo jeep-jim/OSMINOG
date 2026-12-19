@@ -96,6 +96,7 @@ jobs:
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" = '6.0.120'
           for bundle in "$app" "$app"/Contents/Frameworks/*Helper*.app; do
             test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconFile' "$bundle/Contents/Info.plist")" = MouseSystem-v120.icns
+            echo "Checking app and helper icons: $bundle"
             cmp "$bundle/Contents/Resources/MouseSystem-v120.icns" "$app/Contents/Resources/icon.icns"
           done
           python tools/start6117.py "$app/Contents/MacOS/Mouse Browser"

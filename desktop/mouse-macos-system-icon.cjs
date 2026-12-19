@@ -23,13 +23,15 @@ function canonicalIcon(source,run){
  const parts=icnsParts(source),root=fs.mkdtempSync(path.join(os.tmpdir(),'mouse-native-icon-'));
  try{
   const iconset=path.join(root,'Mouse.iconset'),output=path.join(root,'Mouse.icns');fs.mkdirSync(iconset);
-  // Render every size from the current Mouse artwork before native encoding.
+  // The builder's ICNS wraps correct PNGs in small-icon/retina slots that
+  // IconServices misreads. Keep those PNG bytes exactly, and let Apple's
+  // encoder write the native container from standard iconset filenames.
   const frames=[['icp4',16,['icon_16x16']],['icp5',32,['icon_16x16@2x','icon_32x32']],
    ['icp6',64,['icon_32x32@2x']],['ic07',128,['icon_128x128']],
    ['ic08',256,['icon_128x128@2x','icon_256x256']],['ic09',512,['icon_256x256@2x','icon_512x512']],
    ['ic10',1024,['icon_512x512@2x']]];
   for(const [type,size,names] of frames){
-   const png=require('./mouse-icon.cjs').png(size,{app:true,dark:false});
+   const png=parts.get(type);
    if(!png||png.length<33||!png.subarray(0,8).equals(Buffer.from('89504e470d0a1a0a','hex'))||png.toString('ascii',12,16)!=='IHDR'||png.readUInt32BE(8)!==13||png.readUInt32BE(16)!==size||png.readUInt32BE(20)!==size)throw Error('Approved Mouse PNG frame is missing or invalid: '+type);
    for(const name of names)fs.writeFileSync(path.join(iconset,name+'.png'),png);
   }
