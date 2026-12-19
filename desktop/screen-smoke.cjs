@@ -1,6 +1,8 @@
 'use strict';
 const {app,BrowserWindow,dialog,systemPreferences}=require('electron');
 const fs=require('node:fs/promises'),path=require('node:path'),assert=require('node:assert/strict');
+console.log(process.versions.chrome);
+app.commandLine.appendSwitch('disable-features','MacCatapLoopbackAudioForScreenShare');
 const run=async()=>{
  const owner=new BrowserWindow({width:480,height:360,webPreferences:{sandbox:true}});
  await owner.loadURL('data:text/html,<body style="background:green">Mouse capture test</body>');
