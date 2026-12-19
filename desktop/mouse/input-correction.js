@@ -197,6 +197,14 @@ function createMouseInputCorrectionTools(){
   }
   function reconciled(item,snapshot){
    const before=item.snapshot;
+   if(before.kind==='editable'&&snapshot?.kind==='editable'&&before.text===snapshot.text&&before.start===before.end&&before.start===snapshot.start&&before.end===snapshot.end&&before.before===snapshot.before&&before.after===snapshot.after&&before.tree.length===snapshot.tree.length){
+    // Reissue with a fresh token after a framework redraw of the same plain paragraph.
+    const slot=before.tree.findIndex(e=>e.node===before.segment);
+    if(slot>=0&&snapshot.tree[slot].node===snapshot.segment&&before.tree.every((e,i)=>{
+     const n=snapshot.tree[i];
+     return e.tag===n.tag&&e.attrs===n.attrs&&e.text===n.text&&before.tree.findIndex(x=>x.node===e.parent)===snapshot.tree.findIndex(x=>x.node===n.parent);
+    })&&before.tree.some((e,i)=>e.node!==snapshot.tree[i].node&&e.tag))return true;
+   }
    return before.kind==='editable'&&snapshot?.kind==='editable'&&(before.segment!==snapshot.segment||before.anchorNode!==snapshot.anchorNode||before.focusNode!==snapshot.focusNode)&&before.text===snapshot.text&&before.start===before.end&&snapshot.start===before.start&&snapshot.end===before.end&&sameEditSlot(before,snapshot);
   }
   function reconcile(item){

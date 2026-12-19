@@ -16,18 +16,18 @@ exports.open=async (owner,download)=>{
  if(panel&&!panel.isDestroyed()){panel.restore();panel.show();return}
  const partition='mouse-local-record',ses=session.fromPartition(partition);
  const url=pathToFileURL(path.join(__dirname,'record.html')).href;
- const w=panel=new BrowserWindow({width:360,height:246,useContentSize:true,resizable:false,maximizable:false,fullscreenable:false,show:false,alwaysOnTop:true,autoHideMenuBar:true,title:'Запись экрана',backgroundColor:'#192331',webPreferences:{partition,preload:path.join(__dirname,'record-pre.cjs'),backgroundThrottling:false,sandbox:true,contextIsolation:true,nodeIntegration:false}});
+ const w=panel=new BrowserWindow({width:360,height:194,useContentSize:true,resizable:false,maximizable:false,fullscreenable:false,show:false,alwaysOnTop:true,autoHideMenuBar:true,title:'Запись экрана',backgroundColor:'#192331',webPreferences:{partition,preload:path.join(__dirname,'record-pre.cjs'),backgroundThrottling:false,sandbox:true,contextIsolation:true,nodeIntegration:false}});
  const wc=w.webContents;
  const monitor=()=>require('electron').screen.getDisplayMatching(owner.getBounds());
  function compact(active){
-  const {x,y,width}=monitor().workArea;
+  const {x,y,width,height}=monitor().workArea;
   w.setResizable(true);
-  w.setContentSize(active?314:360,active?58:246);
+  w.setContentSize(active?314:360,active?58:194);
   w.setResizable(false);w.setMaximizable(false);
   const b=w.getBounds();
-  w.setPosition(Math.round(x+width-b.width-16),Math.round(y+16));
+  w.setPosition(Math.round(x+(active?width-b.width-16:(width-b.width)/2)),Math.round(y+(active?16:(height-b.height)/2)));
  }
- compact(false);w.once('ready-to-show',()=>{if(!w.isDestroyed())w.show()});
+ compact(false);w.once('ready-to-show',()=>{if(!w.isDestroyed()){compact(false);w.show()}});
  wc.setWindowOpenHandler(()=>({action:'deny'}));wc.on('will-navigate',e=>e.preventDefault());
  let displayId;let delegated=false,controls,screen,handle,file,busy=false,writing=false,choosing=false;
  const local=f=>!w.isDestroyed()&&f===wc.mainFrame&&f.url===url;
@@ -37,7 +37,13 @@ exports.open=async (owner,download)=>{
  const picker=process.platform==='darwin'&&Number(require('node:os').release().split('.')[0])>=24;
  const setSource=useSystemPicker=>ses.setDisplayMediaRequestHandler((req,cb)=>{
   if(!local(req.frame)||!screen||!busy)return cb({});
-  const video=screen;screen=null;cb(req.audioRequested?{video,audio:'loopback'}:{video});
+  const target=screen;screen=null;
+  const grant=video=>{
+   if(!video||!local(req.frame)||!busy||target.file&&target.file!==file)return cb({});
+   displayId=video.display_id;cb(req.audioRequested?{video,audio:'loopback'}:{video});
+  };
+  if(target.lookup)list().then(items=>grant(items.find(s=>String(s.display_id)===target.id)||(items.length===1?items[0]:null)),()=>cb({}));
+  else grant(target);
  },{useSystemPicker});
  setSource(false);
  const channel='mouse:record-panel';
@@ -55,7 +61,8 @@ exports.open=async (owner,download)=>{
     const id=String(monitor().id);
     const permitted=process.platform!=='darwin'||require('electron').systemPreferences.getMediaAccessStatus('screen')==='granted';
     let src;
-    if(!picker||(permitted&&arg!=='picker')){
+    if(process.platform==='darwin'&&(!picker||(permitted&&arg!=='picker')))src={lookup:true,id};
+    else if(!picker){
      let timer;try{
      const items=await Promise.race([list(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("Экран не отвечает")),5000)})]).catch(err=>{if(!picker)throw err;return []});
      src=items.find(s=>String(s.display_id)===id)||(items.length===1?items[0]:null);
@@ -65,7 +72,7 @@ exports.open=async (owner,download)=>{
     if(!system&&!src)throw Error('Нет доступа к экрану. Разрешите запись экрана для Mouse и полностью перезапустите приложение.');
     setSource(system);
     file=path.join(app.getPath('temp'),'Mouse-'+require('node:crypto').randomUUID()+'.webm');
-    handle=await fs.open(file,'wx',0o600);displayId=src?.display_id;screen=src;busy=true;return system?"picker":"direct";
+    handle=await fs.open(file,'wx',0o600);displayId=src?.display_id;screen=src?.lookup?{...src,file}:src;busy=true;return system?"picker":"direct";
    }finally{choosing=false}
   }
   if(!busy)throw Error('No recording');

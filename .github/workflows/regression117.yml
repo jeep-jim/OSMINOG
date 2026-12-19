@@ -1,7 +1,7 @@
 name: Document regressions
 on:
   push:
-    branches: [mouse/suggestion124-mac]
+    branches: [mouse/stable125-mac]
 permissions:
   contents: read
 jobs:

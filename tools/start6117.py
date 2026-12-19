@@ -51,7 +51,7 @@ with isolated_profile() as root:
                             welcome.locator('[data-ob="dismiss"]').click(timeout=15000,no_wait_after=True)
                             print('Clean onboarding completed')
                             break
-                        if log.exists() and 'MOUSE_READY 6.0.124' in log.read_text(errors='replace'): break
+                        if log.exists() and 'MOUSE_READY 6.0.125' in log.read_text(errors='replace'): break
                         time.sleep(1)
                     else: raise RuntimeError('No welcome page in isolated Mouse fixture '+str([p.url.split('/')[-1] for p in pages])+' '+(log.read_text(errors='replace')[-900:] if log.exists() else 'no log'))
             for _ in range(120):
@@ -59,7 +59,7 @@ with isolated_profile() as root:
                 data=log.read_text(errors='replace') if log.exists() else ''
                 if any(x in data for x in ('STARTUP_FAILED','PRELOAD_ERROR','Uncaught Exception')):
                     raise RuntimeError('Startup error: '+data[-1600:])
-                if 'MOUSE_READY 6.0.124' in data:
+                if 'MOUSE_READY 6.0.125' in data:
                     time.sleep(4)
                     if p.poll()!=None: raise RuntimeError('Mouse exited')
                     if attempt:
@@ -128,12 +128,43 @@ with isolated_profile() as root:
                             time.sleep(.6)
                             if page.evaluate("snapshot97()")!=before: raise RuntimeError('Classic state changed')
                             print('MOUSE99_CLASSIC_MINIMIZE_RESTORE_PASS')
+                            from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
+                            import threading
+                            class Editor(BaseHTTPRequestHandler):
+                                def do_GET(self):
+                                    self.send_response(200)
+                                    self.send_header('Content-Type','text/html; charset=utf-8')
+                                    self.end_headers()
+                                    self.wfile.write(b'<div contenteditable="true" role="textbox" style="min-height:65px"><p><br></p></div>')
+                            with ThreadingHTTPServer(('127.0.0.1',0),Editor) as server:
+                                threading.Thread(target=server.serve_forever,daemon=True).start()
+                                url='http://127.0.0.1:%d/editor'%server.server_port
+                                page.evaluate("u=>{window.events125=[];MouseNative.onInputSuggestion(v=>events125.push(v?.replacement||null));return MouseTest.openPage(u).then(t=>MouseTest.showClassic(t.id))}",url)
+                                for _ in range(60):
+                                    guest=next((q for c in browser.contexts for q in c.pages if q.url==url),None)
+                                    if guest: break
+                                    page.wait_for_timeout(150)
+                                assert guest,'Guest not found'
+                                guest.wait_for_timeout(500)
+                                guest.locator('div').first.click(timeout=5000)
+                                guest.keyboard.type('ghbdtn ',delay=110)
+                                guest.wait_for_timeout(400)
+                                guest.evaluate("""()=>{const p=document.querySelector('p');p.replaceWith(p.cloneNode(true));const t=document.querySelector('p').firstChild;getSelection().collapse(t,t.length)}""")
+                                guest.wait_for_timeout(2000)
+                                print('Correction events',page.evaluate('events125'))
+                                popup=next((q for c in browser.contexts for q in c.pages if q.url.startswith('data:text/html') and q.locator('#yes').count()),None)
+                                assert popup and page.evaluate('!!events125.at(-1)'),'No persistent correction'
+                                popup.locator('#yes').click(timeout=4000)
+                                guest.wait_for_timeout(600)
+                                assert 'привет' in guest.locator('div').first.inner_text().lower()
+                                print('PACKAGED_CORRECTION_PASS')
+                                server.shutdown()
                             with page.context.expect_page(timeout=15000) as opened:
                                 page.evaluate("MouseNative.recordScreen()")
                             rec=opened.value
                             rec.wait_for_url('**/record.html')
                             rec.wait_for_selector('#start')
-                            assert rec.evaluate("innerWidth<500 && innerHeight<360 && !document.querySelector('#display')")
+                            assert rec.evaluate("innerWidth<500 && innerHeight<=200 && Math.abs(screenX+outerWidth/2-screen.availLeft-screen.availWidth/2)<6 && Math.abs(screenY+outerHeight/2-screen.availTop-screen.availHeight/2)<6 && !document.querySelector('#display')")
                             rec.select_option('#sound','system')
                             rec.click('#start')
                             for n in range(80):
