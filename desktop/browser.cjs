@@ -43,7 +43,7 @@ function watchChatSignIn(wc,owner,win,privateMode){
    })()`);
    if(denied!==true||!live()||!wc.isFocused()||!win.isFocused())return;
    shown=true;
-   const ru=require('electron').app.getLocale().startsWith('ru');
+   const ru=require('electron').app?.getLocale?.()?.startsWith('ru')??true;
    const buttons=ru?['Другой способ входа','Остаться здесь']:['Try another method','Stay here'];
    if(!privateMode)buttons.push(ru?'Открыть ChatGPT в браузере системы':'Open ChatGPT in default browser');
    const detail=ru?'Вернитесь в ChatGPT и введите почту своего аккаунта. Если доступно, выберите пароль OpenAI или ключ доступа. Пароль от Gmail здесь вводить не нужно.':'Return to ChatGPT and enter your account email. Use an OpenAI password or passkey if offered. Do not enter your Gmail password in ChatGPT.';
