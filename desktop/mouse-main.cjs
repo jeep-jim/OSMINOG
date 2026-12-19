@@ -2,8 +2,8 @@
 const {app,BrowserWindow,ipcMain,Menu,session,nativeTheme,shell,dialog,systemPreferences}=require('electron');
 const fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('node:url');
 const isMac=process.platform==='darwin',isWindows=process.platform==='win32',isLinux=process.platform==='linux';
-// Allow Chromium to use CoreAudio Tap on supported Macs. Older systems retain ScreenCaptureKit.
-if(isMac&&Number(process.versions.chrome?.split('.')[0])<155&&Number(require('node:os').release().split('.')[0])<23){
+// Chromium 152: capture system audio through ScreenCaptureKit with screen consent.
+if(isMac&&Number(process.versions.chrome?.split('.')[0])<155){
  const flags=app.commandLine.getSwitchValue('disable-features').split(',').filter(Boolean);
  app.commandLine.appendSwitch('disable-features',[...new Set([...flags,'MacCatapLoopbackAudioForScreenShare'])].join(','));
 }

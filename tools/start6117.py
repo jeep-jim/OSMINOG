@@ -168,7 +168,7 @@ with isolated_profile() as root:
                             assert rec.evaluate("innerWidth<500 && innerHeight<=200 && Math.abs(screenX+outerWidth/2-screen.availLeft-screen.availWidth/2)<6 && Math.abs(screenY+outerHeight/2-screen.availTop-screen.availHeight/2)<6 && !document.querySelector('#display')")
                             rec.select_option('#sound','system')
                             rec.click('#start')
-                            for n in range(80):
+                            for n in range(240):
                                 rec.wait_for_timeout(150)
                                 if rec.evaluate("recorder?.state==='recording'||!working"): break
                             print("Packaged screen status",rec.locator('p').inner_text())

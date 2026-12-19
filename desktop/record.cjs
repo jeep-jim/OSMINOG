@@ -61,7 +61,7 @@ exports.open=async (owner,download)=>{
     const id=String(monitor().id);
     const permitted=process.platform!=='darwin'||require('electron').systemPreferences.getMediaAccessStatus('screen')==='granted';
     let src;
-    if(process.platform==='darwin'&&(!picker||arg!=='picker'&&(permitted||require('electron').systemPreferences.getMediaAccessStatus('screen')==='not-determined')))src={lookup:true,id};
+    if(process.platform==='darwin'&&(!picker||arg!=='picker'&&(permitted||arg==='system'&&require('electron').systemPreferences.getMediaAccessStatus('screen')==='unknown'||require('electron').systemPreferences.getMediaAccessStatus('screen')==='not-determined')))src={lookup:true,id};
     else if(!picker){
      let timer;try{
      const items=await Promise.race([list(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("Экран не отвечает")),5000)})]).catch(err=>{if(!picker)throw err;return []});

@@ -23,18 +23,18 @@ button.onclick=async()=>{
  let opened=false,error='',pending=Promise.resolve(),queued=0;
  try{
   button.textContent=msg.textContent='Подготовка записи…';
-  opened=await call('begin',retryPicker?'picker':'direct');if(!opened)throw Error('Панель записи занята. Закройте её и откройте снова.');if(cancel)return;
+  opened=await call('begin',retryPicker?'picker':sys?'system':'direct');if(!opened)throw Error('Панель записи занята. Закройте её и откройте снова.');if(cancel)return;
   button.textContent=opened==='picker'?'Выберите экран в macOS…':'Запускаю запись…';
   msg.textContent=opened==='picker'?'Вверху справа нажмите «Поделиться всем экраном». В запись попадут и уведомления.':'Ожидаю разрешения системы…';
   
   let expired=false,deadline;
-  const request=navigator.mediaDevices.getDisplayMedia({video:{cursor:'always',frameRate:{ideal:30,max:30}},audio:sys});
+  const request=navigator.mediaDevices.getDisplayMedia({video:{cursor:'always',frameRate:{ideal:30,max:30}},audio:sys,systemAudio:sys?'include':'exclude'});
   request.then(stream=>{if(expired)stream.getTracks().forEach(t=>t.stop())},()=>{});
   let desktop;
   try{
    desktop=await Promise.race([request,new Promise((_,reject)=>{deadline=setTimeout(()=>{
     expired=true;reject(Error('Экран не ответил вовремя.'))
-   },opened==='picker'?30000:15000)})]);
+   },opened==='picker'?30000:20000)})]);
   }finally{clearTimeout(deadline)}
   streams.push(desktop);retryPicker=false;
   if(!desktop.getVideoTracks().length)throw Error('macOS не передала видео. Повторите захват экрана.');
