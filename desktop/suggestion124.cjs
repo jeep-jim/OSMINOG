@@ -38,16 +38,22 @@ app.whenReady().then(async()=>{
  await wc.loadURL('http://127.0.0.1:'+server.address().port);
  app.focus({steal:true});win.show();win.focus();wc.focus();await wait(350);
  await wc.executeJavaScript('document.querySelector("input").focus()');
+ await wait(500);
+ assert.ok(await wc.executeJavaScript('document.hasFocus() && document.activeElement.tagName==="INPUT"'));
  let panel;
  for(const key of 'ghbdtn vbh'){
-  for(const type of ['keyDown','char','keyUp'])wc.sendInputEvent({type,keyCode:key});await wait(150);
+  const length=await wc.executeJavaScript('document.activeElement.value.length');
+  wc.sendInputEvent({type:'char',keyCode:key});await wait(190);
+  if(!length&&!await wc.executeJavaScript('document.activeElement.value.length')){
+   wc.sendInputEvent({type:'char',keyCode:key});await wait(200);
+  }
   if(panel)assert.ok(panel.getVisible()&&win.contentView.children.at(-1)===panel);
   if(key==='n'){await wait(550);console.log('focus',wc.isFocused(),win.isFocused(),await wc.executeJavaScript('document.querySelector("input").value'),await win.webContents.executeJavaScript('window.ui.suggestion'));panel=win.contentView.children.at(-1);assert.notEqual(panel,view,'missing native suggestion');}
  }
  await wait(1700);assert.ok(panel.getVisible());assert.ok(wc.isFocused());
  const popup=panel.webContents;
  const pt=await popup.executeJavaScript(`(()=>{const r=document.querySelector('#yes').getBoundingClientRect();return {x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2)}})()`);
- popup.focus();
+ popup.focus();await wait(250);
  for(const type of ['mouseDown','mouseUp'])popup.sendInputEvent({type,...pt,button:'left',clickCount:1});
  await wait(500);
  assert.equal(await wc.executeJavaScript('document.querySelector("input").value'),'привет мир');
