@@ -1,7 +1,7 @@
 name: Native clipboard
 on:
   push:
-    branches: [mouse/mac121]
+    branches: [mouse/cleanup122-mac]
 permissions:
   contents: read
 jobs:

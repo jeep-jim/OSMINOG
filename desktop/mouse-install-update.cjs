@@ -68,6 +68,10 @@ async function acknowledge(app,executable=process.execPath){
  const stat=await fs.lstat(r.stage).catch(()=>null);if(!stat||!stat.isDirectory()||stat.isSymbolicLink())return;
  // The previous executable remains available for recovery; no profile is touched.
  await fs.writeFile(path.join(r.stage,'READY'),app.getVersion(),{mode:0o600});await fs.unlink(receipt);
+ if(process.platform==='darwin'&&app.isPackaged&&allowedTarget(target,app.getPath('home'))){
+  setTimeout(()=>Promise.resolve().then(()=>require('./mouse-cleanup.cjs').cleanup(target,r.stage,r.version))
+   .then(n=>console.info('Mouse backups retired:',n)).catch(()=>{}),15000).unref();
+ }
 }
 // A Windows helper must run outside the application directory: an Electron
 // helper would keep Mouse Browser.exe locked while NSIS replaces it. Paths are
