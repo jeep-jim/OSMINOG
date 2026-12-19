@@ -120,7 +120,16 @@ function correctionPanel(win,choose,source){
    const yes=document.querySelector('#yes'),no=document.querySelector('#no');
    yes.textContent=en?'Apply':'Применить';no.textContent=en?'Cancel':'Отменить';
    window.choice=new Promise(resolve=>{window.endChoice=resolve;
-    yes.onpointerdown=no.onpointerdown=e=>{if(e.button===0)e.preventDefault()};
+    let pressed=null;
+    yes.onpointerdown=no.onpointerdown=e=>{
+     if(!e.isTrusted||!e.isPrimary||e.button!==0)return;
+     e.preventDefault();pressed=e.currentTarget;
+    };
+    yes.onpointercancel=no.onpointercancel=()=>{pressed=null};
+    yes.onpointerup=no.onpointerup=e=>{
+     const target=pressed;pressed=null;
+     if(e.isTrusted&&e.isPrimary&&e.button===0&&target===e.currentTarget)resolve(target===yes);
+    };
     yes.onmousedown=no.onmousedown=e=>e.preventDefault();
     yes.onclick=e=>{if(e.isTrusted)resolve(true)};no.onclick=e=>{if(e.isTrusted)resolve(false)};
     window.onkeydown=e=>{if(e.isTrusted&&e.key==='Escape')resolve(false)}
@@ -239,7 +248,10 @@ function install({win,ipcMain,trusted,getBrowser,isTransition=()=>false,platform
    const y=above>=top?above:below+height<=bottom?below:Math.max(top,Math.min(above,bottom-height));
    try{
     panel??=correctionPanel(win,(r,accept)=>{
-     if(current===r&&valid(r)&&live()&&win.isFocused())send(SUGGESTION,{decision:accept,token:r.token})
+     if(current!==r||!valid(r)||!live()||!win.isFocused()||r.resolve)return;
+     void applyDecision(accept?'accept':'reject',{token:r.token}).then(result=>{
+      if(accept&&live()&&valid(r)&&win.isFocused()&&!current)send(SUGGESTION,{nativeResult:result});
+     }).catch(()=>{if(current===r)finish(r)})
     },()=>current&&!current.resolve&&valid(current)?current.wc:null);
     await panel.show(record,{x:Math.round(x),y:Math.round(y),width,height},args.en===true);return true
    }catch(error){console.warn("Correction panel unavailable",error.name);panel?.dispose();panel=null;return false}
@@ -269,6 +281,9 @@ function install({win,ipcMain,trusted,getBrowser,isTransition=()=>false,platform
    if(check)check();else focusTarget();
    const value=await adapter.select(args.id,check?{check}:undefined);check?.();refresh();return value;
   }
+  return applyDecision(action,args);
+ }
+ async function applyDecision(action,args){
   if(!['accept','reject'].includes(action)||!plain(args)||Object.keys(args).some(key=>key!=='token')||!TOKEN.test(args.token||''))throw Error('Invalid input correction action');
   const record=current;if(!record||record.token!==args.token||record.resolve)return{ok:false,reason:'stale-target'};
   if(!valid(record)||anchored&&record.published===null){finish(record);return{ok:false,reason:'stale-target'};}
