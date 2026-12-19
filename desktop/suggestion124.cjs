@@ -17,7 +17,7 @@ app.whenReady().then(async()=>{
  const view=new WebContentsView({webPreferences:{sandbox:true,contextIsolation:true,preload:file('guest.cjs',I.bundlePagePreload(`
  const {ipcRenderer}=require('electron');
  window.addEventListener('DOMContentLoaded',()=>{
-  const controller=MouseInputCorrection.listen({document,window,anchored:true,onSuggestion:v=>ipcRenderer.send('mouse:input-correction-proposal',v),onGeometry:v=>ipcRenderer.send('mouse:input-correction-geometry',v)});
+  document.addEventListener('input',e=>console.log('event',e.inputType,e.isTrusted));const controller=MouseInputCorrection.listen({document,window,anchored:true,onSuggestion:v=>ipcRenderer.send('mouse:input-correction-proposal',v),onGeometry:v=>ipcRenderer.send('mouse:input-correction-geometry',v)});
   ipcRenderer.on('mouse:input-correction-command',(_,v)=>{
    if(v.action==='accept')ipcRenderer.send('mouse:input-correction-result',{token:v.token,requestId:v.requestId,result:controller.accept(v.token)});
    else controller.invalidate();
@@ -26,6 +26,11 @@ app.whenReady().then(async()=>{
  `))}});
  const page={id:'tab',visible:true,view,project:1},browser={project:1,tabs:new Map([['tab',page]]),mouseDesktops:{bank:{active:'room',members:{tab:'room'}}}};
  await win.loadFile(file('index.html','<button id="input-language-button"></button><button id="input-language-more"></button>'));
+ for(const w of [win.webContents,view.webContents]){
+  w.on('console-message',(_,a,b)=>console.log('fixture',a.message||b));
+  w.on('preload-error',(_,f,e)=>console.error(f,e));
+ }
+ ipcMain.on(I.PROPOSAL,(_,v)=>console.log('proposal',v?.original,v?.anchor));
  const control=I.install({win,ipcMain,trusted:e=>assert.equal(e.sender,win.webContents),getBrowser:()=>browser,adapter:{state:()=>({available:false,layouts:[]})}});
  await win.webContents.executeJavaScript(fs.readFileSync(path.join(__dirname,'mouse/input-language-ui.js'),'utf8')+'\n;window.ui=createMouseInputLanguageUI({N:window.api,model:{locale:"ru",desktopId:"room"},layout(){},status(){}});void 0');
  win.contentView.addChildView(view);view.setBounds({x:10,y:15,width:650,height:500});
@@ -35,9 +40,9 @@ app.whenReady().then(async()=>{
  await wc.executeJavaScript('document.querySelector("input").focus()');
  let panel;
  for(const key of 'ghbdtn vbh'){
-  wc.sendInputEvent({type:'char',keyCode:key});await wait(150);
+  for(const type of ['keyDown','char','keyUp'])wc.sendInputEvent({type,keyCode:key});await wait(150);
   if(panel)assert.ok(panel.getVisible()&&win.contentView.children.at(-1)===panel);
-  if(key==='n'){await wait(550);panel=win.contentView.children.at(-1);assert.notEqual(panel,view,'missing native suggestion');}
+  if(key==='n'){await wait(550);console.log('focus',wc.isFocused(),win.isFocused(),await wc.executeJavaScript('document.querySelector("input").value'),await win.webContents.executeJavaScript('window.ui.suggestion'));panel=win.contentView.children.at(-1);assert.notEqual(panel,view,'missing native suggestion');}
  }
  await wait(1700);assert.ok(panel.getVisible());assert.ok(wc.isFocused());
  const popup=panel.webContents;
