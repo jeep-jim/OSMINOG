@@ -23,9 +23,7 @@ function canonicalIcon(source,run){
  const parts=icnsParts(source),root=fs.mkdtempSync(path.join(os.tmpdir(),'mouse-native-icon-'));
  try{
   const iconset=path.join(root,'Mouse.iconset'),output=path.join(root,'Mouse.icns');fs.mkdirSync(iconset);
-  // The builder's ICNS wraps correct PNGs in small-icon/retina slots that
-  // IconServices misreads. Keep those PNG bytes exactly, and let Apple's
-  // encoder write the native container from standard iconset filenames.
+  // Render every size from the current Mouse artwork before native encoding.
   const frames=[['icp4',16,['icon_16x16']],['icp5',32,['icon_16x16@2x','icon_32x32']],
    ['icp6',64,['icon_32x32@2x']],['ic07',128,['icon_128x128']],
    ['ic08',256,['icon_128x128@2x','icon_256x256']],['ic09',512,['icon_256x256@2x','icon_512x512']],

@@ -563,3 +563,14 @@ test('synthetic input cannot reuse a chat suggestion after the text changed',()=
  current.childNodes[0].data='different';f.fire(host,'input',{isTrusted:false,inputType:'insertText'});f.frame();
  assert.equal(f.notices.at(-1),null);assert.equal(f.controller.accept(first.token).ok,false);f.controller.dispose()
 });
+
+test('Mac caret moves between equivalent paragraph and text boundaries without dismissing the proposal',()=>{
+ const {f,current,first}=anchoredParagraph();
+ f.caret(current,1);f.frame();f.frame();
+ const fresh=f.notices.at(-1);assert.ok(fresh);assert.notEqual(first.token,fresh.token);
+ assert.equal(f.notices.includes(null),false);
+ assert.equal(f.controller.accept(first.token).ok,false);
+ f.caret(current.childNodes[0],6);f.frame();f.frame();
+ assert.equal(f.notices.at(-1)?.replacement,'привет');
+ f.controller.dispose();
+});

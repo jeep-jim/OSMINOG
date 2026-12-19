@@ -40,6 +40,7 @@ jobs:
       - run: node node_modules/electron/cli.js mac-visual-native.cjs
       - name: Verify version-specific entry points and generate upgrade checks
         run: |
+          node --test mouse-input-correction.test.cjs
           node --check mouse/browser.js
           node --check mouse/home-access.js
           grep -q "editRights=.*'6.0.120'" mouse/home-access.js
@@ -93,6 +94,10 @@ jobs:
           app="$RUNNER_TEMP/Mouse Browser.app"
           codesign --verify --strict --deep "$app"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" = '6.0.120'
+          for bundle in "$app" "$app"/Contents/Frameworks/*Helper*.app; do
+            test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconFile' "$bundle/Contents/Info.plist")" = MouseSystem-v120.icns
+            cmp "$bundle/Contents/Resources/MouseSystem-v120.icns" "$app/Contents/Resources/icon.icns"
+          done
           python tools/start6117.py "$app/Contents/MacOS/Mouse Browser"
 
       - name: Verify update button and installed profile from 6.0.114

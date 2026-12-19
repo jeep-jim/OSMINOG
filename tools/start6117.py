@@ -134,7 +134,7 @@ with isolated_profile() as root:
                             rec.wait_for_url('**/record.html')
                             rec.wait_for_selector('#start')
                             assert rec.evaluate("innerWidth<500 && innerHeight<360 && !document.querySelector('#display')")
-                            rec.select_option('#sound','silent')
+                            rec.select_option('#sound','system')
                             rec.click('#start')
                             for n in range(80):
                                 rec.wait_for_timeout(150)
@@ -142,7 +142,8 @@ with isolated_profile() as root:
                             print("Packaged screen status",rec.locator('p').inner_text())
                             assert rec.evaluate("recorder?.state==='recording'")
                             rec.evaluate("""()=>{window.sample=new Promise(resolve=>recorder.addEventListener('dataavailable',e=>resolve(e.data.size),{once:true}))}""")
-                            size=rec.evaluate("sample")
+                            size=rec.evaluate("Promise.race([sample,new Promise(resolve=>setTimeout(()=>resolve(0),7000))])")
+                            assert rec.evaluate("recorder.stream.getAudioTracks().some(t=>t.readyState==='live')")
                             assert size>0
                             rec.click('#pause')
                             assert rec.evaluate("recorder.state==='paused'")
