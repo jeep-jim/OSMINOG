@@ -254,7 +254,7 @@ function install({win,ipcMain,trusted,getBrowser,isTransition=()=>false,platform
      }).catch(()=>{if(current===r)finish(r)})
     },()=>current&&!current.resolve&&valid(current)?current.wc:null);
     await panel.show(record,{x:Math.round(x),y:Math.round(y),width,height},args.en===true);return true
-   }catch(error){console.warn("Correction panel unavailable",error.name);panel?.dispose();panel=null;return false}
+   }catch(error){console.warn("Correction panel unavailable",error.name,error.code||"view");panel?.dispose();panel=null;return false}
   }
   if(action==='correction-alert'&&anchored){
    const now=Date.now();
