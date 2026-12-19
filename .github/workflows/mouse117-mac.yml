@@ -96,9 +96,9 @@ jobs:
           codesign --verify --strict --deep "$app"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" = '6.0.121'
           for bundle in "$app" "$app"/Contents/Frameworks/*Helper*.app; do
-            test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconFile' "$bundle/Contents/Info.plist")" = MouseSystem-v120.icns
+            test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconFile' "$bundle/Contents/Info.plist")" = MouseSystem-v121.icns
             echo "Checking app and helper icons: $bundle"
-            for icon in MouseSystem-v120.icns MouseSystem-v88.icns electron.icns icon.icns; do
+            for icon in MouseSystem-v121.icns MouseSystem-v120.icns MouseSystem-v88.icns electron.icns icon.icns; do
               cmp "$bundle/Contents/Resources/$icon" "$app/Contents/Resources/icon.icns"
             done
           done

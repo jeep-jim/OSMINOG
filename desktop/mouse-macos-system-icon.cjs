@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),cp=r
 
 // Use a new resource URL when upgrading a previously registered installation.
 // The bundle IDs (and hence the updater and profile) must stay unchanged.
-const ICON='MouseSystem-v120.icns';
+const ICON='MouseSystem-v121.icns';
 const APP_ID='com.osminog.desktop.preview';
 const HELPERS=[['Mouse Browser Helper.app','.helper'],['Mouse Browser Helper (Renderer).app','.helper.Renderer'],['Mouse Browser Helper (GPU).app','.helper.GPU'],['Mouse Browser Helper (Plugin).app','.helper.Plugin']];
 
@@ -52,7 +52,7 @@ function brandMacSystemIcon(context,{run=cp.execFileSync}={}){
   for(const key of ['CFBundleIconName','CFBundleIcons'])if(Object.hasOwn(values,key))run('/usr/bin/plutil',['-remove',key,info]);
   const destination=path.join(bundle,'Contents','Resources');fs.mkdirSync(destination,{recursive:true});
   // Keep the conventional fallback identical even in the nested apps.
-  for(const name of [ICON,'icon.icns','MouseSystem-v88.icns','electron.icns'])fs.writeFileSync(path.join(destination,name),source,{mode:0o644});
+  for(const name of [ICON,'MouseSystem-v120.icns','icon.icns','MouseSystem-v88.icns','electron.icns'])fs.writeFileSync(path.join(destination,name),source,{mode:0o644});
   run('/usr/bin/plutil',[Object.hasOwn(values,'CFBundleIconFile')?'-replace':'-insert','CFBundleIconFile','-string',ICON,info]);
  }
 }
