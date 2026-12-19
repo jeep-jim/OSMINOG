@@ -4,7 +4,7 @@ const {randomUUID}=require('node:crypto');
 const {homeShellGuard}=require('./mouse-home-native-guard.cjs');
 const PROVIDERS={chatgpt:'https://chatgpt.com/',claude:'https://claude.ai/',gemini:'https://gemini.google.com/',deepseek:'https://chat.deepseek.com/'};
 // Google may decline embedded sign-in. Never forward an OAuth URL or session.
-function watchChatSignIn(wc,owner,win,privateMode){
+function watchChatSignIn(wc,owner,win,privateMode,locale="ru"){
  const login='https://chatgpt.com/auth/login';
  const origin=url=>{try{return new URL(url).origin}catch{return ''}};
  const google='https://accounts.google.com';
@@ -43,7 +43,7 @@ function watchChatSignIn(wc,owner,win,privateMode){
    })()`);
    if(denied!==true||!live()||!wc.isFocused()||!win.isFocused())return;
    shown=true;
-   const ru=require('electron').app?.getLocale?.()?.startsWith('ru')??true;
+   const ru=locale.startsWith('ru');
    const buttons=ru?['Другой способ входа','Остаться здесь']:['Try another method','Stay here'];
    if(!privateMode)buttons.push(ru?'Открыть ChatGPT в браузере системы':'Open ChatGPT in default browser');
    const detail=ru?'Вернитесь в ChatGPT и введите почту своего аккаунта. Если доступно, выберите пароль OpenAI или ключ доступа. Пароль от Gmail здесь вводить не нужно.':'Return to ChatGPT and enter your account email. Use an OpenAI password or passkey if offered. Do not enter your Gmail password in ChatGPT.';
@@ -177,7 +177,7 @@ class BrowserWorkspace{
   const colorOwner=()=>!this.disposed&&!wc.isDestroyed()&&this.tabs.get(t.id)===t;
   const colorDocument=()=>colorOwner()&&!t.siteColorPending&&!!siteOrigin(t.siteColorDocument)&&siteOrigin(wc.getURL())===siteOrigin(t.siteColorDocument);
   view.setBorderRadius?.(0);view.setBounds({x:0,y:0,width:1000,height:800});view.setVisible(false);this.win.contentView.addChildView(view);
-  if(process.platform==='win32'&&!managedExtension)watchChatSignIn(wc,()=>!this.disposed&&t.project===this.project&&t.visible&&(this.tabs.get(t.id)===t||this.ai===t),this.win,this.privateMode);
+  if(process.platform==='win32'&&!managedExtension)watchChatSignIn(wc,()=>!this.disposed&&t.project===this.project&&t.visible&&(this.tabs.get(t.id)===t||this.ai===t),this.win,this.privateMode,require('electron').app.getLocale());
   wc.setWindowOpenHandler(({url:next})=>{if(managedExtension)return{action:'deny'};try{if(t.project===this.project){const url=address(next);if(this.mouseOpenFrom&&require('./mouse-page-interactions.cjs').createPageInteractionTools().sameSite(url,wc.getURL()||t.url)){void wc.loadURL(url).catch(error=>{if(!wc.isDestroyed()){t.error=error.message;this.pageStateChanged(t);}});}else if(this.mouseOpenFrom)this.mouseOpenFrom(t,url);else this.open({url,lane:t.provider?'side':t.lane});}}catch{}return{action:'deny'}});
   wc.on('will-navigate',(e,next)=>{if(managedExtension){e.preventDefault();return;}try{const url=address(next);if(t.project===this.project&&this.mousePreviewNavigation?.(t,url)){e.preventDefault();this.mouseOpenFrom(t,url);}}catch{e.preventDefault()}});
   wc.on('did-start-navigation',(_e,_url,inPlace,isMainFrame)=>{if(isMainFrame){t.navigationEpoch=(t.navigationEpoch||0)+1;if(!inPlace){t.siteColorEpoch++;t.siteColorPending=true;t.siteColorDocument='';t.siteThemeColor='';if(colorOwner())this.pageStateChanged(t);}if(this.pointerTarget?.id===t.id)this.pointerTarget=null}});
