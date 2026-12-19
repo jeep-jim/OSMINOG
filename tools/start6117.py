@@ -195,7 +195,10 @@ with isolated_profile() as root:
                                 rec.click('#start')
                             player=playing.value
                             player.wait_for_url('**/record-player.html')
-                            player.wait_for_function("document.querySelector('video')?.currentTime>0.15 && document.querySelector('video').videoWidth>0",timeout=15000)
+                            for _ in range(150):
+                                if player.evaluate("document.querySelector('video')?.currentTime>0.15 && document.querySelector('video').videoWidth>0"): break
+                                player.wait_for_timeout(100)
+                            else: raise RuntimeError('WebM playback failed: '+str(player.evaluate("document.querySelector('video')?.error?.message")))
                             print("WEBM_PLAYBACK_PASS",player.evaluate("document.querySelector('video').videoWidth"))
 
                     print('startup pass',attempt)
