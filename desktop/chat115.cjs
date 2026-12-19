@@ -29,15 +29,17 @@ app.whenReady().then(async()=>{
  for(const ch of line){await wc.insertText(ch);await wait(35)}
  await wait(400);
  const run=s=>shell.executeJavaScript(s);
- const visible=()=>run("!!ui.bounds()?.width && !document.querySelector('#input-correction-bubble').hidden");
+ const popup=()=>win.contentView.children.find(v=>v!==view);
+ const visible=()=>popup()?.getVisible()===true&&win.contentView.children.at(-1)===popup();
  await until(visible);
- assert.equal(await run("document.querySelector('#input-correction-bubble blockquote').textContent"),C.convert(line,'en','ru'));
+ assert.equal(await popup().webContents.executeJavaScript("document.querySelector('p').textContent"),C.convert(line,'en','ru'));
  assert(wc.isFocused());await wc.insertText(' ');await wait(140);assert(await visible());
  await wc.executeJavaScript("document.activeElement.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertText'}))");
  win.contentView.addChildView(view);
  for(let i=0;i<20;i++){await wait(100);assert(wc.isFocused());assert(await visible())}
- const {x,y}=await run("(()=>{const r=document.querySelector('[data-input-correction=accept]').getBoundingClientRect();return {x:Math.round(r.x+15),y:Math.round(r.y+10)}})()");
- for(const type of ['mouseDown','mouseUp'])shell.sendInputEvent({type,x,y,button:'left',clickCount:1});
+ const {x,y}=await popup().webContents.executeJavaScript("(()=>{const r=document.querySelector('#yes').getBoundingClientRect();return {x:Math.round(r.x+15),y:Math.round(r.y+10)}})()");
+ const native=popup().webContents;native.focus();await wait(200);
+ for(const type of ['mouseDown','mouseUp'])native.sendInputEvent({type,x,y,button:'left',clickCount:1});
  await until(async()=>!await visible());
  await until(async()=> (await wc.executeJavaScript("document.querySelector('div').innerText")).includes('вот же'));
  console.log('Native layout preview, focus, live typing and apply verified');service.dispose();app.exit()

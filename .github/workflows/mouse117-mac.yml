@@ -28,6 +28,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
       # Test revision 04d19f4
       # Test revision c7d07e7
+      # Test revision 1f68c33
       - run: node node_modules/electron/cli.js suggestion124.cjs
       - run: node --test mouse-retire.test.cjs personal.test.cjs
       - run: node --test pdf-opening.test.cjs pdf103.test.cjs pdf-inline.test.cjs mouse-document-pdf-text.test.cjs mouse-input-correction.test.cjs mouse-input-language.test.cjs mouse-global-capture.test.cjs mac-visual.test.cjs mouse-devtools.test.cjs mouse-room-tabs.test.cjs rooms98.test.cjs mouse-home-access.test.cjs mouse-home-controls.test.cjs

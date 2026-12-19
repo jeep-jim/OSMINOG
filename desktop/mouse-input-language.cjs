@@ -79,7 +79,7 @@ function proposal(value,convert,{anchored=false}={}){
 // sandboxed sibling, without moving or resizing the focused page.
 function correctionPanel(win,choose){
  const {WebContentsView}=require('electron');
- const view=new WebContentsView({webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false,partition:'mouse-layout-preview'}});
+ const view=new WebContentsView({webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false,backgroundThrottling:false,partition:'mouse-layout-preview'}});
  const wc=view.webContents,root=win.contentView;
  view.setVisible(false);view.setBackgroundColor('#00000000');
  wc.setWindowOpenHandler(()=>({action:'deny'}));
@@ -231,7 +231,7 @@ function install({win,ipcMain,trusted,getBrowser,isTransition=()=>false,platform
      if(current===r&&valid(r)&&live()&&win.isFocused())send(SUGGESTION,{decision:accept,token:r.token})
     });
     await panel.show(record,{x:Math.round(x),y:Math.round(y),width,height},args.en===true);return true
-   }catch{panel?.dispose();panel=null;return false}
+   }catch(error){console.warn("Correction panel unavailable",error.name);panel?.dispose();panel=null;return false}
   }
   if(action==='correction-alert'&&anchored){
    const now=Date.now();
