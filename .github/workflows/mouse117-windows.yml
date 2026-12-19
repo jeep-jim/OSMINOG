@@ -1,7 +1,7 @@
-name: Mouse Office 6.0.121 windows package checks
+name: Mouse Office 6.0.123 windows package checks
 on:
   push:
-    branches: [mouse/signin121-win]
+    branches: [mouse/retire123-win]
 permissions:
   contents: read
 jobs:
@@ -24,7 +24,7 @@ jobs:
         with: {node-version: '22'}
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
-      - run: node --test personal.test.cjs chat-login.test.cjs
+      - run: node --test mouse-retire.test.cjs personal.test.cjs chat-login.test.cjs
       - name: Restore platform components pinned to published Windows 90
         uses: actions/checkout@v4
         with:
@@ -59,7 +59,7 @@ jobs:
       - name: Build installers
         run: |
           npx --no-install electron-builder --config mouse6117-desktop.cjs --win nsis --x64 --publish never
-          sha256sum dist-mouse-windows/Mouse-Browser-6.0.121-*
+          sha256sum dist-mouse-windows/Mouse-Browser-6.0.123-*
       - run: python -m pip install playwright==1.56.0
       - run: python -m playwright install chromium --only-shell
       - run: python ../pdf109-ui.py
@@ -80,7 +80,7 @@ jobs:
         run: python start6117.py "dist-mouse-windows/win-unpacked/Mouse Browser.exe"
       - uses: actions/upload-artifact@v4
         with:
-          name: mouse121-windows-x64
+          name: mouse123-windows-x64
           if-no-files-found: error
           path: |
-            desktop/dist-mouse-windows/Mouse-Browser-6.0.121-Windows-x64.exe
+            desktop/dist-mouse-windows/Mouse-Browser-6.0.123-Windows-x64.exe
