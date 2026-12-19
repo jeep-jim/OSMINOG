@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),cp=r
 
 // Use a new resource URL when upgrading a previously registered installation.
 // The bundle IDs (and hence the updater and profile) must stay unchanged.
-const ICON='MouseSystem-v88.icns';
+const ICON='MouseSystem-v120.icns';
 const APP_ID='com.osminog.desktop.preview';
 const HELPERS=[['Mouse Browser Helper.app','.helper'],['Mouse Browser Helper (Renderer).app','.helper.Renderer'],['Mouse Browser Helper (GPU).app','.helper.GPU'],['Mouse Browser Helper (Plugin).app','.helper.Plugin']];
 
@@ -31,7 +31,7 @@ function canonicalIcon(source,run){
    ['ic08',256,['icon_128x128@2x','icon_256x256']],['ic09',512,['icon_256x256@2x','icon_512x512']],
    ['ic10',1024,['icon_512x512@2x']]];
   for(const [type,size,names] of frames){
-   const png=parts.get(type);
+   const png=require('./mouse-icon.cjs').png(size,{app:true,dark:false});
    if(!png||png.length<33||!png.subarray(0,8).equals(Buffer.from('89504e470d0a1a0a','hex'))||png.toString('ascii',12,16)!=='IHDR'||png.readUInt32BE(8)!==13||png.readUInt32BE(16)!==size||png.readUInt32BE(20)!==size)throw Error('Approved Mouse PNG frame is missing or invalid: '+type);
    for(const name of names)fs.writeFileSync(path.join(iconset,name+'.png'),png);
   }
@@ -49,6 +49,7 @@ function brandMacSystemIcon(context,{run=cp.execFileSync}={}){
  for(const [bundle,id] of [[application,APP_ID],...HELPERS.map(([name,suffix])=>[path.join(application,'Contents','Frameworks',name),APP_ID+suffix])]){
   const info=path.join(bundle,'Contents','Info.plist'),values=JSON.parse(run('/usr/bin/plutil',['-convert','json','-o','-',info],{encoding:'utf8'}));
   if(values.CFBundleIdentifier!==id)throw Error('Unexpected Mouse bundle identity: '+path.basename(bundle));
+  for(const key of ['CFBundleIconName','CFBundleIcons'])if(Object.hasOwn(values,key))run('/usr/bin/plutil',['-remove',key,info]);
   const destination=path.join(bundle,'Contents','Resources');fs.mkdirSync(destination,{recursive:true});
   // Keep the conventional fallback identical even in the nested apps.
   for(const name of [ICON,'icon.icns'])fs.writeFileSync(path.join(destination,name),source,{mode:0o644});

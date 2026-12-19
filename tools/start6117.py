@@ -51,7 +51,7 @@ with isolated_profile() as root:
                             welcome.locator('[data-ob="dismiss"]').click(timeout=15000,no_wait_after=True)
                             print('Clean onboarding completed')
                             break
-                        if log.exists() and 'MOUSE_READY 6.0.119' in log.read_text(errors='replace'): break
+                        if log.exists() and 'MOUSE_READY 6.0.120' in log.read_text(errors='replace'): break
                         time.sleep(1)
                     else: raise RuntimeError('No welcome page in isolated Mouse fixture '+str([p.url.split('/')[-1] for p in pages])+' '+(log.read_text(errors='replace')[-900:] if log.exists() else 'no log'))
             for _ in range(120):
@@ -59,7 +59,7 @@ with isolated_profile() as root:
                 data=log.read_text(errors='replace') if log.exists() else ''
                 if any(x in data for x in ('STARTUP_FAILED','PRELOAD_ERROR','Uncaught Exception')):
                     raise RuntimeError('Startup error: '+data[-1600:])
-                if 'MOUSE_READY 6.0.119' in data:
+                if 'MOUSE_READY 6.0.120' in data:
                     time.sleep(4)
                     if p.poll()!=None: raise RuntimeError('Mouse exited')
                     if attempt:
@@ -128,6 +128,30 @@ with isolated_profile() as root:
                             time.sleep(.6)
                             if page.evaluate("snapshot97()")!=before: raise RuntimeError('Classic state changed')
                             print('MOUSE99_CLASSIC_MINIMIZE_RESTORE_PASS')
+                            with page.context.expect_page(timeout=15000) as opened:
+                                page.evaluate("MouseNative.recordScreen()")
+                            rec=opened.value
+                            rec.wait_for_url('**/record.html')
+                            rec.wait_for_selector('#start')
+                            assert rec.evaluate("innerWidth<500 && innerHeight<360 && !document.querySelector('#display')")
+                            rec.select_option('#sound','silent')
+                            rec.click('#start')
+                            for n in range(80):
+                                rec.wait_for_timeout(150)
+                                if rec.evaluate("recorder?.state==='recording'||!working"): break
+                            print("Packaged screen status",rec.locator('p').inner_text())
+                            assert rec.evaluate("recorder?.state==='recording'")
+                            rec.evaluate("""()=>{window.sample=new Promise(resolve=>recorder.addEventListener('dataavailable',e=>resolve(e.data.size),{once:true}))}""")
+                            size=rec.evaluate("sample")
+                            assert size>0
+                            rec.click('#pause')
+                            assert rec.evaluate("recorder.state==='paused'")
+                            rec.click('#pause')
+                            assert rec.evaluate("recorder.state==='recording'")
+                            print('PACKAGED_CAPTURE_PASS',size,rec.evaluate('innerWidth'),rec.evaluate('innerHeight'))
+                            rec.evaluate("()=>{button.click()}")
+                            rec.wait_for_timeout(500)
+
                     print('startup pass',attempt)
                     break
                 time.sleep(1)

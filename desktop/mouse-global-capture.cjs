@@ -137,7 +137,7 @@ class GlobalCapture {
  async request(choose=false,nativeRequest=null){
   this.requests++;
   if(this.editor&&!this.editor.isDestroyed()){this.editor.show();this.editor.focus();return;}
-  if(this.busy)return;this.busy=true;this.configureNativeBusy();const session=++this.sessionSerial;this.captureSession(true,session);
+  if(this.busy)return;this.busy=true;clearTimeout(this.delayedMenu);this.configureNativeBusy();const session=++this.sessionSerial;this.captureSession(true,session);
   let nativeMenuSource=null,nativeMenuAppeared=false;
   try{
    // Select the display containing the pointer BEFORE any Mouse window moves focus.

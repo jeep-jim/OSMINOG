@@ -197,7 +197,7 @@ function createMouseInputCorrectionTools(){
   }
   function reconciled(item,snapshot){
    const before=item.snapshot;
-   return before.kind==='editable'&&snapshot?.kind==='editable'&&before.segment!==snapshot.segment&&before.text===snapshot.text&&before.start===before.end&&snapshot.start===before.start&&snapshot.end===before.end&&sameEditSlot(before,snapshot);
+   return before.kind==='editable'&&snapshot?.kind==='editable'&&(before.segment!==snapshot.segment||before.anchorNode!==snapshot.anchorNode||before.focusNode!==snapshot.focusNode)&&before.text===snapshot.text&&before.start===before.end&&snapshot.start===before.start&&snapshot.end===before.end&&sameEditSlot(before,snapshot);
   }
   function reconcile(item){
    if(!anchored||inputFrame!=null||typeof win.requestAnimationFrame!=='function'||!reconciled(item,read(item.target)))return false;

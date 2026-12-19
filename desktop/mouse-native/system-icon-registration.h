@@ -3,7 +3,7 @@
 #include <string>
 
 namespace mouse_system_icon {
-static NSString* const iconName=@"MouseSystem-v88.icns";
+static NSString* const iconName=@"MouseSystem-v120.icns";
 static NSString* const applicationId=@"com.osminog.desktop.preview";
 struct Work {
  napi_async_work work=nullptr;
@@ -65,6 +65,7 @@ static void execute(napi_env,void* pointer){
   data->attempted=true;
   data->status=LSRegisterURL((__bridge CFURLRef)url,true);
   data->bundleSelection=selection(url);
+  dispatch_async(dispatch_get_main_queue(),^{[[NSWorkspace sharedWorkspace] noteFileSystemChanged:url.path];});
  }@catch(NSException* exception){(void)exception;data->status=kLSUnknownErr;}}
 }
 static void complete(napi_env env,napi_status status,void* pointer){

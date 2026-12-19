@@ -125,7 +125,7 @@ function correctionPanel(win,choose){
  function above(owner){
   if(wc.isDestroyed()||!view.getVisible()||win.isDestroyed())return;
   const children=root.children,index=children.indexOf(view);
-  if(index>=0&&children.indexOf(owner)>index)root.addChildView(view,children.indexOf(owner))
+  if(index>=0&&children.indexOf(owner)>index)root.addChildView(view)
  }
  return {show,hide,above,dispose(){hide();if(!wc.isDestroyed())wc.close()}};
 }
@@ -195,7 +195,7 @@ function install({win,ipcMain,trusted,getBrowser,isTransition=()=>false,platform
   const clean=proposal(value,convert,{anchored});if(!clean||used.has(clean.token)||anchored&&source.wc.isFocused()!==true)return;
   finish(current,{ok:false,reason:'stale-target'},false);used.add(clean.token);if(used.size>512)used.delete(used.values().next().value);
   const record={...source,...clean,listeners:[],resolve:null,timer:null,requestId:''};current=record;lastTarget={...source,kind:'page'};
-  const cancel=()=>finish(record);for(const name of ['destroyed','render-process-gone','did-start-navigation']){record.wc.on(name,cancel);record.listeners.push([name,cancel]);}
+  const cancel=(_event,_url,inPlace,mainFrame)=>{if(anchored&&(inPlace===true||mainFrame===false||_url?.isMainFrame===false||_url?.isSameDocument===true))return;finish(record)};for(const name of ['destroyed','render-process-gone','did-start-navigation']){record.wc.on(name,cancel);record.listeners.push([name,cancel]);}
   if(anchored){record.published='';publish(record);if(current===record){record.geometryTimer=setRepeat(()=>publish(record),100);record.geometryTimer?.unref?.();}}
   else send(SUGGESTION,{...clean,source:'page'});
  }
