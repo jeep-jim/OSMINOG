@@ -51,7 +51,7 @@ with isolated_profile() as root:
                             welcome.locator('[data-ob="dismiss"]').click(timeout=15000,no_wait_after=True)
                             print('Clean onboarding completed')
                             break
-                        if log.exists() and 'MOUSE_READY 6.0.120' in log.read_text(errors='replace'): break
+                        if log.exists() and 'MOUSE_READY 6.0.121' in log.read_text(errors='replace'): break
                         time.sleep(1)
                     else: raise RuntimeError('No welcome page in isolated Mouse fixture '+str([p.url.split('/')[-1] for p in pages])+' '+(log.read_text(errors='replace')[-900:] if log.exists() else 'no log'))
             for _ in range(120):
@@ -59,7 +59,7 @@ with isolated_profile() as root:
                 data=log.read_text(errors='replace') if log.exists() else ''
                 if any(x in data for x in ('STARTUP_FAILED','PRELOAD_ERROR','Uncaught Exception')):
                     raise RuntimeError('Startup error: '+data[-1600:])
-                if 'MOUSE_READY 6.0.120' in data:
+                if 'MOUSE_READY 6.0.121' in data:
                     time.sleep(4)
                     if p.poll()!=None: raise RuntimeError('Mouse exited')
                     if attempt:
@@ -141,10 +141,10 @@ with isolated_profile() as root:
                                 if rec.evaluate("recorder?.state==='recording'||!working"): break
                             print("Packaged screen status",rec.locator('p').inner_text())
                             assert rec.evaluate("recorder?.state==='recording'")
-                            rec.evaluate("""()=>{window.sample=new Promise(resolve=>recorder.addEventListener('dataavailable',e=>resolve(e.data.size),{once:true}))}""")
+                            rec.evaluate("""()=>{window.sample=new Promise(resolve=>recorder.addEventListener('dataavailable',function chunk(e){window.bytes=(window.bytes||0)+e.data.size;if(bytes>4096){recorder.removeEventListener('dataavailable',chunk);resolve(bytes)}}))}""")
                             size=rec.evaluate("Promise.race([sample,new Promise(resolve=>setTimeout(()=>resolve(0),7000))])")
                             assert rec.evaluate("recorder.stream.getAudioTracks().some(t=>t.readyState==='live')")
-                            assert size>0
+                            assert size>4096
                             rec.click('#pause')
                             assert rec.evaluate("recorder.state==='paused'")
                             rec.click('#pause')

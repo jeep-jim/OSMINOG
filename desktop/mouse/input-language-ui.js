@@ -79,16 +79,6 @@ globalThis.createMouseInputLanguageUI=({N,model:m,layout,status,beforeOpen})=>{
    return
   }
   if(!value){if(proposal?.source===source){lastOwner='';proposal=null;renderProposal();}return;}if(!value.token||typeof value.replacement!=='string'||typeof value.original!=='string'||anchored&&source==='page'&&value.desktopId&&value.desktopId!==m.desktopId)return;proposal={...value,source,...(anchored&&source==='shell'?{anchor:shellAnchor(value.anchor)}:{})};closeMenu();
-  if(anchored&&source==='page'){
-   const requested=proposal;
-   if(!bubble.hidden){bubble.hidden=true;layout()}
-   void N.inputLanguage('present-correction',{token:value.token,en:en()}).then(shown=>{
-    if(proposal!==requested)return;
-    if(!shown)renderProposal();
-    if(shown||!bubble.hidden)alertOnce(requested)
-   }).catch(()=>{if(proposal===requested)renderProposal()});
-   return
-  }
   renderProposal();if(anchored&&proposal&&!bubble.hidden)alertOnce(proposal);
  }
  const shell=globalThis.MouseInputCorrection?.listen({document,window,anchored,suspended:()=>!enabled||globalThis.MouseCapturePriority?.active()===true,onSuggestion:value=>suggest('shell',value),onGeometry:value=>{if(proposal?.source==='shell'&&proposal.token===value.token){proposal.anchor=shellAnchor(value.anchor);position();layout();}}});

@@ -52,7 +52,7 @@ function brandMacSystemIcon(context,{run=cp.execFileSync}={}){
   for(const key of ['CFBundleIconName','CFBundleIcons'])if(Object.hasOwn(values,key))run('/usr/bin/plutil',['-remove',key,info]);
   const destination=path.join(bundle,'Contents','Resources');fs.mkdirSync(destination,{recursive:true});
   // Keep the conventional fallback identical even in the nested apps.
-  for(const name of [ICON,'icon.icns'])fs.writeFileSync(path.join(destination,name),source,{mode:0o644});
+  for(const name of [ICON,'icon.icns','MouseSystem-v88.icns','electron.icns'])fs.writeFileSync(path.join(destination,name),source,{mode:0o644});
   run('/usr/bin/plutil',[Object.hasOwn(values,'CFBundleIconFile')?'-replace':'-insert','CFBundleIconFile','-string',ICON,info]);
  }
 }

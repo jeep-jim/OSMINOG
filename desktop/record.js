@@ -1,6 +1,7 @@
 'use strict';
 const {call,onAction}=window.capture;
 const button=document.querySelector('#start'),pause=document.querySelector('#pause'),sound=document.querySelector('#sound'),msg=document.querySelector('p');
+let retryPicker=false;
 let recorder,streams=[],ctx,timer,cancel=false,working=false;
 function stop(){
  cancel=true;
@@ -22,11 +23,19 @@ button.onclick=async()=>{
  let opened=false,error='',pending=Promise.resolve(),queued=0;
  try{
   msg.textContent='Подготовка записи…';
-  opened=await call('begin');if(!opened||cancel)return;
+  opened=await call('begin',retryPicker?'picker':'direct');if(!opened||cancel)return;
   msg.textContent='Ожидаю разрешения системы…';
   
-  const desktop=await navigator.mediaDevices.getDisplayMedia({video:{cursor:'always',frameRate:{ideal:30,max:30}},audio:sys});
-  streams.push(desktop);
+  let expired=false,deadline;
+  const request=navigator.mediaDevices.getDisplayMedia({video:{cursor:'always',frameRate:{ideal:30,max:30}},audio:sys});
+  request.then(stream=>{if(expired)stream.getTracks().forEach(t=>t.stop())},()=>{});
+  let desktop;
+  try{
+   desktop=await Promise.race([request,new Promise((_,reject)=>{deadline=setTimeout(()=>{
+    expired=true;reject(Error('Экран не ответил вовремя.'))
+   },opened==='picker'?90000:15000)})]);
+  }finally{clearTimeout(deadline)}
+  streams.push(desktop);retryPicker=false;
   if(sys&&!desktop.getAudioTracks().length)throw Error('Система не предоставила звук экрана. Проверьте разрешения или выберите другой режим.');
   if(mic)streams.push(await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true},video:false}));
   if(cancel)return;
@@ -60,14 +69,15 @@ button.onclick=async()=>{
   tick();timer=setInterval(tick,1000);
   await done;await pending;
  }catch(e){
-  error=e.name==='NotAllowedError'?'Запись не разрешена. Проверьте доступ к экрану и звуку. После изменения прав полностью перезапустите Mouse.':e.message;
+  if(!streams.length&&await call('pickerSupported').catch(()=>false))retryPicker=true;
+  error=retryPicker?'Захват не начался. Нажмите кнопку ещё раз и выберите экран в окне macOS.':e.name==='NotAllowedError'?'Запись не разрешена. Проверьте доступ к экрану и звуку. После изменения прав полностью перезапустите Mouse.':e.message;
  }finally{
   pause.hidden=true;clearInterval(timer);for(const s of streams)for(const t of s.getTracks()){t.onended=null;t.stop()}
   streams=[];if(ctx)await ctx.close().catch(()=>{});ctx=null;recorder=null;
   let path='';
   if(opened)try{path=await call('end')}catch{error='Не удалось завершить сохранение.'}
   msg.textContent=error||(path?'Сохранено · '+path:'Запись отменена');
-  document.body.classList.remove('recording');working=false;button.disabled=sound.disabled=false;button.className='';button.textContent='Начать запись';
+  document.body.classList.remove('recording');working=false;button.disabled=sound.disabled=false;button.className='';button.textContent=retryPicker?'Выбрать экран через macOS':'Начать запись';
  }
 };
 

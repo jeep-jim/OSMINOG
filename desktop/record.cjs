@@ -48,21 +48,24 @@ exports.open=async (owner,download)=>{
  }
  ipcMain.handle(channel,async(e,op,arg)=>{
   if(!local(e.senderFrame))throw Error('Access denied');
+  if(op==='pickerSupported')return picker;
   if(op==='begin'&&!busy&&!choosing){
    choosing=true;
    try{
     const id=String(monitor().id);
     const permitted=process.platform!=='darwin'||require('electron').systemPreferences.getMediaAccessStatus('screen')==='granted';
     let src;
-    if(permitted||!picker){
-     const items=await list().catch(err=>{if(!picker)throw err;return []});
+    if(!picker||(permitted&&arg!=='picker')){
+     let timer;try{
+     const items=await Promise.race([list(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("Экран не отвечает")),5000)})]).catch(err=>{if(!picker)throw err;return []});
      src=items.find(s=>String(s.display_id)===id)||(items.length===1?items[0]:null);
+     }finally{clearTimeout(timer)}
     }
     const system=!src&&picker;
     if(!system&&!src)throw Error('Нет доступа к экрану. Разрешите запись экрана для Mouse и полностью перезапустите приложение.');
     setSource(system);
     file=path.join(app.getPath('temp'),'Mouse-'+require('node:crypto').randomUUID()+'.webm');
-    handle=await fs.open(file,'wx',0o600);displayId=src?.display_id;screen=src;busy=true;return true;
+    handle=await fs.open(file,'wx',0o600);displayId=src?.display_id;screen=src;busy=true;return system?"picker":"direct";
    }finally{choosing=false}
   }
   if(!busy)throw Error('No recording');
