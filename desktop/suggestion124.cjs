@@ -48,7 +48,7 @@ app.whenReady().then(async()=>{
    wc.sendInputEvent({type:'char',keyCode:key});await wait(200);
   }
   if(panel)assert.ok(panel.getVisible()&&win.contentView.children.at(-1)===panel);
-  if(key==='n'){for(let n=0;n<60&&win.contentView.children.at(-1)===view;n++)await wait(75);console.log('focus',wc.isFocused(),win.isFocused(),await wc.executeJavaScript('document.querySelector("input").value'),await win.webContents.executeJavaScript('window.ui.suggestion'));panel=win.contentView.children.at(-1);assert.notEqual(panel,view,'missing native suggestion');}
+  if(key==='n'){for(let n=0;n<60&&(win.contentView.children.at(-1)===view||!win.contentView.children.at(-1).getVisible());n++)await wait(75);console.log('focus',wc.isFocused(),win.isFocused(),await wc.executeJavaScript('document.querySelector("input").value'),await win.webContents.executeJavaScript('window.ui.suggestion'));panel=win.contentView.children.at(-1);assert.notEqual(panel,view,'missing native suggestion');assert.ok(panel.getVisible());}
  }
  await wait(1700);assert.ok(panel.getVisible());assert.ok(wc.isFocused());
  const popup=panel.webContents;

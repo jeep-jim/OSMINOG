@@ -87,6 +87,7 @@ function correctionPanel(win,choose){
  const html=`<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
  <style>*{box-sizing:border-box}body{margin:0;background:#422f61;color:white;font:13px system-ui;padding:11px 14px;height:100vh;display:flex;flex-direction:column;gap:7px}strong{font-size:12px}p{background:#ffffff19;overflow:auto;overflow-wrap:anywhere;white-space:pre-wrap;flex:1;margin:0;padding:6px 9px;border-radius:7px}footer{display:flex;gap:7px;justify-content:end}button{border:0;background:#695680;color:white;font:600 12px system-ui;border-radius:7px;padding:6px 12px;cursor:pointer}#yes{background:#a5ebc4;color:#103321}button:hover{filter:brightness(1.12)}@media(max-height:105px){strong{display:none}body{padding:4px;gap:3px}}@media(max-width:220px){button{padding:5px 3px;font-size:10px}footer{justify-content:center}}</style>
  <strong></strong><p dir="auto"></p><footer><button id="no"></button><button id="yes"></button></footer>`;
+ root.addChildView(view);
  const ready=wc.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent(html));
  let version=0;
  function hide(){
@@ -99,6 +100,8 @@ function correctionPanel(win,choose){
  }
  async function show(record,bounds,en){
   const ticket=++version;
+  if(!root.children.includes(view))root.addChildView(view);
+  view.setBounds(bounds);
   await ready;
   if(ticket!==version||wc.isDestroyed()||win.isDestroyed())return;
   const payload=JSON.stringify([record.replacement,en,record.to]);
@@ -115,8 +118,7 @@ function correctionPanel(win,choose){
    })
   })()`);
   if(ticket!==version||wc.isDestroyed()||win.isDestroyed())return;
-  const old=view.getBounds();
-  if(!view.getVisible()||Object.keys(bounds).some(k=>bounds[k]!==old[k]))view.setBounds(bounds);
+
   if(!view.getVisible())view.setBorderRadius?.(12);
   if(root.children.at(-1)!==view)root.addChildView(view);
   if(!view.getVisible())view.setVisible(true);
