@@ -49,4 +49,4 @@ Flash: encrypted signaling/STUN/direct RTC без TURN/file relay; 100000000000B
 
 Mac ad-hoc без Developer ID/notarization/Touch ID entitlement. Защита ОС/sandbox обязательна. VIDAA-сайт/Store/CSP не возвращать. TV APK Android/Google TV; DLNA поддерживаемые прямые media URL. Hisense физ. не проверен. История/FAILURE в Git/задачах.
 
-[Сайт: Mac124/Win/Linux123 GET/SHA PASS; независимая сверка открыта](docs/website/2026-11-22-mouse-black-launch.md).
+[Сайт: Mac125/Win/Linux123 GET/SHA PASS; Mac126 pending; сверка открыта](docs/website/2026-11-22-mouse-black-launch.md).
