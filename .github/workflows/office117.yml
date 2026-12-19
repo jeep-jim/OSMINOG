@@ -1,7 +1,7 @@
 name: Mouse Office compatibility
 on:
   push:
-    branches: [mouse/cleanup122-mac]
+    branches: [mouse/retire123-mac]
 permissions:
   contents: read
 jobs:
