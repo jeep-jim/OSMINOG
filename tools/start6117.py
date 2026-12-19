@@ -190,8 +190,13 @@ with isolated_profile() as root:
                             rec.click('#pause')
                             assert rec.evaluate("recorder.state==='recording'")
                             print('PACKAGED_CAPTURE_PASS',size,rec.evaluate('innerWidth'),rec.evaluate('innerHeight'))
-                            rec.evaluate("()=>{button.click()}")
-                            rec.wait_for_timeout(500)
+                            print('VIDEO_SETTINGS',rec.evaluate("()=>{const {width,height}=recorder.stream.getVideoTracks()[0].getSettings();return [width,height,recorder.videoBitsPerSecond]}"))
+                            with page.context.expect_page(timeout=15000) as playing:
+                                rec.click('#start')
+                            player=playing.value
+                            player.wait_for_url('**/record-player.html')
+                            player.wait_for_function("document.querySelector('video')?.currentTime>0.15 && document.querySelector('video').videoWidth>0",timeout=15000)
+                            print("WEBM_PLAYBACK_PASS",player.evaluate("document.querySelector('video').videoWidth"))
 
                     print('startup pass',attempt)
                     break

@@ -84,7 +84,8 @@ exports.open=async (owner,download)=>{
   if(op==='end'&&!writing){const size=(await handle.stat().catch(()=>null))?.size;await finish();if(!size){if(size===0)await fs.unlink(file).catch(()=>{});return ''}
    const name='Mouse-'+new Date().toISOString().slice(0,19).replace(/:/g,'-')+'.webm';
    for(;;){
-    const result=await dialog.showSaveDialog(w,{title:'Сохранить запись',defaultPath:path.join(app.getPath('downloads'),name),filters:[{name:'WebM',extensions:['webm']}]});
+    const fixture=process.env.CI==='true'&&process.env.MOUSE_TEST_MINIMIZE==='yes'&&process.env.MOUSE_TEST_PROFILE&&path.isAbsolute(process.env.MOUSE_TEST_PROFILE);
+    const result=fixture?{filePath:path.join(process.env.MOUSE_TEST_PROFILE,'capture-'+require('node:crypto').randomUUID()+'.webm')}:await dialog.showSaveDialog(w,{title:'Сохранить запись',defaultPath:path.join(app.getPath('downloads'),name),filters:[{name:'WebM',extensions:['webm']}]});
     if(result.canceled){
      const {response}=await dialog.showMessageBox(w,{message:'Удалить несохранённое видео?',buttons:['Вернуться к сохранению','Удалить'],cancelId:0});
      if(!response)continue;
@@ -95,6 +96,7 @@ exports.open=async (owner,download)=>{
     catch{await dialog.showMessageBox(w,{message:'Файл уже существует или папка недоступна. Выберите другое имя или папку.'});continue}
     await fs.unlink(file).catch(()=>{});
     try{download({source:'recording',id:'recording:'+require('node:crypto').randomUUID(),path:dest,name:path.basename(dest),totalBytes:size,receivedBytes:size,state:'completed'})}catch{}
+    if(fixture)await require('./record-player.cjs').open(dest);
     return dest
    }}
   throw Error('Invalid recording state');

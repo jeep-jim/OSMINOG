@@ -28,7 +28,7 @@ button.onclick=async()=>{
   msg.textContent=opened==='picker'?'Вверху справа нажмите «Поделиться всем экраном». В запись попадут и уведомления.':'Ожидаю разрешения системы…';
   
   let expired=false,deadline;
-  const request=navigator.mediaDevices.getDisplayMedia({video:{cursor:'always',frameRate:{ideal:30,max:30}},audio:sys,systemAudio:sys?'include':'exclude'});
+  const request=navigator.mediaDevices.getDisplayMedia({video:{cursor:'always',width:{ideal:3840},height:{ideal:2160},frameRate:{ideal:30,max:30}},audio:sys,systemAudio:sys?'include':'exclude'});
   request.then(stream=>{if(expired)stream.getTracks().forEach(t=>t.stop())},()=>{});
   let desktop;
   try{
@@ -53,7 +53,10 @@ button.onclick=async()=>{
    track.onended=stop;
   }
   const mimeType=['video/webm;codecs=vp8,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
-  recorder=new MediaRecorder(output,mimeType?{mimeType}:{});
+  const video=output.getVideoTracks()[0];video.contentHint='detail';
+  const {width=1920,height=1080}=video.getSettings();
+  const videoBitsPerSecond=Math.min(48000000,Math.max(12000000,Math.round(width*height*6)));
+  recorder=new MediaRecorder(output,{...(mimeType?{mimeType}:{}),videoBitsPerSecond,audioBitsPerSecond:192000});
   const done=new Promise(resolve=>recorder.onstop=resolve);
   recorder.onerror=()=>{error='Запись прервана.';stop()};
   recorder.ondataavailable=({data})=>{

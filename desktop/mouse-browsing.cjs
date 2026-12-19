@@ -56,7 +56,7 @@ async function install({app,win,browser,store,ipcMain,trusted,shell,dialog,test=
   const stat=await fs.stat(row.path).catch(()=>null);if(!stat?.isFile())throw Error('Файл перемещён или удалён');
   if(action==='show'){shell.showItemInFolder(row.path);return true}
   const result=await dialog.showMessageBox(win,{type:'question',buttons:['Отмена','Открыть файл'],defaultId:0,cancelId:0,message:'Открыть скачанный файл?',detail:row.filename+'\nОткрывайте только файлы из доверенного источника.'});
-  if(result.response===1){const error=await shell.openPath(row.path);if(error)throw Error(error)}return true;
+  if(result.response===1){if(path.extname(row.path).toLowerCase()==='.webm'){await require('./record-player.cjs').open(row.path);return true}const error=await shell.openPath(row.path);if(error)throw Error(error)}return true;
  }
  ipcMain.handle('mouse:library',async(e,action,args={})=>{
   trusted(e);if(!args||typeof args!=='object'||JSON.stringify(args).length>(action==='remove-selected'?512000:16000))throw Error('Invalid library request');
