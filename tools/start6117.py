@@ -51,7 +51,7 @@ with isolated_profile() as root:
                             welcome.locator('[data-ob="dismiss"]').click(timeout=15000,no_wait_after=True)
                             print('Clean onboarding completed')
                             break
-                        if log.exists() and 'MOUSE_READY 6.0.125' in log.read_text(errors='replace'): break
+                        if log.exists() and 'MOUSE_READY 6.0.126' in log.read_text(errors='replace'): break
                         time.sleep(1)
                     else: raise RuntimeError('No welcome page in isolated Mouse fixture '+str([p.url.split('/')[-1] for p in pages])+' '+(log.read_text(errors='replace')[-900:] if log.exists() else 'no log'))
             for _ in range(120):
@@ -59,7 +59,7 @@ with isolated_profile() as root:
                 data=log.read_text(errors='replace') if log.exists() else ''
                 if any(x in data for x in ('STARTUP_FAILED','PRELOAD_ERROR','Uncaught Exception')):
                     raise RuntimeError('Startup error: '+data[-1600:])
-                if 'MOUSE_READY 6.0.125' in data:
+                if 'MOUSE_READY 6.0.126' in data:
                     time.sleep(4)
                     if p.poll()!=None: raise RuntimeError('Mouse exited')
                     if attempt:
@@ -155,9 +155,9 @@ with isolated_profile() as root:
                                 print('Correction events',page.evaluate('events125'))
                                 popup=next((q for c in browser.contexts for q in c.pages if q.url.startswith('data:text/html') and q.locator('#yes').count()),None)
                                 assert popup and page.evaluate('!!events125.at(-1)'),'No persistent correction'
-                                popup.locator('#yes').click(timeout=4000)
+                                popup.locator('#yes').click(timeout=4000,delay=180)
                                 guest.wait_for_timeout(600)
-                                assert 'привет' in guest.locator('div').first.inner_text().lower()
+                                assert ' '.join(guest.locator('div').first.inner_text().lower().split())=='привет мир'
                                 print('PACKAGED_CORRECTION_PASS')
                                 server.shutdown()
                             with page.context.expect_page(timeout=15000) as opened:
@@ -177,6 +177,14 @@ with isolated_profile() as root:
                             size=rec.evaluate("Promise.race([sample,new Promise(resolve=>setTimeout(()=>resolve(0),7000))])")
                             assert rec.evaluate("recorder.stream.getAudioTracks().some(t=>t.readyState==='live')")
                             assert size>4096
+                            rec.evaluate("""async()=>{const c=window.probe=new AudioContext();await c.resume();const a=window.meter=c.createAnalyser();c.createMediaStreamSource(recorder.stream).connect(a);window.peak=()=>{const b=new Float32Array(a.fftSize);a.getFloatTimeDomainData(b);return Math.max(...b.map(Math.abs))}}""")
+                            tone=subprocess.Popen(['/usr/bin/afplay','/System/Library/Sounds/Glass.aiff'])
+                            peak=0
+                            for _ in range(45):
+                                rec.wait_for_timeout(40)
+                                peak=max(peak,rec.evaluate('peak()'))
+                            print('AUDIO_PROBE peak',peak,'player',tone.poll())
+                            rec.evaluate('probe.close()')
                             rec.click('#pause')
                             assert rec.evaluate("recorder.state==='paused'")
                             rec.click('#pause')

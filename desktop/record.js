@@ -38,7 +38,7 @@ button.onclick=async()=>{
   }finally{clearTimeout(deadline)}
   streams.push(desktop);retryPicker=false;
   if(!desktop.getVideoTracks().length)throw Error('macOS не передала видео. Повторите захват экрана.');
-  if(sys&&!desktop.getAudioTracks().length)throw Error('Система не предоставила звук экрана. Проверьте разрешения или выберите другой режим.');
+  if(sys&&!desktop.getAudioTracks().some(t=>t.readyState==='live'))throw Error('Нет системного звука. Проверьте доступ Mouse к записи системного звука в настройках macOS.');
   if(mic)streams.push(await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true},video:false}));
   if(cancel)return;
   const output=new MediaStream(desktop.getVideoTracks());
@@ -72,7 +72,7 @@ button.onclick=async()=>{
   await done;await pending;
  }catch(e){
   if(!recorder&&opened!=='picker'&&await call('pickerSupported').catch(()=>false))retryPicker=true;
-  error=retryPicker?(e.name==='Error'?e.message:e.name)+' · Повторите через выбор экрана macOS.':e.name==='NotAllowedError'?'Запись не разрешена. Проверьте доступ к экрану и звуку. После изменения прав полностью перезапустите Mouse.':e.message;
+  error=sys&&e.name==='NotAllowedError'?'Нет доступа к записи. Проверьте в macOS разрешения Mouse на экран и системный звук.':retryPicker?(e.name==='Error'?e.message:e.name)+' · Повторите через выбор экрана macOS.':e.name==='NotAllowedError'?'Запись не разрешена. Проверьте доступ к экрану и звуку. После изменения прав полностью перезапустите Mouse.':e.message;
  }finally{
   pause.hidden=true;clearInterval(timer);for(const s of streams)for(const t of s.getTracks()){t.onended=null;t.stop()}
   streams=[];if(ctx)await ctx.close().catch(()=>{});ctx=null;recorder=null;

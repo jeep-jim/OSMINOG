@@ -120,6 +120,8 @@ function correctionPanel(win,choose,source){
    const yes=document.querySelector('#yes'),no=document.querySelector('#no');
    yes.textContent=en?'Apply':'Применить';no.textContent=en?'Cancel':'Отменить';
    window.choice=new Promise(resolve=>{window.endChoice=resolve;
+    yes.onpointerdown=no.onpointerdown=e=>{if(e.button===0)e.preventDefault()};
+    yes.onmousedown=no.onmousedown=e=>e.preventDefault();
     yes.onclick=e=>{if(e.isTrusted)resolve(true)};no.onclick=e=>{if(e.isTrusted)resolve(false)};
     window.onkeydown=e=>{if(e.isTrusted&&e.key==='Escape')resolve(false)}
    })
@@ -272,11 +274,19 @@ function install({win,ipcMain,trusted,getBrowser,isTransition=()=>false,platform
   if(!valid(record)||anchored&&record.published===null){finish(record);return{ok:false,reason:'stale-target'};}
   if(win.isFocused?.()===false)return{ok:false,reason:'native-window-unfocused'};
   if(action==='reject'){sendCommand(record,'reject');finish(record);return{ok:true};}
-  panel?.hide();record.requestId=randomUUID();clearTimer(record.timer);send(SUGGESTION,null);
+  record.requestId=randomUUID();clearTimer(record.timer);
   const answer=new Promise(resolve=>{record.resolve=resolve;});record.timer=setTimer(()=>finish(record,{ok:false,reason:'correction-timeout'}),RESULT_MS);record.timer?.unref?.();
   // Returning to this same WebContents keeps its original DOM selection. The
   // controller still verifies the exact field, word and range before editing.
-  record.wc.focus();if(!sendCommand(record,'accept',record.requestId))finish(record);return answer;
+  record.wc.focus();
+  panel?.hide();
+  send(SUGGESTION,null);
+  const dispatch=()=>{
+   if(current!==record||!record.resolve)return;
+   if(!valid(record)||win.isFocused?.()===false||!sendCommand(record,'accept',record.requestId))finish(record);
+  };
+  if(anchored&&panel)setImmediate(dispatch);else dispatch();
+  return answer;
  }
  const shellNavigation=()=>clear();
  const timer=setRepeat(refresh,1000);timer?.unref?.();
