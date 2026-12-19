@@ -13,7 +13,7 @@ app.whenReady().then(async()=>{
  const ctl=MouseInputCorrection.listen({document,window,anchored:true,onSuggestion:v=>ipcRenderer.send('mouse:input-correction-proposal',v),onGeometry:v=>ipcRenderer.send('mouse:input-correction-geometry',v)});
  ipcRenderer.on('mouse:input-correction-command',(_,v)=>{if(v.action==='invalidate')return ctl.invalidate();const result=ctl[v.action](v.token);ipcRenderer.send('mouse:input-correction-result',{token:v.token,requestId:v.requestId,result})})
  })`));
- fs.writeFileSync('layout114.html','<!doctype html><meta charset="utf-8"><button id="input-language-button"></button><button id="input-language-more"></button><script src="mouse/input-language-ui.js"></script>');
+ fs.writeFileSync('layout114.html','<!doctype html><meta charset="utf-8"><style>#input-correction-bubble{position:fixed}</style><button id="input-language-button"></button><button id="input-language-more"></button><script src="mouse/input-language-ui.js"></script>');
  const win=new BrowserWindow({width:900,height:700,webPreferences:{preload:file('shell114.cjs')}}),shell=win.webContents;
  const view=new WebContentsView({webPreferences:{preload:file('guest114.cjs')}}),wc=view.webContents;
  for(const w of [wc,shell])w.on('console-message',e=>console.log(e.message));
@@ -28,19 +28,17 @@ app.whenReady().then(async()=>{
  await wc.executeJavaScript(`document.addEventListener('input',e=>{if(e.isTrusted)e.target.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertText'}))});true`);
  for(const ch of line){await wc.insertText(ch);await wait(35)}
  await wait(400);
- const top=()=>win.contentView.children.at(-1);
- await until(()=>top()!==view&&top().getVisible());
- const panel=top(),run=s=>panel.webContents.executeJavaScript(s);
- assert.equal(await run("document.querySelector('p').textContent"),C.convert(line,'en','ru'));
- for(const ch of ' '){
-  assert(wc.isFocused());await wc.insertText(ch);await wait(140);assert.equal(top(),panel);assert(panel.getVisible())
- }
+ const run=s=>shell.executeJavaScript(s);
+ const visible=()=>run("!!ui.bounds()?.width && !document.querySelector('#input-correction-bubble').hidden");
+ await until(visible);
+ assert.equal(await run("document.querySelector('#input-correction-bubble blockquote').textContent"),C.convert(line,'en','ru'));
+ assert(wc.isFocused());await wc.insertText(' ');await wait(140);assert(await visible());
  await wc.executeJavaScript("document.activeElement.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertText'}))");
  win.contentView.addChildView(view);
- await wait(1800);assert(wc.isFocused());assert.equal(top(),panel);assert(panel.getVisible());
- const {x,y}=await run("(()=>{const r=document.querySelector('#yes').getBoundingClientRect();return {x:Math.round(r.x+15),y:Math.round(r.y+10)}})()");
- for(const type of ['mouseDown','mouseUp'])panel.webContents.sendInputEvent({type,x,y,button:'left',clickCount:1});
- await until(()=>top()===view);
+ for(let i=0;i<20;i++){await wait(100);assert(wc.isFocused());assert(await visible())}
+ const {x,y}=await run("(()=>{const r=document.querySelector('[data-input-correction=accept]').getBoundingClientRect();return {x:Math.round(r.x+15),y:Math.round(r.y+10)}})()");
+ for(const type of ['mouseDown','mouseUp'])shell.sendInputEvent({type,x,y,button:'left',clickCount:1});
+ await until(async()=>!await visible());
  await until(async()=> (await wc.executeJavaScript("document.querySelector('div').innerText")).includes('вот же'));
  console.log('Native layout preview, focus, live typing and apply verified');service.dispose();app.exit()
 }).catch(e=>{console.error(e);app.exit(1)})
