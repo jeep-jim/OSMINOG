@@ -1,7 +1,7 @@
-name: Mouse Office 6.0.119 windows package checks
+name: Mouse Office 6.0.120 windows package checks
 on:
   push:
-    branches: [mouse/capture119-win]
+    branches: [mouse/studio120-win]
 permissions:
   contents: read
 jobs:
@@ -59,7 +59,7 @@ jobs:
       - name: Build installers
         run: |
           npx --no-install electron-builder --config mouse6117-desktop.cjs --win nsis --x64 --publish never
-          sha256sum dist-mouse-windows/Mouse-Browser-6.0.119-*
+          sha256sum dist-mouse-windows/Mouse-Browser-6.0.120-*
       - run: python -m pip install playwright==1.56.0
       - run: python -m playwright install chromium --only-shell
       - run: python ../pdf109-ui.py
@@ -78,7 +78,7 @@ jobs:
         run: python start6117.py "dist-mouse-windows/win-unpacked/Mouse Browser.exe"
       - uses: actions/upload-artifact@v4
         with:
-          name: mouse119-windows-x64
+          name: mouse120-windows-x64
           if-no-files-found: error
           path: |
-            desktop/dist-mouse-windows/Mouse-Browser-6.0.119-Windows-x64.exe
+            desktop/dist-mouse-windows/Mouse-Browser-6.0.120-Windows-x64.exe

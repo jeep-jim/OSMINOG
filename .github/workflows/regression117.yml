@@ -1,7 +1,7 @@
 name: Document regressions
 on:
   push:
-    branches: [mouse/capture119-win]
+    branches: [mouse/studio120-win]
 permissions:
   contents: read
 jobs:
