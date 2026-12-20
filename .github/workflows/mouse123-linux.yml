@@ -48,3 +48,5 @@ jobs:
           path: |
             desktop/dist-mouse-linux/Mouse-Browser-6.0.130-Linux-x64.AppImage
             desktop/dist-mouse-linux/Mouse-Browser-6.0.130-Linux-x64.deb
+
+# Run the package and companion checks on the same toolbar revision.
