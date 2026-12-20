@@ -79,7 +79,7 @@ function proposal(value,convert,{anchored=false}={}){
 // sandboxed sibling, without moving or resizing the focused page.
 function correctionPanel(win,choose,source){
  const {WebContentsView}=require('electron');
- const view=new WebContentsView({webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false,backgroundThrottling:false,partition:'mouse-layout-preview'}});
+ const view=new WebContentsView({webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false,backgroundThrottling:false,preload:require('node:path').join(__dirname,'mouse-correction-preload.cjs'),partition:'mouse-layout-preview'}});
  const wc=view.webContents,root=win.contentView;
  view.setVisible(false);view.setBackgroundColor('#00000000');
  wc.setWindowOpenHandler(()=>({action:'deny'}));
@@ -95,7 +95,16 @@ function correctionPanel(win,choose,source){
  wc.on('focus',()=>{if(!view.getVisible())preserveEditor()});
  root.addChildView(view);
  preserveEditor();
- const ready=wc.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent(html));
+ const ready=new Promise((resolve,reject)=>{
+  wc.once('dom-ready',resolve);
+  wc.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent(html)).catch(reject);
+ });
+ wc.on('ipc-message',(event,channel,ticket,accept)=>{
+  if(channel!=='mouse-layout-choice'||event.senderFrame!==wc.mainFrame||typeof accept!=='boolean'||!buttons||buttons.ticket!==ticket||version!==ticket||!view.getVisible()||!win.isFocused())return;
+  const item=buttons;buttons=null;down=null;
+  if(process.env.CI==='true'&&process.env.MOUSE_TEST_PROFILE)console.log('MOUSE127_PANEL_CHOICE',accept);
+  choose(item.record,accept);
+ });
  let version=0,buttons=null,down=null;
  // Handle the native press before Chromium changes first responder.
  wc.on('before-mouse-event',(event,m)=>{
@@ -122,7 +131,7 @@ function correctionPanel(win,choose,source){
   if(!wc.isDestroyed()){
    view.setVisible(false);
    if(!win.isDestroyed()&&root.children.includes(view))root.removeChildView(view);
-   void wc.executeJavaScript("document.querySelector('p').textContent='';window.endChoice?.(null)").catch(()=>{})
+   void wc.executeJavaScript("document.querySelector('p').textContent='';delete document.body.dataset.ticket").catch(()=>{})
   }
  }
  async function show(record,bounds,en){
@@ -134,26 +143,11 @@ function correctionPanel(win,choose,source){
   const payload=JSON.stringify([record.replacement,en,record.to]);
   const rects=await wc.executeJavaScript(`(()=>{
    const [text,en,to]=${payload};
-   window.endChoice?.(null);
+   document.body.dataset.ticket=String(${ticket});
    document.querySelector('strong').textContent=en?'Wrong keyboard layout?':to==='ru'?'Заменить на русский текст?':'Заменить на английский текст?';
    document.querySelector('p').textContent=text;
    const yes=document.querySelector('#yes'),no=document.querySelector('#no');
    yes.textContent=en?'Apply':'Применить';no.textContent=en?'Cancel':'Отменить';
-   window.choice=new Promise(resolve=>{window.endChoice=resolve;
-    let pressed=null;
-    yes.onpointerdown=no.onpointerdown=e=>{
-     if(!e.isTrusted||!e.isPrimary||e.button!==0)return;
-     e.preventDefault();pressed=e.currentTarget;
-    };
-    yes.onpointercancel=no.onpointercancel=()=>{pressed=null};
-    yes.onpointerup=no.onpointerup=e=>{
-     const target=pressed;pressed=null;
-     if(e.isTrusted&&e.isPrimary&&e.button===0&&target===e.currentTarget)resolve(target===yes);
-    };
-    yes.onmousedown=no.onmousedown=e=>e.preventDefault();
-    yes.onclick=e=>{if(e.isTrusted)resolve(true)};no.onclick=e=>{if(e.isTrusted)resolve(false)};
-    window.onkeydown=e=>{if(e.isTrusted&&e.key==='Escape')resolve(false)}
-   })
    return [yes,no].map(el=>{const {x,y,width,height}=el.getBoundingClientRect();return {x,y,width,height,accept:el===yes}});
   })()`);
   if(ticket!==version||wc.isDestroyed()||win.isDestroyed())return;
@@ -162,9 +156,7 @@ function correctionPanel(win,choose,source){
   if(!view.getVisible())view.setBorderRadius?.(12);
   if(root.children.at(-1)!==view)root.addChildView(view);
   if(!view.getVisible()){view.setVisible(true);preserveEditor();}
-  void wc.executeJavaScript('window.choice').then(answer=>{
-   if(ticket===version&&typeof answer==='boolean')choose(record,answer)
-  }).catch(()=>{})
+
  }
  function above(owner){
   if(wc.isDestroyed()||!view.getVisible()||win.isDestroyed())return;
