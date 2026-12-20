@@ -36,19 +36,19 @@ PINS = {
     'mouse-665-native-welcome': 'mouse-692-native-welcome',
     '(665, ': '(692, ',
     '(666, ': '(699, ',
-    "ready.replace('65','66')": "ready.replace('92','129')",
-    '65 -> 66': '92 -> 129',
-    '65/66': '92/129',
-    ' 66 channel': ' 129 channel',
+    "ready.replace('65','66')": "ready.replace('92','130')",
+    '65 -> 66': '92 -> 130',
+    '65/66': '92/130',
+    ' 66 channel': ' 130 channel',
 }
 for prefix in ('6.0.', 'Mac', 'MAC', 'mac', 'actual', 'Actual', 'actualSignedIn', 'account-upgrade',
                'account', 'signed', 'Signed', 'signed-in', 'installed', 'Published', 'published',
                'Predecessor', 'immutable', 'Immutable', 'old', 'to', 'and', 'distinct', 'live',
                'accepts', 'automatic', 'native', 'acknowledge'):
     PINS[prefix+'65'] = prefix+'92'
-    PINS[prefix+'66'] = prefix+'129'
+    PINS[prefix+'66'] = prefix+'130'
 for prefix in ('MOUSE', 'MOUSE_6', '_TO_6', 'mouse6', 'mouse-6', 'account6'):
-    PINS[prefix+'66'] = prefix+'129'
+    PINS[prefix+'66'] = prefix+'130'
 PINS['mouse666']='mouse699'
 TOKENS = re.compile('|'.join(map(re.escape, sorted(PINS, key=len, reverse=True))))
 
@@ -97,8 +97,8 @@ def supplemental_pins(previous):
         'mouse-665-signed-upgrade-probe': 'mouse-6' + previous + '-signed-upgrade-probe',
         'mouse-665-native-welcome': 'mouse-6' + previous + '-native-welcome',
         '(665, ': '(6' + previous + ', ',
-        "ready.replace('65','66')": "ready.replace('" + previous + "','129')",
-        '65 -> 66': previous + ' -> 129', '65/66': previous + '/129',
+        "ready.replace('65','66')": "ready.replace('" + previous + "','130')",
+        '65 -> 66': previous + ' -> 130', '65/66': previous + '/130',
     })
     for prefix in ('6.0.', 'Mac', 'MAC', 'mac', 'actual', 'Actual', 'actualSignedIn', 'account-upgrade',
                    'account', 'signed', 'Signed', 'signed-in', 'installed', 'Published', 'published',

@@ -574,3 +574,16 @@ test('Mac caret moves between equivalent paragraph and text boundaries without d
  assert.equal(f.notices.at(-1)?.replacement,'привет');
  f.controller.dispose();
 });
+test('Mac keeps both sides of the dash in a chat correction',()=>{
+ for(const space of [' ','\u00a0']){
+  const line='ghbdtn vbh - yt vtyztn rjnjhsq hfp'+space;
+  const f=fixture({anchored:true}),host=f.editable(''),p=f.paragraph(line);
+  f.append(host,p);f.typeSegment(host,p.childNodes[0]);f.frame();
+  const offer=f.notices.at(-1);
+  assert.equal(offer?.original,line);
+  assert.equal(offer.replacement,'привет мир - не меняет который раз'+space);
+  assert.ok(f.controller.accept(offer.token).ok);
+  assert.equal(p.childNodes[0].data,offer.replacement);
+  f.controller.dispose();
+ }
+});

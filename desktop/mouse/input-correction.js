@@ -238,7 +238,7 @@ function createMouseInputCorrectionTools(){
    if(anchored&&!proposal){
     // Long consonant runs across several words are a layout warning even
     // outside the short vocabulary. Never apply a guess automatically.
-    const run=line.match(/[a-z][a-z\[\];',. \u00a0]+$/i)?.[0];
+    const run=line.match(/[a-z][a-z\[\];',. \u00a0—–-]+$/i)?.[0];
     if(run&&run.length>=17&&/^[a-z]/i.test(run)&&!/(?:https?:|www\.|@|:\/\/|[={}<>_])/i.test(line)){
      const parts=run.toLowerCase().split(/\s+/).filter(Boolean);
      if(parts.length>=3&&!parts.some(w=>words.en.has(w))&&(parts.filter(w=>/[bcdfghjklmnpqrstvwxyz]{5}/.test(w)).length>=2||
@@ -318,8 +318,21 @@ function createMouseInputCorrectionTools(){
     select(target,snapshot,start,end);
     const selected=read(target);
     if(!selected||selected.start!==start||selected.end!==end||selected.segment!==snapshot.segment||!unchangedTree(target,snapshot)||selected.text!==snapshot.text||!doc.hasFocus()||!liveTarget(target))return{ok:false,reason:'selection'};
-    // Chromium commits to the focused editor. Never retry over intervening edits.
-    await insert(proposal.replacement);
+    // Commit in the same renderer turn as selection. A deferred IME edit
+    // can race a rich editor restoring its own selection.
+    const before=[],events=[];
+    const observe=e=>before.push(e),edited=e=>events.push(e);
+    target.addEventListener('beforeinput',observe,true);
+    target.addEventListener('input',edited,true);
+    try{doc.execCommand?.('insertText',false,proposal.replacement);}
+    finally{
+     target.removeEventListener('beforeinput',observe,true);
+     target.removeEventListener('input',edited,true);
+    }
+    if(before.some(e=>e.defaultPrevented))return{ok:false,reason:'cancelled'};
+    if(!events.length&&same(selected,read(target))&&liveTarget(target)&&doc.hasFocus()){
+     await insert(proposal.replacement);
+    }
    }catch{return{ok:false,reason:'native-insert'};}
    finally{applying=false;}
    await new Promise(resolve=>win.setTimeout(resolve,160));

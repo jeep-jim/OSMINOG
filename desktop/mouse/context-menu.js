@@ -38,9 +38,9 @@
  function createMouseContextMenu({N,model:m,L,openAdjacent,show,returnToGrid,showClassic,togglePaneFullscreen,activate,setActive,changeLayout,split,pinPane,restoreFocused,status,flush=async()=>{},document:doc=root.document}){
   let disposed=false,picking=false,cancelPick=null;
   const run=work=>Promise.resolve().then(work).catch(error=>{if(!disposed)status(error.message);});
-  async function pick(current){
+  async function pick(current,aim=false){
    const dialog=doc.createElement('dialog'),preview=doc.createElement('div'),hint=doc.createElement('span');
-   const en=m.locale==='en',prompt=en?'Choose a side of a pane':'Выберите сторону окна';
+   const en=m.locale==='en',prompt=aim?(en?'Left click · vertical / Right click · horizontal':'ЛКМ — по вертикали · ПКМ — по горизонтали'):en?'Choose a side of a pane':'Выберите сторону окна';
    const directions=en?{left:'Left',right:'Right',top:'Above',bottom:'Below'}:{left:'Слева',right:'Справа',top:'Сверху',bottom:'Снизу'};
    const label=message=>{hint.textContent=message+(en?' · Esc to cancel':' · Esc — отмена');};
    dialog.id='mouse-adjacent-link';dialog.setAttribute('aria-label',prompt);preview.className='adjacent-preview';preview.hidden=true;
@@ -53,13 +53,14 @@
     if(!current()){cancel();return null;}
     const pins=L.pins(m),gap=root.MouseAppearance.gap(m.appearance);
     for(const element of doc.querySelectorAll('#stage .pane')){
-     const hit=adjacentHit(element.getBoundingClientRect(),event.clientX,event.clientY,gap);
+     const {left,top,width,height}=element.getBoundingClientRect();
+     const hit=aim?(event.clientX>=left&&event.clientX<left+width&&event.clientY>=top&&event.clientY<top+height?{box:{left,top,width,height}}:null):adjacentHit(element.getBoundingClientRect(),event.clientX,event.clientY,gap);
      if(!hit)continue;
      const pane=element.dataset.pane;
      if(!L.leaves(m.tree).includes(pane))return null;
      if(Object.hasOwn(pins,pane)){label(en?'Pane pinned. Choose another one':'Окно закреплено. Выберите другое');return null;}
      for(const [key,n]of Object.entries(hit.box))preview.style[key]=n+'px';
-     preview.hidden=false;preview.dataset.edge=hit.edge;label(directions[hit.edge]);
+     preview.hidden=false;preview.dataset.edge=hit.edge;label(aim?prompt:directions[hit.edge]);
      return{pane,edge:hit.edge};
     }
     return null;
@@ -74,7 +75,7 @@
    const escape=e=>{if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();cancel();}};
    dialog.addEventListener('pointermove',move);dialog.addEventListener('pointerleave',clear);
    dialog.addEventListener('click',e=>{if(e.button===0){const choice=move(e);if(choice)finish(choice);}});
-   dialog.addEventListener('contextmenu',e=>{e.preventDefault();cancel();});
+   dialog.addEventListener('contextmenu',e=>{e.preventDefault();e.stopPropagation();if(!aim)return cancel();const choice=move(e);if(choice)finish({...choice,horizontal:true});});
    dialog.addEventListener('cancel',e=>{e.preventDefault();cancel();});dialog.addEventListener('close',cancel);
    doc.addEventListener('keydown',escape,true);
    try{
@@ -113,18 +114,33 @@
     return openAdjacent(owned.url,{...choice,valid});
    }finally{picking=false;}
   }
+  async function splitTarget(){
+   if(picking||disposed||m.switching||m.drag||m.swapDrag)return false;
+   picking=true;
+   const button=doc.querySelector('#split-target');button.setAttribute('aria-pressed','true');
+   try{
+    const desk=m.desktopId;
+    await restoreFocused();if(m.classicTabId)await returnToGrid();
+    await flush();
+    const tree=m.tree,current=()=>!disposed&&!m.switching&&m.desktopId===desk&&tree===m.tree;
+    if(!current())return false;
+    const choice=await pick(current,true);
+    if(!choice||!current())return false;
+    await split(choice.horizontal?'y':'x',choice.pane);return true;
+   }finally{button.setAttribute('aria-pressed','false');picking=false;}
+  }
   async function apply(value){
    const owned=target(m,L,value);if(!owned||disposed)return false;
    if(owned.action==='open-adjacent')return adjacent(value,owned);
    if(['pin','unpin'].includes(owned.action)){await pinPane(owned.pane,owned.action==='pin');return true;}
+   if(owned.action==='layout')return changeLayout(owned.count,{axis:owned.axis});
    await restoreFocused();
    if(disposed||m.switching||m.desktopId!==owned.desk)return false;
    const current=target(m,L,value);if(!current)return false;
    if(owned.id){await activate({desk:owned.desk,id:owned.id});}
    else if(L.leaves(m.tree).includes(owned.pane))setActive(owned.pane);else return false;
    if(disposed||m.switching||m.desktopId!==owned.desk)return false;
-   if(owned.action==='layout')await changeLayout(owned.count,{axis:owned.axis,...(owned.preserveOrder?{}:{firstTab:owned.id})});
-   else await split(owned.action==='split-x'?'x':'y',current.pane||m.active,current.pane?'':current.id);
+   await split(owned.action==='split-x'?'x':'y',current.pane||m.active,current.pane?'':current.id);
    return true;
   }
  // Own the menu inside the existing live-page layer. A screenshot can
@@ -237,7 +253,7 @@
    const desk=m.desktopId;void run(async()=>{await flush();if(disposed||m.switching||m.desktopId!==desk)return;return N.contextMenu({id,pane:paneId,x:Math.round(event.clientX),y:Math.round(event.clientY)});});
   };
   doc.addEventListener('contextmenu',open);
-  return{apply,dispose(){disposed=true;finish(live);cancelPick?.();doc.removeEventListener('contextmenu',open);unsubscribe?.();}};
+  return{apply,splitTarget,dispose(){disposed=true;finish(live);cancelPick?.();doc.removeEventListener('contextmenu',open);unsubscribe?.();}};
  }
  if(typeof module==='object'&&module.exports)module.exports={COUNTS,target,safeLink,adjacentHit,createMouseContextMenu};else root.createMouseContextMenu=createMouseContextMenu;
 })(globalThis);

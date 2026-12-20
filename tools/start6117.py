@@ -51,7 +51,7 @@ with isolated_profile() as root:
                             welcome.locator('[data-ob="dismiss"]').click(timeout=15000,no_wait_after=True)
                             print('Clean onboarding completed')
                             break
-                        if log.exists() and 'MOUSE_READY 6.0.129' in log.read_text(errors='replace'): break
+                        if log.exists() and 'MOUSE_READY 6.0.130' in log.read_text(errors='replace'): break
                         time.sleep(1)
                     else: raise RuntimeError('No welcome page in isolated Mouse fixture '+str([p.url.split('/')[-1] for p in pages])+' '+(log.read_text(errors='replace')[-900:] if log.exists() else 'no log'))
             for _ in range(120):
@@ -59,7 +59,7 @@ with isolated_profile() as root:
                 data=log.read_text(errors='replace') if log.exists() else ''
                 if any(x in data for x in ('STARTUP_FAILED','PRELOAD_ERROR','Uncaught Exception')):
                     raise RuntimeError('Startup error: '+data[-1600:])
-                if 'MOUSE_READY 6.0.129' in data:
+                if 'MOUSE_READY 6.0.130' in data:
                     time.sleep(4)
                     if p.poll()!=None: raise RuntimeError('Mouse exited')
                     if attempt:
@@ -175,14 +175,14 @@ with isolated_profile() as root:
                                 assert grid and not page.evaluate('!!MouseTest.model.classicTabId')
                                 grid.wait_for_timeout(1100)
                                 grid.locator('p').first.click(timeout=5000)
-                                grid.keyboard.type('ghbdtn vbh ',delay=110)
+                                grid.keyboard.type('ghbdtn vbh - yt vtyztn rjnjhsq hfp ',delay=110)
                                 grid.wait_for_timeout(1800)
                                 popup.locator('#yes').click(timeout=4000,delay=180)
                                 grid.wait_for_timeout(1000)
                                 print("GRID127",grid.evaluate("document.querySelector('div').textContent"),page.evaluate("events125.slice(-5)"))
-                                assert grid.evaluate("document.querySelector('div').textContent.replaceAll(String.fromCharCode(160),' ')==='привет мир '")
+                                assert grid.evaluate("document.querySelector('div').textContent.replaceAll(String.fromCharCode(160),' ')==='привет мир - не меняет который раз '")
                                 print('EDITOR128_MODEL',grid.evaluate("[editor.state.doc.textContent,inputLog.slice(-2)]"))
-                                assert grid.evaluate("editor.state.doc.textContent.replaceAll(String.fromCharCode(160),' ')==='привет мир ' && inputLog.at(-1)[1]")
+                                assert grid.evaluate("editor.state.doc.textContent.replaceAll(String.fromCharCode(160),' ')==='привет мир - не меняет который раз ' && inputLog.at(-1)[1]")
                                 print('GRID127_APPLY_PASS')
                                 server.shutdown()
                             with page.context.expect_page(timeout=15000) as opened:

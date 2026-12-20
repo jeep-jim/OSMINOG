@@ -311,8 +311,8 @@ function install({win,ipcMain,trusted,getBrowser,isTransition=()=>false,platform
   const answer=new Promise(resolve=>{record.resolve=resolve;});record.timer=setTimer(()=>finish(record,{ok:false,reason:'correction-timeout'}),RESULT_MS);record.timer?.unref?.();
   // Returning to this same WebContents keeps its original DOM selection. The
   // controller still verifies the exact field, word and range before editing.
-  record.wc.focus();
   panel?.hide();
+  record.wc.focus();
   send(SUGGESTION,null);
   const dispatch=()=>{
    if(current!==record||!record.resolve)return;

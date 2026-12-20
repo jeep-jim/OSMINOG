@@ -246,6 +246,13 @@ globalThis.createMouseSettings=({N,siteIcon=()=>null,model:m,action,openPage,set
   $('#settings-profile-name').textContent=name;
   $('#settings-profile-id').textContent=!available?'':privateMode?profileText('Профиль скрыт','Profile is hidden'):!state?'':state.mouseId!==null?profileText('Твой Mouse ID: ','Your Mouse ID: ')+state.mouseId:profileText('Mouse ID ещё не назначен','Mouse ID not assigned yet');
   const photo=$('#settings-profile-photo'),initials=$('#settings-profile-initials'),avatar=state?.avatar;
+  const icon=document.querySelector('#settings-button .profile-avatar');
+  if(icon){
+   const src=state?.mouseId&&avatar;
+   if(src&&icon.getAttribute('src')!==src){icon.onerror=()=>icon.hidden=true;icon.src=src;}
+   if(!src)icon.removeAttribute('src');
+   icon.hidden=!src;
+  }
   if(avatar){if(photo.getAttribute('src')!==avatar)photo.src=avatar;photo.hidden=false;initials.hidden=true;}else{photo.removeAttribute?.('src');photo.hidden=true;initials.hidden=false;}
   initials.textContent=privateMode?'•':state?.name?state.name.split(/\s+/).filter(Boolean).slice(0,2).map(part=>Array.from(part)[0]).join('').toUpperCase():'М';
   $('#settings-profile-open').disabled=!available||privateMode||(!state&&!accountUI)||profileBusy;
@@ -277,7 +284,7 @@ globalThis.createMouseSettings=({N,siteIcon=()=>null,model:m,action,openPage,set
  async function promptAvatar(){
   if(avatarPrompted||m.privateMode||!m.ready||!avatarPicker)return false;
   avatarPrompted=true;const ticket=profileSerial;
-  try{const value=profileValue(await N.profile('state'));if(ticket!==profileSerial||m.privateMode||!value?.avatarChoicePending||value.avatar)return false;profileState=value;renderProfile();return await avatarPicker.open({profile:value,firstRun:true});}
+  try{const value=profileValue(await N.profile('state'));if(ticket!==profileSerial||m.privateMode)return false;profileState=value;renderProfile();if(!value?.avatarChoicePending||value.avatar)return false;return await avatarPicker.open({profile:value,firstRun:true});}
   catch{return false;}
  }
  async function refreshProfile(){

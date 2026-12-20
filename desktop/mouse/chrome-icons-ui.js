@@ -26,7 +26,7 @@
   if(name==='reload')svg.classList.add('mouse-reload-glyph');
  }
  function apply(){
-  for(const button of doc.querySelectorAll('[data-action],[data-settings-action]')){const action=button.dataset.action||button.dataset.settingsAction;if(actions[action])decorate(button,actions[action]);}
+  for(const button of doc.querySelectorAll('[data-action],[data-settings-action]')){const action=button.dataset.action||button.dataset.settingsAction;if(button.id!=='settings-button'&&actions[action])decorate(button,actions[action]);}
   for(const button of doc.querySelectorAll('[data-library]')){const name={history:'history',searches:'search',bookmarks:'bookmark',downloads:'download',captures:'folder'}[button.dataset.library];if(name)decorate(button,name);}
   for(const svg of doc.querySelectorAll('[data-library-heading=captures] svg'))replace(svg,'folder');
   for(const [id,name]of Object.entries(ids))decorate(doc.getElementById(id),name);
