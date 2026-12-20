@@ -3,7 +3,8 @@ on:
   push:
     branches: [mouse/desktop130-mac]
     paths:
-      - 'desktop/mouse/document-pdf-text.js'
+      - 'desktop/mouse/**'
+      - 'tools/start6117.py'
       - '.github/workflows/mouse117-mac.yml'
       - 'desktop/mouse6117-*.cjs'
       - 'tools/check117-upgrade.py'

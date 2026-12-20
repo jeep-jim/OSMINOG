@@ -67,6 +67,15 @@ with isolated_profile() as root:
                             browser=pw.chromium.connect_over_cdp('http://127.0.0.1:'+str(port),timeout=10000)
                             page=next(t for c in browser.contexts for t in c.pages if t.url.startswith('file:') and t.url.endswith('/mouse/index.html'))
                             page.locator('#flash-button svg[data-mingcute=flash]').first.wait_for(state='attached',timeout=15000)
+                            page.wait_for_function("""()=>{
+                              const $=id=>document.getElementById(id);
+                              const order=['emoji-button','notebook-button','flash-button','screenshot-button','record-button','history-button','downloads-button','ai-toggle','input-language-button','global-zoom-button','temperature-button','theme-button','settings-button'];
+                              return order.every((id,i)=>$(id)&&(!i||($(order[i-1]).compareDocumentPosition($(id))&4))) &&
+                               $('settings-button').querySelector('.profile-avatar') && $('split-target') &&
+                               getComputedStyle($('layout-control-title')).display==='none' &&
+                               / - [0-9]+$/.test($('layout-current-label').textContent);
+                            }""",timeout=15000)
+                            print('MOUSE130_TOOLBAR_PASS')
                             assert page.evaluate("""()=>typeof createMouseHomeAccess==='function' && !/start-telegram|home-access-telegram|Messenger auto-replies|Автоответы в мессенджере/.test(createMouseHomeAccess.toString()) && !document.querySelector('[id^="home-access-telegram"]')"""),'Legacy reply panel returned'
                             print('MOUSE99_NO_AUTO_REPLY_PANEL_PASS')
                             avatar=page.locator('#mouse-avatar-picker[open]')
