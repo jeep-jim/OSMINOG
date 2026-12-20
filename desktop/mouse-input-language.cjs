@@ -79,7 +79,7 @@ function proposal(value,convert,{anchored=false}={}){
 // sandboxed sibling, without moving or resizing the focused page.
 function correctionPanel(win,choose,source){
  const {WebContentsView}=require('electron');
- const view=new WebContentsView({webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false,backgroundThrottling:false,preload:require('node:path').join(__dirname,'mouse-correction-preload.cjs'),partition:'mouse-layout-preview'}});
+ const view=new WebContentsView({webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false,preload:require('node:path').join(__dirname,'mouse-correction-preload.cjs'),partition:'mouse-layout-preview'}});
  const wc=view.webContents,root=win.contentView;
  view.setVisible(false);view.setBackgroundColor('#00000000');
  wc.setWindowOpenHandler(()=>({action:'deny'}));

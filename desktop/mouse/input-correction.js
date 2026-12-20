@@ -132,7 +132,11 @@ function createMouseInputCorrectionTools(){
     if(node!==target&&node.closest?.('pre,code,kbd,samp,.monaco-editor,.CodeMirror,.cm-editor,.ace_editor,.xterm,.terminal,[role="code"]'))return false;
     const attributes=node.attributes||[];if(attributes.length>65)return false;
     const authored=Array.from(attributes).filter(item=>item.namespaceURI||item.name!=='data-mouse-reading-tone');if(authored.length>64)return false;
-    const attrs=JSON.stringify(authored.map(item=>[item.namespaceURI||'',item.name,item.value]).sort((a,b)=>(a[0]+'\0'+a[1]).localeCompare(b[0]+'\0'+b[1])));if(attrs.length>4096)return false;
+    // ProseMirror toggles its focus marker as the macOS panel receives a click.
+    // Keep every other author class and all node, range and text checks.
+    const attrValue=item=>anchored&&node===target&&!item.namespaceURI&&item.name==='class'&&item.value.split(/\s+/).includes('ProseMirror')
+     ?item.value.split(/\s+/).filter(c=>c&&c!=='ProseMirror-focused').join(' '):item.value;
+    const attrs=JSON.stringify(authored.map(item=>[item.namespaceURI||'',item.name,attrValue(item)]).sort((a,b)=>(a[0]+'\0'+a[1]).localeCompare(b[0]+'\0'+b[1])));if(attrs.length>4096)return false;
     const children=node.childNodes||[];if(children.length>MAX_NODES-entries.length-1||node.tagName==='BR'&&children.length)return false;
     entries.push({node,parent,text:null,tag:node.tagName,attrs});for(const child of children)if(!walk(child,node,depth+1))return false;return true;
    }

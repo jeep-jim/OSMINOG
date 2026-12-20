@@ -51,7 +51,7 @@ with isolated_profile() as root:
                             welcome.locator('[data-ob="dismiss"]').click(timeout=15000,no_wait_after=True)
                             print('Clean onboarding completed')
                             break
-                        if log.exists() and 'MOUSE_READY 6.0.135' in log.read_text(errors='replace'): break
+                        if log.exists() and 'MOUSE_READY 6.0.136' in log.read_text(errors='replace'): break
                         time.sleep(1)
                     else: raise RuntimeError('No welcome page in isolated Mouse fixture '+str([p.url.split('/')[-1] for p in pages])+' '+(log.read_text(errors='replace')[-900:] if log.exists() else 'no log'))
             for _ in range(120):
@@ -59,7 +59,7 @@ with isolated_profile() as root:
                 data=log.read_text(errors='replace') if log.exists() else ''
                 if any(x in data for x in ('STARTUP_FAILED','PRELOAD_ERROR','Uncaught Exception')):
                     raise RuntimeError('Startup error: '+data[-1600:])
-                if 'MOUSE_READY 6.0.135' in data:
+                if 'MOUSE_READY 6.0.136' in data:
                     time.sleep(4)
                     if p.poll()!=None: raise RuntimeError('Mouse exited')
                     if attempt:
@@ -212,6 +212,18 @@ with isolated_profile() as root:
                                 grid.wait_for_timeout(900)
                                 assert grid.evaluate("editor.state.doc.textContent.trim()==='не понимаю как это работает' && document.querySelector('#prompt-textarea').textContent.trim()==='не понимаю как это работает'")
                                 print('MAC135_PHRASE_PASS')
+                                grid.keyboard.press('Meta+a')
+                                grid.keyboard.press('Backspace')
+                                grid.wait_for_timeout(350)
+                                grid.keyboard.type('z yt gjybvf. gjxtve yt hf,jnftn? ',delay=95)
+                                grid.wait_for_timeout(1200)
+                                grid.evaluate("editor.dom.classList.remove('ProseMirror-focused')")
+                                grid.wait_for_timeout(350)
+                                grid.evaluate("editor.dom.classList.add('ProseMirror-focused')")
+                                popup.locator('#yes').click(timeout=5000)
+                                grid.wait_for_timeout(900)
+                                assert grid.evaluate("editor.state.doc.textContent.trim()==='я не понимаю почему не работает,' && editor.dom.textContent.trim()==='я не понимаю почему не работает,'")
+                                print('MAC136_FOCUS_PASS')
                                 grid.locator('p').first.click(timeout=5000)
                                 grid.keyboard.press('Meta+a')
                                 grid.keyboard.press('Backspace')

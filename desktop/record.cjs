@@ -85,7 +85,7 @@ exports.open=async (owner,download)=>{
     let src;
     if(process.platform==='darwin'){
      if(access==='restricted')throw Error('Запись экрана ограничена политикой macOS.');
-     if(arg!=='picker'&&(!picker||access!=='denied')){
+     if(arg==='system'||arg!=='picker'&&(!picker||access!=='denied')){
       if(arg==='system')src=await displayForAudio(id);
       else src={lookup:true,id};
      }

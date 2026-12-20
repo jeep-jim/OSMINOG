@@ -587,3 +587,16 @@ test('Mac keeps both sides of the dash in a chat correction',()=>{
   f.controller.dispose();
  }
 });
+
+test('Mac ProseMirror focus class round trip during Apply keeps the exact field and text',()=>{
+ const f=fixture({anchored:true}),host=f.editable(''),p=f.paragraph("z yt gjybvf. gjxtve yt hf,jnftn? ");
+ host.setAttribute('class','tiptap ProseMirror ProseMirror-focused');
+ f.append(host,p);
+ f.typeSegment(host,p.childNodes[0]);f.frame();const proposal=f.notices.at(-1);
+ for(const value of ['tiptap ProseMirror','tiptap ProseMirror ProseMirror-focused']){
+  host.setAttribute('class',value);
+  f.mutation(host,[{type:'attributes',target:host,attributeName:'class'}]);
+ }
+ assert.equal(f.controller.accept(proposal.token).ok,true);
+ assert.equal(p.textContent.trim(),'я не понимаю почему не работает,');
+});
