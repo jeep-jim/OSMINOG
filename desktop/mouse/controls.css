@@ -31,9 +31,14 @@ html body .mouse-secret-field button.mouse-eye:hover{background:color-mix(in srg
 #statusbar #global-zoom-button{display:inline-flex;align-items:center;justify-content:center;gap:0;width:25px}
 #statusbar :is(#flash-button,#history-button,#ai-toggle,#input-language-button){position:relative;margin-left:12px}
 #statusbar :is(#flash-button,#history-button,#ai-toggle,#input-language-button)::before{content:"";position:absolute;left:-8px;top:5%;height:90%;width:1px;background:rgba(0,0,0,.32);pointer-events:none}
-#workspace #ai-divider:not([hidden]){flex:0 0 6px!important;width:6px!important;min-width:0!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+#workspace #ai-divider:not([hidden]){flex:0 0 var(--workspace-gap,6px)!important;width:var(--workspace-gap,6px)!important;min-width:0!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
 #workspace #ai-divider::after,#workspace #ai-divider::before{display:none!important}
 #workspace #ai-divider+#ai-panel{margin-left:0!important;border-left:0!important}
 .grid-confirm{max-width:min(380px,85vw);padding:20px;border-radius:14px;color:inherit;background:var(--panel,Canvas)}
 .grid-confirm button{margin:8px 8px 0 0;padding:7px 14px}
 .grid-confirm button:last-child{background:#9feac8;color:#103123}
+
+:root[data-platform=darwin][data-theme=light]:not([data-surface-workspace=custom]) #workspace #ai-divider:not([hidden]){background:var(--mouse-grid-seam,#D8D8D8)!important}
+#statusbar #layout-current-label[data-custom=true]{max-width:none}
+#statusbar #settings-button:has(.profile-avatar:not([hidden])){height:24px;min-height:24px}
+#statusbar #split-target>svg{width:16px;height:16px}
