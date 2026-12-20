@@ -68,12 +68,13 @@ exports.open=async (owner,download)=>{
  ipcMain.handle(channel,async(e,op,arg)=>{
   if(!local(e.senderFrame))throw Error('Access denied');
   if(op==='pickerSupported')return picker;
-  if(op==='microphone'&&busy){
+  if(op==='microphone'&&!busy&&!choosing){
    if(process.platform!=='darwin')return true;
    const prefs=require('electron').systemPreferences;
    const status=prefs.getMediaAccessStatus('microphone');
    if(status==='granted')return true;
-   return (status==='not-determined'||status==='unknown')&&await prefs.askForMediaAccess('microphone');
+   choosing=true;w.hide();
+   try{return (status==='not-determined'||status==='unknown')&&await prefs.askForMediaAccess('microphone')}finally{choosing=false;if(!w.isDestroyed())w.show()}
   }
   if(op==='begin'&&!busy&&!choosing){
    choosing=true;
@@ -82,14 +83,13 @@ exports.open=async (owner,download)=>{
     const access=process.platform==='darwin'?require('electron').systemPreferences.getMediaAccessStatus('screen'):'granted';
     const permitted=access==='granted';
     let src;
-    if(process.platform==='darwin'&&arg==='system'){
+    if(process.platform==='darwin'){
      if(access==='restricted')throw Error('Запись экрана ограничена политикой macOS.');
-     // A stale global screen status must not suppress the OS consent picker.
-     if(!picker||access!=='denied'){
-      try{src=await displayForAudio(id)}catch(error){if(!picker)throw error}
+     if(arg!=='picker'&&(!picker||access!=='denied')){
+      if(arg==='system')src=await displayForAudio(id);
+      else src={lookup:true,id};
      }
-     if(!local(e.senderFrame))return false;
-    }else if(process.platform==='darwin'&&(!picker||arg!=='picker'&&(permitted||access==='not-determined')))src={lookup:true,id};
+    }
     else if(!picker){
      let timer;try{
      const items=await Promise.race([list(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("Экран не отвечает")),5000)})]).catch(err=>{if(!picker)throw err;return []});
@@ -100,7 +100,7 @@ exports.open=async (owner,download)=>{
     if(!system&&!src)throw Error('Нет доступа к экрану. Разрешите запись экрана для Mouse и полностью перезапустите приложение.');
     setSource(system);
     file=path.join(app.getPath('temp'),'Mouse-'+require('node:crypto').randomUUID()+'.webm');
-    handle=await fs.open(file,'wx',0o600);displayId=src?.display_id;screen=src?.lookup?{...src,file}:src;busy=true;return system?"picker":"direct";
+    handle=await fs.open(file,'wx',0o600);displayId=src?.display_id;screen=src?.lookup?{...src,file}:src;busy=true;if(process.platform==='darwin')w.hide();return system?"picker":"direct";
    }finally{choosing=false}
   }
   if(!busy)throw Error('No recording');

@@ -24,6 +24,21 @@ button.onclick=async()=>{
  let microphoneStep=false,opened=false,error='',pending=Promise.resolve(),queued=0;
  try{
   button.textContent=msg.textContent='Подготовка записи…';
+  if(mic){
+   microphoneStep=true;
+   if(!await call('microphone'))throw Error('В настройках macOS откройте «Микрофон» и разрешите доступ Mouse.');
+   if(cancel)return;
+   let input;
+   try{input=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true},video:false})}
+   catch(e){
+    if(!['OverconstrainedError','NotReadableError','AbortError'].includes(e.name))throw e;
+    input=await navigator.mediaDevices.getUserMedia({audio:true,video:false});
+   }
+   streams.push(input);
+   if(!input.getAudioTracks().some(t=>t.readyState==='live'))throw Error('Микрофон не передал звук.');
+   microphoneStep=false;
+  }
+  if(cancel)return;
   opened=await call('begin',retryPicker?'picker':sys?'system':'direct');if(!opened)throw Error('Панель записи занята. Закройте её и откройте снова.');if(cancel)return;
   button.textContent=opened==='picker'?'Выберите экран в macOS…':'Запускаю запись…';
   msg.textContent=opened==='picker'?'Вверху справа нажмите «Поделиться всем экраном». В запись попадут и уведомления.':'Ожидаю разрешения системы…';
@@ -33,9 +48,9 @@ button.onclick=async()=>{
   request.then(stream=>{if(expired)stream.getTracks().forEach(t=>t.stop())},()=>{});
   let desktop;
   try{
-   desktop=await Promise.race([request,new Promise((_,reject)=>{deadline=setTimeout(()=>{
+   desktop=opened==='picker'?await request:await Promise.race([request,new Promise((_,reject)=>{deadline=setTimeout(()=>{
     expired=true;reject(Error('Экран не ответил вовремя.'))
-   },opened==='picker'?30000:20000)})]);
+   },20000)})]);
   }finally{clearTimeout(deadline)}
   streams.push(desktop);retryPicker=false;
   if(!desktop.getVideoTracks().length)throw Error('macOS не передала видео. Повторите захват экрана.');
@@ -50,20 +65,6 @@ button.onclick=async()=>{
    });
    if(audio.readyState!=='live')throw Error('macOS остановила системный звук до начала записи.');
    if(cancel)return;
-  }
-  if(mic){
-   microphoneStep=true;
-   if(!await call('microphone'))throw Error('В настройках macOS откройте «Микрофон» и разрешите доступ Mouse.');
-   if(cancel)return;
-   let input;
-   try{input=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true},video:false})}
-   catch(e){
-    if(!['OverconstrainedError','NotReadableError','AbortError'].includes(e.name))throw e;
-    input=await navigator.mediaDevices.getUserMedia({audio:true,video:false});
-   }
-   streams.push(input);
-   if(!input.getAudioTracks().some(t=>t.readyState==='live'))throw Error('Микрофон не передал звук.');
-   microphoneStep=false;
   }
   if(cancel)return;
   const output=new MediaStream(desktop.getVideoTracks());
@@ -101,8 +102,9 @@ button.onclick=async()=>{
   tick();timer=setInterval(tick,1000);
   await done;await pending;
  }catch(e){
-  if(!microphoneStep&&!recorder&&opened!=='picker'&&await call('pickerSupported').catch(()=>false))retryPicker=true;
+  if(!microphoneStep&&!recorder&&!cancel&&opened!=='picker'&&await call('pickerSupported').catch(()=>false))retryPicker=true;
   error=microphoneStep?(e.name==='Error'?e.message:e.name==='NotAllowedError'?'Нет доступа к микрофону. Проверьте «Микрофон» для Mouse в macOS.':e.name==='NotFoundError'?'Микрофон не найден. Проверьте устройство ввода.':'Ошибка микрофона: '+e.name):sys&&e.name==='NotAllowedError'?'Нет доступа к записи. Проверьте в macOS разрешения Mouse на экран и системный звук.':retryPicker?(e.name==='Error'?e.message:e.name)+' · Повторите через выбор экрана macOS.':e.name==='NotAllowedError'?'Запись не разрешена. Проверьте доступ к экрану и звуку. После изменения прав полностью перезапустите Mouse.':e.message;
+  if(!microphoneStep&&/Timeout starting video source/i.test(e.message))error='Экран не начал передавать видео. Завершите выбор экрана в macOS и повторите запись.';
  }finally{
   pause.hidden=true;clearInterval(timer);for(const s of streams)for(const t of s.getTracks()){t.onended=null;t.stop()}
   streams=[];if(ctx)await ctx.close().catch(()=>{});ctx=null;recorder=null;
