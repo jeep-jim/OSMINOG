@@ -1,0 +1,16 @@
+name: Mouse controls
+on:
+  push:
+    branches: [mouse/vault129]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          ls -d */ | head -60
+          git grep -ilE '(<select|createElement\(.select|type=.password|\.type ?= ?.password|PasswordVisualTransformation|textPassword|SecureField)' -- desktop android ios | grep -Ev 'test|node_modules|vendor|lock|smoke' | head -130
+          git ls-files | grep -Ei '(android|ios)/.*(assword|Vault|Activity.kt|MainScreen|BrowserView)' | head -40
+      - run: cd desktop && node --test mouse-password*.test.cjs
