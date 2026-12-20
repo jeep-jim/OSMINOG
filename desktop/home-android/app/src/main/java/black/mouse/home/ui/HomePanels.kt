@@ -25,6 +25,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -298,7 +299,9 @@ import org.mozilla.geckoview.GeckoSession
             LazyColumn(Modifier.weight(1f, fill = false)) {
                 items(matches, key = { it.id }) { row ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(HomeUrls.host(row.origin).removePrefix("www.").take(1).uppercase(), Modifier.padding(end = 14.dp), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                        val cachedIcon = activity.controller.iconForUrl(row.origin)
+                        if (cachedIcon != null) androidx.compose.foundation.Image(cachedIcon.asImageBitmap(), null, Modifier.padding(end = 12.dp).size(24.dp))
+                        else Text(HomeUrls.host(row.origin).removePrefix("www.").take(1).uppercase(), Modifier.padding(end = 14.dp), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                         Column(Modifier.weight(1f).clickable { scope.launch { if (activity.unlockPasswords() && activity.vault === vault && !s.privateMode) revealed = runCatching { vault.readForOrigin(row.id, row.origin) }.getOrNull() } }) {
                             Text(HomeUrls.host(row.origin), maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(row.username, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
