@@ -84,3 +84,5 @@ jobs:
           if-no-files-found: error
           path: |
             desktop/dist-mouse-windows/Mouse-Browser-6.0.130-Windows-x64.exe
+
+# Run the package and companion checks on the same toolbar revision.
