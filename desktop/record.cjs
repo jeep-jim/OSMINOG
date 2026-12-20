@@ -63,7 +63,7 @@ exports.open=async (owner,download)=>{
  }
  async function finish(){
   controls?.close();controls=null;delegated=false;const h=handle;handle=null;screen=null;
-  try{await h?.close()}finally{busy=false;if(!w.isDestroyed()){w.mouseRecording=false;compact(false);w.setTitle('Запись экрана');w.show()}}
+  try{await h?.close()}finally{busy=false;if(!w.isDestroyed()){w.mouseRecording=false;if(process.platform==='darwin'){w.setIgnoreMouseEvents(false);w.setOpacity(1)}compact(false);w.setTitle('Запись экрана');w.show()}}
  }
  ipcMain.handle(channel,async(e,op,arg)=>{
   if(!local(e.senderFrame))throw Error('Access denied');
@@ -100,7 +100,7 @@ exports.open=async (owner,download)=>{
     if(!system&&!src)throw Error('Нет доступа к экрану. Разрешите запись экрана для Mouse и полностью перезапустите приложение.');
     setSource(system);
     file=path.join(app.getPath('temp'),'Mouse-'+require('node:crypto').randomUUID()+'.webm');
-    handle=await fs.open(file,'wx',0o600);displayId=src?.display_id;screen=src?.lookup?{...src,file}:src;busy=true;if(process.platform==='darwin')w.hide();return system?"picker":"direct";
+    handle=await fs.open(file,'wx',0o600);displayId=src?.display_id;screen=src?.lookup?{...src,file}:src;busy=true;if(process.platform==='darwin'){w.setIgnoreMouseEvents(true);w.setOpacity(0)}return system?"picker":"direct";
    }finally{choosing=false}
   }
   if(!busy)throw Error('No recording');
