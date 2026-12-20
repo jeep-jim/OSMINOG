@@ -12,7 +12,7 @@ function fixture({start=true,href='https://owned.example/login'}={}){
  const user=new Input('text','owned-user'),password=new Input('password','owned-password'),inputs=[user,password];
  const form={action:'https://owned.example/login',querySelectorAll:()=>inputs,closest(){return this;}};user.form=password.form=form;
  const body={localName:'body',querySelectorAll:()=>inputs,closest:()=>null};document.querySelectorAll=()=>inputs;document.activeElement=body;document.hasFocus=()=>true;
- Object.assign(window,{location:new URL(href),crypto:{randomUUID:()=> 'owned-document'},getComputedStyle:()=>({visibility:'visible',display:'block'}),setTimeout:()=>0,HTMLInputElement:Input,Event:class{constructor(type){this.type=type;}}});
+ Object.assign(window,{location:new URL(href),crypto:{getRandomValues:a=>require('node:crypto').webcrypto.getRandomValues(a),randomUUID:()=> 'owned-document'},getComputedStyle:()=>({visibility:'visible',display:'block'}),setTimeout:()=>0,HTMLInputElement:Input,Event:class{constructor(type){this.type=type;}}});
  const instance=start?createPasswordPageTools().listen({document,window,send:(channel,value)=>sent.push({channel,value}),subscribe:fn=>{receive=fn;return()=>{unsubscribed=true;};}}):null;
  const policy=(fill=true,nonce='native-nonce')=>receive('policy',{documentId:'owned-document',nonce,fill,offerSave:true});
  const focus=(element=password,trusted=true)=>{document.activeElement=element;document.emit('focusin',{target:element,isTrusted:trusted});};
@@ -42,7 +42,7 @@ function preloadFixture(source,{platform='win32',mainFrame=true,privateMode=fals
  // collaborators. Password code, its IPC subscription and lifecycle execute.
  Object.assign(f.window,{document:f.document,performance:{now:()=>0},clearTimeout(){},requestAnimationFrame:()=>0,cancelAnimationFrame(){},
   MutationObserver:class{observe(){}disconnect(){}},matchMedia:()=>({matches:false,addEventListener(){},removeEventListener(){}})});
- const context={document:f.document,window:f.window,location:f.window.location,URL,
+ const context={crypto:f.window.crypto,document:f.document,window:f.window,location:f.window.location,URL,
   process:{platform,isMainFrame:mainFrame,argv:privateMode?['--mouse-private-page']:[]},
   require(name){assert.equal(name,'electron');return{webFrame:{insertCSS(){}},contextBridge:{exposeInMainWorld:(name,api)=>bridges.push({name,keys:Object.keys(api)})},
    ipcRenderer:{send:(channel,value)=>f.sent.push({channel,value}),on:(channel,fn)=>ipc.set(channel,fn),removeListener:(channel,fn)=>{if(ipc.get(channel)===fn)ipc.delete(channel);},

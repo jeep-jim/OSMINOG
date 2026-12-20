@@ -10,7 +10,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          ls -d */ | head -60
-          git grep -ilE '(<select|createElement\(.select|type=.password|\.type ?= ?.password|PasswordVisualTransformation|textPassword|SecureField)' -- desktop android ios | grep -Ev 'test|node_modules|vendor|lock|smoke' | head -130
-          git ls-files | grep -Ei '(android|ios)/.*(assword|Vault|Activity.kt|MainScreen|BrowserView)' | head -40
+          ls desktop/home-android
+          ls .github/workflows | grep -i android
+          git grep -nE "process.platform.*win32|win32.*process.platform" desktop/*preload*.{js,cjs} |cut -c1-145 |head -30
+          git grep -il '<select' desktop |grep -vE 'test|smoke|vendor'|head -50
       - run: cd desktop && node --test mouse-password*.test.cjs
