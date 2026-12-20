@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),cp=r
 
 // Use a new resource URL when upgrading a previously registered installation.
 // The bundle IDs (and hence the updater and profile) must stay unchanged.
-const ICON='MouseSystem-v121.icns';
+const ICON='MouseSystem-v133.icns';
 const APP_ID='com.osminog.desktop.preview';
 const HELPERS=[['Mouse Browser Helper.app','.helper'],['Mouse Browser Helper (Renderer).app','.helper.Renderer'],['Mouse Browser Helper (GPU).app','.helper.GPU'],['Mouse Browser Helper (Plugin).app','.helper.Plugin']];
 
@@ -33,7 +33,9 @@ function canonicalIcon(source,run){
   for(const [type,size,names] of frames){
    const png=parts.get(type);
    if(!png||png.length<33||!png.subarray(0,8).equals(Buffer.from('89504e470d0a1a0a','hex'))||png.toString('ascii',12,16)!=='IHDR'||png.readUInt32BE(8)!==13||png.readUInt32BE(16)!==size||png.readUInt32BE(20)!==size)throw Error('Approved Mouse PNG frame is missing or invalid: '+type);
-   for(const name of names)fs.writeFileSync(path.join(iconset,name+'.png'),png);
+   // Render every menu/Retina slot from the same approved Mouse head as the Dock.
+   const artwork=size<=64?require('./mouse-icon.cjs').png(size,{app:true,smooth:true}):png;
+   for(const name of names)fs.writeFileSync(path.join(iconset,name+'.png'),artwork);
   }
   run('/usr/bin/iconutil',['-c','icns',iconset,'-o',output],{stdio:'pipe'});
   const canonical=fs.readFileSync(output);icnsParts(canonical);return canonical;
@@ -52,7 +54,7 @@ function brandMacSystemIcon(context,{run=cp.execFileSync}={}){
   for(const key of ['CFBundleIconName','CFBundleIcons'])if(Object.hasOwn(values,key))run('/usr/bin/plutil',['-remove',key,info]);
   const destination=path.join(bundle,'Contents','Resources');fs.mkdirSync(destination,{recursive:true});
   // Keep the conventional fallback identical even in the nested apps.
-  for(const name of [ICON,'MouseSystem-v120.icns','icon.icns','MouseSystem-v88.icns','electron.icns'])fs.writeFileSync(path.join(destination,name),source,{mode:0o644});
+  for(const name of [ICON,'MouseSystem-v121.icns','MouseSystem-v120.icns','icon.icns','MouseSystem-v88.icns','electron.icns'])fs.writeFileSync(path.join(destination,name),source,{mode:0o644});
   run('/usr/bin/plutil',[Object.hasOwn(values,'CFBundleIconFile')?'-replace':'-insert','CFBundleIconFile','-string',ICON,info]);
  }
 }

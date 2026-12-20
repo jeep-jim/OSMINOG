@@ -83,8 +83,11 @@ exports.open=async (owner,download)=>{
     const permitted=access==='granted';
     let src;
     if(process.platform==='darwin'&&arg==='system'){
-     if(access==='denied'||access==='restricted')throw Error('macOS не дала Mouse доступ к экрану и системному звуку. Проверьте разрешение и перезапустите Mouse.');
-     src=await displayForAudio(id);
+     if(access==='restricted')throw Error('Запись экрана ограничена политикой macOS.');
+     // A stale global screen status must not suppress the OS consent picker.
+     if(!picker||permitted){
+      try{src=await displayForAudio(id)}catch(error){if(!picker)throw error}
+     }
      if(!local(e.senderFrame))return false;
     }else if(process.platform==='darwin'&&(!picker||arg!=='picker'&&(permitted||access==='not-determined')))src={lookup:true,id};
     else if(!picker){

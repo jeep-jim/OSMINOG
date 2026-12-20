@@ -3,7 +3,7 @@
 #include <string>
 
 namespace mouse_system_icon {
-static NSString* const iconName=@"MouseSystem-v121.icns";
+static NSString* const iconName=@"MouseSystem-v133.icns";
 static NSString* const applicationId=@"com.osminog.desktop.preview";
 struct Work {
  napi_async_work work=nullptr;

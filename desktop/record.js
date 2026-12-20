@@ -15,6 +15,7 @@ pause.onclick=()=>{
  pause.textContent=hold?'Продолжить':'Пауза';void call('pause',hold)
 };
 onAction(a=>{if(a==='pause')pause.click();else if(a==='stop')stop();else{stop();alert('Маркер отключился. Запись остановлена.')}});
+sound.onchange=()=>{if(!working){retryPicker=false;button.textContent='Начать запись'}};
 button.onclick=async()=>{
  if(working){stop();return}
  working=true;cancel=false;
@@ -23,7 +24,7 @@ button.onclick=async()=>{
  let microphoneStep=false,opened=false,error='',pending=Promise.resolve(),queued=0;
  try{
   button.textContent=msg.textContent='Подготовка записи…';
-  opened=await call('begin',sys?'system':retryPicker?'picker':'direct');if(!opened)throw Error('Панель записи занята. Закройте её и откройте снова.');if(cancel)return;
+  opened=await call('begin',retryPicker?'picker':sys?'system':'direct');if(!opened)throw Error('Панель записи занята. Закройте её и откройте снова.');if(cancel)return;
   button.textContent=opened==='picker'?'Выберите экран в macOS…':'Запускаю запись…';
   msg.textContent=opened==='picker'?'Вверху справа нажмите «Поделиться всем экраном». В запись попадут и уведомления.':'Ожидаю разрешения системы…';
   
@@ -98,7 +99,7 @@ button.onclick=async()=>{
   tick();timer=setInterval(tick,1000);
   await done;await pending;
  }catch(e){
-  if(!sys&&!microphoneStep&&!recorder&&opened!=='picker'&&await call('pickerSupported').catch(()=>false))retryPicker=true;
+  if(!microphoneStep&&!recorder&&opened!=='picker'&&await call('pickerSupported').catch(()=>false))retryPicker=true;
   error=microphoneStep?(e.name==='Error'?e.message:e.name==='NotAllowedError'?'Нет доступа к микрофону. Проверьте «Микрофон» для Mouse в macOS.':e.name==='NotFoundError'?'Микрофон не найден. Проверьте устройство ввода.':'Ошибка микрофона: '+e.name):sys&&e.name==='NotAllowedError'?'Нет доступа к записи. Проверьте в macOS разрешения Mouse на экран и системный звук.':retryPicker?(e.name==='Error'?e.message:e.name)+' · Повторите через выбор экрана macOS.':e.name==='NotAllowedError'?'Запись не разрешена. Проверьте доступ к экрану и звуку. После изменения прав полностью перезапустите Mouse.':e.message;
  }finally{
   pause.hidden=true;clearInterval(timer);for(const s of streams)for(const t of s.getTracks()){t.onended=null;t.stop()}

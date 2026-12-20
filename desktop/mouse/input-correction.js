@@ -303,44 +303,6 @@ function createMouseInputCorrectionTools(){
   function restore(item){
    if(item.target.isConnected!==false&&currentElement()===item.target&&unchangedTree(item.target,item.snapshot)&&valueOf(item.target,item.snapshot)===item.snapshot.text)select(item.target,item.snapshot,item.snapshot.start,item.snapshot.end,item.snapshot.direction);
   }
-  async function acceptNative(id,insert){
-   const item=pending;
-   if(!anchored||typeof insert!=='function')return accept(id);
-   if(!item||item.token!==id)return{ok:false,reason:'stale'};
-   if(!valid(item)||!anchorFor(item.target)||!doc.hasFocus()){clear();return{ok:false,reason:'stale'};}
-   const {target,snapshot,start,end,proposal}=item;
-   const normalize=s=>s.replace(/\u00a0/g,' ');
-   const old=target.isContentEditable?target.textContent:target.value;
-   const slot=snapshot.kind==='control'?0:snapshot.tree.slice(0,snapshot.tree.findIndex(n=>n.node===snapshot.segment)).reduce((n,v)=>n+(v.text?.length||0),0);
-   const expected=old.slice(0,slot+start)+proposal.replacement+old.slice(slot+end);
-   if(normalize(old.slice(slot+start,slot+end))!==normalize(proposal.original)){clear();return{ok:false,reason:'range'};}
-   clear();applying=true;
-   try{
-    select(target,snapshot,start,end);
-    const selected=read(target);
-    if(!selected||selected.start!==start||selected.end!==end||selected.segment!==snapshot.segment||!unchangedTree(target,snapshot)||selected.text!==snapshot.text||!doc.hasFocus()||!liveTarget(target))return{ok:false,reason:'selection'};
-    // Commit in the same renderer turn as selection. A deferred IME edit
-    // can race a rich editor restoring its own selection.
-    const before=[],events=[];
-    const observe=e=>before.push(e),edited=e=>events.push(e);
-    target.addEventListener('beforeinput',observe,true);
-    target.addEventListener('input',edited,true);
-    try{doc.execCommand?.('insertText',false,proposal.replacement);}
-    finally{
-     target.removeEventListener('beforeinput',observe,true);
-     target.removeEventListener('input',edited,true);
-    }
-    if(before.some(e=>e.defaultPrevented))return{ok:false,reason:'cancelled'};
-    if(!events.length&&same(selected,read(target))&&liveTarget(target)&&doc.hasFocus()){
-     await insert(proposal.replacement);
-    }
-   }catch{return{ok:false,reason:'native-insert'};}
-   finally{applying=false;}
-   await new Promise(resolve=>win.setTimeout(resolve,160));
-   const actual=snapshot.kind==='control'?target.value:target.textContent;
-   if(!target.isConnected||!eligible(target)||normalize(actual)!==normalize(expected))return{ok:false,reason:'editor-reverted'};
-   return{ok:true,from:proposal.from,to:proposal.to,undoPreserved:false};
-  }
   function accept(id){
    const item=pending;if(!item||typeof id!=='string'||item.token!==id)return{ok:false,reason:'stale'};
    if(!valid(item)||anchored&&!anchorFor(item.target)){clear();return{ok:false,reason:'stale'};}
@@ -419,7 +381,7 @@ function createMouseInputCorrectionTools(){
   on(win,'beforeunload',()=>{active=false;clear();});
   if(anchored){on(doc,'scroll',refreshGeometry);on(win,'resize',refreshGeometry);if(win.visualViewport){on(win.visualViewport,'resize',refreshGeometry);on(win.visualViewport,'scroll',refreshGeometry);}}
   const invalidate=()=>{inputRevision++;cancelFrame(inputFrame);inputFrame=null;clear();};
-  return{accept,acceptNative,reject,refreshGeometry,invalidate,cancel(id){if(!pending||pending.token!==id)return{ok:false,reason:'stale'};invalidate();return{ok:true};},dispose(){if(disposed)return;disposed=true;invalidate();for(const off of listeners)off();}};
+  return{accept,reject,refreshGeometry,invalidate,cancel(id){if(!pending||pending.token!==id)return{ok:false,reason:'stale'};invalidate();return{ok:true};},dispose(){if(disposed)return;disposed=true;invalidate();for(const off of listeners)off();}};
  }
  return{MAX_PHRASE,convert,detect,listen};
 }

@@ -113,9 +113,9 @@ if(typeof document?.elementFromPoint==='function'&&location.protocol==='https:')
   ipcRenderer.on('mouse:input-correction-command',async(_event,value)=>{
    if(!value||!['accept','reject',...(process.platform==='darwin'?['invalidate']:[])].includes(value.action)||typeof value.token!=='string')return;
    let result={ok:false,reason:'stale-target'};
-   try{if(correction&&process.platform==='darwin'&&value.action==='accept'&&typeof webFrame.insertText==='function'){
-    result=await correction.acceptNative(value.token,text=>webFrame.insertText(text));
-   }else if(correction)result=correction[value.action==='invalidate'?'cancel':value.action](value.token);}catch{result={ok:false,reason:'stale-target'};}
+   // Use the original 6.0.63 edit transaction for pages and the shell alike.
+   // It respects beforeinput cancellation and validates the exact range before fallback.
+   try{if(correction)result=correction[value.action==='invalidate'?'cancel':value.action](value.token);}catch{result={ok:false,reason:'stale-target'};}
    if(value.requestId)ipcRenderer.send('mouse:input-correction-result',{token:value.token,requestId:value.requestId,result});
   });
  }
