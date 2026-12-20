@@ -42,5 +42,35 @@ app.whenReady().then(async()=>{
  assert.equal((await step('poll')).incoming,'ещё');
  await run('document.querySelector("header").dataset.conversationId="9"');
  assert.equal(await step('poll'),false);
+ // Check post-response re-entry with a timed runner, two new messages and
+ // one explicit echo per send. No network, personal content or AI account.
+ const factory=mod.slice(mod.indexOf('  async function messengerRun'),mod.indexOf('  async function messengerOffer'));
+ const replies=[],queue=['один','два','стоп'],prompts=[];
+ const state={id:'test',a:{},b:{},messenger:{identity:'peer'},last:new Set(),abort:new AbortController(),remove:[],sent:0};
+ const runner=new Function('current','lease','allowed','sleep','end','execute','exchange','messengerPage','emit','safeText',factory+';return messengerRun;')(
+  state,{deadline:()=>Date.now()+10000,record(){}},()=>true,async()=>{},
+  (s,why)=>{s.reason=why;for(const remove of s.remove)remove();},async()=>true,
+  async({text})=>{prompts.push(text);return {answer:'ответ '+prompts.length};},
+  async(p,k,args)=>{
+    if(k==='poll')return {incoming:queue.shift()};
+    if(k==='send')replies.push(args.text);
+    if(k==='receipt')return {echo:true};
+    return true;
+  },()=>{},x=>!!x);
+ await runner(state,'тест');
+ assert.deepEqual(replies,['ответ 1','ответ 2']);
+ assert.equal(state.reason,'stopped');
+ assert.equal(state.sent,2);
+ console.log('MESSENGER133_REENTRY_PASS');
+ const ext=fs.readFileSync('mouse-home-extras.cjs','utf8');
+ const visual=ext.slice(ext.indexOf('  const pictures=new WeakMap()'),ext.indexOf('  function list(row,wc)'));
+ const tab={visible:true,view:{webContents:wc,getBounds:()=>win.getContentBounds()}};
+ const picture=new Function('browser','bank','lease','signal','electron','shellEnabled','require','ControlError',visual+';return picture')(
+  {tabs:new Map([['w',tab]])},{active:1},{valid:()=>true},{aborted:false},require('electron'),true,require,Error);
+ const result=await picture({id:'w',placed:true,roomId:1,site:'fixture'},wc,()=>true);
+ assert(result.eligible()&&result.preview.data.length>100);
+ tab.visible=false;
+ assert(!result.eligible());
+ console.log('MESSENGER133_PREVIEW_PASS');
  console.log('MESSENGER133_DOM_PASS');app.exit(0);
 }).catch(e=>{console.error(e);app.exit(1)});

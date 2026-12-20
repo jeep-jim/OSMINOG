@@ -63,9 +63,78 @@ function createExtras({browser,win,electron,scope,lease,signal,rooms,talk,shellE
     if(current(wc,d))return d;
     pending.delete(wc);
   }
+  const pictures=new WeakMap();
+  function pageVisible(row,wc){
+    const tab=browser.tabs.get(row.id);
+    return !!(shellEnabled&&row.placed&&bank.active===row.roomId&&tab?.visible===true&&
+      tab.view?.webContents===wc&&tab.view.getVisible?.()!==false&&!tab.privateMode&&
+      !signal.aborted&&lease.valid()&&!wc.isDestroyed()&&!wc.isLoadingMainFrame());
+  }
+  async function picture(row,wc,valid){
+    if(!valid()||!pageVisible(row,wc))throw new ControlError('Окно скрыто или изменилось.');
+    const tab=browser.tabs.get(row.id),frame=wc.mainFrame,url=wc.getURL(),epoch=tab.navigationEpoch;
+    const bounds=()=>JSON.stringify([tab.view.getBounds(),wc.getZoomFactor()]);
+    const geometry=bounds(),until=Date.now()+45000;
+    const eligible=()=>Date.now()<until&&pageVisible(row,wc)&&wc.mainFrame===frame&&
+      !frame.detached&&wc.getURL()===url&&tab.navigationEpoch===epoch&&bounds()===geometry;
+    pictures.delete(wc);
+    const image=await wc.capturePage();
+    if(!valid()||!eligible()||image.isEmpty())throw new ControlError('Не удалось получить свежий кадр.');
+    // Flatten Retina representations and re-encode only pixels. Strip optional
+    // platform colour metadata locally before strict transport validation.
+    const size=image.getSize(),bitmap=image.toBitmap({scaleFactor:1});
+    const flat=electron.nativeImage.createFromBitmap(bitmap,{...size,scaleFactor:1});
+    const png=flat.toPNG(),width=png.readUInt32BE(16),height=png.readUInt32BE(20);
+    const raw=require('./mouse-home-capture.cjs').capturePreview(flat,png,width,height,eligible);
+    const data=Buffer.from(raw.data,'base64'),keep=[data.subarray(0,8)];
+    for(let i=8;i<data.length;){
+      const end=i+12+data.readUInt32BE(i),type=data.toString('ascii',i+4,i+8);
+      if(end>data.length)throw new ControlError('Неверная длина PNG.');
+      if(['IHDR','PLTE','tRNS','IDAT','IEND'].includes(type))keep.push(data.subarray(i,end));
+      i=end;
+    }
+    const preview=require('./mouse-home-transport.cjs').safePreview({mimeType:'image/png',data:Buffer.concat(keep).toString('base64')});
+    if(!preview||!valid()||!eligible())throw new ControlError('Невозможно проверить снимок страницы.');
+    const shot={eligible,flat,size};
+    pictures.set(wc,shot);
+    setTimeout(()=>{if(pictures.get(wc)===shot)pictures.delete(wc);},45000).unref();
+    return {text:'Снимок окна '+row.site+' · '+size.width+'×'+size.height+' · повторно запросите элементы для выбора точки в %.',preview,eligible};
+  }
+  async function selectPoint(row,wc,valid,value){
+    const shot=pictures.get(wc);pictures.delete(wc);
+    let xy;try{xy=JSON.parse(value)}catch{}
+    const fail=()=>{throw new ControlError('Точка или содержимое изменились. Запросите свежий кадр.')};
+    if(!Array.isArray(xy)||xy.length!==2||!xy.every(n=>Number.isFinite(n)&&n>=0&&n<100)||!shot?.eligible()||!valid())fail();
+    const {width,height}=shot.size;
+    if(width<48||height<48)fail();
+    const x=Math.floor(width*xy[0]/100),y=Math.floor(height*xy[1]/100);
+    const rect={x:Math.max(0,Math.min(width-48,x-24)),y:Math.max(0,Math.min(height-48,y-24)),width:48,height:48};
+    const fresh=await wc.capturePage();
+    if(!valid()||!shot.eligible()||fresh.isEmpty()||!shot.flat.crop(rect).toBitmap().equals(fresh.crop(rect).toBitmap({scaleFactor:1})))fail();
+    // Only a chat navigation row or a menu entry can be activated. No raw
+    // system clicks, composer, media, send, payment, or settings controls.
+    const end=Date.now()+700;
+    const code='('+function(a,b,expires){
+      if(Date.now()>=expires)return false;
+      const n=document.elementFromPoint(innerWidth*a/100,innerHeight*b/100);
+      if(!n||n.closest('form,input,textarea,[contenteditable],button,[disabled],[inert],[aria-disabled=true],dialog,article,[role=log],.bubble'))return false;
+      const row=n.closest('.chatlist-chat,.ListItem.chat-item-clickable,.search-result,[data-chat-id],[role=listbox] [role=option],.btn-menu-item,.MenuItem,[role=menuitem]');
+      if(!row||row.querySelector('input,textarea,form,[contenteditable]')||row.closest('a[target],a[download]'))return false;
+      if(row.matches('.btn-menu-item,.MenuItem,[role=menuitem]')&&!/^(Избранное|Saved Messages|Контакты|Contacts)$/iu.test(row.innerText.trim()))return false;
+      if(n.closest('a')&&n.closest('a').origin!==location.origin)return false;
+      if(Date.now()>=expires)return false;
+      row.click();return true;
+    }.toString()+')('+xy[0]+','+xy[1]+','+end+')';
+    if(!await wc.executeJavaScriptInIsolatedWorld(1496,[{code}],false))fail();
+    return 'Нажата строка навигации. Проверьте адресата перед вводом.';
+  }
   function list(row,wc){
     const controls=[];
     const add=(action,label,kind='type',target='')=>controls.push({kind,action,target,description:'Mouse · '+label});
+    if(pageVisible(row,wc)){
+      add('copy','Свежий снимок видимой страницы для ИИ · без других окон','click','frame133');
+      if(pictures.get(wc)?.eligible())add('click','Выбрать чат на снимке [x,y] в %','type','point133');
+    }
     const d=draft(wc);
     if(d&&!d.requested)add('send','Отправить только что введённую реплику в этот чат','click');
     const proposal=!d&&talk?.offer(row,wc);
@@ -107,6 +176,8 @@ function createExtras({browser,win,electron,scope,lease,signal,rooms,talk,shellE
   }
   async function perform(row,wc,{action,target,value,proposal,shellProof,captureSource},valid){
     if(!valid()||signal.aborted)throw Error();
+    if(target==='frame133'&&action==='copy')return picture(row,wc,valid);
+    if(target==='point133'&&action==='click')return selectPoint(row,wc,valid,value);
     if(shellActions.has(action))return shell.perform(row,{action,target,value,shellProof,captureSource},valid);
     if(action==='talk'){
       if(!valid()||proposal?.b.wc!==wc||!talk?.start(proposal,value))throw new ControlError('Разговор не запущен. Проверьте выбранные чаты и разрешение.');
