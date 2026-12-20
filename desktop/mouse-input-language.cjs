@@ -135,6 +135,9 @@ function correctionPanel(win,choose,source){
   }
  }
  async function show(record,bounds,en){
+  if(buttons?.record===record&&view.getVisible()&&buttons.en===en&&buttons.width===bounds.width&&buttons.height===bounds.height){
+   view.setBounds(bounds);return;
+  }
   const ticket=++version;buttons=null;down=null;
   if(!root.children.includes(view))root.addChildView(view);
   view.setBounds(bounds);
@@ -152,7 +155,7 @@ function correctionPanel(win,choose,source){
   })()`);
   if(ticket!==version||wc.isDestroyed()||win.isDestroyed())return;
 
-  buttons={ticket,rects,record};
+  buttons={ticket,rects,record,en,width:bounds.width,height:bounds.height};
   if(!view.getVisible())view.setBorderRadius?.(12);
   if(root.children.at(-1)!==view)root.addChildView(view);
   if(!view.getVisible()){view.setVisible(true);preserveEditor();}
@@ -239,6 +242,7 @@ function install({win,ipcMain,trusted,getBrowser,isTransition=()=>false,platform
   const record=current;if(!record?.resolve||!plain(value)||value.token!==record.token||value.requestId!==record.requestId||event.sender!==record.wc||event.senderFrame!==record.frame)return;
   if(!valid(record)){finish(record);return;}
   const result=value.result;
+  if(process.env.CI==='true'&&process.env.MOUSE_TEST_PROFILE)console.log('MOUSE128_APPLY',result?.ok,result?.reason);
   if(!plain(result)||typeof result.ok!=='boolean')return;
   if(result.ok){if(result.from!==record.from||result.to!==record.to||typeof result.undoPreserved!=='boolean')return;finish(record,{ok:true,from:result.from,to:result.to,undoPreserved:result.undoPreserved});}
   else finish(record,{ok:false,reason:typeof result.reason==='string'?result.reason.slice(0,100):'stale-target'});
@@ -314,7 +318,15 @@ function install({win,ipcMain,trusted,getBrowser,isTransition=()=>false,platform
    if(current!==record||!record.resolve)return;
    if(!valid(record)||win.isFocused?.()===false||!sendCommand(record,'accept',record.requestId))finish(record);
   };
-  if(anchored&&panel)setImmediate(dispatch);else dispatch();
+  if(anchored&&panel){
+   let attempts=0;
+   const resume=()=>{
+    if(current!==record||!record.resolve)return;
+    if(record.wc.isFocused()||++attempts>=10)return dispatch();
+    setTimeout(resume,15);
+   };
+   setImmediate(resume);
+  }else dispatch();
   return answer;
  }
  const shellNavigation=()=>clear();

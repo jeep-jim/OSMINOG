@@ -51,7 +51,7 @@ with isolated_profile() as root:
                             welcome.locator('[data-ob="dismiss"]').click(timeout=15000,no_wait_after=True)
                             print('Clean onboarding completed')
                             break
-                        if log.exists() and 'MOUSE_READY 6.0.127' in log.read_text(errors='replace'): break
+                        if log.exists() and 'MOUSE_READY 6.0.128' in log.read_text(errors='replace'): break
                         time.sleep(1)
                     else: raise RuntimeError('No welcome page in isolated Mouse fixture '+str([p.url.split('/')[-1] for p in pages])+' '+(log.read_text(errors='replace')[-900:] if log.exists() else 'no log'))
             for _ in range(120):
@@ -59,7 +59,7 @@ with isolated_profile() as root:
                 data=log.read_text(errors='replace') if log.exists() else ''
                 if any(x in data for x in ('STARTUP_FAILED','PRELOAD_ERROR','Uncaught Exception')):
                     raise RuntimeError('Startup error: '+data[-1600:])
-                if 'MOUSE_READY 6.0.127' in data:
+                if 'MOUSE_READY 6.0.128' in data:
                     time.sleep(4)
                     if p.poll()!=None: raise RuntimeError('Mouse exited')
                     if attempt:
@@ -135,6 +135,9 @@ with isolated_profile() as root:
                                     self.send_response(200)
                                     self.send_header('Content-Type','text/html; charset=utf-8')
                                     self.end_headers()
+                                    if self.path.endswith('?grid'):
+                                        self.wfile.write(b'<body><style>.ProseMirror{white-space:pre-wrap;min-height:65px}p{min-height:25px}</style><script>'+(Path(os.environ['RUNNER_TEMP'])/'editor128'/'fixture.js').read_bytes()+b'</script></body>')
+                                        return
                                     self.wfile.write(b'<div contenteditable="true" role="textbox" style="min-height:65px"><p><br></p></div>')
                             with ThreadingHTTPServer(('127.0.0.1',0),Editor) as server:
                                 threading.Thread(target=server.serve_forever,daemon=True).start()
@@ -178,6 +181,8 @@ with isolated_profile() as root:
                                 grid.wait_for_timeout(1000)
                                 print("GRID127",grid.evaluate("document.querySelector('div').textContent"),page.evaluate("events125.slice(-5)"))
                                 assert grid.evaluate("document.querySelector('div').textContent.replaceAll(String.fromCharCode(160),' ')==='привет мир '")
+                                print('EDITOR128_MODEL',grid.evaluate("[editor.state.doc.textContent,inputLog.slice(-2)]"))
+                                assert grid.evaluate("editor.state.doc.textContent.replaceAll(String.fromCharCode(160),' ')==='привет мир ' && inputLog.at(-1)[1]")
                                 print('GRID127_APPLY_PASS')
                                 server.shutdown()
                             with page.context.expect_page(timeout=15000) as opened:
