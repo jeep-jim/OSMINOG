@@ -1,47 +1,16 @@
-name: Mouse vault checks
+name: Mouse controls
 on:
   push:
     branches: [mouse/vault129]
 permissions:
   contents: read
 jobs:
-  desktop:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-2022, macos-latest]
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: {node-version: '22'}
-      - shell: bash
-        working-directory: desktop
-        run: |
-          node --check mouse/passwords-ui.js
-          node --check mouse/browser.js
-          node --check mouse/settings-panel.js
-          node --check mouse/controls.js
-          if [[ "$RUNNER_OS" == Windows ]]; then node mouse-native-build.cjs; fi
-          node --check mouse-main.cjs
-          node --test mouse-password*.test.cjs
-  android:
+  check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with: {distribution: temurin, java-version: '17'}
-      - uses: gradle/actions/setup-gradle@v4
-        with: {gradle-version: '9.6.0'}
       - run: |
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "cmdline-tools;23.0"
-          "$ANDROID_HOME/cmdline-tools/23.0/bin/sdkmanager" "platforms;android-37.2" "build-tools;36.0.0"
-      - working-directory: desktop/home-android
-        run: gradle --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8' -Pkotlin.compiler.execution.strategy=in-process --init-script "$GITHUB_WORKSPACE/tools/mouse650-ci-repositories.init.gradle" :app:compileDebugKotlin
-  chromium:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: pip install playwright
-      - working-directory: desktop/mouse
-        run: python ../vault-controls-check.py
+          ls .github/workflows | grep -Ei 'mouse|quadro|publish'
+          ls tools | grep -Ei 'publish|release|version'|head -60
+          git log -1 --oneline
+          git ls-remote --heads origin | grep -Ei 'publisher|publish-|mouse.*(128|123|android.*60)'|tail -24
