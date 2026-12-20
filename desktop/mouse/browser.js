@@ -607,7 +607,7 @@
   const desk=m.state.desktops?.items.find(d=>d.tabs.some(t=>t.id===id))?.id||(tab(id)?m.desktopId:'');if(!desk||context&&desk!==context.desktopId)return false;
   await activateDesktopTab({desk,id});if(!await permitted())return false;requestLayout();return true;
  }});
- passwordsUI=createMousePasswordsUI({N,show:d=>overlays.show(d),status:setStatus,locale:()=>m.locale,onAccount:mode=>settingsUI.openAccount(mode),onManage:()=>action('passwords')});
+ passwordsUI=createMousePasswordsUI({N,siteIcon:origin=>{const t=m.state.tabs.find(t=>{try{return !t.internal&&new URL(t.url).origin===origin;}catch{return false;}});return t?favicon(t):null;},show:d=>overlays.show(d),status:setStatus,locale:()=>m.locale,onAccount:mode=>settingsUI.openAccount(mode),onManage:()=>action('passwords')});
  window.addEventListener('beforeunload',()=>{passwordsUI?.destroy();},{once:true});
  const downloadUI=createMouseDownloadActivity({N,locale:()=>m.locale,changed:()=>progressUI?.render()});
  progressUI=createMouseProgressPills({N,model:m,layout:requestLayout,status:setStatus,frozen:()=>m.desktopSliding||desktopUI?.isPreparing||desktopUI?.holdsNative===true,extraTasks:()=>downloadUI.tasks(),onDismissTask:task=>downloadUI.dismiss(task.id),openDownloads:()=>browsing.action('downloads')});

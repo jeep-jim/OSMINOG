@@ -127,6 +127,16 @@ class PasswordManager{
    if(!this.lastRecovery||!this.clipboard)throw Error('Получите новый код восстановления после разблокировки.');
    return this.clipboardWork(async()=>{this.guard(epoch);await this.clearOwnedClipboard();this.guard(epoch);const code=this.lastRecovery;if(!code)throw cancelled();this.clipboardHash=createHash('sha256').update(code).digest('hex');try{await this.clipboard.writeText(code);this.guard(epoch);}catch(error){await this.clearOwnedClipboard();throw error;}this.clipboardTimer=this.setTimer(()=>void this.clearClipboard(),30000);this.clipboardTimer?.unref?.();return{copied:true,clearAfterSeconds:30};});
   }
+  else if(action==='manual'){
+   const state=this.vault.state();
+   if(!state.unlocked||!state.accountBound||!state.accountId||!state.recoveryAcknowledged)throw cancelled();
+   const site=String(args.site||'').trim();
+   let url;try{url=new URL(/^https:\/\//i.test(site)?site:'https://'+site);}catch{}
+   if(!url||url.protocol!=='https:'||url.username||url.password||url.pathname!=='/'||url.search||url.hash||site.includes('://')&&!/^https:\/\//i.test(site))throw Error('Укажите только HTTPS-адрес сайта без пути.');
+   const record={origin:url.origin,title:url.hostname,username:args.username,password:args.password};
+   if(!validCredential(record))throw Error('Проверьте сайт, логин и пароль.');
+   try{result=await this.vault.upsert(record);}finally{record.password='';}
+  }
   else if(action==='list')result=await this.vault.list(args);
   else if(action==='authorize'){
    if(args.purpose==='fill'){const context=this.context();if(!context.hasForm)throw Error('Сначала выберите поле входа на сайте.');args={...args,origin:context.origin};}

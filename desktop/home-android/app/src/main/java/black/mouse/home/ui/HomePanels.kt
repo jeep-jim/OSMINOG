@@ -280,10 +280,15 @@ import org.mozilla.geckoview.GeckoSession
                 TextButton(onClick = { vault.lock() }, Modifier.testTag("vault_lock")) { Text(s.text("Закрыть", "Lock")) }
             }
             if (!state.biometricEnabled && vault.biometricAvailable()) TextButton(onClick = { busy = true; scope.launch { try { vault.enableBiometrics(activity) } catch (_: Exception) { error = s.text("Не удалось включить отпечаток. Пароль Mouse ID продолжает работать.", "Could not enable biometrics. Your Mouse ID password still works.") } finally { busy = false } } }, enabled = !busy, modifier = Modifier.testTag("vault_biometric")) { Icon(Icons.Outlined.Fingerprint, null); Spacer(Modifier.width(8.dp)); Text(s.text("Разблокировать отпечатком", "Enable biometric unlock")) }
-            if (rows.isEmpty()) Text(s.text("Войди на сайт. Дом предложит сохранить логин и пароль после твоего подтверждения.", "Sign in on a website. Home will ask whether to save your login and password."), Modifier.padding(vertical = 14.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            var search by remember(vault) { mutableStateOf("") }
+            val matches = rows.filter { it.origin.contains(search.trim(), true) || it.username.contains(search.trim(), true) }
+            OutlinedTextField(search, { search = it.take(500) }, Modifier.fillMaxWidth().testTag("vault_search"), singleLine = true, label = { Text(s.text("Сайт или логин", "Site or username")) })
+            if (matches.isEmpty() && rows.isNotEmpty()) Text(s.text("Нет совпадений", "No matches"))
+            if (rows.isEmpty()) Text(s.text("Вход по QR или коду не сохраняет пароль. Войди на сайт. Дом предложит сохранить логин и пароль после твоего подтверждения.", "Sign in on a website. Home will ask whether to save your login and password."), Modifier.padding(vertical = 14.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
             LazyColumn(Modifier.weight(1f, fill = false)) {
-                items(rows, key = { it.id }) { row ->
+                items(matches, key = { it.id }) { row ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(HomeUrls.host(row.origin).removePrefix("www.").take(1).uppercase(), Modifier.padding(end = 14.dp), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                         Column(Modifier.weight(1f).clickable { scope.launch { if (activity.unlockPasswords() && activity.vault === vault && !s.privateMode) revealed = runCatching { vault.readForOrigin(row.id, row.origin) }.getOrNull() } }) {
                             Text(HomeUrls.host(row.origin), maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(row.username, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)

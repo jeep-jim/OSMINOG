@@ -117,3 +117,15 @@ test('a cancelled asynchronous recovery copy is cleared, but later user clipboar
 test('disposal removes page, power and IPC listeners without preserving recovery or login candidates',async()=>{
  const f=fixture();f.manager.lastRecovery='r';f.send('submit',{username:'u',password:'s'});f.dispose();await f.manager.flush();assert.equal(f.handlers.size,0);assert.equal(f.wc.listenerCount('did-start-navigation'),0);assert.equal(f.power.listenerCount('resume'),0);assert.equal(f.manager.pages.size,0);assert.equal(f.manager.pending.size,0);assert.equal(f.manager.lastRecovery,'');assert.equal(f.timers.size,0);
 });
+
+test('manual save requires unlocked, acknowledged account and a bare HTTPS origin',async()=>{
+ const f=fixture(),state={...f.vault.state,accountId:'2',accountBound:true};
+ f.vault.state=()=>state;f.vault.status=async()=>({...state});
+ const data={site:'example.org',username:'test',password:'dummy'};
+ for(const site of ['http://example.org','https://u@example.org','example.org/path'])await assert.rejects(f.manager.call('manual',{...data,site}));
+ for(const k of ['accountBound','recoveryAcknowledged','unlocked']){
+  state[k]=false;await assert.rejects(f.manager.call('manual',data));state[k]=true;
+ }
+ assert.equal(f.writes.length,0);await f.manager.call('manual',data);
+ assert.equal(f.writes[0].origin,'https://example.org');f.manager.dispose();
+});

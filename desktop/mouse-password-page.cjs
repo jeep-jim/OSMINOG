@@ -65,7 +65,7 @@ function createPasswordPageTools(){
   on(document,'click',event=>{
    if(!event.isTrusted||event.button!==0)return;
    const button=event.target.closest?.('button,input[type="submit"]');if(!button)return;
-   if(button.type==='submit'||button.type==='button'&&/^(?:sign\s?in|log\s?in|continue|войти|вход|продолжить|зарегистрироваться|sign\s?up)$/i.test((button.textContent||button.value||'').trim()))offer(button);
+   if(button.type==='submit'||button.type==='button'&&/^(?:sign\s?in|log\s?in|continue|войти(?: в аккаунт)?|авторизоваться|вход|продолжить|зарегистрироваться|sign\s?up)$/i.test((button.textContent?.trim()||button.value||button.getAttribute?.('aria-label')||button.title||'').trim().replace(/\s+/g,' ')))offer(button);
   });
   const unsubscribe=subscribe((kind,value)=>{
    if(!active||!value||value.documentId!==documentId)return;

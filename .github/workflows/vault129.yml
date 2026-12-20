@@ -1,17 +1,34 @@
-name: Mouse controls
+name: Mouse vault checks
 on:
   push:
     branches: [mouse/vault129]
 permissions:
   contents: read
 jobs:
-  check:
+  desktop:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - shell: bash
+        working-directory: desktop
+        run: |
+          node --check mouse/passwords-ui.js
+          node --check mouse/browser.js
+          node --check mouse/settings-panel.js
+          node --test mouse-password*.test.cjs
+  android:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '9.6.0'}
       - run: |
-          ls desktop/home-android
-          ls .github/workflows | grep -i android
-          git grep -nE "process.platform.*win32|win32.*process.platform" desktop/*preload*.{js,cjs} |cut -c1-145 |head -30
-          git grep -il '<select' desktop |grep -vE 'test|smoke|vendor'|head -50
-      - run: cd desktop && node --test mouse-password*.test.cjs
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "cmdline-tools;23.0"
+          "$ANDROID_HOME/cmdline-tools/23.0/bin/sdkmanager" "platforms;android-37.2" "build-tools;36.0.0"
+      - working-directory: desktop/home-android
+        run: gradle --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8' -Pkotlin.compiler.execution.strategy=in-process --init-script "$GITHUB_WORKSPACE/tools/mouse650-ci-repositories.init.gradle" :app:compileDebugKotlin
