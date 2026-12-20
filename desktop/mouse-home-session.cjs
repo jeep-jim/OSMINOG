@@ -268,7 +268,8 @@ function createTalk({browser,source,lease,valid,signal,emit,finish,win,electron,
       else{
         const batch=await step(p,'poll');
         if(!batch){
-          if(!allowed(p)|| (p.failures=(p.failures||0)+1)>=4)drop(p,'Чат изменился или недоступен');
+          if(!allowed(p))drop(p,'Чат изменился или недоступен');
+          else if((p.failures=(p.failures||0)+1)===4)record(p,'Ожидаю прежний чат и свободное поле ввода');
           await wait(400);continue;
         }
         p.failures=0;
@@ -348,12 +349,6 @@ function createTalk({browser,source,lease,valid,signal,emit,finish,win,electron,
     try{
       signal.addEventListener('abort',s.cancel,{once:true});
       attach(s,s.a);attach(s,s.b);
-      if(s.messenger&&lease.allows('copy')){
-        const observation=observeFrames({rows,browser,valid:()=>current===s&&allowed(s),signal:s.abort.signal,notify:onFrames,
-          grab:list=>require('./mouse-home-capture.cjs').captureRoom({browser,rows:list,valid:permitted,authorized:permitted,signal:s.abort.signal}),
-          ocr:process.platform==='darwin'?async png=>JSON.parse(await require('./mouse-native-menu.node').readText134(png)):null});
-        s.remove.push(observation.stop);s.frames=observation;
-      }
       s.watch=setInterval(()=>{if(!allowed(s))end(s,lease.valid()?'changed':'time');},250);
       s.watch.unref?.();
       emit();
@@ -364,7 +359,15 @@ function createTalk({browser,source,lease,valid,signal,emit,finish,win,electron,
   function stopConversation(){
     if(current)end(current,'manual');
   }
-  return Object.freeze({livePeer:()=>current?.messenger?current.b.tab.id:null,offer,messengerOffer,confirm,start,startPeer,status,stopConversation,active:()=>!!current});
+  let vision;
+  function syncVision(){
+    if(!lease.allows('copy')||signal.aborted||!valid()){vision?.stop();vision=null;return;}
+    if(vision)return;
+    vision=observeFrames({rows,browser,valid:()=>valid()&&lease.allows('copy'),signal,notify:onFrames,
+      grab:list=>require('./mouse-home-capture.cjs').captureRoom({browser,rows:list,valid:permitted,authorized:permitted,signal,preview:true}),
+      ocr:process.platform==='darwin'?async png=>JSON.parse(await require('./mouse-native-menu.node').readText134(png)):null});
+  }
+  return Object.freeze({syncVision,releaseVision:()=>{vision?.stop();vision=null;},latestFrame:()=>vision?.latest(),livePeer:()=>current?.messenger?current.b.tab.id:null,offer,messengerOffer,confirm,start,startPeer,status,stopConversation,active:()=>!!current});
 }
 module.exports={bounded,createSession,createTalk};
 
@@ -373,21 +376,22 @@ module.exports={bounded,createSession,createTalk};
 function messengerStep({url,kind,id,until,text,identity,file}){
   if(window!==top||location.href!==url||Date.now()>=until)return false;
   const key='__mouseLive133',state=globalThis[key];
-  if(kind==='release'){if(state?.id===id)delete globalThis[key];return true;}
+  if(kind==='release'){if(state?.id===id){state.observer?.disconnect();delete globalThis[key];}return true;}
   const visible=n=>n.checkVisibility({checkOpacity:true,checkVisibilityCSS:true})&&
     !n.closest('[hidden],[aria-hidden=true],[inert],aside,nav,[role=dialog],dialog')&&n.getClientRects().length;
   const all=(root,q)=>[...root.querySelectorAll(q)].filter(visible);
   const only=a=>a.length===1?a[0]:null;
-  const input=only(all(document,'.input-message-input[contenteditable],#editable-message-text,[data-testid=message-input],[data-composer] textarea,[data-composer] [contenteditable=true],footer [contenteditable=true],footer textarea').filter(n=>n.localName==='textarea'||n.isContentEditable));
-  const box=input?.closest('.chat-input-container,.Composer,.chat-input,.middle-column-footer,[data-composer],footer');
-  const head=only(all(document,'.topbar .user-title,[data-testid=chat-header-info] .title,[data-chat-header],header [data-conversation-id],header [data-testid=conversation-info-header-chat-title],.MiddleHeader .ChatInfo .title'));
-  const logs=all(document,'.bubbles-inner,#message-list,[data-message-list],[role=log],.MessageList .messages-container');
+  const input=only(all(document,'.input-message-input[contenteditable],#editable-message-text,[data-testid=message-input],[data-composer] textarea,[data-composer] [contenteditable=true],footer [contenteditable=true],footer textarea,[data-comment-composer] textarea,[data-comment-composer] [contenteditable=true]').filter(n=>n.localName==='textarea'||n.isContentEditable));
+  const box=input?.closest('.chat-input-container,.Composer,.chat-input,.middle-column-footer,[data-composer],[data-comment-composer],footer');
+  const head=only(all(document,'.topbar .user-title,[data-testid=chat-header-info] .title,[data-chat-header],[data-comment-thread-title],header [data-conversation-id],header [data-testid=conversation-info-header-chat-title],.MiddleHeader .ChatInfo .title'));
+  const logs=all(document,'.bubbles-inner,#message-list,[data-message-list],[data-comment-list],[role=log],.MessageList .messages-container');
   const log=only(logs.filter(n=>!logs.some(m=>m!==n&&n.contains(m))));
   if(!input||!box||!head||!log||!head.innerText.trim()||input.disabled||input.readOnly||
      document.querySelector('dialog[open],[aria-modal=true]:not([aria-hidden=true])')||
      box.querySelector('.reply-wrapper.active,.is-recording,.btn-send-stars-badge--active,input[type=password]')||
      (!state?.file&&box.querySelector('[data-attachment],.attachment-preview'))||
      [...box.querySelectorAll('input[type=file]')].some(n=>n.files.length&&(n.files.length!==1||n.files[0]!==state?.file)))return false;
+  if(log.matches('[data-comment-list]')&&(!log.dataset.conversationId||box.dataset.conversationId!==log.dataset.conversationId||head.dataset.conversationId!==log.dataset.conversationId))return false;
   const peer=head.querySelector('[data-peer-id]')?.dataset.peerId||head.dataset.peerId||head.dataset.conversationId||head.closest('[data-conversation-id]')?.dataset.conversationId;
   if(peer&&input.dataset.peerId&&peer!==input.dataset.peerId)return false;
   const fixed=peer||input.dataset.peerId||log.dataset.conversationId||(/^#(?:-?\d+|@\w+)$/.test(location.hash)&&location.hash);
@@ -396,11 +400,12 @@ function messengerStep({url,kind,id,until,text,identity,file}){
   if(kind==='inspect')return {identity:token,name:head.innerText.trim().slice(0,80)};
   if(identity!==token)return false;
   const value=()=>String(input.value??input.innerText).trim();
-  const rows=all(log,'.bubble[data-mid],.Message[data-message-id],[data-message-id][data-direction],[data-id].message-in,[data-id].message-out');
-  const mid=n=>n.dataset.mid||n.dataset.messageId||n.dataset.id;
+  if(kind==='poll'&&state?.id===id&&input===state.input&&head===state.head&&log===state.log&&!state.dirty&&!state.queue.length&&!value())return {incoming:''};
+  const rows=all(log,'.bubble[data-mid],.Message[data-message-id],[data-message-id][data-direction],[data-comment-id][data-direction],[data-id].message-in,[data-id].message-out');
+  const mid=n=>n.dataset.mid||n.dataset.messageId||n.dataset.commentId||n.dataset.id;
   const out=n=>n.matches('.is-out,.own,.message-out,[data-direction=outgoing]');
   const line=n=>{
-    const body=n.querySelector('[data-message-text],.text-content,.selectable-text,.message');
+    const body=n.querySelector('[data-message-text],[data-comment-text],.text-content,.selectable-text,.message');
     if(!body||!visible(body))return '';
     const copy=body.cloneNode(true);
     copy.querySelectorAll('time,.time,.time-inner,.message-time,.MessageMeta,.reply,.reactions,[hidden],[aria-hidden=true],button,script,style').forEach(x=>x.remove());
@@ -411,7 +416,10 @@ function messengerStep({url,kind,id,until,text,identity,file}){
   if(!last||!mid(last))return false;
   if(kind==='init'){
     if(value())return false;
-    globalThis[key]={id,input,head,log,seen:new Set(rows.map(mid)),tip:mid(last),queue:[]};
+    state?.observer?.disconnect();
+    const bound=globalThis[key]={id,input,head,log,seen:new Set(rows.map(mid)),tip:mid(last),queue:[],dirty:true};
+    bound.observer=new MutationObserver(()=>{bound.dirty=true;});
+    bound.observer.observe(log,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['data-mid','data-message-id','data-direction','data-status']});
     return true;
   }
   if(!state||state.id!==id||input!==state.input||head!==state.head||log!==state.log)return false;
@@ -441,7 +449,7 @@ function messengerStep({url,kind,id,until,text,identity,file}){
       state.tip=m;state.seen.add(m);if(state.seen.size>4096)state.seen.delete(state.seen.values().next().value);
     }
     if(kind==='receipt')return {echo:!!state.echo&&!value(),delivered:state.delivered===true};
-    return {incoming:state.queue.shift()||''};
+    state.dirty=false;return {incoming:state.queue.shift()||''};
   }
   if(mid(last)!==state.tip&&kind==='send')return false;
   if(kind==='draft'&&!value()&&text){
@@ -491,7 +499,7 @@ function observeFrames({rows,browser,valid,signal,notify,grab,ocr}){
     const start=performance.now();
     try{
       const list=rows().filter(r=>r.placed&&r.roomId===browser.mouseDesktops.bank.active);
-      if(!list.length){frame=null;return;}
+      if(!list.length){last='';frame=null;return;}
       const image=await grab(list);
       if(!live()||!image.eligible())return;
       const digest=require('node:crypto').createHash('sha256').update(image.png).digest('hex');
@@ -500,8 +508,8 @@ function observeFrames({rows,browser,valid,signal,notify,grab,ocr}){
         stats.changed++;
         const words=ocr?await ocr(image.png).catch(()=>[]):[];
         if(!live()||!image.eligible())return;
-        last=digest;stats.ocr=words.length;frame={image,words};
-      }else frame={image,words:frame?.words||[]};
+        last=digest;stats.ocr=words.length;frame={image,words,at:Date.now()};
+      }else frame={image,words:frame?.words||[],at:Date.now()};
       stats.ms=Math.round(performance.now()-start);
       if(stats.frames===1||stats.frames%10===0)notify({...stats});
     }catch{stats.skipped++;frame=null;last='';}
@@ -510,5 +518,5 @@ function observeFrames({rows,browser,valid,signal,notify,grab,ocr}){
   const timer=setInterval(tick,2000);timer.unref?.();void tick();
   const stop=()=>{stopped=true;clearInterval(timer);frame=null;signal.removeEventListener('abort',stop);};
   signal.addEventListener('abort',stop,{once:true});
-  return {stop,stats,latest:()=>live()&&frame?.image.eligible()?frame:null};
+  return {stop,stats,latest:()=>live()&&frame?.image.eligible()&&Date.now()-frame.at<4000?frame:null};
 }

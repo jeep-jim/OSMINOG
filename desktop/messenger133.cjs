@@ -62,6 +62,28 @@ app.whenReady().then(async()=>{
  assert.equal(state.reason,'stopped');
  assert.equal(state.sent,2);
  console.log('MESSENGER133_REENTRY_PASS');
+ {
+const make=i=>({messenger:{identity:String(i)},b:{i},received:0});
+const state={...make(1),id:'test',a:{},abort:new AbortController(),others:[make(2)],remove:[],sent:0};
+let calls=0;const replies=new Set();
+const run=new Function('current','lease','allowed','sleep','end','execute','exchange','messengerPage','emit','safeText',factory+';return messengerRun;')(
+state,{deadline:()=>Infinity,record(){}},()=>true,async()=>{},(s,why)=>{s.reason=why;s.abort.abort()},async()=>true,
+async({text})=>{
+ const channel=Number(text.match(/канал (\d+)/)[1]);
+ assert(!text.includes('peer'+(3-channel)+'-'));
+ return {answer:'peer'+channel+'-'+(++calls)};
+},
+async(p,k,args)=>{
+ if(k==='poll')return {incoming:(p.count=(p.count||0)+1)>40?'стоп':'peer'+p.i+'-message'+p.count};
+ if(k==='send'){assert(args.text.startsWith('peer'+p.i+'-'));assert(!replies.has(args.text));replies.add(args.text);}
+ if(k==='receipt')return {echo:true};
+ return true;
+},()=>{},x=>!!x);
+await run(state,'[ALL] тест');
+assert.equal(state.sent,80);assert.equal(state.reason,'stopped');
+console.log('MULTI134_PASS',state.sent);
+
+ }
  const ext=fs.readFileSync('mouse-home-extras.cjs','utf8');
  const visual=ext.slice(ext.indexOf('  const pictures=new WeakMap()'),ext.indexOf('  function list(row,wc)'));
  const tab={visible:true,view:{webContents:wc,getBounds:()=>win.getContentBounds()}};

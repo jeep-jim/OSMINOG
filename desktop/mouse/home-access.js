@@ -156,7 +156,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    'Once connected, give tasks in the chat below.');
   const talk=liveTalk(),name=cleanTitle(talk?.peerName||talk?.site);
   const history=Array.isArray(state.journal134)?state.journal134:[];
-  $('log134').hidden=!history.length;
+  $('log134').hidden=!history.length&&!state.frames134;
   const perf=state.frames134;
   $('events134').textContent=[...(perf?['Кадров '+perf.frames+' · изменено '+perf.changed+' · пропусков '+perf.skipped+' · '+perf.ms+' мс · OCR '+perf.ocr]:[]),...history].join('\n');
   $('hub-dialogue').hidden=!talk;
@@ -292,7 +292,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    t('В разрешённых окнах ИИ сможет без подтверждений Mouse нажимать кнопки, вводить текст, отправлять сообщения от вашего имени, загружать файлы, копировать, рисовать и закрывать окна. ',
      'In shared windows AI can click, type, send messages on your behalf, download files, copy, draw and close windows without further Mouse prompts. ')+
    native+(chatSession()?t('По запросу ИИ также получит снимок видимых разрешённых окон. ','On request, AI can also receive a screenshot of visible shared windows. '):'')+
-   (chatSession()?t('По вашей просьбе Mouse запустит диалог двух ИИ или будет передавать новые сообщения выбранных чатов ИИ и отправлять ответы до остановки или окончания доступа. Локальные снимки разрешённых окон каждые 2 с во время автодиалога. ','On request, Mouse can start an AI dialogue or relay new messages and AI replies in the selected chat until stopped or access expires, sampling shared windows locally every 2 s. '):'')+
+   (chatSession()?t('По вашей просьбе Mouse запустит диалог двух ИИ или будет передавать новые сообщения выбранных чатов ИИ и отправлять ответы до остановки или окончания доступа. Локальные снимки разрешённых окон каждые 2 с при полном доступе до отключения. ','On request, Mouse can start an AI dialogue or relay new messages and AI replies in the selected chat until stopped or access expires, sampling shared windows locally every 2 s. '):'')+
    t('«Стоп» отключит доступ. Сам ИИ или сайт может запросить подтверждение.','Stop revokes access. The AI or site may still ask for confirmation.');
   return duration+native+[
    chatSession()?t('Снимок видимых разрешённых окон можно передать ИИ после вашего согласия. ','A screenshot of visible shared windows can be sent to AI with your approval. '):'',
