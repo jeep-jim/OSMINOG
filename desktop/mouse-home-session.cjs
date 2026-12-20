@@ -87,16 +87,31 @@ function createTalk({browser,source,lease,valid,signal,emit,finish,win,electron,
     return typeof x==='string'&&!!x.trim()&&x.length<=n&&!unsafe(x)&&
       !/(?:https?:\/\/|www\.|data:|file:\/\/|\S+@\S+\.\w+|@mouse\b|\b\d{6}\b|\b[A-Za-z0-9_-]{32,}\b)/iu.test(x);
   }
+  function allowedTopic(pair,topic){
+    if(!pair?.messenger)return safeText(topic,400);
+    if(typeof topic!=='string'||topic.length>400)return false;
+    const links=topic.match(/https:\/\/[^\s]+/gu)||[];
+    if(links.length>1)return false;
+    if(links.length){
+      try{const u=new URL(links[0]);if(u.username||u.password||u.search||u.hash||u.port||!u.hostname.includes('.')||unsafe(topic))return false;}catch{return false;}
+    }
+    return safeText(links.length?topic.replace(links[0],'[link]'):topic,400);
+  }
   async function confirm(pair,topic,commandSignal){
-    if(!pair||current||!allowed(pair)||!safeText(topic,400)||commandSignal?.aborted)return false;
+    if(!pair||current||!allowed(pair)||!allowedTopic(pair,topic)||commandSignal?.aborted)return false;
     const {a,b}=pair;
+    if(pair.messenger){
+      pair.media=topic.startsWith('[PNG] ')?pair.candidate:null;
+      delete pair.candidate;
+      if(topic.startsWith('[PNG] ')&&(!pair.media||!pair.media.valid()))return false;
+    }
     const describe=p=>new URL(p.url).hostname+' · '+clean(p.wc.getTitle())+'\n'+new URL(p.url).pathname;
     const end=lease.deadline();
     const stop=AbortSignal.any([signal,...(commandSignal?[commandSignal]:[]),
       AbortSignal.timeout(Math.max(0,Math.min(30000,Math.ceil(end-Date.now()))))]);
     // Retain the single-use proposal, pinned pair, deadline and content
     // checks even when the user granted this action at session start.
-    if(!pair.messenger&&lease.allows('talk')){
+    if(lease.allows('talk')&&!pair.media){
       if(stop.aborted||!allowed(pair))return false;
       approved.set(pair,{topic,stop});
       return true;
@@ -104,7 +119,7 @@ function createTalk({browser,source,lease,valid,signal,emit,finish,win,electron,
     const duration=lease.state().unlimited?
       t('Без ограничения времени. До «Стоп» или закрытия одного из чатов.','No time limit. Until Stop or either chat closes.'):
       t('До конца таймера управления. Осталось до ','Until the control timer ends. Up to ')+Math.max(0,Math.ceil((end-Date.now())/1000))+t(' с.',' s left.');
-    const details=[...(pair.messenger?[t('Переписка с человеком или группой до 10 минут. Новые сообщения будут передаваться ИИ, ответы отправляться автоматически. Получатель — ','Up to 10 minutes of automatic replies. New messages will be shared with the AI. Recipient — ')+clean(pair.messenger.name)]:[]),describe(a),'↔ '+describe(b),'',t('Тема — ','Topic — ')+topic,duration,
+    const details=[...(pair.media?[pair.media.label]:[]),...(pair.messenger?[t('Переписка с человеком или группой до 10 минут. Новые сообщения будут передаваться ИИ, ответы отправляться автоматически. Получатель — ','Up to 10 minutes of automatic replies. New messages will be shared with the AI. Recipient — ')+clean(pair.messenger.name)]:[]),describe(a),'↔ '+describe(b),'',t('Тема — ','Topic — ')+topic,duration,
       t('Mouse будет отправлять новые ответы между этими двумя чатами от вашего имени без новых запросов. Чаты могут раскрыть сведения из истории. Провайдеры могут сохранять сообщения.','Mouse will send new replies between these two chats from your accounts without asking again. Replies can disclose earlier context. Providers may retain messages.'),
       t('Смена комнаты не остановит разговор. Доступ ИИ к другим окнам будет приостановлен.','Switching rooms keeps this conversation going. AI access to other windows will pause.')];
     const r=await electron.dialog.showMessageBox(win,{type:'question',title:'Mouse',
@@ -203,7 +218,7 @@ function createTalk({browser,source,lease,valid,signal,emit,finish,win,electron,
   async function messengerRun(s,topic){
     const sessionId=s.id,until=Math.min(lease.deadline(),Date.now()+600000),abort=s.abort.signal;
     const alive=()=>current===s&&!abort.aborted&&allowed(s)&&Date.now()<until;
-    const step=(kind,text)=>alive()&&messengerPage(s.b,kind,{id:s.id,identity:s.messenger.identity,until,text});
+    const step=(kind,text,file)=>alive()&&messengerPage(s.b,kind,{id:s.id,identity:s.messenger.identity,until,text,file});
     const wait=ms=>sleep(ms,undefined,{signal:abort});
     const timer=setTimeout(()=>end(s,'time'),Math.max(0,until-Date.now()));
     s.remove.push(()=>clearTimeout(timer));
@@ -215,7 +230,9 @@ function createTalk({browser,source,lease,valid,signal,emit,finish,win,electron,
       if(ready!=='busy')return end(s,'editor','source');
       await wait(600);
     }
-    const parts=topic.split(' | ');
+    const allowLink=topic.match(/https:\/\/[^\s]+/u)?.[0];
+    const parts=topic.replace(/^\[(PNG|TXT)\] /u,'').split(' | ');
+    let attachment=topic.startsWith('[TXT] ')?'txt':s.media?'png':'';
     let opening=parts.length===2?parts[1].trim():'';
     while(alive()){
       let answer;
@@ -237,10 +254,14 @@ function createTalk({browser,source,lease,valid,signal,emit,finish,win,electron,
       }
       const norm=answer.toLowerCase().replace(/\s+/gu,' ');
       if(norm==='stop')return end(s,'stopped');
-      if(!safeText(answer)||s.last.has(norm))return end(s,'review');
+      if(allowLink&&answer.includes(allowLink)&&!answer.split(/\s+/u).includes(allowLink)||!safeText(allowLink?answer.replace(allowLink,'[link]'):answer)||s.last.has(norm))return end(s,'review');
       s.last.add(norm);s.turn='peer';emit();
-      if(!await step('draft',answer))return end(s,'editor');
+      if(attachment==='png'&&!s.media.valid())return end(s,'changed');
+      const file=attachment==='png'?{png:s.media.png.toString('base64')}:attachment==='txt'?{txt:answer}:undefined;
+      if(!await step('draft',answer,file))return end(s,'editor');
       await wait(300);
+      if(attachment==='png'&&!s.media.valid())return end(s,'changed');
+      attachment='';
       if(!await step('send',answer))return end(s,'uncertain');
       let ack=false;
       for(let i=0;i<24&&alive();i++){
@@ -280,7 +301,7 @@ function createTalk({browser,source,lease,valid,signal,emit,finish,win,electron,
     }catch{return false;}
   }
   function launch(pair,topic,runner){
-    const s=current={...pair,sourceName:sourceName(pair.a.url),peerName:clean(pair.b.wc.getTitle())||pair.site,
+    const s=current={...pair,sourceName:sourceName(pair.a.url),peerName:clean(pair.messenger?.name||pair.b.wc.getTitle())||pair.site,
       id:randomUUID(),abort:new AbortController(),turn:'waiting',sent:0,remove:[],last:new Set()};
     s.cancel=()=>end(s,'stop');
     try{
@@ -296,13 +317,13 @@ function createTalk({browser,source,lease,valid,signal,emit,finish,win,electron,
   function stopConversation(){
     if(current)end(current,'manual');
   }
-  return Object.freeze({offer,messengerOffer,confirm,start,startPeer,status,stopConversation,active:()=>!!current});
+  return Object.freeze({livePeer:()=>current?.messenger?current.b.tab.id:null,offer,messengerOffer,confirm,start,startPeer,status,stopConversation,active:()=>!!current});
 }
 module.exports={bounded,createSession,createTalk};
 
 // Isolated world. Only a verified, active transcript can feed a conversation.
 // Nothing from the page can change the recipient, duration or task.
-function messengerStep({url,kind,id,until,text,identity}){
+function messengerStep({url,kind,id,until,text,identity,file}){
   if(window!==top||location.href!==url||Date.now()>=until)return false;
   const key='__mouseLive133',state=globalThis[key];
   if(kind==='release'){if(state?.id===id)delete globalThis[key];return true;}
@@ -312,12 +333,14 @@ function messengerStep({url,kind,id,until,text,identity}){
   const only=a=>a.length===1?a[0]:null;
   const input=only(all(document,'.input-message-input[contenteditable],#editable-message-text,[data-testid=message-input],[data-composer] textarea,[data-composer] [contenteditable=true],footer [contenteditable=true],footer textarea').filter(n=>n.localName==='textarea'||n.isContentEditable));
   const box=input?.closest('.chat-input-container,.Composer,.chat-input,.middle-column-footer,[data-composer],footer');
-  const head=only(all(document,'.topbar .user-title,[data-testid=chat-header-info] .title,[data-chat-header],header [data-conversation-id],header [data-testid=conversation-info-header-chat-title]'));
-  const log=only(all(document,'.bubbles-inner,#message-list,[data-message-list],[role=log],.MessageList .messages-container'));
+  const head=only(all(document,'.topbar .user-title,[data-testid=chat-header-info] .title,[data-chat-header],header [data-conversation-id],header [data-testid=conversation-info-header-chat-title],.MiddleHeader .ChatInfo .title'));
+  const logs=all(document,'.bubbles-inner,#message-list,[data-message-list],[role=log],.MessageList .messages-container');
+  const log=only(logs.filter(n=>!logs.some(m=>m!==n&&n.contains(m))));
   if(!input||!box||!head||!log||!head.innerText.trim()||input.disabled||input.readOnly||
      document.querySelector('dialog[open],[aria-modal=true]:not([aria-hidden=true])')||
-     box.querySelector('[data-attachment],.reply-wrapper.active,.is-recording,.attachment-preview,.btn-send-stars-badge--active,input[type=password]')||
-     [...box.querySelectorAll('input[type=file]')].some(n=>n.files.length))return false;
+     box.querySelector('.reply-wrapper.active,.is-recording,.btn-send-stars-badge--active,input[type=password]')||
+     (!state?.file&&box.querySelector('[data-attachment],.attachment-preview'))||
+     [...box.querySelectorAll('input[type=file]')].some(n=>n.files.length&&(n.files.length!==1||n.files[0]!==state?.file)))return false;
   const peer=head.querySelector('[data-peer-id]')?.dataset.peerId||head.dataset.peerId||head.dataset.conversationId||head.closest('[data-conversation-id]')?.dataset.conversationId;
   if(peer&&input.dataset.peerId&&peer!==input.dataset.peerId)return false;
   const fixed=peer||input.dataset.peerId||log.dataset.conversationId||(/^#(?:-?\d+|@\w+)$/.test(location.hash)&&location.hash);
@@ -329,7 +352,14 @@ function messengerStep({url,kind,id,until,text,identity}){
   const rows=all(log,'.bubble[data-mid],.Message[data-message-id],[data-message-id][data-direction],[data-id].message-in,[data-id].message-out');
   const mid=n=>n.dataset.mid||n.dataset.messageId||n.dataset.id;
   const out=n=>n.matches('.is-out,.own,.message-out,[data-direction=outgoing]');
-  const line=n=>(n.querySelector('[data-message-text],.text-content,.selectable-text,.message')?.innerText||'').trim();
+  const line=n=>{
+    const body=n.querySelector('[data-message-text],.text-content,.selectable-text,.message');
+    if(!body||!visible(body))return '';
+    const copy=body.cloneNode(true);
+    copy.querySelectorAll('time,.time,.time-inner,.message-time,.MessageMeta,.reply,.reactions,[hidden],[aria-hidden=true],button,script,style').forEach(x=>x.remove());
+    const v=copy.textContent.trim();
+    return body.innerText.includes(v)?v:'';
+  };
   const last=rows.at(-1);
   if(!last||!mid(last))return false;
   if(kind==='init'){
@@ -350,7 +380,8 @@ function messengerStep({url,kind,id,until,text,identity}){
       if(out(n)){
         if(kind!=='receipt'||body!==text||state.echo)return false;
         if(n.matches('.is-sending,.is-failed,[data-pending=true]'))return {wait:true};
-        state.echo=true;
+        if(state.file&&!n.querySelector('img,[data-attachment],.document,.attachment'))return false;
+        state.file=null;state.echo=true;
       }else if(n.matches('.bubble[data-mid]:not(.is-out),.Message:not(.own),.message-in,[data-direction=incoming]')){
         state.queue.push(body);
       }else return false;
@@ -364,9 +395,22 @@ function messengerStep({url,kind,id,until,text,identity}){
     state.echo=false;
     input.focus({preventScroll:true});
     if(document.activeElement!==input||value())return false;
-    return document.execCommand('insertText',false,text)&&value()===text;
+    if(!document.execCommand('insertText',false,text)||value()!==text)return false;
+    if(file){
+      const picker=only([...box.querySelectorAll('input[type=file]:not([capture],[webkitdirectory],[disabled],[form])')]);
+      if(!picker||picker.files.length)return false;
+      const data=new DataTransfer(),bytes=file.png?Uint8Array.from(atob(file.png),c=>c.charCodeAt(0)):file.txt;
+      const f=new File([bytes],file.png?'Mouse.png':'Mouse.txt',{type:file.png?'image/png':'text/plain'});
+      if(picker.accept&&!picker.accept.split(',').some(x=>[f.type,file.png?'.png':'.txt',file.png?'image/*':'text/*','*/*'].includes(x.trim())))return false;
+      data.items.add(f);picker.files=data.files;state.file=f;state.picker=picker;
+      picker.dispatchEvent(new Event('input',{bubbles:true}));
+      if(!box.contains(picker)||!input.isConnected)return false;
+      picker.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+    return true;
   }
   if(kind==='send'&&text&&value()===text){
+    if(state.file&&(!box.contains(state.picker)||state.picker.files[0]!==state.file||box.querySelector('[aria-busy=true],[role=progressbar]')))return false;
     const send=only(all(box,'button,[role=button]').filter(n=>!n.disabled&&!n.closest('a,[aria-disabled=true],.paid,.schedule,.edit,.record,.is-recording')&&
       (/^(send|отправить)( message| сообщение)?$/iu.test((n.getAttribute('aria-label')||n.title||n.innerText).trim())||n.matches('.btn-send.send,.main-button.send'))));
     if(!send)return false;

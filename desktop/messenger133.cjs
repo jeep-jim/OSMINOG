@@ -2,7 +2,7 @@
 const {app,BrowserWindow}=require('electron'),assert=require('node:assert/strict'),fs=require('node:fs');
 app.whenReady().then(async()=>{
  const win=new BrowserWindow({width:800,height:600,webPreferences:{sandbox:true}}),wc=win.webContents;
- const html='<!doctype html><meta charset="utf-8"><aside><input type="search" placeholder="Поиск" value="old"><div data-peer-id="7" onclick="document.title=this.innerText"><strong>Эд</strong><span>файл</span></div></aside><header data-chat-header data-conversation-id="7">Эд</header><div role="log"><div data-message-id="1" data-direction="incoming"><span data-message-text>история</span></div></div><footer data-composer><textarea></textarea><button aria-label="Отправить">Send</button></footer>';
+ const html='<!doctype html><meta charset="utf-8"><aside><div style="cursor:pointer;height:36px" onclick="document.title=this.innerText">Избранное</div><input type="search" placeholder="Поиск" value="old"><div data-peer-id="7" onclick="document.title=this.innerText"><strong>Эд</strong><span>файл</span></div></aside><header data-chat-header data-conversation-id="7">Эд</header><div role="log"><div data-message-id="1" data-direction="incoming"><span data-message-text>история</span></div></div><footer data-composer><textarea></textarea><button aria-label="Отправить">Send</button></footer>';
  await win.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent(html));
  const run=code=>wc.executeJavaScriptInIsolatedWorld(1494,[{code}]);
  const src=fs.readFileSync('mouse-home-controls.cjs','utf8');
@@ -10,6 +10,7 @@ app.whenReady().then(async()=>{
  const op=params=>run('('+ctrl.trim()+')('+JSON.stringify({command:'run',token:'test',until:Date.now()+5000,...params})+')');
  const rows=await op({command:'list'}),index=rows.findIndex(r=>r.caption==='Эд');
  assert(index>=0);
+ assert(rows.some(r=>r.caption==='Избранное'));
  const search=rows.findIndex(r=>r.caption==='Поиск');
  assert(search>=0);
  assert(await op({action:'type',index:search,value:'Эд'}));
@@ -18,7 +19,7 @@ app.whenReady().then(async()=>{
  assert(await op({action:'click',index}));
  assert.equal(await run('document.title'),'Эдфайл');
  await op({command:'list'});
- await run('document.querySelector("aside div").dataset.peerId="8"');
+ await run('document.querySelector("aside [data-peer-id]").dataset.peerId="8"');
  assert.equal(await op({action:'click',index}),false);
  const mod=fs.readFileSync('mouse-home-session.cjs','utf8');
  const fn=mod.slice(mod.indexOf('function messengerStep('),mod.indexOf('async function messengerPage('));
