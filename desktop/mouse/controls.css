@@ -1,0 +1,22 @@
+/* Shared single-choice controls. Preserve multi-select and high contrast UI. */
+@media (forced-colors:none){
+html body select:not([multiple]):is(:not([size]),[size="0"],[size="1"]){
+ appearance:none!important;box-sizing:border-box;padding-inline-end:38px!important;
+ background-image:linear-gradient(45deg,transparent 40%,currentColor 41% 59%,transparent 60%),linear-gradient(-45deg,transparent 40%,currentColor 41% 59%,transparent 60%)!important;
+ background-size:6px 6px!important;background-repeat:no-repeat!important;
+ background-position:right 20px center,right 15px center!important;
+}
+html body select:not([multiple]):dir(rtl){background-position:left 15px center,left 20px center!important}
+}
+.mouse-secret-field{position:relative;display:block;min-width:0;width:100%}
+.mouse-secret-field input{width:100%;box-sizing:border-box;padding-right:46px!important}
+html body .mouse-secret-field button.mouse-eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:32px;min-width:0;height:32px;min-height:0;margin:0;padding:6px;display:grid;place-items:center;background:transparent;color:inherit;border:0;border-radius:9px;cursor:pointer}
+html body .mouse-secret-field button.mouse-eye:hover{background:color-mix(in srgb,currentColor 10%,transparent)}
+.mouse-eye[aria-pressed=false] path:last-child{display:none}
+#pw-add{margin:12px 0}
+#pw-add summary{cursor:pointer;font-weight:600;padding:8px 0}
+#pw-manual{display:grid;gap:10px;margin-block:12px}
+#pw-manual label{display:grid;gap:5px}
+.settings-credential .pw-title,.password-entry .pw-title{display:grid;grid-template-columns:36px minmax(0,1fr);column-gap:12px;align-items:center}
+.pw-title .pw-badge{grid-row:1/3;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,currentColor 8%,transparent);font-weight:600}
+.pw-badge img{width:22px;height:22px}

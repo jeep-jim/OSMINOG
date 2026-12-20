@@ -1,7 +1,7 @@
 name: Document regressions
 on:
   push:
-    branches: [mouse/retire123-linux]
+    branches: [mouse/vault129-linux]
 permissions:
   contents: read
 jobs:
