@@ -17,7 +17,7 @@ exports.controls=async w=>{
   tray.setContextMenu(Menu.buildFromTemplate([
    {label:paused?'Продолжить запись':'Пауза',click:()=>send('pause')},
    {label:'Стоп и сохранить…',click:()=>send('stop')},
-   {label:'Открыть панель записи',click:()=>{w.restore();w.show()}}
+   ...(process.platform==='darwin'?[]:[{label:'Открыть панель записи',click:()=>{w.restore();w.show()}}])
   ]));
  }
  function close(){closed=true;child?.kill();tray?.destroy();if(marker&&!marker.isDestroyed())marker.destroy()}

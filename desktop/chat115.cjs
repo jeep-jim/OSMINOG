@@ -22,7 +22,7 @@ app.whenReady().then(async()=>{
  await win.loadFile('layout114.html');
  await shell.executeJavaScript("window.ui=createMouseInputLanguageUI({N:api,model:{locale:'ru',desktopId:'a'},layout(){},status:console.log});true");
  win.contentView.addChildView(view);view.setBounds({x:20,y:50,width:740,height:520});
- await wc.loadURL('http://127.0.0.1:'+server.address().port);win.show();win.focus();wc.focus();
+ await wc.loadURL('http://127.0.0.1:'+server.address().port);app.focus({steal:true});win.show();win.focus();wc.focus();await until(()=>win.isFocused()&&wc.isFocused());
  await wc.executeJavaScript("document.querySelector('div').focus()");await wait(300);
  const line='djn ;t [etnf nj rfrfz yfxfkfcm.';
  await wc.executeJavaScript(`document.addEventListener('input',e=>{if(e.isTrusted)e.target.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertText'}))});true`);
@@ -38,8 +38,16 @@ app.whenReady().then(async()=>{
  win.contentView.addChildView(view);
  for(let i=0;i<20;i++){await wait(100);assert(wc.isFocused());assert(await visible())}
  const {x,y}=await popup().webContents.executeJavaScript("(()=>{const r=document.querySelector('#yes').getBoundingClientRect();return {x:Math.round(r.x+15),y:Math.round(r.y+10)}})()");
+ if(process.env.MOUSE_APPKIT_TEST){
+  const b=popup().getBounds();
+  const helper=require(process.env.MOUSE_APPKIT_TEST);
+  const zoom=popup().webContents.getZoomFactor();
+  assert(wc.isFocused());
+  helper.press(win.getNativeWindowHandle(),b.x+x*zoom,b.y+y*zoom);
+ }else{
  const native=popup().webContents;native.focus();await wait(200);
  for(const type of ['mouseDown','mouseUp'])native.sendInputEvent({type,x,y,button:'left',clickCount:1});
+ }
  await until(async()=>!await visible());
  await until(async()=> (await wc.executeJavaScript("document.querySelector('div').innerText")).includes('вот же'));
  console.log('Native layout preview, focus, live typing and apply verified');service.dispose();app.exit()

@@ -19,3 +19,29 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: node node_modules/electron/cli.js native114.cjs
       - run: node node_modules/electron/cli.js chat115.cjs
+      - name: Verify local AppKit click without focusing the popup
+        run: |
+          node mouse-native-build.cjs
+          cat > "$RUNNER_TEMP/click.mm" <<'MM'
+          #import <Cocoa/Cocoa.h>
+          #include <node_api.h>
+          static napi_value press(napi_env e,napi_callback_info info){
+            napi_value args[3],out;size_t n=3;void* bytes;size_t len;double x,y;
+            napi_get_cb_info(e,info,&n,args,nullptr,nullptr);napi_get_undefined(e,&out);
+            if(n!=3||napi_get_buffer_info(e,args[0],&bytes,&len)!=napi_ok||len!=sizeof(void*))return out;
+            void* raw=nullptr;memcpy(&raw,bytes,len);NSView* view=(__bridge NSView*)raw;
+            NSWindow* w=view.window;if(!w||!w.isKeyWindow)return out;
+            napi_get_value_double(e,args[1],&x);napi_get_value_double(e,args[2],&y);
+            NSView* root=w.contentView;NSPoint p=[root convertPoint:NSMakePoint(x,root.isFlipped?y:NSHeight(root.bounds)-y) toView:nil];
+            for(int i=0;i<2;i++){
+              NSEvent* ev=[NSEvent mouseEventWithType:(i?NSEventTypeLeftMouseUp:NSEventTypeLeftMouseDown) location:p modifierFlags:0 timestamp:NSProcessInfo.processInfo.systemUptime windowNumber:w.windowNumber context:nil eventNumber:1+i clickCount:1 pressure:1];
+              [NSApp postEvent:ev atStart:NO];
+            }
+            return out;
+          }
+          static napi_value init(napi_env e,napi_value exports){napi_property_descriptor d={"press",0,press,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&d);return exports;}
+          NAPI_MODULE(click,init)
+          MM
+          xcrun clang++ -std=c++17 -fobjc-arc -bundle -undefined dynamic_lookup -I"$(dirname "$(which node)")/../include/node" -framework Cocoa "$RUNNER_TEMP/click.mm" -o "$RUNNER_TEMP/click.node"
+          MOUSE_TEST_PROFILE="$RUNNER_TEMP" MOUSE_APPKIT_TEST="$RUNNER_TEMP/click.node" node node_modules/electron/cli.js chat115.cjs | tee "$RUNNER_TEMP/click.log"
+          grep 'MAC133_APPKIT_CHOICE true' "$RUNNER_TEMP/click.log" 

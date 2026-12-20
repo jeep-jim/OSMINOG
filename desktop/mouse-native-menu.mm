@@ -827,6 +827,48 @@ static napi_value decodeImage(napi_env e,napi_callback_info info){
 #include "mouse-native/capture-priority-napi.h"
 #include "mouse-native/test-window-clip.h"
 #include "mouse-native/system-icon-registration.h"
+#include <cmath>
+namespace mouse_choice {
+static id monitor=nil;
+static napi_threadsafe_function callback=nullptr;
+static void stop(){
+ if(monitor){[NSEvent removeMonitor:monitor];monitor=nil;}
+ if(callback){napi_release_threadsafe_function(callback,napi_tsfn_abort);callback=nullptr;}
+}
+static void deliver(napi_env env,napi_value fn,void*,void* data){
+ if(!env||!fn)return;
+ napi_value value,receiver;
+ napi_get_boolean(env,reinterpret_cast<uintptr_t>(data)==1,&value);
+ napi_get_undefined(env,&receiver);
+ napi_call_function(env,receiver,fn,1,&value,nullptr);
+}
+static napi_value watch(napi_env env,napi_callback_info info){
+ napi_value args[10],result,label;size_t count=10;
+ napi_get_cb_info(env,info,&count,args,nullptr,nullptr);napi_get_undefined(env,&result);
+ stop();if(count!=10)return result;
+ __weak NSWindow* target=windowFrom(env,args[0]);if(!target)return result;
+ double r[8];for(int i=0;i<8;i++)if(napi_get_value_double(env,args[i+1],&r[i])!=napi_ok||!std::isfinite(r[i]))return result;
+ const NSRect yes=NSMakeRect(r[0],r[1],r[2],r[3]),no=NSMakeRect(r[4],r[5],r[6],r[7]);
+ napi_create_string_utf8(env,"MouseCorrectionChoice",NAPI_AUTO_LENGTH,&label);
+ if(napi_create_threadsafe_function(env,args[9],nullptr,label,1,1,nullptr,nullptr,nullptr,deliver,&callback)!=napi_ok)return result;
+ napi_unref_threadsafe_function(env,callback);
+ __block int pressed=0;
+ monitor=[NSEvent addLocalMonitorForEventsMatchingMask:(NSEventMaskLeftMouseDown|NSEventMaskLeftMouseUp) handler:^NSEvent*(NSEvent* ev){
+   NSWindow* w=target;
+   if(!w||ev.window!=w||!w.isKeyWindow||w.attachedSheet||!callback){pressed=0;return ev;}
+   NSView* root=w.contentView;
+   NSPoint p=[root convertPoint:ev.locationInWindow fromView:nil];
+   if(!root.isFlipped)p.y=NSHeight(root.bounds)-p.y;
+   const int hit=NSPointInRect(p,yes)?1:NSPointInRect(p,no)?2:0;
+   if(ev.type==NSEventTypeLeftMouseDown){pressed=hit;return hit?nil:ev;}
+   const int prior=pressed;pressed=0;
+   if(!prior)return ev;
+   if(hit==prior)napi_call_threadsafe_function(callback,reinterpret_cast<void*>(static_cast<uintptr_t>(hit)),napi_tsfn_nonblocking);
+   return nil;
+ }];
+ return result;
+}
+}
 struct MousePinchPoint {double x,y,delta;};
 static id mousePinchObserver=nil;
 static napi_threadsafe_function mousePinchFn=nullptr;
@@ -863,6 +905,8 @@ static napi_value watchMousePinch(napi_env e,napi_callback_info info){
 }
 static napi_value init(napi_env e,napi_value exports){
  mouse_system_icon::exports(e,exports);
+ napi_property_descriptor choice={"watchCorrectionChoice",0,mouse_choice::watch,0,0,0,napi_default,0};
+ napi_define_properties(e,exports,1,&choice);
  napi_property_descriptor clipProbe={"testWindowClip",0,testWindowClip,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&clipProbe);
  napi_property_descriptor workspaceProbe={"testWorkspaceFrontmost",0,testWorkspaceFrontmost,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&workspaceProbe);
  napi_property_descriptor escapeProbe={"testEscapeTrace",0,testEscapeTrace,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&escapeProbe);

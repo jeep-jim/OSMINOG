@@ -13,7 +13,7 @@ exports.command=async (owner,download,id,check,value)=>{
  return remote(id,check,value);
 };
 exports.open=async (owner,download)=>{
- if(panel&&!panel.isDestroyed()){panel.restore();panel.show();return}
+ if(panel&&!panel.isDestroyed()){if(panel.mouseRecording){return}panel.restore();panel.show();return}
  const partition='mouse-local-record',ses=session.fromPartition(partition);
  const url=pathToFileURL(path.join(__dirname,'record.html')).href;
  const w=panel=new BrowserWindow({width:360,height:194,useContentSize:true,resizable:false,maximizable:false,fullscreenable:false,show:false,alwaysOnTop:true,autoHideMenuBar:true,title:'Запись экрана',backgroundColor:'#192331',webPreferences:{partition,preload:path.join(__dirname,'record-pre.cjs'),backgroundThrottling:false,sandbox:true,contextIsolation:true,nodeIntegration:false}});
@@ -63,7 +63,7 @@ exports.open=async (owner,download)=>{
  }
  async function finish(){
   controls?.close();controls=null;delegated=false;const h=handle;handle=null;screen=null;
-  try{await h?.close()}finally{busy=false;if(!w.isDestroyed()){compact(false);w.setTitle('Запись экрана');w.show()}}
+  try{await h?.close()}finally{busy=false;if(!w.isDestroyed()){w.mouseRecording=false;compact(false);w.setTitle('Запись экрана');w.show()}}
  }
  ipcMain.handle(channel,async(e,op,arg)=>{
   if(!local(e.senderFrame))throw Error('Access denied');
@@ -105,7 +105,21 @@ exports.open=async (owner,download)=>{
   }
   if(!busy)throw Error('No recording');
   if(op==='pause'){controls?.pause(arg);return}
-  if(op==='active'){compact(true);try{controls=await require('./record-controls.cjs').controls(w)}catch{controls=null;w.setTitle('● Запись экрана — управление в панели');w.show();return false}w.setTitle('● Запись экрана');w.showInactive();return true}
+  if(op==='active'){
+   compact(true);
+   try{controls=await require('./record-controls.cjs').controls(w)}
+   catch{
+    if(process.platform==='darwin')throw Error('Не удалось открыть управление записью в строке меню.');
+    controls=null;w.setTitle('● Запись экрана — управление в панели');w.show();return false;
+   }
+   w.setTitle('● Запись экрана');
+   if(process.platform==='darwin'){
+    w.mouseRecording=true;w.hide();
+    await new Promise(resolve=>setTimeout(resolve,350));
+    if(w.isDestroyed()||w.isVisible())throw Error('Не удалось скрыть панель записи.');
+   }else w.showInactive();
+   return true;
+  }
   if(op==='chunk'&&arg instanceof Uint8Array&&!writing){
    writing=true;try{await handle.writeFile(arg)}finally{writing=false}return
   }

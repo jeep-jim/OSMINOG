@@ -223,6 +223,7 @@ with isolated_profile() as root:
                             rec.wait_for_url('**/record.html')
                             rec.wait_for_selector('#start')
                             assert rec.evaluate("innerWidth<500 && innerHeight<=200 && Math.abs(screenX+outerWidth/2-screen.availLeft-screen.availWidth/2)<6 && Math.abs(screenY+outerHeight/2-screen.availTop-screen.availHeight/2)<6 && !document.querySelector('#display')")
+                            rec.evaluate('''()=>{const swatch=document.createElement('div');swatch.id='panel-check';swatch.style.cssText="position:fixed;top:4px;left:4px;background:#ff00ff;width:72px;height:38px;pointer-events:none;z-index:1000";document.body.append(swatch)}''')
                             rec.select_option('#sound','system')
                             rec.click('#start')
                             for n in range(240):
@@ -246,21 +247,27 @@ with isolated_profile() as root:
                             assert rec.evaluate("recorder.stream.getAudioTracks().length===1 && streams.length===1")
                             print('MAC132_SYSTEM_AUDIO_SIGNAL_PASS',peak)
                             rec.evaluate('probe.close()')
-                            rec.click('#pause')
+                            rec.evaluate("document.querySelector('#pause').click()")
                             assert rec.evaluate("recorder.state==='paused'")
-                            rec.click('#pause')
+                            rec.evaluate("document.querySelector('#pause').click()")
                             assert rec.evaluate("recorder.state==='recording'")
+                            assert rec.evaluate("document.querySelector('#panel-check').getBoundingClientRect().width===72")
                             print('PACKAGED_CAPTURE_PASS',size,rec.evaluate('innerWidth'),rec.evaluate('innerHeight'))
                             print('VIDEO_SETTINGS',rec.evaluate("()=>{const {width,height}=recorder.stream.getVideoTracks()[0].getSettings();return [width,height,recorder.videoBitsPerSecond]}"))
                             with page.context.expect_page(timeout=15000) as playing:
-                                rec.click('#start')
+                                rec.evaluate("document.querySelector('#start').click()")
                             player=playing.value
                             player.wait_for_url('**/record-player.html')
                             for _ in range(150):
                                 if player.evaluate("document.querySelector('video')?.currentTime>0.15 && document.querySelector('video').videoWidth>0"): break
                                 player.wait_for_timeout(100)
                             else: raise RuntimeError('WebM playback failed: '+str(player.evaluate("document.querySelector('video')?.error?.message")))
-                            print("WEBM_PLAYBACK_PASS",player.evaluate("document.querySelector('video').videoWidth"))
+                            # Inspect decoded pixels for the panel-only magenta marker.
+                            for _ in range(3):
+                                assert player.evaluate('''()=>{const v=document.querySelector('video'),c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;const ctx=c.getContext('2d');ctx.drawImage(v,0,0);const d=ctx.getImageData(0,0,c.width,c.height).data;let run=0;for(let i=0;i<d.length;i+=4){if(d[i]>215&&d[i+1]<45&&d[i+2]>215){if(++run>30)return false}else run=0}return true}'''), 'Recording panel appeared in saved WebM'
+                                player.wait_for_timeout(160)
+                            print('MAC133_PANEL_NOT_IN_WEBM')
+                            print("WEBM_PLAYBACK_PASS" ,player.evaluate("document.querySelector('video').videoWidth"))
 
                     print('startup pass',attempt)
                     break

@@ -101,15 +101,29 @@ function correctionPanel(win,choose,source){
  });
  wc.on('ipc-message',(event,channel,ticket,accept)=>{
   if(channel!=='mouse-layout-choice'||event.senderFrame!==wc.mainFrame||typeof accept!=='boolean'||!buttons||buttons.ticket!==ticket||version!==ticket||!view.getVisible()||!win.isFocused())return;
-  const item=buttons;buttons=null;down=null;
+  const item=buttons;watch?.();buttons=null;down=null;
   if(process.env.CI==='true'&&process.env.MOUSE_TEST_PROFILE)console.log('MOUSE127_PANEL_CHOICE',accept);
   choose(item.record,accept);
  });
  let version=0,buttons=null,down=null;
+ let watch;
+ if(process.platform==='darwin')try{watch=require('./mouse-native-menu.node').watchCorrectionChoice}catch{}
+ function arm(){
+  if(!watch||!buttons||!view.getVisible())return;
+  const item=buttons,b=view.getBounds(),z=wc.getZoomFactor();
+  const rects=item.rects.flatMap(r=>[b.x+r.x*z,b.y+r.y*z,r.width*z,r.height*z]);
+  watch(win.getNativeWindowHandle(),...rects,accept=>{
+   if(buttons!==item||version!==item.ticket||win.isDestroyed()||!win.isFocused()||
+      !view.getVisible()||root.children.at(-1)!==view)return;
+   buttons=null;watch();
+   if(process.env.CI==='true'&&process.env.MOUSE_TEST_PROFILE)console.log('MAC133_APPKIT_CHOICE',accept);
+   choose(item.record,accept);
+  });
+ }
  // The isolated panel checks a trusted down/up pair against one ticket.
  // Do not cancel the native mouseDown before Blink delivers pointerup.
  function hide(){
-  buttons=null;down=null;version++;
+  watch?.();buttons=null;down=null;version++;
   if(!wc.isDestroyed()){
    view.setVisible(false);
    if(!win.isDestroyed()&&root.children.includes(view))root.removeChildView(view);
@@ -118,9 +132,10 @@ function correctionPanel(win,choose,source){
  }
  async function show(record,bounds,en){
   if(buttons?.record===record&&view.getVisible()&&buttons.en===en&&buttons.width===bounds.width&&buttons.height===bounds.height){
-   view.setBounds(bounds);return;
+   const previous=view.getBounds();
+   view.setBounds(bounds);if(previous.x!==bounds.x||previous.y!==bounds.y)arm();return;
   }
-  const ticket=++version;buttons=null;down=null;
+  watch?.();const ticket=++version;buttons=null;down=null;
   if(!root.children.includes(view))root.addChildView(view);
   view.setBounds(bounds);
   await ready;
@@ -141,6 +156,7 @@ function correctionPanel(win,choose,source){
   if(!view.getVisible())view.setBorderRadius?.(12);
   if(root.children.at(-1)!==view)root.addChildView(view);
   if(!view.getVisible()){view.setVisible(true);preserveEditor();}
+  arm();
 
  }
  function above(owner){

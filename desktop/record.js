@@ -90,8 +90,10 @@ button.onclick=async()=>{
    pending=pending.then(async()=>call('chunk',new Uint8Array(await data.arrayBuffer()))).catch(()=>{error='Ошибка записи файла. Проверьте место на диске.';stop()}).finally(()=>queued-=data.size);
    if(queued>67108864){error='Диск не успевает сохранять видео. Запись остановлена.';stop()}
   };
-  if(cancel)return;recorder.start(1000);document.body.classList.add('recording');
-  try{await call('active')}catch(e){stop();await done;await pending;throw e}
+  if(cancel)return;
+  await call('active');
+  if(cancel)return;
+  recorder.start(1000);document.body.classList.add('recording');
   pause.hidden=false;pause.textContent='Пауза';
   button.disabled=false;button.className='live';button.textContent='Стоп';
   since=Date.now();elapsed=0;
