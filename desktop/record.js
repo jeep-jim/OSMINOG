@@ -23,7 +23,7 @@ button.onclick=async()=>{
  let microphoneStep=false,opened=false,error='',pending=Promise.resolve(),queued=0;
  try{
   button.textContent=msg.textContent='Подготовка записи…';
-  opened=await call('begin',retryPicker?'picker':sys?'system':'direct');if(!opened)throw Error('Панель записи занята. Закройте её и откройте снова.');if(cancel)return;
+  opened=await call('begin',sys?'system':retryPicker?'picker':'direct');if(!opened)throw Error('Панель записи занята. Закройте её и откройте снова.');if(cancel)return;
   button.textContent=opened==='picker'?'Выберите экран в macOS…':'Запускаю запись…';
   msg.textContent=opened==='picker'?'Вверху справа нажмите «Поделиться всем экраном». В запись попадут и уведомления.':'Ожидаю разрешения системы…';
   
@@ -38,7 +38,18 @@ button.onclick=async()=>{
   }finally{clearTimeout(deadline)}
   streams.push(desktop);retryPicker=false;
   if(!desktop.getVideoTracks().length)throw Error('macOS не передала видео. Повторите захват экрана.');
-  if(sys&&!desktop.getAudioTracks().some(t=>t.readyState==='live'))throw Error('Нет системного звука. Проверьте доступ Mouse к записи системного звука в настройках macOS.');
+  if(sys){
+   const audio=desktop.getAudioTracks().find(t=>t.readyState==='live');
+   if(!audio)throw Error('macOS вернула экран без системного звука. Проверьте доступ Mouse к записи экрана и звука.');
+   // Some devices expose a video track before the loopback track is ready.
+   if(audio.muted)await new Promise(resolve=>{
+    const done=()=>{clearTimeout(timer);audio.removeEventListener('unmute',done);audio.removeEventListener('ended',done);resolve()};
+    const timer=setTimeout(done,3000);
+    audio.addEventListener('unmute',done);audio.addEventListener('ended',done);
+   });
+   if(audio.readyState!=='live')throw Error('macOS остановила системный звук до начала записи.');
+   if(cancel)return;
+  }
   if(mic){
    microphoneStep=true;
    if(!await call('microphone'))throw Error('В настройках macOS откройте «Микрофон» и разрешите доступ Mouse.');
@@ -63,7 +74,7 @@ button.onclick=async()=>{
   }else if(sys||mic)output.addTrack(streams.flatMap(s=>s.getAudioTracks())[0]);
   for(const s of streams)for(const track of s.getTracks()){
    if(track.readyState!=='live')throw Error('Источник недоступен.');
-   track.onended=stop;
+   track.onended=()=>{if(!cancel&&sys&&desktop.getAudioTracks().includes(track))error='Системный звук отключился. Запись остановлена.';stop()};
   }
   const mimeType=['video/webm;codecs=vp8,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
   const video=output.getVideoTracks()[0];video.contentHint='detail';
@@ -87,13 +98,14 @@ button.onclick=async()=>{
   tick();timer=setInterval(tick,1000);
   await done;await pending;
  }catch(e){
-  if(!microphoneStep&&!recorder&&opened!=='picker'&&await call('pickerSupported').catch(()=>false))retryPicker=true;
+  if(!sys&&!microphoneStep&&!recorder&&opened!=='picker'&&await call('pickerSupported').catch(()=>false))retryPicker=true;
   error=microphoneStep?(e.name==='Error'?e.message:e.name==='NotAllowedError'?'Нет доступа к микрофону. Проверьте «Микрофон» для Mouse в macOS.':e.name==='NotFoundError'?'Микрофон не найден. Проверьте устройство ввода.':'Ошибка микрофона: '+e.name):sys&&e.name==='NotAllowedError'?'Нет доступа к записи. Проверьте в macOS разрешения Mouse на экран и системный звук.':retryPicker?(e.name==='Error'?e.message:e.name)+' · Повторите через выбор экрана macOS.':e.name==='NotAllowedError'?'Запись не разрешена. Проверьте доступ к экрану и звуку. После изменения прав полностью перезапустите Mouse.':e.message;
  }finally{
   pause.hidden=true;clearInterval(timer);for(const s of streams)for(const t of s.getTracks()){t.onended=null;t.stop()}
   streams=[];if(ctx)await ctx.close().catch(()=>{});ctx=null;recorder=null;
   let path='';
   if(opened)try{path=await call('end')}catch{error='Не удалось завершить сохранение.'}
+  if(error&&error.includes("Error invoking remote method"))error=error.split(': Error: ').at(-1);
   msg.textContent=error||(path?'Сохранено · '+path:'Запись отменена');
   document.body.classList.remove('recording');working=false;button.disabled=sound.disabled=false;button.className='';button.textContent=retryPicker?'Выбрать экран через macOS':'Начать запись';
  }

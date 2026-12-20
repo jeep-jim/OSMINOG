@@ -51,7 +51,7 @@ with isolated_profile() as root:
                             welcome.locator('[data-ob="dismiss"]').click(timeout=15000,no_wait_after=True)
                             print('Clean onboarding completed')
                             break
-                        if log.exists() and 'MOUSE_READY 6.0.131' in log.read_text(errors='replace'): break
+                        if log.exists() and 'MOUSE_READY 6.0.132' in log.read_text(errors='replace'): break
                         time.sleep(1)
                     else: raise RuntimeError('No welcome page in isolated Mouse fixture '+str([p.url.split('/')[-1] for p in pages])+' '+(log.read_text(errors='replace')[-900:] if log.exists() else 'no log'))
             for _ in range(120):
@@ -59,7 +59,7 @@ with isolated_profile() as root:
                 data=log.read_text(errors='replace') if log.exists() else ''
                 if any(x in data for x in ('STARTUP_FAILED','PRELOAD_ERROR','Uncaught Exception')):
                     raise RuntimeError('Startup error: '+data[-1600:])
-                if 'MOUSE_READY 6.0.131' in data:
+                if 'MOUSE_READY 6.0.132' in data:
                     time.sleep(4)
                     if p.poll()!=None: raise RuntimeError('Mouse exited')
                     if attempt:
@@ -229,6 +229,10 @@ with isolated_profile() as root:
                                 rec.wait_for_timeout(40)
                                 peak=max(peak,rec.evaluate('peak()'))
                             print('AUDIO_PROBE peak',peak,'player',tone.poll())
+                            tone.wait(timeout=6)
+                            assert tone.returncode==0 and peak>0.001, 'Missing system audio signal'
+                            assert rec.evaluate("recorder.stream.getAudioTracks().length===1 && streams.length===1")
+                            print('MAC132_SYSTEM_AUDIO_SIGNAL_PASS',peak)
                             rec.evaluate('probe.close()')
                             rec.click('#pause')
                             assert rec.evaluate("recorder.state==='paused'")

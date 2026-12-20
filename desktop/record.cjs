@@ -48,6 +48,19 @@ exports.open=async (owner,download)=>{
  setSource(false);
  const channel='mouse:record-panel';
  const list=()=>desktopCapturer.getSources({types:['screen'],thumbnailSize:{width:0,height:0}});
+ async function displayForAudio(id){
+  // Resolve the actual display before requesting a paired screen + loopback
+  // stream. Never guess between displays or silently substitute a microphone.
+  let timeout;
+  try{
+   const items=await Promise.race([list(),new Promise((_,reject)=>{
+    timeout=setTimeout(()=>reject(Error('macOS не вернула список экранов. Повторите запись.')),8000)
+   })]);
+   const match=items.find(item=>String(item.display_id)===id)||(items.length===1?items[0]:null);
+   if(!match)throw Error(items.length?'Переместите Mouse на экран для записи и повторите.':'macOS не предоставила экран для записи.');
+   return match;
+  }finally{clearTimeout(timeout)}
+ }
  async function finish(){
   controls?.close();controls=null;delegated=false;const h=handle;handle=null;screen=null;
   try{await h?.close()}finally{busy=false;if(!w.isDestroyed()){compact(false);w.setTitle('Запись экрана');w.show()}}
@@ -66,9 +79,14 @@ exports.open=async (owner,download)=>{
    choosing=true;
    try{
     const id=String(monitor().id);
-    const permitted=process.platform!=='darwin'||require('electron').systemPreferences.getMediaAccessStatus('screen')==='granted';
+    const access=process.platform==='darwin'?require('electron').systemPreferences.getMediaAccessStatus('screen'):'granted';
+    const permitted=access==='granted';
     let src;
-    if(process.platform==='darwin'&&(!picker||arg!=='picker'&&(permitted||arg==='system'&&require('electron').systemPreferences.getMediaAccessStatus('screen')==='unknown'||require('electron').systemPreferences.getMediaAccessStatus('screen')==='not-determined')))src={lookup:true,id};
+    if(process.platform==='darwin'&&arg==='system'){
+     if(access==='denied'||access==='restricted')throw Error('macOS не дала Mouse доступ к экрану и системному звуку. Проверьте разрешение и перезапустите Mouse.');
+     src=await displayForAudio(id);
+     if(!local(e.senderFrame))return false;
+    }else if(process.platform==='darwin'&&(!picker||arg!=='picker'&&(permitted||access==='not-determined')))src={lookup:true,id};
     else if(!picker){
      let timer;try{
      const items=await Promise.race([list(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("Экран не отвечает")),5000)})]).catch(err=>{if(!picker)throw err;return []});
