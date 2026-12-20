@@ -45,6 +45,7 @@ jobs:
       - name: Verify delegated recording commands
         run: |
           node --check record.cjs
+          node capture135.test.cjs
           node --check record-controls.cjs
           node --check mouse-home-shell.cjs
           node -e "const a=require('./mouse/home-shell.js'),t=require('node:assert/strict');a.request('record:mark','[25,75]');t.throws(()=>a.request('record:mark','[120,75]'));a.request('record:clear')"

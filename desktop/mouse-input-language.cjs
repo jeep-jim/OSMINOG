@@ -107,6 +107,7 @@ function correctionPanel(win,choose,source){
  wc.on('ipc-message',(event,channel,ticket,accept)=>{
   if(channel!=='mouse-layout-choice'||event.senderFrame!==wc.mainFrame||typeof accept!=='boolean'||!buttons||buttons.ticket!==ticket||version!==ticket||!view.getVisible()||!win.isFocused())return;
   const item=buttons;buttons=null;
+  if(process.env.CI==='true'&&process.env.MOUSE_APPKIT_TEST)console.log('MOUSE135_BUTTON_CHOICE',accept);
   choose(item.record,accept);
  });
  // Route through Blink hit testing only. The AppKit monitor consumed mouseDown
