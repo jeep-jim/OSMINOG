@@ -51,7 +51,7 @@ with isolated_profile() as root:
                             welcome.locator('[data-ob="dismiss"]').click(timeout=15000,no_wait_after=True)
                             print('Clean onboarding completed')
                             break
-                        if log.exists() and 'MOUSE_READY 6.0.136' in log.read_text(errors='replace'): break
+                        if log.exists() and 'MOUSE_READY 6.0.137' in log.read_text(errors='replace'): break
                         time.sleep(1)
                     else: raise RuntimeError('No welcome page in isolated Mouse fixture '+str([p.url.split('/')[-1] for p in pages])+' '+(log.read_text(errors='replace')[-900:] if log.exists() else 'no log'))
             for _ in range(120):
@@ -59,7 +59,7 @@ with isolated_profile() as root:
                 data=log.read_text(errors='replace') if log.exists() else ''
                 if any(x in data for x in ('STARTUP_FAILED','PRELOAD_ERROR','Uncaught Exception')):
                     raise RuntimeError('Startup error: '+data[-1600:])
-                if 'MOUSE_READY 6.0.136' in data:
+                if 'MOUSE_READY 6.0.137' in data:
                     time.sleep(4)
                     if p.poll()!=None: raise RuntimeError('Mouse exited')
                     if attempt:
@@ -238,6 +238,24 @@ with isolated_profile() as root:
                                 assert grid.evaluate("editor.state.doc.textContent.replaceAll(String.fromCharCode(160),' ')==='привет мир - не меняет который раз ' && inputLog.at(-1)[1]")
                                 print('GRID127_APPLY_PASS')
                                 server.shutdown()
+                                def verify_typing(phase):
+                                    grid.evaluate('''()=>{for(const tag of ['input','textarea']){
+                                      const id='typing-'+tag;
+                                      if(document.getElementById(id))continue;
+                                      const el=document.createElement(tag);el.id=id;el.style.cssText='display:block;width:95%;height:26px';document.body.prepend(el)
+                                    }}''')
+                                    for selector in ['#typing-input','#typing-textarea','#prompt-textarea p']:
+                                        field=grid.locator(selector).first
+                                        field.click(timeout=5000)
+                                        grid.keyboard.press('Meta+a')
+                                        grid.keyboard.press('Backspace')
+                                        grid.keyboard.type('h')
+                                        grid.wait_for_timeout(1150)
+                                        assert field.evaluate("e=>document.hasFocus() && (e===document.activeElement || document.activeElement.contains(e))"), (phase,selector,'lost focus')
+                                        grid.keyboard.type('ello world',delay=50)
+                                        assert field.evaluate("e=>(e.value??e.textContent)==='hello world'"), (phase,selector,'lost text')
+                                    print('MAC137_TYPING_PASS',phase)
+                                verify_typing('before')
                             with page.context.expect_page(timeout=15000) as opened:
                                 page.evaluate("MouseNative.recordScreen()")
                             rec=opened.value
@@ -268,15 +286,19 @@ with isolated_profile() as root:
                             assert rec.evaluate("recorder.stream.getAudioTracks().length===1 && streams.length===1")
                             print('MAC132_SYSTEM_AUDIO_SIGNAL_PASS',peak)
                             rec.evaluate('probe.close()')
-                            rec.evaluate("document.querySelector('#pause').click()")
+                            page.wait_for_selector('#record-button[data-recording=live]',timeout=5000)
+                            if grid and not grid.is_closed(): verify_typing('during')
+                            page.locator('#record-button').click(button='right',timeout=5000)
+                            page.wait_for_selector('#record-button[data-recording=paused]',timeout=5000)
                             assert rec.evaluate("recorder.state==='paused'")
-                            rec.evaluate("document.querySelector('#pause').click()")
+                            page.locator('#record-button').click(button='right',timeout=5000)
+                            page.wait_for_selector('#record-button[data-recording=live]',timeout=5000)
                             assert rec.evaluate("recorder.state==='recording'")
                             assert rec.evaluate("document.querySelector('#panel-check').getBoundingClientRect().width===72")
                             print('PACKAGED_CAPTURE_PASS',size,rec.evaluate('innerWidth'),rec.evaluate('innerHeight'))
                             print('VIDEO_SETTINGS',rec.evaluate("()=>{const {width,height}=recorder.stream.getVideoTracks()[0].getSettings();return [width,height,recorder.videoBitsPerSecond]}"))
                             with page.context.expect_page(timeout=15000) as playing:
-                                rec.evaluate("document.querySelector('#start').click()")
+                                page.locator('#record-button').click(timeout=5000)
                             player=playing.value
                             player.wait_for_url('**/record-player.html')
                             for _ in range(150):
@@ -289,6 +311,9 @@ with isolated_profile() as root:
                                 player.wait_for_timeout(160)
                             print('MAC133_PANEL_NOT_IN_WEBM')
                             print("WEBM_PLAYBACK_PASS",player.evaluate("document.querySelector('video').videoWidth"))
+                            player.close()
+                            page.wait_for_selector('#record-button[data-recording]',state='detached',timeout=5000)
+                            if grid and not grid.is_closed(): verify_typing('after')
 
                     print('startup pass',attempt)
                     break

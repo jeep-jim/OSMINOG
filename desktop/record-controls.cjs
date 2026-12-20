@@ -12,6 +12,7 @@ function icon(paused){
 exports.controls=async w=>{
  let ready=false,marker,tray,child,paused=false,closed=false;
  const send=action=>{if(!w.isDestroyed())w.webContents.send('record-action',action)};
+ function clock(value){if(!closed&&process.platform==='darwin')tray.setTitle(value.startsWith('00:')?value.slice(3):value,{fontType:'monospacedDigit'})}
  function update(){
   tray.setImage(icon(paused));tray.setToolTip(paused?'Mouse · Пауза':'Mouse · Запись экрана');
   tray.setContextMenu(Menu.buildFromTemplate([
@@ -40,7 +41,7 @@ exports.controls=async w=>{
     if(line==='mark'&&!paused){const {x,y}=screen.getCursorScreenPoint();marker.setPosition(x-37,y-37);marker.showInactive()}
    });
   });
-  return {point(displayId,p){
+  return {clock,point(displayId,p){
    if(!p){marker.hide();return}
    const bounds=screen.getAllDisplays().find(d=>String(d.id)===displayId)?.bounds;
    if(!bounds||paused)throw Error('Экран недоступен или запись приостановлена.');
@@ -52,7 +53,7 @@ exports.controls=async w=>{
   if(process.platform==='darwin'&&tray&&!tray.isDestroyed()&&!ready){
    if(marker&&!marker.isDestroyed())marker.destroy();
    child?.kill();update();
-   return {pause(value){paused=value;update()},point(){throw Error('Маркер недоступен.')},close};
+   return {clock,pause(value){paused=value;update()},point(){throw Error('Маркер недоступен.')},close};
   }
   close();throw e
  }

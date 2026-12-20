@@ -7,12 +7,12 @@ function stop(){
  cancel=true;
  if(recorder&&recorder.state!=='inactive'){button.disabled=true;recorder.stop()}
 }
-let since,elapsed;
+let since,elapsed,updateClock=()=>{};
 pause.onclick=()=>{
  if(!recorder||recorder.state==='inactive')return;
  const hold=recorder.state==='recording';
  if(hold){recorder.pause();elapsed+=Date.now()-since}else{recorder.resume();since=Date.now()}
- pause.textContent=hold?'Продолжить':'Пауза';void call('pause',hold)
+ pause.textContent=hold?'Продолжить':'Пауза';void call('pause',hold);updateClock()
 };
 onAction(a=>{if(a==='pause')pause.click();else if(a==='stop')stop();else{stop();alert('Маркер отключился. Запись остановлена.')}});
 sound.onchange=()=>{if(!working){retryPicker=false;button.textContent='Начать запись'}};
@@ -102,8 +102,8 @@ button.onclick=async()=>{
   pause.hidden=false;pause.textContent='Пауза';
   button.disabled=false;button.className='live';button.textContent='Стоп';
   since=Date.now();elapsed=0;
-  function tick(){msg.textContent=(recorder.state==='paused'?'Ⅱ ':'● ')+new Date(elapsed+(recorder.state==='recording'?Date.now()-since:0)).toISOString().slice(11,19)}
-  tick();timer=setInterval(tick,1000);
+  function tick(){msg.textContent=(recorder.state==='paused'?'Ⅱ ':'● ')+new Date(elapsed+(recorder.state==='recording'?Date.now()-since:0)).toISOString().slice(11,19);if(navigator.platform?.startsWith('Mac'))void call('clock',msg.textContent).catch(()=>{})}
+  updateClock=tick;tick();timer=setInterval(tick,1000);
   await done;await pending;
  }catch(e){
   if(!sys&&!microphoneStep&&!recorder&&!cancel&&opened!=='picker'&&await call('pickerSupported').catch(()=>false))retryPicker=true;
@@ -114,6 +114,7 @@ button.onclick=async()=>{
   streams=[];if(ctx)await ctx.close().catch(()=>{});ctx=null;recorder=null;
   let path='';
   if(opened)try{path=await call('end')}catch{error='Не удалось завершить сохранение.'}
+  if(/Failed to get sources/i.test(error))error='Экран пока недоступен. Завершите системный запрос macOS и повторите запись.';
   if(error&&error.includes("Error invoking remote method"))error=error.split(': Error: ').at(-1);
   msg.textContent=error||(path?'Сохранено · '+path:'Запись отменена');
   document.body.classList.remove('recording');working=false;button.disabled=sound.disabled=false;button.className='';button.textContent=retryPicker?'Выбрать экран через macOS':'Начать запись';

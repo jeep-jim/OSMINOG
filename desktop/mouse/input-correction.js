@@ -362,6 +362,12 @@ function createMouseInputCorrectionTools(){
    const path=event.composedPath?.(),target=elementFor(path?.[0]||event.target);
    if(target&&dismissed.has(target)){const snapshot=read(target);if(snapshot&&!snapshot.text.trim())dismissed.delete(target);}
    if(event.isTrusted!==true||event.isComposing||composing||compositionBlocked||event.defaultPrevented||!/^insert(?:Text|ReplacementText|FromPaste)$/.test(event.inputType||'')){if(anchored)clear();return;}
+   // No correction can exist below four characters. Do not inspect a fresh
+   // selection or schedule a correction frame for a single typed letter.
+   if(anchored&&target&&!pending&&inputFrame==null&&!dismissed.has(target)){
+    const short=/^(INPUT|TEXTAREA)$/.test(target.tagName)?target.value:target.textContent;
+    if(typeof short==='string'&&short.length<4)return;
+   }
    if(target){
     // React/plain chat editors finish their own input handlers after this
     // capture listener. Take consent from the settled, still-focused field.
