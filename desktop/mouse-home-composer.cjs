@@ -35,7 +35,9 @@ function composerAdapter({visible,blocked,protectedField,telegram}) {
        !(n.localName==='textarea'||n.isContentEditable)||!plain(n))return false;
     const meta=['id','class','name','aria-label','placeholder','data-placeholder','autocomplete','inputmode'].map(k=>n.getAttribute(k)||'').join(' ');
     if(protectedField.test(meta)||/(?:^|[\s_-])(?:search|find|поиск|найти)(?:$|[\s_-])/iu.test(meta))return false;
-    return known||!!n.closest('[data-composer],[data-testid=composer]');
+    return known||!!n.closest('[data-composer],[data-testid=composer]')||
+      (!!n.closest('footer,form')&&!!document.querySelector('[role=log],[data-message-list]')&&
+       !!document.querySelector('[data-chat-header],header [data-conversation-id]'));
   }
   function discover(){
     const candidates=[...document.querySelectorAll(fields)].filter(editor);
@@ -56,7 +58,7 @@ function composerAdapter({visible,blocked,protectedField,telegram}) {
        form.querySelector('[formaction],[formtarget]')))return null;
     const anchors=[...document.querySelectorAll('[data-conversation-id],[data-thread-id],[data-account-id]')].filter(n=>!n.closest(transcript));
     if(anchors.length>128)return null;
-    const peer=telegram?document.querySelector('.topbar .user-title,[data-testid="chat-header-info"] .title'):null;
+    const peer=telegram?document.querySelector('.topbar .user-title,[data-testid="chat-header-info"] .title'):document.querySelector('[data-chat-header],header [data-conversation-id]');
     const identity=JSON.stringify([location.href,telegram?'':document.title,input.id,label(input),input.getAttribute('name'),
       input.dataset.peerId,peer?.textContent,peer?.querySelector('.peer-title')?.dataset.peerId,
       form?.action,form?.method,...anchors.map(n=>[n.dataset.conversationId,n.dataset.threadId,n.dataset.accountId])]);

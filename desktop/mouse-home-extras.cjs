@@ -138,6 +138,10 @@ function createExtras({browser,win,electron,scope,lease,signal,rooms,talk,shellE
     }
     return roomAction(row,{action,target,value},valid);
   }
-  return {list,typed,reserved,prepare,perform,deadline,signal,record:lease.record,talking:()=>!!talk?.active()};
+  async function messenger(row,wc){
+    const proposal=await talk?.messengerOffer?.(row,wc);
+    if(proposal)return {kind:'type',action:'talk',proposal,description:'Mouse · Автодиалог в открытой переписке до 10 минут · введите задачу владельца или «задача | первое сообщение». Передача новых входящих ИИ и отправка ответов после подтверждения.'};
+  }
+  return {messenger,list,typed,reserved,prepare,perform,deadline,signal,record:lease.record,talking:()=>!!talk?.active()};
 }
 module.exports={createExtras,points,stroke};

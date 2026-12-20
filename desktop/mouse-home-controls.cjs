@@ -42,7 +42,9 @@ function pageControls(op,makeComposer) {
     if (!/^image\/(?:png|jpe?g|gif|webp|avif|bmp)$/i.test(document.contentType)||
         document.body.childElementCount!==1||!(image instanceof HTMLImageElement)||image.src!==location.href)return null;
   }
-  const selectors = 'a[href],button,input,textarea,select,[role=button i],[role=link i],[role=menuitem i],[role=menuitemcheckbox i],[role=menuitemradio i],[role=treeitem i],[role=option i],[role=tab i],[role=checkbox i],[role=radio i],[role=switch i],[role=row i],[role=listitem i],[contenteditable],[tabindex]:not([tabindex="-1"]),[draggable=true],.chatlist-chat,.ListItem.chat-item-clickable,.row-clickable,.btn-menu-item';
+  const contacts='.chatlist-chat,.ListItem.chat-item-clickable,.ListItem-button[data-peer-id],.search-result[data-peer-id],[data-chat-id],[data-conversation-id][role=listitem],:is(aside,nav,[role=listbox],[role=list],.search-results,.chatlist,.ChatList) :is([data-peer-id]:not(.peer-title),[role=option],[role=listitem],li,.ListItem-button,.search-result,.row-clickable)';
+  const searches='[role=searchbox],input[type=search],[contenteditable][data-placeholder],[role=search] [contenteditable],input[placeholder*="поиск" i],input[placeholder*="search" i]';
+  const selectors = contacts+','+'a[href],button,input,textarea,select,[role=button i],[role=link i],[role=menuitem i],[role=menuitemcheckbox i],[role=menuitemradio i],[role=treeitem i],[role=option i],[role=tab i],[role=checkbox i],[role=radio i],[role=switch i],[role=row i],[role=listitem i],[contenteditable],[tabindex]:not([tabindex="-1"]),[draggable=true],.chatlist-chat,.ListItem.chat-item-clickable,.row-clickable,.btn-menu-item';
   const blocked = '[disabled],[inert],[hidden],[aria-disabled=true i],[aria-hidden=true i],[readonly],[aria-readonly=true i],fieldset:disabled,details:not([open]),iframe,object,embed';
   const privateFields = 'input[type=password i],input[type=file i],input[type=number i],input[type=tel i],' +
     'input[autocomplete*=password i],[autocomplete*=one-time i],[autocomplete^="cc-" i]';
@@ -118,14 +120,18 @@ function pageControls(op,makeComposer) {
     const rect=node.getBoundingClientRect();
     if (rect.bottom<=0 || rect.right<=0 || rect.top>=innerHeight || rect.left>=innerWidth || !visible(node)) return null;
     // No form value or edit buffer, no aria-labelledby lookup into other nodes.
-    const text=edit ? '' : captionText(node);
+    const contact=!edit&&node.matches(contacts)&&!node.closest('article,.bubble,[data-message-id],[role=log]')&&
+      !node.matches('button,input,select,textarea,[role=button]:has(svg:only-child)');
+    const name=contact&&node.querySelector('.peer-title,.user-title,.fullName,.chat-title,[data-testid=title],.title,strong,[dir=auto]');
+    const text=edit?'':(name&&captionText(name))||captionText(node);
+    const binding=contact?JSON.stringify([node.dataset.peerId,node.dataset.chatId,node.dataset.conversationId,name?.dataset.peerId]):'';
     // K keeps the voice, edit, schedule and send glyphs in the same button.
     // Name only the actual send state. Never infer it from a child icon.
     const mode=telegram&&!edit&&sendMode(node);
     if(mode==='blocked')return null;
-    const caption=(mode==='send'?'Отправить':text || meta[0] || meta[1] || meta[2] || labelled || (edit?'Поле ввода':'')).replace(/\s+/g,' ').trim();
+    const caption=(mode==='send'?'Отправить':text || meta[0] || meta[1] || meta[2] || labelled || (edit&&node.getAttribute('data-placeholder')) || (edit?'Поле ввода':'')).replace(/\s+/g,' ').trim();
     if (!caption || caption.length>320 || protectedField.test(caption+' '+text)) return null;
-    return {kind:choose?'select':edit?'type':'click',caption,href:link?.href || '',tag,fieldType:node.type || '',formAction:form?.action||'',
+    return {binding,kind:choose?'select':edit?'type':'click',caption,href:link?.href || '',tag,fieldType:node.type || '',formAction:form?.action||'',
       ...(toggle?{checked:node.checked,indeterminate:node.indeterminate}:{})};
   }
   // Telegram alternates the page title while there are unread messages.
@@ -651,7 +657,7 @@ function pageControls(op,makeComposer) {
     else{
       // Keep the composer reachable after a long transcript or chat list.
       // This changes ordering only; every element still passes describe().
-      const priority=[...candidates].filter(n=>n.matches('textarea,[contenteditable],[role=menuitem i],[role=menuitemcheckbox i],[role=menuitemradio i],.btn-menu-item,.row-clickable,.chatlist-chat,.ListItem.chat-item-clickable')||telegram&&n.matches(mainButton));
+      const priority=[...candidates].filter(n=>n.matches(contacts+','+searches)||n.matches('textarea,[contenteditable],[role=menuitem i],[role=menuitemcheckbox i],[role=menuitemradio i],.btn-menu-item,.row-clickable,.chatlist-chat,.ListItem.chat-item-clickable')||telegram&&n.matches(mainButton));
       const preferred=new Set(priority);
       candidates=[...priority,...Array.prototype.slice.call(candidates,0,3999).filter(n=>!preferred.has(n))];
     }
@@ -679,6 +685,7 @@ function pageControls(op,makeComposer) {
       const google=prompt&&prompt.input===node&&!aiOccupied(prompt.box)?prompt:null;
       const descriptor={ref:new WeakRef(node),signature:JSON.stringify(item),editor,send,google};
       state.nodes.push(descriptor);
+      delete item.binding;
       rows.push(editor?{...item,telegramEditor:true}:googlePage?
         {...item,googlePage:true,upload:google?(google.picker?'file':'paste'):''}:({...item,nativeClick:!!op.nativeInput&&!send&&item.kind==='click'}));
       if(op.nativeInput&&!editor&&!send&&!google&&!composerBridge?.owns(node)){
@@ -890,15 +897,17 @@ function pageControls(op,makeComposer) {
   if (op.action!=='type') return false;
   node.focus({preventScroll:true});
   if (document.activeElement!==node || !valid()) return false;
+  const searching=node.matches('[role=searchbox],input[type=search],[role=search] [contenteditable]')||
+    /^(поиск|найти|search|find)/iu.test(node.getAttribute('placeholder')||node.getAttribute('data-placeholder')||'');
   if (node.isContentEditable) {
     const range=document.createRange(), selection=document.getSelection();
     const paragraph=entry.editor&&node.matches('[data-chat-input-editor="tiptap"]')&&node.querySelector('p');
     range.selectNodeContents(paragraph||node);
-    range.collapse(!!paragraph);
+    if(!searching)range.collapse(!!paragraph);
     selection.removeAllRanges();
     selection.addRange(range);
   } else {
-    node.setSelectionRange(2147483647,2147483647);
+    node.setSelectionRange(searching?0:2147483647,2147483647);
   }
   if (document.activeElement!==node || !valid()) return false;
   if(op.png)return pasteImage(node,entry.editor,state.pin,entry.google);
@@ -1376,7 +1385,13 @@ function createControls({resolve,approve,extras,roomCapture}) {
           lines.push(route+' · type · '+label);
         }
       }
-      for (const extra of extras?.list(row,wc)||[]){
+      const available=extras?.list(row,wc)||[];
+      if(rows.some(r=>r.kind==='type')&&extras?.messenger){
+        const offered=await extras.messenger(row,wc);
+        current(row,session);
+        if(offered)available.push(offered);
+      }
+      for (const extra of available){
         if(extra.target==='capture:editor'&&!capture)continue;
         const name='c'+(++sequence);
         session.targets.set(name,{...extra,index:-1,extra:true,...(extra.target==='capture:editor'?{editorPlan:capture}:{})});
