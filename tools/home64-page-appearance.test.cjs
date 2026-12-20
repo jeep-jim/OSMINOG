@@ -26,6 +26,8 @@ test('theme and Shorts stay top-level, only media visibility needs a native cont
   }, {
     matches: ['http://*/*', 'https://*/*'],
     js: ['page-video-visibility.js'], run_at: 'document_start', all_frames: true
+  }, {
+    matches: ['https://*/*'], js: ['password-eye.js'], run_at: 'document_start', all_frames: false
   }]);
   assert.doesNotMatch(read('assets/filter/page-theme-contracts.js'),
     /\b(style|styleSheets|getComputedStyle|insertCSS|createElement|querySelector|querySelectorAll|setProperty|cssText|click|dispatchEvent|reload|localStorage|sessionStorage|browser|fetch)\b/);

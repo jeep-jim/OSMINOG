@@ -264,3 +264,5 @@ jobs:
           path: ${{ runner.temp }}/mouse-home69-native/
           if-no-files-found: warn
           retention-days: 14
+
+# Check the exact HTTPS-only visibility script as well as the existing site scripts.

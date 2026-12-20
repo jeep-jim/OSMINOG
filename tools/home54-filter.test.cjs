@@ -43,7 +43,8 @@ test('network policy stays in the background and neither theme nor Shorts can ac
  const shorts=fs.readFileSync(path.join(dir,'page-youtube-shorts.js'),'utf8');
  assert.doesNotMatch(shorts,/\b(connectNative|sendNativeMessage|postMessage|fetch|XMLHttpRequest|WebSocket|localStorage|sessionStorage|cookie|indexedDB)\b/);
  assert.doesNotMatch(fs.readFileSync(path.join(dir,'youtube-ads.js'),'utf8'),/\b(connectNative|sendNativeMessage|postMessage|fetch|storage|console|cookie|indexedDB)\b/);
- assert.deepEqual(manifest.content_scripts.map(entry=>entry.js),[['page-theme-contracts.js'],['page-youtube-shorts.js'],['page-video-visibility.js']]);
+ assert.deepEqual(manifest.content_scripts.map(entry=>entry.js),[['page-theme-contracts.js'],['page-youtube-shorts.js'],['page-video-visibility.js'],['password-eye.js']]);
+ assert.doesNotMatch(fs.readFileSync(path.join(dir,'password-eye.js'),'utf8'),/\b(browser|chrome|fetch|XMLHttpRequest|WebSocket|connectNative|postMessage|localStorage|sessionStorage|cookie|indexedDB|value)\b/);
  const theme=fs.readFileSync(path.join(dir,'page-theme-contracts.js'),'utf8');
  assert.doesNotMatch(theme,/\b(browser|chrome|fetch|XMLHttpRequest|WebSocket|connectNative|postMessage|localStorage|sessionStorage|cookie|indexedDB|textContent|innerHTML|outerHTML)\b/);
  assert.deepEqual(manifest.background.scripts,['matcher.js','adapter.js','youtube-ads.js','background.js']);
