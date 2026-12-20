@@ -123,3 +123,12 @@ test('authorized fill still reaches its exact remembered form while the shell ow
  assert.equal(f.user.value,'owned-user');assert.equal(f.password.value,'owned-secret');assert.deepEqual(f.password.events,['input','change']);assert.equal(f.sent.at(-1).value.ok,true);
  f.instance.dispose();assert.equal(f.unsubscribed(),true);f.focus();f.policy();assert.equal(f.reports().length,1);
 });
+
+test('icon-only login asks once on real user action, eye button never offers',()=>{
+ const f=fixture();f.policy();f.password.value='dummy';
+ f.document.emit('input',{isTrusted:true,target:f.password});
+ const press=(name,isTrusted)=>{const button={form:f.form,type:'button',getAttribute:()=>name,closest:()=>button};f.document.emit('click',{button:0,isTrusted,target:button});};
+ const count=()=>f.sent.filter(x=>x.channel==='mouse:password-submit').length;
+ press('Показать пароль',true);press('Sign in',false);assert.equal(count(),0);
+ press('Sign in',true);assert.equal(count(),1);
+});

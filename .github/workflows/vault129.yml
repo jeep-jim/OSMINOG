@@ -38,3 +38,10 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/23.0/bin/sdkmanager" "platforms;android-37.2" "build-tools;36.0.0"
       - working-directory: desktop/home-android
         run: gradle --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8' -Pkotlin.compiler.execution.strategy=in-process --init-script "$GITHUB_WORKSPACE/tools/mouse650-ci-repositories.init.gradle" :app:compileDebugKotlin
+  chromium:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install playwright
+      - working-directory: desktop/mouse
+        run: python ../vault-controls-check.py

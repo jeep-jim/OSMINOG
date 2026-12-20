@@ -1,0 +1,28 @@
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+ t=b.new_page()
+ t.on('pageerror',lambda e:print(e))
+ t.set_content('<input type=password value="test123">')
+ i=t.locator('input')
+ a=i.screenshot()
+ i.evaluate("i=>i.style.setProperty('-webkit-text-security','none','important')")
+ print(i.evaluate("i=>getComputedStyle(i).webkitTextSecurity"),i.screenshot()==a)
+ t.set_content('<select><option>5</option></select>')
+ t.add_style_tag(path='controls.css')
+ t.add_script_tag(path='controls.js')
+ t.add_script_tag(path='passwords-ui.js')
+ t.evaluate("""window.ui=createMousePasswordsUI({N:{passwords:async(action,args)=>action==='list'?{items:[],offset:0,total:0}:{accountId:'2',accountBound:true,configured:true,unlocked:true,recoveryAcknowledged:true,settings:{}},onPasswords:()=>()=>{}}})""")
+ t.evaluate("ui.open()")
+ print(t.locator('body').inner_text()[:440])
+ print(t.locator('select').first.evaluate('i=>getComputedStyle(i).backgroundPosition'))
+ t.set_default_timeout(1500)
+ t.locator('#pw-add summary').click()
+ i=t.locator('#pw-manual [name=password]')
+ i.fill('dummy')
+ t.locator('#pw-manual .mouse-eye').click()
+ assert i.get_attribute('type')=='text'
+ t.locator('#pw-manual [name=site]').fill('example.org')
+ assert i.get_attribute('type')=='password'
+ t.locator('#pw-manual button[type=submit]').click()
+ assert not i.input_value()
