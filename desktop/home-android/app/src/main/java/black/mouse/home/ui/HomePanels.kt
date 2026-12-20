@@ -131,7 +131,7 @@ import org.mozilla.geckoview.GeckoSession
             OutlinedButton(onClick = { open(HomePanel.SEARCH) }, modifier = Modifier.fillMaxWidth().testTag("search_engine"), shape = RoundedCornerShape(12.dp)) {
                 Icon(Icons.Outlined.Search, null, Modifier.size(19.dp)); Spacer(Modifier.width(10.dp))
                 Text(engines.firstOrNull { it.first == s.searchEngine }?.second ?: "Google", Modifier.weight(1f))
-                Icon(Icons.Outlined.ExpandMore, null, Modifier.size(20.dp))
+                Icon(Icons.Outlined.ExpandMore, null, Modifier.padding(end = 6.dp).size(20.dp))
             }
         }
         SectionLabel(s.text("Защита сайтов", "Site protection"))
@@ -267,7 +267,16 @@ import org.mozilla.geckoview.GeckoSession
     val s = activity.home; val vault = activity.vault ?: return; val state by vault.state.collectAsStateWithLifecycle(); val scope = rememberCoroutineScope()
     var rows by remember(vault) { mutableStateOf<List<SiteLogin>>(emptyList()) }; var refresh by remember { mutableStateOf(0) }
     var error by remember { mutableStateOf("") }; var busy by remember { mutableStateOf(false) }; var remove by remember { mutableStateOf<SiteLogin?>(null) }; var revealed by remember { mutableStateOf<SiteLogin?>(null) }
-    LaunchedEffect(vault, state.unlocked, state.count, refresh) { rows = if (state.unlocked && !s.privateMode) runCatching { vault.list() }.getOrDefault(emptyList()) else emptyList(); if (!state.unlocked) revealed = null }
+    var readFailed by remember(vault) { mutableStateOf(false) }
+    LaunchedEffect(vault, state.unlocked, state.count, refresh, s.privateMode) {
+        rows = emptyList()
+        readFailed = false
+        if (state.unlocked && !s.privateMode) {
+            try { rows = vault.list() }
+            catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (_: Exception) { readFailed = true }
+        } else { revealed = null; remove = null }
+    }
     DisposableEffect(Unit) { onDispose { revealed = null; rows = emptyList() } }
     if (s.privateMode) { Text(s.text("Пароли недоступны в инкогнито", "Saved passwords are unavailable in incognito")); return }
     Column(Modifier.fillMaxWidth().heightIn(max = 540.dp)) {
@@ -284,7 +293,8 @@ import org.mozilla.geckoview.GeckoSession
             val matches = rows.filter { it.origin.contains(search.trim(), true) || it.username.contains(search.trim(), true) }
             OutlinedTextField(search, { search = it.take(500) }, Modifier.fillMaxWidth().testTag("vault_search"), singleLine = true, label = { Text(s.text("Сайт или логин", "Site or username")) })
             if (matches.isEmpty() && rows.isNotEmpty()) Text(s.text("Нет совпадений", "No matches"))
-            if (rows.isEmpty()) Text(s.text("Вход по QR или коду не сохраняет пароль. Войди на сайт. Дом предложит сохранить логин и пароль после твоего подтверждения.", "Sign in on a website. Home will ask whether to save your login and password."), Modifier.padding(vertical = 14.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (readFailed) Text(s.text("Не удалось прочитать хранилище. Закрой и открой его снова.", "Unable to read the vault. Lock and reopen it."))
+            else if (rows.isEmpty()) Text(s.text("Вход по QR или коду не сохраняет пароль. Войди на сайт. Дом предложит сохранить логин и пароль после твоего подтверждения.", "Sign in on a website. Home will ask whether to save your login and password."), Modifier.padding(vertical = 14.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
             LazyColumn(Modifier.weight(1f, fill = false)) {
                 items(matches, key = { it.id }) { row ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {

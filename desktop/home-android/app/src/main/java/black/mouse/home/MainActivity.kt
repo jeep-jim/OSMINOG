@@ -415,11 +415,40 @@ class MainActivity : FragmentActivity() {
     }
     private suspend fun askPassword(title: String): CharArray? = suspendCancellableCoroutine { continuation ->
         val field = EditText(this).apply { setSingleLine(); inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD; importantForAutofill = android.view.View.IMPORTANT_FOR_AUTOFILL_NO }
+        val container = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            val margin = (16 * resources.displayMetrics.density).toInt()
+            setPadding(margin, 0, margin, 0)
+        }
+        val eye = android.widget.ImageButton(this).apply {
+            setImageResource(android.R.drawable.ic_menu_view)
+            setBackgroundColor(android.graphics.Color.TRANSPARENT)
+            setColorFilter(field.currentTextColor)
+        }
+        val edge = (48 * resources.displayMetrics.density).toInt()
+        container.addView(field, android.widget.LinearLayout.LayoutParams(0, -2, 1f))
+        container.addView(eye, edge, edge)
+        fun setVisiblePassword(show: Boolean) {
+            val caret = field.selectionEnd.coerceIn(0, field.length())
+            field.transformationMethod = if (show) null else android.text.method.PasswordTransformationMethod.getInstance()
+            field.setSelection(caret)
+            eye.contentDescription = if (show) home.text("Скрыть пароль", "Hide password") else home.text("Показать пароль", "Show password")
+            eye.isSelected = show
+        }
+        val mask = Runnable { setVisiblePassword(false) }
+        setVisiblePassword(false)
+        eye.setOnClickListener {
+            eye.removeCallbacks(mask)
+            setVisiblePassword(!eye.isSelected)
+            if (eye.isSelected) eye.postDelayed(mask, 15000L)
+        }
         val dialog = AlertDialog.Builder(this).setTitle(title).setMessage(home.text("Тот же пароль, который ты используешь для входа в Mouse.", "Use the same password as your Mouse sign-in."))
-            .setView(field).setPositiveButton(home.text("Разблокировать", "Unlock")) { _, _ -> val chars = field.text.toString().toCharArray(); field.text.clear(); if (continuation.isActive) continuation.resume(chars) else chars.fill('\u0000') }
+            .setView(container).setPositiveButton(home.text("Разблокировать", "Unlock")) { _, _ -> val chars = field.text.toString().toCharArray(); field.text.clear(); if (continuation.isActive) continuation.resume(chars) else chars.fill('\u0000') }
             .setNegativeButton(home.text("Отмена", "Cancel")) { _, _ -> field.text.clear(); if (continuation.isActive) continuation.resume(null) }
             .setOnCancelListener { field.text.clear(); if (continuation.isActive) continuation.resume(null) }.create()
         dialog.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        dialog.setOnDismissListener { eye.removeCallbacks(mask); field.text.clear() }
         continuation.invokeOnCancellation { field.text.clear(); dialog.dismiss() }; black.mouse.home.ui.showGlassDialog(this@MainActivity, dialog)
     }
     fun openFlash() {
