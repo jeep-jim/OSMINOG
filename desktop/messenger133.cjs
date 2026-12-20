@@ -7,13 +7,14 @@ app.whenReady().then(async()=>{
  const run=code=>wc.executeJavaScriptInIsolatedWorld(1494,[{code}]);
  const src=fs.readFileSync('mouse-home-controls.cjs','utf8');
  const ctrl=src.slice(src.indexOf('function pageControls('),src.indexOf('const SCRIPT='));
- const op=params=>run('('+ctrl.trim()+')('+JSON.stringify({token:'test',until:Date.now()+5000,...params})+')');
+ const op=params=>run('('+ctrl.trim()+')('+JSON.stringify({command:'run',token:'test',until:Date.now()+5000,...params})+')');
  const rows=await op({command:'list'}),index=rows.findIndex(r=>r.caption==='Эд');
  assert(index>=0);
  const search=rows.findIndex(r=>r.caption==='Поиск');
  assert(search>=0);
  assert(await op({action:'type',index:search,value:'Эд'}));
  assert.equal(await run('document.querySelector("input").value'),'Эд');
+ await op({command:'list'});
  assert(await op({action:'click',index}));
  assert.equal(await run('document.title'),'Эдфайл');
  await op({command:'list'});

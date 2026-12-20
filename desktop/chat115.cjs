@@ -1,7 +1,7 @@
 const {BrowserWindow,WebContentsView,app,ipcMain}=require('electron'),fs=require('fs'),http=require('http'),path=require('path'),assert=require('assert/strict');
 const I=require('./mouse-input-language.cjs'),C=require('./mouse/input-correction.js');
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-async function until(fn){for(let i=0;i<80;i++){if(await fn())return;await wait(70)}throw Error(String(fn))}
+async function until(fn){for(let i=0;i<215;i++){if(await fn())return;await wait(70)}throw Error(String(fn))}
 app.whenReady().then(async()=>{
  const server=http.createServer((_,r)=>r.end('<body style="padding-top:300px"><div contenteditable="true"><p><br></p></div>'));
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));

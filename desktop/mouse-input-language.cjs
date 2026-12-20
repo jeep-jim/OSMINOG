@@ -96,7 +96,7 @@ function correctionPanel(win,choose,source){
  root.addChildView(view);
  preserveEditor();
  // Wait for the actual panel navigation, not an earlier blank DOM.
- const load=()=>wc.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent(html));
+ const load=()=>wc.loadURL('data:text/html;charset=utf-8;base64,'+Buffer.from(html).toString('base64'));
  const ready=load().catch(async error=>{
   if(wc.isDestroyed()||error.code!=='ERR_FAILED')throw error;
   await new Promise(resolve=>setTimeout(resolve,120));
