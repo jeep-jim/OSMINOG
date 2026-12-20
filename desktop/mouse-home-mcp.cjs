@@ -261,6 +261,7 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
     const header=label(page)+(info.length?' [read_window: '+info.join(' · ')+']':'');
     return {...ok(header+'\n'+page.text),readHandles};
   }
+  let stopTicket;
   async function perform(job,signal) {
     const {name,args={},binding:caller}=job;
     if(!usable())return connectionFailure('inactive_grant');
@@ -268,7 +269,21 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
     if(signal?.aborted)return connectionFailure('cancelled');
     // During a native conversation only the two bound chat editors participate.
     // Quoted model output must never be able to inspect or control Home.
-    if(extras?.talking?.())return connectionFailure('relay_busy');
+    if(extras?.talking?.()){
+      const peer=extras.livePeer?.(),handle=peer&&handles.get(peer)?.name;
+      if(handle&&hasBinding(caller)&&args?.window===handle&&phase==='connected'){
+        if(name==='window_controls'){
+          stopTicket={caller,handle,id:'c'+randomBytes(6).readUIntBE(0,6),end:now()+15000};
+          return ok(stopTicket.id+' · click · Mouse · Остановить автодиалог');
+        }
+        if(name==='act_on_window'&&args.action==='click'&&!args.value&&stopTicket?.caller===caller&&
+           stopTicket.handle===handle&&stopTicket.id===args.target&&now()<stopTicket.end){
+          stopTicket=null;extras.stopTalk();return ok('Автодиалог остановлен.');
+        }
+      }
+      return connectionFailure('relay_busy');
+    }
+    stopTicket=null;
     if(name==='connect_mouse'&&!direct){
       if(phase==='connected'&&!hasBinding(caller)){
         if(!canPairContext(caller))return connectionFailure('unbound_binding');

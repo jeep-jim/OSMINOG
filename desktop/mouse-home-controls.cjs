@@ -42,7 +42,7 @@ function pageControls(op,makeComposer) {
     if (!/^image\/(?:png|jpe?g|gif|webp|avif|bmp)$/i.test(document.contentType)||
         document.body.childElementCount!==1||!(image instanceof HTMLImageElement)||image.src!==location.href)return null;
   }
-  const contacts='.chatlist-chat,.ListItem.chat-item-clickable,.ListItem-button[data-peer-id],.search-result[data-peer-id],[data-chat-id],[data-conversation-id][role=listitem],:is(aside,nav,[role=listbox],[role=list],.search-results,.chatlist,.ChatList) :is([data-peer-id]:not(.peer-title),[role=option],[role=listitem],li,.ListItem-button,.search-result,.row-clickable)';
+  const contacts='.MenuItem,.menu-item,.btn-menu-item,.Menu .ListItem-button,.ListItem.chat-item-clickable .ListItem-button,.search-group .ListItem-button,.chatlist-chat,.ListItem.chat-item-clickable,.ListItem-button[data-peer-id],.search-result[data-peer-id],[data-chat-id],[data-conversation-id][role=listitem],:is(aside,nav,[role=listbox],[role=list],.search-results,.chatlist,.ChatList) :is([data-peer-id]:not(.peer-title),[role=option],[role=listitem],li,.ListItem-button,.search-result,.row-clickable)';
   const searches='[role=searchbox],input[type=search],[contenteditable][data-placeholder],[role=search] [contenteditable],input[placeholder*="поиск" i],input[placeholder*="search" i]';
   const selectors = contacts+','+'a[href],button,input,textarea,select,[role=button i],[role=link i],[role=menuitem i],[role=menuitemcheckbox i],[role=menuitemradio i],[role=treeitem i],[role=option i],[role=tab i],[role=checkbox i],[role=radio i],[role=switch i],[role=row i],[role=listitem i],[contenteditable],[tabindex]:not([tabindex="-1"]),[draggable=true],.chatlist-chat,.ListItem.chat-item-clickable,.row-clickable,.btn-menu-item';
   const blocked = '[disabled],[inert],[hidden],[aria-disabled=true i],[aria-hidden=true i],[readonly],[aria-readonly=true i],fieldset:disabled,details:not([open]),iframe,object,embed';
@@ -120,10 +120,11 @@ function pageControls(op,makeComposer) {
     const rect=node.getBoundingClientRect();
     if (rect.bottom<=0 || rect.right<=0 || rect.top>=innerHeight || rect.left>=innerWidth || !visible(node)) return null;
     // No form value or edit buffer, no aria-labelledby lookup into other nodes.
-    const contact=!edit&&node.matches(contacts)&&!node.closest('article,.bubble,[data-message-id],[role=log]')&&
+    const contact=!edit&&(node.matches(contacts)||(!node.matches(selectors)&&getComputedStyle(node).cursor==='pointer'))&&!node.closest('article,.bubble,[data-message-id],[role=log]')&&
       !node.matches('button,input,select,textarea,[role=button]:has(svg:only-child)');
     const name=contact&&node.querySelector('.peer-title,.user-title,.fullName,.chat-title,[data-testid=title],.title,strong,[dir=auto]');
     const text=edit?'':(name&&captionText(name))||captionText(node);
+    if(!node.matches(selectors)&&(!contact||!text))return null;
     const binding=contact?JSON.stringify([node.dataset.peerId,node.dataset.chatId,node.dataset.conversationId,name?.dataset.peerId]):'';
     // K keeps the voice, edit, schedule and send glyphs in the same button.
     // Name only the actual send state. Never infer it from a child icon.
@@ -651,6 +652,28 @@ function pageControls(op,makeComposer) {
     const rows=[],virtual=[];
     if(op.transfer)for(const item of composerBridge?.entries()||[]){state.nodes.push(item.target);rows.push(item.row);}
     let candidates=locked||telegram&&document.querySelector(popup)?[]:document.querySelectorAll(pickers);
+    // Delegated rows may have neither a role nor a link. Discover only
+    // rendered navigation entries, never transcript text or form actions.
+    if(!locked&&!prompt&&!(telegram&&document.querySelector(popup))){
+      const roots='[role=menu],.Menu,.menu-container,.btn-menu,aside,nav,[role=listbox],.search-results,.chatlist,.ChatList,.LeftColumn,#column-left,#LeftColumn';
+      const found=new Set();
+      for(const root of Array.from(document.querySelectorAll(roots)).slice(0,40)){
+        if(root.closest(blocked+',form,dialog,[role=dialog],article,[role=log]'))continue;
+        const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+        for(let i=0;i<500&&walker.nextNode()&&found.size<80;i++){
+          const leaf=walker.currentNode;
+          if(!leaf.textContent.trim()||leaf.parentElement.closest('button,a,input,textarea,label,[contenteditable],form,[role=log],.bubble,article,[data-message-id]'))continue;
+          for(let p=leaf.parentElement;p&&p!==root;p=p.parentElement){
+            if(getComputedStyle(p).cursor!=='pointer')continue;
+            const r=p.getBoundingClientRect();
+            if(r.height<22||r.height>115||r.width<50||!visible(p))continue;
+            if(!p.matches(selectors)&&!p.querySelector(selectors))found.add(p);
+            break;
+          }
+        }
+      }
+      candidates=[...new Set([...found,...candidates])];
+    }
     // Search results often consume the first 100 controls. Keep the one
     // validated prompt reachable even when it follows a long answer.
     if(prompt)candidates=[prompt.input,...Array.prototype.slice.call(candidates,0,3999).filter(n=>n!==prompt.input)];
@@ -1387,7 +1410,7 @@ function createControls({resolve,approve,extras,roomCapture}) {
       }
       const available=extras?.list(row,wc)||[];
       if(rows.some(r=>r.kind==='type')&&extras?.messenger){
-        const offered=await extras.messenger(row,wc);
+        const offered=await extras.messenger(row,wc,clip?.png?clip:null);
         current(row,session);
         if(offered)available.push(offered);
       }

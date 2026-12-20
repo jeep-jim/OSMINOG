@@ -287,7 +287,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    t('В разрешённых окнах ИИ сможет без подтверждений Mouse нажимать кнопки, вводить текст, отправлять сообщения от вашего имени, загружать файлы, копировать, рисовать и закрывать окна. ',
      'In shared windows AI can click, type, send messages on your behalf, download files, copy, draw and close windows without further Mouse prompts. ')+
    native+(chatSession()?t('По запросу ИИ также получит снимок видимых разрешённых окон. ','On request, AI can also receive a screenshot of visible shared windows. '):'')+
-   (chatSession()?t('По вашей просьбе Mouse также запустит диалог двух ИИ. ','On request, Mouse can also start a conversation between two AIs. '):'')+
+   (chatSession()?t('По вашей просьбе Mouse запустит диалог двух ИИ или до 10 минут будет передавать новые сообщения выбранного чата ИИ и отправлять его ответы. ','On request, Mouse can start an AI dialogue or relay new messages and AI replies in the selected chat for up to 10 minutes. '):'')+
    t('«Стоп» отключит доступ. Сам ИИ или сайт может запросить подтверждение.','Stop revokes access. The AI or site may still ask for confirmation.');
   return duration+native+[
    chatSession()?t('Снимок видимых разрешённых окон можно передать ИИ после вашего согласия. ','A screenshot of visible shared windows can be sent to AI with your approval. '):'',
