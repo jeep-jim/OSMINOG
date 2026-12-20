@@ -185,6 +185,7 @@ function install({win,ipcMain,trusted,getBrowser,isTransition=()=>false,platform
  }
  function finish(record,result={ok:false,reason:'stale-target'},hide=true){
   if(!record)return;
+  if(current===record&&record.inline&&hide&&!record.resolve)sendCommand(record,'invalidate');
   if(current===record){current=null;if(hide){panel?.hide();send(SUGGESTION,null);}}
   clearTimer(record.timer);for(const[name,listener]of record.listeners)try{record.wc.removeListener(name,listener);}catch{}
   if(record.geometryTimer!=null)clearRepeat(record.geometryTimer);
@@ -219,9 +220,11 @@ function install({win,ipcMain,trusted,getBrowser,isTransition=()=>false,platform
  function receive(event,value){
   const source=owner(event);if(!source)return;
   if(value===null){if(current?.wc===source.wc&&current.frame===source.frame&&!current.resolve)finish(current);return;}
+  const inline=anchored&&value?.inline===true;
+  if(inline){value={...value};delete value.inline}
   const clean=proposal(value,convert,{anchored});if(!clean||used.has(clean.token)||anchored&&source.wc.isFocused()!==true)return;
   finish(current,{ok:false,reason:'stale-target'},false);used.add(clean.token);if(used.size>512)used.delete(used.values().next().value);
-  const record={...source,...clean,listeners:[],resolve:null,timer:null,requestId:''};current=record;lastTarget={...source,kind:'page'};
+  const record={...source,...clean,inline,listeners:[],resolve:null,timer:null,requestId:''};current=record;lastTarget={...source,kind:'page'};
   const cancel=(_event,_url,inPlace,mainFrame)=>{if(anchored&&(inPlace===true||mainFrame===false||_url?.isMainFrame===false||_url?.isSameDocument===true))return;finish(record)};for(const name of ['destroyed','render-process-gone','did-start-navigation']){record.wc.on(name,cancel);record.listeners.push([name,cancel]);}
   if(anchored){record.published='';publish(record);if(current===record){record.geometryTimer=setRepeat(()=>publish(record),100);record.geometryTimer?.unref?.();}}
   else send(SUGGESTION,{...clean,source:'page'});
@@ -239,12 +242,24 @@ function install({win,ipcMain,trusted,getBrowser,isTransition=()=>false,platform
   if(event.sender===shell){try{trusted(event);if(live()){if(anchored)clear();lastTarget={kind:'shell',wc:shell,frame:event.senderFrame};}}catch{}return;}
   const source=owner(event);if(source){if(anchored&&current&&current.wc!==source.wc)clear();lastTarget={...source,kind:'page'};}
  }
+ function inlineChoice(event,token,accept){
+  const r=current;
+  if(!r?.inline||r.token!==token||typeof accept!=='boolean'||event.sender!==r.wc||event.senderFrame!==r.frame||!valid(r)||!win.isFocused()||!r.wc.isFocused()||r.resolve)return;
+  void applyDecision(accept?'accept':'reject',{token}).then(result=>{
+   if(accept&&live()&&valid(r)&&win.isFocused()&&!current)send(SUGGESTION,{nativeResult:result});
+  }).catch(()=>{if(current===r)finish(r)});
+ }
+ if(anchored)ipcMain.on('mouse:layout-inline-choice',inlineChoice);
  let lastAlertAt=0;
  async function command(event,action,args={}){
   trusted(event);if(!live())throw Error('Input language is unavailable during a browser transition');
   if(action==='present-correction'&&anchored){
    const record=current;
    if(!record||record.token!==args.token||!valid(record)||!record.published||record.resolve||win.isFocused()===false)return false;
+   if(record.inline){
+    record.frame.send(COMMAND,{action:'present',token:record.token,en:args.en===true});
+    return true;
+   }
    const {field:f,viewport:v}=JSON.parse(record.published),z=shell.getZoomFactor();
    const width=Math.min(360,Math.floor(v.width*z)-16),height=Math.min(144,Math.floor(v.height*z)-16);
    if(width<160||height<75){panel?.hide();return false;}
@@ -301,13 +316,13 @@ function install({win,ipcMain,trusted,getBrowser,isTransition=()=>false,platform
   // Returning to this same WebContents keeps its original DOM selection. The
   // controller still verifies the exact field, word and range before editing.
   panel?.hide();
-  record.wc.focus();
+  if(!record.inline)record.wc.focus();
   send(SUGGESTION,null);
   const dispatch=()=>{
    if(current!==record||!record.resolve)return;
    if(!valid(record)||win.isFocused?.()===false||!sendCommand(record,'accept',record.requestId))finish(record);
   };
-  if(anchored&&panel){
+  if(anchored&&panel&&!record.inline){
    let attempts=0;
    const resume=()=>{
     if(current!==record||!record.resolve)return;
@@ -324,7 +339,7 @@ function install({win,ipcMain,trusted,getBrowser,isTransition=()=>false,platform
  const lock=()=>{locked=true;clear();},unlock=()=>{locked=false;refresh();};
  if(anchored){for(const name of ['lock-screen','suspend'])powerMonitor?.on(name,lock);for(const name of ['unlock-screen','resume'])powerMonitor?.on(name,unlock);}
  const blur=()=>{if(panel)clear()};win.on('blur',blur);win.on('focus',refresh);win.once('closed',dispose);shell.on('did-start-navigation',shellNavigation);shell.on('render-process-gone',clear);
- function dispose(){if(disposed)return;clear();panel?.dispose();panel=null;win.removeListener('blur',blur);disposed=true;clearRepeat(timer);ipcMain.removeListener(PROPOSAL,receive);ipcMain.removeListener(RESULT,acknowledge);ipcMain.removeListener(FOCUS,focus);ipcMain.removeListener(GEOMETRY,geometry);ipcMain.removeHandler?.(CONTROL);win.removeListener('focus',refresh);win.removeListener('closed',dispose);shell.removeListener('did-start-navigation',shellNavigation);shell.removeListener('render-process-gone',clear);for(const name of ['lock-screen','suspend'])powerMonitor?.removeListener(name,lock);for(const name of ['unlock-screen','resume'])powerMonitor?.removeListener(name,unlock);used.clear();}
+ function dispose(){if(disposed)return;if(anchored)ipcMain.removeListener('mouse:layout-inline-choice',inlineChoice);clear();panel?.dispose();panel=null;win.removeListener('blur',blur);disposed=true;clearRepeat(timer);ipcMain.removeListener(PROPOSAL,receive);ipcMain.removeListener(RESULT,acknowledge);ipcMain.removeListener(FOCUS,focus);ipcMain.removeListener(GEOMETRY,geometry);ipcMain.removeHandler?.(CONTROL);win.removeListener('focus',refresh);win.removeListener('closed',dispose);shell.removeListener('did-start-navigation',shellNavigation);shell.removeListener('render-process-gone',clear);for(const name of ['lock-screen','suspend'])powerMonitor?.removeListener(name,lock);for(const name of ['unlock-screen','resume'])powerMonitor?.removeListener(name,unlock);used.clear();}
  return{state:()=>adapter.state(),clear,refresh,dispose};
 }
 function bundlePagePreload(source){
