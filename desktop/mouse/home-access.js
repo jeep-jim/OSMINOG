@@ -21,6 +21,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    <p id="home-access-error" role="alert" hidden></p>
    <p id="home-access-hub-current"></p>
    <p id="home-access-hub-guide"></p>
+   <details id="home-access-log134" hidden><summary>Журнал автодиалога</summary><pre id="home-access-events134" style="white-space:pre-wrap;overflow:auto;max-height:180px;font:12px/1.5 system-ui"></pre></details>
    <div id="home-access-hub-dialogue" hidden><span id="home-access-hub-dialogue-status"></span><button type="button" id="home-access-hub-stop"></button></div>
   <div id="home-access-quick" hidden>
    <button id="home-access-rights" type="button"></button>
@@ -75,8 +76,8 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  // These names describe target windows; only ChatGPT can control the Home.
  const peerNames=new Map([['chatgpt.com','ChatGPT'],['claude.ai','Claude'],['gemini.google.com','Gemini'],
   ['chat.deepseek.com','DeepSeek'],['alice.yandex.ru','Алиса'],['alisa.yandex.ru','Алиса']]);
- const inspectRights=['6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83','6.0.84','6.0.85','6.0.86','6.0.87','6.0.88','6.0.89','6.0.90','6.0.91','6.0.92','6.0.93','6.0.94','6.0.99','6.0.100','6.0.103','6.0.107','6.0.133'].includes(N.version);
- const editRights=['6.0.94','6.0.99','6.0.100','6.0.103','6.0.107','6.0.133'].includes(N.version);
+ const inspectRights=['6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83','6.0.84','6.0.85','6.0.86','6.0.87','6.0.88','6.0.89','6.0.90','6.0.91','6.0.92','6.0.93','6.0.94','6.0.99','6.0.100','6.0.103','6.0.107','6.0.134'].includes(N.version);
+ const editRights=['6.0.94','6.0.99','6.0.100','6.0.103','6.0.107','6.0.134'].includes(N.version);
  const supportsSession=inspectRights||['6.0.76','6.0.77'].includes(N.version);
  const actions=supportsSession||['6.0.71','6.0.72','6.0.73','6.0.74','6.0.75'].includes(N.version);
  let clockTimer;
@@ -145,6 +146,10 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   $('hub-guide').textContent=t('После подключения задавайте поручения в чате ниже.',
    'Once connected, give tasks in the chat below.');
   const talk=liveTalk(),name=cleanTitle(talk?.peerName||talk?.site);
+  const history=Array.isArray(state.journal134)?state.journal134:[];
+  $('log134').hidden=!history.length;
+  const perf=state.frames134;
+  $('events134').textContent=[...(perf?['Кадров '+perf.frames+' · изменено '+perf.changed+' · пропусков '+perf.skipped+' · '+perf.ms+' мс · OCR '+perf.ocr]:[]),...history].join('\n');
   $('hub-dialogue').hidden=!talk;
   $('hub-dialogue-status').textContent=talk?t('Диалог: ','Conversation: ')+name:'';
   $('hub-stop').disabled=!!busy;$('hub-stop').textContent=t('Остановить диалог','Stop conversation');
@@ -278,7 +283,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    t('В разрешённых окнах ИИ сможет без подтверждений Mouse нажимать кнопки, вводить текст, отправлять сообщения от вашего имени, загружать файлы, копировать, рисовать и закрывать окна. ',
      'In shared windows AI can click, type, send messages on your behalf, download files, copy, draw and close windows without further Mouse prompts. ')+
    native+(chatSession()?t('По запросу ИИ также получит снимок видимых разрешённых окон. ','On request, AI can also receive a screenshot of visible shared windows. '):'')+
-   (chatSession()?t('По вашей просьбе Mouse запустит диалог двух ИИ или до 10 минут будет передавать новые сообщения выбранного чата ИИ и отправлять его ответы. ','On request, Mouse can start an AI dialogue or relay new messages and AI replies in the selected chat for up to 10 minutes. '):'')+
+   (chatSession()?t('По вашей просьбе Mouse запустит диалог двух ИИ или будет передавать новые сообщения выбранных чатов ИИ и отправлять ответы до остановки или окончания доступа. Локальные снимки разрешённых окон каждые 2 с во время автодиалога. ','On request, Mouse can start an AI dialogue or relay new messages and AI replies in the selected chat until stopped or access expires, sampling shared windows locally every 2 s. '):'')+
    t('«Стоп» отключит доступ. Сам ИИ или сайт может запросить подтверждение.','Stop revokes access. The AI or site may still ask for confirmation.');
   return duration+native+[
    chatSession()?t('Снимок видимых разрешённых окон можно передать ИИ после вашего согласия. ','A screenshot of visible shared windows can be sent to AI with your approval. '):'',

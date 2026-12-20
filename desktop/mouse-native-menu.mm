@@ -903,7 +903,56 @@ static napi_value watchMousePinch(napi_env e,napi_callback_info info){
  return ev;
  }];return result;
 }
+#import <Vision/Vision.h>
+#include <string>
+struct MouseOCR134 {
+ napi_async_work work;
+ napi_deferred result;
+ NSData * __strong data;
+ std::string json="[]";
+};
+static napi_value mouseRead134(napi_env e,napi_callback_info info){
+ napi_value arg,promise,name;size_t count=1,len=0;void *buf=nullptr;
+ napi_get_cb_info(e,info,&count,&arg,nullptr,nullptr);
+ if(count!=1||napi_get_buffer_info(e,arg,&buf,&len)!=napi_ok||len>8388608||len<24){napi_throw_type_error(e,nullptr,"Invalid guest bitmap");return nullptr;}
+ auto *task=new MouseOCR134();
+ task->data=[NSData dataWithBytes:buf length:len];
+ napi_create_promise(e,&task->result,&promise);
+ napi_create_string_utf8(e,"MouseVision",NAPI_AUTO_LENGTH,&name);
+ auto run=[](napi_env,void *opaque){
+  @autoreleasepool {
+   auto *t=static_cast<MouseOCR134*>(opaque);
+   @try{
+    VNRecognizeTextRequest *r=[VNRecognizeTextRequest new];
+    r.recognitionLevel=VNRequestTextRecognitionLevelAccurate;r.preferBackgroundProcessing=YES;
+    r.recognitionLanguages=@[@"ru-RU",@"en-US"];r.usesLanguageCorrection=NO;
+    VNImageRequestHandler *h=[[VNImageRequestHandler alloc]initWithData:t->data options:@{}];
+    if(![h performRequests:@[r] error:nil])return;
+    NSMutableArray *rows=[NSMutableArray array];
+    for(VNRecognizedTextObservation *o in r.results){
+     VNRecognizedText *v=[o topCandidates:1].firstObject;if(!v||v.confidence<0.55)continue;
+     CGRect b=o.boundingBox;
+     [rows addObject:@[v.string,@(b.origin.x),@(1-CGRectGetMaxY(b)),@(b.size.width),@(b.size.height)]];
+     if(rows.count>=300)break;
+    }
+    NSData *encoded=[NSJSONSerialization dataWithJSONObject:rows options:0 error:nil];
+    if(encoded)t->json.assign((const char*)encoded.bytes,encoded.length);
+   }@catch(NSException *exception){}
+  }
+ };
+ auto finish=[](napi_env env,napi_status,void *opaque){
+  auto *t=static_cast<MouseOCR134*>(opaque);napi_value result;
+  napi_create_string_utf8(env,t->json.data(),t->json.size(),&result);
+  napi_resolve_deferred(env,t->result,result);napi_delete_async_work(env,t->work);delete t;
+ };
+ if(napi_create_async_work(e,nullptr,name,run,finish,task,&task->work)!=napi_ok){delete task;napi_throw_error(e,nullptr,"Vision unavailable");return nullptr;}
+ if(napi_queue_async_work(e,task->work)!=napi_ok){napi_delete_async_work(e,task->work);delete task;napi_throw_error(e,nullptr,"Vision busy");return nullptr;}
+ return promise;
+}
+
 static napi_value init(napi_env e,napi_value exports){
+ napi_property_descriptor ocr={"readText134",0,mouseRead134,0,0,0,napi_default,0};
+ napi_define_properties(e,exports,1,&ocr);
  mouse_system_icon::exports(e,exports);
  napi_property_descriptor choice={"watchCorrectionChoice",0,mouse_choice::watch,0,0,0,napi_default,0};
  napi_define_properties(e,exports,1,&choice);
