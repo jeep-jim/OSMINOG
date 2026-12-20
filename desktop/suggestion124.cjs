@@ -14,16 +14,10 @@ app.whenReady().then(async()=>{
  contextBridge.exposeInMainWorld('api',{platform:'darwin',inputLanguage:(a,b)=>ipcRenderer.invoke('mouse:input-language',a,b),onInputSuggestion:f=>ipcRenderer.on('mouse:input-suggestion',(_,v)=>f(v))});
  `);
  const win=new BrowserWindow({width:820,height:650,webPreferences:{preload,sandbox:true,contextIsolation:true}});
- const view=new WebContentsView({webPreferences:{sandbox:true,contextIsolation:true,preload:file('guest.cjs',I.bundlePagePreload(`
- const {ipcRenderer}=require('electron');
- window.addEventListener('DOMContentLoaded',()=>{
-  document.addEventListener('input',e=>console.log('event',e.inputType,e.isTrusted));const controller=MouseInputCorrection.listen({document,window,anchored:true,onSuggestion:v=>ipcRenderer.send('mouse:input-correction-proposal',v),onGeometry:v=>ipcRenderer.send('mouse:input-correction-geometry',v)});
-  ipcRenderer.on('mouse:input-correction-command',(_,v)=>{
-   if(v.action==='accept')ipcRenderer.send('mouse:input-correction-result',{token:v.token,requestId:v.requestId,result:controller.accept(v.token)});
-   else controller.invalidate();
-  });
- });
- `))}});
+ const guestSource=fs.readFileSync(path.join(__dirname,'mouse-page-preload.cjs'),'utf8');
+ const start=guestSource.indexOf(" if(typeof MouseInputCorrection!=="),end=guestSource.indexOf(" if(typeof MousePageInteractions!==",start);
+ assert.ok(start>=0 && end>start);
+ const view=new WebContentsView({webPreferences:{sandbox:true,contextIsolation:true,preload:file('guest.cjs',I.bundlePagePreload("const {ipcRenderer}=require('electron');\n"+guestSource.slice(start,end)))}});
  const page={id:'tab',visible:true,view,project:1},browser={project:1,tabs:new Map([['tab',page]]),mouseDesktops:{bank:{active:'room',members:{tab:'room'}}}};
  await win.loadFile(file('index.html','<button id="input-language-button"></button><button id="input-language-more"></button>'));
  for(const w of [win.webContents,view.webContents]){
@@ -40,23 +34,23 @@ app.whenReady().then(async()=>{
  await wc.executeJavaScript('document.querySelector("input").focus()');
  await wait(500);
  assert.ok(await wc.executeJavaScript('document.hasFocus() && document.activeElement.tagName==="INPUT"'));
- let panel;
+ const visible=()=>wc.executeJavaScript("!!document.querySelector('aside[data-mouse-layout-preview]') && document.hasFocus() && document.activeElement.tagName==='INPUT'");
+ let offered=false;
  for(const key of 'ghbdtn vbh'){
   const length=await wc.executeJavaScript('document.activeElement.value.length');
   wc.sendInputEvent({type:'char',keyCode:key});await wait(190);
   if(!length&&!await wc.executeJavaScript('document.activeElement.value.length')){
    wc.sendInputEvent({type:'char',keyCode:key});await wait(200);
   }
-  if(panel)assert.ok(panel.getVisible()&&win.contentView.children.at(-1)===panel);
-  if(key==='n'){for(let n=0;n<120&&(win.contentView.children.at(-1)===view||!win.contentView.children.at(-1).getVisible());n++)await wait(75);console.log('focus',wc.isFocused(),win.isFocused(),await wc.executeJavaScript('document.querySelector("input").value'),await win.webContents.executeJavaScript('window.ui.suggestion'));panel=win.contentView.children.at(-1);assert.notEqual(panel,view,'missing native suggestion');assert.ok(panel.getVisible());}
+  if(key==='n')offered=true;
+  if(offered){for(let i=0;i<50&&!await visible();i++)await wait(50);assert.ok(await visible());assert.equal(win.contentView.children.at(-1),view)}
  }
- await wait(1700);assert.ok(panel.getVisible());assert.ok(wc.isFocused());
- const popup=panel.webContents;
- const pt=await popup.executeJavaScript(`(()=>{const r=document.querySelector('#yes').getBoundingClientRect();return {x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2)}})()`);
- popup.focus();await wait(250);
- for(const type of ['mouseDown','mouseUp'])popup.sendInputEvent({type,...pt,button:'left',clickCount:1});
+ await wait(1700);assert.ok(await visible());assert.ok(wc.isFocused());
+ const pt=await wc.executeJavaScript("(()=>{const r=document.querySelector('aside[data-mouse-layout-preview]').getBoundingClientRect();return {x:Math.round(r.right-43),y:Math.round(r.bottom-20)}})()");
+ for(const type of ['mouseDown','mouseUp'])wc.sendInputEvent({type,...pt,button:'left',clickCount:1});
  await wait(500);
  assert.equal(await wc.executeJavaScript('document.querySelector("input").value'),'привет мир');
- assert.equal(panel.getVisible(),false);
+ assert.equal(await wc.executeJavaScript("!!document.querySelector('aside[data-mouse-layout-preview]')"),false);assert.ok(wc.isFocused());
  console.log('MAC124_TYPING_PAUSE_APPLY_PASS');control.dispose();app.exit(0);
 }).catch(e=>{console.error(e);app.exit(1)});
+

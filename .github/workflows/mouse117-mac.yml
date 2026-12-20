@@ -3,6 +3,8 @@ on:
   push:
     branches: [mouse/desktop137-mac]
     paths:
+      - 'desktop/suggestion124.cjs'
+      - 'desktop/mouse-page-preload.cjs'
       - 'desktop/record*'
       - 'desktop/mouse-correction-preload.cjs'
       - 'desktop/messenger133.cjs'
