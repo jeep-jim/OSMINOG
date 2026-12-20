@@ -96,7 +96,13 @@ function correctionPanel(win,choose,source){
  root.addChildView(view);
  preserveEditor();
  // Wait for the actual panel navigation, not an earlier blank DOM.
- const ready=wc.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent(html));
+ const load=()=>wc.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent(html));
+ const ready=load().catch(async error=>{
+  if(wc.isDestroyed()||error.code!=='ERR_FAILED')throw error;
+  await new Promise(resolve=>setTimeout(resolve,120));
+  if(wc.isDestroyed())throw error;
+  return load();
+ });
  ready.catch(()=>{});
  wc.on('ipc-message',(event,channel,ticket,accept)=>{
   if(channel!=='mouse-layout-choice'||event.senderFrame!==wc.mainFrame||typeof accept!=='boolean'||!buttons||buttons.ticket!==ticket||version!==ticket||!view.getVisible()||!win.isFocused())return;
@@ -261,6 +267,7 @@ function install({win,ipcMain,trusted,getBrowser,isTransition=()=>false,platform
    const x=Math.max(left,Math.min((f.x+f.width/2)*z-width/2,right-width));
    const above=f.y*z-height-10,below=(f.y+f.height)*z+10;
    const y=above>=top?above:below+height<=bottom?below:Math.max(top,Math.min(above,bottom-height));
+   let showing;
    try{
     panel??=correctionPanel(win,(r,accept)=>{
      if(current!==r||!valid(r)||!live()||!win.isFocused()||r.resolve)return;
@@ -268,8 +275,8 @@ function install({win,ipcMain,trusted,getBrowser,isTransition=()=>false,platform
       if(accept&&live()&&valid(r)&&win.isFocused()&&!current)send(SUGGESTION,{nativeResult:result});
      }).catch(()=>{if(current===r)finish(r)})
     },()=>current&&!current.resolve&&valid(current)?current.wc:null);
-    await panel.show(record,{x:Math.round(x),y:Math.round(y),width,height},args.en===true);return true
-   }catch(error){console.warn("Correction panel unavailable",error.name,error.code||"view");panel?.dispose();panel=null;return false}
+    showing=panel;await showing.show(record,{x:Math.round(x),y:Math.round(y),width,height},args.en===true);return true
+   }catch(error){console.warn("Correction panel unavailable",error.name,error.code||"view");if(panel===showing){panel?.dispose();panel=null;}return false}
   }
   if(action==='correction-alert'&&anchored){
    const now=Date.now();

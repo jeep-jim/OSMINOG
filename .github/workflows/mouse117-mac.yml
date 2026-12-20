@@ -27,6 +27,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
       - run: npm ci --no-audit --no-fund
+      - run: node node_modules/electron/cli.js messenger133.cjs
       # Test revision 04d19f4
       # Test revision c7d07e7
       # Test revision 1f68c33
