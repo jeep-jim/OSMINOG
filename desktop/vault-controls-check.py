@@ -26,3 +26,14 @@ with sync_playwright() as p:
  assert i.get_attribute('type')=='password'
  t.locator('#pw-manual button[type=submit]').click()
  assert not i.input_value()
+
+ t.set_content('<input type="password" style="box-sizing:border-box;width:250px;height:36px" value="dummy">')
+ source=open('../mouse-page-preload.cjs').read().split('// Mouse password visibility:')[1]
+ t.add_script_tag(content='function installMousePasswordEye()'+source.split('function installMousePasswordEye()')[1].split("if(typeof document?.elementFromPoint")[0]+'installMousePasswordEye()')
+ i=t.locator('input')
+ i.click()
+ t.mouse.move(233,26)
+ t.mouse.down()
+ assert i.get_attribute('type')=='text'
+ t.mouse.up()
+ assert i.get_attribute('type')=='password'

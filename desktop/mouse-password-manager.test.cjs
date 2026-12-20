@@ -129,3 +129,15 @@ test('manual save requires unlocked, acknowledged account and a bare HTTPS origi
  assert.equal(f.writes.length,0);await f.manager.call('manual',data);
  assert.equal(f.writes[0].origin,'https://example.org');f.manager.dispose();
 });
+
+test('local prompt needs affirmative consent and private transition invalidates it',async()=>{
+ for(const choice of ['accept','reject','private']){
+  const f=fixture();let respond;
+  f.manager.confirmLocalSave=site=>{assert.equal(site,'https://login.example');return new Promise(resolve=>respond=resolve);};
+  await f.manager.changed();f.send('submit',{username:'example',password:'dummy'});
+  if(choice==='private')f.private();
+  respond(choice!=='reject');await tick();
+  assert.equal(f.writes.length,choice==='accept'?1:0);
+  assert.equal(f.manager.pending.size,0);f.manager.dispose();
+ }
+});
