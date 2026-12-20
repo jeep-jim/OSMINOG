@@ -380,6 +380,9 @@ function messengerStep({url,kind,id,until,text,identity,file}){
       if(out(n)){
         if(kind!=='receipt'||body!==text||state.echo)return false;
         if(n.matches('.is-sending,.is-failed,[data-pending=true]'))return {wait:true};
+        const status=n.getAttribute('data-status');
+        if(status&&/^(failed|error)$/i.test(status))return false;
+        if(status&&/^(pending|sending|queued)$/i.test(status))return {wait:true};
         if(state.file&&!n.querySelector('img,[data-attachment],.document,.attachment'))return false;
         state.file=null;state.echo=true;
       }else if(n.matches('.bubble[data-mid]:not(.is-out),.Message:not(.own),.message-in,[data-direction=incoming]')){
@@ -388,7 +391,7 @@ function messengerStep({url,kind,id,until,text,identity,file}){
       state.tip=m;state.seen.add(m);
     }
     if(kind==='receipt')return {echo:!!state.echo&&!value()};
-    return {incoming:state.queue.splice(0).join(' ')};
+    return {incoming:state.queue.shift()||''};
   }
   if(mid(last)!==state.tip&&kind==='send')return false;
   if(kind==='draft'&&!value()&&text){

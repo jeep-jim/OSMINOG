@@ -370,7 +370,16 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
         const window=segment?{key:segment.key,rawLimit:prior?segment.nextRawLimit:segment.rawLimit,
           skip:prior?segment.nextSkip:segment.skip}:undefined;
         let page;
-        try{page=await reader.read(row.id,row,{paged:true,tail,window});}
+        try{
+          for(let attempt=0;attempt<3;attempt++){
+            try{page=await reader.read(row.id,row,{paged:true,tail,window});break;}
+            catch(error){
+              if(window||attempt===2||error?.code!=='MOUSE_READ_SNAPSHOT_CHANGED'||!permitted()||!reader.isCurrent(row))throw error;
+              await new Promise(r=>setTimeout(r,100*(attempt+1)));
+              if(!permitted()||!reader.isCurrent(row))throw error;
+            }
+          }
+        }
         catch(error){
           if(error?.code==='MOUSE_READ_SNAPSHOT_CHANGED')return changedText(h);
           if(error?.code==='MOUSE_READ_LIMIT')return failure('Достигнут предел обхода страницы; часть текста ещё не прочитана. '+

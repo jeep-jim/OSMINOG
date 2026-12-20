@@ -248,11 +248,15 @@ function pageControls(op,makeComposer) {
     const buttons=[...tx.pin.box.querySelectorAll(mainButton)].filter(n=>
       n instanceof HTMLElement&&sendMode(n)==='send'&&onlySend(tx.pin,n)&&describe(n)?.kind==='click');
     if(buttons.length!==1){
-      if(tx.button||op.command==='telegram-commit')return stop('button');
+      if(op.command==='telegram-commit')return stop('button');
+      tx.button=null;
       return 'pending';
     }
     const button=buttons[0];
-    if(tx.button&&tx.button!==button)return stop('button');
+    if(tx.button&&tx.button!==button){
+      if(op.command==='telegram-commit')return stop('button');
+      tx.button=null;
+    }
     if(op.command==='telegram-review'){
       if(!tx.button){tx.button=button;tx.firstReady=performance.now();return 'pending';}
       return performance.now()-tx.firstReady>=75?'ready':'pending';
@@ -1588,7 +1592,7 @@ function createControls({resolve,approve,extras,roomCapture}) {
         try{
           if(await verify('run')!==true)reject('Не удалось подтвердить вставку. Проверьте поле Telegram.');
           let state='pending';
-          for(let i=0;i<15&&state==='pending';i++){
+          for(let i=0;i<26&&state==='pending';i++){
             await new Promise(resolve=>setTimeout(resolve,i===0?120:100));
             state=await verify('telegram-review');
           }
@@ -1607,7 +1611,7 @@ function createControls({resolve,approve,extras,roomCapture}) {
             reject('Результат отправки неизвестен. Не повторяйте её. Проверьте историю чата.');
           }
           extras?.record();
-          for(let i=0;i<10;i++){
+          for(let i=0;i<20;i++){
             let receipt;
             try{current(row,session);receipt=await invoke(wc,{...job,command:'composer-receipt',receiptId:job.newDraftId});}catch{break;}
             if(receipt==='sent')return 'Кнопка отправки Telegram нажата один раз. Новая реплика подтверждена в истории этого чата.';
@@ -1620,7 +1624,7 @@ function createControls({resolve,approve,extras,roomCapture}) {
       if(extra){
         const valid=()=>{try{return current(row,session)===wc;}catch{return false;}};
         try{
-          if(item.action==='copy'){
+          if(item.action==='copy'&&item.target!=='frame133'){
             clear();
             if((value.match(/https?:\/\/\S+/ig)||[]).some(link=>!safeURL(link)))reject(DENIED);
           }
@@ -1628,6 +1632,13 @@ function createControls({resolve,approve,extras,roomCapture}) {
             ...(item.shellProof?{shellProof:item.shellProof}:{}),
             ...(item.target==='capture:editor'?{captureSource:()=>editorCapture(row,wc,session,item.editorPlan)}:{})},valid);
           if(item.action==='mac_visual'&&result?.preview){
+            current(row,session);
+            const eligible=()=>roomCapture?.authorized(row)===true&&result.eligible();
+            if(!eligible())reject(UNAVAILABLE);
+            extras.record();
+            return {...result,eligible};
+          }
+          if(item.target==='frame133'&&result?.preview){
             current(row,session);
             const eligible=()=>roomCapture?.authorized(row)===true&&result.eligible();
             if(!eligible())reject(UNAVAILABLE);

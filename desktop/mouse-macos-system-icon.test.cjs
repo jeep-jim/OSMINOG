@@ -34,7 +34,7 @@ test('packaging preserves exact PNG frames, uses the native encoder and preserve
     conversions++;assert.deepEqual(args.slice(0,2),['-c','icns']);assert.equal(args[3],'-o');temporary=path.dirname(args[2]);
     const expected={'icon_16x16.png':'icp4','icon_16x16@2x.png':'icp5','icon_32x32.png':'icp5','icon_32x32@2x.png':'icp6','icon_128x128.png':'ic07','icon_128x128@2x.png':'ic08','icon_256x256.png':'ic08','icon_256x256@2x.png':'ic09','icon_512x512.png':'ic09','icon_512x512@2x.png':'ic10'};
     assert.deepEqual(fs.readdirSync(args[2]).sort(),Object.keys(expected).sort());
-    for(const [name,type] of Object.entries(expected))assert.deepEqual(fs.readFileSync(path.join(args[2],name)),type.startsWith('icp')?require('./mouse-icon.cjs').png(({icp4:16,icp5:32,icp6:64})[type],{app:true,smooth:true}):new Map(frames).get(type),'PNG artwork must not be resized or re-encoded');
+    for(const [name,type] of Object.entries(expected))assert.deepEqual(fs.readFileSync(path.join(args[2],name)),new Map(frames).get(type),'PNG artwork must not be resized or re-encoded');
     fs.writeFileSync(args[4],canonical);return;
    }
    assert.equal(command,'/usr/bin/plutil');assert.equal(conversions,1);const file=args.at(-1),info=JSON.parse(fs.readFileSync(file));if(args[0]==='-convert')return JSON.stringify(info);assert.equal(args[1],'CFBundleIconFile');assert.equal(args[2],'-string');assert.equal(args[0],Object.hasOwn(info,'CFBundleIconFile')?'-replace':'-insert');info.CFBundleIconFile=args[3];fs.writeFileSync(file,JSON.stringify(info));

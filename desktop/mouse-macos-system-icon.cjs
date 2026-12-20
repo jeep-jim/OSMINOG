@@ -34,7 +34,7 @@ function canonicalIcon(source,run){
    const png=parts.get(type);
    if(!png||png.length<33||!png.subarray(0,8).equals(Buffer.from('89504e470d0a1a0a','hex'))||png.toString('ascii',12,16)!=='IHDR'||png.readUInt32BE(8)!==13||png.readUInt32BE(16)!==size||png.readUInt32BE(20)!==size)throw Error('Approved Mouse PNG frame is missing or invalid: '+type);
    // Render every menu/Retina slot from the same approved Mouse head as the Dock.
-   const artwork=size<=64?require('./mouse-icon.cjs').png(size,{app:true,smooth:true}):png;
+   const artwork=png;
    for(const name of names)fs.writeFileSync(path.join(iconset,name+'.png'),artwork);
   }
   run('/usr/bin/iconutil',['-c','icns',iconset,'-o',output],{stdio:'pipe'});
