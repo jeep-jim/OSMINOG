@@ -20,7 +20,7 @@ button.onclick=async()=>{
  working=true;cancel=false;
  const mode=sound.value,sys=['system','both'].includes(mode),mic=['mic','both'].includes(mode);
  button.disabled=sound.disabled=true;
- let opened=false,error='',pending=Promise.resolve(),queued=0;
+ let microphoneStep=false,opened=false,error='',pending=Promise.resolve(),queued=0;
  try{
   button.textContent=msg.textContent='Подготовка записи…';
   opened=await call('begin',retryPicker?'picker':sys?'system':'direct');if(!opened)throw Error('Панель записи занята. Закройте её и откройте снова.');if(cancel)return;
@@ -39,7 +39,20 @@ button.onclick=async()=>{
   streams.push(desktop);retryPicker=false;
   if(!desktop.getVideoTracks().length)throw Error('macOS не передала видео. Повторите захват экрана.');
   if(sys&&!desktop.getAudioTracks().some(t=>t.readyState==='live'))throw Error('Нет системного звука. Проверьте доступ Mouse к записи системного звука в настройках macOS.');
-  if(mic)streams.push(await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true},video:false}));
+  if(mic){
+   microphoneStep=true;
+   if(!await call('microphone'))throw Error('В настройках macOS откройте «Микрофон» и разрешите доступ Mouse.');
+   if(cancel)return;
+   let input;
+   try{input=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true},video:false})}
+   catch(e){
+    if(!['OverconstrainedError','NotReadableError','AbortError'].includes(e.name))throw e;
+    input=await navigator.mediaDevices.getUserMedia({audio:true,video:false});
+   }
+   streams.push(input);
+   if(!input.getAudioTracks().some(t=>t.readyState==='live'))throw Error('Микрофон не передал звук.');
+   microphoneStep=false;
+  }
   if(cancel)return;
   const output=new MediaStream(desktop.getVideoTracks());
   if(sys&&mic){
@@ -74,8 +87,8 @@ button.onclick=async()=>{
   tick();timer=setInterval(tick,1000);
   await done;await pending;
  }catch(e){
-  if(!recorder&&opened!=='picker'&&await call('pickerSupported').catch(()=>false))retryPicker=true;
-  error=sys&&e.name==='NotAllowedError'?'Нет доступа к записи. Проверьте в macOS разрешения Mouse на экран и системный звук.':retryPicker?(e.name==='Error'?e.message:e.name)+' · Повторите через выбор экрана macOS.':e.name==='NotAllowedError'?'Запись не разрешена. Проверьте доступ к экрану и звуку. После изменения прав полностью перезапустите Mouse.':e.message;
+  if(!microphoneStep&&!recorder&&opened!=='picker'&&await call('pickerSupported').catch(()=>false))retryPicker=true;
+  error=microphoneStep?(e.name==='Error'?e.message:e.name==='NotAllowedError'?'Нет доступа к микрофону. Проверьте «Микрофон» для Mouse в macOS.':e.name==='NotFoundError'?'Микрофон не найден. Проверьте устройство ввода.':'Ошибка микрофона: '+e.name):sys&&e.name==='NotAllowedError'?'Нет доступа к записи. Проверьте в macOS разрешения Mouse на экран и системный звук.':retryPicker?(e.name==='Error'?e.message:e.name)+' · Повторите через выбор экрана macOS.':e.name==='NotAllowedError'?'Запись не разрешена. Проверьте доступ к экрану и звуку. После изменения прав полностью перезапустите Mouse.':e.message;
  }finally{
   pause.hidden=true;clearInterval(timer);for(const s of streams)for(const t of s.getTracks()){t.onended=null;t.stop()}
   streams=[];if(ctx)await ctx.close().catch(()=>{});ctx=null;recorder=null;

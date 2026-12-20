@@ -6,7 +6,7 @@ const path = require('node:path');
 const os = require('node:os');
 const {randomBytes, createHash} = require('node:crypto');
 const MAX_AVATAR_BYTES = 512 * 1024;
-const MAX_PICK_BYTES = 4 * 1024 * 1024;
+const MAX_PICK_BYTES = 32 * 1024 * 1024;
 const MAX_PROFILE_BYTES = 1024 * 1024;
 const PNG_PREFIX = 'data:image/png;base64,';
 const PNG_MAGIC = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
@@ -150,7 +150,7 @@ class MouseProfile {
       need(!this.picker, 'Выбор фотографии уже открыт.'); this.picker = true;
       try {
         const selected = await this.e.dialog.showOpenDialog(this.window, {title: 'Фото профиля Mouse', buttonLabel: 'Выбрать фото',
-          properties: ['openFile', 'dontAddToRecent'], filters: [{name: 'Изображения', extensions: ['png', 'jpg', 'jpeg', 'webp']}]});
+          properties: ['openFile', 'dontAddToRecent'], filters: [{name: 'Изображения', extensions: ['png', 'jpg', 'jpeg', 'webp', 'heic', 'heif']}]});
         this.check(epoch);
         if (selected.canceled || selected.filePaths?.length !== 1) return {...await this.state(), canceled: true};
         const filename = selected.filePaths[0];
@@ -159,10 +159,17 @@ class MouseProfile {
         // dialog, but must drain any metadata read, thumbnail or save in flight.
         const io = Promise.resolve().then(async () => {
           this.check(epoch); const stat = await fs.lstat(filename); this.check(epoch);
-          need(stat.isFile() && !stat.isSymbolicLink() && stat.size > 0 && stat.size <= MAX_PICK_BYTES, 'Выберите PNG, JPEG или WebP размером до 4 МБ.');
+          need(stat.isFile() && !stat.isSymbolicLink() && stat.size > 0 && stat.size <= MAX_PICK_BYTES, 'Выберите PNG, JPEG, HEIC или WebP размером до 32 МБ.');
           const thumbnail = await this.e.nativeImage.createThumbnailFromPath(filename, {width: 256, height: 256}); this.check(epoch);
           need(!thumbnail.isEmpty(), 'Не удалось прочитать фотографию.');
-          const data = thumbnail.toPNG(); need(data.length <= MAX_AVATAR_BYTES, 'Фотография после обработки слишком большая.');
+          // Retina thumbnails can carry a 2x representation even at 256 logical points.
+          let data = thumbnail.toPNG({scaleFactor: 1});
+          if (data.length >= 24 && Math.max(data.readUInt32BE(16),data.readUInt32BE(20)) > 256) {
+            const image = this.e.nativeImage.createFromBuffer(data,{scaleFactor:1});
+            const {width,height} = image.getSize();
+            data = image.resize({[width >= height ? 'width' : 'height']:256,quality:'best'}).toPNG({scaleFactor:1});
+          }
+           need(data.length <= MAX_AVATAR_BYTES, 'Фотография после обработки слишком большая.');
           const avatar = PNG_PREFIX + data.toString('base64'); avatarBytes(avatar);
           return this.save({avatar, avatarChoiceVersion: 1}, epoch);
         });

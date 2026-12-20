@@ -68,7 +68,7 @@ function createMouseInputCorrectionTools(){
   const listeners=[],dismissed=anchored?new WeakMap():new WeakSet();let geometryFrame=null,inputFrame=null,inputRevision=0,lastGeometry='';
   function notify(value){try{onSuggestion(value);}catch{/* A presentation failure must not interfere with typing. */}}
   function cancelFrame(name){if(name!=null&&typeof win.cancelAnimationFrame==='function')win.cancelAnimationFrame(name);}
-  function clear(){if(anchored){queued=null;inputRevision++;cancelFrame(inputFrame);inputFrame=null;}cancelFrame(geometryFrame);geometryFrame=null;lastGeometry='';if(observer){observer.disconnect();observer=null;}if(pending){pending=null;notify(null);}}
+  function clear(){if(anchored){queued=null;inputRevision++;cancelFrame(inputFrame);inputFrame=null;}if(typeof win.clearTimeout==='function')win.clearTimeout(geometryFrame);else cancelFrame(geometryFrame);geometryFrame=null;lastGeometry='';if(observer){observer.disconnect();observer=null;}if(pending){pending=null;notify(null);}}
   // Losing an edit snapshot invalidates its authority, not the user's visible
   // choice. A later trusted keystroke can replace it without a hide/show cycle.
   function stale(){if(pending)pending.invalidated=true;}
@@ -118,7 +118,8 @@ function createMouseInputCorrectionTools(){
   }
   function trackGeometry(){
    if(!anchored||!pending||geometryFrame!=null||typeof win.requestAnimationFrame!=='function')return;
-   geometryFrame=win.requestAnimationFrame(()=>{geometryFrame=null;refreshGeometry();trackGeometry();});
+   const check=()=>{geometryFrame=null;refreshGeometry();trackGeometry();};
+   geometryFrame=typeof win.setTimeout==='function'?win.setTimeout(check,150):win.requestAnimationFrame(check);
   }
   function plainTree(target){
    const entries=[];let length=0;

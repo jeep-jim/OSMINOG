@@ -1,3 +1,4 @@
+@media (forced-colors:none){#ai-chat-pane .ai-provider::after{content:none!important;display:none!important}}
 /* Shared single-choice controls. Preserve multi-select and high contrast UI. */
 @media (forced-colors:none){
 html body select:not([multiple]):is(:not([size]),[size="0"],[size="1"]){

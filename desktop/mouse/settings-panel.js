@@ -300,8 +300,11 @@ globalThis.createMouseSettings=({N,siteIcon=()=>null,model:m,action,openPage,set
   const ticket=++profileSerial;profileBusy=true;renderProfile();
   try{
    const value=await N.profile(action,payload);if(ticket!==profileSerial||!opened||m.privateMode)return;
-   profileState=profileValue(value);if(action==='set'){profileEditing=false;message(profileText('Профиль сохранён.','Profile saved.'));}
-  }catch{if(ticket===profileSerial&&opened&&!m.privateMode){const text=profileText('Не удалось сохранить профиль. Попробуй ещё раз.','Could not save your profile. Please try again.');message(text,true);status(text);}}
+   profileState=profileValue(value);if(action==='set')profileEditing=false;
+   if(value.syncPending)message(profileText('Сохранено на этом Mac. Для синхронизации восстанови подключение к Mouse ID и нажми «Сохранить».','Saved on this Mac. Reconnect Mouse ID and press Save to sync.'),true);
+   else if(action==='set')message(profileText('Профиль сохранён.','Profile saved.'));
+   else if(action==='choose-avatar'&&value.avatar)message(profileText('Фото сохранено.','Photo saved.'));
+  }catch{if(ticket===profileSerial&&opened&&!m.privateMode){const text=action==='choose-avatar'?profileText('Не удалось загрузить фото. Выбери PNG, JPEG, HEIC или WebP до 32 МБ.','Could not load photo. Choose PNG, JPEG, HEIC or WebP up to 32 MB.'):profileText('Не удалось сохранить профиль. Попробуй ещё раз.','Could not save your profile. Please try again.');message(text,true);status(text);}}
   finally{if(ticket===profileSerial){profileBusy=false;renderProfile();if(action==='set'&&!profileEditing)focusProfile();}}
  }
  function sync(){

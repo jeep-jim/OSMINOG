@@ -55,6 +55,13 @@ exports.open=async (owner,download)=>{
  ipcMain.handle(channel,async(e,op,arg)=>{
   if(!local(e.senderFrame))throw Error('Access denied');
   if(op==='pickerSupported')return picker;
+  if(op==='microphone'&&busy){
+   if(process.platform!=='darwin')return true;
+   const prefs=require('electron').systemPreferences;
+   const status=prefs.getMediaAccessStatus('microphone');
+   if(status==='granted')return true;
+   return (status==='not-determined'||status==='unknown')&&await prefs.askForMediaAccess('microphone');
+  }
   if(op==='begin'&&!busy&&!choosing){
    choosing=true;
    try{

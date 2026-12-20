@@ -106,26 +106,8 @@ function correctionPanel(win,choose,source){
   choose(item.record,accept);
  });
  let version=0,buttons=null,down=null;
- // Handle the native press before Chromium changes first responder.
- wc.on('before-mouse-event',(event,m)=>{
-  if(m.type!=='mouseDown'&&m.type!=='mouseUp')return;
-  if(!buttons||buttons.ticket!==version||!view.getVisible()||!win.isFocused()||m.button!=='left'){down=null;return}
-  const zoom=wc.getZoomFactor();
-  const hit=buttons.rects.find(b=>m.x>=b.x*zoom&&m.x<(b.x+b.width)*zoom&&m.y>=b.y*zoom&&m.y<(b.y+b.height)*zoom);
-  if(m.type==='mouseDown'){
-   down=hit||null;
-   if(hit)event.preventDefault();
-   return;
-  }
-  const pressed=down;down=null;
-  if(!pressed)return;
-  event.preventDefault();
-  if(pressed!==hit)return;
-  const item=buttons;buttons=null;
-  if(process.env.CI==='true'&&process.env.MOUSE_TEST_PROFILE)console.log('MOUSE127_NATIVE_RELEASE',hit.accept);
-  choose(item.record,hit.accept);
- });
-
+ // The isolated panel checks a trusted down/up pair against one ticket.
+ // Do not cancel the native mouseDown before Blink delivers pointerup.
  function hide(){
   buttons=null;down=null;version++;
   if(!wc.isDestroyed()){

@@ -8,10 +8,17 @@ function send(accept){
 document.addEventListener('mousedown',e=>{if(e.isTrusted&&e.button===0)e.preventDefault()},true);
 document.addEventListener('pointerdown',e=>{
  if(!e.isTrusted||!e.isPrimary||e.button!==0)return;
- pressed={target:e.target,ticket:document.body.dataset.ticket};
+ pressed={target:e.target,ticket:document.body.dataset.ticket,id:e.pointerId};
  e.preventDefault();
 },true);
 document.addEventListener('pointercancel',()=>{pressed=null},true);
+document.addEventListener('pointerup',e=>{
+ if(!e.isTrusted||!e.isPrimary||e.button!==0)return;
+ const press=pressed;pressed=null;
+ if(!press||press.id!==e.pointerId||press.ticket!==document.body.dataset.ticket||
+    press.target!==document.elementFromPoint(e.clientX,e.clientY))return;
+ if(press.target.id==='yes'||press.target.id==='no')send(press.target.id==='yes');
+},true);
 document.addEventListener('click',e=>{
  if(!e.isTrusted||e.button!==0)return;
  const press=pressed;pressed=null;

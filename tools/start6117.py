@@ -51,7 +51,7 @@ with isolated_profile() as root:
                             welcome.locator('[data-ob="dismiss"]').click(timeout=15000,no_wait_after=True)
                             print('Clean onboarding completed')
                             break
-                        if log.exists() and 'MOUSE_READY 6.0.130' in log.read_text(errors='replace'): break
+                        if log.exists() and 'MOUSE_READY 6.0.131' in log.read_text(errors='replace'): break
                         time.sleep(1)
                     else: raise RuntimeError('No welcome page in isolated Mouse fixture '+str([p.url.split('/')[-1] for p in pages])+' '+(log.read_text(errors='replace')[-900:] if log.exists() else 'no log'))
             for _ in range(120):
@@ -59,7 +59,7 @@ with isolated_profile() as root:
                 data=log.read_text(errors='replace') if log.exists() else ''
                 if any(x in data for x in ('STARTUP_FAILED','PRELOAD_ERROR','Uncaught Exception')):
                     raise RuntimeError('Startup error: '+data[-1600:])
-                if 'MOUSE_READY 6.0.130' in data:
+                if 'MOUSE_READY 6.0.131' in data:
                     time.sleep(4)
                     if p.poll()!=None: raise RuntimeError('Mouse exited')
                     if attempt:
@@ -75,7 +75,7 @@ with isolated_profile() as root:
                                getComputedStyle($('layout-control-title')).display==='none' &&
                                / - [0-9]+$/.test($('layout-current-label').textContent);
                             }""",timeout=15000)
-                            print('MOUSE130_TOOLBAR_PASS')
+                            print('MOUSE131_TOOLBAR_PASS')
                             assert page.evaluate("""()=>typeof createMouseHomeAccess==='function' && !/start-telegram|home-access-telegram|Messenger auto-replies|Автоответы в мессенджере/.test(createMouseHomeAccess.toString()) && !document.querySelector('[id^="home-access-telegram"]')"""),'Legacy reply panel returned'
                             print('MOUSE99_NO_AUTO_REPLY_PANEL_PASS')
                             avatar=page.locator('#mouse-avatar-picker[open]')
@@ -184,6 +184,17 @@ with isolated_profile() as root:
                                 assert grid and not page.evaluate('!!MouseTest.model.classicTabId')
                                 grid.wait_for_timeout(1100)
                                 grid.locator('p').first.click(timeout=5000)
+                                grid.keyboard.type('ghbdtn',delay=100)
+                                grid.wait_for_timeout(1600)
+                                assert page.evaluate("events125.at(-1)==='привет'")
+                                popup.locator('#yes').click(timeout=5000)
+                                grid.wait_for_timeout(900)
+                                assert grid.evaluate("editor.state.doc.textContent==='привет' && document.querySelector('#prompt-textarea').textContent==='привет' && inputLog.at(-1)[1]")
+                                print("MAC131_SINGLE_WORD_PASS")
+                                grid.locator('p').first.click(timeout=5000)
+                                grid.keyboard.press('Meta+a')
+                                grid.keyboard.press('Backspace')
+                                grid.wait_for_timeout(350)
                                 grid.keyboard.type('ghbdtn vbh - yt vtyztn rjnjhsq hfp ',delay=110)
                                 grid.wait_for_timeout(1800)
                                 popup.locator('#yes').click(timeout=4000,delay=180)

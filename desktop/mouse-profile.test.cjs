@@ -154,3 +154,12 @@ test('image metadata rejects external URLs, SVG and oversized PNG dimensions', (
   const large = Buffer.from(PNG); large.writeUInt32BE(257, 16); assert.throws(() => avatarHash('data:image/png;base64,' + large.toString('base64')));
   assert.equal(avatarHash(avatar), createHash('sha256').update(PNG).digest('hex'));
 });
+
+test('Retina avatar is normalized before validating physical PNG pixels',async t=>{
+ const f=await fixture(t);
+ const retina=Buffer.from(PNG);retina.writeUInt32BE(512,16);retina.writeUInt32BE(384,20);
+ const image=f.options.electron.nativeImage;
+ image.createThumbnailFromPath=async()=>({isEmpty:()=>false,toPNG:()=>retina});
+ image.createFromBuffer=data=>{assert.deepEqual(data,retina);return {getSize:()=>({width:512,height:384}),resize:opts=>{assert.equal(opts.width,256);return {toPNG:()=>PNG}}}};
+ const state=await f.profile.call('choose-avatar');assert.equal(state.avatar,avatar);
+});

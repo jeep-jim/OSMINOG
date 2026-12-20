@@ -40,7 +40,10 @@
   observer.takeRecords();
  }
  let queued=false;
- const observer=new MutationObserver(()=>{if(queued)return;queued=true;queueMicrotask(()=>{queued=false;apply();});});
+ const observer=new MutationObserver(rows=>{
+  if(queued||!rows.some(row=>row.type==='attributes'||Array.from(row.addedNodes).some(n=>n.nodeType===1)))return;
+  queued=true;requestAnimationFrame(()=>{queued=false;apply();});
+ });
  apply();observer.observe(doc.body,{subtree:true,childList:true,attributes:true,attributeFilter:['data-fullscreen-icon']});
  globalThis.MouseChromeIconsUI=Object.freeze({apply});
 })();
