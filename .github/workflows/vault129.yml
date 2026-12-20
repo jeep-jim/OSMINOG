@@ -36,9 +36,6 @@ jobs:
       - run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "cmdline-tools;23.0"
           "$ANDROID_HOME/cmdline-tools/23.0/bin/sdkmanager" "platforms;android-37.2" "build-tools;36.0.0"
-      - run: |
-          git ls-files desktop/home-android/app/src/main | grep -Ei 'favicon|extension|\.js$|[iI]con.*kt' | head -40
-          git grep -n -E 'TYPE_TEXT_VARIATION_PASSWORD|PasswordVisualTransformation' desktop/home-android/app/src/main/java | cut -c1-170 | head -30
       - working-directory: desktop/home-android
         run: gradle --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8' -Pkotlin.compiler.execution.strategy=in-process --init-script "$GITHUB_WORKSPACE/tools/mouse650-ci-repositories.init.gradle" :app:compileDebugKotlin
   chromium:

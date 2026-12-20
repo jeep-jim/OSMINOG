@@ -32,7 +32,7 @@ function installMousePasswordEye(){
   const original=input.style.getPropertyValue('padding-right'),priority=input.style.getPropertyPriority('padding-right');
   const pad=getComputedStyle(input).boxSizing==='border-box'&&parseFloat(getComputedStyle(input).paddingRight)<42;
   if(pad)input.style.setProperty('padding-right','42px','important');
-  let timer,visible=false,frame;
+  let timer,visible=false,frame,observer;
   function hide(){
    clearTimeout(timer);
    if(visible&&input.type==='text')input.type='password';
@@ -40,7 +40,7 @@ function installMousePasswordEye(){
   }
   const abort=new AbortController(),options={capture:true,signal:abort.signal};
   remove=()=>{
-   hide();abort.abort();cancelAnimationFrame(frame);host.remove();
+   hide();abort.abort();observer?.disconnect();cancelAnimationFrame(frame);host.remove();
    if(pad&&input.style.paddingRight==='42px')input.style.setProperty('padding-right',original,priority);
    remove=()=>{};
   };
@@ -51,9 +51,13 @@ function installMousePasswordEye(){
    const top=document.elementFromPoint(x-1,y+size/2);
    host.style.visibility=top===input?'visible':'hidden';
    if(top!==input)hide();
-   frame=requestAnimationFrame(position);
+  }
+  function schedule(){
+   cancelAnimationFrame(frame);frame=requestAnimationFrame(position);
   }
   button.addEventListener('pointerdown',e=>{
+   position();
+   if(!host.isConnected||host.style.visibility==='hidden')return;
    if(!e.isTrusted||e.button!==0||document.activeElement!==input||input.type!=='password')return;
    e.preventDefault();button.setPointerCapture(e.pointerId);
    visible=true;input.type='text';timer=setTimeout(hide,5000);
@@ -61,6 +65,8 @@ function installMousePasswordEye(){
   for(const name of ['pointerup','pointercancel','lostpointercapture','keydown','beforeinput'])window.addEventListener(name,hide,options);
   for(const name of ['blur','pagehide','visibilitychange'])window.addEventListener(name,remove,options);
   input.addEventListener('blur',remove,options);
+  observer=new ResizeObserver(schedule);observer.observe(input);
+  for(const name of ['resize','scroll','transitionend','animationend'])window.addEventListener(name,schedule,options);
   document.documentElement.append(host);position();
  },true);
 }
