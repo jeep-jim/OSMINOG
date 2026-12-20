@@ -1,0 +1,14 @@
+name: Mouse controls
+on:
+  push:
+    branches: [mouse/check69-rules]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git grep -lnE 'android68-home|6\.0\.68|versionCode.*668|mouse-home68|ANDROID68|6\\\.0\\\.68' -- desktop/home-android/app/src tools |grep -Ei 'home|android|test-update' |head -75
+          git grep -nE 'manifest.*content_scripts|page-video-visibility.js|mouse-home68' desktop/home-android/app/src/test desktop/home-android/app/src/androidTest tools/home64-* |cut -c1-160|head -40 || true
