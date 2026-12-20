@@ -1,7 +1,7 @@
 name: Mouse Office compatibility
 on:
   push:
-    branches: [mouse/editor128-mac]
+    branches: [mouse/vault129-mac]
 permissions:
   contents: read
 jobs:
