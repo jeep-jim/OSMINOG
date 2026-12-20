@@ -34,10 +34,12 @@ ANDROID67 = Release(67, 'mouse/android67-home', 'Mouse67 home test update source
 ANDROID68 = Release(68, 'mouse/android68-home', 'Mouse68 home test update source and gestures')
 
 
+ANDROID69 = Release(69, 'mouse/android69-home', 'Mouse69 home test update source and gestures')
+
 def owned_release(environment):
     if (environment.get('CI') == 'true' and environment.get('GITHUB_ACTIONS') == 'true'
             and environment.get('GITHUB_REPOSITORY') == 'jeep-jim/OSMINOG'):
-        for release in (ANDROID64, ANDROID65, ANDROID66, ANDROID67, ANDROID68):
+        for release in (ANDROID64, ANDROID65, ANDROID66, ANDROID67, ANDROID68, ANDROID69):
             if (environment.get('GITHUB_REF_NAME') == release.branch
                     and environment.get('GITHUB_WORKFLOW') == release.workflow_name):
                 return release

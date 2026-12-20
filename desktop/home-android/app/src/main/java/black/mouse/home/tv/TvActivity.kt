@@ -590,8 +590,18 @@ class TvActivity : FragmentActivity() {
                     }
                     TextButton(onClick = { manual = !manual; pairingText = "" }, enabled = !busy, modifier = Modifier.testTag("tv_manual")) { Text(text("Вставить ссылку подключения", "Paste pairing link")) }
                     if (manual) {
+                        var showPairingLink by remember { mutableStateOf(false) }
+                        LaunchedEffect(showPairingLink) {
+                            if (showPairingLink) { kotlinx.coroutines.delay(15000L); showPairingLink = false }
+                        }
                         OutlinedTextField(pairingText, { pairingText = it.take(1024) }, Modifier.fillMaxWidth().testTag("tv_pairing_link"), singleLine = true,
-                            label = { Text(text("Ссылка с экрана Mouse TV", "Link shown by Mouse TV")) }, visualTransformation = PasswordVisualTransformation(),
+                            label = { Text(text("Ссылка с экрана Mouse TV", "Link shown by Mouse TV")) }, visualTransformation = if (showPairingLink) androidx.compose.ui.text.input.VisualTransformation.None else PasswordVisualTransformation(),
+                            trailingIcon = {
+                                IconButton(onClick = { showPairingLink = !showPairingLink }) {
+                                    Icon(if (showPairingLink) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                                        if (showPairingLink) text("Скрыть ссылку", "Hide link") else text("Показать ссылку", "Show link"))
+                                }
+                            },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
                         FilledTonalButton({ pair(pairingText) }, enabled = pairingText.isNotBlank() && !busy, modifier = Modifier.testTag("tv_pair")) { Text(text("Подключиться", "Connect")) }
                     }

@@ -71,7 +71,31 @@ class HomePrompts(
         val out = GeckoResult<GeckoSession.PromptDelegate.PromptResponse>()
         val user = EditText(activity).apply { hint = state.text("Логин", "Username"); setText(prompt.authOptions.username); setSingleLine() }
         val pass = EditText(activity).apply { hint = state.text("Пароль", "Password"); inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD; setSingleLine(); importantForAutofill = android.view.View.IMPORTANT_FOR_AUTOFILL_NO }
-        val layout = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL; setPadding(28, 4, 28, 4); addView(user); addView(pass) }
+        val eye = android.widget.ImageButton(activity).apply {
+            setImageResource(android.R.drawable.ic_menu_view)
+            setBackgroundColor(android.graphics.Color.TRANSPARENT)
+            setColorFilter(pass.currentTextColor)
+        }
+        val edge = (48 * activity.resources.displayMetrics.density).toInt()
+        val passwordRow = LinearLayout(activity).apply {
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            addView(pass, LinearLayout.LayoutParams(0, -2, 1f)); addView(eye, edge, edge)
+        }
+        fun maskPassword(hidden: Boolean) {
+            val caret = pass.selectionEnd.coerceIn(0, pass.length())
+            pass.transformationMethod = if (hidden) android.text.method.PasswordTransformationMethod.getInstance() else null
+            pass.setSelection(caret)
+            eye.isSelected = !hidden
+            eye.contentDescription = if (hidden) state.text("Показать пароль", "Show password") else state.text("Скрыть пароль", "Hide password")
+        }
+        val conceal = Runnable { maskPassword(true) }
+        maskPassword(true)
+        eye.setOnClickListener {
+            eye.removeCallbacks(conceal)
+            maskPassword(eye.isSelected)
+            if (eye.isSelected) eye.postDelayed(conceal, 15000L)
+        }
+        val layout = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL; setPadding(28, 4, 28, 4); addView(user); addView(passwordRow) }
         val dialog = AlertDialog.Builder(activity).setTitle(HomeUrls.origin(prompt.authOptions.uri.orEmpty()) ?: title()).setView(layout)
             .setPositiveButton(state.text("Войти", "Sign in")) { _, _ ->
                 complete(prompt, out) { if (active(session)) prompt.confirm(user.text.toString(), pass.text.toString()) else prompt.dismiss() }; pass.text.clear()
