@@ -42,7 +42,7 @@ globalThis.createMousePasswordsUI=({N,show,siteIcon=()=>null,locale=()=> 'ru',st
  }
  let deferredId='';
  const resumeOffer=()=>{if(deferredId&&offer?.id===deferredId&&!disposed&&!prompt.open)void presentOffer(deferredId).catch(error=>status(error.message));};
- doc.addEventListener('close',resumeOffer,true);
+ doc.addEventListener?.('close',resumeOffer,true);
  async function presentOffer(id){
   deferredId='';
   const ticket=++promptSequence,next=await N.passwords('state');
@@ -247,5 +247,5 @@ globalThis.createMousePasswordsUI=({N,show,siteIcon=()=>null,locale=()=> 'ru',st
   }else if(event.kind==='form'){state={...state,context:{origin:event.origin,hasForm:event.hasPassword}};render();}
  });
  translations();render();void refresh().catch(()=>{});
- return{open,close,sync:()=>{render();if(dialog.open&&state?.unlocked&&state?.recoveryAcknowledged&&!auth)void list(false).catch(e=>notice(e.message,true));},destroy(){if(disposed)return;disposed=true;doc.removeEventListener('close',resumeOffer,true);closePrompt();close();onClose();unsubscribe?.();clearTimeout(searchTimer);clearTimeout(revealTimer);recoveryCode='';offer=null;dialog.remove();prompt.remove();}};
+ return{open,close,sync:()=>{render();if(dialog.open&&state?.unlocked&&state?.recoveryAcknowledged&&!auth)void list(false).catch(e=>notice(e.message,true));},destroy(){if(disposed)return;disposed=true;doc.removeEventListener?.('close',resumeOffer,true);closePrompt();close();onClose();unsubscribe?.();clearTimeout(searchTimer);clearTimeout(revealTimer);recoveryCode='';offer=null;dialog.remove();prompt.remove();}};
 };

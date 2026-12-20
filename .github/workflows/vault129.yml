@@ -13,6 +13,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
       - shell: bash
         working-directory: desktop
         run: |
@@ -20,12 +22,9 @@ jobs:
           node --check mouse/browser.js
           node --check mouse/settings-panel.js
           node --check mouse/controls.js
-          if [[ "$RUNNER_OS" == Windows ]]; then
-            git grep -n "mouse-platform.node" -- ../.github/workflows | head -10 || true
-            node --test mouse-password-page.test.cjs mouse-password-manager.test.cjs mouse-passwords-ui.test.cjs
-          else
-            node --test mouse-password*.test.cjs
-          fi
+          if [[ "$RUNNER_OS" == Windows ]]; then node mouse-native-build.cjs; fi
+          node --check mouse-main.cjs
+          node --test mouse-password*.test.cjs
   android:
     runs-on: ubuntu-latest
     steps:

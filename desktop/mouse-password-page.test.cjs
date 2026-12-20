@@ -51,9 +51,9 @@ function preloadFixture(source,{platform='win32',mainFrame=true,privateMode=fals
  return{...f,ipc,bridges,receiveNative:(channel,value)=>ipc.get(channel)?.({},value),passwordMessages:()=>f.sent.filter(row=>row.channel.startsWith('mouse:password-'))};
 }
 
-test('actual bundled preload starts the same scoped password handshake on Mac and Windows',async()=>{
+test('actual bundled preload starts the same scoped password handshake on Mac, Windows and Linux',async()=>{
  const source=await shippedPreload();
- for(const platform of ['darwin','win32'])for(const loading of [false,true]){
+ for(const platform of ['darwin','win32','linux'])for(const loading of [false,true]){
   const f=preloadFixture(source,{platform,loading});
   if(loading){assert.equal(f.passwordMessages().length,0);f.document.readyState='complete';f.document.emit('DOMContentLoaded');}
   const ready=f.passwordMessages();assert.equal(ready.length,1,platform+' ready handshake');assert.equal(ready[0].channel,'mouse:password-page-ready');assert.equal(ready[0].value.documentId,'owned-document');
@@ -65,9 +65,9 @@ test('actual bundled preload starts the same scoped password handshake on Mac an
   assert.deepEqual(f.bridges.map(row=>row.name),['browser']);assert.deepEqual(Array.from(f.bridges[0].keys),['setProgress']);
  }
 });
-test('bundled password listeners remain excluded from private, subframe, Linux and unsupported origins',async()=>{
+test('bundled password listeners remain excluded from private, subframe and unsupported origins',async()=>{
  const source=await shippedPreload();
- for(const options of [{platform:'linux'},{platform:'other'},{privateMode:true},{mainFrame:false},
+ for(const options of [{platform:'other'},{privateMode:true},{mainFrame:false},
                        {href:'http://untrusted.example/login'},{href:'file:///owned.html'}]){
   const f=preloadFixture(source,options);f.document.emit('DOMContentLoaded');f.window.emit('pageshow');f.focus();
   f.document.emit('submit',{target:f.form,isTrusted:true});

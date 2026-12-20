@@ -23,7 +23,7 @@ if(process.isMainFrame){
    try{const paths=files.slice(0,7).map(file=>webUtils.getPathForFile(file));if(paths.every(path=>!!path))ipcRenderer.send('mouse:document-drop',paths);}catch{}
   });
  }
- if((process.platform==='darwin'||process.platform==='win32')&&typeof MousePasswordPage!=='undefined'&&!process.argv?.includes('--mouse-private-page')){
+ if((process.platform==='darwin'||process.platform==='win32'||process.platform==='linux')&&typeof MousePasswordPage!=='undefined'&&!process.argv?.includes('--mouse-private-page')){
   let passwords=null;const beginPasswords=()=>{if(!passwords)passwords=MousePasswordPage.listen({document,window,send:(channel,value)=>ipcRenderer.send(channel,value),subscribe:receive=>{
    const policy=(_event,value)=>receive('policy',value),fill=(_event,value)=>receive('fill',value);ipcRenderer.on('mouse:password-policy',policy);ipcRenderer.on('mouse:password-fill',fill);return()=>{ipcRenderer.removeListener('mouse:password-policy',policy);ipcRenderer.removeListener('mouse:password-fill',fill);};
   }});};

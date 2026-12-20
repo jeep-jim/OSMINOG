@@ -404,6 +404,24 @@ browser.mouseAdBlockExceptions=adBlockExceptions;browser.mouseAdBlockEnabled=()=
  // Custom AI links are ordinary sandboxed webpages. No automatic AI executor or background context reader.
  browser.contextScope=[];
  importService=require('./mouse-browser-import.cjs').install({app,win,browser,library:libraryService.library,...(passwordVault?{store:passwordVault.facade({requireAccount:true})}:{}),ipcMain,trusted,dialog,safeStorage:require('electron').safeStorage,clipboard:require('electron').clipboard,powerMonitor:require('electron').powerMonitor,isPrivate:()=>!!(privateMode?.current||privateMode?.busy||exitController?.isClosing()),notify:()=>{if(!win.isDestroyed())win.webContents.send('mouse:library-changed');}});
+ if(isLinux){
+  const store=importService.store;
+  const vault={
+   status:async()=>({settings:{offerSave:store.availability().available,fill:false}}),
+   lock(){},flush:()=>store.queue,
+   async upsert(value,guard){
+    const result=await store.merge([value],guard);guard();
+    if(result.conflicts)win.webContents.send('browser:error','Для этого логина уже сохранён другой пароль. Запись оставлена без изменений.');
+    return result;
+   }
+  };
+  passwordManager=new (require('./mouse-password-manager.cjs').PasswordManager)({
+   vault,win,browser,ipcMain,trusted,powerMonitor:require('electron').powerMonitor,
+   isPrivate:()=>!!(privateMode?.current||privateMode?.busy||exitController?.isClosing())||!store.availability().available,
+   confirmLocalSave:async origin=>(await dialog.showMessageBox(win,{type:'question',message:'Сохранить пароль этого сайта на устройстве?',detail:origin,buttons:['Отмена','Сохранить'],defaultId:0,cancelId:0,noLink:true})).response===1
+  });
+  void passwordManager.changed();app.once('will-quit',()=>passwordManager.dispose());
+ }
  app.once('will-quit',()=>void importService.dispose());
  startService=await require('./mouse-start.cjs').install({app,win,browser,store,libraryService,ipcMain,trusted,dialog,test,
    recommendationsOrigin:(isMac||isWindows)&&!test?accountConfig.origin:null,
