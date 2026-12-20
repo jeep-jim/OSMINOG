@@ -8,11 +8,11 @@ const token=value=>typeof value==='string'&&/^[a-zA-Z0-9-]{1,100}$/.test(value);
 function cancelled(){const error=Error('Страница или доступ к паролям изменились. Повторите действие.');error.code='MOUSE_PASSWORD_CANCELLED';return error;}
 
 class PasswordManager{
- constructor({vault,win,browser,ipcMain,trusted,powerMonitor,clipboard,bindAccount=null,isPrivate=()=>false,now=Date.now,setTimer=setTimeout,clearTimer=clearTimeout}){
-  Object.assign(this,{vault,win,browser,ipcMain,trusted,powerMonitor,clipboard,bindAccount,isPrivate,now,setTimer,clearTimer});
+ constructor({vault,win,browser,ipcMain,trusted,powerMonitor,clipboard,confirmLocalSave=null,bindAccount=null,isPrivate=()=>false,now=Date.now,setTimer=setTimeout,clearTimer=clearTimeout}){
+  Object.assign(this,{vault,win,browser,ipcMain,trusted,powerMonitor,clipboard,confirmLocalSave,bindAccount,isPrivate,now,setTimer,clearTimer});
   this.disposed=false;this.systemLocked=false;this.suspended=false;this.generation=0;this.pages=new Map();this.pending=new Map();this.usernames=new Map();this.fills=new Map();this.handlers=new Map();this.cachedState=null;this.lastRecovery='';this.clipboardHash='';this.clipboardTimer=null;this.clipboardQueue=Promise.resolve();
   for(const channel of CHANNELS){const handler=(event,payload)=>{try{this.receive(channel,event,payload);}catch{}};this.handlers.set(channel,handler);ipcMain.on(channel,handler);}
-  ipcMain.handle('mouse:passwords',(event,action,args={})=>{trusted(event);return this.call(action,args);});
+  if(!confirmLocalSave)ipcMain.handle('mouse:passwords',(event,action,args={})=>{trusted(event);return this.call(action,args);});
   this.onLock=()=>{this.systemLocked=true;this.cancel('screen-lock');};this.onSleep=()=>{this.suspended=true;this.cancel('sleep');};this.onUnlock=()=>{this.systemLocked=false;void this.changed();};this.onResume=()=>{this.suspended=false;void this.changed();};this.onClosed=()=>this.dispose();
   powerMonitor?.on('lock-screen',this.onLock);powerMonitor?.on('suspend',this.onSleep);powerMonitor?.on('unlock-screen',this.onUnlock);powerMonitor?.on('resume',this.onResume);win.on('closed',this.onClosed);
  }
@@ -80,7 +80,20 @@ class PasswordManager{
   for(const [id,item]of this.pending)if(item.credential.origin===credential.origin)this.forget(id);
   if(this.pending.size>=8)this.forget(this.pending.keys().next().value);
   const id=randomUUID(),expiresAt=this.now()+120000,timer=this.setTimer(()=>this.forget(id,true),120000);timer?.unref?.();
-  this.pending.set(id,{credential,expiresAt,timer});this.emit({kind:'save',id,origin:credential.origin,username,title:credential.title,expiresAt,accountLoginRequired:false});
+  this.pending.set(id,{credential,expiresAt,timer});
+  if(this.confirmLocalSave){void this.askLocal(id,credential.origin);return;}
+  this.emit({kind:'save',id,origin:credential.origin,username,title:credential.title,expiresAt,accountLoginRequired:false});
+ }
+ async askLocal(id,origin){
+  if(this.asking){this.forget(id);return;}
+  this.asking=true;
+  try{
+   const epoch=this.generation;
+   const accepted=await this.confirmLocalSave(origin);
+   this.guard(epoch);
+   if(accepted&&this.pending.has(id))await this.call('save',{id});
+  }catch{if(this.allowed())this.win.webContents.send('browser:error','Пароль не сохранён. Проверьте системное хранилище ключей.');}
+  finally{this.forget(id);this.asking=false;}
  }
  forget(id,notify=false){const item=this.pending.get(id);if(!item)return;this.clearTimer(item.timer);item.credential.password='';this.pending.delete(id);if(notify)this.emit({kind:'expired',id});}
  rejectFills(wcId){for(const [id,entry]of this.fills)if(wcId===undefined||entry.wcId===wcId){this.fills.delete(id);this.clearTimer(entry.timer);entry.reject(cancelled());}}
@@ -127,6 +140,16 @@ class PasswordManager{
    if(!this.lastRecovery||!this.clipboard)throw Error('Получите новый код восстановления после разблокировки.');
    return this.clipboardWork(async()=>{this.guard(epoch);await this.clearOwnedClipboard();this.guard(epoch);const code=this.lastRecovery;if(!code)throw cancelled();this.clipboardHash=createHash('sha256').update(code).digest('hex');try{await this.clipboard.writeText(code);this.guard(epoch);}catch(error){await this.clearOwnedClipboard();throw error;}this.clipboardTimer=this.setTimer(()=>void this.clearClipboard(),30000);this.clipboardTimer?.unref?.();return{copied:true,clearAfterSeconds:30};});
   }
+  else if(action==='manual'){
+   const state=this.vault.state();
+   if(!state.unlocked||!state.accountBound||!state.accountId||!state.recoveryAcknowledged)throw cancelled();
+   const site=String(args.site||'').trim();
+   let url;try{url=new URL(/^https:\/\//i.test(site)?site:'https://'+site);}catch{}
+   if(!url||url.protocol!=='https:'||url.username||url.password||url.pathname!=='/'||url.search||url.hash||site.includes('://')&&!/^https:\/\//i.test(site))throw Error('Укажите только HTTPS-адрес сайта без пути.');
+   const record={origin:url.origin,title:url.hostname,username:args.username,password:args.password};
+   if(!validCredential(record))throw Error('Проверьте сайт, логин и пароль.');
+   try{result=await this.vault.upsert(record);}finally{record.password='';}
+  }
   else if(action==='list')result=await this.vault.list(args);
   else if(action==='authorize'){
    if(args.purpose==='fill'){const context=this.context();if(!context.hasForm)throw Error('Сначала выберите поле входа на сайте.');args={...args,origin:context.origin};}
@@ -138,7 +161,7 @@ class PasswordManager{
   else if(action==='save'){
    if(this.bindAccount&&!this.vault.state().accountId)throw Object.assign(Error('Войдите в Mouse ID, чтобы сохранять пароли только на этом устройстве.'),{code:'MOUSE_PASSWORD_ACCOUNT'});
    const candidate=this.pending.get(args.id);if(!candidate||candidate.expiresAt<=this.now())throw Error('Предложение сохранить пароль истекло. Введите его на сайте ещё раз.');
-   const value={...candidate.credential};try{result=await this.vault.upsert(value);this.guard(epoch);this.forget(args.id);}finally{value.password='';}
+   const value={...candidate.credential};try{result=await this.vault.upsert(value,()=>this.guard(epoch));this.guard(epoch);this.forget(args.id);}finally{value.password='';}
   }
   else if(action==='dismiss'){this.forget(args.id);return{dismissed:true};}
   else throw Error('Неизвестное действие с паролями.');
@@ -153,6 +176,6 @@ class PasswordManager{
   if(!this.win.isDestroyed()&&!this.win.webContents.isDestroyed())this.win.webContents.send('mouse:password-event',{kind:'locked',reason});
  }
  async flush(){await this.vault.flush?.();await this.clipboardQueue;}
- dispose(){if(this.disposed)return;this.cancel('dispose');this.disposed=true;for(const [channel,handler]of this.handlers)this.ipcMain.removeListener(channel,handler);this.ipcMain.removeHandler('mouse:passwords');for(const r of this.pages.values())for(const remove of r.listeners)remove();this.pages.clear();this.powerMonitor?.removeListener('lock-screen',this.onLock);this.powerMonitor?.removeListener('suspend',this.onSleep);this.powerMonitor?.removeListener('unlock-screen',this.onUnlock);this.powerMonitor?.removeListener('resume',this.onResume);this.win.removeListener('closed',this.onClosed);}
+ dispose(){if(this.disposed)return;this.cancel('dispose');this.disposed=true;for(const [channel,handler]of this.handlers)this.ipcMain.removeListener(channel,handler);if(!this.confirmLocalSave)this.ipcMain.removeHandler('mouse:passwords');for(const r of this.pages.values())for(const remove of r.listeners)remove();this.pages.clear();this.powerMonitor?.removeListener('lock-screen',this.onLock);this.powerMonitor?.removeListener('suspend',this.onSleep);this.powerMonitor?.removeListener('unlock-screen',this.onUnlock);this.powerMonitor?.removeListener('resume',this.onResume);this.win.removeListener('closed',this.onClosed);}
 }
 module.exports={PasswordManager};

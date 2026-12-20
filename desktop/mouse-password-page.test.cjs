@@ -12,7 +12,7 @@ function fixture({start=true,href='https://owned.example/login'}={}){
  const user=new Input('text','owned-user'),password=new Input('password','owned-password'),inputs=[user,password];
  const form={action:'https://owned.example/login',querySelectorAll:()=>inputs,closest(){return this;}};user.form=password.form=form;
  const body={localName:'body',querySelectorAll:()=>inputs,closest:()=>null};document.querySelectorAll=()=>inputs;document.activeElement=body;document.hasFocus=()=>true;
- Object.assign(window,{location:new URL(href),crypto:{randomUUID:()=> 'owned-document'},getComputedStyle:()=>({visibility:'visible',display:'block'}),setTimeout:()=>0,HTMLInputElement:Input,Event:class{constructor(type){this.type=type;}}});
+ Object.assign(window,{location:new URL(href),crypto:{getRandomValues:a=>require('node:crypto').webcrypto.getRandomValues(a),randomUUID:()=> 'owned-document'},getComputedStyle:()=>({visibility:'visible',display:'block'}),setTimeout:()=>0,HTMLInputElement:Input,Event:class{constructor(type){this.type=type;}}});
  const instance=start?createPasswordPageTools().listen({document,window,send:(channel,value)=>sent.push({channel,value}),subscribe:fn=>{receive=fn;return()=>{unsubscribed=true;};}}):null;
  const policy=(fill=true,nonce='native-nonce')=>receive('policy',{documentId:'owned-document',nonce,fill,offerSave:true});
  const focus=(element=password,trusted=true)=>{document.activeElement=element;document.emit('focusin',{target:element,isTrusted:trusted});};
@@ -42,7 +42,7 @@ function preloadFixture(source,{platform='win32',mainFrame=true,privateMode=fals
  // collaborators. Password code, its IPC subscription and lifecycle execute.
  Object.assign(f.window,{document:f.document,performance:{now:()=>0},clearTimeout(){},requestAnimationFrame:()=>0,cancelAnimationFrame(){},
   MutationObserver:class{observe(){}disconnect(){}},matchMedia:()=>({matches:false,addEventListener(){},removeEventListener(){}})});
- const context={document:f.document,window:f.window,location:f.window.location,URL,
+ const context={crypto:f.window.crypto,document:f.document,window:f.window,location:f.window.location,URL,
   process:{platform,isMainFrame:mainFrame,argv:privateMode?['--mouse-private-page']:[]},
   require(name){assert.equal(name,'electron');return{webFrame:{insertCSS(){}},contextBridge:{exposeInMainWorld:(name,api)=>bridges.push({name,keys:Object.keys(api)})},
    ipcRenderer:{send:(channel,value)=>f.sent.push({channel,value}),on:(channel,fn)=>ipc.set(channel,fn),removeListener:(channel,fn)=>{if(ipc.get(channel)===fn)ipc.delete(channel);},
@@ -51,9 +51,9 @@ function preloadFixture(source,{platform='win32',mainFrame=true,privateMode=fals
  return{...f,ipc,bridges,receiveNative:(channel,value)=>ipc.get(channel)?.({},value),passwordMessages:()=>f.sent.filter(row=>row.channel.startsWith('mouse:password-'))};
 }
 
-test('actual bundled preload starts the same scoped password handshake on Mac and Windows',async()=>{
+test('actual bundled preload starts the same scoped password handshake on Mac, Windows and Linux',async()=>{
  const source=await shippedPreload();
- for(const platform of ['darwin','win32'])for(const loading of [false,true]){
+ for(const platform of ['darwin','win32','linux'])for(const loading of [false,true]){
   const f=preloadFixture(source,{platform,loading});
   if(loading){assert.equal(f.passwordMessages().length,0);f.document.readyState='complete';f.document.emit('DOMContentLoaded');}
   const ready=f.passwordMessages();assert.equal(ready.length,1,platform+' ready handshake');assert.equal(ready[0].channel,'mouse:password-page-ready');assert.equal(ready[0].value.documentId,'owned-document');
@@ -65,9 +65,9 @@ test('actual bundled preload starts the same scoped password handshake on Mac an
   assert.deepEqual(f.bridges.map(row=>row.name),['browser']);assert.deepEqual(Array.from(f.bridges[0].keys),['setProgress']);
  }
 });
-test('bundled password listeners remain excluded from private, subframe, Linux and unsupported origins',async()=>{
+test('bundled password listeners remain excluded from private, subframe and unsupported origins',async()=>{
  const source=await shippedPreload();
- for(const options of [{platform:'linux'},{platform:'other'},{privateMode:true},{mainFrame:false},
+ for(const options of [{platform:'other'},{privateMode:true},{mainFrame:false},
                        {href:'http://untrusted.example/login'},{href:'file:///owned.html'}]){
   const f=preloadFixture(source,options);f.document.emit('DOMContentLoaded');f.window.emit('pageshow');f.focus();
   f.document.emit('submit',{target:f.form,isTrusted:true});
@@ -122,4 +122,13 @@ test('authorized fill still reaches its exact remembered form while the shell ow
  f.receive('fill',{documentId:'owned-document',nonce:'native-nonce',targetId,requestId:'owned-request',origin:'https://owned.example',username:'owned-user',password:'owned-secret'});
  assert.equal(f.user.value,'owned-user');assert.equal(f.password.value,'owned-secret');assert.deepEqual(f.password.events,['input','change']);assert.equal(f.sent.at(-1).value.ok,true);
  f.instance.dispose();assert.equal(f.unsubscribed(),true);f.focus();f.policy();assert.equal(f.reports().length,1);
+});
+
+test('icon-only login asks once on real user action, eye button never offers',()=>{
+ const f=fixture();f.policy();f.password.value='dummy';
+ f.document.emit('input',{isTrusted:true,target:f.password});
+ const press=(name,isTrusted)=>{const button={form:f.form,type:'button',getAttribute:()=>name,closest:()=>button};f.document.emit('click',{button:0,isTrusted,target:button});};
+ const count=()=>f.sent.filter(x=>x.channel==='mouse:password-submit').length;
+ press('Показать пароль',true);press('Sign in',false);assert.equal(count(),0);
+ press('Sign in',true);assert.equal(count(),1);
 });
