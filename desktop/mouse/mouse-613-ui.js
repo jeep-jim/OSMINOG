@@ -29,7 +29,7 @@
   if(tab.right>bounds.right)return Math.ceil(position+tab.right-bounds.right);
   return position;
  }
- function moveLibraryControls(doc){const right=doc.querySelector('#footer-library'),ai=null;if(!right)return;for(const selector of ['#history-button','[data-action="bookmarks"]','#downloads-button','#flash-button','#screenshot-button']){const button=doc.querySelector(selector);if(button)right.insertBefore(button,ai);}}
+ function moveLibraryControls(doc){const right=doc.querySelector('#footer-library'),ai=null;if(!right||right.querySelector('#record-button'))return;for(const selector of ['#history-button','[data-action="bookmarks"]','#downloads-button','#flash-button','#screenshot-button']){const button=doc.querySelector(selector);if(button)right.insertBefore(button,ai);}}
  function tabstripAvailableWidth(toolbar,strip,readStyle=getComputedStyle){
   const px=value=>parseFloat(value)||0,s=readStyle(toolbar),own=readStyle(strip);let reserved=0,siblings=0;
   // Every participating flex sibling takes its outer width and another gap.
