@@ -267,7 +267,7 @@ with isolated_profile() as root:
                                 assert player.evaluate('''()=>{const v=document.querySelector('video'),c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;const ctx=c.getContext('2d');ctx.drawImage(v,0,0);const d=ctx.getImageData(0,0,c.width,c.height).data;let run=0;for(let i=0;i<d.length;i+=4){if(d[i]>215&&d[i+1]<45&&d[i+2]>215){if(++run>30)return false}else run=0}return true}'''), 'Recording panel appeared in saved WebM'
                                 player.wait_for_timeout(160)
                             print('MAC133_PANEL_NOT_IN_WEBM')
-                            print("WEBM_PLAYBACK_PASS" ,player.evaluate("document.querySelector('video').videoWidth"))
+                            print("WEBM_PLAYBACK_PASS",player.evaluate("document.querySelector('video').videoWidth"))
 
                     print('startup pass',attempt)
                     break

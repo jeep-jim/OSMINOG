@@ -13,7 +13,7 @@ exports.command=async (owner,download,id,check,value)=>{
  return remote(id,check,value);
 };
 exports.open=async (owner,download)=>{
- if(panel&&!panel.isDestroyed()){if(panel.mouseRecording){return}panel.restore();panel.show();return}
+ if(panel&&!panel.isDestroyed()){if(panel.mouseRecording){throw Error('Запись идёт. Пауза и остановка доступны в строке меню macOS.')}panel.restore();panel.show();return}
  const partition='mouse-local-record',ses=session.fromPartition(partition);
  const url=pathToFileURL(path.join(__dirname,'record.html')).href;
  const w=panel=new BrowserWindow({width:360,height:194,useContentSize:true,resizable:false,maximizable:false,fullscreenable:false,show:false,alwaysOnTop:true,autoHideMenuBar:true,title:'Запись экрана',backgroundColor:'#192331',webPreferences:{partition,preload:path.join(__dirname,'record-pre.cjs'),backgroundThrottling:false,sandbox:true,contextIsolation:true,nodeIntegration:false}});

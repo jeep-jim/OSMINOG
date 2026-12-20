@@ -47,5 +47,13 @@ exports.controls=async w=>{
    marker.setPosition(Math.round(bounds.x+bounds.width*p[0]/100)-37,Math.round(bounds.y+bounds.height*p[1]/100)-37);
    marker.showInactive();
   },pause(value){paused=value;marker.hide();update()},close};
- }catch(e){close();throw e}
+ }catch(e){
+  // The status menu remains a valid way to pause and stop without the optional marker.
+  if(process.platform==='darwin'&&tray&&!tray.isDestroyed()&&!ready){
+   if(marker&&!marker.isDestroyed())marker.destroy();
+   child?.kill();update();
+   return {pause(value){paused=value;update()},point(){throw Error('Маркер недоступен.')},close};
+  }
+  close();throw e
+ }
 };

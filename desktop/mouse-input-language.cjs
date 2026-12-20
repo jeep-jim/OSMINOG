@@ -95,10 +95,9 @@ function correctionPanel(win,choose,source){
  wc.on('focus',()=>{if(!view.getVisible())preserveEditor()});
  root.addChildView(view);
  preserveEditor();
- const ready=new Promise((resolve,reject)=>{
-  wc.once('dom-ready',resolve);
-  wc.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent(html)).catch(reject);
- });
+ // Wait for the actual panel navigation, not an earlier blank DOM.
+ const ready=wc.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent(html));
+ ready.catch(()=>{});
  wc.on('ipc-message',(event,channel,ticket,accept)=>{
   if(channel!=='mouse-layout-choice'||event.senderFrame!==wc.mainFrame||typeof accept!=='boolean'||!buttons||buttons.ticket!==ticket||version!==ticket||!view.getVisible()||!win.isFocused())return;
   const item=buttons;watch?.();buttons=null;down=null;
