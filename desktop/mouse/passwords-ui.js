@@ -40,11 +40,15 @@ globalThis.createMousePasswordsUI=({N,show,siteIcon=()=>null,locale=()=> 'ru',st
   try{await work();}catch(error){promptElement('#password-save-message').textContent=error.message;promptElement('#password-save-message').hidden=false;status(error.message);}
   finally{promptBusy=false;if(!disposed)renderPrompt();}
  }
+ let deferredId='';
+ const resumeOffer=()=>{if(deferredId&&offer?.id===deferredId&&!disposed&&!prompt.open)void presentOffer(deferredId).catch(error=>status(error.message));};
+ doc.addEventListener('close',resumeOffer,true);
  async function presentOffer(id){
+  deferredId='';
   const ticket=++promptSequence,next=await N.passwords('state');
   if(disposed||ticket!==promptSequence||offer?.id!==id)return;
   state=next;render();if(state.private===true){offer=null;closePrompt();return;}
-  if(dialog.open||doc.querySelector('dialog[open]:not([data-nonmodal])'))return;
+  if(dialog.open||doc.querySelector('dialog[open]:not([data-nonmodal])')){deferredId=id;return;}
   if(show)await show(prompt);else prompt.showModal();
   if(disposed||ticket!==promptSequence||offer?.id!==id||state?.private===true){if(prompt.open)prompt.close();}
  }
@@ -62,7 +66,7 @@ globalThis.createMousePasswordsUI=({N,show,siteIcon=()=>null,locale=()=> 'ru',st
   text('#password-title','Пароли на этом устройстве','Passwords on this device');dialog.querySelector('.password-close').ariaLabel=tr('Закрыть','Close');
   text('#password-offer strong','Сохранить вход на сайт?','Save this sign-in?');text('[data-pw="save"]','Сохранить / обновить','Save / update');text('[data-pw="dismiss"]','Не сейчас','Not now');
   text('#password-setup h3','Пароли в вашем Mouse ID','Passwords for your Mouse ID');text('#password-setup p','Введите тот же пароль, который вы указали при регистрации Mouse ID. Пароли сайтов останутся только на этом устройстве.','Enter the same password you chose when creating your Mouse ID. Website passwords stay on this device.');
-  text('#password-setup-form label:nth-child(1) span','Пароль Mouse ID','Mouse ID password');text('#password-setup-form button','Подтвердить Mouse ID','Confirm Mouse ID');
+  text('#password-setup-form label:nth-child(1) span','Пароль Mouse ID','Mouse ID password');text('#password-setup-form button[type="submit"]','Подтвердить Mouse ID','Confirm Mouse ID');
   text('#password-unlock h3','Пароли заблокированы','Passwords locked');text('#password-unlock-form label span','Пароль Mouse ID','Mouse ID password');text('#password-unlock-form button[type="submit"]','Разблокировать','Unlock');text('[data-pw="system-unlock"]','Системное подтверждение','System confirmation');text('[data-pw="recovery-mode"]','Забыли пароль?','Forgot password?');
   text('#password-recover h3','Перенести прежние пароли в Mouse ID','Use Mouse ID for existing passwords');text('#password-recover p','Введите сохранённый код прежнего хранилища и текущий пароль Mouse ID. Записи останутся на этом устройстве и будут открываться паролем Mouse ID.','Enter your existing vault recovery code and current Mouse ID password. Entries stay on this device and will unlock with your Mouse ID password.');text('#password-recover-form label:nth-child(1) span','Прежний код восстановления','Existing recovery code');text('#password-recover-form label:nth-child(2) span','Текущий пароль Mouse ID','Current Mouse ID password');text('#password-recover-form button[type="submit"]','Подтвердить и перенести','Confirm and migrate');text('[data-pw="back"]','Назад','Back');
   text('#pw-add summary','Добавить или обновить пароль','Add or update password');
@@ -81,7 +85,7 @@ globalThis.createMousePasswordsUI=({N,show,siteIcon=()=>null,locale=()=> 'ru',st
   if(state?.accountId){
    text('#password-setup h3','Посмотреть сохранённые пароли','View saved passwords');
    text('#password-setup p','Введите ключ своего Mouse ID для просмотра сохранённых входов. Для сохранения нового пароля ключ не нужен. Пароли сайтов остаются только на этом устройстве.','Enter your Mouse ID key to view saved sign-ins. Saving a new password does not require the key. Website passwords stay on this device.');
-   text('#password-setup-form label:nth-child(1) span','Пароль Mouse ID','Mouse ID password');text('#password-setup-form button','Подтвердить Mouse ID','Confirm Mouse ID');
+   text('#password-setup-form label:nth-child(1) span','Пароль Mouse ID','Mouse ID password');text('#password-setup-form button[type="submit"]','Подтвердить Mouse ID','Confirm Mouse ID');
    if(state.accountBound){text('#password-unlock-form label span','Пароль Mouse ID','Mouse ID password');text('#password-auth-form label span','Пароль Mouse ID','Mouse ID password');}
    else if(state.configured)text('#password-unlock-form label span','Прежний пароль сохранённых входов','Previous saved-passwords password');
    text('[data-pw="change-mode"]','Обновить связь с Mouse ID','Update Mouse ID link');
@@ -90,7 +94,7 @@ globalThis.createMousePasswordsUI=({N,show,siteIcon=()=>null,locale=()=> 'ru',st
   text('#password-account-required h3','Сохраняйте пароли с Mouse ID','Save passwords with Mouse ID');text('#password-account-required p','Создайте Mouse ID или войдите. Пароли сайтов хранятся только на этом устройстве, а доступ к ним защищён вашим паролем Mouse ID.','Create a Mouse ID or sign in. Website passwords stay on this device and are protected by your Mouse ID password.');text('[data-pw=register]','Создать Mouse ID','Create Mouse ID');text('[data-pw=login]','Войти','Sign in');text('[data-pw=bind-recovery]','Есть прежний код восстановления','Use an existing recovery code');renderPrompt();
  }
  function notice(message='',error=false){const n=$('#password-notice');n.hidden=!message;n.textContent=message;n.dataset.error=String(error);}
- function clearDisplayed(){$('#pw-manual').reset();$('#pw-add').open=false;clearTimeout(revealTimer);for(const el of dialog.querySelectorAll('input[type="password"],.password-revealed'))el.value='';for(const el of dialog.querySelectorAll('.password-revealed'))el.remove();}
+ function clearDisplayed(){$('#pw-manual').reset();$('#pw-add').open=false;clearTimeout(revealTimer);for(const el of dialog.querySelectorAll('input[type="password"],.mouse-secret-field input,.password-revealed'))el.value='';for(const el of dialog.querySelectorAll('.password-revealed'))el.remove();}
  // Search/state/list reads share one owner from debounce through rendering.
  // Old replies cannot settle newer work or change an authentication action.
  function renderListState(){
@@ -243,5 +247,5 @@ globalThis.createMousePasswordsUI=({N,show,siteIcon=()=>null,locale=()=> 'ru',st
   }else if(event.kind==='form'){state={...state,context:{origin:event.origin,hasForm:event.hasPassword}};render();}
  });
  translations();render();void refresh().catch(()=>{});
- return{open,close,sync:()=>{render();if(dialog.open&&state?.unlocked&&state?.recoveryAcknowledged&&!auth)void list(false).catch(e=>notice(e.message,true));},destroy(){if(disposed)return;disposed=true;closePrompt();close();onClose();unsubscribe?.();clearTimeout(searchTimer);clearTimeout(revealTimer);recoveryCode='';offer=null;dialog.remove();prompt.remove();}};
+ return{open,close,sync:()=>{render();if(dialog.open&&state?.unlocked&&state?.recoveryAcknowledged&&!auth)void list(false).catch(e=>notice(e.message,true));},destroy(){if(disposed)return;disposed=true;doc.removeEventListener('close',resumeOffer,true);closePrompt();close();onClose();unsubscribe?.();clearTimeout(searchTimer);clearTimeout(revealTimer);recoveryCode='';offer=null;dialog.remove();prompt.remove();}};
 };

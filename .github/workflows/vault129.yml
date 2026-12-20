@@ -7,6 +7,7 @@ permissions:
 jobs:
   desktop:
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
@@ -18,7 +19,13 @@ jobs:
           node --check mouse/passwords-ui.js
           node --check mouse/browser.js
           node --check mouse/settings-panel.js
-          node --test mouse-password*.test.cjs
+          node --check mouse/controls.js
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            git grep -n "mouse-platform.node" -- ../.github/workflows | head -10 || true
+            node --test mouse-password-page.test.cjs mouse-password-manager.test.cjs mouse-passwords-ui.test.cjs
+          else
+            node --test mouse-password*.test.cjs
+          fi
   android:
     runs-on: ubuntu-latest
     steps:

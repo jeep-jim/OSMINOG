@@ -45,7 +45,7 @@ async function fixture(initial=ACCOUNT){
   if(action==='unlock'){state.unlocked=true;return clone(state);}if(action==='save')return{action:'saved'};if(action==='dismiss')return{dismissed:true};
   throw Error('Unexpected renderer action: '+action);
  },onPasswords(callback){listener=callback;return()=>{unsubscribed=true;};}};
- const context=vm.createContext({document,FormData:class{constructor(form){this.rows=form.querySelectorAll('[name]').filter(node=>!node.disabled).map(node=>[node.getAttribute('name'),node.value]);}[Symbol.iterator](){return this.rows[Symbol.iterator]();}},
+ const context=vm.createContext({URL,document,FormData:class{constructor(form){this.rows=form.querySelectorAll('[name]').filter(node=>!node.disabled).map(node=>[node.getAttribute('name'),node.value]);}[Symbol.iterator](){return this.rows[Symbol.iterator]();}},
   setTimeout(callback){const timer={callback};timers.add(timer);return timer;},clearTimeout(timer){timers.delete(timer);}});
  vm.runInContext(source,context,{filename:'mouse/passwords-ui.js'});
  const ui=context.createMousePasswordsUI({N,document,locale:()=> 'ru',status:value=>messages.push(value),onAccount:async mode=>accounts.push(mode),onManage:async()=>management.push('settings'),
