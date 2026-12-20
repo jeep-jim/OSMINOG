@@ -2,7 +2,11 @@
 const {app,BrowserWindow,ipcMain,Menu,session,nativeTheme,shell,dialog,systemPreferences}=require('electron');
 const fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('node:url');
 const isMac=process.platform==='darwin',isWindows=process.platform==='win32',isLinux=process.platform==='linux';
-// Use Electron's macOS CoreAudio tap with NSAudioCaptureUsageDescription.
+// Chromium 152: capture system audio through ScreenCaptureKit with screen consent.
+if(isMac&&Number(process.versions.chrome?.split('.')[0])<155){
+ const flags=app.commandLine.getSwitchValue('disable-features').split(',').filter(Boolean);
+ app.commandLine.appendSwitch('disable-features',[...new Set([...flags,'MacCatapLoopbackAudioForScreenShare'])].join(','));
+}
 if(!isMac&&!isWindows&&!isLinux)throw Error('Mouse Browser supports macOS, Windows and Linux');
 if(isLinux&&process.arch!=='x64')throw Error('This Mouse Browser Linux build requires x64');
 if(isWindows&&process.arch!=='x64')throw Error('This Mouse Browser Windows build requires x64');

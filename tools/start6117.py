@@ -229,7 +229,7 @@ with isolated_profile() as root:
                             for n in range(240):
                                 rec.wait_for_timeout(150)
                                 if rec.evaluate("recorder?.state==='recording'||!working"): break
-                            print("Packaged screen status",rec.locator('p').inner_text())
+                            print("Packaged screen status (ScreenCaptureKit)",rec.locator('p').inner_text())
                             assert rec.evaluate("recorder?.state==='recording'")
                             rec.evaluate("""()=>{window.sample=new Promise(resolve=>recorder.addEventListener('dataavailable',function chunk(e){window.bytes=(window.bytes||0)+e.data.size;if(bytes>4096){recorder.removeEventListener('dataavailable',chunk);resolve(bytes)}}))}""")
                             size=rec.evaluate("Promise.race([sample,new Promise(resolve=>setTimeout(()=>resolve(0),7000))])")

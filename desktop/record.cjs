@@ -85,7 +85,7 @@ exports.open=async (owner,download)=>{
     if(process.platform==='darwin'&&arg==='system'){
      if(access==='restricted')throw Error('Запись экрана ограничена политикой macOS.');
      // A stale global screen status must not suppress the OS consent picker.
-     if(!picker||permitted){
+     if(!picker||access!=='denied'){
       try{src=await displayForAudio(id)}catch(error){if(!picker)throw error}
      }
      if(!local(e.senderFrame))return false;
