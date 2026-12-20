@@ -51,7 +51,7 @@ with isolated_profile() as root:
                             welcome.locator('[data-ob="dismiss"]').click(timeout=15000,no_wait_after=True)
                             print('Clean onboarding completed')
                             break
-                        if log.exists() and 'MOUSE_READY 6.0.126' in log.read_text(errors='replace'): break
+                        if log.exists() and 'MOUSE_READY 6.0.127' in log.read_text(errors='replace'): break
                         time.sleep(1)
                     else: raise RuntimeError('No welcome page in isolated Mouse fixture '+str([p.url.split('/')[-1] for p in pages])+' '+(log.read_text(errors='replace')[-900:] if log.exists() else 'no log'))
             for _ in range(120):
@@ -59,7 +59,7 @@ with isolated_profile() as root:
                 data=log.read_text(errors='replace') if log.exists() else ''
                 if any(x in data for x in ('STARTUP_FAILED','PRELOAD_ERROR','Uncaught Exception')):
                     raise RuntimeError('Startup error: '+data[-1600:])
-                if 'MOUSE_READY 6.0.126' in data:
+                if 'MOUSE_READY 6.0.127' in data:
                     time.sleep(4)
                     if p.poll()!=None: raise RuntimeError('Mouse exited')
                     if attempt:
@@ -147,7 +147,7 @@ with isolated_profile() as root:
                                 assert guest,'Guest not found'
                                 guest.wait_for_timeout(950)
                                 guest.locator('p').first.click(timeout=5000)
-                                guest.keyboard.type('ghbdtn vbh',delay=120)
+                                guest.keyboard.type('ghbdtn vbh ',delay=120)
                                 guest.wait_for_timeout(400)
                                 print("Editor state",guest.evaluate("({html:document.body.innerHTML,focused:document.hasFocus(),width:innerWidth,height:innerHeight})"))
                                 guest.evaluate("""()=>{const p=document.querySelector('p');p.replaceWith(p.cloneNode(true));const t=document.querySelector('p').firstChild;getSelection().collapse(t,t.length)}""")
@@ -158,7 +158,27 @@ with isolated_profile() as root:
                                 popup.locator('#yes').click(timeout=4000,delay=180)
                                 guest.wait_for_timeout(600)
                                 assert ' '.join(guest.locator('div').first.inner_text().lower().split())=='привет мир'
+                                assert guest.evaluate("document.querySelector('div').textContent.replaceAll(String.fromCharCode(160),' ')==='привет мир '")
                                 print('PACKAGED_CORRECTION_PASS')
+                                page.locator('#return-to-grid').click(timeout=5000)
+                                wait_state("!MouseTest.model.classicTabId")
+                                page.wait_for_timeout(600)
+                                gridurl=url+'?grid'
+                                page.evaluate("u=>{const m=MouseTest.model;const pane=Object.keys(m.slots).find(k=>k!=='p0'&&!Object.hasOwn(m.pinnedPanes,k));if(!pane)throw Error('Missing grid slot');return MouseTest.openPage(u,pane)}",gridurl)
+                                for _ in range(70):
+                                    grid=next((q for c in browser.contexts for q in c.pages if q.url==gridurl),None)
+                                    if grid: break
+                                    page.wait_for_timeout(150)
+                                assert grid and not page.evaluate('!!MouseTest.model.classicTabId')
+                                grid.wait_for_timeout(1100)
+                                grid.locator('p').first.click(timeout=5000)
+                                grid.keyboard.type('ghbdtn vbh ',delay=110)
+                                grid.wait_for_timeout(1800)
+                                popup.locator('#yes').click(timeout=4000,delay=180)
+                                grid.wait_for_timeout(1000)
+                                print("GRID127",grid.evaluate("document.querySelector('div').textContent"),page.evaluate("events125.slice(-5)"))
+                                assert grid.evaluate("document.querySelector('div').textContent.replaceAll(String.fromCharCode(160),' ')==='привет мир '")
+                                print('GRID127_APPLY_PASS')
                                 server.shutdown()
                             with page.context.expect_page(timeout=15000) as opened:
                                 page.evaluate("MouseNative.recordScreen()")

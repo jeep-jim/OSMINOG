@@ -96,9 +96,29 @@ function correctionPanel(win,choose,source){
  root.addChildView(view);
  preserveEditor();
  const ready=wc.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent(html));
- let version=0;
+ let version=0,buttons=null,down=null;
+ // Handle the native press before Chromium changes first responder.
+ wc.on('before-mouse-event',(event,m)=>{
+  if(m.type!=='mouseDown'&&m.type!=='mouseUp')return;
+  if(!buttons||buttons.ticket!==version||!view.getVisible()||!win.isFocused()||m.button!=='left'){down=null;return}
+  const zoom=wc.getZoomFactor();
+  const hit=buttons.rects.find(b=>m.x>=b.x*zoom&&m.x<(b.x+b.width)*zoom&&m.y>=b.y*zoom&&m.y<(b.y+b.height)*zoom);
+  if(m.type==='mouseDown'){
+   down=hit||null;
+   if(hit)event.preventDefault();
+   return;
+  }
+  const pressed=down;down=null;
+  if(!pressed)return;
+  event.preventDefault();
+  if(pressed!==hit)return;
+  const item=buttons;buttons=null;
+  if(process.env.CI==='true'&&process.env.MOUSE_TEST_PROFILE)console.log('MOUSE127_NATIVE_RELEASE',hit.accept);
+  choose(item.record,hit.accept);
+ });
+
  function hide(){
-  version++;
+  buttons=null;down=null;version++;
   if(!wc.isDestroyed()){
    view.setVisible(false);
    if(!win.isDestroyed()&&root.children.includes(view))root.removeChildView(view);
@@ -106,13 +126,13 @@ function correctionPanel(win,choose,source){
   }
  }
  async function show(record,bounds,en){
-  const ticket=++version;
+  const ticket=++version;buttons=null;down=null;
   if(!root.children.includes(view))root.addChildView(view);
   view.setBounds(bounds);
   await ready;
   if(ticket!==version||wc.isDestroyed()||win.isDestroyed())return;
   const payload=JSON.stringify([record.replacement,en,record.to]);
-  await wc.executeJavaScript(`(()=>{
+  const rects=await wc.executeJavaScript(`(()=>{
    const [text,en,to]=${payload};
    window.endChoice?.(null);
    document.querySelector('strong').textContent=en?'Wrong keyboard layout?':to==='ru'?'Заменить на русский текст?':'Заменить на английский текст?';
@@ -134,9 +154,11 @@ function correctionPanel(win,choose,source){
     yes.onclick=e=>{if(e.isTrusted)resolve(true)};no.onclick=e=>{if(e.isTrusted)resolve(false)};
     window.onkeydown=e=>{if(e.isTrusted&&e.key==='Escape')resolve(false)}
    })
+   return [yes,no].map(el=>{const {x,y,width,height}=el.getBoundingClientRect();return {x,y,width,height,accept:el===yes}});
   })()`);
   if(ticket!==version||wc.isDestroyed()||win.isDestroyed())return;
 
+  buttons={ticket,rects,record};
   if(!view.getVisible())view.setBorderRadius?.(12);
   if(root.children.at(-1)!==view)root.addChildView(view);
   if(!view.getVisible()){view.setVisible(true);preserveEditor();}
