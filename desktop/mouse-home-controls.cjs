@@ -1489,6 +1489,7 @@ function createControls({resolve,approve,extras,roomCapture}) {
         elementAction?(['elementKey','selectOption'].includes(item.role)?'type':'click'):
         item?.composer||item?.paste||item?.role==='canvasPaste'?'type':item?.role||item?.figmaCopy?'copy':extra?item.action:action;
       const allowed=await approve({site:row.site,title:clean(row.title,140),action:approval,
+        ...(extra&&approval==='mac_visual'?{visualTarget:item.target}:{}),
         target:item?.description||NAMES[action],value:clip?.text||clip?.label||dest||value,...(extra&&item.proposal?{proposal:item.proposal}:{})});
       if (allowed!==true) reject(CANCELLED);
       current(row,session);

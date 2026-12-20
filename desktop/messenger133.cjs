@@ -72,5 +72,26 @@ app.whenReady().then(async()=>{
  tab.visible=false;
  assert(!result.eligible());
  console.log('MESSENGER133_PREVIEW_PASS');
- console.log('MESSENGER133_DOM_PASS');app.exit(0);
+ console.log('MESSENGER133_DOM_PASS'); if(process.env.MOUSE_BENCH134){
+  const observe=new Function('require',mod.slice(mod.indexOf('function observeFrames('))+';return observeFrames;')(require);
+  const native=require('./mouse-native-menu.node');
+  const abort=new AbortController();
+  const delay=ms=>new Promise(r=>setTimeout(r,ms));
+  const sample=async()=>{
+    const cores=require('node:os').cpus().length;
+    app.getAppMetrics();const values=[];
+    for(let i=0;i<10;i++){await delay(1000);const all=app.getAppMetrics();values.push(all.reduce((a,m)=>a+m.cpu.percentCPUUsage,0));}
+    return {meanCPU:values.reduce((a,b)=>a+b,0)/values.length,peakCPU:Math.max(...values),cores};
+  };
+  await run('document.body.style.fontSize="28px";document.body.insertAdjacentHTML("afterbegin","<h1>Mouse Home 134</h1>")');
+  const idle=await sample();
+  const obs=observe({browser:{mouseDesktops:{bank:{active:1}}},rows:()=>[{placed:true,roomId:1}],valid:()=>true,signal:abort.signal,notify:()=>{},
+   grab:async()=>({png:(await wc.capturePage()).toPNG(),eligible:()=>true}),ocr:async png=>JSON.parse(await native.readText134(png))});
+  const active=await sample();
+  const count=obs.latest()?.words.length||0;
+  console.log('BENCH134',JSON.stringify({idle,active,...obs.stats,count}));
+  abort.abort();assert(!obs.latest());assert(obs.stats.frames>=3&&count>0);
+ }
+
+ app.exit(0);
 }).catch(e=>{console.error(e);app.exit(1)});

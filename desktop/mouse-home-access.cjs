@@ -197,7 +197,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     const status=access.status();
     if(['connected','reading'].includes(status.phase))active.lease.start();
     const talk=active.talk?.status();
-    return {...status,...active.lease.state(),...(talk?{talk}:active.talkNotice?{talkNotice:active.talkNotice}:{}),
+    return {...status,...active.lease.state(),...(active.journal134?.length?{journal134:active.journal134.slice(),frames134:active.frames134}:{}),...(talk?{talk}:active.talkNotice?{talkNotice:active.talkNotice}:{}),
       ...(options.scope==='selected'&&access.selection?{selectedWindows:access.selection()}:{}),
       aiId:options.aiId,ids:options.ids,scope:options.scope,room,
       roomId:active.scopeRoom||active.source.room,control:options.control,shell:options.shell===true};
@@ -279,6 +279,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
       return !!current&&current.tab===source.tab&&current.wc===source.wc&&current.frame===source.frame&&
         current.path===source.path&&(current.room===source.room||browser.mouseDesktops.bank.followPanel===true);
     };
+    item.journal134=[];
     item.createTalk=()=>{
       const finish=(why,sent,side,interrupt=false)=>{
         if(active!==item)return;
@@ -302,7 +303,9 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
         emit();
       };
       return require('./mouse-home-session.cjs').createTalk({browser,source,lease:item.lease,
-        signal:item.abort.signal,valid,emit,finish,win,electron,t,io:talkIO});
+        signal:item.abort.signal,valid,emit,finish,win,electron,t,io:talkIO,
+        rows:()=>item.access?.watchRows?.()||[],permitted:r=>item.access?.watchValid?.(r)===true,
+        journal:item.journal134,onFrames:stats=>{item.frames134=stats;emit();}});
     };
     if(item.options.control)item.talk=item.createTalk();
     async function approve({site,title,action,target,value,proposal},signal){

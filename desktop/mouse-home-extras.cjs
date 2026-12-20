@@ -215,7 +215,7 @@ function createExtras({browser,win,electron,scope,lease,signal,rooms,talk,shellE
       const valid=()=>!signal.aborted&&lease.valid()&&Date.now()<clip.until&&!clip.wc.isDestroyed()&&clip.wc.mainFrame===clip.frame&&clip.wc.getURL()===clip.url&&(!clip.eligible||clip.eligible());
       proposal.candidate={valid,png:clip.png,label:clip.label};
     }
-    if(proposal)return {kind:'type',action:'talk',proposal,description:'Mouse · Автодиалог в открытой переписке до 10 минут · введите задачу владельца или «задача | первое сообщение». Новые входящие передаются ИИ. Для первого ответа с документом начните с [TXT].'+(clip?' Для разрешённого изображения из буфера Mouse — [PNG].':'')+''};
+    if(proposal)return {kind:'type',action:'talk',proposal,description:'Mouse · Автодиалог до остановки или окончания доступа · введите задачу владельца или «задача | первое сообщение». Для всех уже открытых разрешённых переписок по явному поручению начните с [ALL] и укажите общую задачу без первого сообщения. Новые входящие передаются ИИ. Для первого ответа с документом начните с [TXT].'+(clip?' Для разрешённого изображения из буфера Mouse — [PNG].':'')+''};
   }
   return {livePeer:()=>talk?.livePeer?.(),stopTalk:()=>talk?.stopConversation(),messenger,list,typed,reserved,prepare,perform,deadline,signal,record:lease.record,talking:()=>!!talk?.active()};
 }

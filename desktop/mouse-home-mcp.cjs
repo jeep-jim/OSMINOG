@@ -440,6 +440,8 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
       ...(reply.preview?{preview:reply.preview}:{})};
   }
   return Object.freeze({run,confirm,matchesPair,pairing,hasBinding,canPairContext,beginContext,cancelContext,confirmContext,
-    reconfigure,stop,usable,status,refresh,selection,invoke,peerWindows,peerWindow,localOnly});
+    reconfigure,stop,usable,status,refresh,selection,invoke,peerWindows,peerWindow,localOnly,
+    watchRows:()=>canControl&&usable()?reader.list().filter(row=>row.placed&&row.id!==options.aiId&&reader.isCurrent(row)):[],
+    watchValid:row=>canControl&&usable()&&reader.isCurrent(row)});
 }
 module.exports={grant,connectionFailure};
