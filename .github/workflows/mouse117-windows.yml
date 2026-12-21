@@ -62,6 +62,14 @@ jobs:
           node mouse-icon.cjs
           node mouse-windows-icon.cjs
           python mouse-voice-prepare.py
+      - name: Bundle local QR encoder and photo reader
+        run: |
+          deps="$RUNNER_TEMP/flash-qr"
+          npm install --prefix "$deps" --ignore-scripts --no-audit --no-fund --no-save qrcode-generator@1.4.4 jsqr@1.4.0
+          cp "$deps/node_modules/qrcode-generator/qrcode.js" mouse/flash/encoder.js
+          cp "$deps/node_modules/jsqr/dist/jsQR.js" mouse/flash/reader.js
+          cp "$deps/node_modules/jsqr/LICENSE" mouse/flash/jsqr.LICENSE.txt
+          node --check mouse/flash/flash.js
       - name: Build installers
         run: |
           npx --no-install electron-builder --config mouse6117-desktop.cjs --win nsis --x64 --publish never

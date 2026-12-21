@@ -246,9 +246,23 @@ if(ownsProfile)app.whenReady().then(async()=>{
  if(flashEnabled)flashService=new (require('./mouse-flash.cjs').FlashService)({...connectionOptions,directory:path.join(app.getPath('userData'),'mouse-flash'),
   getDownloadDirectory:()=>app.getPath('downloads'),onDownload:event=>libraryService?.recordNativeDownload(event),onReceivedFiles:async events=>{if(!libraryService)throw Error('Загрузки сейчас недоступны.');await libraryService.recordReceivedFiles(events);}});
  if(isMac||isWindows){
+  const alerted=new Map();
   connectionInbox=new (require('./mouse-flash-inbox.cjs').ConnectionInbox)({provider:accountClient,getIdentity:getDeviceIdentity,directory:connectionOptions.connectionDirectory,broker:connectionOptions.broker,
-   canUse:connectionOptions.canOpen,canListen:()=>connectionOptions.canOpen()&&!win.isDestroyed()&&win.isVisible()&&!win.isMinimized()&&win.isFocused(),
-   openSurface:connectionOptions.openSurface,emit:value=>{if(!win.isDestroyed()&&!win.webContents.isDestroyed())win.webContents.send('mouse:connection-requests',value);}});
+   canUse:connectionOptions.canOpen,canListen:()=>connectionOptions.canOpen()&&!win.isDestroyed(),
+   openSurface:connectionOptions.openSurface,emit:value=>{
+    if(win.isDestroyed()||win.webContents.isDestroyed())return;
+    win.webContents.send('mouse:connection-requests',value);
+    const {Notification}=require('electron');
+    for(const item of value.incoming||[]){
+      if(alerted.has(item.requestId))continue;
+      alerted.set(item.requestId,item.expiresAt);
+      if(win.isFocused()||!Notification.isSupported())continue;
+      const note=new Notification({title:'Флэш',body:item.peer.name+(item.intent==='receive'?' просит отправить файлы':' хочет отправить вам файлы')});
+      note.on('click',()=>{if(connectionOptions.canOpen()&&Date.now()<item.expiresAt)show()});
+      note.show();
+    }
+    for(const [id,expires] of alerted)if(expires<=Date.now())alerted.delete(id);
+   }});
   ipcMain.handle('mouse:connection-inbox',(event,action,payload)=>{trusted(event);return connectionInbox.call(action,payload);});
   connectionInbox.start();app.once('will-quit',()=>connectionInbox.dispose());
  }
