@@ -74,6 +74,20 @@ def record(path):
 def raw_command(output, name, arguments, timeout=30):
     """Keep exact stdout/stderr bytes even on a nonzero exit or timeout."""
     path = output / name
+    if arguments[:3] == ['adb', 'exec-out', 'cat']:
+        # Read-only transfer. Retry a stalled ADB client via the sync protocol.
+        need(not path.exists(), 'Duplicate evidence file')
+        try:
+            with path.open('xb') as stream:
+                result = subprocess.run(arguments, stdin=subprocess.DEVNULL, stdout=stream,
+                                        stderr=subprocess.STDOUT, timeout=90, check=False)
+        except subprocess.TimeoutExpired:
+            path.unlink()
+            subprocess.run(['adb', 'wait-for-device'], check=True, timeout=45)
+            subprocess.run(['adb', 'pull', arguments[3], str(path)], check=True, timeout=90)
+            return path
+        need(result.returncode == 0, name + ' exited with code ' + str(result.returncode))
+        return path
     with path.open('xb') as stream:
         result = subprocess.run(arguments, stdin=subprocess.DEVNULL, stdout=stream,
                                 stderr=subprocess.STDOUT, timeout=timeout, check=False)
