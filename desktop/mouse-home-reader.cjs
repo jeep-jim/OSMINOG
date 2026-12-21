@@ -303,7 +303,7 @@ function createReader(browser, {scope, ids, aiId, valid, live = false} = {}) {
   const pins = new Map(), snapshots = new WeakMap();
   const dynamic = live === true;
   // Follow only the receiver. inspectScope and occupied always use the ORIGINAL room.
-  const follows = dynamic && bank.followPanel === true;
+  const follows = dynamic && (bank.followPanel === true || scope === 'home');
   function inspectScope(id) {
     if (id === aiId || (scope === 'room' && bank.members[id] !== room)) return null;
     const page = inspect(browser, bank, id, dynamic);
