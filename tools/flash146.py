@@ -12,6 +12,8 @@ fixture="""index=>{
  case 'config':return {device,broker,surface:'files',platform:'darwin',panel:true,blockBytes:T.constants.BLOCK_BYTES,stunServers:[],freeLimitBytes:100000000000,connectionRequests:{version:1},receivedFolder:true};
  case 'list-completed':return [{transferId:'e'.repeat(32),fileCount:1,totalBytes:10}];
  case 'list-resumable':return {};
+ case 'qr-history':return p.deviceId?[p]:[];
+ case 'share-qr':window.shared=p.png;return {};
  case 'signal':
  if(p.operation==='create')return {signalId:'1',broker,roomId:MouseFlashCrypto.randomId(16),joinToken:MouseFlashCrypto.randomId(32),expiresAt:Date.now()+600000};
  if(p.operation==='join')return {signalId:'2'};
@@ -60,6 +62,8 @@ with sync_playwright() as pw:
    a.click('#qr-mode')
    a.wait_for_selector('#qr-image')
    a.wait_for_timeout(300)
+   a.click('#id-code-copy')
+   assert a.evaluate("()=>window.shared?.startsWith('iVBOR')")
    print('QR_SIZE',a.locator('#qr-image').bounding_box())
    img=a.locator('#qr-image').screenshot()
    if reverse:
@@ -71,7 +75,8 @@ with sync_playwright() as pw:
       navigator.mediaDevices.getUserMedia=async()=>{window.cameraStream=canvas.captureStream(10);setTimeout(()=>ctx.drawImage(picture,0,0),120);return cameraStream};
     }''',base64.b64encode(img).decode())
     c.click('#camera')
-    c.wait_for_function("window.cameraStream?.getTracks().every(t=>t.readyState==='ended')")
+    c.wait_for_selector('#scanner',state='hidden')
+    assert c.evaluate("()=>window.cameraStream?.getTracks().every(t=>t.readyState==='ended')")
    else:
     c.click('#camera')
     c.set_input_files('#qr-file',dict(name='code.png',mimeType='image/png',buffer=img))
@@ -87,6 +92,8 @@ with sync_playwright() as pw:
    receive.click('#approve-receiver')
    receive.wait_for_selector('#connection-panel.complete')
    assert receive.evaluate('window.received')=='Mouse test'
+   receive.wait_for_selector('#peer-history .flash-avatar')
+   assert receive.inner_text('#peer-history .flash-avatar')=='M'
    print('FLASH_SIMPLE_QR_PASS',reverse)
   except Exception:
    for page in pages:
