@@ -572,6 +572,10 @@
     });
     $('qr-mode').onclick=()=>setMode('qr');
     $('qr-photo').onclick=()=>run(scan);
+    $('qr-request').onclick=()=>run(async()=>{
+      await resetSession();await releaseSource();const current=session=new FlashSession('host');current.reverse=true;
+      try{await current.startHost()}catch(e){await current.stop();throw e}
+    });
     $('id-code-input').addEventListener('input',()=>{clearError();controls()});
     $('id-code-create').addEventListener('click',()=>run(async()=>{if(!source){await selectRequestedFiles();setMode('qr')}await createOutgoing();}));
     $('id-code-copy').addEventListener('click',()=>run(async()=>{const text=$('invite-text').value;if(text)await call('copy-invite',{text});}));

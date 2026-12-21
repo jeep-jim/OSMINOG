@@ -29,7 +29,7 @@
   "files": {
     "flash.js": {
       "source": "desktop/mouse/flash/flash.js",
-      "sha256": "21e71bccdb8816c503876ade6fa7ce249a31d9cacf764ec30fbcc3b8a761782f"
+      "sha256": "becff44c093f24c91a28c0f27ac932943808541e079bbd32248dcdc24935fd88"
     },
     "transfer.js": {
       "source": "desktop/mouse/flash/transfer.js",
