@@ -1,10 +1,11 @@
 # Mouse — рабочая сводка
 
+**Mac 6.0.144** aebfbcd44510f7d8015f2483a085a516728fc83c/50758519230 → e845fa9deef69f036745810f647a6b4d060456c0/50759754234. Архив 2 колонки, фильтры, первый клик и сайт PASS. Проверить на Mac владельца. [143](https://github.com/jeep-jim/OSMINOG/blob/7379c47383a7221fada0ddd8f84e5645758de831/MOUSE_BROWSER_ROADMAP.md)
 
 **[6.0.99](docs/desktop/2026-12-15-mouse99.md)**. Без автоответов. Верхний + сохраняет сетку. [98](docs/desktop/2026-12-15-mouse98.md)
 **15.12. [Mac → Windows → Linux 6.0.95](docs/desktop/2026-12-15-mouse95-rooms.md)**. Вкладки за комнатой, перенос, F12. Проверки, SHA и ограничения по ссылке. ChatGPT/MCP — контроллер окна13. [93](docs/desktop/2026-12-14-mouse93-chatgpt-restore.md) · [92](docs/desktop/2026-12-14-mouse92-home-header.md)
 
-**[Mac91 опубликован](docs/desktop/2026-12-14-mouse91-control.md).** [Инструкция](docs/desktop/2026-12-14-mouse91-guide.md), [доказательства](docs/desktop/evidence/mouse691-macos-publication.json), [аудит 13:26](docs/website/2026-11-22-mouse-black-launch.md). Source `1a23ba367a62e8ce5e03a1b6e80b10335a3606ab` / `49221671329/1`; publisher `850aaeb0d1f3df9b4c75df92f2e9c7a453072b19` / `49224562513/1` — SUCCESS, 5/5 jobs. Control91 server `49212126274` SUCCESS, verifier сохранён. Native90→91, профиль/vault, fullscreen, графики и guest/revoke PASS; native refresh не наблюдался, server-тесты PASS. Рабочие графики ID1 и микрофон+ChatGPT требуют проверки. **Windows90 сохранён:** [source/publisher и 89→90](docs/desktop/2026-12-14-mouse90-window13.md). Другие каналы и старые пакеты сохранять.
+**[Mac91 опубликован](docs/desktop/2026-12-14-mouse91-control.md).** [Инструкция](docs/desktop/2026-12-14-mouse91-guide.md), [доказательства](docs/desktop/evidence/mouse691-macos-publication.json), [аудит 13:26](docs/website/2026-11-22-mouse-black-launch.md). **Windows90 сохранён:** [source/publisher и 89→90](docs/desktop/2026-12-14-mouse90-window13.md). Другие каналы и старые пакеты сохранять.
 
 ## Desktop: открытые задачи
 
