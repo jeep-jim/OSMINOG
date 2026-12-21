@@ -13,8 +13,8 @@ fixture="""index=>{
  const T=MouseFlashTransfer;
  switch(action){
  case 'qr-grid':{const bits=await encode70(p.text);return {bits,width:Math.sqrt(bits.length)}}
- case 'qr-photo':return {text:await decode70()};
- case 'config':return {device,broker,surface:'files',platform:'darwin',panel:true,blockBytes:T.constants.BLOCK_BYTES,stunServers:[],freeLimitBytes:100000000000,connectionRequests:{version:1},receivedFolder:true};
+ case 'qr-camera':case 'qr-photo':return {text:await decode70()};
+ case 'config':return {nativeScanner:index===1,device,broker,surface:'files',platform:'darwin',panel:true,blockBytes:T.constants.BLOCK_BYTES,stunServers:[],freeLimitBytes:100000000000,connectionRequests:{version:1},receivedFolder:true};
  case 'list-completed':return [{transferId:'e'.repeat(32),fileCount:1,totalBytes:10}];
  case 'list-resumable':return {};
  case 'signal':
@@ -67,18 +67,18 @@ with sync_playwright() as pw:
     assert p.is_visible('.actions button[data-action=delete]')
     p.click('#resumable-title')
     assert not p.is_visible('.more')
-    p.click('#receive-mode')
-    p.click('#qr-mode')
-    assert p.is_visible('#qr-photo') and not p.is_visible('#id-connection')
+    assert not p.is_visible('#receive-mode') and p.is_visible('#camera')
+    assert p.locator('#choose-source').evaluate('el=>getComputedStyle(el).borderStyle')=='dashed'
    a,c=pages[maker],pages[1-maker]
-   a.click('#qr-request' if reverse else '#id-code-create')
+   if not reverse:a.click('#choose-source')
+   a.click('#qr-mode')
    a.wait_for_selector('#qr-image')
    a.wait_for_timeout(300)
    print('QR_SIZE',a.locator('#qr-image').bounding_box())
    img=a.locator('#qr-image').screenshot()
-   if maker==0:c.click('#qr-photo')
+   if maker==0:c.click('#camera')
    else:c.set_input_files('#qr-file',dict(name='code.png',mimeType='image/png',buffer=img))
-   c.click('#id-code-join')
+
    send,receive=(c,a) if reverse else (a,c)
    send.wait_for_selector('#approve-host',timeout=35000)
    receive.wait_for_selector('#peer-panel')

@@ -65,7 +65,17 @@ async function observeLayout(){
       for(const button of buttons){check(within(button.getBoundingClientRect(),box),'transfer-action-overflow:'+rowIndex);check(!overlaps(text,button.getBoundingClientRect()),'transfer-action-overlaps-text:'+rowIndex);}
       for(let i=0;i<buttons.length;i++)for(let j=i+1;j<buttons.length;j++)check(!overlaps(buttons[i].getBoundingClientRect(),buttons[j].getBoundingClientRect()),'transfer-actions-overlap:'+rowIndex);
     }
-    for(const mode of ['send','receive']){
+    if($('camera') && !$('receive-mode').offsetWidth){
+      const pick=$('choose-source'),scan=$('camera'),qr=$('qr-mode');
+      check(getComputedStyle(pick).borderStyle==='dashed','missing-dashed-picker');
+      check(!$('id-recipient').offsetWidth&&!$('send-mode').offsetWidth,'legacy-form-visible');
+      for(const button of [pick,scan,qr]){
+        const rect=button.getBoundingClientRect();
+        check(rect.width>0&&within(rect,{left:0,right:innerWidth}),'action-width:'+button.id);
+        check(button.scrollWidth<=button.clientWidth+1,'text-overflow:'+button.id);
+      }
+      check(!overlaps(scan.getBoundingClientRect(),qr.getBoundingClientRect()),'scanner-overlaps-qr');
+    }else for(const mode of ['send','receive']){
       $(mode+'-mode').click();await tick();
       check($(mode+'-mode').getAttribute('aria-pressed')==='true','mode-not-selected:'+mode);
       const input=$('id-recipient'),nav=document.querySelector('.modes');
@@ -102,7 +112,7 @@ async function observeLayout(){
     check(rh===remove||remove.contains(rh),'remove-hit-target-obscured');remove.click();await tick();await tick();
     check(calls.some(c=>c.action==='forget-transfer'&&c.payload.transferId==='2'.repeat(32)&&c.payload.role==='receive'),'remove-action-lost');
     check($('resumable-list').children.length===2,'history-did-not-refresh');
-    const allowed=new Set(['config','list-resumable','list-completed','list-contacts','account-presence','account-incoming','account-requests','open-received-folder','forget-transfer']);
+    const allowed=new Set(['qr-history','config','list-resumable','list-completed','list-contacts','account-presence','account-incoming','account-requests','open-received-folder','forget-transfer']);
     check(calls.every(c=>allowed.has(c.action)),'unexpected-native-operation');
     emit({passed:issues.length===0});
   }catch(error){issues.push('fixture-exception:'+error.message);emit({passed:false});}

@@ -168,7 +168,7 @@ test('system edges use the validated foreground preview with no script color bri
   assert.doesNotMatch(engine('PageEdgeColors.kt'), /\b(?:PixelCopy|capturePixels|WebExtension|postDelayed|Timer)\b/);
   assert.match(screen, /val pageShown = pageExposed && !c\.fullScreen && !s\.privateMode/);
   assert.match(screen, /background\(topColor\)\s*\.testTag\("page_top_surface"\)/);
-  assert.match(screen,/val controlsColor = background\s*\n/);
+  assert.match(screen,/val controlsColor = topColor\s*\n/);
   assert.doesNotMatch(screen,/Color\(it\.bottom\)/);
   assert.match(screen,/topColor\.prefersDarkInk\(\) to controlsColor\.prefersDarkInk\(\)/);
   for (const tag of ['page_bottom_surface', 'page_controls_surface']) {

@@ -95,9 +95,8 @@ class HomeSimplify64NativeTest {
         val insets = onMain { ViewCompat.getRootWindowInsets(activity.window.decorView) } ?: return false
         val bottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
         val cutouts = insets.displayCutout?.boundingRects.orEmpty()
-        val topColor = Color.parseColor(expected.first)
-        val themeBottom = if (name == "page-light") "#f5f5f7" else "#25272c"
-        val bottomColor = Color.parseColor(themeBottom)
+        val topColor = Color.parseColor(if (name == "page-light") "#f4f6f8" else "#171d29")
+        val bottomColor = topColor
         val icons = onMain {
             val bars = WindowCompat.getInsetsController(activity.window, activity.window.decorView)
             bars.isAppearanceLightStatusBars to bars.isAppearanceLightNavigationBars
