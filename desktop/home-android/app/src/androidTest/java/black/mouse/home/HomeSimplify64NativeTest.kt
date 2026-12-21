@@ -91,17 +91,18 @@ class HomeSimplify64NativeTest {
     /** Inspect the browser outside Gecko, in the same screenshot as the site.
      * Sample near the page side of each system bar, excluding hardware cutouts.
      * A majority of matches tolerates individual system glyphs. */
-    private fun browserEdgesMatch(name: String, bitmap: Bitmap, bounds: Rect, expected: Pair<String, String>): Boolean {
+    private fun browserEdgesMatch(name: String, bitmap: Bitmap, bounds: Rect): Boolean {
         val insets = onMain { ViewCompat.getRootWindowInsets(activity.window.decorView) } ?: return false
         val bottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
         val cutouts = insets.displayCutout?.boundingRects.orEmpty()
-        val topColor = Color.parseColor(if (name == "page-light") "#f4f6f8" else "#171d29")
+        val fill = if (name == "page-light") "#f4f6f8" else "#171d29"
+        val topColor = Color.parseColor(fill)
         val bottomColor = topColor
         val icons = onMain {
             val bars = WindowCompat.getInsetsController(activity.window, activity.window.decorView)
             bars.isAppearanceLightStatusBars to bars.isAppearanceLightNavigationBars
         }
-        val evidence = JSONObject().put("expectedTop", expected.first).put("expectedBottom", themeBottom)
+        val evidence = JSONObject().put("expectedTop", fill).put("expectedBottom", fill)
             .put("darkStatusIcons", icons.first).put("darkNavigationIcons", icons.second)
         browserEdges.put(name, evidence)
         fun band(label: String, y: Int, background: Int): Boolean {
@@ -151,7 +152,7 @@ class HomeSimplify64NativeTest {
                         var matched = bounds.left >= 0 && bounds.top >= 0 &&
                             bounds.right <= bitmap.width && bounds.bottom <= bitmap.height && bounds.height() > 24
                         if (matched) {
-                            matched = browserEdgesMatch(name, bitmap, bounds, expected)
+                            matched = browserEdgesMatch(name, bitmap, bounds)
                             listOf(bounds.top + 6 to Color.parseColor(expected.first),
                                 bounds.bottom - 7 to Color.parseColor(expected.second)).forEach { (y, color) ->
                                 listOf(bounds.left + bounds.width() / 4, bounds.left + bounds.width() * 3 / 4).forEach { x ->
