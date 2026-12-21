@@ -96,12 +96,13 @@ class HomeSimplify64NativeTest {
         val bottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
         val cutouts = insets.displayCutout?.boundingRects.orEmpty()
         val topColor = Color.parseColor(expected.first)
-        val bottomColor = Color.parseColor(expected.second)
+        val themeBottom = if (name == "page-light") "#f5f5f7" else "#25272c"
+        val bottomColor = Color.parseColor(themeBottom)
         val icons = onMain {
             val bars = WindowCompat.getInsetsController(activity.window, activity.window.decorView)
             bars.isAppearanceLightStatusBars to bars.isAppearanceLightNavigationBars
         }
-        val evidence = JSONObject().put("expectedTop", expected.first).put("expectedBottom", expected.second)
+        val evidence = JSONObject().put("expectedTop", expected.first).put("expectedBottom", themeBottom)
             .put("darkStatusIcons", icons.first).put("darkNavigationIcons", icons.second)
         browserEdges.put(name, evidence)
         fun band(label: String, y: Int, background: Int): Boolean {
@@ -380,8 +381,8 @@ class HomeSimplify64NativeTest {
                     plain.optString("bottom") == "#cedbea"
             }
 
-            await("A light page inside dark Mouse must still get dark system icons") {
-                onMain { activity.pageBarIcons == (true to true) }
+            await("Light website in dark Mouse needs dark status icons and light navigation icons") {
+                onMain { activity.pageBarIcons == (true to false) }
             }
 
             // The other page opts in using only prefers-color-scheme.
