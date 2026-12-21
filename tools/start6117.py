@@ -243,6 +243,12 @@ with isolated_profile() as root:
                                 print('EDITOR128_MODEL',grid.evaluate("[editor.state.doc.textContent,inputLog.slice(-2)]"))
                                 assert grid.evaluate("editor.state.doc.textContent.replaceAll(String.fromCharCode(160),' ')==='привет мир - не меняет который раз ' && inputLog.at(-1)[1]")
                                 print('GRID127_APPLY_PASS')
+                                # Start the three first-click cases in a freshly loaded editor.
+                                # CDP typing can address a guest even after native focus moves.
+                                grid.reload(wait_until='load')
+                                grid.wait_for_timeout(850)
+                                grid.locator('p').first.click(timeout=5000)
+                                grid.evaluate("window.focusLog=[];for(const e of ['blur','focus'])window.addEventListener(e,()=>focusLog.push([e,performance.now()]))")
                                 for tail in [' ', '', '  ']:
                                     grid.keyboard.press('Meta+a')
                                     grid.keyboard.press('Backspace')
@@ -250,7 +256,10 @@ with isolated_profile() as root:
                                     assert grid.evaluate("document.hasFocus() && document.activeElement===editor.dom"), 'Editor lost focus before typing'
                                     grid.keyboard.type('rjhjxt z yt gjybvf.',delay=70)
                                     tip=grid.locator('aside[data-mouse-layout-preview]')
-                                    tip.wait_for(state='visible',timeout=5000)
+                                    try: tip.wait_for(state='visible',timeout=5000)
+                                    except Exception:
+                                        print('MAC138 diagnostic',grid.evaluate("[document.hasFocus(),document.activeElement===editor.dom,editor.state.doc.textContent,focusLog]"),page.evaluate('events125.slice(-3)'))
+                                        raise
                                     grid.evaluate('''()=>{window.tip138=document.querySelector('aside[data-mouse-layout-preview]');window.lost138=false;window.mo138=new MutationObserver(rs=>{for(const r of rs)if([...r.removedNodes].includes(tip138))window.lost138=true});mo138.observe(document.documentElement,{childList:true})}''')
                                     if tail: grid.keyboard.type(tail,delay=120)
                                     grid.wait_for_timeout(650)
