@@ -75,7 +75,7 @@ with sync_playwright() as pw:
    receive.click('#approve-receiver')
    receive.wait_for_selector('#connection-panel.complete')
    assert receive.evaluate('window.received')=='Mouse test'
-   print('FLASH146_QR_PASS',reverse)
+   print('FLASH_SIMPLE_QR_PASS',reverse)
   except Exception:
    for page in pages:
     print(page.evaluate("()=>[window.pc?.connectionState,window.pc?.iceConnectionState,window.pc?.signalingState]"),[len(q) for q in queues])
