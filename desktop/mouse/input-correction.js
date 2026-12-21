@@ -15,7 +15,7 @@ function createMouseInputCorrectionTools(){
   en:new Set(('a about after again all also am an and any are as at back be because been before better between both browser but by can change check click code color come consent control could day did different do does doing done down each easy end english even every example file find first for form from get give go good got great had has have he hello help her here him his home how i if in input into is it its just keep keyboard know language last layout left let like link list little local long look made make many may me mean message might more most move much my name need never new next no normal not now of off ok old on once one only open or other our out over own page part people please point quick really right russian said same save say screen search second see select send set she should show site so some something state still stop such system take test text than that the their them then there these they thing think this those through time to today too try two type typed under until up use used user using value very want was way we well were what when where which while who why will window with word work world would write wrong yes yet you your').split(/\s+/)),
   ru:new Set(('а без более больше браузер будет будем будете будут будь быть в вам вами вас ваш ваша ваши ваше ввести ввода ввод время все всего всех вся вы где да даже два две день для до добрый его если есть ещё ее её же за зачем здесь здравствуйте знать и из или имя им их как какой какая какие когда конечно кто куда ладно ли лишь лучше любой люди меня мир мне много можно мой моя мы на надо назад нам нас наш наша наши не него нет них но новая новые новый нужно ну о об один одна окно он она они оно опять от очень первый перед по под пожалуйста пока полное полный после потом потому почему привет при пример примера примере примеры просто пусть раз работы работать работает раскладка раскладки раскладке русский русского с сам самый сейчас себе сегодня свой сделать слово слова снова со сообщение сообщения спасибо строка строку там такая такие такой также так теперь тебе тебя текст текста тексте тексты текстом текста то того тоже только том тот три тут ты у уже узнать управления хорошо хочу чем через что чтобы эта эти это этого этой этот я язык языка языки явный верной верный неверной неверный демонстрация демонстрации пользователь пользователя пользователю пользователей проверка проверки проверить приветствие попробуйте правка исправить исправление интерфейс интерфейса настройки настройка кнопку кнопка нажатие открыть закрыть сохранить страница страницы светлая светлый тёмная тёмный темная темный температура темы тему тема').split(/\s+/))
  };
- for(const word of 'самом деле понял поняла когда уже напиши сделай смотри сейчас сегодня нужно надо хочу хотел просто почему написал пишу клавиатуре опять помоги работает раскладка раскладку переключить включить включи отключи исправь давай бро жду проверь отправь покажи где открыто открой сколько стоит машину приветствую пожалуйста приветик здравствуй завтра хорошо'.split(' '))words.ru.add(word);
+ for(const word of 'короче понимаю самом деле понял поняла когда уже напиши сделай смотри сейчас сегодня нужно надо хочу хотел просто почему написал пишу клавиатуре опять помоги работает раскладка раскладку переключить включить включи отключи исправь давай бро жду проверь отправь покажи где открыто открой сколько стоит машину приветствую пожалуйста приветик здравствуй завтра хорошо'.split(' '))words.ru.add(word);
  for(const word of 'это что за по к тому же свит свитч работает работать ещё предлагает перевод переключатель подсказка почему середине хочу могу всё текст меня раскладка кнопка опять снова'.split(' '))words.ru.add(word);
  for(const word of 'вот какая началась чате любом исчезает применить форма тест пишу тебе бро огонь появляется авто исправление автоисправление мигает позади видно вижу работает переключатель подсказка раскладка исправить текст переводить копируется вставляется'.split(' '))words.ru.add(word);
  const letters={en:/[a-z]+/g,ru:/[а-яё]+/g};
@@ -312,35 +312,49 @@ function createMouseInputCorrectionTools(){
    if(!valid(item)||anchored&&!anchorFor(item.target)){clear();return{ok:false,reason:'stale'};}
    clear();applying=true;
    try{
-    const {target,snapshot,start,end,proposal}=item;
-    const before=eventInput('beforeinput',proposal.replacement,true);
+    const {target,snapshot,start,proposal}=item;
+    // Preserve the editor's own trailing spaces, including Blink's final NBSP.
+    const tail=anchored&&snapshot.kind==='editable'?(proposal.original.match(/[ \u00a0]+$/)?.[0].length||0):0;
+    const end=item.end-tail,insert=proposal.replacement.slice(0,proposal.replacement.length-tail);
+    const before=eventInput('beforeinput',insert,true);
     if(!target.dispatchEvent(before)){return{ok:false,reason:'cancelled'};}
     // Site handlers may cancel or change the editor during beforeinput. Their
     // newer text/focus/selection wins; no fallback is allowed over those edits.
     if(!valid(item))return{ok:false,reason:'stale'};
-    const expected=snapshot.text.slice(0,start)+proposal.replacement+snapshot.text.slice(end);
+    const expected=snapshot.text.slice(0,start)+insert+snapshot.text.slice(end);
     select(target,snapshot,start,end);
     let inputSeen=false,commandResult=false;const commandBefore=[];
     const input=()=>{inputSeen=true;},observeBefore=event=>{commandBefore.push(event);};
     target.addEventListener('input',input,true);target.addEventListener('beforeinput',observeBefore,true);
-    try{if(typeof doc.execCommand==='function')commandResult=doc.execCommand('insertText',false,proposal.replacement)===true;}catch{/* Some plain controls do not implement the editing command. */}
+    try{if(typeof doc.execCommand==='function')commandResult=doc.execCommand('insertText',false,insert)===true;}catch{/* Some plain controls do not implement the editing command. */}
     finally{target.removeEventListener('input',input,true);target.removeEventListener('beforeinput',observeBefore,true);}
     if(commandBefore.some(event=>event.defaultPrevented)){restore(item);return{ok:false,reason:'cancelled'};}
     let edited=editedSnapshot(target,snapshot,expected,true),undoPreserved=commandResult&&!!edited;
     if(!edited){
      const selected=read(target);
      if(target.isConnected===false||currentElement()!==target||!selected||selected.text!==snapshot.text||selected.start!==start||selected.end!==end||snapshot.kind==='editable'&&selected.segment!==snapshot.segment||!unchangedTree(target,snapshot)){return{ok:false,reason:'editor-changed'};}
-     if(snapshot.kind==='control')target.setRangeText(proposal.replacement,start,end,'end');
-     else snapshot.segment.replaceData(start,end-start,proposal.replacement);
+     if(snapshot.kind==='control')target.setRangeText(insert,start,end,'end');
+     else snapshot.segment.replaceData(start,end-start,insert);
      edited=editedSnapshot(target,snapshot,expected,false);undoPreserved=false;
     }
     if(!edited){restore(item);return{ok:false,reason:'editor-changed'};}
     if(target.isConnected===false||currentElement()!==target||win.document!==doc||!eligible(target))return{ok:false,reason:'editor-changed'};
-    if(!inputSeen)select(target,edited,start+proposal.replacement.length,start+proposal.replacement.length);
-    if(!inputSeen)target.dispatchEvent(eventInput('input',proposal.replacement,false));
+    if(tail||!inputSeen)select(target,edited,start+insert.length+tail,start+insert.length+tail);
+    if(!inputSeen)target.dispatchEvent(eventInput('input',insert,false));
     return{ok:true,from:proposal.from,to:proposal.to,undoPreserved};
    }catch{try{restore(item);}catch{}return{ok:false,reason:'unsupported-editor'};}
    finally{applying=false;}
+  }
+  // Only a trusted in-page gesture can request a new ticket. Never revive
+  // an old ticket or transfer a press to a different field or a changed range.
+  function prepareChoice(id){
+   const item=pending;
+   if(!anchored||!item||item.token!==id||!liveTarget(item.target)||queued)return null;
+   if(valid(item))return id;
+   const fresh=read(item.target);
+   if(!reconciled(item,fresh))return null;
+   cancelFrame(inputFrame);inputFrame=null;
+   return offer(item.target,fresh,item.start,item.end,item.proposal)?pending.token:null;
   }
   function dismiss(){if(!pending)return;if(anchored)dismissed.set(pending.target,pending.proposal.original.trim().replace(/\s+/g,' '));else dismissed.add(pending.target);}
   function reject(id){if(!pending||pending.token!==id)return{ok:false,reason:'stale'};dismiss();clear();return{ok:true};}
@@ -391,7 +405,7 @@ function createMouseInputCorrectionTools(){
   on(win,'beforeunload',()=>{active=false;clear();});
   if(anchored){on(doc,'scroll',refreshGeometry);on(win,'resize',refreshGeometry);if(win.visualViewport){on(win.visualViewport,'resize',refreshGeometry);on(win.visualViewport,'scroll',refreshGeometry);}}
   const invalidate=()=>{inputRevision++;cancelFrame(inputFrame);inputFrame=null;clear();};
-  return{accept,reject,refreshGeometry,invalidate,cancel(id){if(!pending||pending.token!==id)return{ok:false,reason:'stale'};invalidate();return{ok:true};},dispose(){if(disposed)return;disposed=true;invalidate();for(const off of listeners)off();}};
+  return{accept,reject,prepareChoice,refreshGeometry,invalidate,cancel(id){if(!pending||pending.token!==id)return{ok:false,reason:'stale'};invalidate();return{ok:true};},dispose(){if(disposed)return;disposed=true;invalidate();for(const off of listeners)off();}};
  }
  return{MAX_PHRASE,convert,detect,listen};
 }

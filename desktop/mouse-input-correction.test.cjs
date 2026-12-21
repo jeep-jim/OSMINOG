@@ -600,3 +600,27 @@ test('Mac ProseMirror focus class round trip during Apply keeps the exact field 
  assert.equal(f.controller.accept(proposal.token).ok,true);
  assert.equal(p.textContent.trim(),'я не понимаю почему не работает,');
 });
+
+test('Mac first Apply keeps native trailing spaces and caret in the chat paragraph',()=>{
+ for(const suffix of ['', ' ', '\u00a0', ' \u00a0']){
+  const text='rjhjxt z yt gjybvf.'+suffix;
+  const f=fixture({anchored:true,replaceEditedNode:true}),host=f.editable(''),p=f.paragraph(text);
+  f.append(host,p);f.typeSegment(host,p.childNodes[0]);f.frame();
+  const offer=f.notices.at(-1);
+  assert.equal(offer.replacement,'короче я не понимаю'+suffix);
+  assert.ok(f.controller.accept(f.controller.prepareChoice(offer.token)).ok);
+  assert.equal(p.textContent,'короче я не понимаю'+suffix);
+  assert.equal(f.selection.anchorOffset,p.textContent.length);assert.equal(f.commands,1);
+  f.undo();assert.equal(p.textContent,text);
+ }
+});
+test('Mac click during equivalent redraw binds once to the new node and never to edited text',()=>{
+ for(const changed of [false,true]){
+  const {f,current,first}=anchoredParagraph();
+  replaceCurrentText(f,current,changed?'ghbdtn v':'ghbdtn');
+  const token=f.controller.prepareChoice(first.token);
+  if(changed){assert.equal(token,null);assert.equal(f.commands,0);continue}
+  assert.ok(token&&token!==first.token);assert.equal(f.controller.accept(first.token).ok,false);
+  assert.equal(f.controller.accept(token).ok,true);assert.equal(current.textContent,'привет');assert.equal(f.commands,1);
+ }
+});
