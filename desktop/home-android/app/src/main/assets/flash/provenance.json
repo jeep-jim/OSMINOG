@@ -29,7 +29,9 @@
   "files": {
     "flash.js": {
       "source": "desktop/mouse/flash/flash.js",
-      "sha256": "becff44c093f24c91a28c0f27ac932943808541e079bbd32248dcdc24935fd88"
+      "sha256": "1bf125b67901c8ae6d79585740631b331d227a012e5a066d3b1ad67fc95a4b0e",
+      "packagedSha256": "becff44c093f24c91a28c0f27ac932943808541e079bbd32248dcdc24935fd88",
+      "adaptation": "Native file bridge, packaged resource paths and Android presentation labels"
     },
     "transfer.js": {
       "source": "desktop/mouse/flash/transfer.js",

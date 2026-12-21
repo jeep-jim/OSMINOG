@@ -63,31 +63,39 @@
     if(width)c.style.width=(qrCells*Math.max(1,Math.floor(Math.min(440,width)/qrCells)))+'px';
   }
   new ResizeObserver(fitCode).observe($('id-code-out'));
-  let renderTicket=0;
-  async function showCode(text){
-    const ticket=++renderTicket;
+  function showCode(text){
     const canvas=$('qr-image'),hint=$('qr-hint');
     canvas.width=0;canvas.hidden=true;
     if(!text)return;
     try{
-      const {bits,width:n}=await call('qr-grid',{text:compactCode(text)});
-      if(ticket!==renderTicket)return;
-      const k=8;
+      const qr=qrcode(0,'M');qr.addData(compactCode(text));qr.make();
+      const n=qr.getModuleCount(),k=8;
       canvas.width=canvas.height=(n+8)*k;
       const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);
       ctx.fillStyle='black';
-      for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(bits[i*n+j]==='1')ctx.fillRect((j+4)*k,(i+4)*k,k,k);
+      for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(qr.isDark(i,j))ctx.fillRect((j+4)*k,(i+4)*k,k,k);
       canvas.hidden=false;qrCells=n+8;fitCode();
       hint.textContent=(text.startsWith(reversePrefix)?'Покажите отправителю. ':'Покажите получателю. ')+'Действует до '+new Date(session.invite.expiresAt).toLocaleTimeString('ru-RU')+'. Оставьте Флэш открытым.';
-    }catch{if(ticket!==renderTicket)return;hint.textContent='Не удалось создать QR. Скопируйте приглашение.'}
+    }catch{hint.textContent='Не удалось создать QR. Скопируйте приглашение.'}
   }
-  async function scan(){
-    $('id-code-input').value='';
-    const {text}=await call('qr-photo');
+  async function scan(file){
+    const input=$('id-code-input');input.value='';
+    if(!file||!file.type.startsWith('image/')||file.size>32*1024*1024)throw Error('Выберите фото до 32 МБ.');
+    const bitmap=await createImageBitmap(file);
     try{
-      const value=expandCode(text);parseCode(value);
-      $('id-code-input').value=value;$('qr-manual').open=false;
-    }catch{throw Error('Нужен действующий QR-код Флэш. Попросите новый код.')}
+      const c=document.createElement('canvas'),scale=Math.min(1,2400/Math.max(bitmap.width,bitmap.height));
+      c.width=Math.max(1,Math.round(bitmap.width*scale));c.height=Math.max(1,Math.round(bitmap.height*scale));
+      const ctx=c.getContext('2d');ctx.drawImage(bitmap,0,0,c.width,c.height);
+      let result=jsQR(ctx.getImageData(0,0,c.width,c.height).data,c.width,c.height);
+      if(!result&&Math.max(c.width,c.height)<1000){
+        c.width*=2;c.height*=2;ctx.imageSmoothingEnabled=false;
+        ctx.drawImage(bitmap,0,0,c.width,c.height);
+        result=jsQR(ctx.getImageData(0,0,c.width,c.height).data,c.width,c.height);
+      }
+      if(!result)throw Error('QR не найден. Обрежьте фото вокруг кода и повторите.');
+      try{result.data=expandCode(result.data);parseCode(result.data)}catch{throw Error('Нужен действующий QR-код Флэш. Попросите новый код.')}
+      input.value=result.data;$('qr-manual').open=false;
+    }finally{bitmap.close()}
   }
   function controls(){
     const running=!!active(),available=!!config?.broker,pending=connectionUI?.hasPending()===true,startingBlocked=busy||running||pending;
@@ -571,7 +579,13 @@
       onError:error=>{$('account-service-status').textContent=/ID_REQUESTS_CODE_ONLY/.test(String(error?.message))?'Подключение по ID временно ограничено. Используйте код приглашения.':'Запросы по Mouse ID временно недоступны. Подключение по коду доступно.';}
     });
     $('qr-mode').onclick=()=>setMode('qr');
-    $('qr-photo').onclick=()=>run(scan);
+    $('qr-photo').onclick=()=>$('qr-file').click();
+    $('qr-file').onchange=()=>{const file=$('qr-file').files[0];$('qr-file').value='';if(file&&!$('qr-photo').disabled)run(()=>scan(file))};
+    document.addEventListener('paste',e=>{
+      if(mode!=='qr'||$('qr-photo').disabled)return;
+      const file=Array.from(e.clipboardData?.files||[]).find(f=>f.type.startsWith('image/'));
+      if(file){e.preventDefault();run(()=>scan(file))}
+    });
     $('qr-request').onclick=()=>run(async()=>{
       await resetSession();await releaseSource();const current=session=new FlashSession('host');current.reverse=true;
       try{await current.startHost()}catch(e){await current.stop();throw e}
