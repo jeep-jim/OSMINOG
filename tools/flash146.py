@@ -57,6 +57,8 @@ with sync_playwright() as pw:
    a,c=pages
    a.click('#qr-request' if reverse else '#id-code-create')
    a.wait_for_selector('#qr-image')
+   a.wait_for_timeout(300)
+   print('QR_SIZE',a.locator('#qr-image').bounding_box())
    img=a.locator('#qr-image').screenshot()
    c.set_input_files('#qr-file',dict(name='code.png',mimeType='image/png',buffer=img))
    c.click('#id-code-join')

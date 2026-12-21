@@ -42,18 +42,39 @@
     if(C.normalizeBrokerURL(parsed.broker)!==C.normalizeBrokerURL(config.broker))throw Error('Другой сервис приглашений.');
     return {reverse,invite};
   }
+  // Keep the QR small enough for narrow panels. Revalidate all fields after decoding.
+  function compactCode(text){
+    const {reverse,invite}=parseCode(text);
+    const v=C.parseInvite(invite);
+    return ['Mouse1',reverse?'R':'S',v.broker,v.roomId,v.joinToken,v.expiresAt,v.secret,v.attemptId].join('|');
+  }
+  function expandCode(text){
+    if(!text.startsWith('Mouse1|'))return text;
+    const parts=text.split('|');
+    const [,dir,broker,roomId,joinToken,expiresAt,secret,attemptId]=parts;
+    if(parts.length!==8||!['R','S'].includes(dir)||broker!==C.normalizeBrokerURL(config.broker))throw Error('Некорректный QR');
+    const invite=C.createInvite({broker,roomId,joinToken,expiresAt:Number(expiresAt),secret,attemptId});
+    return dir==='R'?invite.text.replace(normalPrefix,reversePrefix):invite.text;
+  }
+  let qrCells=0;
+  function fitCode(){
+    if(!qrCells)return;
+    const c=$('qr-image'),width=c.parentElement.clientWidth;
+    if(width)c.style.width=(qrCells*Math.max(1,Math.floor(Math.min(440,width)/qrCells)))+'px';
+  }
+  new ResizeObserver(fitCode).observe($('id-code-out'));
   function showCode(text){
     const canvas=$('qr-image'),hint=$('qr-hint');
     canvas.width=0;canvas.hidden=true;
     if(!text)return;
     try{
-      const qr=qrcode(0,'M');qr.addData(text);qr.make();
+      const qr=qrcode(0,'M');qr.addData(compactCode(text));qr.make();
       const n=qr.getModuleCount(),k=8;
       canvas.width=canvas.height=(n+8)*k;
       const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);
       ctx.fillStyle='black';
       for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(qr.isDark(i,j))ctx.fillRect((j+4)*k,(i+4)*k,k,k);
-      canvas.hidden=false;
+      canvas.hidden=false;qrCells=n+8;fitCode();
       hint.textContent=(text.startsWith(reversePrefix)?'Покажите отправителю. ':'Покажите получателю. ')+'Действует до '+new Date(session.invite.expiresAt).toLocaleTimeString('ru-RU')+'. Оставьте Флэш открытым.';
     }catch{hint.textContent='Не удалось создать QR. Скопируйте приглашение.'}
   }
@@ -65,9 +86,14 @@
       const c=document.createElement('canvas'),scale=Math.min(1,2400/Math.max(bitmap.width,bitmap.height));
       c.width=Math.max(1,Math.round(bitmap.width*scale));c.height=Math.max(1,Math.round(bitmap.height*scale));
       const ctx=c.getContext('2d');ctx.drawImage(bitmap,0,0,c.width,c.height);
-      const result=jsQR(ctx.getImageData(0,0,c.width,c.height).data,c.width,c.height);
+      let result=jsQR(ctx.getImageData(0,0,c.width,c.height).data,c.width,c.height);
+      if(!result&&Math.max(c.width,c.height)<1000){
+        c.width*=2;c.height*=2;ctx.imageSmoothingEnabled=false;
+        ctx.drawImage(bitmap,0,0,c.width,c.height);
+        result=jsQR(ctx.getImageData(0,0,c.width,c.height).data,c.width,c.height);
+      }
       if(!result)throw Error('QR не найден. Обрежьте фото вокруг кода и повторите.');
-      try{parseCode(result.data)}catch{throw Error('Нужен действующий QR-код Флэш. Попросите новый код.')}
+      try{result.data=expandCode(result.data);parseCode(result.data)}catch{throw Error('Нужен действующий QR-код Флэш. Попросите новый код.')}
       input.value=result.data;$('qr-manual').open=false;
     }finally{bitmap.close()}
   }
