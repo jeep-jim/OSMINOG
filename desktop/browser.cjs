@@ -12,6 +12,18 @@ function address(value){
 const {readPage,providerFor}=require('./page-context.cjs');
 const {proxyConfig}=require('./network.cjs');
 const path=require('node:path');
+// Only the native window-open callback can supply this symbol.
+const REF=Symbol('popup-referrer');
+function popupOptions(referrer,target){
+ if(!referrer?.url||!referrer.policy||referrer.policy==='no-referrer')return {};
+ try{
+  const from=new URL(referrer.url),to=new URL(target);
+  if(from.protocol!=='https:'||to.protocol!=='https:'||from.username||from.password)return {};
+  if(from.origin!==to.origin&&referrer.policy==='same-origin')return {};
+  from.hash='';
+  return {[REF]:{url:from.origin===to.origin?from.href:from.origin+'/',policy:referrer.policy}};
+ }catch{return {}}
+}
 const OPEN_MANAGED_EXTENSION=Symbol('open-managed-extension');
 function siteOrigin(value){try{const url=new URL(value);return ['http:','https:'].includes(url.protocol)&&!url.username&&!url.password?url.origin:'';}catch{return '';}}
 function siteColorState(t){
@@ -108,7 +120,7 @@ class BrowserWorkspace{
   this.pageStateTimer.unref?.();
  }
  state(){return{activeProvider:this.ai?.id||'',sessions:[...this.providers.values()].filter(t=>t.project===this.project&&!t.ephemeral).map(t=>({id:t.id,title:t.title,favicon:t.favicon||'',url:t.view.webContents.getURL()||t.url,loading:t.loading,session:true,provider:t.provider,error:t.error||'',back:t.view.webContents.navigationHistory.canGoBack(),forward:t.view.webContents.navigationHistory.canGoForward(),contextEnabled:!!t.contextOrigin&&t.contextOrigin===new URL(t.view.webContents.getURL()||t.url).origin})),project:this.project,tabs:[...this.tabs.values()].filter(t=>t.project===this.project).map(t=>({id:t.id,contextEnabled:!!t.contextOrigin&&t.contextOrigin===new URL(t.view.webContents.getURL()||t.url).origin,lane:t.lane||'main',...(t.previewOf?{previewOf:t.previewOf}:{}),url:t.view.webContents.getURL()||t.url,title:t.title||t.url,favicon:t.favicon||'',...siteColorState(t),...this.mouseTranslation?.snapshot(t),...(this.mouseRoundedPanes?{audible:t.view.webContents.isCurrentlyAudible?.()===true,muted:t.view.webContents.isAudioMuted?.()===true}:{}),loading:t.loading,error:t.error||'',back:t.view.webContents.navigationHistory.canGoBack(),forward:t.view.webContents.navigationHistory.canGoForward()})),provider:this.provider,contextScope:this.contextScope,contextRevision:this.contextRevision||0}}
- make(url,project,ai=false,{background=false,lane,previewOf='',[OPEN_MANAGED_EXTENSION]:managedExtension}={}){
+ make(url,project,ai=false,{background=false,lane,previewOf='',[REF]:httpReferrer,[OPEN_MANAGED_EXTENSION]:managedExtension}={}){
   const view=new WebContentsView({webPreferences:{session:this.session,additionalArguments:this.privateMode?['--mouse-private-page']:[],backgroundThrottling:!background,sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true,allowRunningInsecureContent:false,webviewTag:false,...(this.mouseHtmlFullscreen?{disableHtmlFullscreenWindowResize:true}:{}),...(managedExtension?{}:{preload:path.join(__dirname,'page-pointer-preload.cjs')})}}),wc=view.webContents;
   const t={id:randomUUID(),project,url,title:url,view,loading:true,error:'',visible:false,siteColorEpoch:0,siteColorPending:true,siteColorDocument:'',siteThemeColor:'',siteFaviconOrigin:'',...(managedExtension?{managedExtension}:{}),...(lane==='side'?{lane:'side'}:{}),...(previewOf?{previewOf}:{})};
   if(!managedExtension)wc.on('did-frame-finish-load',(_event,main,pid,rid)=>{
@@ -120,7 +132,7 @@ class BrowserWorkspace{
   const colorOwner=()=>!this.disposed&&!wc.isDestroyed()&&this.tabs.get(t.id)===t;
   const colorDocument=()=>colorOwner()&&!t.siteColorPending&&!!siteOrigin(t.siteColorDocument)&&siteOrigin(wc.getURL())===siteOrigin(t.siteColorDocument);
   view.setBorderRadius?.(0);view.setBounds({x:0,y:0,width:1000,height:800});view.setVisible(false);this.win.contentView.addChildView(view);
-  wc.setWindowOpenHandler(({url:next})=>{if(managedExtension)return{action:'deny'};try{if(t.project===this.project){const url=address(next);if(this.mouseOpenFrom&&require('./mouse-page-interactions.cjs').createPageInteractionTools().sameSite(url,wc.getURL()||t.url)){void wc.loadURL(url).catch(error=>{if(!wc.isDestroyed()){t.error=error.message;this.pageStateChanged(t);}});}else if(this.mouseOpenFrom)this.mouseOpenFrom(t,url);else this.open({url,lane:t.provider?'side':t.lane});}}catch{}return{action:'deny'}});
+  wc.setWindowOpenHandler(({url:next,referrer})=>{if(managedExtension)return{action:'deny'};try{if(t.project===this.project){const url=address(next),opts=popupOptions(referrer,url);if(this.mouseOpenFrom&&require('./mouse-page-interactions.cjs').createPageInteractionTools().sameSite(url,wc.getURL()||t.url)){void wc.loadURL(url,opts[REF]?{httpReferrer:opts[REF]}:{}).catch(error=>{if(!wc.isDestroyed()){t.error=error.message;this.pageStateChanged(t);}});}else if(this.mouseOpenFrom)this.mouseOpenFrom(t,url,opts);else this.open({...opts,url,lane:t.provider?'side':t.lane});}}catch{}return{action:'deny'}});
   wc.on('will-navigate',(e,next)=>{if(managedExtension){e.preventDefault();return;}try{const url=address(next);if(t.project===this.project&&this.mousePreviewNavigation?.(t,url)){e.preventDefault();this.mouseOpenFrom(t,url);}}catch{e.preventDefault()}});
   wc.on('did-start-navigation',(_e,_url,inPlace,isMainFrame)=>{if(isMainFrame){t.navigationEpoch=(t.navigationEpoch||0)+1;if(!inPlace){t.siteColorEpoch++;t.siteColorPending=true;t.siteColorDocument='';t.siteThemeColor='';if(colorOwner())this.pageStateChanged(t);}if(this.pointerTarget?.id===t.id)this.pointerTarget=null}});
   wc.on('will-redirect',(e,next)=>{if(managedExtension){e.preventDefault();return;}try{address(next)}catch{e.preventDefault()}});
@@ -147,7 +159,7 @@ class BrowserWorkspace{
   this.mouseHtmlFullscreen?.track(this,t);
   this.mouseTrackPage?.(wc,t);
   if(!managedExtension&&!ai)this.mouseTranslation?.attach(t);
-  wc.loadURL(url).catch(e=>{t.error=e.message;this.pageStateChanged(t)});return t;
+  wc.loadURL(url,httpReferrer?{httpReferrer}:{}).catch(e=>{t.error=e.message;this.pageStateChanged(t)});return t;
  }
  get(id){const t=this.tabs.get(id)||[...this.providers.values()].find(t=>t.id===id);if(!t||t.project!==this.project)throw Error('Окно не принадлежит открытому проекту');if(t.view?.webContents?.isDestroyed?.()){this.mouseSafety?.forget(t);throw Error('Окно уже закрыто');}return t}
  selectProvider(provider,thread='main',{background=false}={}){
@@ -159,7 +171,7 @@ class BrowserWorkspace{
   this.ai=this.providers.get(key);this.provider=provider;this.save();this.layout(this.panels);this.emit();return this.ai;
  }
  releaseService(thread){for(const [key,t] of this.providers)if(t.ephemeral&&t.thread===thread){this.providers.delete(key);this.destroy(t)}}
- open({url,lane,previewOf='',homeShell}){
+ open({url,lane,previewOf='',homeShell,[REF]:ref}){
   if(!this.project)throw Error('Сначала откройте проект');
   if(previewOf&&(!this.tabs.has(previewOf)||this.get(previewOf).lane!=='side'))throw Error('Чат предпросмотра уже закрыт');
   const next=address(url),check=homeShellGuard({homeShell},()=>this.mouseDesktops?.homeShell,'window:reopen');
@@ -170,7 +182,7 @@ class BrowserWorkspace{
    // immediately before make(), with no asynchronous work between them.
    if(this.mouseDesktops.homeShell.takeReopen?.(homeShell.ticket,next)!==true)throw Error('Закрытое окно изменилось или уже восстановлено');
   }
-  const t=this.make(next,this.project,false,{lane,previewOf});t.lane=lane==='side'?'side':'main';this.save();this.emit();return{id:t.id};
+  const t=this.make(next,this.project,false,{lane,previewOf,[REF]:ref});t.lane=lane==='side'?'side':'main';this.save();this.emit();return{id:t.id};
  }
  openManagedExtension({url,extensionId}){
   if(this.disposed||this.privateMode||!this.project||!/^[a-p]{32}$/.test(extensionId||'')||!this.session.extensions.getExtension(extensionId))throw Error('Расширение недоступно');
@@ -320,9 +332,3 @@ class BrowserWorkspace{
  dispose(){if(this.disposed)return;this.mouseDevTools?.dispose();this.disposed=true;this.mouseHtmlFullscreen?.detach(this);clearTimeout(this.pageStateTimer);this.pageStateTimer=null;this.mouseCornerMask?.([]);this.mouseCornerMask?.dispose?.();for(const t of [...this.tabs.values(),...this.providers.values()])if(!t.view.webContents.isDestroyed())t.view.webContents.close({waitForBeforeUnload:false});this.tabs.clear();this.providers.clear();this.layoutPages?.clear();this.ai=null}
 }
 module.exports={BrowserWorkspace,address,readPage};
-
-
-
-
-
-

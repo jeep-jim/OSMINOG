@@ -2,9 +2,10 @@
 const {call,onAction}=window.capture;
 const button=document.querySelector('#start'),pause=document.querySelector('#pause'),sound=document.querySelector('#sound'),msg=document.querySelector('p');
 
+let choose=false;
 let recorder,streams=[],ctx,timer,cancel=false,working=false;
 function stop(){
- cancel=true;
+ cancel=true;clearInterval(timer);
  if(recorder&&recorder.state!=='inactive'){button.disabled=true;recorder.stop()}
 }
 let since,elapsed,updateClock=()=>{};
@@ -14,8 +15,8 @@ pause.onclick=()=>{
  if(hold){recorder.pause();elapsed+=Date.now()-since}else{recorder.resume();since=Date.now()}
  pause.textContent=hold?'Продолжить':'Пауза';void call('pause',hold);updateClock()
 };
-onAction(a=>{if(a==='pause')pause.click();else if(a==='stop')stop();else{stop();alert('Маркер отключился. Запись остановлена.')}});
-sound.onchange=()=>{if(!working){button.textContent='Начать запись'}};
+onAction(a=>{if(a==='pause')pause.click();else if(a==='stop')stop();else{stop()}});
+sound.onchange=()=>{if(!working){choose=false;button.textContent='Начать запись'}};
 button.onclick=async()=>{
  if(working){stop();return}
  working=true;cancel=false;
@@ -30,7 +31,14 @@ button.onclick=async()=>{
    if(cancel)return;
    microphoneStep=false;
   }
-  opened=await call('begin',sys?'system':'direct');if(!opened)throw Error('Панель записи занята. Закройте её и откройте снова.');if(cancel)return;
+  opened=await call('begin',choose?{picker:true,system:sys}:sys?'system':'direct');
+  if(opened==='choose'){
+   opened=false;choose=true;
+   error='Список экранов недоступен. Можно выбрать экран в macOS или закрыть окно.';
+   return;
+  }
+  choose=false;
+  if(!opened)throw Error('Панель записи занята. Закройте её и откройте снова.');if(cancel)return;
   if(mic){
    microphoneStep=true;
    let input;
@@ -44,7 +52,7 @@ button.onclick=async()=>{
    microphoneStep=false;
   }
   if(cancel)return;
-  button.textContent='Запускаю запись…';
+  button.textContent=opened==='picker'?'Выберите экран в macOS':'Запускаю запись…';
   msg.textContent='Ожидаю экран…';
   let expired=false,deadline;
   const request=navigator.mediaDevices.getDisplayMedia({video:{cursor:'always',width:{ideal:3840},height:{ideal:2160},frameRate:{ideal:30,max:30}},audio:sys,systemAudio:sys?'include':'exclude'});
@@ -53,7 +61,7 @@ button.onclick=async()=>{
   try{
    desktop=await Promise.race([request,new Promise((_,reject)=>{deadline=setTimeout(()=>{
     expired=true;reject(Error('Экран не ответил вовремя.'))
-   },20000)})]);
+   },opened==='picker'?60000:20000)})]);
   }finally{clearTimeout(deadline)}
   streams.push(desktop);
   if(!desktop.getVideoTracks().length)throw Error('macOS не передала видео. Повторите захват экрана.');
@@ -115,7 +123,7 @@ button.onclick=async()=>{
   if(/Failed to get sources/i.test(error))error='Экран пока недоступен. Завершите системный запрос macOS и повторите запись.';
   if(error&&error.includes("Error invoking remote method"))error=error.split(': Error: ').at(-1);
   msg.textContent=error||(path?'Сохранено · '+path:'Запись отменена');
-  document.body.classList.remove('recording');working=false;button.disabled=sound.disabled=false;button.className='';button.textContent='Начать запись';
+  document.body.classList.remove('recording');working=false;button.disabled=sound.disabled=false;button.className='';button.textContent=choose?'Выбрать экран в macOS':'Начать запись';
  }
 };
 

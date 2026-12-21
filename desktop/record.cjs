@@ -37,7 +37,19 @@ exports.open=async (owner,download)=>{
  const w=panel=new BrowserWindow({width:360,height:194,useContentSize:true,resizable:false,maximizable:false,fullscreenable:false,show:false,alwaysOnTop:!mac,autoHideMenuBar:true,title:'Запись экрана',backgroundColor:'#192331',webPreferences:{partition,preload:path.join(__dirname,'record-pre.cjs'),backgroundThrottling:false,sandbox:true,contextIsolation:true,nodeIntegration:false}});
  w.recordOwner=owner;
  const state=value=>{if(owner.webContents&&!owner.isDestroyed()&&!owner.webContents.isDestroyed())owner.webContents.send('mouse:record-state',value)};
- const back=()=>{if(owner.webContents&&!owner.isDestroyed()&&!owner.isMinimized()&&owner.isVisible()){app.focus();owner.focus()}};
+ const back=()=>{if(owner.webContents&&!owner.isDestroyed()&&!owner.isMinimized()&&!app.isHidden?.()){
+  if(!owner.isVisible())owner.show();
+  owner.focus();
+ }};
+ let watchdog;
+ function arm(ms){
+  clearTimeout(watchdog);
+  if(mac&&owner.webContents)watchdog=setTimeout(()=>{
+   if(w.isDestroyed()||w.quitting)return;
+   w.destroy();back();
+   if(!owner.isDestroyed())owner.webContents.send('browser:error','Запись не отвечает и остановлена. Проверьте файл в Загрузках.');
+  },ms);
+ }
  const wc=w.webContents;
  const monitor=()=>require('electron').screen.getDisplayMatching(owner.getBounds());
  function compact(active){
@@ -55,12 +67,13 @@ exports.open=async (owner,download)=>{
  const permit=(c,p,d)=>c===wc&&local(c.mainFrame)&&busy&&(p==='display-capture'||(p==='media'&&!d?.mediaTypes?.includes('video')));
  ses.setPermissionCheckHandler((c,p,o,d)=>permit(c,p,d));
  ses.setPermissionRequestHandler((c,p,cb,d)=>cb(permit(c,p,d)));
- ses.setDisplayMediaRequestHandler((req,cb)=>{
+ const configure=useSystemPicker=>ses.setDisplayMediaRequestHandler((req,cb)=>{
   if(!local(req.frame)||!busy||!screen||!!req.audioRequested!==screen.audio)return cb({});
   const {video,audio}=screen;
   screen=null;
   cb(audio?{video,audio:'loopback'}:{video});
- },{useSystemPicker:false});
+ },{useSystemPicker});
+ configure(false);
  const channel='mouse:record-panel';
  const list=()=>desktopCapturer.getSources({types:['screen'],thumbnailSize:{width:0,height:0}});
  async function resolveDisplay(id){
@@ -77,6 +90,7 @@ exports.open=async (owner,download)=>{
   }finally{clearTimeout(timeout)}
  }
  async function finish(saving=false){
+  clearTimeout(watchdog);
   if(w.mouseRecording)state(null);
   controls?.close();controls=null;delegated=false;const h=handle;handle=null;screen=null;
   try{await h?.close()}finally{busy=false;if(!w.isDestroyed()){w.mouseRecording=false;w.preparing=saving;if(!saving||process.platform!=='darwin'){compact(false);w.setTitle('Запись экрана');w.show()}}}
@@ -96,7 +110,13 @@ exports.open=async (owner,download)=>{
    choosing=true;
    try{
     const id=String(monitor().id);
-    const video=await resolveDisplay(id);
+    const picker=mac&&arg?.picker===true&&Number(require('node:os').release().split('.')[0])>=24;
+    const system=arg==='system'||arg?.system===true;
+    let video;
+    if(!picker)try{video=await resolveDisplay(id)}catch(error){
+     if(mac&&Number(require('node:os').release().split('.')[0])>=24)return 'choose';
+     throw error;
+    }
     if(!local(e.senderFrame))throw Error('Запись отменена.');
     const fixture=process.env?.CI==='true'&&process.env.MOUSE_TEST_MINIMIZE==='yes'&&process.env.MOUSE_TEST_PROFILE&&path.isAbsolute(process.env.MOUSE_TEST_PROFILE);
     const uuid=require('node:crypto').randomUUID();
@@ -104,18 +124,24 @@ exports.open=async (owner,download)=>{
      path.join(app.getPath(mac?'downloads':'temp'),'Mouse-'+uuid+'.webm');
     const fd=await fs.open(file,'wx',0o600);
     if(!local(e.senderFrame)){await fd.close();await fs.unlink(file);throw Error('Запись отменена.')}
-    handle=fd;displayId=video.display_id;screen={video,audio:arg==='system'};busy=true;w.preparing=true;
+    handle=fd;displayId=video?.display_id;screen=video?{video,audio:system}:null;busy=true;w.preparing=true;
+    configure(picker);arm(picker?90000:45000);
+    if(picker)return 'picker';
     return 'direct';
    }finally{choosing=false}
   }
   if(!busy)throw Error('No recording');
   if(op==='clock'&&w.mouseRecording&&typeof arg==='string'&&/^[●Ⅱ] [0-9]{2}:[0-9]{2}:[0-9]{2}$/.test(arg)){
-   state(arg);controls?.clock?.(arg.slice(2));return true;
+   arm(20000);state(arg);controls?.clock?.(arg.slice(2));return true;
   }
   if(op==='pause'){controls?.pause(arg);return}
   if(op==='active'){
    if(!mac)compact(true);
-   try{controls=await require('./record-controls.cjs').controls(w)}
+   try{
+    const next=await require('./record-controls.cjs').controls(w);
+    if(w.isDestroyed()){next.close();return false}
+    controls=next;
+   }
    catch{
     if(process.platform==='darwin')throw Error('Не удалось открыть управление записью в строке меню.');
     controls=null;w.setTitle('● Запись экрана — управление в панели');w.show();return false;
@@ -162,11 +188,12 @@ exports.open=async (owner,download)=>{
   throw Error('Invalid recording state');
  });
  if(!mac)w.on('close',e=>{if(busy&&!wc.isCrashed()){e.preventDefault();wc.send('record-action','stop')}});
- w.on('closed',()=>{remote=null;
+ w.on('closed',()=>{clearTimeout(watchdog);remote=null;
   if(mac&&handle&&file){const partial=file;void fs.stat(partial).then(st=>st.size?null:fs.unlink(partial)).catch(()=>{})}
   ses.setPermissionRequestHandler(null);ses.setPermissionCheckHandler(null);ses.setDisplayMediaRequestHandler(null);ipcMain.removeHandler(channel);void finish().catch(()=>{});owner.off('closed',dispose)});
  function dispose(){if(!w.isDestroyed())w.destroy()}
- wc.on('render-process-gone',dispose);w.on('unresponsive',dispose);owner.once('closed',dispose);
+ const failed=()=>{dispose();if(mac&&!w.quitting)back()};
+ wc.on('render-process-gone',failed);w.on('unresponsive',failed);owner.once('closed',dispose);
  await w.loadURL(url);
  remote=async(id,check,value)=>{
   check();

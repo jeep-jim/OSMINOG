@@ -320,9 +320,9 @@ async function install({browser,store,ipcMain,trusted,win,powerMonitor,screen,pl
  const openOnDesk=(desk,args)=>{creationDesk=desk;try{return browser.command('open',args);}finally{creationDesk='';}};
  const aiPreview=require('./mouse-ai-preview.cjs').createPreviewRouter({browser,bank,open:openOnDesk,navigate:(id,url)=>oldCommand('navigate',{id,url}),discard:id=>oldCommand('close',{id}),persist});
  browser.mousePreviewNavigation=aiPreview.outboundNavigation;
- browser.mouseOpenFrom=(parent,url)=>{
+ browser.mouseOpenFrom=(parent,url,options={})=>{
   const desk=bank.members[parent.id]||bank.active,foreground=desk===bank.active&&parent.visible===true;
-  return Promise.resolve(openOnDesk(desk,{url,lane:'main'})).then(result=>{
+  return Promise.resolve(openOnDesk(desk,{...options,url,lane:'main'})).then(result=>{
    if(foreground&&result?.id&&!disposed&&!browser.disposed&&!win.isDestroyed()&&bank.active===desk&&bank.members[result.id]===desk)win.webContents.send('mouse:activate-tab',{desk,id:result.id,sourceId:parent.id});
    return result;
   }).catch(error=>{if(!disposed&&!browser.disposed&&!win.isDestroyed())win.webContents.send('browser:error',error.message);});
