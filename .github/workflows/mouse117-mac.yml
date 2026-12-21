@@ -1,7 +1,7 @@
-name: Mouse Office 6.0.146 Mac package and clean install with companion checks
+name: Mouse Office 6.0.147 Mac package and clean install with companion checks
 on:
   push:
-    branches: [mouse/desktop146-mac]
+    branches: [mouse/desktop147-mac]
     paths:
       - 'desktop/suggestion124.cjs'
       - 'desktop/mouse-page-preload.cjs'
@@ -68,10 +68,10 @@ jobs:
           node --check mouse/input-language-ui.js
           node --check mouse/browser.js
           node --check mouse/home-access.js
-          grep -q "editRights=.*'6.0.146'" mouse/home-access.js
+          grep -q "editRights=.*'6.0.147'" mouse/home-access.js
           git grep -l -E '6\.0\.94|MOUSE_694' -- '*.cjs' 'mouse/*.js' | head -100 || true
           node --check mouse/mac-visual.cjs
-      - name: Package 6.0.146 for macOS arm64
+      - name: Package 6.0.147 for macOS arm64
         run: |
           npm run prepare:runtime
           python3 -B mouse-voice-prepare.py
@@ -81,7 +81,7 @@ jobs:
           npx --no-install electron-builder --config mouse6117-build.cjs --mac dmg zip --arm64 --publish never
       - name: Verify mounted Mac package
         run: |
-          build="dist-mouse/Mouse-Browser-6.0.146-mac-arm64.dmg"
+          build="dist-mouse/Mouse-Browser-6.0.147-mac-arm64.dmg"
           mount="$RUNNER_TEMP/mouse95-volume"
           mkdir -p "$mount"
           hdiutil attach "$build" -readonly -nobrowse -mountpoint "$mount"
@@ -91,7 +91,7 @@ jobs:
           for js in reader encoder; do
             test -f "$app/Contents/Resources/app/mouse/flash/$js.js" || grep -aq "\"$js.js\"" "$app/Contents/Resources/app.asar"
           done
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" = '6.0.146'
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" = '6.0.147'
           /usr/libexec/PlistBuddy -c 'Print :NSCameraUsageDescription' "$app/Contents/Info.plist"
           /usr/libexec/PlistBuddy -c 'Print :NSMicrophoneUsageDescription' "$app/Contents/Info.plist"
           codesign -d --entitlements - --xml "$app" > "$RUNNER_TEMP/rights.plist"
@@ -102,15 +102,15 @@ jobs:
           shasum -a 256 dist-mouse/*.dmg dist-mouse/*.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: mouse146-mac-arm64
+          name: mouse147-mac-arm64
           if-no-files-found: error
           path: |
-            desktop/dist-mouse/Mouse-Browser-6.0.146-mac-arm64.dmg
-            desktop/dist-mouse/Mouse-Browser-6.0.146-mac-arm64.zip
+            desktop/dist-mouse/Mouse-Browser-6.0.147-mac-arm64.dmg
+            desktop/dist-mouse/Mouse-Browser-6.0.147-mac-arm64.zip
 
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
-      - run: cp dist-mouse/Mouse-Browser-6.0.146-mac-arm64.dmg ../
+      - run: cp dist-mouse/Mouse-Browser-6.0.147-mac-arm64.dmg ../
       - run: python -m pip install playwright==1.56.0
       - run: python tools/flash146.py
         working-directory: .
@@ -121,12 +121,12 @@ jobs:
         run: |
           set -euo pipefail
           mkdir "$RUNNER_TEMP/mount"
-          hdiutil attach Mouse-Browser-6.0.146-mac-arm64.dmg -readonly -nobrowse -mountpoint "$RUNNER_TEMP/mount"
+          hdiutil attach Mouse-Browser-6.0.147-mac-arm64.dmg -readonly -nobrowse -mountpoint "$RUNNER_TEMP/mount"
           trap 'hdiutil detach "$RUNNER_TEMP/mount"' EXIT
           ditto "$RUNNER_TEMP/mount/Mouse Browser.app" "$RUNNER_TEMP/Mouse Browser.app"
           app="$RUNNER_TEMP/Mouse Browser.app"
           codesign --verify --strict --deep "$app"
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" = '6.0.146'
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" = '6.0.147'
           for bundle in "$app" "$app"/Contents/Frameworks/*Helper*.app; do
             test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconFile' "$bundle/Contents/Info.plist")" = MouseSystem-v141.icns
             echo "Checking app and helper icons: $bundle"
@@ -153,7 +153,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 -B tools/check117-upgrade.py
-          dmg="$PWD/Mouse-Browser-6.0.146-mac-arm64.dmg"
+          dmg="$PWD/Mouse-Browser-6.0.147-mac-arm64.dmg"
           mkdir "$RUNNER_TEMP/proof114"
           cd "$RUNNER_TEMP/proof114"
           python3 "$GITHUB_WORKSPACE/tools/mouse699-from114-update-button.py" "$dmg" --from-version 6.0.114
