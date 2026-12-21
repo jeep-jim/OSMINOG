@@ -54,3 +54,27 @@
 #resumable-list .actions button{justify-content:center;width:100%;min-width:0;font:500 13px system-ui;border-radius:9px;padding:8px}
 #resumable-list .actions .remove-entry{color:var(--error)}
 :root [hidden]{display:none!important}
+
+html:root[data-surface=files] .modes{grid-template-columns:1fr 1fr;gap:8px;background:none;padding:0}
+#send-mode,#receive-mode,.intro,#send-panel .section-title,#id-heading,#id-account-required,.id-own,.id-target,label[for=id-recipient],.qr-pair,#account-route>label,#account-route>.recipient-row,#own-devices,#qr-scan>h2,#qr-scan>p,#qr-manual,#id-code-join,#invite-panel,#code-fallback>h2{display:none!important}
+#id-connection:not(:has(#id-recent:not([hidden]),#id-devices li,#id-request-status:not([hidden]),#id-cancel:not([hidden]),#id-policy:not([hidden]),#id-reconnect:not([hidden]))){display:none}
+html:root[data-surface=files] #choose-source{border:1px dashed var(--accent,#4886ec)!important;border-radius:16px!important;min-height:112px;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:transparent!important}
+#choose-source .plus{font-size:32px;font-weight:300}
+html:root[data-surface=files] #choose-source:is(:hover,.over,:focus-visible){background:var(--accent-soft)!important}
+#preview{width:100%;max-height:42vh;object-fit:contain;border-radius:14px}
+#scanner button,#photo-slot button{width:100%;margin-top:10px}
+#peer-history ul{list-style:none;padding:0;margin:0}
+#peer-history li,.flash-person{display:flex;align-items:center;gap:10px;padding:8px 0;overflow-wrap:anywhere}
+#peer-history li button{margin-left:auto;min-width:36px}
+.flash-avatar{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;flex:none;background:#4467bf;color:white;font-weight:600;object-fit:cover}
+.flash-avatar:nth-child(1){background:linear-gradient(130deg,#557cd9,#7253bb)}
+
+html:root[data-surface=files] .modes[hidden]{display:none!important}
+#id-recent-list .id-recent-peer{justify-content:flex-start}
+#id-recent-list .id-peer-label{overflow-wrap:anywhere}
+#peer-history li{border-bottom:1px solid var(--line)}
+#peer-history li:last-child{border-bottom:none}
+#id-code-out{max-width:100%;text-align:center}
+#id-code-out #qr-image{max-width:100%;margin-inline:auto}
+#id-code-out #id-code-copy{margin-top:12px;width:100%}
+#id-connection:has(#id-recent:not([hidden])){margin-top:10px}
