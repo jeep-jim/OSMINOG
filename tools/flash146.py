@@ -2,6 +2,7 @@ from playwright.sync_api import sync_playwright
 from pathlib import Path
 import time
 fixture="""index=>{
+ window.RTCPeerConnection=class extends RTCPeerConnection{constructor(...args){super(...args);window.pc=this}};
  const broker='https://example.org', device={deviceId:(index?'a':'b').repeat(32),name:'Mac Test',publicKey:'YQ=='};
  const data=new TextEncoder().encode('Mouse test'),id='c'.repeat(32);
  const manifest={v:1,transferId:'d'.repeat(32),files:[{id,path:'test.txt',size:data.length}],directories:[],totalBytes:data.length};
@@ -27,7 +28,7 @@ fixture="""index=>{
  }};
 }"""
 with sync_playwright() as pw:
- b=pw.chromium.launch(channel='chrome')
+ b=pw.chromium.launch(channel='chrome',args=['--allow-loopback-in-peer-connection','--disable-features=WebRtcHideLocalIpsWithMdns'])
  for reverse in (False,True):
   queues=[[],[]]
   def relay(i,p):
@@ -63,7 +64,7 @@ with sync_playwright() as pw:
    c.set_input_files('#qr-file',dict(name='code.png',mimeType='image/png',buffer=img))
    c.click('#id-code-join')
    send,receive=(c,a) if reverse else (a,c)
-   send.wait_for_selector('#approve-host')
+   send.wait_for_selector('#approve-host',timeout=35000)
    receive.wait_for_selector('#peer-panel')
    assert send.inner_text('#sas')==receive.inner_text('#sas')
    send.check('#confirm-code')
@@ -76,6 +77,7 @@ with sync_playwright() as pw:
    print('FLASH146_QR_PASS',reverse)
   except Exception:
    for page in pages:
+    print(page.evaluate("()=>[window.pc?.connectionState,window.pc?.iceConnectionState,window.pc?.signalingState]"),[len(q) for q in queues])
     print(page.evaluate("()=>['error','connection-status','session-status','qr-hint'].map(k=>document.getElementById(k).textContent)"))
    raise
   finally:ctx.close()

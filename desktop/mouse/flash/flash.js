@@ -105,6 +105,8 @@
     $('qr-mode').disabled=startingBlocked;
     $('qr-photo').disabled=$('qr-request').disabled=$('id-code-input').disabled=startingBlocked||!available;
     $('qr-scan').hidden=!!$('invite-text').value;
+    if(mode==='qr')$('code-fallback').hidden=!!running&&!$('invite-text').value;
+    $('id-code-create').parentElement.hidden=!!$('invite-text').value;
     $('id-code-join').textContent=$('id-code-input').value.trim().startsWith(reversePrefix)?'Выбрать файлы и подключиться':'Подключиться';
     $('approve-host').disabled=busy||!session?.authenticated||!approvedIdentity()||session?.engine?.phase!=='host-approval';
     $('approve-receiver').disabled=busy||!session?.authenticated||!approvedIdentity()||session?.engine?.phase!=='receiver-approval';
@@ -588,7 +590,7 @@
       await resetSession();await releaseSource();const current=session=new FlashSession('host');current.reverse=true;
       try{await current.startHost()}catch(e){await current.stop();throw e}
     });
-    $('id-code-input').addEventListener('input',controls);
+    $('id-code-input').addEventListener('input',()=>{clearError();controls()});
     $('id-code-create').addEventListener('click',()=>run(async()=>{if(!source){await selectRequestedFiles();setMode('qr')}await createOutgoing();}));
     $('id-code-copy').addEventListener('click',()=>run(async()=>{const text=$('invite-text').value;if(text)await call('copy-invite',{text});}));
     $('id-code-join').addEventListener('click',()=>run(async()=>{const {invite,reverse}=parseCode($('id-code-input').value.trim());

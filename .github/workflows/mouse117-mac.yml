@@ -88,6 +88,9 @@ jobs:
           trap 'hdiutil detach "$mount"' EXIT
           app="$mount/Mouse Browser.app"
           codesign --verify --strict --deep "$app"
+          for js in reader encoder; do
+            test -f "$app/Contents/Resources/app/mouse/flash/$js.js" || grep -aq "\"$js.js\"" "$app/Contents/Resources/app.asar"
+          done
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" = '6.0.146'
           /usr/libexec/PlistBuddy -c 'Print :NSCameraUsageDescription' "$app/Contents/Info.plist"
           /usr/libexec/PlistBuddy -c 'Print :NSMicrophoneUsageDescription' "$app/Contents/Info.plist"
