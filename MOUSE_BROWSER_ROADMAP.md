@@ -1,8 +1,6 @@
 # Mouse — рабочая сводка
 
-**Активно: [Mac94 — управление, F12, WhatsApp, ранний перевод](docs/desktop/2026-12-14-mouse94-regression.md).** База93; `mouse/regression94-tests`. Source27 `171e1752` /49472458723 FAIL: Chromium50/50 PASS; DMG остановился на первой локальной HTTP-странице проверки жестов. Причина не установлена. Выпуск и обновления не подтверждены.
-
-**14.12. [Mac93 опубликован](docs/desktop/2026-12-14-mouse93-chatgpt-restore.md):** ChatGPT/MCP — единственный контроллер окна13; другие ИИ — обычные окна. Source `fbc709cce0b5cdb36bde690216b129381e90d3ed` / `49268539429/1` SUCCESS (3/3), publisher `49273388883/1` SUCCESS (5/5). Native pairing/click/Stop,92/91/90→93 и public release/feed/site PASS. [Mac92](docs/desktop/2026-12-14-mouse92-home-header.md): bytes, Sites v5, шапка/PNG и Control91 сохранены. Физический Voice/личные чаты не проверены.
+21.12 Флэш · Windows · [QR, сканер, входящие, история](docs/desktop/flash-simple.md) 679dc7fcd9a9d8c07dc60ec27855d7439408b215 · [CI](https://github.com/jeep-jim/OSMINOG/actions/runs/50821462182). QR в обе стороны прошёл проверку в Chromium. Без выпуска. Далее — проверка на устройствах. [Архив](https://github.com/jeep-jim/OSMINOG/blob/679dc7fcd9a9d8c07dc60ec27855d7439408b215/MOUSE_BROWSER_ROADMAP.md)
 
 **[Mac91 опубликован](docs/desktop/2026-12-14-mouse91-control.md).** [Инструкция](docs/desktop/2026-12-14-mouse91-guide.md), [точные source/publisher и проверки](docs/desktop/evidence/mouse691-macos-publication.json). Control91 server `49212126274` SUCCESS, verifier сохранён. Native90→91, профиль/vault, fullscreen, графики и guest/revoke PASS; native refresh и рабочие графики ID1 требуют проверки. **Windows90 сохранён:** [source/publisher и 89→90](docs/desktop/2026-12-14-mouse90-window13.md). Другие каналы и старые пакеты сохранять.
 
@@ -48,3 +46,4 @@ Mac/Android59, TV1.0.1. [Проверки](docs/desktop/evidence/mouse659-final-
 Flash: encrypted signaling/STUN/direct RTC без TURN/file relay; 100000000000B/передача, не облачная квота. NAT/firewall не универсальны; скорость по замерам. Mouse ID необязателен; пароль аккаунта не сохранять; vault локальный. Sync≤2MiB: layout/комнаты/обычные URL/закладки/вид, без файлов/captures/history/downloads/cookies/паролей/auth callbacks. Раздельные профили; logout — чистый гость; формы сохранять. Capture opt-in/default off, private/lock guards.
 
 Mac ad-hoc без Developer ID/notarization/Touch ID entitlement. Защита ОС/sandbox обязательна. VIDAA-сайт/Store/CSP не возвращать. TV APK Android/Google TV; DLNA поддерживаемые прямые media URL. Hisense физ. не проверен. История/FAILURE в Git/задачах.
+
