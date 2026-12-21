@@ -102,9 +102,11 @@
     $('choose-source').disabled=startingBlocked||!available;$('choose-folder').disabled=startingBlocked||!available;$('create-invite').disabled=startingBlocked||!source||!available;
     $('join').disabled=startingBlocked||!available||!$('join-text').value.trim();
     $('send-mode').disabled=startingBlocked;$('receive-mode').disabled=startingBlocked;
+    $('send-panel').hidden=!!running;
+    $('camera').parentElement.hidden=!!running;
     $('camera').disabled=$('qr-mode').disabled=startingBlocked||!available;
-    if(!startingBlocked&&$('id-code-input').value){
-      $('scanner').hidden=true;
+    if(!startingBlocked&&available&&$('id-code-input').value.trim()){
+      window.dispatchEvent(new Event('flash-scan-done'));
       queueMicrotask(()=>{if(!$('id-code-join').disabled)$('id-code-join').click()});
     }
     $('qr-photo').disabled=$('qr-request').disabled=$('id-code-input').disabled=startingBlocked||!available;
@@ -130,7 +132,7 @@
   async function run(fn){if(busy)return;busy=true;clearError();$('session-status').textContent='';controls();try{await fn();}catch(e){if(e?.code!=='CONNECTION_CANCELLED'&&!/Выбор отменён/.test(String(e?.message)))showError(e);}finally{busy=false;controls();}}
   function setMode(value){if(!['send','receive','qr'].includes(value))return;mode=value;
     $('code-fallback').hidden=value!=='qr';$('qr-mode').setAttribute('aria-pressed',String(value==='qr'));
-    $('id-connection').hidden=value==='qr'||config?.connectionRequests?.version!==1;
+    $('id-connection').hidden=config?.connectionRequests?.version!==1;
     for(const kind of ['send','receive']){$(kind+'-panel').hidden=kind!=='send';$(kind+'-mode').setAttribute('aria-pressed',String(value===kind));}}
   function filesView(list,manifest){
     list.replaceChildren();
@@ -534,7 +536,7 @@
         this.status('Передача завершена');this.closeSignal();
         if(this.fileRole==='host'){source=null;sourceNeedsResume=false;renderSource();try{this.pc.close();}catch{}this.releaseNativeTransfer();}
         else if(this.channel?.readyState==='closed')this.releaseNativeTransfer();
-        if(!this.peerAccount)awaitHistory({deviceId:this.peer.deviceId,name:this.peer.name});refreshResumable();refreshContacts();connectionUI?.onConnected();controls();
+        if(!this.peerAccount||!config.account)awaitHistory({deviceId:this.peer.deviceId,name:this.peer.name});refreshResumable();refreshContacts();connectionUI?.onConnected();controls();
       }
       if(event.type==='paused'||event.type==='error')this.fail(Error(event.message));
     }
@@ -605,6 +607,7 @@
     $('photo-slot').append($('qr-photo'));
     let stream, frameTimer, generation=0;
     N.onHide?.(()=>stopCamera());
+    window.addEventListener('flash-scan-done',stopCamera);
     function stopCamera(){
       generation++;clearTimeout(frameTimer);stream?.getTracks().forEach(t=>t.stop());
       stream=null;$('preview').srcObject=null;$('scanner').hidden=true;
@@ -619,6 +622,7 @@
     $('camera').onclick=async()=>{
       stopCamera();const ticket=generation;
       $('scanner').hidden=false;
+      $('scanner').scrollIntoView({block:'nearest'});
       const video=$('preview'),message=$('camera-message');
       video.hidden=true;message.textContent='Наведите камеру на QR-код Флэш';
       if(config.nativeScanner){
@@ -668,7 +672,17 @@
     });
     $('id-code-input').addEventListener('input',()=>{clearError();controls()});
     $('id-code-create').addEventListener('click',()=>run(async()=>{if(!source){await selectRequestedFiles();setMode('qr')}await createOutgoing();}));
-    $('id-code-copy').addEventListener('click',()=>run(async()=>{const text=$('invite-text').value;if(text)await call('copy-invite',{text});}));
+    const share=$('id-code-copy');
+    share.textContent=config.nativeScanner?'Поделиться QR-кодом':'Скопировать QR-код';
+    share.onclick=()=>run(async()=>{
+      const canvas=$('qr-image');
+      if(!canvas.width||canvas.hidden)throw Error('Дождитесь появления QR-кода');
+      await call('share-qr',{png:canvas.toDataURL('image/png').split(',')[1]});
+      if(!config.nativeScanner){
+        share.textContent='QR-код скопирован';
+        setTimeout(()=>{share.textContent='Скопировать QR-код'},1800);
+      }
+    });
     $('id-code-join').addEventListener('click',()=>run(async()=>{const {invite,reverse}=parseCode($('id-code-input').value.trim());
       $('id-code-input').value='';if(reverse){if(!source)await selectRequestedFiles();setMode('qr')}else{await resetSession();await releaseSource()}
       session=new FlashSession('join');session.reverse=reverse;try{await session.startJoin(invite);$('id-code-input').value='';}catch(error){await session.stop();throw error;}}));

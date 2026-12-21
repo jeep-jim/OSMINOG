@@ -309,6 +309,23 @@ internal class FlashRuntime(private val owner: FlashService, val profileKey: Str
                 prefs.edit().putString(profileKey, next.toString()).apply()
                 next
             }
+            "share-qr" -> {
+                val png = p.getString("png")
+                require(waitingForPeer && png.length < 1000000)
+                val folder = java.io.File(owner.cacheDir, "flash-qr").apply { mkdirs() }
+                folder.listFiles()?.forEach { if (System.currentTimeMillis() - it.lastModified() > 900000L) it.delete() }
+                val file = java.io.File.createTempFile("Mouse-", ".png", folder)
+                file.writeBytes(android.util.Base64.decode(png, android.util.Base64.DEFAULT))
+                val uri = androidx.core.content.FileProvider.getUriForFile(owner, owner.packageName + ".flashqr", file)
+                val share = Intent(Intent.ACTION_SEND).apply {
+                    type = "image/png"
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    clipData = ClipData.newUri(owner.contentResolver, "Mouse", uri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                withContext(Dispatchers.Main) { checkNotNull(host.get()).startActivity(Intent.createChooser(share, "Поделиться QR-кодом")) }
+                return JSONObject()
+            }
             "qr-camera" -> {
                 val code = withContext(Dispatchers.Main) {
                     check(cameraResult == null && picker == null)

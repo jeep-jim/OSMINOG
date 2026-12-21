@@ -46,7 +46,7 @@
    if(image){avatar.alt='';avatar.src=peer.avatar}else avatar.textContent=Array.from(peer.name||'?')[0].toUpperCase();
    parent.append(avatar);const text=doc.createElement('span');text.className='id-peer-label';line(text,peer.name,'strong');if(parent.tagName!=='BUTTON')line(text,'Mouse ID '+peer.accountId,'small');parent.append(text);}
   function message(text){outgoing.textContent=text;outgoing.hidden=!text;}
-  function intent(){return state().mode==='send'?'send':'receive';}
+  function intent(){return state().hasSource?'send':'receive';}
   async function send(peer){
    if(pending||state().running)throw Error('Завершите текущее соединение перед новым запросом.');
    if(policyView())throw Error($('id-policy').textContent);
@@ -69,7 +69,7 @@
    $('id-devices').replaceChildren();message('Ищем доступные устройства…');
    const result=await call('account-devices',{accountId:Number(id)});if(!current(ticket))return;
    const devices=(result.devices||[]).filter(p=>!Array.isArray(p.capabilities)||p.capabilities.includes('files'));
-   if(!devices.length){message('Устройство сейчас недоступно. Откройте Флэш на другом устройстве и повторите.');return;}
+   if(!devices.length){message('Устройство сейчас недоступно. Проверьте, запущен ли Mouse.');return;}
    const same=devices.find(peer=>peer.deviceId===deviceId);
    if(same||devices.length===1){await send(same||devices[0]);return;}
    message('Выберите устройство');

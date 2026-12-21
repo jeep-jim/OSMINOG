@@ -71,6 +71,10 @@
         <service android:name=".flash.FlashService" android:exported="false" android:foregroundServiceType="dataSync" />
         <service android:name=".media.MediaPlaybackService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
         <service android:name=".update.HomeUpdateService" android:exported="false" android:foregroundServiceType="dataSync" />
+        <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.flashqr"
+            android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/flash_qr_paths" />
+        </provider>
         <provider android:name=".update.HomeUpdateProvider" android:authorities="${applicationId}.updates"
             android:exported="false" android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/home_update_paths" />
