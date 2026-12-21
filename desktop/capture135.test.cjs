@@ -55,3 +55,21 @@ async function integrated(mode,denied=false){
  console.log('PASS integrated',mode);
 }
 (async()=>{await integrated('both');await integrated('system');await integrated('system',true)})();
+
+async function verifyNativeChoices145(){
+ for(const format of ['mp4','mov'])for(const mode of ['both','system','mic','silent'])for(const granted of [true,false]){
+  const elements={'#sound':{},'#pause':{},'#start':{},'#formats':{hidden:true},p:{},'input[name=format]:checked':{value:format}},calls=[];
+  require('node:vm').runInNewContext(require('node:fs').readFileSync(require.resolve('./record.js'),'utf8'),{
+   window:{capture:{onAction(){},async call(k,a){calls.push([k,a]);return k==='microphone'?granted:'native'}}},
+   document:{querySelector:s=>elements[s],body:{classList:{remove(){}}}},navigator:{platform:'MacIntel'},clearInterval});
+  assert.equal(calls.length,0);assert.equal(elements['#sound'].value,'both');
+  elements['#sound'].value=mode;await elements['#start'].onclick();
+  const mic=['mic','both'].includes(mode);
+  assert.equal(calls.some(x=>x[0]==='microphone'),mic);
+  const native=calls.filter(x=>x[0]==='native145');
+  assert.equal(native.length,granted||!mic?1:0);
+  if(native.length){assert.equal(native[0][1].mode,mode);assert.equal(native[0][1].format,format)}
+ }
+ console.log('NATIVE_16_CHOICES_PASS');
+}
+verifyNativeChoices145().catch(e=>{console.error(e);process.exitCode=1});

@@ -23,7 +23,7 @@
   clock.textContent=(paused?'Ⅱ ':'■ ')+(value.startsWith('00:',2)?value.slice(5):value.slice(2));
   if(!clock.isConnected)button.append(clock);
   button.title='Нажать — стоп и сохранить. Правой кнопкой — '+(paused?'продолжить':'пауза');
-  if(native)button.title='Остановить запись и сохранить MP4';
+  if(native)button.title='Остановить запись и сохранить видео';
   button.setAttribute('aria-label','Остановить запись, '+value.slice(2));
  });
  button.addEventListener('click',()=>active?api.recordAction('stop'):api.recordScreen());
