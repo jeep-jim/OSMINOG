@@ -55,6 +55,7 @@ exports.open=async (owner,download,quick=false)=>{
  const url=pathToFileURL(path.join(__dirname,'record.html')).href;
  const w=panel=new BrowserWindow({width:360,height:194,useContentSize:true,resizable:false,maximizable:false,fullscreenable:false,show:false,alwaysOnTop:!mac,autoHideMenuBar:true,title:'Запись экрана',backgroundColor:'#192331',webPreferences:{partition,preload:path.join(__dirname,'record-pre.cjs'),backgroundThrottling:false,sandbox:true,contextIsolation:true,nodeIntegration:false}});
  w.recordOwner=owner;
+ if(quick)w.preparing=true;
  const state=value=>{if(owner.webContents&&!owner.isDestroyed()&&!owner.webContents.isDestroyed())owner.webContents.send('mouse:record-state',value)};
  const back=()=>{if(owner.webContents&&!owner.isDestroyed()&&!owner.isMinimized()&&!app.isHidden?.()){
   if(!owner.isVisible())owner.show();
@@ -96,6 +97,7 @@ exports.open=async (owner,download,quick=false)=>{
  let nativePoll,ownedNative=false,endingNative=false;
  const startNative=async(mode,direct)=>{
   if(w.isDestroyed()||endingNative||ownedNative)return false;
+  if(owner.isDestroyed()||owner.isMinimized()||!owner.isVisible()||app.isHidden?.())throw Error('Для записи вернитесь в Mouse.');
   const addon=require('./mouse-screen-capture.node');
   if(typeof addon.movie143!=='function')throw Error('Системная запись недоступна.');
   const name='Mouse-'+new Date().toISOString().slice(0,19).replace(/:/g,'-')+'-'+require('node:crypto').randomUUID().slice(0,8)+'.mp4';
@@ -282,7 +284,7 @@ exports.open=async (owner,download,quick=false)=>{
    try{await startNative('system',true);return}
    catch(err){w.destroy();back();if(!owner.isDestroyed())owner.webContents.send('browser:error',err.message);return}
   }
-  compact(false);w.show();
+  w.preparing=false;compact(false);w.show();
  }
  remote=async(id,check,value)=>{
   check();

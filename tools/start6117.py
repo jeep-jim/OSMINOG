@@ -370,7 +370,9 @@ with isolated_profile() as root:
                             # Trigger real quick capture from the toolbar. The recorder controller stays hidden.
                             page.locator('#record-button').click(timeout=5000)
                             page.wait_for_selector('#record-button[data-recording=live]',timeout=20000)
-                            page.wait_for_timeout(2500)
+                            page.wait_for_timeout(350)
+                            subprocess.run(['/usr/bin/afplay','/System/Library/Sounds/Glass.aiff'],check=True,timeout=6)
+                            page.wait_for_timeout(1200)
                             with page.context.expect_page(timeout=20000) as quickplay:
                                 page.locator('#record-button').click(timeout=5000)
                             mp=quickplay.value
@@ -380,8 +382,50 @@ with isolated_profile() as root:
                                 mp.wait_for_timeout(120)
                             else: raise RuntimeError('Quick recording MP4 playback failed')
                             print('MOUSE143_MP4_AUDIO_PLAYBACK_PASS')
+                            from urllib.parse import urlparse,unquote
+                            video_path=unquote(urlparse(mp.evaluate("document.querySelector('video').src")).path)
+                            with tempfile.TemporaryDirectory() as work:
+                                probe=Path(work)/'audio.swift'
+                                probe.write_text("""
+import AVFoundation
+let asset=AVURLAsset(url:URL(fileURLWithPath:CommandLine.arguments[1]))
+let reader=try AVAssetReader(asset:asset)
+let out=AVAssetReaderTrackOutput(track:asset.tracks(withMediaType:.audio)[0],outputSettings:[AVFormatIDKey:kAudioFormatLinearPCM,AVLinearPCMBitDepthKey:16,AVLinearPCMIsFloatKey:false,AVLinearPCMIsBigEndianKey:false])
+reader.add(out)
+precondition(reader.startReading())
+var peak=0
+while let frame=out.copyNextSampleBuffer(),let block=CMSampleBufferGetDataBuffer(frame) {
+ let length=CMBlockBufferGetDataLength(block)
+ var samples=[Int16](repeating:0,count:length/2)
+ let status=samples.withUnsafeMutableBytes { raw in CMBlockBufferCopyDataBytes(block,atOffset:0,dataLength:length,destination:raw.baseAddress!) }
+ precondition(status==0)
+ for s in samples {peak=max(peak,abs(Int(s)))}
+}
+print("MOUSE143_DECODED_MP4_AUDIO_PEAK",peak)
+precondition(peak>32)
+""")
+                                subprocess.run(['xcrun','swift',str(probe),video_path],check=True,timeout=90)
                             mp.close()
                             page.wait_for_timeout(400)
+                            page.locator('#downloads-button').click(timeout=5000)
+                            for ext in ['webm','mp4']:
+                                enrolled=page.locator('#library-rows .library-file-open[title$=".'+ext+'"]').first
+                                enrolled.wait_for(state='visible',timeout=12000)
+                                for _ in range(80):
+                                    if 'svg+xml' in (enrolled.locator('img').get_attribute('src') or '') and '2576cd' in enrolled.locator('img').get_attribute('src'):break
+                                    page.wait_for_timeout(100)
+                                else: raise RuntimeError('Missing Mouse play icon for '+ext)
+                                with page.context.expect_page(timeout=12000) as playback:
+                                    enrolled.click(timeout=5000)
+                                media=playback.value
+                                media.wait_for_url('**/record-player.html')
+                                for _ in range(100):
+                                    if media.evaluate("document.querySelector('video')?.currentTime>0.1 && document.querySelector('video').videoWidth>0"): break
+                                    media.wait_for_timeout(100)
+                                else: raise RuntimeError('Downloads playback failed '+ext)
+                                print('MOUSE143_DOWNLOADS_PLAYBACK_PASS',ext)
+                                media.close()
+                            page.locator('#library-close').click(timeout=5000)
                             with page.context.expect_page(timeout=15000) as again:
                                 page.evaluate("MouseNative.recordScreen()")
                             silent=again.value
