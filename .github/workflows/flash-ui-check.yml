@@ -5,14 +5,11 @@ on:
 permissions:
   contents: read
 jobs:
-  two_devices:
+  bars:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
       - run: |
-          npm install --prefix "$RUNNER_TEMP/qr" --ignore-scripts --no-audit --no-fund qrcode-generator@1.4.4 jsqr@1.4.0
-          cp "$RUNNER_TEMP/qr/node_modules/qrcode-generator/qrcode.js" desktop/mouse/flash/encoder.js
-          cp "$RUNNER_TEMP/qr/node_modules/jsqr/dist/jsQR.js" desktop/mouse/flash/reader.js
-          python -m pip install playwright
-          python tools/flash146.py
+          kotlinc desktop/home-android/app/src/main/java/black/mouse/home/engine/PageEdgeColors.kt tools/FlashColorCheck.kt -include-runtime -d "$RUNNER_TEMP/bars.jar"
+          java -jar "$RUNNER_TEMP/bars.jar"
