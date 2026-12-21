@@ -57,6 +57,7 @@ async function observeLayout(){
       const entry=li.querySelector('.resume-entry'),label=entry.querySelector('span'),word=label.firstChild;
       const range=document.createRange();range.setStart(word,0);range.setEnd(word,word.textContent.indexOf(' '));
       const wordLines=new Set([...range.getClientRects()].filter(r=>r.width>.1).map(r=>Math.round(r.y))).size;
+      li.querySelector('.more')?.click();await tick();
       const box=li.getBoundingClientRect(),text=entry.getBoundingClientRect(),buttons=[...li.querySelectorAll('button:not(.resume-entry)')];
       rows.push({entryWidth:text.width,rowWidth:box.width,wordLines,actions:buttons.length});
       check(text.width>=box.width*.75,'transfer-text-squeezed:'+rowIndex);
@@ -91,11 +92,12 @@ async function observeLayout(){
     // Exercise the real row handlers after checking their hit targets. The
     // synthetic bridge records actions; it cannot open or delete real files.
     const folder=$('resumable-list').querySelector('[data-action="open-folder"]');
+    if(!folder.offsetWidth)folder.closest('li').querySelector('.more')?.click();await tick();
     folder.scrollIntoView({block:'center'});await tick();
     const box=folder.getBoundingClientRect(),hit=document.elementFromPoint(box.x+box.width/2,box.y+box.height/2);
     check(hit===folder||folder.contains(hit),'folder-hit-target-obscured');folder.click();await tick();await tick();
     check(calls.some(c=>c.action==='open-received-folder'&&c.payload.transferId==='3'.repeat(32)),'folder-action-lost');
-    const remove=$('resumable-list').children[1].querySelector('.remove-entry');remove.scrollIntoView({block:'center'});await tick();
+    const remove=$('resumable-list').children[1].querySelector('.remove-entry');if(!remove.offsetWidth)remove.closest('li').querySelector('.more')?.click();await tick();remove.scrollIntoView({block:'center'});await tick();
     const rb=remove.getBoundingClientRect(),rh=document.elementFromPoint(rb.x+rb.width/2,rb.y+rb.height/2);
     check(rh===remove||remove.contains(rh),'remove-hit-target-obscured');remove.click();await tick();await tick();
     check(calls.some(c=>c.action==='forget-transfer'&&c.payload.transferId==='2'.repeat(32)&&c.payload.role==='receive'),'remove-action-lost');
@@ -116,7 +118,7 @@ function render(browser,options,mobile){
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mouse-flash-layout-'));
   try{
     for(const name of fs.readdirSync(assets))fs.copyFileSync(path.join(assets,name),path.join(dir,name));
-    if(mobile)fs.writeFileSync(path.join(dir,'mobile.css'),mobile);
+    if(mobile){fs.writeFileSync(path.join(dir,'mobile.css'),mobile);for(const n of ['index.html','flash.js','connection-ui.css'])fs.copyFileSync(path.join(__dirname,'testfixtures/home61-flash-layout',n),path.join(dir,n));}
     const index=fs.readFileSync(path.join(dir,'index.html'),'utf8'),needle='<script src="native.js"></script>';
     assert.equal(index.split(needle).length,2,'The fixture must execute the actual packaged renderer');
     fs.writeFileSync(path.join(dir,'index.html'),index.replace(needle,'<script src="fixture-native.js"></script>\n  '+needle).replace('</body>','<script src="fixture-layout.js"></script></body>'));

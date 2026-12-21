@@ -15,17 +15,18 @@
       <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M19 2 6 18h9l-2 12 13-17h-9z"/></svg><span>Mouse <strong id="feature-name">Flash</strong></span></div>
     </header>
     <section class="intro">
-      <h1 id="feature-title">Флэш</h1><p id="feature-description" hidden></p>
+      <h1 id="feature-title"><span id="local-device"></span></h1><p id="feature-description" hidden></p>
     </section>
     <div id="unavailable" class="notice" role="status" hidden>Flash готовится к подключению. Сервис приглашений пока недоступен.</div>
     <div id="error" class="error" role="alert" hidden></div>
     <nav class="modes" aria-label="Действие Флэш">
       <button id="send-mode" type="button" aria-pressed="true">Отправить</button>
-      <button id="receive-mode" type="button" aria-pressed="false">Получить</button>
+      <button id="receive-mode" type="button" aria-pressed="false">Принять</button>
+      <button id="qr-mode" type="button" aria-pressed="false">QR</button>
     </nav>
     <section id="send-panel" class="card" aria-labelledby="source-title">
       <div class="section-title"><h2 id="source-title">Что отправить</h2><span id="limit" class="quiet">До 100 ГБ за передачу</span></div>
-      <div class="file-picker"><button id="choose-source" type="button" class="select-files"><span class="plus" aria-hidden="true">+</span><span>Выбрать файлы</span></button><button id="choose-folder" type="button" class="secondary">Выбрать папку</button></div>
+      <div class="file-picker"><button id="choose-source" type="button" class="select-files"><span class="plus" aria-hidden="true">+</span><span>Выбрать файлы</span></button><button hidden id="choose-folder" type="button" class="secondary">Выбрать папку</button></div>
       <div id="source-summary" hidden>
         <p id="source-total" class="summary"></p><ul id="source-files" class="file-list"></ul>
         <div id="account-route" class="account-route" hidden>
@@ -58,7 +59,7 @@
     </section>
     <section id="id-connection" class="card" hidden aria-labelledby="id-heading">
       <h2 id="id-heading">Подключиться по Mouse ID</h2>
-      <p id="id-account-required" class="quiet" hidden>Войдите в Mouse ID через значок аккаунта в Доме, чтобы подключаться без пересылки приглашения. Подключение по коду доступно ниже.</p>
+      <p id="id-account-required" class="quiet" hidden>Войдите в Mouse ID через значок аккаунта в Доме, чтобы подключаться без пересылки приглашения. Без входа используйте вкладку QR.</p>
       <div id="id-controls">
         <div class="id-own"><label for="id-own-number">Ваш Mouse ID</label><input id="id-own-number" readonly aria-label="Ваш Mouse ID"></div>
         <label for="id-recipient">Mouse ID собеседника</label>
@@ -69,12 +70,25 @@
       </div>
     </section>
     <section id="id-incoming" class="card" hidden aria-labelledby="id-incoming-heading"><h2 id="id-incoming-heading">Запрос на подключение</h2><ul id="id-incoming-list"></ul></section>
-    <details id="code-fallback" hidden>
-      <summary>Подключиться по коду</summary>
-      <button id="id-code-create" class="secondary" type="button">Создать приглашение</button>
-      <div id="id-code-out" hidden><label for="id-code-value">Передайте приглашение собеседнику</label><textarea id="id-code-value" readonly rows="3" spellcheck="false"></textarea><button id="id-code-copy" class="secondary" type="button">Скопировать</button></div>
-      <label for="id-code-input">Или вставьте полученное приглашение</label><textarea id="id-code-input" maxlength="8192" rows="3" spellcheck="false" autocomplete="off"></textarea><button id="id-code-join" class="primary" type="button">Подключиться</button>
-    </details>
+    <section class="card" id="code-fallback" hidden>
+      <h2>Мой QR-код</h2>
+      <div class="qr-pair"><button id="id-code-create" class="secondary">Отправить файлы</button><button id="qr-request" class="secondary">Принять файлы</button></div>
+      <div id="id-code-out" hidden>
+        <canvas id="qr-image" role="img" aria-label="QR-код приглашения"></canvas>
+        <p id="qr-hint" class="quiet"></p>
+        <textarea id="id-code-value" readonly hidden></textarea>
+        <button id="id-code-copy" class="secondary">Скопировать приглашение</button>
+      </div>
+      <div id="qr-scan">
+        <h2>Чужой QR-код</h2>
+        <input hidden type="file" id="qr-file" accept="image/*">
+        <button id="qr-photo" class="secondary">Открыть фото с QR-кодом</button>
+        <p class="quiet">Выберите снимок или фотографию из галереи</p>
+        <details id="qr-manual"><summary>Вставить приглашение текстом</summary>
+        <textarea aria-label="Приглашение" id="id-code-input" maxlength="8192" rows="3" spellcheck="false" autocomplete="off"></textarea></details>
+        <button id="id-code-join" class="primary" disabled>Подключиться</button>
+      </div>
+    </section>
     <section id="connection-panel" class="card connection" aria-labelledby="connection-title" hidden>
       <div class="section-title"><h2 id="connection-title">Соединение</h2><span id="connection-status" class="status" role="status">Подключаемся…</span></div>
       <div id="peer-panel" hidden>
@@ -98,16 +112,17 @@
       <div class="button-row"><button id="pause" type="button" class="secondary">Приостановить</button><button id="new-transfer" type="button" class="secondary" hidden>Новая передача</button></div>
     </section>
     <div class="session-actions"><button id="close-session" type="button" class="secondary" hidden>Закрыть сессию</button><span id="session-status" class="quiet" role="status"></span></div>
-    <section id="resumable-panel" class="card" aria-labelledby="resumable-title" hidden>
-      <h2 id="resumable-title">Передачи</h2><ul id="resumable-list" class="resume-list"></ul>
-    </section>
-    <footer><span id="local-device"></span><span id="account-service-status" role="status"></span></footer>
+    <details open id="resumable-panel" class="card" aria-labelledby="resumable-title" hidden>
+      <summary id="resumable-title">Передачи · <span id="transfer-count"></span></summary><ul id="resumable-list" class="resume-list"></ul>
+    </details>
+    <footer><span id="account-service-status" role="status"></span></footer>
   </main>
   <script src="native.js"></script>
   <script src="crypto.js"></script>
   <script src="transfer.js"></script>
   <script src="chrome-icons.js"></script>
   <script src="connection-ui.js"></script>
+  
   <script src="flash.js"></script>
 </body>
 </html>

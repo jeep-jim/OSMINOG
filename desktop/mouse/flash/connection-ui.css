@@ -3,8 +3,8 @@
 :root[data-surface] #feature-description{font-size:13px;color:var(--muted);margin:7px 0 0}
 :root[data-surface] #account-route,:root[data-surface] #account-guest-note,:root[data-surface] #receive-panel,:root[data-surface] #invite-panel,:root[data-surface] #create-invite{display:none!important}
 :root[data-surface=files] #home-mode,:root[data-surface=files] #home-panel{display:none!important}
-:root[data-surface=files] .modes{grid-template-columns:repeat(2,minmax(0,1fr))}
-:root[data-surface] #code-fallback{margin:14px 0;padding:12px 0;border-top:1px solid var(--line)}
+:root[data-surface=files] .modes{grid-template-columns:repeat(3,minmax(0,1fr))}
+
 #code-fallback>summary{cursor:pointer;color:var(--muted);font-size:13px;padding:5px 0}
 #code-fallback[open]>summary{margin-bottom:14px}
 #code-fallback textarea{min-height:64px;max-height:128px}
@@ -27,3 +27,30 @@
 .id-request-actions{display:flex;gap:8px;flex-wrap:wrap}.id-request-actions button{flex:1}
 #id-cancel,#id-reconnect{margin-top:12px}
 :root:not([data-surface]) #feature-description,:root:not([data-surface]) #code-fallback{display:none}
+
+:root[data-surface=files] .modes{display:grid;width:100%;background:color-mix(in srgb,var(--text) 6%,transparent)}
+:root[data-surface=files] .modes button{width:100%;min-width:0;padding:9px 2px;font-size:14px}
+:root[data-surface=files] .modes button[aria-pressed=true]{background:var(--surface);color:var(--text)}
+:root[data-surface=files] button{border:0!important;box-shadow:none!important}
+:root[data-surface=files] button:not(.primary,.modes button,.receive-button){background:color-mix(in srgb,var(--text) 8%,transparent)}
+:root[data-surface=files] button:not(.primary):enabled:hover{background:color-mix(in srgb,var(--text) 14%,transparent)}
+:root[data-surface=files] .card{border:none;box-shadow:none}
+#feature-title{overflow-wrap:anywhere;font-size:19px}
+#local-device{color:var(--text);font:inherit}
+#code-fallback .qr-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+#code-fallback button{width:100%;padding:10px 6px;margin:0}
+#qr-scan h2{margin:20px 0 12px}
+#qr-image{display:block;width:min(100%,370px);height:auto;image-rendering:pixelated;margin:12px auto}
+#qr-manual{margin:10px 0}
+#code-fallback summary,#resumable-title{cursor:pointer}
+#resumable-title{font-weight:650;font-size:16px;list-style:none;display:flex;align-items:center;gap:6px}
+#resumable-title::after{content:"";margin-left:auto;width:7px;height:7px;border-right:2px solid;border-bottom:2px solid;transform:rotate(-45deg)}
+[open]>#resumable-title::after{transform:rotate(45deg)}
+#transfer-count{color:var(--muted)}
+#resumable-list{margin-top:10px}
+:root #resumable-list li{display:grid;grid-template-columns:minmax(0,1fr) 34px;align-items:center;gap:6px}
+#resumable-list .more{width:34px;height:34px;display:grid;place-content:center;padding:0;font-size:21px}
+#resumable-list .actions{grid-column:1/-1;display:grid;grid-auto-columns:1fr;grid-auto-flow:column;gap:6px}
+#resumable-list .actions button{justify-content:center;width:100%;min-width:0;font:500 13px system-ui;border-radius:9px;padding:8px}
+#resumable-list .actions .remove-entry{color:var(--error)}
+:root [hidden]{display:none!important}

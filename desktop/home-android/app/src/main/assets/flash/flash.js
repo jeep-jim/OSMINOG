@@ -10,7 +10,7 @@
   const fileTimingKeys=new Map([['read-block','nativeRead'],['write-block','nativeWrite'],['source-hash','nativeFinalize'],['complete-file','nativeFinalize'],['finish','nativeFinalize']]);
   const size=n=>{if(n===0)return'0 Б';const units=['Б','КБ','МБ','ГБ','ТБ','ПБ'];let i=0;while(n>=1000&&i<units.length-1){n/=1000;i++;}return`${n.toLocaleString('ru-RU',{maximumFractionDigits:i?2:0})} ${units[i]}`;};
   const active=()=>session&&!session.stopped&&!session.completed;
-  const receivedFolderId=()=>config?.receivedFolder===true&&session?.purpose==='files'&&session.role==='join'&&session.completed&&/^[a-f0-9]{32}$/.test(session.engine?.manifest?.transferId||'')?session.engine.manifest.transferId:null;
+  const receivedFolderId=()=>config?.receivedFolder===true&&session?.purpose==='files'&&session.fileRole==='join'&&session.completed&&/^[a-f0-9]{32}$/.test(session.engine?.manifest?.transferId||'')?session.engine.manifest.transferId:null;
   const folderLabel=()=>config?.locale==='en'?'Open folder':'Открыть папку';
   const approvedIdentity=()=>config?.surface?$('confirm-code').checked:session?.accountBound||$('confirm-code').checked;
   function closeWarmPeer(){clearTimeout(warmTimer);try{warmPeer?.close();}catch{}warmPeer=null;}
@@ -34,11 +34,72 @@
   }
   function showError(e){$('error').textContent=errorText(e);$('error').hidden=false;}
   function clearError(){$('error').hidden=true;$('error').textContent='';}
+  const reversePrefix='mouse-flash://join#receive.',normalPrefix='mouse-flash://join#';
+  function parseCode(text){
+    const reverse=text.startsWith(reversePrefix);
+    const invite=reverse?normalPrefix+text.slice(reversePrefix.length):text;
+    const parsed=C.parseInvite(invite);
+    if(C.normalizeBrokerURL(parsed.broker)!==C.normalizeBrokerURL(config.broker))throw Error('Другой сервис приглашений.');
+    return {reverse,invite};
+  }
+  // Keep the QR small enough for narrow panels. Revalidate all fields after decoding.
+  function compactCode(text){
+    const {reverse,invite}=parseCode(text);
+    const v=C.parseInvite(invite);
+    return ['Mouse1',reverse?'R':'S',v.broker,v.roomId,v.joinToken,v.expiresAt,v.secret,v.attemptId].join('|');
+  }
+  function expandCode(text){
+    if(!text.startsWith('Mouse1|'))return text;
+    const parts=text.split('|');
+    const [,dir,broker,roomId,joinToken,expiresAt,secret,attemptId]=parts;
+    if(parts.length!==8||!['R','S'].includes(dir)||broker!==C.normalizeBrokerURL(config.broker))throw Error('Некорректный QR');
+    const invite=C.createInvite({broker,roomId,joinToken,expiresAt:Number(expiresAt),secret,attemptId});
+    return dir==='R'?invite.text.replace(normalPrefix,reversePrefix):invite.text;
+  }
+  let qrCells=0;
+  function fitCode(){
+    if(!qrCells)return;
+    const c=$('qr-image'),width=c.parentElement.clientWidth;
+    if(width)c.style.width=(qrCells*Math.max(1,Math.floor(Math.min(440,width)/qrCells)))+'px';
+  }
+  new ResizeObserver(fitCode).observe($('id-code-out'));
+  let renderTicket=0;
+  async function showCode(text){
+    const ticket=++renderTicket;
+    const canvas=$('qr-image'),hint=$('qr-hint');
+    canvas.width=0;canvas.hidden=true;
+    if(!text)return;
+    try{
+      const {bits,width:n}=await call('qr-grid',{text:compactCode(text)});
+      if(ticket!==renderTicket)return;
+      const k=8;
+      canvas.width=canvas.height=(n+8)*k;
+      const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.fillStyle='black';
+      for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(bits[i*n+j]==='1')ctx.fillRect((j+4)*k,(i+4)*k,k,k);
+      canvas.hidden=false;qrCells=n+8;fitCode();
+      hint.textContent=(text.startsWith(reversePrefix)?'Покажите отправителю. ':'Покажите получателю. ')+'Действует до '+new Date(session.invite.expiresAt).toLocaleTimeString('ru-RU')+'. Оставьте Флэш открытым.';
+    }catch{if(ticket!==renderTicket)return;hint.textContent='Не удалось создать QR. Скопируйте приглашение.'}
+  }
+  async function scan(){
+    $('id-code-input').value='';
+    const {text}=await call('qr-photo');
+    try{
+      const value=expandCode(text);parseCode(value);
+      $('id-code-input').value=value;$('qr-manual').open=false;
+    }catch{throw Error('Нужен действующий QR-код Флэш. Попросите новый код.')}
+  }
   function controls(){
     const running=!!active(),available=!!config?.broker,pending=connectionUI?.hasPending()===true,startingBlocked=busy||running||pending;
     $('choose-source').disabled=startingBlocked||!available;$('choose-folder').disabled=startingBlocked||!available;$('create-invite').disabled=startingBlocked||!source||!available;
     $('join').disabled=startingBlocked||!available||!$('join-text').value.trim();
     $('send-mode').disabled=startingBlocked;$('receive-mode').disabled=startingBlocked;
+    $('qr-mode').disabled=startingBlocked;
+    $('qr-photo').disabled=$('qr-request').disabled=$('id-code-input').disabled=startingBlocked||!available;
+    $('qr-scan').hidden=!!$('invite-text').value;
+    if(mode==='qr')$('code-fallback').hidden=!!running&&!$('invite-text').value;
+    $('id-code-create').parentElement.hidden=!!$('invite-text').value;
+    $('id-code-join').textContent=$('id-code-input').value.trim().startsWith(reversePrefix)?'Выбрать файлы и подключиться':'Подключиться';
     $('approve-host').disabled=busy||!session?.authenticated||!approvedIdentity()||session?.engine?.phase!=='host-approval';
     $('approve-receiver').disabled=busy||!session?.authenticated||!approvedIdentity()||session?.engine?.phase!=='receiver-approval';
     $('receive-elsewhere').disabled=$('approve-receiver').disabled||$('resume-receive').checked;
@@ -48,14 +109,17 @@
     $('pause').hidden=!running;$('new-transfer').hidden=running;$('new-transfer').disabled=busy||pending;
     $('open-received-folder').hidden=!receivedFolderId();$('open-received-folder').disabled=busy;$('open-received-folder').textContent=folderLabel();
     $('close-session').hidden=!pending&&!source&&!session&&!$('join-text').value.trim();$('close-session').disabled=busy;
-    for(const button of $('resumable-list').querySelectorAll('button'))button.disabled=startingBlocked||(!['delete','open-folder'].includes(button.dataset.action)&&!available);
+    for(const button of $('resumable-list').querySelectorAll('button'))button.disabled=startingBlocked||(!['delete','open-folder','more'].includes(button.dataset.action)&&!available);
     for(const id of ['find-devices','own-devices'])$(id).disabled=startingBlocked||!config?.account;
     for(const button of document.querySelectorAll('#device-choices button,#incoming-invitations button'))button.disabled=startingBlocked||!available;
     for(const button of $('contacts-list').querySelectorAll('button'))button.disabled=startingBlocked||(button.dataset.action!=='delete'&&(!source||!config?.account));
-    if(config?.surface){$('id-code-value').value=$('invite-text').value;$('id-code-out').hidden=!$('invite-text').value;$('id-code-create').disabled=startingBlocked||!available;$('id-code-join').disabled=startingBlocked||!available||!$('id-code-input').value.trim();$('id-code-copy').disabled=!$('invite-text').value;connectionUI?.controls();}
+    if(config?.surface){if($('id-code-value').value!==$('invite-text').value)showCode($('invite-text').value);$('id-code-value').value=$('invite-text').value;$('id-code-out').hidden=!$('invite-text').value;$('id-code-create').disabled=startingBlocked||!available;$('id-code-join').disabled=startingBlocked||!available||!$('id-code-input').value.trim();$('id-code-copy').disabled=!$('invite-text').value;connectionUI?.controls();}
   }
   async function run(fn){if(busy)return;busy=true;clearError();$('session-status').textContent='';controls();try{await fn();}catch(e){if(e?.code!=='CONNECTION_CANCELLED'&&!/Выбор отменён/.test(String(e?.message)))showError(e);}finally{busy=false;controls();}}
-  function setMode(value){if(!['send','receive'].includes(value))return;mode=value;for(const kind of ['send','receive']){$(kind+'-panel').hidden=value!==kind;$(kind+'-mode').setAttribute('aria-pressed',String(value===kind));}}
+  function setMode(value){if(!['send','receive','qr'].includes(value))return;mode=value;
+    $('code-fallback').hidden=value!=='qr';$('qr-mode').setAttribute('aria-pressed',String(value==='qr'));
+    $('id-connection').hidden=value==='qr'||config?.connectionRequests?.version!==1;
+    for(const kind of ['send','receive']){$(kind+'-panel').hidden=value!==kind;$(kind+'-mode').setAttribute('aria-pressed',String(value===kind));}}
   function filesView(list,manifest){
     list.replaceChildren();
     for(const file of manifest.files.slice(0,12)){const li=document.createElement('li'),name=document.createElement('span'),amount=document.createElement('span');name.textContent=file.path;amount.textContent=size(file.size);li.append(name,amount);list.append(li);}
@@ -109,20 +173,33 @@
     $('confirm-code').checked=false;$('resume-receive').checked=false;$('copy-status').textContent='';$('sas').textContent='';$('invite-text').value='';$('progress').value=0;
     $('connection-panel').classList.remove('complete');
   }
+  function closeMenus(){
+    for(const btn of $('resumable-list').querySelectorAll('.more[aria-expanded=true]')){
+      btn.setAttribute('aria-expanded','false');btn.nextElementSibling.hidden=true;
+    }
+  }
+  document.addEventListener('click',e=>{if(!e.target.closest('.more'))closeMenus()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){const b=$('resumable-list').querySelector('.more[aria-expanded=true]');if(b){e.preventDefault();e.stopPropagation();closeMenus();b.focus()}}});
   async function refreshResumable(){
     try{const [value,completed]=await Promise.all([call('list-resumable'),call('list-completed')]);resumable={send:Array.isArray(value?.send)?value.send:[],receive:[...(Array.isArray(value?.receive)?value.receive:[]),...(Array.isArray(completed)?completed.map(item=>({...item,completed:true})):[])]};}
     catch{resumable={send:[],receive:[]};}
     $('resumable-list').replaceChildren();
     const items=[...resumable.send.map(item=>({...item,role:'send'})),...resumable.receive.map(item=>({...item,role:item.completed?'complete':'receive'}))].filter(item=>item.transferId!==source?.manifest.transferId).slice(0,40);
+    $('transfer-count').textContent=String(items.length);
     $('resumable-panel').hidden=!items.length;
     for(const item of items){
       const li=document.createElement('li'),entry=document.createElement(item.role==='send'?'button':'div'),label=document.createElement('span'),amount=document.createElement('small');entry.className='resume-entry';
-      label.textContent=`${item.role==='send'?'Отправка':item.completed?'Получено':'Получение'} · ${Number(item.fileCount||0).toLocaleString('ru-RU')} файлов`;
+      const count=Number(item.fileCount||0),suffix=new Intl.PluralRules('ru').select(count);
+      label.textContent=`${item.role==='send'?'Отправка':item.completed?'Получено':'Получение'} · ${count.toLocaleString('ru-RU')} ${suffix==='one'?'файл':suffix==='few'?'файла':'файлов'}`;
       amount.textContent=`${item.role==='send'?'Продолжить · ':item.completed?'':'Приостановлено · '}${size(Number(item.totalBytes||0))}${item.folderName?' · '+item.folderName:''}`;entry.append(label,amount);
       if(item.role==='send'){entry.type='button';entry.addEventListener('click',()=>run(async()=>{await resetSession();await releaseSource();source=await call('resume-source',{transferId:item.transferId});sourceNeedsResume=false;setMode('send');renderSource();await refreshResumable();}));}
-      li.append(entry);
-      if(item.completed&&config?.receivedFolder===true){const folder=document.createElement('button');folder.type='button';folder.className='secondary';folder.dataset.action='open-folder';folder.textContent=folderLabel();folder.addEventListener('click',()=>run(()=>call('open-received-folder',{transferId:item.transferId})));li.append(folder);}
-      li.append(removeButton('Удалить запись о передаче',async()=>{await call('forget-transfer',{transferId:item.transferId,role:item.role});await refreshResumable();}));$('resumable-list').append(li);
+      const more=document.createElement('button'),actions=document.createElement('div');
+      more.type='button';more.className='more';more.textContent='⋮';more.dataset.action='more';more.setAttribute('aria-label','Действия с передачей');more.setAttribute('aria-expanded','false');
+      actions.className='actions';actions.hidden=true;
+      more.onclick=()=>{const open=actions.hidden;closeMenus();actions.hidden=!open;more.setAttribute('aria-expanded',String(open))};
+      li.append(entry,more,actions);
+      if(item.completed&&config?.receivedFolder===true){const folder=document.createElement('button');folder.type='button';folder.className='secondary';folder.dataset.action='open-folder';folder.textContent=folderLabel();folder.addEventListener('click',()=>run(()=>call('open-received-folder',{transferId:item.transferId})));actions.append(folder);}
+      actions.append(removeButton('Удалить запись о передаче',async()=>{await call('forget-transfer',{transferId:item.transferId,role:item.role});await refreshResumable();}));$('resumable-list').append(li);
     }
     controls();
   }
@@ -139,6 +216,7 @@
     if(typeof sdp!=='string'||encoder.encode(sdp).length>60000||!/\r?\na=fingerprint:sha-256 /i.test(sdp)||/^a=candidate:.*\btyp relay\b/im.test(sdp))throw Error('Предложение прямого соединения не прошло проверку.');return sdp;
   }
   class FlashSession{
+    get fileRole(){return this.reverse?(this.role==='host'?'join':'host'):this.role}
     constructor(role){
       this.role=role;this.stopped=false;this.completed=false;this.authenticated=false;this.signal=null;this.box=null;this.pc=null;this.channel=null;this.engine=null;
       this.purpose='files';this.setupStarted=performance.now();this.nativeStatusAt=-Infinity;this.nativeStatusBusy=false;this.speedAt=0;this.speedBytes=0;this.bytesPerSecond=0;
@@ -204,7 +282,7 @@
     }
     async startHost(){
       this.status('Создаём приглашение…');
-      this.manifestHash=source.manifestHash;
+      this.manifestHash=this.reverse?null:source.manifestHash;
       this.makePeer();
       this.signal=await this.signalCall('create');if(this.stopped){await this.closeSignal();this.check();}this.check();
       if(C.normalizeBrokerURL(this.signal.broker)!==C.normalizeBrokerURL(config.broker))throw Error('Сервис приглашений не совпадает с настройками Flash.');
@@ -212,13 +290,13 @@
       this.box=await C.createSignalBox({...this.invite,role:'host'});this.check();
       this.useChannel(this.pc.createDataChannel('mouse-flash-v1',{ordered:true,protocol:'mouse-flash-v1'}));
       await this.pc.setLocalDescription(await this.pc.createOffer());await this.gather();this.check();this.offer=validSDP(this.pc.localDescription.sdp);
-      await this.send({kind:'offer',sdp:this.offer,identity:config.device,manifestHash:this.manifestHash,account:config.account?.certificate||null});this.check();
-      $('invite-text').value=this.invite.text;$('invite-panel').hidden=false;this.status('Ждём получателя');this.poll();
+      await this.send({kind:'offer',sdp:this.offer,identity:config.device,...(this.reverse?{requestFiles:true}:{manifestHash:this.manifestHash}),account:config.account?.certificate||null});this.check();
+      $('invite-text').value=this.reverse?this.invite.text.replace(normalPrefix,reversePrefix):this.invite.text;$('invite-panel').hidden=false;this.status(this.reverse?'Ждём отправителя':'Ждём получателя');this.poll();
     }
     async startJoin(text){
       this.invite=C.parseInvite(text);if(C.normalizeBrokerURL(this.invite.broker)!==C.normalizeBrokerURL(config.broker))throw Error('Это приглашение относится к другому сервису. Запросите новое приглашение Mouse Flash.');
       this.makePeer();
-      this.status('Подключаемся к отправителю…');this.signal=await this.signalCall('join',{broker:this.invite.broker,roomId:this.invite.roomId,joinToken:this.invite.joinToken});if(this.stopped){await this.closeSignal();this.check();}this.check();
+      this.status('Подключаемся…');this.signal=await this.signalCall('join',{broker:this.invite.broker,roomId:this.invite.roomId,joinToken:this.invite.joinToken});if(this.stopped){await this.closeSignal();this.check();}this.check();
       this.box=await C.createSignalBox({...this.invite,role:'join'});this.check();this.poll();
     }
     clearFileDisconnectWait(){
@@ -285,7 +363,7 @@
     releaseNativeTransfer(){
       if(config.nativeTransferLifecycle!==true||this.purpose!=='files'||!this.completed)return;
       if(this.nativeTransferRelease)return this.nativeTransferRelease;
-      const grant=this.role==='host'?{sourceId:this.engine?.source?.sourceId}:{receiveId:this.engine?.receive?.receiveId};
+      const grant=this.fileRole==='host'?{sourceId:this.engine?.source?.sourceId}:{receiveId:this.engine?.receive?.receiveId};
       if(!Object.values(grant)[0])return;
       // Receiver finish-ok must reach the sender before an unbound Android
       // service destroys its WebView. The sender closes only after accepting it.
@@ -326,15 +404,17 @@
     }
     async onSignal(value){
       if(value?.kind==='offer'&&this.role==='join'&&!this.offer){
-        this.peer=identity(value.identity);if(!/^[a-f0-9]{64}$/.test(value.manifestHash))throw Error('Приглашение не содержит проверку списка файлов.');
+        this.peer=identity(value.identity);
+        if(this.reverse?(value.requestFiles!==true||value.manifestHash!==undefined||!source):(value.requestFiles!==undefined||!/^[a-f0-9]{64}$/.test(value.manifestHash)))throw Error('Приглашение не содержит проверку списка файлов.');
         if(value.purpose!==undefined||value.home!==undefined||value.homePerformance!==undefined)throw Error('Это приглашение не относится к передаче файлов.');
         await this.checkPeerAccount(value.account);
-        this.manifestHash=value.manifestHash;this.offer=validSDP(value.sdp);await this.pc.setRemoteDescription({type:'offer',sdp:this.offer});this.startConnectionDeadline();
+        this.manifestHash=this.reverse?source.manifestHash:value.manifestHash;this.offer=validSDP(value.sdp);await this.pc.setRemoteDescription({type:'offer',sdp:this.offer});this.startConnectionDeadline();
         await this.pc.setLocalDescription(await this.pc.createAnswer());await this.gather();this.check();this.answer=validSDP(this.pc.localDescription.sdp);
-        await this.send({kind:'answer',sdp:this.answer,identity:config.device,account:config.account?.certificate||null});await this.makeProof();return;
+        await this.send({kind:'answer',sdp:this.answer,...(this.reverse?{manifestHash:this.manifestHash}:{}),identity:config.device,account:config.account?.certificate||null});await this.makeProof();return;
       }
       if(value?.kind==='answer'&&this.role==='host'&&!this.answer){
         if(value.purpose!==undefined||value.home!==undefined||value.homePerformance!==undefined)throw Error('Назначение приглашения изменилось. Создайте новое соединение.');
+        if(this.reverse){if(!/^[a-f0-9]{64}$/.test(value.manifestHash))throw Error('Нет проверки списка файлов.');this.manifestHash=value.manifestHash}
         this.peer=identity(value.identity);await this.checkPeerAccount(value.account);this.answer=validSDP(value.sdp);await this.pc.setRemoteDescription({type:'answer',sdp:this.answer});this.startConnectionDeadline();await this.makeProof();return;
       }
       if(value?.kind==='proof'&&this.transcript&&!this.proofVerified){
@@ -389,15 +469,15 @@
       this.channel.removeEventListener('message',this.authListener);
       this.setupMs=Math.round(performance.now()-this.setupStarted);
       if(this.timing){this.timing.connectionMs=this.setupMs;this.timing.authenticationMs=this.timing.authenticationStarted===null?0:Math.max(0,performance.now()-this.timing.authenticationStarted);this.renderTiming(true);}
-      this.engine=new T.Transfer({role:this.role,channel:this.channel,callNative:this.timing?(action,payload)=>this.fileCall(action,payload):call,source:this.role==='host'?source:null,peerDeviceId:this.peer.deviceId,manifestHash:this.manifestHash,onEvent:event=>this.onTransfer(event)});
+      this.engine=new T.Transfer({role:this.fileRole,channel:this.channel,callNative:this.timing?(action,payload)=>this.fileCall(action,payload):call,source:this.fileRole==='host'?source:null,peerDeviceId:this.peer.deviceId,manifestHash:this.manifestHash,onEvent:event=>this.onTransfer(event)});
       $('peer-panel').hidden=false;$('peer-name').textContent=this.peerAccount?.name||this.peer.name;$('sas').textContent=this.transcript.code;
       $('peer-account').textContent=this.peerAccount?`Mouse ID ${this.peerAccount.accountId} · устройство ${this.peer.deviceId.slice(0,8)}`:`Устройство ${this.peer.deviceId.slice(0,8)}`;
       $('peer-trust').textContent=this.peerAccount?'Mouse ID подтверждён':'Устройство без подтверждённого Mouse ID';
       $('peer-avatar').hidden=!this.peerAccount?.avatar;if(this.peerAccount?.avatar)$('peer-avatar').src=this.peerAccount.avatar;else $('peer-avatar').removeAttribute('src');
       $('confirm-code-label').hidden=this.accountBound&&!config.surface;$('device-proof').textContent=this.accountBound?'Выбранное устройство подтверждено.':'Сверьте код на обоих устройствах.';
       $('invite-panel').hidden=true;$('invite-text').value='';
-      $('host-approval').hidden=this.role!=='host';$('confirm-code').checked=false;
-      this.status(this.role==='host'?(this.accountBound?'Подтвердите отправку выбранному устройству':'Сверьте код и подтвердите отправку'):'Ожидаем подтверждение отправителя');controls();
+      $('host-approval').hidden=this.fileRole!=='host';$('confirm-code').checked=false;
+      this.status(this.fileRole==='host'?(this.accountBound?'Подтвердите отправку выбранному устройству':'Сверьте код и подтвердите отправку'):'Ожидаем подтверждение отправителя');controls();
     }
     onTransfer(event){
       if(session!==this)return;
@@ -427,15 +507,15 @@
           call('transfer-status',{transferred:event.transferred,totalBytes:event.totalBytes}).catch(()=>{}).finally(()=>{this.nativeStatusBusy=false;});
         }
         $('progress-panel').hidden=false;$('progress').value=event.totalBytes?event.transferred/event.totalBytes:(event.completedFiles===event.fileCount?1:0);
-        $('progress-label').textContent=`${this.role==='host'?'Отправлено':'Получено'} ${size(event.transferred)} из ${size(event.totalBytes)}`;
+        $('progress-label').textContent=`${this.fileRole==='host'?'Отправлено':'Получено'} ${size(event.transferred)} из ${size(event.totalBytes)}`;
         $('progress-detail').textContent=`Проверено файлов: ${event.completedFiles.toLocaleString('ru-RU')} из ${event.fileCount.toLocaleString('ru-RU')}${this.bytesPerSecond?' · '+size(this.bytesPerSecond)+'/с':''}`;
       }
       if(event.type==='complete'){
-        this.clearFileDisconnectWait();this.completed=true;$('progress-panel').hidden=false;$('progress').value=1;$('connection-panel').classList.add('complete');$('progress-label').textContent=this.role==='host'?'Файлы успешно отправлены':'Файлы успешно получены';
+        this.clearFileDisconnectWait();this.completed=true;$('progress-panel').hidden=false;$('progress').value=1;$('connection-panel').classList.add('complete');$('progress-label').textContent=this.fileRole==='host'?'Файлы успешно отправлены':'Файлы успешно получены';
         this.renderTiming(true);
-        $('progress-detail').textContent=this.role==='host'?'Получатель сохранил и проверил файлы.':'Открыть файлы можно в «Загрузках».';
+        $('progress-detail').textContent=this.fileRole==='host'?'Получатель сохранил и проверил файлы.':'Открыть файлы можно в «Загрузках».';
         this.status('Передача завершена');this.closeSignal();
-        if(this.role==='host'){source=null;sourceNeedsResume=false;renderSource();try{this.pc.close();}catch{}this.releaseNativeTransfer();}
+        if(this.fileRole==='host'){source=null;sourceNeedsResume=false;renderSource();try{this.pc.close();}catch{}this.releaseNativeTransfer();}
         else if(this.channel?.readyState==='closed')this.releaseNativeTransfer();
         refreshResumable();refreshContacts();connectionUI?.onConnected();controls();
       }
@@ -450,11 +530,11 @@
       if(this.timing&&this.timing.finishedAt===null){this.timing.finishedAt=performance.now();this.renderTiming(true);}
       for(const timer of this.timers)clearTimeout(timer);this.timers.clear();for(const cancel of Array.from(this.waitCancels))cancel();
       if(this.engine&&!this.engine.finished)await this.engine.pause(message);
-      else if(this.purpose==='files'&&this.role==='host'&&source&&!this.completed){try{await call('pause',{sourceId:source.sourceId});}catch{}}
+      else if(this.purpose==='files'&&this.fileRole==='host'&&source&&!this.completed){try{await call('pause',{sourceId:source.sourceId});}catch{}}
       try{this.channel?.close();this.pc?.close();}catch{}
       if(this.completed)await this.releaseNativeTransfer();
       await this.closeSignal();this.box=null;this.invite=null;this.remoteAuth=null;
-      if(session===this){sourceNeedsResume=this.purpose==='files'&&this.role==='host'&&!this.completed;$('invite-text').value='';$('invite-panel').hidden=true;$('confirm-code').checked=false;this.status(message);controls();await refreshResumable();}
+      if(session===this){sourceNeedsResume=this.purpose==='files'&&this.fileRole==='host'&&!this.completed;$('invite-text').value='';$('invite-panel').hidden=true;$('confirm-code').checked=false;this.status(message);controls();await refreshResumable();}
     }
     async fail(e){if(this.stopped||this.completed)return;void connectionUI?.cancelPending({quiet:true});showError(e);await this.stop(errorText(e));}
   }
@@ -479,7 +559,7 @@
   }
   function featureSurface(){
     if(config.surface!=='files')return;
-    document.documentElement.dataset.surface=config.surface;$('feature-description').hidden=false;$('code-fallback').hidden=false;
+    document.documentElement.dataset.surface=config.surface;$('feature-description').hidden=false;$('code-fallback').hidden=true;
     $('feature-description').textContent='Отправляйте и получайте файлы между устройствами.';
     const brand=document.querySelector('.brand>svg');if(brand&&globalThis.MouseChromeIcons){brand.setAttribute('viewBox','0 0 24 24');brand.innerHTML=MouseChromeIcons.paths.flash;}
     $('feature-name').textContent='Флэш';
@@ -490,10 +570,14 @@
       join:async(invite,peer,purpose,requestId,guard=null)=>{checkRequestGuard(guard);await resetSession();checkRequestGuard(guard);await releaseSource();checkRequestGuard(guard);if(purpose!=='files')throw Error('Доступна только передача файлов.');setMode('receive');const current=new FlashSession('join');session=current;current.expectedPeer=peer;current.requiresRequest=true;current.requestId=requestId;try{await current.startJoin(invite);checkRequestGuard(guard);}catch(error){await current.stop();throw error;}},
       onError:error=>{$('account-service-status').textContent=/ID_REQUESTS_CODE_ONLY/.test(String(error?.message))?'Подключение по ID временно ограничено. Используйте код приглашения.':'Запросы по Mouse ID временно недоступны. Подключение по коду доступно.';}
     });
-    $('id-code-input').addEventListener('input',controls);
-    $('id-code-create').addEventListener('click',()=>run(async()=>{if(!source)await selectRequestedFiles();await createOutgoing();}));
+    $('qr-mode').onclick=()=>setMode('qr');
+    $('qr-photo').onclick=()=>run(scan);
+    $('id-code-input').addEventListener('input',()=>{clearError();controls()});
+    $('id-code-create').addEventListener('click',()=>run(async()=>{if(!source){await selectRequestedFiles();setMode('qr')}await createOutgoing();}));
     $('id-code-copy').addEventListener('click',()=>run(async()=>{const text=$('invite-text').value;if(text)await call('copy-invite',{text});}));
-    $('id-code-join').addEventListener('click',()=>run(async()=>{const text=$('id-code-input').value.trim();await resetSession();await releaseSource();session=new FlashSession('join');try{await session.startJoin(text);$('id-code-input').value='';}catch(error){await session.stop();throw error;}}));
+    $('id-code-join').addEventListener('click',()=>run(async()=>{const {invite,reverse}=parseCode($('id-code-input').value.trim());
+      if(reverse){await selectRequestedFiles();setMode('qr')}else{await resetSession();await releaseSource()}
+      session=new FlashSession('join');session.reverse=reverse;try{await session.startJoin(invite);$('id-code-input').value='';}catch(error){await session.stop();throw error;}}));
     controls();
   }
   $('send-mode').addEventListener('click',()=>setMode('send'));
@@ -518,10 +602,11 @@
   (async()=>{
     if(!N?.call||!C||!T)throw Error('Flash не удалось запустить. Откройте его снова из Mouse.');
     config=await call('config');config.device=identity(config.device);iceServers(config.stunServers);
+    if(config.platform==='darwin')document.documentElement.dataset.platform='darwin';
     const appearance=value=>{if(['light','dark'].includes(value?.theme))document.documentElement.dataset.theme=value.theme;};
     appearance(config);N.onAppearance?.(appearance);document.documentElement.classList.toggle('panel',config.panel===true);
     if(!Number.isSafeInteger(config.freeLimitBytes)||config.freeLimitBytes<0||config.blockBytes!==T.constants.BLOCK_BYTES)throw Error('Настройки передачи Flash недоступны.');
-    $('local-device').textContent=`Это устройство: ${config.device.name}${config.account?' · Mouse ID '+config.account.accountId:''}`;
+    $('local-device').textContent=config.device.name;
     $('account-route').hidden=!config.account;$('account-guest-note').hidden=!!config.account;
     $('limit').textContent=`До ${size(config.freeLimitBytes)} за передачу`;$('unavailable').hidden=!!config.broker;
     featureSurface();controls();await Promise.all([refreshResumable(),refreshContacts()]);if(config.account)pollAccount();

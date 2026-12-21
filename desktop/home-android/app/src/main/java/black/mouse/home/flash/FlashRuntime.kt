@@ -270,8 +270,41 @@ internal class FlashRuntime(private val owner: FlashService, val profileKey: Str
                     }
                 }
             }
+            "qr-grid" -> {
+                val text = p.getString("text")
+                require(text.startsWith("Mouse1|") && text.length <= 2048)
+                val qr = com.google.zxing.qrcode.QRCodeWriter().encode(text, com.google.zxing.BarcodeFormat.QR_CODE, 1, 1,
+                    mapOf(com.google.zxing.EncodeHintType.ERROR_CORRECTION to com.google.zxing.qrcode.decoder.ErrorCorrectionLevel.M,
+                        com.google.zxing.EncodeHintType.MARGIN to 0))
+                val bits = buildString { for (y in 0 until qr.height) for (x in 0 until qr.width) append(if (qr[x,y]) '1' else '0') }
+                return JSONObject().put("width",qr.width).put("bits",bits)
+            }
+            "qr-photo" -> {
+                val uri = pick(Intent(Intent.ACTION_GET_CONTENT).apply {
+                    type = "image/*"; addCategory(Intent.CATEGORY_OPENABLE)
+                }).single()
+                checkProfile()
+                val opts = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                owner.contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it,null,opts) }
+                require(opts.outWidth > 0 && opts.outHeight > 0)
+                opts.inJustDecodeBounds = false
+                while (maxOf(opts.outWidth,opts.outHeight) / opts.inSampleSize.coerceAtLeast(1) > 2048)
+                    opts.inSampleSize = opts.inSampleSize.coerceAtLeast(1) * 2
+                val bmp = requireNotNull(owner.contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it,null,opts) })
+                try {
+                    val w=bmp.width; val h=bmp.height
+                    require(w in 1..2049 && h in 1..2049)
+                    val pixels=IntArray(w*h)
+                    bmp.getPixels(pixels,0,w,0,0,w,h)
+                    val luminance=com.google.zxing.RGBLuminanceSource(w,h,pixels)
+                    val image=com.google.zxing.BinaryBitmap(com.google.zxing.common.HybridBinarizer(luminance))
+                    val code=com.google.zxing.qrcode.QRCodeReader().decode(image,mapOf(com.google.zxing.DecodeHintType.TRY_HARDER to true))
+                    require(code.text.length<=8192)
+                    return JSONObject().put("text",code.text)
+                } finally { bmp.recycle() }
+            }
             "copy-invite" -> {
-                val text = p.getString("text"); accounts.parseInvite(text)
+                val text = p.getString("text"); accounts.parseInvite(text.replaceFirst("mouse-flash://join#receive.", "mouse-flash://join#"))
                 withContext(Dispatchers.Main) { (owner.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Приглашение Флэш", text)) }
                 return JSONObject().put("ok", true)
             }

@@ -72,3 +72,14 @@ footer{display:none}
 /* Preserve keyboard focus without adding touch-only hover fills. */
 *{-webkit-tap-highlight-color:transparent}
 @media(hover:none){:root .select-files:hover:not(:disabled){background:var(--field);border-color:transparent}:root .primary:hover:not(:disabled){filter:none}:root .secondary:hover:not(:disabled),:root .id-device:hover,:root .id-recent-peer:hover{background:var(--field)}:root .id-remove:hover{background:transparent}}
+
+:root.panel .intro{display:block;padding:6px 0 14px}
+:root.panel #feature-title{font:600 19px/1.3 system-ui;overflow-wrap:anywhere}
+:root[data-surface=files] .modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+:root[data-surface=files] .modes button{font-size:13px;padding-inline:1px;overflow-wrap:anywhere}
+:root[data-surface=files] #code-fallback{padding:16px}
+#code-fallback button,#resumable-list button{min-height:44px;white-space:normal;overflow-wrap:anywhere}
+#resumable-list li{grid-template-columns:minmax(0,1fr) 44px}
+#resumable-list .more{width:44px}
+#resumable-list .actions{grid-auto-flow:row}
+#resumable-list .actions button{display:block;text-align:center}
