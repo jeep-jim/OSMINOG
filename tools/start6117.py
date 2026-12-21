@@ -230,23 +230,6 @@ with isolated_profile() as root:
                                 grid.wait_for_timeout(900)
                                 assert grid.evaluate("editor.state.doc.textContent.trim()==='я не понимаю почему не работает,' && editor.dom.textContent.trim()==='я не понимаю почему не работает,'")
                                 print('MAC136_FOCUS_PASS')
-                                for tail in [' ', '', '  ']:
-                                    grid.keyboard.press('Meta+a')
-                                    grid.keyboard.press('Backspace')
-                                    grid.wait_for_timeout(250)
-                                    grid.keyboard.type('rjhjxt z yt gjybvf.',delay=85)
-                                    tip=grid.locator('aside[data-mouse-layout-preview]')
-                                    tip.wait_for(state='visible',timeout=5000)
-                                    grid.evaluate('''()=>{window.tip138=document.querySelector('aside[data-mouse-layout-preview]');window.lost138=false;window.mo138=new MutationObserver(rs=>{for(const r of rs)if([...r.removedNodes].includes(tip138))window.lost138=true});mo138.observe(document.documentElement,{childList:true})}''')
-                                    if tail: grid.keyboard.type(tail,delay=120)
-                                    grid.wait_for_timeout(650)
-                                    assert grid.evaluate("!lost138 && tip138.isConnected && getComputedStyle(tip138).animationName==='none'")
-                                    grid.evaluate("mo138.disconnect()")
-                                    apply_inline(grid,delay=160)
-                                    grid.wait_for_timeout(1100)
-                                    assert grid.evaluate('''suffix=>[editor.state.doc.textContent,editor.dom.textContent].every(t=>t.replaceAll(String.fromCharCode(160),' ')==='короче я не понимаю'+suffix) && document.activeElement===editor.dom''',tail), 'First click did not persist'
-                                    print('MAC138_FIRST_CLICK_PASS',len(tail))
-
                                 grid.locator('p').first.click(timeout=5000)
                                 grid.keyboard.press('Meta+a')
                                 grid.keyboard.press('Backspace')
@@ -260,6 +243,24 @@ with isolated_profile() as root:
                                 print('EDITOR128_MODEL',grid.evaluate("[editor.state.doc.textContent,inputLog.slice(-2)]"))
                                 assert grid.evaluate("editor.state.doc.textContent.replaceAll(String.fromCharCode(160),' ')==='привет мир - не меняет который раз ' && inputLog.at(-1)[1]")
                                 print('GRID127_APPLY_PASS')
+                                for tail in [' ', '', '  ']:
+                                    grid.keyboard.press('Meta+a')
+                                    grid.keyboard.press('Backspace')
+                                    grid.wait_for_timeout(250)
+                                    assert grid.evaluate("document.hasFocus() && document.activeElement===editor.dom"), 'Editor lost focus before typing'
+                                    grid.keyboard.type('rjhjxt z yt gjybvf.',delay=70)
+                                    tip=grid.locator('aside[data-mouse-layout-preview]')
+                                    tip.wait_for(state='visible',timeout=5000)
+                                    grid.evaluate('''()=>{window.tip138=document.querySelector('aside[data-mouse-layout-preview]');window.lost138=false;window.mo138=new MutationObserver(rs=>{for(const r of rs)if([...r.removedNodes].includes(tip138))window.lost138=true});mo138.observe(document.documentElement,{childList:true})}''')
+                                    if tail: grid.keyboard.type(tail,delay=120)
+                                    grid.wait_for_timeout(650)
+                                    assert grid.evaluate("!lost138 && tip138.isConnected && getComputedStyle(tip138).animationName==='none'")
+                                    grid.evaluate("mo138.disconnect()")
+                                    apply_inline(grid,delay=160)
+                                    grid.wait_for_timeout(1100)
+                                    assert grid.evaluate('''suffix=>[editor.state.doc.textContent,editor.dom.textContent].every(t=>t.replaceAll(String.fromCharCode(160),' ')==='короче я не понимаю'+suffix) && document.activeElement===editor.dom''',tail), 'First click did not persist'
+                                    print('MAC138_FIRST_CLICK_PASS',len(tail))
+
                                 server.shutdown()
                                 def verify_typing(phase):
                                     grid.evaluate('''()=>{for(const tag of ['input','textarea']){
