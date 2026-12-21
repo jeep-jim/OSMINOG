@@ -24,7 +24,7 @@ PINS = {
     '765d3559bb87c34a2361830540ea8ae70b2fb8f1': PREVIOUS,
     '794c79a5598dd57498999b792a2a481df50eef53640aaf52e27831d25abb3366': DMG92_SHA,
     '135941254': str(DMG92_SIZE),
-    'MouseSystem-v66.icns': 'MouseSystem-v133.icns',
+    'MouseSystem-v66.icns': 'MouseSystem-v141.icns',
     'macos66-room-scroll': 'regression100-tests',
     'publish66-macos-room-scroll': 'publish100-macos-regression',
     'mouse-macos-ui66.yml': 'mouse-macos-ui100.yml',
