@@ -216,6 +216,7 @@ function createMouseInputCorrectionTools(){
    if(!anchored||inputFrame!=null||typeof win.requestAnimationFrame!=='function'||!reconciled(item,read(item.target)))return false;
    // Frameworks can replace this single Text slot after the input frame. Keep
    // its presentation, but never revive the old token or relax accept().
+   if(item.choiceRevision===inputRevision)return true;
    item.invalidated=true;const revision=inputRevision;
    inputFrame=win.requestAnimationFrame(()=>{
     inputFrame=null;if(pending!==item||revision!==inputRevision)return;
@@ -307,8 +308,16 @@ function createMouseInputCorrectionTools(){
   function restore(item){
    if(item.target.isConnected!==false&&currentElement()===item.target&&unchangedTree(item.target,item.snapshot)&&valueOf(item.target,item.snapshot)===item.snapshot.text)select(item.target,item.snapshot,item.snapshot.start,item.snapshot.end,item.snapshot.direction);
   }
+  // A trusted Apply can overlap an editor redraw during the main-process round trip.
+  // Consume the original choice once, only for an equivalent tree in the same field.
   function accept(id){
    const item=pending;if(!item||typeof id!=='string'||item.token!==id)return{ok:false,reason:'stale'};
+   if(anchored&&item.choiceRevision===inputRevision&&!queued&&!valid(item)&&liveTarget(item.target)){
+    const fresh=read(item.target);
+    if(reconciled(item,fresh)){
+     cancelFrame(inputFrame);inputFrame=null;item.snapshot=fresh;item.invalidated=false;
+    }
+   }
    if(!valid(item)||anchored&&!anchorFor(item.target)){clear();return{ok:false,reason:'stale'};}
    clear();applying=true;
    try{
@@ -350,11 +359,12 @@ function createMouseInputCorrectionTools(){
   function prepareChoice(id){
    const item=pending;
    if(!anchored||!item||item.token!==id||!liveTarget(item.target)||queued)return null;
-   if(valid(item))return id;
+   if(valid(item)){item.choiceRevision=inputRevision;return id;}
    const fresh=read(item.target);
    if(!reconciled(item,fresh))return null;
    cancelFrame(inputFrame);inputFrame=null;
-   return offer(item.target,fresh,item.start,item.end,item.proposal)?pending.token:null;
+   if(!offer(item.target,fresh,item.start,item.end,item.proposal))return null;
+   pending.choiceRevision=inputRevision;return pending.token;
   }
   function dismiss(){if(!pending)return;if(anchored)dismissed.set(pending.target,pending.proposal.original.trim().replace(/\s+/g,' '));else dismissed.add(pending.target);}
   function reject(id){if(!pending||pending.token!==id)return{ok:false,reason:'stale'};dismiss();clear();return{ok:true};}
@@ -411,4 +421,3 @@ function createMouseInputCorrectionTools(){
 }
 if(typeof module==='object'&&module.exports)module.exports={createMouseInputCorrectionTools,...createMouseInputCorrectionTools()};
 else globalThis.MouseInputCorrection=createMouseInputCorrectionTools();
-

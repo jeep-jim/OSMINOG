@@ -29,7 +29,7 @@ async function install({e,app,win,store,ipcMain,trusted,isPrivate=()=>false,test
    const result=await e.dialog.showOpenDialog(win,{title:'Добавить изображения или текст в локальный архив',properties:['openFile','multiSelections'],filters:[{name:'Изображения и текст',extensions:['png','jpg','jpeg','webp','gif','bmp','tiff','txt','md','log']}]});if(result.canceled)return{count:0};deny();let count=0;
    for(const file of(result.filePaths||[]).slice(0,30)){const image=IMAGE.test(file);if(!image&&!/\.(txt|md|log)$/i.test(file))continue;const data=await readBounded(file,image?MAX_IMAGE:MAX_TEXT);if(await archive.add({type:image?'image':'text',data,title:path.basename(file),source:'manual'}))count++;}return{count};
   }
-  if(command==='list')return archive.list(args.query,args.offset);
+  if(command==='list')return archive.list(args.query,args.offset,args.types);
   if(command==='preview')return archive.preview(args.id);
   if(command==='original'&&platform==='darwin')return archive.preview(args.id,{original:true});
   if(command==='edited-copy'&&platform==='darwin'){

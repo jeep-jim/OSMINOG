@@ -624,3 +624,26 @@ test('Mac click during equivalent redraw binds once to the new node and never to
   assert.equal(f.controller.accept(token).ok,true);assert.equal(current.textContent,'привет');assert.equal(f.commands,1);
  }
 });
+
+test('Mac Apply survives one equivalent redraw after pointer release, once only',()=>{
+ for(const changed of [true,false]){
+  const {f,current,first}=anchoredParagraph();
+  const token=f.controller.prepareChoice(first.token);
+  replaceCurrentText(f,current,changed?'ghbdta':'ghbdtn');
+  const result=f.controller.accept(token);
+  assert.equal(result.ok,!changed);
+  assert.equal(current.textContent,changed?'ghbdta':'привет');
+  assert.equal(f.controller.accept(token).ok,false);
+  assert.equal(f.commands,changed?0:1);
+ }
+});
+test('Capture type filters apply before pagination and select-all',()=>{
+ const archive=Object.create(require('./mouse-capture-archive.cjs').CaptureArchive.prototype);
+ archive.items=Array.from({length:240},(_,i)=>({id:crypto.randomUUID(),type:i%2?'image':'text',title:'Sample',snippet:''}));
+ for(const types of [[],['image'],['text'],['text','image']]){
+  const result=archive.list('sample',100,types),ids=archive.selected({all:true,types,query:'sample'});
+  assert.equal(result.total,120*types.length);assert.equal(ids.length,result.total);
+  assert.deepEqual(result.items.map(r=>r.id),ids.slice(100,200));
+  assert.ok(ids.every(id=>types.includes(archive.items.find(r=>r.id===id).type)));
+ }
+});
