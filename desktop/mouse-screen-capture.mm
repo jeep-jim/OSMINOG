@@ -79,7 +79,7 @@ API_AVAILABLE(macos(15.0))
  c.capturesAudio=self.audio;c.captureMicrophone=self.mic;
  c.sampleRate=48000;c.channelCount=2;
  SCRecordingOutputConfiguration *cfg=[SCRecordingOutputConfiguration new];
- cfg.outputURL=self.url;cfg.outputFileType=AVFileTypeMPEG4;cfg.videoCodecType=AVVideoCodecTypeH264;
+ cfg.outputURL=self.url;cfg.outputFileType=[self.url.pathExtension.lowercaseString isEqualToString:@"mov"]?AVFileTypeQuickTimeMovie:AVFileTypeMPEG4;cfg.videoCodecType=AVVideoCodecTypeH264;
  self.output=[[SCRecordingOutput alloc] initWithConfiguration:cfg delegate:self];
  self.stream=[[SCStream alloc] initWithFilter:filter configuration:c delegate:self];
  NSError *error=nil;

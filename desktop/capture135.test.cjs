@@ -49,7 +49,7 @@ async function integrated(mode,denied=false){
  await els['#start'].onclick();
  if(denied){
   assert.equal(mic,false);assert.equal(display,false);assert.equal(openedPicker,false);
-  assert.equal(pickerCalls,1);assert.equal(els['#start'].textContent,'Начать запись');console.log('SINGLE_DISPLAY_PICKER_PASS');return;
+  assert.equal(pickerCalls,0);assert.equal(els['#start'].textContent,'Начать запись экрана');console.log('NO_FORMAT_SWITCH_PASS');return;
  }
  assert.equal(mic,mode==='both');assert.equal(openedPicker,false);assert.equal(display,true);assert.equal(closed,true);assert.equal(check(wc,'media'),false);
  console.log('PASS integrated',mode);

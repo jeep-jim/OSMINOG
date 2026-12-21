@@ -26,6 +26,6 @@
   if(native)button.title='Остановить запись и сохранить MP4';
   button.setAttribute('aria-label','Остановить запись, '+value.slice(2));
  });
- button.addEventListener('click',()=>active?api.recordAction('stop'):api.recordScreen(mac));
- button.addEventListener('contextmenu',event=>{if(!active&&mac){event.preventDefault();event.stopPropagation();void api.recordScreen(false);return}if(active){event.preventDefault();event.stopPropagation();void api.recordAction('pause')}},true);
+ button.addEventListener('click',()=>active?api.recordAction('stop'):api.recordScreen());
+ button.addEventListener('contextmenu',event=>{if(!active&&mac){event.preventDefault();event.stopPropagation();void api.recordScreen();return}if(active){event.preventDefault();event.stopPropagation();void api.recordAction('pause')}},true);
 })();

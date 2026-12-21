@@ -51,7 +51,7 @@ with isolated_profile() as root:
                             welcome.locator('[data-ob="dismiss"]').click(timeout=15000,no_wait_after=True)
                             print('Clean onboarding completed')
                             break
-                        if log.exists() and 'MOUSE_READY 6.0.144' in log.read_text(errors='replace'): break
+                        if log.exists() and 'MOUSE_READY 6.0.145' in log.read_text(errors='replace'): break
                         time.sleep(1)
                     else: raise RuntimeError('No welcome page in isolated Mouse fixture '+str([p.url.split('/')[-1] for p in pages])+' '+(log.read_text(errors='replace')[-900:] if log.exists() else 'no log'))
             for _ in range(120):
@@ -59,7 +59,7 @@ with isolated_profile() as root:
                 data=log.read_text(errors='replace') if log.exists() else ''
                 if any(x in data for x in ('STARTUP_FAILED','PRELOAD_ERROR','Uncaught Exception')):
                     raise RuntimeError('Startup error: '+data[-1600:])
-                if 'MOUSE_READY 6.0.144' in data:
+                if 'MOUSE_READY 6.0.145' in data:
                     time.sleep(4)
                     if p.poll()!=None: raise RuntimeError('Mouse exited')
                     if attempt:
@@ -313,8 +313,9 @@ with isolated_profile() as root:
                             rec=opened.value
                             rec.wait_for_url('**/record.html')
                             rec.wait_for_selector('#start')
-                            assert rec.evaluate("innerWidth<500 && innerHeight<=200 && Math.abs(screenX+outerWidth/2-screen.availLeft-screen.availWidth/2)<6 && Math.abs(screenY+outerHeight/2-screen.availTop-screen.availHeight/2)<6 && !document.querySelector('#display')")
+                            assert rec.evaluate("innerWidth<500 && innerHeight<=280 && Math.abs(screenX+outerWidth/2-screen.availLeft-screen.availWidth/2)<6 && Math.abs(screenY+outerHeight/2-screen.availTop-screen.availHeight/2)<6 && !document.querySelector('#display')")
                             rec.evaluate('''()=>{const swatch=document.createElement('div');swatch.id='panel-check';swatch.style.cssText="position:fixed;top:4px;left:4px;background:#ff00ff;width:72px;height:38px;pointer-events:none;z-index:1000";document.body.append(swatch)}''')
+                            rec.check('input[value=webm]')
                             rec.select_option('#sound','system')
                             rec.click('#start')
                             for n in range(240):
@@ -367,8 +368,20 @@ with isolated_profile() as root:
                             page.wait_for_selector('#record-button[data-recording]',state='detached',timeout=5000)
                             if grid and not grid.is_closed(): verify_typing('after')
 
-                            # Trigger real quick capture from the toolbar. The recorder controller stays hidden.
-                            page.locator('#record-button').click(timeout=5000)
+                            def options145():
+                                with page.context.expect_page(timeout=15000) as settings:
+                                    page.locator('#record-button').click(timeout=5000)
+                                config=settings.value
+                                config.wait_for_url('**/record.html')
+                                config.wait_for_selector('#start')
+                                assert config.locator('#sound').input_value()=='both'
+                                assert config.locator('input[value=mp4]').is_checked()
+                                page.wait_for_timeout(600)
+                                assert page.locator('#record-button[data-recording]').count()==0
+                                return config
+                            config=options145()
+                            config.select_option('#sound','system')
+                            config.click('#start')
                             page.wait_for_selector('#record-button[data-recording=live]',timeout=20000)
                             page.wait_for_timeout(350)
                             subprocess.run(['/usr/bin/afplay','/System/Library/Sounds/Glass.aiff'],check=True,timeout=6)
@@ -406,9 +419,28 @@ precondition(peak>32)
 """)
                                 subprocess.run(['xcrun','swift',str(probe),video_path],check=True,timeout=90)
                             mp.close()
+                            page.wait_for_timeout(500)
+                            config=options145()
+                            config.check('input[value=mov]')
+                            config.select_option('#sound','silent')
+                            config.click('#start')
+                            page.wait_for_selector('#record-button[data-recording=live]',timeout=20000)
+                            page.wait_for_timeout(1800)
+                            with page.context.expect_page(timeout=20000) as movie:
+                                page.locator('#record-button').click(timeout=5000)
+                            mov=movie.value
+                            mov.wait_for_url('**/record-player.html')
+                            mov.wait_for_function("()=>document.querySelector('video')?.currentTime>0.1 && document.querySelector('video').src.endsWith('.mov')",timeout=12000)
+                            movie_path=unquote(urlparse(mov.evaluate("document.querySelector('video').src")).path)
+                            with tempfile.TemporaryDirectory() as work:
+                                probe=Path(work)/'silent.swift'
+                                probe.write_text('import AVFoundation\nlet a=AVURLAsset(url:URL(fileURLWithPath:CommandLine.arguments[1]))\nprecondition(a.tracks(withMediaType:.video).count>0 && a.tracks(withMediaType:.audio).isEmpty)')
+                                subprocess.run(['xcrun','swift',str(probe),movie_path],check=True,timeout=90)
+                            mov.close()
+                            print('MOV_SILENT_PASS')
                             page.wait_for_timeout(400)
                             page.locator('#downloads-button').click(timeout=5000)
-                            for ext in ['webm','mp4']:
+                            for ext in ['webm','mp4','mov']:
                                 enrolled=page.locator('#library-rows .library-file-open[title$=".'+ext+'"]').first
                                 enrolled.wait_for(state='visible',timeout=12000)
                                 for _ in range(80):
@@ -431,6 +463,7 @@ precondition(peak>32)
                             silent=again.value
                             silent.wait_for_url('**/record.html')
                             silent.evaluate("()=>{window.realDisplay=navigator.mediaDevices.getDisplayMedia;navigator.mediaDevices.getDisplayMedia=async()=>{throw new DOMException('Cancelled','NotAllowedError')}}")
+                            silent.check('input[value=webm]')
                             silent.select_option('#sound','silent')
                             silent.click('#start')
                             deadline=time.monotonic()+15
