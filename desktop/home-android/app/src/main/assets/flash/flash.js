@@ -78,7 +78,7 @@
       ctx.fillStyle='black';
       for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(bits[i*n+j]==='1')ctx.fillRect((j+4)*k,(i+4)*k,k,k);
       canvas.hidden=false;qrCells=n+8;fitCode();
-      hint.textContent=(text.startsWith(reversePrefix)?'Покажите отправителю. ':'Покажите получателю. ')+'Действует до '+new Date(session.invite.expiresAt).toLocaleTimeString('ru-RU')+'. Оставьте Флэш открытым.';
+      hint.textContent=(text.startsWith(reversePrefix)?'Покажите отправителю. ':'Покажите получателю. ')+'Действует до '+new Date(session.invite.expiresAt).toLocaleTimeString('ru-RU')+(session.foregroundOnly?'. Для работы в фоне разрешите уведомления.':'. Можно свернуть Флэш.');
     }catch{if(ticket!==renderTicket)return;hint.textContent='Не удалось создать QR. Скопируйте приглашение.'}
   }
   async function scan(){
@@ -94,10 +94,14 @@
     $('choose-source').disabled=startingBlocked||!available;$('choose-folder').disabled=startingBlocked||!available;$('create-invite').disabled=startingBlocked||!source||!available;
     $('join').disabled=startingBlocked||!available||!$('join-text').value.trim();
     $('send-mode').disabled=startingBlocked;$('receive-mode').disabled=startingBlocked;
-    $('qr-mode').disabled=startingBlocked;
+    $('camera').disabled=$('qr-mode').disabled=startingBlocked||!available;
+    if(!startingBlocked&&$('id-code-input').value){
+      $('scanner').hidden=true;
+      queueMicrotask(()=>{if(!$('id-code-join').disabled)$('id-code-join').click()});
+    }
     $('qr-photo').disabled=$('qr-request').disabled=$('id-code-input').disabled=startingBlocked||!available;
     $('qr-scan').hidden=!!$('invite-text').value;
-    if(mode==='qr')$('code-fallback').hidden=!!running&&!$('invite-text').value;
+    $('code-fallback').hidden=!$('invite-text').value;
     $('id-code-create').parentElement.hidden=!!$('invite-text').value;
     $('id-code-join').textContent=$('id-code-input').value.trim().startsWith(reversePrefix)?'Выбрать файлы и подключиться':'Подключиться';
     $('approve-host').disabled=busy||!session?.authenticated||!approvedIdentity()||session?.engine?.phase!=='host-approval';
@@ -119,7 +123,7 @@
   function setMode(value){if(!['send','receive','qr'].includes(value))return;mode=value;
     $('code-fallback').hidden=value!=='qr';$('qr-mode').setAttribute('aria-pressed',String(value==='qr'));
     $('id-connection').hidden=value==='qr'||config?.connectionRequests?.version!==1;
-    for(const kind of ['send','receive']){$(kind+'-panel').hidden=value!==kind;$(kind+'-mode').setAttribute('aria-pressed',String(value===kind));}}
+    for(const kind of ['send','receive']){$(kind+'-panel').hidden=kind!=='send';$(kind+'-mode').setAttribute('aria-pressed',String(value===kind));}}
   function filesView(list,manifest){
     list.replaceChildren();
     for(const file of manifest.files.slice(0,12)){const li=document.createElement('li'),name=document.createElement('span'),amount=document.createElement('span');name.textContent=file.path;amount.textContent=size(file.size);li.append(name,amount);list.append(li);}
@@ -291,6 +295,10 @@
       this.useChannel(this.pc.createDataChannel('mouse-flash-v1',{ordered:true,protocol:'mouse-flash-v1'}));
       await this.pc.setLocalDescription(await this.pc.createOffer());await this.gather();this.check();this.offer=validSDP(this.pc.localDescription.sdp);
       await this.send({kind:'offer',sdp:this.offer,identity:config.device,...(this.reverse?{requestFiles:true}:{manifestHash:this.manifestHash}),account:config.account?.certificate||null});this.check();
+      if(config.nativeScanner){
+        const result=await call('qr-wait',{active:true});this.check();
+        this.foregroundOnly=!result.background;
+      }
       $('invite-text').value=this.reverse?this.invite.text.replace(normalPrefix,reversePrefix):this.invite.text;$('invite-panel').hidden=false;this.status(this.reverse?'Ждём отправителя':'Ждём получателя');this.poll();
     }
     async startJoin(text){
@@ -476,6 +484,7 @@
       $('peer-avatar').hidden=!this.peerAccount?.avatar;if(this.peerAccount?.avatar)$('peer-avatar').src=this.peerAccount.avatar;else $('peer-avatar').removeAttribute('src');
       $('confirm-code-label').hidden=this.accountBound&&!config.surface;$('device-proof').textContent=this.accountBound?'Выбранное устройство подтверждено.':'Сверьте код на обоих устройствах.';
       $('invite-panel').hidden=true;$('invite-text').value='';
+      if(this.role==='host')call('qr-arrival',{deviceId:this.peer.deviceId,name:this.peer.name,sending:this.fileRole==='join'}).catch(()=>{});
       $('host-approval').hidden=this.fileRole!=='host';$('confirm-code').checked=false;
       this.status(this.fileRole==='host'?(this.accountBound?'Подтвердите отправку выбранному устройству':'Сверьте код и подтвердите отправку'):'Ожидаем подтверждение отправителя');controls();
     }
@@ -517,11 +526,12 @@
         this.status('Передача завершена');this.closeSignal();
         if(this.fileRole==='host'){source=null;sourceNeedsResume=false;renderSource();try{this.pc.close();}catch{}this.releaseNativeTransfer();}
         else if(this.channel?.readyState==='closed')this.releaseNativeTransfer();
-        refreshResumable();refreshContacts();connectionUI?.onConnected();controls();
+        if(!this.peerAccount)awaitHistory({deviceId:this.peer.deviceId,name:this.peer.name});refreshResumable();refreshContacts();connectionUI?.onConnected();controls();
       }
       if(event.type==='paused'||event.type==='error')this.fail(Error(event.message));
     }
     async closeSignal(){
+      if(config.nativeScanner&&this.role==='host'&&this.signal)await call('qr-wait',{active:false}).catch(()=>{});
       if(this.signal){const id=this.signal.signalId;this.signal=null;try{await call('signal',{operation:'close',signalId:id});}catch{}}
     }
     async stop(message='Передача приостановлена. Для продолжения создайте новое приглашение.'){
@@ -557,6 +567,20 @@
     const selected=await call('choose-source');try{checkRequestGuard(guard);}catch(error){if(selected?.sourceId)await call('pause',{sourceId:selected.sourceId}).catch(()=>{});throw error;}
     source=selected;sourceNeedsResume=false;renderSource();setMode('send');await refreshResumable();checkRequestGuard(guard);
   }
+  async function awaitHistory(change={}){
+    try{
+      const peers=await call('qr-history',change),area=$('peer-history'),list=area.querySelector('ul');
+      list.replaceChildren();
+      for(const peer of peers){
+        const row=document.createElement('li'),avatar=document.createElement('span'),remove=document.createElement('button');
+        avatar.className='flash-avatar';avatar.textContent=Array.from(peer.name||'?')[0].toUpperCase();
+        remove.textContent='×';remove.setAttribute('aria-label','Удалить '+peer.name);
+        remove.onclick=()=>awaitHistory({remove:peer.deviceId});
+        row.append(avatar,document.createTextNode(peer.name),remove);list.append(row);
+      }
+      area.hidden=!list.children.length;
+    }catch{}
+  }
   function featureSurface(){
     if(config.surface!=='files')return;
     document.documentElement.dataset.surface=config.surface;$('feature-description').hidden=false;$('code-fallback').hidden=true;
@@ -570,7 +594,59 @@
       join:async(invite,peer,purpose,requestId,guard=null)=>{checkRequestGuard(guard);await resetSession();checkRequestGuard(guard);await releaseSource();checkRequestGuard(guard);if(purpose!=='files')throw Error('Доступна только передача файлов.');setMode('receive');const current=new FlashSession('join');session=current;current.expectedPeer=peer;current.requiresRequest=true;current.requestId=requestId;try{await current.startJoin(invite);checkRequestGuard(guard);}catch(error){await current.stop();throw error;}},
       onError:error=>{$('account-service-status').textContent=/ID_REQUESTS_CODE_ONLY/.test(String(error?.message))?'Подключение по ID временно ограничено. Используйте код приглашения.':'Запросы по Mouse ID временно недоступны. Подключение по коду доступно.';}
     });
-    $('qr-mode').onclick=()=>setMode('qr');
+    $('photo-slot').append($('qr-photo'));
+    let stream, frameTimer, generation=0;
+    N.onHide?.(()=>stopCamera());
+    function stopCamera(){
+      generation++;clearTimeout(frameTimer);stream?.getTracks().forEach(t=>t.stop());
+      stream=null;$('preview').srcObject=null;$('scanner').hidden=true;
+    }
+    $('stop-camera').onclick=stopCamera;
+    window.addEventListener('pagehide',stopCamera);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)stopCamera()});
+    $('qr-mode').onclick=()=>{
+      stopCamera();setMode('qr');
+      $(source?'id-code-create':'qr-request').click();
+    };
+    $('camera').onclick=async()=>{
+      stopCamera();const ticket=generation;
+      $('scanner').hidden=false;
+      const video=$('preview'),message=$('camera-message');
+      video.hidden=true;message.textContent='Наведите камеру на QR-код Флэш';
+      if(config.nativeScanner){
+        await run(async()=>{
+          const {text}=await call('qr-camera');
+          const value=expandCode(text);parseCode(value);$('id-code-input').value=value;
+        });return;
+      }
+      try{
+        const media=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+        if(ticket!==generation||document.hidden){media.getTracks().forEach(t=>t.stop());return}
+        stream=media;video.hidden=false;video.srcObject=stream;await video.play();
+        const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
+        function read(){
+          if(ticket!==generation)return;
+          if(video.readyState>=2){
+            const w=canvas.width=Math.min(video.videoWidth,1080),h=canvas.height=Math.round(w*video.videoHeight/video.videoWidth);
+            ctx.drawImage(video,0,0,w,h);
+            const result=jsQR(ctx.getImageData(0,0,w,h).data,w,h);
+            if(result)try{
+              const value=expandCode(result.data);parseCode(value);
+              stopCamera();$('id-code-input').value=value;controls();$('id-code-join').click();return;
+            }catch{message.textContent='Нужен QR-код Флэш'}
+          }
+          frameTimer=setTimeout(read,250);
+        }
+        read();
+      }catch{if(ticket===generation){stopCamera();$('scanner').hidden=false;video.hidden=true;message.textContent='Камера недоступна. Откройте фото с QR-кодом.'}}
+    };
+    if(config.nativeScanner)window.addEventListener('mouse-file-drop',()=>{if(!$('choose-source').disabled)choose('drop-source')});
+    N.onDrop?.(()=>{if(!$('choose-source').disabled)choose('drop-source')});
+    const target=$('choose-source');
+    target.ondragover=e=>{e.preventDefault();target.classList.add('over')};
+    target.ondragleave=target.ondrop=()=>target.classList.remove('over');
+    awaitHistory();
+
     $('qr-photo').onclick=()=>run(scan);
     $('qr-request').onclick=()=>run(async()=>{
       await resetSession();await releaseSource();const current=session=new FlashSession('host');current.reverse=true;
@@ -580,14 +656,15 @@
     $('id-code-create').addEventListener('click',()=>run(async()=>{if(!source){await selectRequestedFiles();setMode('qr')}await createOutgoing();}));
     $('id-code-copy').addEventListener('click',()=>run(async()=>{const text=$('invite-text').value;if(text)await call('copy-invite',{text});}));
     $('id-code-join').addEventListener('click',()=>run(async()=>{const {invite,reverse}=parseCode($('id-code-input').value.trim());
-      if(reverse){await selectRequestedFiles();setMode('qr')}else{await resetSession();await releaseSource()}
+      $('id-code-input').value='';if(reverse){if(!source)await selectRequestedFiles();setMode('qr')}else{await resetSession();await releaseSource()}
       session=new FlashSession('join');session.reverse=reverse;try{await session.startJoin(invite);$('id-code-input').value='';}catch(error){await session.stop();throw error;}}));
     controls();
   }
   $('send-mode').addEventListener('click',()=>setMode('send'));
   $('receive-mode').addEventListener('click',()=>{prewarm();setMode('receive');});
   $('join-text').addEventListener('input',controls);$('confirm-code').addEventListener('change',controls);$('resume-receive').addEventListener('change',controls);
-  for(const action of ['choose-source','choose-folder'])$(action).addEventListener('click',()=>run(async()=>{prewarm();await resetSession();await releaseSource({discard:true});try{source=await call(action);sourceNeedsResume=false;renderSource();}finally{await refreshResumable();}}));
+  for(const action of ['choose-source','choose-folder'])$(action).addEventListener('click',()=>choose(action));
+  function choose(action){return run(async()=>{prewarm();await resetSession();await releaseSource({discard:true});try{source=await call(action);sourceNeedsResume=false;renderSource();}finally{await refreshResumable();}})}
   $('create-invite').addEventListener('click',()=>run(()=>createOutgoing()));
   $('find-devices').addEventListener('click',()=>run(()=>findDevices($('recipient-id').value.trim())));
   $('own-devices').addEventListener('click',()=>run(async()=>{$('recipient-id').value=String(config.account.accountId);await findDevices(config.account.accountId);}));

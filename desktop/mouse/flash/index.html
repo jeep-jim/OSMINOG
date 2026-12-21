@@ -18,11 +18,6 @@
     </section>
     <div id="unavailable" class="notice" role="status" hidden>Flash готовится к подключению. Сервис приглашений пока недоступен.</div>
     <div id="error" class="error" role="alert" hidden></div>
-    <nav class="modes" aria-label="Действие Флэш">
-      <button id="send-mode" type="button" aria-pressed="true">Отправить</button>
-      <button id="receive-mode" type="button" aria-pressed="false">Принять</button>
-      <button id="qr-mode" type="button" aria-pressed="false">QR</button>
-    </nav>
     <section id="send-panel" class="card" aria-labelledby="source-title">
       <div class="section-title"><h2 id="source-title">Что отправить</h2><span id="limit" class="quiet">До 100 ГБ за передачу</span></div>
       <div class="file-picker"><button id="choose-source" type="button" class="select-files"><span class="plus" aria-hidden="true">+</span><span>Выбрать файлы</span></button><button hidden id="choose-folder" type="button" class="secondary">Выбрать папку</button></div>
@@ -40,6 +35,19 @@
       </div>
 
     </section>
+    <nav class="modes" aria-label="Действие Флэш">
+      <button id="send-mode" type="button" aria-pressed="true">Отправить</button>
+      <button id="receive-mode" type="button" aria-pressed="false">Принять</button>
+      <button id="qr-mode" type="button" aria-pressed="false">Мой QR</button>
+      <button id="camera" type="button">Сканер</button>
+    </nav>
+    <section id="scanner" class="card" hidden>
+      <video id="preview" muted playsinline autoplay></video>
+      <p id="camera-message" role="status"></p>
+      <div id="photo-slot"></div>
+      <button type="button" id="stop-camera">Закрыть</button>
+    </section>
+    <section id="peer-history" class="card" hidden><h3>Недавние подключения</h3><ul></ul></section>
     <section id="receive-panel" class="card" aria-labelledby="receive-title" hidden>
       <h2 id="receive-title">Приглашение</h2>
       <label for="join-text">Вставьте приглашение целиком</label>

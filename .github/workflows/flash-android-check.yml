@@ -1,0 +1,53 @@
+name: Android Flash verification
+on:
+  push:
+    branches: [mouse/flash-simple-android]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compile:
+    name: Build Mouse70 test update
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '9.6.0', cache-read-only: false}
+      - name: Receive the exact diagnostic custom engine for this test update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -B tools/receive-gecko64-test-update.py --pin tools/mouse63-test-engine-pin.json --pin-sha256 ba5116f73c2a8b4fcb4b91ce5b0580af733365b338a174b93555ebe65572df3f --output "$RUNNER_TEMP/mouse-test-engine"
+          python3 -B - <<'PY_INTAKE'
+          import hashlib, os
+          from pathlib import Path
+          intake = Path(os.environ['RUNNER_TEMP']) / 'mouse-test-engine/intake.json'
+          digest = hashlib.sha256(intake.read_bytes()).hexdigest()
+          with Path(os.environ['GITHUB_ENV']).open('a') as output:
+              output.write('MOUSE_TEST_ENGINE_INTAKE=' + str(intake) + '\n')
+              output.write('MOUSE_TEST_ENGINE_INTAKE_SHA256=' + digest + '\n')
+          PY_INTAKE
+      - name: Install the app's pinned Android build tools
+        run: |
+          "${ANDROID_HOME:?}/cmdline-tools/latest/bin/sdkmanager" "cmdline-tools;23.0"
+          "$ANDROID_HOME/cmdline-tools/23.0/bin/sdkmanager" "platforms;android-37.2" "build-tools;36.0.0"
+      - name: Compile source and instrumentation, run JVM tests and lint
+        working-directory: desktop/home-android
+        # Explicit owner-requested interface update: new app UI and the verified
+        # diagnostic custom RGBA engine. This scope does not claim production
+        # qualification or complete native acceptance; signing is independent.
+        run: >-
+          gradle --no-daemon --stacktrace --max-workers=2
+          '-Dorg.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8'
+          -Pkotlin.compiler.execution.strategy=in-process
+          --no-configuration-cache
+          --init-script "$GITHUB_WORKSPACE/tools/mouse650-ci-repositories.init.gradle"
+          --init-script "$GITHUB_WORKSPACE/tools/mouse64-test-update-engine.init.gradle"
+          :app:assembleDebug
+      - run: node tools/home60-flash-bundle.cjs --check

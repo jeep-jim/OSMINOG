@@ -344,8 +344,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
     val edges = if (pageShown) c.pageEdgeColors else null
     val background = MaterialTheme.colorScheme.background
     val topColor = edges?.let { Color(it.top) } ?: background
-    // Bottom controls and the system navigation inset always use the Home theme.
-    val controlsColor = background
+    val controlsColor = topColor
     SideEffect {
         activity.pageBarIcons = edges?.let { topColor.prefersDarkInk() to controlsColor.prefersDarkInk() }
     }

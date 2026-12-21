@@ -40,7 +40,11 @@
    return previous?cancelRequest(previous.requestId,quiet):{cancelled:false};
   }
   function line(parent,text,tag='span'){const node=doc.createElement(tag);node.textContent=text;parent.append(node);return node;}
-  function peerLabel(parent,peer){const text=doc.createElement('span');text.className='id-peer-label';line(text,peer.name,'strong');line(text,'Mouse ID '+peer.accountId,'small');parent.append(text);}
+  function peerLabel(parent,peer){
+   const image=/^data:image\/(png|jpeg|webp);base64,/.test(peer.avatar||'');
+   const avatar=doc.createElement(image?'img':'span');avatar.className='flash-avatar';
+   if(image){avatar.alt='';avatar.src=peer.avatar}else avatar.textContent=Array.from(peer.name||'?')[0].toUpperCase();
+   parent.append(avatar);const text=doc.createElement('span');text.className='id-peer-label';line(text,peer.name,'strong');if(parent.tagName!=='BUTTON')line(text,'Mouse ID '+peer.accountId,'small');parent.append(text);}
   function message(text){outgoing.textContent=text;outgoing.hidden=!text;}
   function intent(){return state().mode==='send'?'send':'receive';}
   async function send(peer){

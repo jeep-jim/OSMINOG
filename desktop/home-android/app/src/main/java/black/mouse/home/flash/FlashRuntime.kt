@@ -66,13 +66,18 @@ internal class FlashRuntime(private val owner: FlashService, val profileKey: Str
     @Volatile private var requestBinding: RequestBinding? = null
     private val pending = AtomicInteger(0)
     private val signalMutex = Mutex()
+    private var cameraResult: CancellableContinuation<String>? = null
     private var picker: CancellableContinuation<List<Uri>>? = null
     @Volatile var disposed = false
         private set
     @Volatile var activeTransfer = false
         private set
     @Volatile private var finishedCapability: Pair<String, String>? = null
-    val hasActiveSession: Boolean get() = activeTransfer
+    @Volatile var waitingForPeer = false
+        private set
+    private var dropGrant: android.view.DragAndDropPermissions? = null
+    @Volatile private var dropped: List<Uri>? = null
+    val hasActiveSession: Boolean get() = activeTransfer || waitingForPeer
     val backgroundActive: Boolean get() = owner.foreground
     private val theme = intent.getStringExtra("theme")?.takeIf { it == "dark" || it == "light" } ?: "dark"
     private var stun = "stun:mouse.black:3478"
@@ -122,6 +127,24 @@ internal class FlashRuntime(private val owner: FlashService, val profileKey: Str
         val view = WebView(contextWrapper)
         view.id = View.generateViewId()
         view.tag = "mouse_flash_native"
+        view.setOnDragListener { _, event ->
+            when (event.action) {
+                android.view.DragEvent.ACTION_DRAG_STARTED -> !hasActiveSession && !disposed
+                android.view.DragEvent.ACTION_DROP -> {
+                    val clip = event.clipData ?: return@setOnDragListener false
+                    if (hasActiveSession || disposed || clip.itemCount !in 1..1000) return@setOnDragListener false
+                    val uris = (0 until clip.itemCount).mapNotNull { clip.getItemAt(it).uri }
+                    if (uris.size != clip.itemCount || uris.any { it.scheme != "content" }) return@setOnDragListener false
+                    val grant = host.get()?.requestDragAndDropPermissions(event) ?: return@setOnDragListener false
+                    dropGrant?.release()
+                    dropGrant = grant
+                    dropped = uris.distinct()
+                    view.evaluateJavascript("window.dispatchEvent(new Event('mouse-file-drop'))", null)
+                    true
+                }
+                else -> true
+            }
+        }
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
         view.setBackgroundColor(Color.parseColor(if (theme == "light") "#F5F5F7" else "#25272C"))
         view.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false)
@@ -215,7 +238,7 @@ internal class FlashRuntime(private val owner: FlashService, val profileKey: Str
                     .put("stunServers", JSONArray().put(JSONObject().put("urls", stun))).put("freeLimitBytes", FlashFiles.LIMIT)
                     .put("blockBytes", FlashFiles.BLOCK).put("panel", true).put("theme", theme).put("account", account ?: JSONObject.NULL)
                     .put("locale", if (owner.getSharedPreferences("mouse-home-preferences", Context.MODE_PRIVATE).getString("language", "ru") == "ru") "ru" else "en")
-                    .put("nativeTransferStatus", true).put("nativeTransferLifecycle", true)
+                    .put("nativeScanner", true).put("nativeTransferStatus", true).put("nativeTransferLifecycle", true)
                     .put("flashPerformance", JSONObject().put("version", 1))
                     .put("connectionRequests", JSONObject().put("version", 1))
                     .put("receivedFolder", true)
@@ -270,6 +293,41 @@ internal class FlashRuntime(private val owner: FlashService, val profileKey: Str
                     }
                 }
             }
+            "qr-history" -> return synchronized(this) {
+                val prefs = owner.getSharedPreferences("flash-qr-history", Context.MODE_PRIVATE)
+                val old = JSONArray(prefs.getString(profileKey, "[]") ?: "[]")
+                val id = p.optString("remove").ifEmpty { p.optString("deviceId") }
+                if (id.isEmpty()) return@synchronized old
+                require(id.matches(Regex("[a-f0-9]{32}")))
+                if (!p.has("remove")) check(proven.containsKey(id))
+                val next = JSONArray()
+                if (!p.has("remove")) next.put(JSONObject().put("deviceId", id).put("name", p.optString("name","Mouse").take(100)))
+                for (i in 0 until old.length()) {
+                    val item = old.getJSONObject(i)
+                    if (item.optString("deviceId") != id && next.length() < 200) next.put(item)
+                }
+                prefs.edit().putString(profileKey, next.toString()).apply()
+                next
+            }
+            "qr-camera" -> {
+                val code = withContext(Dispatchers.Main) {
+                    check(cameraResult == null && picker == null)
+                    val activity = checkNotNull(host.get())
+                    suspendCancellableCoroutine<String> { result ->
+                        cameraResult = result
+                        result.invokeOnCancellation { cameraResult = null }
+                        try {
+                            val scan = com.journeyapps.barcodescanner.ScanOptions()
+                                .setDesiredBarcodeFormats("QR_CODE")
+                                .setPrompt("Наведите камеру на QR-код Флэш")
+                                .setBeepEnabled(false).setOrientationLocked(false)
+                            activity.startActivityForResult(scan.createScanIntent(activity), 7182)
+                        } catch (e: Exception) { cameraResult = null; result.resumeWithException(e) }
+                    }
+                }
+                checkProfile()
+                return JSONObject().put("text", code)
+            }
             "qr-grid" -> {
                 val text = p.getString("text")
                 require(text.startsWith("Mouse1|") && text.length <= 2048)
@@ -307,6 +365,29 @@ internal class FlashRuntime(private val owner: FlashService, val profileKey: Str
                 val text = p.getString("text"); accounts.parseInvite(text.replaceFirst("mouse-flash://join#receive.", "mouse-flash://join#"))
                 withContext(Dispatchers.Main) { (owner.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Приглашение Флэш", text)) }
                 return JSONObject().put("ok", true)
+            }
+            "drop-source" -> {
+                val uris = checkNotNull(dropped)
+                dropped = null
+                return files.select(uris)
+            }
+            "qr-wait" -> {
+                val enable = p.getBoolean("active")
+                return withContext(Dispatchers.Main) {
+                    checkProfile()
+                    waitingForPeer = enable
+                    if (!activeTransfer) owner.setTransferActive(enable)
+                    JSONObject().put("background", backgroundActive)
+                }
+            }
+            "qr-arrival" -> {
+                val id = p.getString("deviceId")
+                check(proven.containsKey(id))
+                withContext(Dispatchers.Main) {
+                    if (host.get()?.hasWindowFocus() != true && waitingForPeer)
+                        owner.alertPeer(p.optString("name", "Mouse").take(80), p.optBoolean("sending"))
+                }
+                return JSONObject()
             }
             "choose-source" -> {
                 val uris = pick(Intent(Intent.ACTION_OPEN_DOCUMENT).apply { addCategory(Intent.CATEGORY_OPENABLE); type = "*/*"; putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true); addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION) })
@@ -372,6 +453,7 @@ internal class FlashRuntime(private val owner: FlashService, val profileKey: Str
         currentPeer = id
     }
     private suspend fun setTransferring(active: Boolean) = withContext(Dispatchers.Main) {
+        if (active) waitingForPeer = false
         activeTransfer = active
         finishedCapability = null
         owner.setTransferActive(active)
@@ -394,6 +476,14 @@ internal class FlashRuntime(private val owner: FlashService, val profileKey: Str
         }
     }
     fun pickerResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == 7182) {
+            val result = cameraResult ?: return
+            cameraResult = null
+            val code = data?.getStringExtra("SCAN_RESULT")
+            if (resultCode == Activity.RESULT_OK && code != null && code.length in 1..8192) result.resume(code)
+            else result.resumeWithException(IllegalStateException("Выбор отменён"))
+            return
+        }
         if (requestCode != PICKER) return
         val task = picker ?: return
         picker = null
@@ -448,6 +538,8 @@ internal class FlashRuntime(private val owner: FlashService, val profileKey: Str
         finishedCapability = null
         proven.clear(); provenTranscripts.clear(); verified.clear(); activeRoomId = null; requestBinding = null
         if (::files.isInitialized) files.stopWrites()
+        dropGrant?.release(); dropGrant = null; dropped = null
+        cameraResult?.cancel(); cameraResult = null
         picker?.cancel(); picker = null
         scope.cancel()
         host.get()?.finish(); host.clear()

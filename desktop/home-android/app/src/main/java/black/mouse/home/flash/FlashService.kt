@@ -69,7 +69,27 @@ open class FlashService : Service() {
         return START_NOT_STICKY
     }
 
+    private val peerAlertId = 7183
+    internal fun alertPeer(name: String, sending: Boolean) {
+        val manager = getSystemService(NotificationManager::class.java)
+        if (!NotificationManagerCompat.from(this).areNotificationsEnabled()) return
+        val key = "flash-peer-requests"
+        manager.createNotificationChannel(NotificationChannel(key, "Входящие запросы Флэш", NotificationManager.IMPORTANCE_HIGH))
+        val open = Intent(this, surfaceActivity).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            .putExtra("profileKey", runtime?.profileKey)
+        val review = PendingIntent.getActivity(this, 7183, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val reject = PendingIntent.getService(this, 7184, Intent(this, javaClass).setAction(ACTION_PAUSE), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        manager.notify(peerAlertId, Notification.Builder(this, key)
+            .setSmallIcon(android.R.drawable.stat_sys_download)
+            .setContentTitle(if (sending) "Вам хотят отправить файлы" else "Запрос на получение файлов")
+            .setContentText("$name · Сверьте код перед передачей")
+            .setContentIntent(review).setAutoCancel(true).setVisibility(Notification.VISIBILITY_PRIVATE)
+            .addAction(Notification.Action.Builder(null, "Проверить", review).build())
+            .addAction(Notification.Action.Builder(null, "Отклонить", reject).build()).build())
+    }
+
     internal fun setTransferActive(active: Boolean): Boolean {
+        getSystemService(NotificationManager::class.java).cancel(peerAlertId)
         return updateForeground(active)
     }
 
@@ -127,7 +147,7 @@ open class FlashService : Service() {
         val pause = PendingIntent.getService(this, 56, Intent(this, javaClass).setAction(ACTION_PAUSE), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val builder = Notification.Builder(this, channel)
             .setSmallIcon(android.R.drawable.stat_sys_upload)
-            .setContentTitle("Флэш · передача файлов")
+            .setContentTitle(if (runtime?.waitingForPeer == true) "Флэш · ожидание подключения" else "Флэш · передача файлов")
             .setContentText("Можно пользоваться Домом или выключить экран")
             .setContentIntent(content)
             .setOnlyAlertOnce(true)
@@ -140,6 +160,7 @@ open class FlashService : Service() {
     }
 
     private fun demote() {
+        getSystemService(NotificationManager::class.java).cancel(peerAlertId)
         if (foreground) stopForeground(STOP_FOREGROUND_REMOVE)
         foreground = false
         wakeLock?.let { if (it.isHeld) it.release() }
