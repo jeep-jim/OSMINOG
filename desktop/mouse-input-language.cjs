@@ -221,8 +221,11 @@ function install({win,ipcMain,trusted,getBrowser,isTransition=()=>false,platform
   const source=owner(event);if(!source)return;
   if(value===null){if(current?.wc===source.wc&&current.frame===source.frame&&!current.resolve)finish(current);return;}
   const inline=anchored&&value?.inline===true;
-  if(inline){value={...value};delete value.inline}
-  const clean=proposal(value,convert,{anchored});if(!clean||used.has(clean.token)||anchored&&source.wc.isFocused()!==true)return;
+  // The isolated preload can confirm a focused, visible DOM editor even
+  // when the native guest focus flag lags behind the current keystroke.
+  const activeInline=inline&&value.editorActive===true;
+  if(inline){value={...value};delete value.inline;delete value.editorActive}
+  const clean=proposal(value,convert,{anchored});if(!clean||used.has(clean.token)||anchored&&!activeInline&&source.wc.isFocused()!==true)return;
   finish(current,{ok:false,reason:'stale-target'},false);used.add(clean.token);if(used.size>512)used.delete(used.values().next().value);
   const record={...source,...clean,inline,listeners:[],resolve:null,timer:null,requestId:''};current=record;lastTarget={...source,kind:'page'};
   const cancel=(_event,_url,inPlace,mainFrame)=>{if(anchored&&(inPlace===true||mainFrame===false||_url?.isMainFrame===false||_url?.isSameDocument===true))return;finish(record)};for(const name of ['destroyed','render-process-gone','did-start-navigation']){record.wc.on(name,cancel);record.listeners.push([name,cancel]);}
@@ -242,9 +245,9 @@ function install({win,ipcMain,trusted,getBrowser,isTransition=()=>false,platform
   if(event.sender===shell){try{trusted(event);if(live()){if(anchored)clear();lastTarget={kind:'shell',wc:shell,frame:event.senderFrame};}}catch{}return;}
   const source=owner(event);if(source){if(anchored&&current&&current.wc!==source.wc)clear();lastTarget={...source,kind:'page'};}
  }
- function inlineChoice(event,token,accept){
+ function inlineChoice(event,token,accept,editorActive){
   const r=current;
-  if(!r?.inline||r.token!==token||typeof accept!=='boolean'||event.sender!==r.wc||event.senderFrame!==r.frame||!valid(r)||!win.isFocused()||!r.wc.isFocused()||r.resolve)return;
+  if(!r?.inline||r.token!==token||typeof accept!=='boolean'||event.sender!==r.wc||event.senderFrame!==r.frame||!valid(r)||!win.isFocused()||editorActive!==true||r.resolve)return;
   void applyDecision(accept?'accept':'reject',{token}).then(result=>{
    if(accept&&live()&&valid(r)&&win.isFocused()&&!current)send(SUGGESTION,{nativeResult:result});
   }).catch(()=>{if(current===r)finish(r)});

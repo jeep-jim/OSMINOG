@@ -26,7 +26,7 @@ if(test&&process.env.MOUSE_TEST_MINIMIZE==='yes'){
     setTimeout(()=>{if(!wc.isDestroyed()){wc.focus();console.log('Editor focus',wc.isFocused(),wc.getZoomFactor())}},350);
    }
  }));
- ipcMain.on('mouse:input-correction-proposal',(event,v)=>console.log('Editor proposal',!!v,event.sender.isFocused(),v?.anchor));
+ ipcMain.on('mouse:input-correction-proposal',(event,v)=>console.log('Editor proposal',!!v,event.sender.isFocused(),BrowserWindow.getFocusedWindow()?.id,v?.editorActive,v?.anchor));
 }
 if(test)app.setPath('userData',process.env.MOUSE_TEST_PROFILE);
 fs.mkdirSync(app.getPath('userData'),{recursive:true});

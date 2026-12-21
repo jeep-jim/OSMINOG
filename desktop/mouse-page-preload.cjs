@@ -103,6 +103,8 @@ if(typeof document?.elementFromPoint==='function'&&location.protocol==='https:')
  if(typeof MouseInputCorrection!=='undefined'&&typeof window!=='undefined'&&/^https?:$/.test(location.protocol)){
   let correction=null,suggestion=null,host=null,box=null,pressed=null,preview=null,english=false;
   const inline=process.platform==='darwin';
+  const editorActive=()=>document.visibilityState==='visible'&&document.hasFocus()&&
+   (document.activeElement?.isContentEditable||document.activeElement?.matches?.('input,textarea')||document.activeElement?.shadowRoot?.activeElement!=null);
   const hideChoice=()=>{host?.remove();host=null;box=null;pressed=null;preview=null;};
   function placeChoice(){
    if(!host||!suggestion)return;
@@ -116,7 +118,7 @@ if(typeof document?.elementFromPoint==='function'&&location.protocol==='https:')
    }
   }
   function showChoice(en){
-   if(!suggestion||!document.hasFocus()||!document.documentElement)return;
+   if(!suggestion||!editorActive()||!document.documentElement)return;
    english=en;
    if(host?.isConnected){
     if(preview.textContent!==suggestion.replacement)preview.textContent=suggestion.replacement;
@@ -145,10 +147,10 @@ if(typeof document?.elementFromPoint==='function'&&location.protocol==='https:')
     });
     b.addEventListener('pointerup',e=>{
      const p=pressed;pressed=null;
-     if(!e.isTrusted||!e.isPrimary||e.button!==0||!p||p.b!==b||p.id!==e.pointerId||p.token!==suggestion?.token||!document.hasFocus()||!host?.isConnected||root.elementFromPoint(e.clientX,e.clientY)!==b)return;
+     if(!e.isTrusted||!e.isPrimary||e.button!==0||!p||p.b!==b||p.id!==e.pointerId||p.token!==suggestion?.token||!editorActive()||!host?.isConnected||root.elementFromPoint(e.clientX,e.clientY)!==b)return;
      e.preventDefault();e.stopPropagation();
      const token=yes?correction.prepareChoice(p.token):p.token;
-     if(token)ipcRenderer.send('mouse:layout-inline-choice',token,yes);
+     if(token)ipcRenderer.send('mouse:layout-inline-choice',token,yes,!!editorActive());
     });
    }
    root.addEventListener('pointercancel',()=>{pressed=null});
@@ -168,7 +170,7 @@ if(typeof document?.elementFromPoint==='function'&&location.protocol==='https:')
      showChoice(english);
     }
    }
-   ipcRenderer.send('mouse:input-correction-proposal',inline&&value?{...value,inline:true}:value);
+   ipcRenderer.send('mouse:input-correction-proposal',inline&&value?{...value,inline:true,editorActive:!!editorActive()}:value);
   },onGeometry:value=>{
    if(inline&&suggestion?.token===value.token){suggestion={...suggestion,anchor:value.anchor};placeChoice()}
    ipcRenderer.send('mouse:input-correction-geometry',value)
@@ -186,7 +188,7 @@ if(typeof document?.elementFromPoint==='function'&&location.protocol==='https:')
    let result={ok:false,reason:'stale-target'};
    // Use the original 6.0.63 edit transaction for pages and the shell alike.
    // It respects beforeinput cancellation and validates the exact range before fallback.
-   try{if(correction)result=correction[value.action==='invalidate'?'cancel':value.action](value.token);}catch{result={ok:false,reason:'stale-target'};}
+   try{if(correction&&(!inline||value.action!=='accept'||editorActive()))result=correction[value.action==='invalidate'?'cancel':value.action](value.token);}catch{result={ok:false,reason:'stale-target'};}
    if(value.requestId)ipcRenderer.send('mouse:input-correction-result',{token:value.token,requestId:value.requestId,result});
   });
  }

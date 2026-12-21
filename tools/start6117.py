@@ -269,6 +269,15 @@ with isolated_profile() as root:
                                     grid.wait_for_timeout(1100)
                                     assert grid.evaluate('''suffix=>[editor.state.doc.textContent,editor.dom.textContent].every(t=>t.replaceAll(String.fromCharCode(160),' ')==='короче я не понимаю'+suffix) && document.activeElement===editor.dom''',tail), 'First click did not persist'
                                     print('MAC138_FIRST_CLICK_PASS',len(tail))
+                                grid.keyboard.press('Meta+a')
+                                grid.keyboard.press('Backspace')
+                                grid.wait_for_timeout(300)
+                                grid.keyboard.type('ghbdtn vbh - yt vtyztn rjnjhsq hfp ',delay=95)
+                                grid.wait_for_timeout(850)
+                                apply_inline(grid,delay=160)
+                                grid.wait_for_timeout(950)
+                                assert grid.evaluate("editor.state.doc.textContent.replaceAll(String.fromCharCode(160),' ')==='привет мир - не меняет который раз '")
+                                print('MAC138_LONG_AFTER_PASS')
 
                                 server.shutdown()
                                 def verify_typing(phase):
