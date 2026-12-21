@@ -15,6 +15,7 @@ if(process.isMainFrame)contextBridge.exposeInMainWorld('MouseNative',Object.free
  ...(['darwin','win32'].includes(process.platform)?{onMaterial:cb=>on('mouse:material-state',cb)}:{}),
  ...(['darwin','win32'].includes(process.platform)?{connectionInbox:(action,payload)=>ipcRenderer.invoke('mouse:connection-inbox',action,payload),onConnectionRequests:cb=>on('mouse:connection-requests',cb)}:{}),
  ...(['darwin','win32'].includes(process.platform)?{settingsOverlay:value=>ipcRenderer.invoke('mouse:settings-overlay',value),passwords:(action,args)=>ipcRenderer.invoke('mouse:passwords',action,args),onPasswords:cb=>on('mouse:password-event',cb),onboarding:(action,args)=>ipcRenderer.invoke('mouse:onboarding',action,args),onOnboarding:cb=>on('mouse:onboarding-state',cb)}:{}),
+ ...(process.platform==='linux'?{flashPanel:(action,args)=>ipcRenderer.invoke('mouse:flash-panel',action,args),openFlash:()=>ipcRenderer.invoke('mouse:open-flash')}:{}),
  ...(['darwin','win32'].includes(process.platform)?{profile:(action,args)=>ipcRenderer.invoke('mouse:profile',action,args),account:(action,args)=>ipcRenderer.invoke('mouse:account',action,args),onAccount:cb=>on('mouse:account-state',cb),onControlClosed:cb=>on('mouse:control-closed',cb),flashPanel:(action,args)=>ipcRenderer.invoke('mouse:flash-panel',action,args),openFlash:()=>ipcRenderer.invoke('mouse:open-flash')}:{}),
  version:process.argv.find(x=>x.startsWith('--mouse-version='))?.split('=').slice(1).join('=')||'6.0.0',
  test:process.argv.includes('--mouse-test'),

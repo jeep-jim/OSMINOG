@@ -38,6 +38,14 @@ jobs:
           node mouse-native-build.cjs
           node mouse-icon.cjs
 
+      - name: Bundle local QR encoder and photo reader
+        run: |
+          deps="$RUNNER_TEMP/flash-qr"
+          npm install --prefix "$deps" --ignore-scripts --no-audit --no-fund --no-save qrcode-generator@1.4.4 jsqr@1.4.0
+          cp "$deps/node_modules/qrcode-generator/qrcode.js" mouse/flash/encoder.js
+          cp "$deps/node_modules/jsqr/dist/jsQR.js" mouse/flash/reader.js
+          cp "$deps/node_modules/jsqr/LICENSE" mouse/flash/jsqr.LICENSE.txt
+          node --check mouse/flash/flash.js
       - name: Build installers
         run: |
           npx --no-install electron-builder --config mouse6117-desktop.cjs --linux AppImage deb --x64 --publish never

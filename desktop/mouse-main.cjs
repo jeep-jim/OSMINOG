@@ -64,7 +64,7 @@ let homeAccess,voiceHome,controlLifecycle;
 let welcomeWindow,onboardingService,passwordVault,passwordManager,localAuth,releaseStartupWindows=null;
 let win,browser,store,exitController,libraryService,overlayGate,startService,globalCapture,privateMode,localCaptures,notebookService,desktopService,pageZoom,imageDrag,progress,progressBridge,documentService,documentPreparation,documentClosing,settingsService,importService,adBlock,adBlockExceptions,workspaceGestures,inputLanguage,flashService,connectionInbox,profileService,accountClient,accountSync,accountKeychain;
 let flashPanelWanted=false,deviceIdentityPromise=null,accountTransitionId=null,accountProfileLocked=false,accountLogoutSync=false,workspaceRestore=null;
-const serviceConfig=(isMac||isWindows)?require('./mouse-service-config.cjs'):{};
+const serviceConfig=require('./mouse-service-config.cjs');
 const accountConfig=test?{...serviceConfig,origin:process.env.MOUSE_ACCOUNT_ORIGIN||serviceConfig.origin,serverPublicKey:process.env.MOUSE_ACCOUNT_PUBLIC_KEY||serviceConfig.serverPublicKey}:serviceConfig;
 const getDeviceIdentity=()=>deviceIdentityPromise||(deviceIdentityPromise=(async()=>{const {safeStorage}=require('electron');if(!observeStartupStorage('identity:available',()=>safeStorage.isEncryptionAvailable()))throw Error('Защищённое хранилище устройства недоступно.');return require('./mouse-flash-identity.cjs').loadIdentity({directory:path.join(profileContext.base,'mouse-flash','identity'),name:require('node:os').hostname().replace(/[\x00-\x1f\x7f]/g,'').slice(0,100)||'Mouse',protect:value=>observeStartupStorage('identity:encrypt',()=>safeStorage.encryptString(value)),unprotect:value=>observeStartupStorage('identity:decrypt',()=>safeStorage.decryptString(value))});})().catch(error=>{deviceIdentityPromise=null;throw error;}));
 const ipcRouter=require('./mouse-private-core.cjs').installIPCSwitch(ipcMain,()=>win?.webContents);
@@ -238,17 +238,31 @@ if(ownsProfile)app.whenReady().then(async()=>{
  paneFocus=new (require('./mouse-pane-focus.cjs').PaneFocus)({win,restore:()=>{if(!win.isDestroyed())win.webContents.send('mouse:menu','restore-pane')}});
  const setWindowFullscreen=value=>isMac?paneFocus.setWindowFullscreen(value):win.setFullScreen(value);
  const toggleWindowFullscreen=()=>win.mouseHtmlFullscreen?.active?win.mouseHtmlFullscreen.requestExit():isMac?paneFocus.toggleWindowFullscreen():win.setFullScreen(!win.isFullScreen());
- const flashEnabled=isMac||isWindows;
- const connectionOptions={electron:require('electron'),identity:getDeviceIdentity,account:accountClient,connectionDirectory:path.join(app.getPath('userData'),'mouse-connections'),
+ const flashEnabled=isMac||isWindows||isLinux;
+ const connectionOptions={electron:require('electron'),identity:isLinux?null:getDeviceIdentity,account:accountClient,connectionDirectory:path.join(app.getPath('userData'),'mouse-connections'),
   getLocale:()=>desktopService?.bank?.preferences().locale||startupPreferences.locale||'ru',canOpen:()=>!privateMode?.current&&!privateMode?.busy&&!accountProfileLocked&&!exitController.isClosing(),
   broker:test&&process.env.MOUSE_FLASH_BROKER||serviceConfig.broker,stunServers:test&&process.env.MOUSE_FLASH_STUN?process.env.MOUSE_FLASH_STUN.split(',').map(x=>x.trim()).filter(Boolean):serviceConfig.stunServers,allowLoopback:!!test,
   openSurface:async surface=>{if(surface==='files'){show();win.webContents.send('mouse:menu','flash');return{ok:true};}throw Error('Неизвестное окно подключения.');}};
  if(flashEnabled)flashService=new (require('./mouse-flash.cjs').FlashService)({...connectionOptions,directory:path.join(app.getPath('userData'),'mouse-flash'),
   getDownloadDirectory:()=>app.getPath('downloads'),onDownload:event=>libraryService?.recordNativeDownload(event),onReceivedFiles:async events=>{if(!libraryService)throw Error('Загрузки сейчас недоступны.');await libraryService.recordReceivedFiles(events);}});
  if(isMac||isWindows){
+  const alerted=new Map();
   connectionInbox=new (require('./mouse-flash-inbox.cjs').ConnectionInbox)({provider:accountClient,getIdentity:getDeviceIdentity,directory:connectionOptions.connectionDirectory,broker:connectionOptions.broker,
-   canUse:connectionOptions.canOpen,canListen:()=>connectionOptions.canOpen()&&!win.isDestroyed()&&win.isVisible()&&!win.isMinimized()&&win.isFocused(),
-   openSurface:connectionOptions.openSurface,emit:value=>{if(!win.isDestroyed()&&!win.webContents.isDestroyed())win.webContents.send('mouse:connection-requests',value);}});
+   canUse:connectionOptions.canOpen,canListen:()=>connectionOptions.canOpen()&&!win.isDestroyed(),
+   openSurface:connectionOptions.openSurface,emit:value=>{
+    if(win.isDestroyed()||win.webContents.isDestroyed())return;
+    win.webContents.send('mouse:connection-requests',value);
+    const {Notification}=require('electron');
+    for(const item of value.incoming||[]){
+      if(alerted.has(item.requestId))continue;
+      alerted.set(item.requestId,item.expiresAt);
+      if(win.isFocused()||!Notification.isSupported())continue;
+      const note=new Notification({title:'Флэш',body:item.peer.name+(item.intent==='receive'?' просит отправить файлы':' хочет отправить вам файлы')});
+      note.on('click',()=>{if(connectionOptions.canOpen()&&Date.now()<item.expiresAt)show()});
+      note.show();
+    }
+    for(const [id,expires] of alerted)if(expires<=Date.now())alerted.delete(id);
+   }});
   ipcMain.handle('mouse:connection-inbox',(event,action,payload)=>{trusted(event);return connectionInbox.call(action,payload);});
   connectionInbox.start();app.once('will-quit',()=>connectionInbox.dispose());
  }
@@ -286,6 +300,8 @@ if(ownsProfile)app.whenReady().then(async()=>{
     if(action.startsWith('control-'))return control.run(action,payload);
     if(['register','login','logout','unlock','recover'].includes(action))control.close();
     if(workspaceRestore&&action==='workspace-history'){if(Object.keys(payload).length)throw Error('Некорректный список рабочих областей');return workspaceRestore.list();}if(workspaceRestore&&action==='restore-workspace')return workspaceRestore.request(payload);if(['register','login','unlock','recover','logout','cancel'].includes(action))workspaceRestore?.invalidate();if(['copy-recovery','download-recovery'].includes(action))return accountExport.run(action);if(action==='sync-now'){await accountClient.restore();const id=accountClient.localIdentity()?.accountId;if(!id||profileContext.active!==id)throw Error('Войдите в Mouse ID.');if(accountSync)await accountSync.tick();return workspaceRestore?.state(accountClient.state())||accountClient.state();}try{const value=await accountClient.operation(action,payload,action==='register'?await profileService.state():{});return workspaceRestore?.result(value)||value;}catch(error){if(error.code==='ACCOUNT_SIGNOUT_BLOCKED'){accountProfileLocked=false;accountSync?.start();show();await releaseDocumentsUI();}throw error;}});
+ }
+ if(flashService){
   ipcMain.handle('mouse:open-flash',event=>{trusted(event);win.webContents.send('mouse:menu','flash');return{ok:true};});
   ipcMain.handle('mouse:flash-panel',async(event,action,payload={})=>{trusted(event);if(!flashService||privateMode?.current||privateMode?.busy||exitController.isClosing())throw Error('Флэш недоступен в этом режиме.');if(action==='close'){flashPanelWanted=false;flashService.setPanelVisible(false);return{ok:true};}if(!['open','bounds'].includes(action))throw Error('Неизвестное действие Флэш');flashPanelWanted=payload.visible!==false;const theme=payload.theme==='dark'?'dark':'light';if(action==='open')await flashService.open({parentWindow:win,bounds:payload.bounds,theme});else{flashService.setPanelBounds(payload.bounds);flashService.setAppearance(theme);}flashService.setPanelVisible(flashPanelWanted&&!overlayGate?.blocked);return{ok:true};});
  }

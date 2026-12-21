@@ -66,6 +66,7 @@ class FlashService {
   setPanelVisible(visible) {
     need(typeof visible === 'boolean', 'Invalid Flash visibility');
     this.panelWanted = visible;
+    if(!visible&&this.window&&!this.window.isDestroyed())this.window.webContents.send(this.channel+':hide');
     if (this.window?.parentWindow) visible ? this.window.show() : this.window.hide();
     return {ok: true};
   }
@@ -93,7 +94,9 @@ class FlashService {
       need(!this.disposed && this.canOpen(), 'Flash is unavailable in this browser mode');
       const partition = 'mouse-flash-' + randomBytes(16).toString('hex');
       const ses = this.e.session.fromPartition(partition, {cache: false});
-      ses.setPermissionCheckHandler(() => false); ses.setPermissionRequestHandler((_wc, _permission, done) => done(false));
+      const camera=(wc,permission)=>permission==='media'&&wc===this.context?.window.webContents&&wc?.getURL()===this.entry;
+      ses.setPermissionCheckHandler((wc,permission,origin,details)=>camera(wc,permission)&&details.mediaType==='video');
+      ses.setPermissionRequestHandler((wc,permission,done,details)=>done(camera(wc,permission)&&details.mediaTypes?.length===1&&details.mediaTypes[0]==='video'));
       ses.on('will-download', event => event.preventDefault());
       // No HTTP/file navigation or renderer fetch is needed: the bounded native proxy owns signaling.
       ses.webRequest.onBeforeRequest({urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*']}, (_details, done) => done({cancel: true}));
@@ -216,6 +219,41 @@ class FlashService {
     } finally { context.pending--; }
   }
   async dispatch(context, action, payload) {
+    if(action==='qr-arrival'){
+      need(context.provenPeers.has(payload.deviceId),'Unverified device');
+      const parent=context.window.parentWindow;
+      if(!parent||context.window.visible&&parent.isFocused())return {};
+      const name=String(payload.name||'Mouse').slice(0,100);
+      const message=name+(payload.sending?' хочет отправить вам файлы':' хочет получить ваши файлы');
+      const room=context.activeRoomId;
+      const review=()=>{
+        if(!this.live(context)||context.activeRoomId!==room)return;
+        if(!context.window.visible)void this.openSurface('files');
+        else {if(parent.isMinimized())parent.restore();parent.show();parent.focus()}
+      };
+      if(this.e.Notification?.isSupported()){
+        const note=new this.e.Notification({title:'Флэш',body:message+'. Сверьте код перед передачей.'});
+        note.on('click',review);note.show();
+      }else review();
+      return {};
+    }
+    if(action==='qr-history'){
+      const fs=require('node:fs/promises'),file=path.join(this.directory,'qr-recent.json');
+      const update=async()=>{
+        let peers=[];
+        try{peers=JSON.parse(await fs.readFile(file,'utf8'))}catch(e){if(e.code!=='ENOENT')throw e}
+        this.assertLive(context);
+        const id=payload.remove||payload.deviceId;
+        if(!id)return peers;
+        need(/^[a-f0-9]{32}$/.test(id)&&(payload.remove||context.provenPeers.has(id)),'Invalid device');
+        peers=peers.filter(peer=>peer.deviceId!==id);
+        if(!payload.remove)peers.unshift({deviceId:id,name:String(payload.name||'Mouse').slice(0,100)});
+        peers=peers.slice(0,200);
+        await fs.writeFile(file+'.tmp',JSON.stringify(peers),{mode:0o600});await fs.rename(file+'.tmp',file);
+        return peers;
+      };
+      return this.historyQueue=(this.historyQueue||Promise.resolve()).then(update,update);
+    }
     if (action === 'open-surface') {
       need(Object.keys(payload).length === 1 && payload.surface === 'files' && this.openSurface, 'Invalid connection surface request');
       return this.openSurface(payload.surface);
@@ -265,6 +303,12 @@ class FlashService {
       if (result.ok) { context.provenPeers.set(result.deviceId, payload.identity.publicKey); context.provenTranscripts.set(result.deviceId,payload.transcriptHash); }
       return result;
     }
+    if(action==='share-qr'){
+      need(context.hostRoomId&&typeof payload.png==='string'&&payload.png.length<1000000,'Invalid QR');
+      const image=this.e.nativeImage.createFromBuffer(Buffer.from(payload.png,'base64'));
+      need(!image.isEmpty()&&image.getSize().width<=1600,'Invalid QR');
+      this.e.clipboard.writeImage(image);return {ok:true};
+    }
     if (action === 'copy-invite') {
       need(typeof payload.text === 'string' && payload.text.length <= 8192 && payload.text.startsWith('mouse-flash://join#'), 'Invalid invitation');
       await this.e.clipboard.writeText(payload.text); return {ok: true};
@@ -290,9 +334,10 @@ class FlashService {
       if (context.downloadRecovery) await context.downloadRecovery;
       this.assertLive(context); return context.files.forget(payload);
     }
-    if (action === 'choose-source' || action === 'choose-folder' || action === 'resume-source') {
+    if (action === 'drop-source' || action === 'choose-source' || action === 'choose-folder' || action === 'resume-source') {
       need(context.sourceIds.size === 0 && context.receiveIds.size === 0, 'Pause the previous selection first');
-      const selected = action === 'resume-source' ? null : await this.select(context, action === 'choose-folder' ? 'folder' : 'source');
+      if(action==='drop-source')need(Array.isArray(payload.paths)&&payload.paths.length>0&&payload.paths.length<=1000&&payload.paths.every(p=>typeof p==='string'&&path.isAbsolute(p)),'Invalid drop');
+      const selected = action === 'drop-source' ? payload.paths : action === 'resume-source' ? null : await this.select(context, action === 'choose-folder' ? 'folder' : 'source');
       const started = process.platform === 'darwin' ? performance.now() : 0;
       const result = action === 'resume-source' ? await context.files.resumeSource(payload.transferId) :
         await context.files.prepareSource(selected);
