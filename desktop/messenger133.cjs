@@ -91,6 +91,29 @@ console.log('MULTI134_PASS',state.sent);
   {tabs:new Map([['w',tab]])},{active:1},{valid:()=>true},{aborted:false},require('electron'),true,require,Error);
  const result=await picture({id:'w',placed:true,roomId:1,site:'fixture'},wc,()=>true);
  assert(result.eligible()&&result.preview.data.length>100);
+ const marked=new Function('browser','bank','lease','signal','electron','shellEnabled','require','ControlError','win',visual+';return picture')(
+  {tabs:new Map([['w',tab]])},{active:1},{valid:()=>true},{aborted:false},{nativeImage:require('electron').nativeImage,screen:{getCursorScreenPoint:()=>({x:100,y:100})}},true,require,Error,
+  {getContentBounds:()=>({x:0,y:0}),isFocused:()=>true,isVisible:()=>true,isMinimized:()=>false});
+ tab.bounds={x:0,y:0,width:800,height:600};
+ await run('document.body.insertAdjacentHTML("afterbegin",\'<button aria-pressed="true" style="position:fixed;left:0;top:0;z-index:55;width:220px;height:220px">Mouse test</button>\')');
+ const cursor=await marked({id:'w',placed:true,roomId:1,site:'fixture'},wc,()=>true,true);
+ assert(cursor.eligible()&&cursor.text.includes('Mouse test')&&cursor.text.includes('aria-pressed'));
+ assert(cursor.preview.data.length>90);
+ await run('document.body.firstElementChild.remove()');
+ console.log('CURSOR141_PASS');
+ const observe141=new Function('require',mod.slice(mod.indexOf('function observeFrames('))+';return observeFrames;')(require);
+ const b141={active:1},abort141=new AbortController();
+ let reads=0,permitted=true;
+ const snap=(id)=>({png:Buffer.from('fixture-'+id),ids:[id],eligible:()=>permitted});
+ const vis=observe141({browser:{mouseDesktops:{bank:b141}},rows:()=>[1,2,3].map(id=>({id,placed:true,roomId:id})),valid:()=>true,signal:abort141.signal,notify:()=>{},
+  grab:async list=>snap(list[0].id),background:async r=>snap(r.id),ocr:async()=>{reads++;return []}});
+ await new Promise(r=>setTimeout(r,1250));
+ assert(vis.latest(1)&&vis.latest(2)&&vis.latest(3)&&reads===3&&vis.stats.frames>=6);
+ b141.active=2;
+ await new Promise(r=>setTimeout(r,1050));
+ assert(vis.latest(2)&&vis.latest(3));
+ permitted=false;assert(!vis.latest(1)&&!vis.latest(2));abort141.abort();assert(!vis.latest(3));
+ console.log('ROOM141_PASS',vis.stats);
  tab.visible=false;
  assert(!result.eligible());
  console.log('MESSENGER133_PREVIEW_PASS');
@@ -108,7 +131,7 @@ console.log('MULTI134_PASS',state.sent);
   await run('document.body.style.fontSize="28px";document.body.insertAdjacentHTML("afterbegin","<h1>Mouse Home 134</h1>")');
   const idle=await sample();
   const obs=observe({browser:{mouseDesktops:{bank:{active:1}}},rows:()=>[{placed:true,roomId:1}],valid:()=>true,signal:abort.signal,notify:()=>{},
-   grab:async()=>({png:(await wc.capturePage()).toPNG(),eligible:()=>true}),ocr:async png=>JSON.parse(await native.readText134(png))});
+   grab:async()=>({png:(await wc.capturePage()).toPNG(),ids:['w'],eligible:()=>true}),ocr:async png=>JSON.parse(await native.readText134(png))});
   const active=await sample();
   const count=obs.latest()?.words.length||0;
   console.log('BENCH134',JSON.stringify({idle,active,...obs.stats,count}));
