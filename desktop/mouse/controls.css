@@ -44,3 +44,6 @@ html body .mouse-secret-field button.mouse-eye:hover{background:color-mix(in srg
 #statusbar #layout-current-label[data-custom=true]{max-width:none}
 #statusbar #settings-button:has(.profile-avatar:not([hidden])){height:24px;min-height:24px}
 #statusbar #split-target>svg{width:16px;height:16px}
+
+#statusbar #footer-right #input-language-button[data-badge]{font-size:14px!important;font-weight:700!important;line-height:18px!important;min-width:30px!important;padding-inline:2px!important}
+#statusbar #footer-right #input-language-button[data-badge] > svg,#input-language-menu .input-language-code > svg{width:24px!important;height:18px!important;flex:none!important;display:block!important;margin:auto;pointer-events:none;transform:none!important}

@@ -40,7 +40,25 @@ globalThis.createMouseInputLanguageUI=({N,model:m,layout,status,beforeOpen})=>{
   if(fresh&&now-lastAlert>1200)void N.inputLanguage('correction-alert').catch(()=>{});
   lastAlert=now;lastPhrase=next;lastOwner=owner;
  }
- const short=language=>typeof language==='string'&&language?language.split(/[-_]/)[0].toUpperCase().slice(0,3):'⌨';
+ function short(language,id){
+  const code=typeof language==='string'?language.trim().split(/[-_]/)[0].toUpperCase():'';
+  if(/^[A-Z]{2,3}$/.test(code)&&code!=='UND')return code;
+  if(/^com\.apple\.keylayout\.Russian(?:-PC|-Phonetic)?$/i.test(id))return 'RU';
+  if(/^com\.apple\.keylayout\.(US|ABC|British)$/i.test(id))return 'EN';
+  return '';
+ }
+ function badge(node,code){
+  const wanted=code||'keyboard';
+  if(node.dataset.badge===wanted)return;
+  node.dataset.badge=wanted;
+  if(code){node.textContent=code;return}
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 24 18');svg.setAttribute('width','24');svg.setAttribute('height','18');svg.setAttribute('aria-hidden','true');
+  const path=document.createElementNS(svg.namespaceURI,'path');
+  path.setAttribute('d','M3 1.5h18q2 0 2 2v11q0 2-2 2H3q-2 0-2-2v-11q0-2 2-2Z M5 5.5h.4m4.2 0h.4m4.2 0h.4m4.2 0h.4 M5 9h.4m4.2 0h.4m4.2 0h.4m4.2 0h.4 M8 12.5h8');
+  path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','1.7');path.setAttribute('stroke-linecap','round');path.setAttribute('fill','none');
+  svg.append(path);node.replaceChildren(svg);
+ }
  const active=()=>state.layouts.find(x=>x.id===state.currentId)||state.layouts.find(x=>x.active);
  const next=()=>state.layouts.find(x=>x.id!==state.currentId&&x.id===preferred)||state.layouts.find(x=>x.id!==state.currentId&&x.id===lastId)||state.layouts.find(x=>x.id!==state.currentId);
  function position(){
@@ -56,12 +74,12 @@ globalThis.createMouseInputLanguageUI=({N,model:m,layout,status,beforeOpen})=>{
  function renderState(value){
   if(value&&Array.isArray(value.layouts)){if(state.currentId&&value.currentId!==state.currentId)lastId=state.currentId;state=value;}
   const current=active(),target=next(),available=state.available===true&&!!current;
-  button.textContent=available?short(current.language):'⌨';button.dataset.language=available?current.language:'';button.dataset.layout=available?current.id:'';button.dataset.available=String(available);button.disabled=busy;
+  badge(button,available?short(current.language,current.id):'');button.dataset.language=available?current.language:'';button.dataset.layout=available?current.id:'';button.dataset.available=String(available);button.disabled=busy;
   button.title=available?(en()?'Input: ':'Ввод: ')+current.label+(target?' · '+(en()?'Switch to ':'Переключить на ')+target.label:''):(en()?'Input language is unavailable':'Язык ввода недоступен');button.setAttribute('aria-label',button.title);more.title=en()?'Choose an input language':'Выбрать язык ввода';more.setAttribute('aria-label',more.title);more.disabled=busy;
   if(anchored)menu.querySelector('.layout-suggestion-setting span').textContent=en()?'Suggest keyboard layout corrections':'Предлагать автоисправление текста';
   menu.setAttribute('aria-label',en()?'Input language':'Язык ввода');menu.querySelector('header strong').textContent=en()?'Input language':'Язык ввода';menu.querySelector('.mouse-quick-close').setAttribute('aria-label',en()?'Close input languages':'Закрыть языки ввода');
   const list=menu.querySelector('.input-language-list');list.replaceChildren();
-  for(const item of state.layouts){const row=document.createElement('button'),code=document.createElement('span'),name=document.createElement('span'),check=document.createElement('span');row.type='button';row.dataset.inputLayout=item.id;row.setAttribute('aria-pressed',String(item.id===state.currentId));code.className='input-language-code';code.textContent=short(item.language);name.textContent=item.label;check.textContent=item.id===state.currentId?'✓':'';check.setAttribute('aria-hidden','true');row.append(code,name,check);row.onpointerdown=e=>e.preventDefault();row.onclick=()=>void select(item.id,true);list.append(row);}
+  for(const item of state.layouts){const row=document.createElement('button'),code=document.createElement('span'),name=document.createElement('span'),check=document.createElement('span');row.type='button';row.dataset.inputLayout=item.id;row.setAttribute('aria-pressed',String(item.id===state.currentId));code.className='input-language-code';badge(code,short(item.language,item.id));name.textContent=item.label;check.textContent=item.id===state.currentId?'✓':'';check.setAttribute('aria-hidden','true');row.append(code,name,check);row.onpointerdown=e=>e.preventDefault();row.onclick=()=>void select(item.id,true);list.append(row);}
   menu.querySelector('.input-language-note').textContent=state.available?(state.layouts.length<2?(en()?'Add another keyboard layout in your system settings.':'Добавьте ещё одну раскладку в настройках системы.'):(en()?'The language button switches back in one tap.':'Кнопка языка возвращает прежнюю раскладку одним нажатием.')):(en()?'System input layouts are unavailable in this session.':'Системные раскладки недоступны в этом сеансе.');
   renderProposal();position();
  }
@@ -131,8 +149,8 @@ globalThis.createMouseInputLanguageUI=({N,model:m,layout,status,beforeOpen})=>{
   if(proposal)void decide(false);
  });document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(!menu.hidden||opening||proposal)){e.preventDefault();e.stopImmediatePropagation();if(!menu.hidden||opening)closeMenu({focus:true});if(proposal)void decide(false);}},true);
  const unsubscribe=N.onInputLanguage?.(renderState),unsubscribeSuggestion=N.onInputSuggestion?.(value=>suggest('page',value));N.onPreviewsCleared?.(()=>{if(presented&&proposal===presented)void decide(false);closeMenu();shell?.invalidate('context');proposal=null;renderProposal();});window.addEventListener('resize',()=>{position();if(!bubble.hidden||!menu.hidden)layout();});window.addEventListener('beforeunload',()=>{shell?.dispose();unsubscribe?.();unsubscribeSuggestion?.();},{once:true});
+ badge(button,'');
  if(N.inputLanguage)void N.inputLanguage('state').then(renderState).catch(()=>renderState());else renderState();
  return{homeAction,sync:()=>renderState(),close:async()=>{closeMenu();if(proposal)await decide(false);},bounds:()=>!bubble.hidden?bubble.getBoundingClientRect():!menu.hidden?menu.getBoundingClientRect():null,get state(){return state;},get suggestion(){return proposal;}};
 };
 if(typeof module==='object'&&module.exports)module.exports={placeMouseInputBubble};
-

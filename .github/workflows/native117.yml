@@ -1,7 +1,7 @@
 name: Native clipboard
 on:
   push:
-    branches: [mouse/desktop141-mac]
+    branches: [mouse/desktop142-mac]
 permissions:
   contents: read
 jobs:
@@ -44,4 +44,4 @@ jobs:
           MM
           xcrun clang++ -std=c++17 -fobjc-arc -bundle -undefined dynamic_lookup -I"$(dirname "$(which node)")/../include/node" -framework Cocoa "$RUNNER_TEMP/click.mm" -o "$RUNNER_TEMP/click.node"
           MOUSE_TEST_PROFILE="$RUNNER_TEMP" MOUSE_APPKIT_TEST="$RUNNER_TEMP/click.node" node node_modules/electron/cli.js chat115.cjs | tee "$RUNNER_TEMP/click.log"
-          grep 'MOUSE135_BUTTON_CHOICE true' "$RUNNER_TEMP/click.log" 
+          grep 'MOUSE135_BUTTON_CHOICE true' "$RUNNER_TEMP/click.log"

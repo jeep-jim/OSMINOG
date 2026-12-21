@@ -51,7 +51,7 @@ with isolated_profile() as root:
                             welcome.locator('[data-ob="dismiss"]').click(timeout=15000,no_wait_after=True)
                             print('Clean onboarding completed')
                             break
-                        if log.exists() and 'MOUSE_READY 6.0.141' in log.read_text(errors='replace'): break
+                        if log.exists() and 'MOUSE_READY 6.0.142' in log.read_text(errors='replace'): break
                         time.sleep(1)
                     else: raise RuntimeError('No welcome page in isolated Mouse fixture '+str([p.url.split('/')[-1] for p in pages])+' '+(log.read_text(errors='replace')[-900:] if log.exists() else 'no log'))
             for _ in range(120):
@@ -59,7 +59,7 @@ with isolated_profile() as root:
                 data=log.read_text(errors='replace') if log.exists() else ''
                 if any(x in data for x in ('STARTUP_FAILED','PRELOAD_ERROR','Uncaught Exception')):
                     raise RuntimeError('Startup error: '+data[-1600:])
-                if 'MOUSE_READY 6.0.141' in data:
+                if 'MOUSE_READY 6.0.142' in data:
                     time.sleep(4)
                     if p.poll()!=None: raise RuntimeError('Mouse exited')
                     if attempt:
@@ -77,6 +77,16 @@ with isolated_profile() as root:
                             }""",timeout=15000)
                             assert page.evaluate("parseFloat(getComputedStyle(document.getElementById('footer-library')).marginRight)===0")
                             print('MOUSE131_TOOLBAR_PASS')
+                            assert page.evaluate("""()=>{
+                              const b=document.getElementById('input-language-button'),c=b.cloneNode(false);
+                              c.dataset.badge='keyboard';c.append(document.createElementNS('http://www.w3.org/2000/svg','svg'));
+                              b.after(c);
+                              try{
+                                const box=c.firstChild.getBoundingClientRect();
+                                return !!b.dataset.badge && !b.textContent.includes('⌨') && box.width>=23 && box.height>=17 && parseFloat(getComputedStyle(b).fontSize)>=14;
+                              }finally{c.remove()}
+                            }"""),'Keyboard badge dimensions'
+                            print('MOUSE142_KEYBOARD_PASS')
                             assert page.evaluate("""()=>typeof createMouseHomeAccess==='function' && !/start-telegram|home-access-telegram|Messenger auto-replies|Автоответы в мессенджере/.test(createMouseHomeAccess.toString()) && !document.querySelector('[id^="home-access-telegram"]')"""),'Legacy reply panel returned'
                             print('MOUSE99_NO_AUTO_REPLY_PANEL_PASS')
                             avatar=page.locator('#mouse-avatar-picker[open]')
