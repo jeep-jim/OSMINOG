@@ -237,6 +237,7 @@ function createTalk({browser,source,lease,valid,signal,emit,finish,win,electron,
     const sessionId=s.id,until=lease.deadline(),abort=s.abort.signal;
     const alive=()=>current===s&&!abort.aborted&&allowed(s)&&Date.now()<until;
     const wait=ms=>sleep(ms,undefined,{signal:abort});
+    const online=()=>typeof require==='undefined'||require('electron').net?.isOnline?.()!==false;
     const channels=[s,...(s.others||[])];
     const record=(p,msg)=>s.log?.(p,msg);
     const step=(p,kind,text,file)=>alive()&&allowed(p)&&messengerPage(p.b,kind,{id:sessionId,identity:p.messenger.identity,until,text,file});
@@ -260,13 +261,15 @@ function createTalk({browser,source,lease,valid,signal,emit,finish,win,electron,
     let cursor=0;
     while(alive()){
       s.turn='waiting';
+      if(!online()){if(!s.offline)record(s,'Нет сети · жду подключения');s.offline=true;await wait(2000);continue}
+      if(s.offline){record(s,'Связь восстановлена');s.offline=false}
       const p=channels[cursor++%channels.length];
       if(channels.every(c=>c.off))return end(s,'stopped');
       if(p.off)continue;
       let answer,incoming='';
       if(opening&&p===s){answer=opening;opening='';}
       else{
-        const batch=await step(p,'poll');
+        const batch=await Promise.resolve(step(p,'poll')).catch(()=>null);
         if(!batch){
           if(!allowed(p))drop(p,'Чат изменился или недоступен');
           else if((p.failures=(p.failures||0)+1)===4)record(p,'Ожидаю прежний чат и свободное поле ввода');
@@ -303,7 +306,7 @@ function createTalk({browser,source,lease,valid,signal,emit,finish,win,electron,
       for(let i=0;i<24&&alive();i++){
         await wait(400);
         const receipt=await step(p,'receipt',answer);
-        if(!receipt)break;
+        if(!receipt){if(!allowed(p))break;continue;}
         if(receipt.echo){ack=true;record(p,receipt.delivered?'Доставка подтверждена':'В истории · доставка не подтверждена');break;}
       }
       if(!ack){drop(p,'Нет подтверждения · повтор отключён');continue;}
@@ -365,9 +368,10 @@ function createTalk({browser,source,lease,valid,signal,emit,finish,win,electron,
     if(vision)return;
     vision=observeFrames({rows,browser,valid:()=>valid()&&lease.allows('copy'),signal,notify:onFrames,
       grab:list=>require('./mouse-home-capture.cjs').captureRoom({browser,rows:list,valid:permitted,authorized:permitted,signal,preview:true}),
-      ocr:process.platform==='darwin'?async png=>JSON.parse(await require('./mouse-native-menu.node').readText134(png)):null});
+      background:r=>require('./mouse-home-capture.cjs').background(browser,r,permitted,signal),
+      ocr:process.platform==='darwin'?async png=>JSON.parse(await require('./mouse-native-menu.node').readText134(png)):png=>require('./ocr141.cjs').read(png)});
   }
-  return Object.freeze({syncVision,releaseVision:()=>{vision?.stop();vision=null;},latestFrame:()=>vision?.latest(),livePeer:()=>current?.messenger?current.b.tab.id:null,offer,messengerOffer,confirm,start,startPeer,status,stopConversation,active:()=>!!current});
+  return Object.freeze({syncVision,releaseVision:()=>{vision?.stop();vision=null;},latestFrame:id=>vision?.latest(id),livePeer:()=>current?.messenger?current.b.tab.id:null,offer,messengerOffer,confirm,start,startPeer,status,stopConversation,active:()=>!!current});
 }
 module.exports={bounded,createSession,createTalk};
 
@@ -435,7 +439,8 @@ function messengerStep({url,kind,id,until,text,identity,file}){
       const saved=location.hostname==='web.telegram.org'&&/^(?:Избранное|Saved Messages)$/iu.test(head.innerText.trim())&&log.closest('[data-self-chat=true],.is-self,.chat-self');
       if(out(n)&&saved&&kind==='poll'&&body!==state.own){state.queue.push(body);}
       else if(out(n)){
-        if(kind!=='receipt'||body!==text||state.echo)return false;
+        if(kind==='poll'){state.tip=m;state.seen.add(m);continue;}
+        if(body!==text||state.echo)return false;
         if(n.matches('.is-sending,.is-failed,[data-pending=true]'))return {wait:true};
         const status=n.getAttribute('data-status');
         if(status&&/^(failed|error)$/i.test(status))return false;
@@ -488,35 +493,80 @@ async function messengerPage(peer,kind,data){
 }
 
 // Capture only reachable guest surfaces. One frame at a time, no disk cache.
-function observeFrames({rows,browser,valid,signal,notify,grab,ocr}){
-  let busy=false,last='',frame=null,stopped=false;
-  const stats={frames:0,changed:0,skipped:0,ocr:0,ms:0};
+function observeFrames({rows,browser,valid,signal,notify,grab,ocr,background}){
+  const frames=new Map(),running=new Set(),positions=new Map();
+  const stats={frames:0,changed:0,skipped:0,ocr:0,ms:0,rooms:0,errors:0};
+  let stopped=false,round=0,recognizing=false;
   const live=()=>!stopped&&!signal.aborted&&valid();
-  const tick=async()=>{
-    if(!live())return;
-    if(busy){stats.skipped++;return;}
-    busy=true;
+  const eligible=f=>{try{return live()&&!!f&&f.image.eligible()&&Date.now()-f.at<10000}catch{return false}};
+  function latest(id){
+    for(const [key,f] of frames){
+      if(!eligible(f)){frames.delete(key);continue}
+      if(id==null?f.room===browser.mouseDesktops.bank.active:f.image.ids.includes(id))return f;
+    }
+    return null;
+  }
+  async function sample(key,room,get){
+    if(running.has(key)){stats.skipped++;return}
+    running.add(key);
     const start=performance.now();
     try{
-      const list=rows().filter(r=>r.placed&&r.roomId===browser.mouseDesktops.bank.active);
-      if(!list.length){last='';frame=null;return;}
-      const image=await grab(list);
+      const image=await get();
       if(!live()||!image.eligible())return;
       const digest=require('node:crypto').createHash('sha256').update(image.png).digest('hex');
       stats.frames++;
-      if(last!==digest){
+      const old=frames.get(key);
+      let words=eligible(old)&&old.digest===digest&&old.image.ids.join()===image.ids.join()?old.words:null;
+      if(!words){
         stats.changed++;
-        const words=ocr?await ocr(image.png).catch(()=>[]):[];
+        if(ocr&&recognizing){stats.skipped++;frames.delete(key);return}
+        recognizing=true;
+        try{words=ocr?await ocr(image.png):[];}finally{recognizing=false}
         if(!live()||!image.eligible())return;
-        last=digest;stats.ocr=words.length;frame={image,words,at:Date.now()};
-      }else frame={image,words:frame?.words||[],at:Date.now()};
+      }
+      stats.ocr=words.length;
+      frames.delete(key);frames.set(key,{image,words,room,digest,at:Date.now()});
+      let bytes=0;
+      for(const [k,v] of [...frames].reverse()){
+        bytes+=v.image.png.length+(v.image.preview?.data?.length||0);
+        if(bytes>32*1024*1024)frames.delete(k);
+      }
       stats.ms=Math.round(performance.now()-start);
-      if(stats.frames===1||stats.frames%10===0)notify({...stats});
-    }catch{stats.skipped++;frame=null;last='';}
-    finally{busy=false;}
-  };
-  const timer=setInterval(tick,2000);timer.unref?.();void tick();
-  const stop=()=>{stopped=true;clearInterval(timer);frame=null;signal.removeEventListener('abort',stop);};
+    }catch{stats.errors++;frames.delete(key)}
+    finally{running.delete(key)}
+  }
+  async function tick(){
+    if(!live())return;
+    try{
+      const active=browser.mouseDesktops.bank.active,groups=new Map();
+      for(const r of rows())if(r.placed){
+        if(!groups.has(r.roomId))groups.set(r.roomId,[]);
+        groups.get(r.roomId).push(r);
+      }
+      for(const [k,f] of frames)if(!eligible(f)||!groups.has(f.room))frames.delete(k);
+      for(const key of positions.keys())if(!groups.has(key))positions.delete(key);
+      stats.rooms=groups.size;
+      if(ticking){stats.skipped++;return}
+      ticking=true;
+      try{
+        const started=performance.now(),work=[];
+        if(groups.has(active))work.push(()=>sample('active',active,()=>grab(groups.get(active))));
+        if(background)for(const [room,list] of groups)if(room!==active){
+          for(const row of list)
+          work.push(()=>sample('page:'+row.id,room,()=>background(row)));
+        }
+        for(let j=0;j<work.length&&live();j++){
+          if(j>0&&performance.now()-started>900){stats.skipped+=work.length-j;break}
+          await work[(round+j)%work.length]();
+        }
+        round++;
+        if(live()&&(round===1||round%5===0))notify({...stats});
+      }finally{ticking=false}
+    }catch{stats.errors++}
+  }
+  let ticking=false;
+  const timer=setInterval(tick,1000);timer.unref?.();void tick();
+  const stop=()=>{stopped=true;clearInterval(timer);frames.clear();positions.clear();signal.removeEventListener('abort',stop)};
   signal.addEventListener('abort',stop,{once:true});
-  return {stop,stats,latest:()=>live()&&frame?.image.eligible()&&Date.now()-frame.at<4000?frame:null};
+  return {stop,latest,stats};
 }
