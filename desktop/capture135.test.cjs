@@ -9,7 +9,7 @@ async function run(mode,denied=false){
  if(denied)assert.deepEqual(calls,['microphone']);
  else{
  const mic=['both','mic'].includes(mode);
- assert.deepEqual(calls,[...(mic?['microphone']:[]),'begin',...(mic?['getMic']:[]),...(['system','both'].includes(mode)?['system']:['video','pickerSupported']),...(mic?['stop']:[]),'end']);
+ assert.deepEqual(calls,[...(mic?['microphone']:[]),'begin',...(mic?['getMic']:[]),...(['system','both'].includes(mode)?['system']:['video']),...(mic?['stop']:[]),'end']);
  assert.match(els.p.textContent,/Экран не начал/);
  }
  console.log('PASS',mode,denied,calls.join(' '));

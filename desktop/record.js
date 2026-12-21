@@ -1,7 +1,7 @@
 'use strict';
 const {call,onAction}=window.capture;
 const button=document.querySelector('#start'),pause=document.querySelector('#pause'),sound=document.querySelector('#sound'),msg=document.querySelector('p');
-let retryPicker=false;
+
 let recorder,streams=[],ctx,timer,cancel=false,working=false;
 function stop(){
  cancel=true;
@@ -15,7 +15,7 @@ pause.onclick=()=>{
  pause.textContent=hold?'Продолжить':'Пауза';void call('pause',hold);updateClock()
 };
 onAction(a=>{if(a==='pause')pause.click();else if(a==='stop')stop();else{stop();alert('Маркер отключился. Запись остановлена.')}});
-sound.onchange=()=>{if(!working){retryPicker=false;button.textContent='Начать запись'}};
+sound.onchange=()=>{if(!working){button.textContent='Начать запись'}};
 button.onclick=async()=>{
  if(working){stop();return}
  working=true;cancel=false;
@@ -30,7 +30,7 @@ button.onclick=async()=>{
    if(cancel)return;
    microphoneStep=false;
   }
-  opened=await call('begin',sys?'system':retryPicker?'picker':'direct');if(!opened)throw Error('Панель записи занята. Закройте её и откройте снова.');if(cancel)return;
+  opened=await call('begin',sys?'system':'direct');if(!opened)throw Error('Панель записи занята. Закройте её и откройте снова.');if(cancel)return;
   if(mic){
    microphoneStep=true;
    let input;
@@ -44,19 +44,18 @@ button.onclick=async()=>{
    microphoneStep=false;
   }
   if(cancel)return;
-  button.textContent=opened==='picker'?'Выберите экран в macOS…':'Запускаю запись…';
-  msg.textContent=opened==='picker'?'Вверху справа нажмите «Поделиться всем экраном». В запись попадут и уведомления.':'Ожидаю разрешения системы…';
-  
+  button.textContent='Запускаю запись…';
+  msg.textContent='Ожидаю экран…';
   let expired=false,deadline;
   const request=navigator.mediaDevices.getDisplayMedia({video:{cursor:'always',width:{ideal:3840},height:{ideal:2160},frameRate:{ideal:30,max:30}},audio:sys,systemAudio:sys?'include':'exclude'});
   request.then(stream=>{if(expired)stream.getTracks().forEach(t=>t.stop())},()=>{});
   let desktop;
   try{
-   desktop=opened==='picker'?await request:await Promise.race([request,new Promise((_,reject)=>{deadline=setTimeout(()=>{
+   desktop=await Promise.race([request,new Promise((_,reject)=>{deadline=setTimeout(()=>{
     expired=true;reject(Error('Экран не ответил вовремя.'))
    },20000)})]);
   }finally{clearTimeout(deadline)}
-  streams.push(desktop);retryPicker=false;
+  streams.push(desktop);
   if(!desktop.getVideoTracks().length)throw Error('macOS не передала видео. Повторите захват экрана.');
   if(sys){
    const audio=desktop.getAudioTracks().find(t=>t.readyState==='live');
@@ -67,7 +66,7 @@ button.onclick=async()=>{
     const timer=setTimeout(done,3000);
     audio.addEventListener('unmute',done);audio.addEventListener('ended',done);
    });
-   if(audio.readyState!=='live')throw Error('macOS остановила системный звук до начала записи.');
+   if(audio.muted||audio.readyState!=='live')throw Error('macOS остановила системный звук до начала записи.');
    if(cancel)return;
   }
   if(cancel)return;
@@ -106,9 +105,8 @@ button.onclick=async()=>{
   updateClock=tick;tick();timer=setInterval(tick,1000);
   await done;await pending;
  }catch(e){
-  if(!sys&&!microphoneStep&&!recorder&&!cancel&&opened!=='picker'&&await call('pickerSupported').catch(()=>false))retryPicker=true;
-  error=microphoneStep?(e.name==='Error'?e.message:e.name==='NotAllowedError'?'Не удалось открыть микрофон после проверки разрешения.':e.name==='NotFoundError'?'Микрофон не найден. Проверьте устройство ввода.':'Ошибка микрофона: '+e.name):sys&&e.name==='NotAllowedError'?'Нет доступа к записи. Проверьте в macOS разрешения Mouse на экран и системный звук.':retryPicker?(e.name==='Error'?e.message:e.name)+' · Повторите через выбор экрана macOS.':e.name==='NotAllowedError'?'Запись не разрешена. Проверьте доступ к экрану и звуку. После изменения прав полностью перезапустите Mouse.':e.message;
-  if(!microphoneStep&&/Timeout starting video source/i.test(e.message))error='Экран не начал передавать видео. Завершите выбор экрана в macOS и повторите запись.';
+  error=microphoneStep?(e.name==='Error'?e.message:e.name==='NotAllowedError'?'Не удалось открыть микрофон после проверки разрешения.':e.name==='NotFoundError'?'Микрофон не найден. Проверьте устройство ввода.':'Ошибка микрофона: '+e.name):e.name==='NotAllowedError'?'Запись не разрешена. Проверьте доступ к экрану и звуку. После изменения прав полностью перезапустите Mouse.':e.message;
+  if(!microphoneStep&&/Timeout starting video source/i.test(e.message))error='Экран не начал передавать видео. Повторите запись.';
  }finally{
   pause.hidden=true;clearInterval(timer);for(const s of streams)for(const t of s.getTracks()){t.onended=null;t.stop()}
   streams=[];if(ctx)await ctx.close().catch(()=>{});ctx=null;recorder=null;
@@ -117,12 +115,12 @@ button.onclick=async()=>{
   if(/Failed to get sources/i.test(error))error='Экран пока недоступен. Завершите системный запрос macOS и повторите запись.';
   if(error&&error.includes("Error invoking remote method"))error=error.split(': Error: ').at(-1);
   msg.textContent=error||(path?'Сохранено · '+path:'Запись отменена');
-  document.body.classList.remove('recording');working=false;button.disabled=sound.disabled=false;button.className='';button.textContent=retryPicker?'Выбрать экран через macOS':'Начать запись';
+  document.body.classList.remove('recording');working=false;button.disabled=sound.disabled=false;button.className='';button.textContent='Начать запись';
  }
 };
 
 window.recordCommand=async id=>{
- if(id==='stop'&&recorder){stop();return 'Запись остановлена. Выберите файл в окне сохранения Mouse.'}
+ if(id==='stop'&&recorder){stop();return 'Запись останавливается.'}
  if(id==='pause'||id==='resume'){
   if(!recorder||recorder.state==='inactive')return 'Нет активной записи.';
   if((id==='pause')!==(recorder.state==='paused'))pause.click();

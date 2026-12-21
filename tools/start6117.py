@@ -51,7 +51,7 @@ with isolated_profile() as root:
                             welcome.locator('[data-ob="dismiss"]').click(timeout=15000,no_wait_after=True)
                             print('Clean onboarding completed')
                             break
-                        if log.exists() and 'MOUSE_READY 6.0.138' in log.read_text(errors='replace'): break
+                        if log.exists() and 'MOUSE_READY 6.0.139' in log.read_text(errors='replace'): break
                         time.sleep(1)
                     else: raise RuntimeError('No welcome page in isolated Mouse fixture '+str([p.url.split('/')[-1] for p in pages])+' '+(log.read_text(errors='replace')[-900:] if log.exists() else 'no log'))
             for _ in range(120):
@@ -59,7 +59,7 @@ with isolated_profile() as root:
                 data=log.read_text(errors='replace') if log.exists() else ''
                 if any(x in data for x in ('STARTUP_FAILED','PRELOAD_ERROR','Uncaught Exception')):
                     raise RuntimeError('Startup error: '+data[-1600:])
-                if 'MOUSE_READY 6.0.138' in data:
+                if 'MOUSE_READY 6.0.139' in data:
                     time.sleep(4)
                     if p.poll()!=None: raise RuntimeError('Mouse exited')
                     if attempt:
@@ -258,17 +258,17 @@ with isolated_profile() as root:
                                     tip=grid.locator('aside[data-mouse-layout-preview]')
                                     try: tip.wait_for(state='visible',timeout=5000)
                                     except Exception:
-                                        print('MAC138 diagnostic',grid.evaluate("[document.hasFocus(),document.activeElement===editor.dom,editor.state.doc.textContent,focusLog]"),page.evaluate('events125.slice(-3)'))
+                                        print('MAC139 diagnostic',grid.evaluate("[document.hasFocus(),document.activeElement===editor.dom,editor.state.doc.textContent,focusLog]"),page.evaluate('events125.slice(-3)'))
                                         raise
-                                    grid.evaluate('''()=>{window.tip138=document.querySelector('aside[data-mouse-layout-preview]');window.lost138=false;window.mo138=new MutationObserver(rs=>{for(const r of rs)if([...r.removedNodes].includes(tip138))window.lost138=true});mo138.observe(document.documentElement,{childList:true})}''')
+                                    grid.evaluate('''()=>{window.tip139=document.querySelector('aside[data-mouse-layout-preview]');window.lost139=false;window.mo139=new MutationObserver(rs=>{for(const r of rs)if([...r.removedNodes].includes(tip139))window.lost139=true});mo139.observe(document.documentElement,{childList:true})}''')
                                     if tail: grid.keyboard.type(tail,delay=120)
                                     grid.wait_for_timeout(650)
-                                    assert grid.evaluate("!lost138 && tip138.isConnected && getComputedStyle(tip138).animationName==='none'")
-                                    grid.evaluate("mo138.disconnect()")
+                                    assert grid.evaluate("!lost139 && tip139.isConnected && getComputedStyle(tip139).animationName==='none'")
+                                    grid.evaluate("mo139.disconnect()")
                                     apply_inline(grid,delay=160)
                                     grid.wait_for_timeout(1100)
                                     assert grid.evaluate('''suffix=>[editor.state.doc.textContent,editor.dom.textContent].every(t=>t.replaceAll(String.fromCharCode(160),' ')==='короче я не понимаю'+suffix) && document.activeElement===editor.dom''',tail), 'First click did not persist'
-                                    print('MAC138_FIRST_CLICK_PASS',len(tail))
+                                    print('MAC139_FIRST_CLICK_PASS',len(tail))
                                 grid.keyboard.press('Meta+a')
                                 grid.keyboard.press('Backspace')
                                 grid.wait_for_timeout(300)
@@ -277,7 +277,7 @@ with isolated_profile() as root:
                                 apply_inline(grid,delay=160)
                                 grid.wait_for_timeout(950)
                                 assert grid.evaluate("editor.state.doc.textContent.replaceAll(String.fromCharCode(160),' ')==='привет мир - не меняет который раз '")
-                                print('MAC138_LONG_AFTER_PASS')
+                                print('MAC139_LONG_AFTER_PASS')
 
                                 server.shutdown()
                                 def verify_typing(phase):
@@ -357,6 +357,18 @@ with isolated_profile() as root:
                             page.wait_for_selector('#record-button[data-recording]',state='detached',timeout=5000)
                             if grid and not grid.is_closed(): verify_typing('after')
 
+                            with page.context.expect_page(timeout=15000) as again:
+                                page.evaluate("MouseNative.recordScreen()")
+                            silent=again.value
+                            silent.wait_for_url('**/record.html')
+                            silent.select_option('#sound','silent')
+                            silent.click('#start')
+                            page.wait_for_selector('#record-button[data-recording=live]',timeout=25000)
+                            assert silent.evaluate("recorder.state==='recording' && recorder.stream.getAudioTracks().length===0")
+                            page.wait_for_timeout(1600)
+                            page.evaluate("()=>{setTimeout(()=>MouseNative.window('quit'),100)}")
+                            assert p.wait(timeout=22)==0
+                            print('MAC139_SILENT_ACTIVE_QUIT_PASS')
                     print('startup pass',attempt)
                     break
                 time.sleep(1)
