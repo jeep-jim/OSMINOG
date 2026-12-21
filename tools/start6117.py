@@ -328,13 +328,20 @@ with isolated_profile() as root:
                             assert rec.evaluate("recorder.stream.getAudioTracks().some(t=>t.readyState==='live')")
                             assert size>4096
                             rec.evaluate("""async()=>{const c=window.probe=new AudioContext();await c.resume();const a=window.meter=c.createAnalyser();c.createMediaStreamSource(recorder.stream).connect(a);window.peak=()=>{const b=new Float32Array(a.fftSize);a.getFloatTimeDomainData(b);return Math.max(...b.map(Math.abs))}}""")
-                            tone=subprocess.Popen(['/usr/bin/afplay','/System/Library/Sounds/Glass.aiff'])
-                            peak=0
-                            for _ in range(45):
-                                rec.wait_for_timeout(40)
-                                peak=max(peak,rec.evaluate('peak()'))
-                            print('AUDIO_PROBE peak',peak,'player',tone.poll())
-                            tone.wait(timeout=6)
+                            # Sustained reference instead of a short chime between analyser polls.
+                            import math,wave,struct
+                            with tempfile.TemporaryDirectory() as audio_dir:
+                                reference=Path(audio_dir)/'reference.wav'
+                                with wave.open(str(reference),'wb') as wav:
+                                    wav.setparams((1,2,48000,0,'NONE','not compressed'))
+                                    wav.writeframes(b''.join(struct.pack('<h',int(16000*math.sin(math.tau*440*i/48000))) for i in range(96000)))
+                                tone=subprocess.Popen(['/usr/bin/afplay',str(reference)])
+                                peak=0
+                                for _ in range(60):
+                                    rec.wait_for_timeout(40)
+                                    peak=max(peak,rec.evaluate('peak()'))
+                                print('AUDIO_PROBE peak',peak,'player',tone.poll())
+                                tone.wait(timeout=6)
                             assert tone.returncode==0 and peak>0.001, 'Missing system audio signal'
                             assert rec.evaluate("recorder.stream.getAudioTracks().length===1 && streams.length===1")
                             print('MAC132_SYSTEM_AUDIO_SIGNAL_PASS',peak)
