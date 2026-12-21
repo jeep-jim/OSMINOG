@@ -42,7 +42,9 @@ function pageControls(op,makeComposer) {
     if (!/^image\/(?:png|jpe?g|gif|webp|avif|bmp)$/i.test(document.contentType)||
         document.body.childElementCount!==1||!(image instanceof HTMLImageElement)||image.src!==location.href)return null;
   }
-  const selectors = 'a[href],button,input,textarea,select,[role=button i],[role=link i],[role=menuitem i],[role=menuitemcheckbox i],[role=menuitemradio i],[role=treeitem i],[role=option i],[role=tab i],[role=checkbox i],[role=radio i],[role=switch i],[role=row i],[role=listitem i],[contenteditable],[tabindex]:not([tabindex="-1"]),[draggable=true],.chatlist-chat,.ListItem.chat-item-clickable,.row-clickable,.btn-menu-item';
+  const contacts='.MenuItem,.menu-item,.btn-menu-item,.Menu .ListItem-button,.ListItem.chat-item-clickable .ListItem-button,.search-group .ListItem-button,.chatlist-chat,.ListItem.chat-item-clickable,.ListItem-button[data-peer-id],.search-result[data-peer-id],[data-chat-id],[data-conversation-id][role=listitem],:is(aside,nav,[role=listbox],[role=list],.search-results,.chatlist,.ChatList) :is([data-peer-id]:not(.peer-title),[role=option],[role=listitem],li,.ListItem-button,.search-result,.row-clickable)';
+  const searches='[role=searchbox],input[type=search],[contenteditable][data-placeholder],[role=search] [contenteditable],input[placeholder*="поиск" i],input[placeholder*="search" i]';
+  const selectors = contacts+','+'a[href],button,input,textarea,select,[role=button i],[role=link i],[role=menuitem i],[role=menuitemcheckbox i],[role=menuitemradio i],[role=treeitem i],[role=option i],[role=tab i],[role=checkbox i],[role=radio i],[role=switch i],[role=row i],[role=listitem i],[contenteditable],[tabindex]:not([tabindex="-1"]),[draggable=true],.chatlist-chat,.ListItem.chat-item-clickable,.row-clickable,.btn-menu-item';
   const blocked = '[disabled],[inert],[hidden],[aria-disabled=true i],[aria-hidden=true i],[readonly],[aria-readonly=true i],fieldset:disabled,details:not([open]),iframe,object,embed';
   const privateFields = 'input[type=password i],input[type=file i],input[type=number i],input[type=tel i],' +
     'input[autocomplete*=password i],[autocomplete*=one-time i],[autocomplete^="cc-" i]';
@@ -118,14 +120,19 @@ function pageControls(op,makeComposer) {
     const rect=node.getBoundingClientRect();
     if (rect.bottom<=0 || rect.right<=0 || rect.top>=innerHeight || rect.left>=innerWidth || !visible(node)) return null;
     // No form value or edit buffer, no aria-labelledby lookup into other nodes.
-    const text=edit ? '' : captionText(node);
+    const contact=!edit&&(node.matches(contacts)||(!node.matches(selectors)&&getComputedStyle(node).cursor==='pointer'))&&!node.closest('article,.bubble,[data-message-id],[role=log]')&&
+      !node.matches('button,input,select,textarea,[role=button]:has(svg:only-child)');
+    const name=contact&&node.querySelector('.peer-title,.user-title,.fullName,.chat-title,[data-testid=title],.title,strong,[dir=auto]');
+    const text=edit?'':(name&&captionText(name))||captionText(node);
+    if(!node.matches(selectors)&&(!contact||!text))return null;
+    const binding=contact?JSON.stringify([node.dataset.peerId,node.dataset.chatId,node.dataset.conversationId,name?.dataset.peerId]):'';
     // K keeps the voice, edit, schedule and send glyphs in the same button.
     // Name only the actual send state. Never infer it from a child icon.
     const mode=telegram&&!edit&&sendMode(node);
     if(mode==='blocked')return null;
-    const caption=(mode==='send'?'Отправить':text || meta[0] || meta[1] || meta[2] || labelled || (edit?'Поле ввода':'')).replace(/\s+/g,' ').trim();
+    const caption=(mode==='send'?'Отправить':text || meta[0] || meta[1] || meta[2] || labelled || (edit&&node.getAttribute('data-placeholder')) || (edit?'Поле ввода':'')).replace(/\s+/g,' ').trim();
     if (!caption || caption.length>320 || protectedField.test(caption+' '+text)) return null;
-    return {kind:choose?'select':edit?'type':'click',caption,href:link?.href || '',tag,fieldType:node.type || '',formAction:form?.action||'',
+    return {binding,kind:choose?'select':edit?'type':'click',caption,href:link?.href || '',tag,fieldType:node.type || '',formAction:form?.action||'',
       ...(toggle?{checked:node.checked,indeterminate:node.indeterminate}:{})};
   }
   // Telegram alternates the page title while there are unread messages.
@@ -241,11 +248,15 @@ function pageControls(op,makeComposer) {
     const buttons=[...tx.pin.box.querySelectorAll(mainButton)].filter(n=>
       n instanceof HTMLElement&&sendMode(n)==='send'&&onlySend(tx.pin,n)&&describe(n)?.kind==='click');
     if(buttons.length!==1){
-      if(tx.button||op.command==='telegram-commit')return stop('button');
+      if(op.command==='telegram-commit')return stop('button');
+      tx.button=null;
       return 'pending';
     }
     const button=buttons[0];
-    if(tx.button&&tx.button!==button)return stop('button');
+    if(tx.button&&tx.button!==button){
+      if(op.command==='telegram-commit')return stop('button');
+      tx.button=null;
+    }
     if(op.command==='telegram-review'){
       if(!tx.button){tx.button=button;tx.firstReady=performance.now();return 'pending';}
       return performance.now()-tx.firstReady>=75?'ready':'pending';
@@ -645,13 +656,35 @@ function pageControls(op,makeComposer) {
     const rows=[],virtual=[];
     if(op.transfer)for(const item of composerBridge?.entries()||[]){state.nodes.push(item.target);rows.push(item.row);}
     let candidates=locked||telegram&&document.querySelector(popup)?[]:document.querySelectorAll(pickers);
+    // Delegated rows may have neither a role nor a link. Discover only
+    // rendered navigation entries, never transcript text or form actions.
+    if(!locked&&!prompt&&!(telegram&&document.querySelector(popup))){
+      const roots='[role=menu],.Menu,.menu-container,.btn-menu,aside,nav,[role=listbox],.search-results,.chatlist,.ChatList,.LeftColumn,#column-left,#LeftColumn';
+      const found=new Set();
+      for(const root of Array.from(document.querySelectorAll(roots)).slice(0,40)){
+        if(root.closest(blocked+',form,dialog,[role=dialog],article,[role=log]'))continue;
+        const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+        for(let i=0;i<500&&walker.nextNode()&&found.size<80;i++){
+          const leaf=walker.currentNode;
+          if(!leaf.textContent.trim()||leaf.parentElement.closest('button,a,input,textarea,label,[contenteditable],form,[role=log],.bubble,article,[data-message-id]'))continue;
+          for(let p=leaf.parentElement;p&&p!==root;p=p.parentElement){
+            if(getComputedStyle(p).cursor!=='pointer')continue;
+            const r=p.getBoundingClientRect();
+            if(r.height<22||r.height>115||r.width<50||!visible(p))continue;
+            if(!p.matches(selectors)&&!p.querySelector(selectors))found.add(p);
+            break;
+          }
+        }
+      }
+      candidates=[...new Set([...found,...candidates])];
+    }
     // Search results often consume the first 100 controls. Keep the one
     // validated prompt reachable even when it follows a long answer.
     if(prompt)candidates=[prompt.input,...Array.prototype.slice.call(candidates,0,3999).filter(n=>n!==prompt.input)];
     else{
       // Keep the composer reachable after a long transcript or chat list.
       // This changes ordering only; every element still passes describe().
-      const priority=[...candidates].filter(n=>n.matches('textarea,[contenteditable],[role=menuitem i],[role=menuitemcheckbox i],[role=menuitemradio i],.btn-menu-item,.row-clickable,.chatlist-chat,.ListItem.chat-item-clickable')||telegram&&n.matches(mainButton));
+      const priority=[...candidates].filter(n=>n.matches(contacts+','+searches)||n.matches('textarea,[contenteditable],[role=menuitem i],[role=menuitemcheckbox i],[role=menuitemradio i],.btn-menu-item,.row-clickable,.chatlist-chat,.ListItem.chat-item-clickable')||telegram&&n.matches(mainButton));
       const preferred=new Set(priority);
       candidates=[...priority,...Array.prototype.slice.call(candidates,0,3999).filter(n=>!preferred.has(n))];
     }
@@ -679,6 +712,7 @@ function pageControls(op,makeComposer) {
       const google=prompt&&prompt.input===node&&!aiOccupied(prompt.box)?prompt:null;
       const descriptor={ref:new WeakRef(node),signature:JSON.stringify(item),editor,send,google};
       state.nodes.push(descriptor);
+      delete item.binding;
       rows.push(editor?{...item,telegramEditor:true}:googlePage?
         {...item,googlePage:true,upload:google?(google.picker?'file':'paste'):''}:({...item,nativeClick:!!op.nativeInput&&!send&&item.kind==='click'}));
       if(op.nativeInput&&!editor&&!send&&!google&&!composerBridge?.owns(node)){
@@ -890,15 +924,17 @@ function pageControls(op,makeComposer) {
   if (op.action!=='type') return false;
   node.focus({preventScroll:true});
   if (document.activeElement!==node || !valid()) return false;
+  const searching=node.matches('[role=searchbox],input[type=search],[role=search] [contenteditable]')||
+    /^(поиск|найти|search|find)/iu.test(node.getAttribute('placeholder')||node.getAttribute('data-placeholder')||'');
   if (node.isContentEditable) {
     const range=document.createRange(), selection=document.getSelection();
     const paragraph=entry.editor&&node.matches('[data-chat-input-editor="tiptap"]')&&node.querySelector('p');
     range.selectNodeContents(paragraph||node);
-    range.collapse(!!paragraph);
+    if(!searching)range.collapse(!!paragraph);
     selection.removeAllRanges();
     selection.addRange(range);
   } else {
-    node.setSelectionRange(2147483647,2147483647);
+    node.setSelectionRange(searching?0:2147483647,2147483647);
   }
   if (document.activeElement!==node || !valid()) return false;
   if(op.png)return pasteImage(node,entry.editor,state.pin,entry.google);
@@ -1376,7 +1412,13 @@ function createControls({resolve,approve,extras,roomCapture}) {
           lines.push(route+' · type · '+label);
         }
       }
-      for (const extra of extras?.list(row,wc)||[]){
+      const available=extras?.list(row,wc)||[];
+      if(rows.some(r=>r.kind==='type')&&extras?.messenger){
+        const offered=await extras.messenger(row,wc,clip?.png?clip:null);
+        current(row,session);
+        if(offered)available.push(offered);
+      }
+      for (const extra of available){
         if(extra.target==='capture:editor'&&!capture)continue;
         const name='c'+(++sequence);
         session.targets.set(name,{...extra,index:-1,extra:true,...(extra.target==='capture:editor'?{editorPlan:capture}:{})});
@@ -1447,6 +1489,7 @@ function createControls({resolve,approve,extras,roomCapture}) {
         elementAction?(['elementKey','selectOption'].includes(item.role)?'type':'click'):
         item?.composer||item?.paste||item?.role==='canvasPaste'?'type':item?.role||item?.figmaCopy?'copy':extra?item.action:action;
       const allowed=await approve({site:row.site,title:clean(row.title,140),action:approval,
+        ...(extra&&approval==='mac_visual'?{visualTarget:item.target}:{}),
         target:item?.description||NAMES[action],value:clip?.text||clip?.label||dest||value,...(extra&&item.proposal?{proposal:item.proposal}:{})});
       if (allowed!==true) reject(CANCELLED);
       current(row,session);
@@ -1550,7 +1593,7 @@ function createControls({resolve,approve,extras,roomCapture}) {
         try{
           if(await verify('run')!==true)reject('Не удалось подтвердить вставку. Проверьте поле Telegram.');
           let state='pending';
-          for(let i=0;i<15&&state==='pending';i++){
+          for(let i=0;i<26&&state==='pending';i++){
             await new Promise(resolve=>setTimeout(resolve,i===0?120:100));
             state=await verify('telegram-review');
           }
@@ -1569,7 +1612,7 @@ function createControls({resolve,approve,extras,roomCapture}) {
             reject('Результат отправки неизвестен. Не повторяйте её. Проверьте историю чата.');
           }
           extras?.record();
-          for(let i=0;i<10;i++){
+          for(let i=0;i<20;i++){
             let receipt;
             try{current(row,session);receipt=await invoke(wc,{...job,command:'composer-receipt',receiptId:job.newDraftId});}catch{break;}
             if(receipt==='sent')return 'Кнопка отправки Telegram нажата один раз. Новая реплика подтверждена в истории этого чата.';
@@ -1582,13 +1625,20 @@ function createControls({resolve,approve,extras,roomCapture}) {
       if(extra){
         const valid=()=>{try{return current(row,session)===wc;}catch{return false;}};
         try{
-          if(item.action==='copy'){
+          if(item.action==='copy'&&!['frame133','vision134'].includes(item.target)){
             clear();
             if((value.match(/https?:\/\/\S+/ig)||[]).some(link=>!safeURL(link)))reject(DENIED);
           }
           const result=await extras.perform(row,wc,{action:item.action,target:item.target,value,...(item.proposal?{proposal:item.proposal}:{}),
             ...(item.shellProof?{shellProof:item.shellProof}:{}),
             ...(item.target==='capture:editor'?{captureSource:()=>editorCapture(row,wc,session,item.editorPlan)}:{})},valid);
+          if(['frame133','vision134'].includes(item.target)&&result?.preview){
+            current(row,session);
+            const eligible=()=>roomCapture?.authorized(row)===true&&result.eligible();
+            if(!eligible())reject(UNAVAILABLE);
+            extras.record();
+            return {...result,eligible};
+          }
           if(item.target==='capture:copy'&&result?.captureTransfer){
             current(row,session);
             const copied=result.captureTransfer;

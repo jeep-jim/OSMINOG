@@ -215,7 +215,9 @@ async function exchange({peer,text,valid,until,signal,sessionId,prepared=false,d
   for(let i=0;alive()&&(i<240||sessionId&&seen);i++){
     await sleep(400,undefined,{signal});
     const state=await doStep('poll');
-    if(!state||!alive())return 'changed';
+    if(!alive())return 'changed';
+    if(state==null&&sessionId&&i<239){stable=0;continue}
+    if(!state)return 'changed';
     if(!state.echo){if(seen||i>=20)return 'uncertain';continue;}
     if(!seen){echo();seen=true;}
     if(!reply)return 'sent';

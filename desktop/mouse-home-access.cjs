@@ -197,7 +197,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     const status=access.status();
     if(['connected','reading'].includes(status.phase))active.lease.start();
     const talk=active.talk?.status();
-    return {...status,...active.lease.state(),...(talk?{talk}:active.talkNotice?{talkNotice:active.talkNotice}:{}),
+    return {...status,...active.lease.state(),...(active.journal134?.length||active.frames134?{journal134:active.journal134.slice(),frames134:active.frames134}:{}),...(talk?{talk}:active.talkNotice?{talkNotice:active.talkNotice}:{}),
       ...(options.scope==='selected'&&access.selection?{selectedWindows:access.selection()}:{}),
       aiId:options.aiId,ids:options.ids,scope:options.scope,room,
       roomId:active.scopeRoom||active.source.room,control:options.control,shell:options.shell===true};
@@ -217,7 +217,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     old.abort.abort();
     clearInterval(old.watch);
     for(const [event,fn] of old.events)old.source.wc.removeListener(event,fn);
-    const next={aiId:old.options.aiId,phase:error?'error':'off',...(error?{error}:{}),...(needsLogin?{needsLogin:true}:{}),...(notice?{notice}:{})};
+    const next={aiId:old.options.aiId,...(old.journal134?.length?{journal134:old.journal134.slice()}:{}),phase:error?'error':'off',...(error?{error}:{}),...(needsLogin?{needsLogin:true}:{}),...(notice?{notice}:{})};
     emit(next);
     return next;
   }
@@ -279,6 +279,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
       return !!current&&current.tab===source.tab&&current.wc===source.wc&&current.frame===source.frame&&
         current.path===source.path&&(current.room===source.room||browser.mouseDesktops.bank.followPanel===true);
     };
+    item.journal134=[];
     item.createTalk=()=>{
       const finish=(why,sent,side,interrupt=false)=>{
         if(active!==item)return;
@@ -302,7 +303,9 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
         emit();
       };
       return require('./mouse-home-session.cjs').createTalk({browser,source,lease:item.lease,
-        signal:item.abort.signal,valid,emit,finish,win,electron,t,io:talkIO});
+        signal:item.abort.signal,valid,emit,finish,win,electron,t,io:talkIO,
+        rows:()=>item.access?.watchRows?.()||[],permitted:r=>item.access?.watchValid?.(r)===true,
+        journal:item.journal134,onFrames:stats=>{item.frames134=stats;emit();}});
     };
     if(item.options.control)item.talk=item.createTalk();
     async function approve({site,title,action,target,value,proposal},signal){
@@ -376,6 +379,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
         return;
       }
       if(!item.access.usable()){off();return;}
+      if(item.options.shell&&item.access.status().phase==='connected')item.talk?.syncVision?.();
       if(++ticks%2===0){
         try{item.access.refresh();}catch{off();}
       }
@@ -456,6 +460,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
         scope:nextOptions.scope,shellEnabled:nextOptions.shell,talk:item.talk,lease:item.lease,signal:item.abort.signal}):null;
       item.access.reconfigure({options:nextOptions,extras});
     }catch{Object.assign(item,previous);return fail();}
+    previous.talk?.releaseVision?.();
     if(previous.lease!==nextLease)previous.lease.stop();
     item.scopeRoom=browser.mouseDesktops.bank.active;item.room=browser.mouseDesktops.bank.current().name;
     voicePairing.reset();item.lease.start();

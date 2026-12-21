@@ -261,6 +261,7 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
     const header=label(page)+(info.length?' [read_window: '+info.join(' · ')+']':'');
     return {...ok(header+'\n'+page.text),readHandles};
   }
+  let stopTicket;
   async function perform(job,signal) {
     const {name,args={},binding:caller}=job;
     if(!usable())return connectionFailure('inactive_grant');
@@ -268,7 +269,21 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
     if(signal?.aborted)return connectionFailure('cancelled');
     // During a native conversation only the two bound chat editors participate.
     // Quoted model output must never be able to inspect or control Home.
-    if(extras?.talking?.())return connectionFailure('relay_busy');
+    if(extras?.talking?.()){
+      const peer=extras.livePeer?.(),handle=peer&&handles.get(peer)?.name;
+      if(handle&&hasBinding(caller)&&args?.window===handle&&phase==='connected'){
+        if(name==='window_controls'){
+          stopTicket={caller,handle,id:'c'+randomBytes(6).readUIntBE(0,6),end:now()+15000};
+          return ok(stopTicket.id+' · click · Mouse · Остановить автодиалог');
+        }
+        if(name==='act_on_window'&&args.action==='click'&&!args.value&&stopTicket?.caller===caller&&
+           stopTicket.handle===handle&&stopTicket.id===args.target&&now()<stopTicket.end){
+          stopTicket=null;extras.stopTalk();return ok('Автодиалог остановлен.');
+        }
+      }
+      return connectionFailure('relay_busy');
+    }
+    stopTicket=null;
     if(name==='connect_mouse'&&!direct){
       if(phase==='connected'&&!hasBinding(caller)){
         if(!canPairContext(caller))return connectionFailure('unbound_binding');
@@ -355,7 +370,16 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
         const window=segment?{key:segment.key,rawLimit:prior?segment.nextRawLimit:segment.rawLimit,
           skip:prior?segment.nextSkip:segment.skip}:undefined;
         let page;
-        try{page=await reader.read(row.id,row,{paged:true,tail,window});}
+        try{
+          for(let attempt=0;attempt<3;attempt++){
+            try{page=await reader.read(row.id,row,{paged:true,tail,window});break;}
+            catch(error){
+              if(window||attempt===2||error?.code!=='MOUSE_READ_SNAPSHOT_CHANGED'||!permitted()||!reader.isCurrent(row))throw error;
+              await new Promise(r=>setTimeout(r,100*(attempt+1)));
+              if(!permitted()||!reader.isCurrent(row))throw error;
+            }
+          }
+        }
         catch(error){
           if(error?.code==='MOUSE_READ_SNAPSHOT_CHANGED')return changedText(h);
           if(error?.code==='MOUSE_READ_LIMIT')return failure('Достигнут предел обхода страницы; часть текста ещё не прочитана. '+
@@ -416,6 +440,8 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
       ...(reply.preview?{preview:reply.preview}:{})};
   }
   return Object.freeze({run,confirm,matchesPair,pairing,hasBinding,canPairContext,beginContext,cancelContext,confirmContext,
-    reconfigure,stop,usable,status,refresh,selection,invoke,peerWindows,peerWindow,localOnly});
+    reconfigure,stop,usable,status,refresh,selection,invoke,peerWindows,peerWindow,localOnly,
+    watchRows:()=>canControl&&usable()?reader.list().filter(row=>row.placed&&row.id!==options.aiId&&reader.isCurrent(row)):[],
+    watchValid:row=>canControl&&usable()&&reader.isCurrent(row)});
 }
 module.exports={grant,connectionFailure};
