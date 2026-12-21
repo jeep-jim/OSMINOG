@@ -29,6 +29,130 @@ API_AVAILABLE(macos(14.0))
 - (void)captureFilter:(SCContentFilter*)filter;
 @end
 static id activeRequest;
+#import <AVFoundation/AVFoundation.h>
+// Only for a user-initiated recording when Chromium cannot pair display + audio.
+static id movie143;
+API_AVAILABLE(macos(15.0))
+@interface MouseMovie143 : NSObject <SCContentSharingPickerObserver, SCStreamDelegate, SCRecordingOutputDelegate>
+@property(nonatomic,copy) NSString *state;
+@property(nonatomic,strong) NSURL *url;
+@property(nonatomic,strong) SCStream *stream;
+@property(nonatomic,strong) SCRecordingOutput *output;
+@property(nonatomic) BOOL audio,mic,picking,stopping;
+- (void)stop;
+- (void)start:(SCContentFilter*)filter;
+@end
+@implementation MouseMovie143
+- (void)detach {
+ if(!self.picking)return;
+ self.picking=NO;
+ SCContentSharingPicker *p=SCContentSharingPicker.sharedPicker;
+ [p removeObserver:self];p.active=NO;
+}
+- (void)end:(NSString*)message {
+ if(movie143!=self)return;
+ [self detach];self.stopping=YES;
+ SCStream *s=self.stream;self.stream=nil;self.output=nil;
+ if(s)[s stopCaptureWithCompletionHandler:^(NSError *e){}];
+ self.state=message;
+}
+- (void)stop {
+ if(self.stopping)return;
+ self.stopping=YES;
+ if(!self.stream||![self.state isEqual:@"live"]){[self end:@"cancel"];return;}
+ self.state=@"saving";
+ [self.stream stopCaptureWithCompletionHandler:^(NSError *e){
+  if(e)dispatch_async(dispatch_get_main_queue(),^{if(self.stream)[self end:e.localizedDescription];});
+ }];
+}
+- (void)start:(SCContentFilter*)filter {
+ if(self.stopping||self.stream||movie143!=self)return;
+ [self detach];
+ if(filter.style!=SCShareableContentStyleDisplay){[self end:@"Нужно выбрать весь экран."];return;}
+ filter.includeMenuBar=YES;
+ CGSize sz=filter.contentRect.size;
+ if(sz.width<2||sz.height<2){[self end:@"Экран недоступен."];return;}
+ double scale=MIN(MAX(1.,filter.pointPixelScale),MIN(3840./sz.width,2160./sz.height));
+ SCStreamConfiguration *c=[SCStreamConfiguration new];
+ c.width=2*(size_t)(sz.width*scale/2);c.height=2*(size_t)(sz.height*scale/2);
+ c.minimumFrameInterval=CMTimeMake(1,30);c.showsCursor=YES;
+ c.capturesAudio=self.audio;c.captureMicrophone=self.mic;
+ c.sampleRate=48000;c.channelCount=2;
+ SCRecordingOutputConfiguration *cfg=[SCRecordingOutputConfiguration new];
+ cfg.outputURL=self.url;cfg.outputFileType=AVFileTypeMPEG4;cfg.videoCodecType=AVVideoCodecTypeH264;
+ self.output=[[SCRecordingOutput alloc] initWithConfiguration:cfg delegate:self];
+ self.stream=[[SCStream alloc] initWithFilter:filter configuration:c delegate:self];
+ NSError *error=nil;
+ if(![self.stream addRecordingOutput:self.output error:&error]){[self end:error.localizedDescription?:@"Ошибка подключения записи."];return;}
+ [self.stream startCaptureWithCompletionHandler:^(NSError *err){
+  if(err)dispatch_async(dispatch_get_main_queue(),^{if(self.stream)[self end:err.localizedDescription];});
+ }];
+}
+- (void)recordingOutputDidStartRecording:(SCRecordingOutput*)output {
+ dispatch_async(dispatch_get_main_queue(),^{if(!self.stopping&&self.output==output)self.state=@"live";});
+}
+- (void)recordingOutput:(SCRecordingOutput*)output didFailWithError:(NSError*)error {
+ dispatch_async(dispatch_get_main_queue(),^{if(self.output==output)[self end:error.localizedDescription];});
+}
+- (void)recordingOutputDidFinishRecording:(SCRecordingOutput*)output {
+ dispatch_async(dispatch_get_main_queue(),^{
+  if(self.output!=output)return;
+  self.stream=nil;self.output=nil;self.stopping=YES;self.state=@"saving";
+  dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED,0),^{
+   AVURLAsset *asset=[AVURLAsset URLAssetWithURL:self.url options:nil];
+   BOOL video=[asset tracksWithMediaType:AVMediaTypeVideo].count>0;
+   BOOL audio=[asset tracksWithMediaType:AVMediaTypeAudio].count>0;
+   dispatch_async(dispatch_get_main_queue(),^{[self end:!video?@"Нет видеодорожки.":((self.audio||self.mic)&&!audio)?@"Файл сохранён без звука.":@"done"];});
+  });
+ });
+}
+- (void)stream:(SCStream*)stream didStopWithError:(NSError*)error {
+ dispatch_async(dispatch_get_main_queue(),^{if(self.stream==stream&&!self.stopping&&error.code!=SCStreamErrorUserStopped)[self end:error.localizedDescription];});
+}
+- (void)contentSharingPicker:(SCContentSharingPicker*)picker didUpdateWithFilter:(SCContentFilter*)filter forStream:(SCStream*)stream {
+ dispatch_async(dispatch_get_main_queue(),^{if(self.picking&&!stream)[self start:filter];});
+}
+- (void)contentSharingPicker:(SCContentSharingPicker*)picker didCancelForStream:(SCStream*)stream {
+ dispatch_async(dispatch_get_main_queue(),^{if(self.picking)[self end:@"cancel"];});
+}
+- (void)contentSharingPickerStartDidFailWithError:(NSError*)error {
+ dispatch_async(dispatch_get_main_queue(),^{if(self.picking)[self end:error.localizedDescription];});
+}
+@end
+static napi_value movieControl143(napi_env e,napi_callback_info info){
+ if(@available(macOS 15.0,*)){
+  size_t n=4;napi_value a[4],v;napi_get_cb_info(e,info,&n,a,NULL,NULL);
+  MouseMovie143 *r=movie143;
+  if(n==4){
+   char file[4096];size_t len=0;bool audio=false,mic=false;uint32_t display=0;
+   if(r||activeRequest||!NSThread.isMainThread||napi_get_value_string_utf8(e,a[0],file,sizeof(file),&len)!=napi_ok||len>=sizeof(file)-1||napi_get_value_bool(e,a[1],&audio)!=napi_ok||napi_get_value_bool(e,a[2],&mic)!=napi_ok||napi_get_value_uint32(e,a[3],&display)!=napi_ok){napi_throw_error(e,NULL,"Закройте предыдущий захват экрана.");return NULL;}
+   r=[MouseMovie143 new];movie143=r;r.state=@"waiting";r.audio=audio;r.mic=mic;
+   r.url=[NSURL fileURLWithPath:[NSString stringWithUTF8String:file]];
+   if(display&&CGPreflightScreenCaptureAccess()){
+    [SCShareableContent getShareableContentExcludingDesktopWindows:NO onScreenWindowsOnly:YES completionHandler:^(SCShareableContent *content,NSError *err){
+     dispatch_async(dispatch_get_main_queue(),^{
+      if(r.stopping)return;
+      for(SCDisplay *d in content.displays)if(d.displayID==display){[r start:[[SCContentFilter alloc]initWithDisplay:d excludingWindows:@[]]];return;}
+      [r end:err.localizedDescription?:@"Экран отключён."];});
+    }];
+   }else{
+    r.picking=YES;SCContentSharingPicker *p=SCContentSharingPicker.sharedPicker;
+    SCContentSharingPickerConfiguration *cfg=[SCContentSharingPickerConfiguration new];
+    cfg.allowedPickerModes=SCContentSharingPickerModeSingleDisplay;
+    p.defaultConfiguration=cfg;[p addObserver:r];p.active=YES;
+    [p presentPickerUsingContentStyle:SCShareableContentStyleDisplay];
+   }
+  }else if(n==1){
+   bool force=false;napi_get_value_bool(e,a[0],&force);
+   if(force){[r end:@"cancel"];movie143=nil;}else [r stop];
+  }
+  NSString *state=r.state?:@"cancel";
+  if(![state isEqual:@"live"]&&![state isEqual:@"waiting"]&&![state isEqual:@"saving"])movie143=nil;
+  napi_create_string_utf8(e,state.UTF8String,NAPI_AUTO_LENGTH,&v);return v;
+ }
+ napi_throw_error(e,NULL,"macOS 15+");return NULL;
+}
+
 static NSError* captureError(NSInteger code,NSString* text){return [NSError errorWithDomain:@"MouseCapture" code:code userInfo:@{NSLocalizedDescriptionKey:text}];}
 @implementation MouseScreenRequest
 - (void)settle:(NSData*)png error:(NSError*)error cancelled:(BOOL)cancelled {
@@ -122,7 +246,7 @@ static napi_value status(napi_env e,napi_callback_info info){
 static napi_value capture(napi_env e,napi_callback_info info){
  if(!NSThread.isMainThread){napi_throw_error(e,nullptr,"Main UI thread required");return nullptr;}
  if(@available(macOS 14.0,*)){
-  if(activeRequest){napi_throw_error(e,nullptr,"Снимок уже запрошен");return nullptr;}
+  if(activeRequest||movie143){napi_throw_error(e,nullptr,"Снимок уже запрошен");return nullptr;}
   size_t n=3;napi_value args[3];napi_get_cb_info(e,info,&n,args,nullptr,nullptr);uint32_t display=0;bool choose=false;
   if(n<1||napi_get_value_uint32(e,args[0],&display)!=napi_ok){napi_throw_error(e,nullptr,"Invalid display identifier");return nullptr;}if(n>1)napi_get_value_bool(e,args[1],&choose);
   MouseScreenRequest* r=[MouseScreenRequest new];r.env=e;napi_value promise;napi_deferred deferred;napi_create_promise(e,&deferred,&promise);r.deferred=deferred;activeRequest=r;
@@ -144,6 +268,6 @@ static napi_value capture(napi_env e,napi_callback_info info){
  napi_throw_error(e,nullptr,"System picker requires macOS 14 or later");return nullptr;
 }
 static napi_value cancel(napi_env e,napi_callback_info info){if(@available(macOS 14.0,*)){[(MouseScreenRequest*)activeRequest finish:nil error:nil cancelled:YES];}napi_value v;napi_get_undefined(e,&v);return v;}
-static void cleanup(void* data){if(@available(macOS 14.0,*)){MouseScreenRequest* r=activeRequest;r.env=nullptr;[r finish:nil error:nil cancelled:YES];}}
-static napi_value init(napi_env e,napi_value exports){napi_property_descriptor d[]={{"status",0,status,0,0,0,napi_default,0},{"capture",0,capture,0,0,0,napi_default,0},{"cancel",0,cancel,0,0,0,napi_default,0}};napi_define_properties(e,exports,3,d);napi_add_env_cleanup_hook(e,cleanup,nullptr);return exports;}
+static void cleanup(void* data){if(@available(macOS 15.0,*)){[(MouseMovie143*)movie143 end:@"cancel"];movie143=nil;}if(@available(macOS 14.0,*)){MouseScreenRequest* r=activeRequest;r.env=nullptr;[r finish:nil error:nil cancelled:YES];}}
+static napi_value init(napi_env e,napi_value exports){napi_property_descriptor d[]={{"movie143",0,movieControl143,0,0,0,napi_default,0},{"status",0,status,0,0,0,napi_default,0},{"capture",0,capture,0,0,0,napi_default,0},{"cancel",0,cancel,0,0,0,napi_default,0}};napi_define_properties(e,exports,4,d);napi_add_env_cleanup_hook(e,cleanup,nullptr);return exports;}
 NAPI_MODULE(mouse_screen_capture,init)

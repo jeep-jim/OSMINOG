@@ -65,7 +65,9 @@ globalThis.createMouseBrowsing=({N,openPage,selected,show,restore,status,locale,
   if(!changed&&(rowKind!=='downloads'||item.state!=='completed'))return;
   record.iconAgain=true;if(record.iconPending)return;
   iconTasks.set(img,async()=>{if(record.iconPending)return;record.iconPending=true;record.iconAgain=false;const version=record.iconVersion,current=record.item;let value='',thumbnail=false;
-   try{if(rowKind==='captures'){if(current.type!=='text'){value=(await N.archive('preview',{id:current.id})).src;thumbnail=!!value;}}else if(rowKind==='downloads'){value=await N.library('preview',{id:current.id});thumbnail=!!value;if(!value)value=await N.library('icon',{kind:rowKind,id:current.id});}else value=await N.library('icon',{kind:rowKind,url:current.url});}catch{}
+   try{if(rowKind==='captures'){if(current.type!=='text'){value=(await N.archive('preview',{id:current.id})).src;thumbnail=!!value;}}else if(rowKind==='downloads'&&/\.(webm|mp4)$/i.test(current.filename||'')){
+    value='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="2" y="8" width="60" height="48" rx="12" fill="#2576cd"/><path fill="white" d="M25 20v24l19-12z"/></svg>');
+   }else if(rowKind==='downloads'){value=await N.library('preview',{id:current.id});thumbnail=!!value;if(!value)value=await N.library('icon',{kind:rowKind,id:current.id});}else value=await N.library('icon',{kind:rowKind,url:current.url});}catch{}
    if(record.iconVersion===version&&rowRecords.get(current.id)===record&&img.isConnected&&d.open&&kind===rowKind&&!(rowKind==='captures'&&document.documentElement.dataset.private==='true')){const loaded=/^data:image\//.test(value||''),src=loaded?value:['downloads','captures'].includes(rowKind)?fileFallback:'globe.svg';if(img.getAttribute('src')!==src)img.src=src;img.classList.toggle('library-thumbnail',loaded&&thumbnail);if(loaded)img.dataset.loaded='true';else delete img.dataset.loaded;}
    record.iconPending=false;if(record.iconAgain&&rowRecords.get(record.item.id)===record&&d.open)observer.observe(img);
   });observer.observe(img);

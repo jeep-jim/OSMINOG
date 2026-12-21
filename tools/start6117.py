@@ -51,7 +51,7 @@ with isolated_profile() as root:
                             welcome.locator('[data-ob="dismiss"]').click(timeout=15000,no_wait_after=True)
                             print('Clean onboarding completed')
                             break
-                        if log.exists() and 'MOUSE_READY 6.0.142' in log.read_text(errors='replace'): break
+                        if log.exists() and 'MOUSE_READY 6.0.143' in log.read_text(errors='replace'): break
                         time.sleep(1)
                     else: raise RuntimeError('No welcome page in isolated Mouse fixture '+str([p.url.split('/')[-1] for p in pages])+' '+(log.read_text(errors='replace')[-900:] if log.exists() else 'no log'))
             for _ in range(120):
@@ -59,7 +59,7 @@ with isolated_profile() as root:
                 data=log.read_text(errors='replace') if log.exists() else ''
                 if any(x in data for x in ('STARTUP_FAILED','PRELOAD_ERROR','Uncaught Exception')):
                     raise RuntimeError('Startup error: '+data[-1600:])
-                if 'MOUSE_READY 6.0.142' in data:
+                if 'MOUSE_READY 6.0.143' in data:
                     time.sleep(4)
                     if p.poll()!=None: raise RuntimeError('Mouse exited')
                     if attempt:
@@ -367,6 +367,21 @@ with isolated_profile() as root:
                             page.wait_for_selector('#record-button[data-recording]',state='detached',timeout=5000)
                             if grid and not grid.is_closed(): verify_typing('after')
 
+                            # Trigger real quick capture from the toolbar. The recorder controller stays hidden.
+                            page.locator('#record-button').click(timeout=5000)
+                            page.wait_for_selector('#record-button[data-recording=live]',timeout=20000)
+                            page.wait_for_timeout(2500)
+                            with page.context.expect_page(timeout=20000) as quickplay:
+                                page.locator('#record-button').click(timeout=5000)
+                            mp=quickplay.value
+                            mp.wait_for_url('**/record-player.html')
+                            for _ in range(100):
+                                if mp.evaluate("document.querySelector('video')?.currentTime>0.1 && document.querySelector('video').videoWidth>0 && document.querySelector('video').src.endsWith('.mp4')"): break
+                                mp.wait_for_timeout(120)
+                            else: raise RuntimeError('Quick recording MP4 playback failed')
+                            print('MOUSE143_MP4_AUDIO_PLAYBACK_PASS')
+                            mp.close()
+                            page.wait_for_timeout(400)
                             with page.context.expect_page(timeout=15000) as again:
                                 page.evaluate("MouseNative.recordScreen()")
                             silent=again.value

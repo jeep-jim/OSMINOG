@@ -2,7 +2,7 @@
 const {call,onAction}=window.capture;
 const button=document.querySelector('#start'),pause=document.querySelector('#pause'),sound=document.querySelector('#sound'),msg=document.querySelector('p');
 
-let choose=false;
+let native143=false;
 let recorder,streams=[],ctx,timer,cancel=false,working=false;
 function stop(){
  cancel=true;clearInterval(timer);
@@ -16,8 +16,9 @@ pause.onclick=()=>{
  pause.textContent=hold?'Продолжить':'Пауза';void call('pause',hold);updateClock()
 };
 onAction(a=>{if(a==='pause')pause.click();else if(a==='stop')stop();else{stop()}});
-sound.onchange=()=>{if(!working){choose=false;button.textContent='Начать запись'}};
+sound.onchange=()=>{if(!working){button.textContent='Начать запись'}};
 button.onclick=async()=>{
+ if(native143)return;
  if(working){stop();return}
  working=true;cancel=false;
  const mode=sound.value,sys=['system','both'].includes(mode),mic=['mic','both'].includes(mode);
@@ -31,13 +32,14 @@ button.onclick=async()=>{
    if(cancel)return;
    microphoneStep=false;
   }
-  opened=await call('begin',choose?{picker:true,system:sys}:sys?'system':'direct');
+  opened=await call('begin',sys?'system':'direct');
   if(opened==='choose'){
-   opened=false;choose=true;
-   error='Список экранов недоступен. Можно выбрать экран в macOS или закрыть окно.';
+   opened=false;if(cancel)return;
+   native143=await call('native',mode)==='native';
+   if(!native143)throw Error('Выбор экрана отменён.');
    return;
   }
-  choose=false;
+  
   if(!opened)throw Error('Панель записи занята. Закройте её и откройте снова.');if(cancel)return;
   if(mic){
    microphoneStep=true;
@@ -67,7 +69,14 @@ button.onclick=async()=>{
   if(!desktop.getVideoTracks().length)throw Error('macOS не передала видео. Повторите захват экрана.');
   if(sys){
    const audio=desktop.getAudioTracks().find(t=>t.readyState==='live');
-   if(!audio)throw Error('Видео получено без звуковой дорожки. Запись остановлена.');
+   if(!audio&&navigator.platform?.startsWith('Mac')&&!cancel){
+    for(const stream of streams)for(const t of stream.getTracks())t.stop();
+    streams=[];opened=false;
+    native143=await call('fallback143',mode)==='native';
+    if(!native143)throw Error('Системная запись недоступна.');
+    return;
+   }
+   if(!audio)throw Error('Нет дорожки системного звука.');
    // Some devices expose a video track before the loopback track is ready.
    if(audio.muted)await new Promise(resolve=>{
     const done=()=>{clearTimeout(timer);audio.removeEventListener('unmute',done);audio.removeEventListener('ended',done);resolve()};
@@ -123,7 +132,8 @@ button.onclick=async()=>{
   if(/Failed to get sources/i.test(error))error='Экран пока недоступен. Завершите системный запрос macOS и повторите запись.';
   if(error&&error.includes("Error invoking remote method"))error=error.split(': Error: ').at(-1);
   msg.textContent=error||(path?'Сохранено · '+path:'Запись отменена');
-  document.body.classList.remove('recording');working=false;button.disabled=sound.disabled=false;button.className='';button.textContent=choose?'Выбрать экран в macOS':'Начать запись';
+  document.body.classList.remove('recording');working=false;button.disabled=sound.disabled=false;button.className='';button.textContent='Начать запись';
+  if(!native143&&!path&&navigator.platform?.startsWith('Mac'))await call('dismiss143').catch(()=>{});
  }
 };
 

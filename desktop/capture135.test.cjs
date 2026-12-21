@@ -32,7 +32,7 @@ async function integrated(mode,denied=false){
  vm.runInNewContext(fs.readFileSync(require.resolve('./record.cjs'),'utf8'),{exports,__dirname,process:{platform:'darwin'},setTimeout,clearTimeout,require:key=>key==='electron'?electron:key==='node:os'?{release:()=> '27.0'}:key==='node:fs/promises'?{open:async()=>({stat:async()=>({size:0}),close:async()=>{closed=true}}),unlink:async()=>{}}:require(key)});
  await exports.open({once(){},getBounds(){}});
  const els={'#sound':{value:mode},'#start':{},'#pause':{},p:{}};
- const call=(op,arg)=>invoke({senderFrame:wc.mainFrame},op,arg);
+ let pickerCalls=0;const call=(op,arg)=>{if(op==='native'){pickerCalls++;return Promise.resolve('native')}return invoke({senderFrame:wc.mainFrame},op,arg)};
  const audio={readyState:'live',stop(){}};
  let mic=false,display=false;
  const mediaDevices={async getUserMedia(){
@@ -49,7 +49,7 @@ async function integrated(mode,denied=false){
  await els['#start'].onclick();
  if(denied){
   assert.equal(mic,false);assert.equal(display,false);assert.equal(openedPicker,false);
-  assert.equal(els['#start'].textContent,'Выбрать экран в macOS');console.log('DENIED_NO_AUTOSTART_PASS');return;
+  assert.equal(pickerCalls,1);assert.equal(els['#start'].textContent,'Начать запись');console.log('SINGLE_DISPLAY_PICKER_PASS');return;
  }
  assert.equal(mic,mode==='both');assert.equal(openedPicker,false);assert.equal(display,true);assert.equal(closed,true);assert.equal(check(wc,'media'),false);
  console.log('PASS integrated',mode);
