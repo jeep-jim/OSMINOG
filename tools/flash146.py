@@ -52,17 +52,18 @@ with sync_playwright() as pw:
     assert p.is_visible('.actions button[data-action=delete]')
     p.click('#resumable-title')
     assert not p.is_visible('.more')
-    p.click('#receive-mode')
-    p.click('#qr-mode')
-    assert p.is_visible('#qr-photo') and not p.is_visible('#id-connection')
+    assert not p.is_visible('#receive-mode')
+    assert p.is_visible('#camera') and p.is_visible('#qr-mode')
+    assert p.locator('#choose-source').evaluate('e=>getComputedStyle(e).borderStyle')=='dashed'
    a,c=pages
-   a.click('#qr-request' if reverse else '#id-code-create')
+   if not reverse:a.click('#choose-source')
+   a.click('#qr-mode')
    a.wait_for_selector('#qr-image')
    a.wait_for_timeout(300)
    print('QR_SIZE',a.locator('#qr-image').bounding_box())
    img=a.locator('#qr-image').screenshot()
    c.set_input_files('#qr-file',dict(name='code.png',mimeType='image/png',buffer=img))
-   c.click('#id-code-join')
+
    send,receive=(c,a) if reverse else (a,c)
    send.wait_for_selector('#approve-host',timeout=35000)
    receive.wait_for_selector('#peer-panel')
