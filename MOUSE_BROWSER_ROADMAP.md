@@ -1,8 +1,6 @@
 # Mouse — рабочая сводка
 
-10.12.2026 KRAT. **Поручение65: сохранять вход/страницы/пароли; исправить fullscreen, вкладки, превью, жесты и Дом; раздельные температуры; убрать счётчик блокнота; граница «+»; свайп — в свою комнату; постоянная кнопка плагинов и Google Переводчик по умолчанию; фон активной вкладки — цвет сайта; выпустить Mac→Windows.** [Задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Windows64 не публиковать.
-
-- Mac65 Source50 `a17c01d1`/[48459911048/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48459911048) — CI идёт. [Локальное владение пипеткой](docs/desktop/2026-12-10-mouse665-source50-sampler-lifetime.md). Source49: owner/Update/signed64-vault PASS, notebook FAILURE. Publisher5 `fb438473` FAILURE;65 не опубликован.
+21.12 Флэш · Android · [QR, сканер, входящие, история](docs/desktop/flash-simple.md) 809bf7f0551af8843412e338891d1edd3e7b3e9a · [CI](https://github.com/jeep-jim/OSMINOG/actions/runs/50821315778). Сборка assembleDebug и проверка ресурсов прошли. [Цвет панелей](https://github.com/jeep-jim/OSMINOG/actions/runs/50822024526) проверен на трёх фонах. Без выпуска. Далее — проверка на устройствах. [Архив](https://github.com/jeep-jim/OSMINOG/blob/809bf7f0551af8843412e338891d1edd3e7b3e9a/MOUSE_BROWSER_ROADMAP.md)
 
 **Опубликованный Mac64 и сохранённая подготовка Windows64.** [Mac: изменения и проверки](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [audit](docs/desktop/evidence/mouse664-macos-publication.json), [Windows: перенос и история](docs/desktop/2026-12-07-windows64-parity.md).
 
@@ -44,4 +42,5 @@ Windows65 Source25 `7369cfe7`/[48460272303/1](https://github.com/jeep-jim/OSMINO
 Flash: encrypted signaling/STUN/direct RTC без TURN/file relay; 100000000000B на передачу, не облачная квота. Не все NAT/firewall соединяются; неизмеренную скорость не обещать. Mouse ID необязателен; пароль аккаунта не сохранять; vault локальный. Sync≤2MiB: layout/комнаты/обычные URL/закладки/вид, без файлов/captures/history/downloads/cookies/паролей/auth callbacks. Account profiles раздельные; logout — чистый гость; формы сохранять. Capture opt-in/default off, private/lock guards.
 
 Mac ad-hoc: нет Developer ID/notarization/Touch ID entitlement. Защиту ОС/sandbox не отключать. VIDAA-сайт/Store/CSP не возвращать. TV APK для Android/Google TV; DLNA для поддерживаемых прямых media URL. Совместимость с физическим Hisense не подтверждена. История и исходные FAILURE остаются в Git и адресных задачах.
+
 
