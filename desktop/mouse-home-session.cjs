@@ -516,7 +516,7 @@ function observeFrames({rows,browser,valid,signal,notify,grab,ocr,background}){
       const digest=require('node:crypto').createHash('sha256').update(image.png).digest('hex');
       stats.frames++;
       const old=frames.get(key);
-      let words=eligible(old)&&old.digest===digest&&old.image.ids.join()===image.ids.join()?old.words:null;
+      let words=eligible(old)&&old.digest===digest&&(old.image.ids||[]).join()===(image.ids||[]).join()?old.words:null;
       if(!words){
         stats.changed++;
         if(ocr&&recognizing){stats.skipped++;frames.delete(key);return}
@@ -543,7 +543,7 @@ function observeFrames({rows,browser,valid,signal,notify,grab,ocr,background}){
         if(!groups.has(r.roomId))groups.set(r.roomId,[]);
         groups.get(r.roomId).push(r);
       }
-      for(const [k,f] of frames)if(!eligible(f)||!groups.has(f.room))frames.delete(k);
+      for(const [k,f] of frames)if(!eligible(f)||!groups.has(f.room)||(k==='active')!==(f.room===active))frames.delete(k);
       for(const key of positions.keys())if(!groups.has(key))positions.delete(key);
       stats.rooms=groups.size;
       if(ticking){stats.skipped++;return}

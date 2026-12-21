@@ -1625,7 +1625,7 @@ function createControls({resolve,approve,extras,roomCapture}) {
       if(extra){
         const valid=()=>{try{return current(row,session)===wc;}catch{return false;}};
         try{
-          if(item.action==='copy'&&!['frame133','vision134'].includes(item.target)){
+          if(item.action==='copy'&&!['frame133','vision134','cursor141'].includes(item.target)){
             clear();
             if((value.match(/https?:\/\/\S+/ig)||[]).some(link=>!safeURL(link)))reject(DENIED);
           }
@@ -1639,7 +1639,7 @@ function createControls({resolve,approve,extras,roomCapture}) {
             extras.record();
             return {...result,eligible};
           }
-          if(['frame133','vision134'].includes(item.target)&&result?.preview){
+          if(['frame133','vision134','cursor141'].includes(item.target)&&result?.preview){
             current(row,session);
             const eligible=()=>roomCapture?.authorized(row)===true&&result.eligible();
             if(!eligible())reject(UNAVAILABLE);

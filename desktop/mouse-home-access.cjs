@@ -7,9 +7,9 @@ const {listen,pinnedOrigin}=require('./mouse-home-transport.cjs');
 // receive a Home grant; opening another site never grants it control.
 const sideOrigins=new Set(['https://chatgpt.com','https://claude.ai','https://gemini.google.com',
   'https://chat.deepseek.com','https://alice.yandex.ru','https://alisa.yandex.ru']);
-function conversation(browser,aiId) {
+function conversation(browser,aiId,whole=false) {
   try{
-    const bank=browser.mouseDesktops.bank,room=bank.current(),tab=browser.tabs.get(aiId);
+    const bank=browser.mouseDesktops.bank,room=whole?bank.items.find(d=>d.id===bank.members[aiId]):bank.current(),tab=browser.tabs.get(aiId);
     if(!tab||tab.project!==browser.project||tab.lane!=='side'||tab.previewOf||tab.error||
        bank.members[aiId]!==room.id||room.layout.aiId!==aiId||!room.layout.aiOpen)return null;
     const wc=tab.view.webContents;
@@ -275,7 +275,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     }catch{return {phase:'error',error:t('Укажите от 1 до 60 минут.','Choose 1 to 60 minutes.')};}
     const valid=item.valid=()=>{
       if(active!==item||!enabled||!safe()||!item.lease.valid())return false;
-      const current=conversation(browser,aiId);
+      const current=conversation(browser,aiId,item.options.scope==='home');
       return !!current&&current.tab===source.tab&&current.wc===source.wc&&current.frame===source.frame&&
         current.path===source.path&&(current.room===source.room||browser.mouseDesktops.bank.followPanel===true);
     };
