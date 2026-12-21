@@ -4,7 +4,7 @@
 **[6.0.99](docs/desktop/2026-12-15-mouse99.md)**. Без автоответов. Верхний + сохраняет сетку. [98](docs/desktop/2026-12-15-mouse98.md)
 **15.12. [Mac → Windows → Linux 6.0.95](docs/desktop/2026-12-15-mouse95-rooms.md)**. Вкладки за комнатой, перенос, F12. Проверки, SHA и ограничения по ссылке. ChatGPT/MCP — контроллер окна13. [93](docs/desktop/2026-12-14-mouse93-chatgpt-restore.md) · [92](docs/desktop/2026-12-14-mouse92-home-header.md)
 
-**[Mac91 опубликован](docs/desktop/2026-12-14-mouse91-control.md).** [Инструкция](docs/desktop/2026-12-14-mouse91-guide.md), [доказательства](docs/desktop/evidence/mouse691-macos-publication.json), [аудит 13:26](docs/website/2026-11-22-mouse-black-launch.md). Source `1a23ba367a62e8ce5e03a1b6e80b10335a3606ab` / `49221671329/1`; publisher `850aaeb0d1f3df9b4c75df92f2e9c7a453072b19` / `49224562513/1` — SUCCESS, 5/5 jobs. Control91 server `49212126274` SUCCESS, verifier сохранён. Native90→91, профиль/vault, fullscreen, графики и guest/revoke PASS; native refresh не наблюдался, server-тесты PASS. Рабочие графики ID1 и микрофон+ChatGPT требуют проверки. **Windows90 сохранён:** [source/publisher и 89→90](docs/desktop/2026-12-14-mouse90-window13.md). Другие каналы и старые пакеты сохранять.
+**[Mac91 опубликован](docs/desktop/2026-12-14-mouse91-control.md).** **Windows90 сохранён:** [source/publisher и 89→90](docs/desktop/2026-12-14-mouse90-window13.md). Другие каналы и старые пакеты сохранять.
 
 ## Desktop: открытые задачи
 
@@ -16,7 +16,9 @@
 
 История: [87](docs/desktop/2026-12-13-mouse87.md), [86](docs/desktop/2026-12-13-mouse86.md), [Mac85](docs/desktop/2026-12-13-mouse85-voice-home.md), [Windows85](docs/desktop/2026-12-13-windows85.md). [Windows65 разбор](docs/desktop/2026-12-10-mouse665-publication-followup.md), [P/R/Q/T](docs/desktop/2026-12-10-windows65-site-accent-release-notes.md). Свитчи [84](docs/desktop/2026-12-13-mouse84-ai-switches.md) заменены решением 14.12.
 
-## Android68 TEST
+## Android70 TEST
+
+**6.0.70** Флэш QR ↔ Mac, низ по теме. [Сборка](https://github.com/jeep-jim/OSMINOG/actions/runs/50806037585) · [Обновление 69→70](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/50811781682) PASS. Физические устройства не проверены.
 
 **6.0.68 через «Обновить».** [Цвет настроек](docs/desktop/2026-12-11-android68-settings.md), [проверки](docs/desktop/evidence/mouse668-test-update-publication.json). Код 457342092a8aedd74d0f924004e9976ca800dcc2, выпуск 48719596818. API36: обе темы/upgrade 6.0.67 PASS; физ. телефон не проверен.
 
