@@ -125,6 +125,8 @@ def run_interface_instrumentation(output):
                         UI_CLASS + '#' + UI_METHOD, COMPONENT], INSTRUMENTATION_SECONDS)
     need(0 < path.stat().st_size <= 8 * 1024**2, 'Bounded complete interface instrumentation output required')
     text = path.read_bytes().decode('utf-8')
+    if 'FAILURES!!!' in text:
+        print([line[:170] for line in text.splitlines() if 'AssertionError:' in line][:3])
     need(re.findall(r'(?m)^OK \((\d+) tests?\)\s*$', text) == ['1']
          and set(re.findall(r'(?m)^INSTRUMENTATION_STATUS: class=(\S+)\s*$', text)) == {UI_CLASS}
          and set(re.findall(r'(?m)^INSTRUMENTATION_STATUS: test=(\S+)\s*$', text)) == {UI_METHOD}
@@ -137,7 +139,11 @@ def run_filter_instrumentation(output):
     path = raw_command(output, FILTER.LOG,
                        ['adb', 'shell', 'am', 'instrument', '-w', '-r', '-e', 'class',
                         FILTER.SELECTOR, COMPONENT], INSTRUMENTATION_SECONDS)
-    FILTER.verify_instrumentation(path.read_bytes())
+    try:
+        FILTER.verify_instrumentation(path.read_bytes())
+    except ValueError:
+        print([line[:200] for line in path.read_text(errors='replace').splitlines() if 'Error:' in line or 'Exception:' in line or 'shortMsg=' in line][:5])
+        raise
     return record(path)
 
 
