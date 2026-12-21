@@ -364,7 +364,10 @@ with isolated_profile() as root:
                             silent.evaluate("()=>{window.realDisplay=navigator.mediaDevices.getDisplayMedia;navigator.mediaDevices.getDisplayMedia=async()=>{throw new DOMException('Cancelled','NotAllowedError')}}")
                             silent.select_option('#sound','silent')
                             silent.click('#start')
-                            silent.wait_for_function("!working && !document.querySelector('#start').disabled && document.querySelector('p').textContent.includes('не разрешена')",timeout=15000)
+                            deadline=time.monotonic()+15
+                            while not silent.evaluate("()=>!working && !document.querySelector('#start').disabled && document.querySelector('p').textContent.includes('не разрешена')"):
+                                if time.monotonic()>=deadline: raise AssertionError('Capture denial recovery failed')
+                                silent.wait_for_timeout(100)
                             assert page.evaluate("document.visibilityState==='visible' && !document.querySelector('#record-button[data-recording]')")
                             silent.evaluate("()=>{navigator.mediaDevices.getDisplayMedia=window.realDisplay}")
                             print('MAC140_CAPTURE_DENIAL_RECOVERY_PASS')
