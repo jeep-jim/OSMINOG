@@ -36,19 +36,19 @@ PINS = {
     'mouse-665-native-welcome': 'mouse-692-native-welcome',
     '(665, ': '(692, ',
     '(666, ': '(699, ',
-    "ready.replace('65','66')": "ready.replace('92','145')",
-    '65 -> 66': '92 -> 145',
-    '65/66': '92/145',
-    ' 66 channel': ' 145 channel',
+    "ready.replace('65','66')": "ready.replace('92','146')",
+    '65 -> 66': '92 -> 146',
+    '65/66': '92/146',
+    ' 66 channel': ' 146 channel',
 }
 for prefix in ('6.0.', 'Mac', 'MAC', 'mac', 'actual', 'Actual', 'actualSignedIn', 'account-upgrade',
                'account', 'signed', 'Signed', 'signed-in', 'installed', 'Published', 'published',
                'Predecessor', 'immutable', 'Immutable', 'old', 'to', 'and', 'distinct', 'live',
                'accepts', 'automatic', 'native', 'acknowledge'):
     PINS[prefix+'65'] = prefix+'92'
-    PINS[prefix+'66'] = prefix+'145'
+    PINS[prefix+'66'] = prefix+'146'
 for prefix in ('MOUSE', 'MOUSE_6', '_TO_6', 'mouse6', 'mouse-6', 'account6'):
-    PINS[prefix+'66'] = prefix+'145'
+    PINS[prefix+'66'] = prefix+'146'
 PINS['mouse666']='mouse699'
 TOKENS = re.compile('|'.join(map(re.escape, sorted(PINS, key=len, reverse=True))))
 
@@ -63,7 +63,7 @@ SUPPLEMENTAL = tuple('tools/mouse666-' + suffix for suffix in (
 def supplemental_pins(previous):
     versions = {
         '114': ('3dec3c26f7ab11761e012e1d1d4c21622d4be594','9eb008266e47eb1f4d3e936a801d520e4c0d32062080a3303a07db75e24627bb',186471397),
-        '113': ('6ff7bc6807b27e03c28c2da10166291459c03be6','ff18c972ff0731ab03381b697fe3ece4037e91711b6f5f79a3b90bc6a6a1a95b',186469806),
+        '113': ('6ff7bc6807b27e03c28c2da10166291469c03be6','ff18c972ff0731ab03381b697fe3ece4037e91711b6f5f79a3b90bc6a6a1a95b',186469806),
         '112': ('3885e91b4257a2b9b39ea525f21b9245da8f47fd','9327f13368fce41b428fe6cb0b79d985ac3ef8309114e790e3dc6660f0f98ed2',186469380),
         '111': ('c0210afd7c78c8c7cee0e1aeda21cdd5223adef7','242ef515d8c4b2c75d5089c1486161922ea91603dbba377b8fe6a80d1caa8421',186437151),
         '110': ('66c83600f6a1e03c9ef022076602e358c21b5763','e15134c034ace02a55d25f5099f9b73cb79b9de31b65583b58dbc2b41dcafbbe',186430745),
@@ -97,8 +97,8 @@ def supplemental_pins(previous):
         'mouse-665-signed-upgrade-probe': 'mouse-6' + previous + '-signed-upgrade-probe',
         'mouse-665-native-welcome': 'mouse-6' + previous + '-native-welcome',
         '(665, ': '(6' + previous + ', ',
-        "ready.replace('65','66')": "ready.replace('" + previous + "','145')",
-        '65 -> 66': previous + ' -> 145', '65/66': previous + '/145',
+        "ready.replace('65','66')": "ready.replace('" + previous + "','146')",
+        '65 -> 66': previous + ' -> 146', '65/66': previous + '/146',
     })
     for prefix in ('6.0.', 'Mac', 'MAC', 'mac', 'actual', 'Actual', 'actualSignedIn', 'account-upgrade',
                    'account', 'signed', 'Signed', 'signed-in', 'installed', 'Published', 'published',
@@ -203,8 +203,8 @@ def account_hover(name, data):
                 "assert.equal(f.pointerCommands.length,7);assert.equal(f.pointerCommands[0].at,500);assert.equal(f.pointerCommands[0].type,'mouseMoved');assert.equal(f.pointerCommands[1].type,'mousePressed');")
         data += """
 
-test('installed145 chooses one checked integer point from a fractional owned control rect',async()=>{
- const f=saveFixture({installed145:true,realManager:true,locked:true,fractionalRect:true});
+test('installed146 chooses one checked integer point from a fractional owned control rect',async()=>{
+ const f=saveFixture({installed146:true,realManager:true,locked:true,fractionalRect:true});
  const result=await f.run();assert.equal(result.saved,true);
  const p=f.report.saveFormObservation.presentation;
  assert.deepEqual(JSON.parse(JSON.stringify(p.pointer.point)),{x:148,y:176});
@@ -216,8 +216,8 @@ test('installed145 chooses one checked integer point from a fractional owned con
  assert.equal(f.pointerCommands.filter(row=>row.type==='mousePressed').length,3);assert.equal(f.inputs,2);assert.equal(f.submits,1);
 });
 
-test('installed145 waits for actual delayed pointer routing despite already focused native flags',async()=>{
- const f=saveFixture({installed145:true,realManager:true,locked:true,routeAt:700});
+test('installed146 waits for actual delayed pointer routing despite already focused native flags',async()=>{
+ const f=saveFixture({installed146:true,realManager:true,locked:true,routeAt:700});
  const result=await f.run();assert.equal(result.saved,true);assert.equal(f.inputs,2);assert.equal(f.submits,1);
  const moves=f.pointerCommands.filter(row=>row.type==='mouseMoved'),presses=f.pointerCommands.filter(row=>row.type==='mousePressed');
  assert.deepEqual(moves.map(row=>row.at),[0,500,1000]);assert.equal(presses.length,3);assert.equal(presses[0].at,1000);
@@ -226,9 +226,9 @@ test('installed145 waits for actual delayed pointer routing despite already focu
  assert.ok(f.waits.slice(0,-1).every(row=>row.deadline===20000));assert.equal(JSON.stringify(f.report).includes(f.secret),false);
 });
 
-test('installed145 refuses absent, off-target or untrusted hover without clicking or entering credentials',async()=>{
+test('installed146 refuses absent, off-target or untrusted hover without clicking or entering credentials',async()=>{
  for(const options of [{routeAt:Infinity},{hoverOther:true},{dropHover:true},{untrustedHover:true}]){
-  const f=saveFixture({installed145:true,realManager:true,locked:true,...options});
+  const f=saveFixture({installed146:true,realManager:true,locked:true,...options});
   await assert.rejects(f.run(),/trusted owned pointer delivery/);assert.equal(f.now,20000);
   assert.equal(f.pointerCommands.length,8);assert.ok(f.pointerCommands.every(row=>row.type==='mouseMoved'));
   assert.equal(f.inputs,0);assert.equal(f.submits,0);assert.equal(f.manager.pending.size,0);assert.deepEqual(f.pageClicks,[]);
@@ -237,14 +237,14 @@ test('installed145 refuses absent, off-target or untrusted hover without clickin
  }
 });
 
-test('installed145 rechecks owner, focus and the original deadline after safe hover before a press',async()=>{
+test('installed146 rechecks owner, focus and the original deadline after safe hover before a press',async()=>{
  for(const [options,message]of [
   [{afterHover:({native})=>{native.state.windowFocused=false;}},/remain current/],
   [{afterHover:({model})=>{model.classicTabId='another-owned-tab';}},/remain current/],
   [{afterHover:({native})=>{native.context.profileContext.active=3;native.context.accountClient.snapshot=()=>({accountId:3});}},/original account/],
   [{afterHover:({setClock})=>setClock(20000)},/expired before the single pointer press/]
  ]){
-  const f=saveFixture({installed145:true,realManager:true,locked:true,...options});
+  const f=saveFixture({installed146:true,realManager:true,locked:true,...options});
   await assert.rejects(f.run(),message);assert.equal(f.pointerCommands.length,1);assert.equal(f.pointerCommands[0].type,'mouseMoved');
   assert.equal(f.inputs,0);assert.equal(f.submits,0);assert.equal(f.manager.pending.size,0);
  }
@@ -555,10 +555,10 @@ def render(name, original, *, supplemental=None):
                     'services/mouse-identity/recommendations.cjs', 'services/mouse-identity/test/helpers.cjs',
                     'tools/fixtures/mouse666-system-icon-quantization.json'})
 """ + anchor)
-        anchor = "    zip_install(companion, result['installed145'])"
+        anchor = "    zip_install(companion, result['installed146'])"
         if data.count(anchor) != 1:
             raise ValueError('Installed package binding changed')
-        data = data.replace(anchor, anchor + "\n    load('mouse699-control-evidence.py').verify(proof / 'control', result['installed145'], source, execution)\n    load('mouse699-room-capture-evidence.py').verify(proof / 'room-capture', result['installed145'], source, execution, tree)\n    load('mouse699-room-capture-evidence.py').verify_editor_transfer(proof / 'editor-transfer', result['installed145'], source, execution)")
+        data = data.replace(anchor, anchor + "\n    load('mouse699-control-evidence.py').verify(proof / 'control', result['installed146'], source, execution)\n    load('mouse699-room-capture-evidence.py').verify(proof / 'room-capture', result['installed146'], source, execution, tree)\n    load('mouse699-room-capture-evidence.py').verify_editor_transfer(proof / 'editor-transfer', result['installed146'], source, execution)")
 
         anchor = "    manifest = {'version': VERSION,"
         if data.count(anchor) != 1:

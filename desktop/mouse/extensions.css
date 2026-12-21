@@ -63,3 +63,11 @@ html[data-private="true"] #mouse-extensions-tray{display:none!important}
 :root[data-platform=darwin] #statusbar .mouse-extension-pin .mouse-extension-icon{width:18px;height:18px;flex:none}
 :root[data-platform=darwin] .mouse-extension-restore-error{padding-top:3px;line-height:1.5}
 :root[data-platform=darwin] #mouse-extensions-status:empty{display:none}
+
+#mouse-extensions-dialog button:not(.mouse-extension-more){
+ border:none!important;box-shadow:none!important;background:color-mix(in srgb,currentColor 9%,transparent)!important;border-radius:9px;
+}
+#mouse-extensions-dialog button:hover:not(:disabled){background:color-mix(in srgb,currentColor 16%,transparent)!important}
+#mouse-extensions-dialog button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#mouse-extensions-dialog .mouse-extension-row{border:0;box-shadow:none}
+#mouse-extensions-dialog .mouse-extension-actions>button{min-height:32px}
