@@ -20,11 +20,16 @@ with sync_playwright() as pw:
  for width in [380,640]:
   p.add_style_tag(content='#library-dialog{width:'+str(width)+'px!important;max-width:none!important;display:flex!important;flex-direction:column!important;height:1050px!important}')
   p.wait_for_timeout(220)
-  print(p.evaluate("""()=>['#library-rows','.library-row','.library-text-preview','.library-capture-image','.library-icon','#library-large','#capture-filters'].map(s=>{const e=document.querySelector(s);return [s,e?.offsetWidth,e?.offsetHeight]})"""))
+  print(p.evaluate("""()=>['#library-rows','.library-row','.library-text-preview','.library-capture-image','.library-capture-image .library-icon','#library-large','#capture-filters'].map(s=>{const e=document.querySelector(s);return [s,e?.offsetWidth,e?.offsetHeight]})"""))
   assert p.evaluate("getComputedStyle(document.querySelector('#library-rows')).gridTemplateColumns.split(' ').length===2")
-  w=p.locator(".library-icon").first.evaluate("el=>el.offsetWidth"); assert w>last and p.locator(".library-text-preview").first.evaluate("el=>el.offsetHeight")>120; last=w
+  w=p.locator(".library-capture-image .library-icon").first.evaluate("el=>el.offsetWidth"); assert w>last and p.locator(".library-text-preview").first.evaluate("el=>el.offsetHeight")>120; last=w
  for sel,count in [('image',2),('text',0),('image',2),('text',4)]:
   p.locator('#capture-'+sel).click(timeout=1600)
   p.wait_for_timeout(80)
   assert p.locator('.library-row').count()==count
  print('FILTER PASS')
+ for view in ['list','grid','large']:
+  p.locator('#library-'+view).click(timeout=3000)
+  assert p.locator('#library-'+view).get_attribute('aria-pressed')=='true'
+  assert p.locator('#library-rows').evaluate("el=>el.hasAttribute('data-large')")==(view=='large')
+ print('VIEW PASS')
