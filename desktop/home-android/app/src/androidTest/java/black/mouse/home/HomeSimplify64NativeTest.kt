@@ -381,8 +381,8 @@ class HomeSimplify64NativeTest {
                     plain.optString("bottom") == "#cedbea"
             }
 
-            await("Light website in dark Mouse needs dark status icons and light navigation icons") {
-                onMain { activity.pageBarIcons == (true to false) }
+            await("Light page background requires dark icons on both bars even in dark Mouse") {
+                onMain { activity.pageBarIcons == (true to true) }
             }
 
             // The other page opts in using only prefers-color-scheme.
