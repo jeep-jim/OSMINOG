@@ -24,6 +24,20 @@ exports.controls=async w=>{
  function close(){closed=true;child?.kill();tray?.destroy();if(marker&&!marker.isDestroyed())marker.destroy()}
  try{
   tray=new Tray(icon(false));update();
+  if(process.platform==='darwin'){
+   // No always-on-top helper window or global button monitor for normal recording.
+   return {clock,close,pause(value){paused=value;marker?.hide();update()},point(displayId,p){
+    if(!p){marker?.hide();return}
+    const bounds=screen.getAllDisplays().find(d=>String(d.id)===displayId)?.bounds;
+    if(!bounds||paused||closed)throw Error('Экран недоступен');
+    if(!marker){
+     marker=new BrowserWindow({width:74,height:74,show:false,transparent:true,frame:false,focusable:false,skipTaskbar:true,hasShadow:false,resizable:false,webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false}});
+     marker.setIgnoreMouseEvents(true);marker.setAlwaysOnTop(true,'floating');
+     void marker.loadURL('data:text/html,'+encodeURIComponent('<body style="margin:6px;border:4px solid #ffbd00;border-radius:50%;background:#ffd40048;box-sizing:border-box;height:62px"></body>')).catch(()=>{});
+    }
+    marker.setPosition(Math.round(bounds.x+bounds.width*p[0]/100)-37,Math.round(bounds.y+bounds.height*p[1]/100)-37);marker.showInactive()
+   }};
+  }
   if(process.platform==='win32')tray.on('click',()=>tray.popUpContextMenu());
   marker=new BrowserWindow({width:74,height:74,show:false,transparent:true,frame:false,focusable:false,skipTaskbar:true,hasShadow:false,resizable:false,enableLargerThanScreen:true,webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false}});
   marker.setIgnoreMouseEvents(true);marker.setAlwaysOnTop(true,'screen-saver');

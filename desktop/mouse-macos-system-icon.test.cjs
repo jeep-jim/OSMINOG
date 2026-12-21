@@ -16,7 +16,7 @@ const frames=[['icp4',16],['icp5',32],['icp6',64],['ic07',128],['ic08',256],['ic
 test('packaging preserves exact PNG frames, uses the native encoder and preserves all bundle identities before signing',()=>{
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'mouse-system-icon-')),app=path.join(root,'Mouse Browser.app');
  try{
-  assert.equal(ICON,'MouseSystem-v133.icns');
+  assert.equal(ICON,'MouseSystem-v141.icns');
   const source=icns(frames),canonical=icns([['ic04',Buffer.from('native16')],['ic05',Buffer.from('native32')]]),bundles=[[app,APP_ID],...HELPERS.map(([name,suffix])=>[path.join(app,'Contents/Frameworks',name),APP_ID+suffix])];
   for(const [bundle,id] of bundles){
    fs.mkdirSync(path.join(bundle,'Contents/Resources'),{recursive:true});

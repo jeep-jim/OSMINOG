@@ -16,6 +16,17 @@ exports.shutdown=async owner=>{
  }
  if(!w.isDestroyed())w.destroy();
 };
+// The application menu remains reachable when the capture renderer is stuck.
+exports.recover=owner=>{
+ if(!mac||!owner||owner.isDestroyed())return;
+ app.show();if(owner.isMinimized())owner.restore();owner.show();owner.focus();
+ const w=panel;
+ if(!w||w.isDestroyed()||w.recordOwner!==owner)return;
+ if(!w.mouseRecording){w.destroy();return}
+ try{w.webContents.send('record-action','stop')}catch{}
+ const timer=setTimeout(()=>{if(!w.isDestroyed())w.destroy()},3000);
+ w.once('closed',()=>clearTimeout(timer));
+};
 let remote;
 exports.action=(owner,action)=>{
  if(!panel||panel.isDestroyed()||panel.recordOwner!==owner||!panel.mouseRecording||!['pause','stop'].includes(action))return false;
@@ -112,6 +123,11 @@ exports.open=async (owner,download)=>{
     const id=String(monitor().id);
     const picker=mac&&arg?.picker===true&&Number(require('node:os').release().split('.')[0])>=24;
     const system=arg==='system'||arg?.system===true;
+    if(mac&&!picker&&Number(require('node:os').release().split('.')[0])>=24){
+     const status=require('electron').systemPreferences.getMediaAccessStatus('screen');
+     if(status==='restricted')throw Error('Запись запрещена настройками macOS.');
+     if(status==='denied')return 'choose';
+    }
     let video;
     if(!picker)try{video=await resolveDisplay(id)}catch(error){
      if(mac&&Number(require('node:os').release().split('.')[0])>=24)return 'choose';
@@ -148,9 +164,11 @@ exports.open=async (owner,download)=>{
    }
    w.setTitle('● Запись экрана');
    if(process.platform==='darwin'){
+    if(owner.isDestroyed()||owner.isMinimized()||!owner.isVisible()||app.isHidden?.())throw Error('Вернитесь в окно Mouse перед началом записи.');
     w.mouseRecording=true;w.preparing=false;w.hide();back();
     await new Promise(resolve=>setTimeout(resolve,350));
-    if(w.isDestroyed()||w.isVisible())throw Error('Не удалось скрыть панель записи.');
+    if(!owner.isDestroyed()&&!owner.isMinimized()&&!owner.isVisible())back();
+    if(w.isDestroyed()||w.isVisible()||owner.isDestroyed()||!owner.isVisible())throw Error('Не удалось скрыть панель записи.');
    }else w.showInactive();
    return true;
   }

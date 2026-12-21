@@ -18,7 +18,7 @@ async function run(mode,denied=false){
 
 // Run the local recorder preload contract against the actual main-process
 // permission callbacks, including the preflight -> begin -> getUserMedia boundary.
-async function integrated(mode){
+async function integrated(mode,denied=false){
  let invoke,check,grant,source,wc,openedPicker=false,closed=false;
  const ses={setPermissionCheckHandler(f){check=f},setPermissionRequestHandler(f){grant=f},setDisplayMediaRequestHandler(f,opts){source=f;openedPicker=opts.useSystemPicker}};
  class Window{
@@ -27,7 +27,7 @@ async function integrated(mode){
   on(){} once(){} setResizable(){} setContentSize(){} setMaximizable(){} setPosition(){} getBounds(){return {width:360,height:194}}
   setIgnoreMouseEvents(){} setOpacity(){} setTitle(){} show(){} isDestroyed(){return false}
  }
- const electron={BrowserWindow:Window,ipcMain:{handle(_,f){invoke=f}},app:{getPath:()=>'/tmp'},session:{fromPartition:()=>ses},screen:{getDisplayMatching:()=>({id:1,workArea:{x:0,y:0,width:1024,height:768}})},desktopCapturer:{getSources:async()=>[{display_id:'1'}]},systemPreferences:{getMediaAccessStatus:k=>k==='screen'?'denied':'granted'}};
+ const electron={BrowserWindow:Window,ipcMain:{handle(_,f){invoke=f}},app:{getPath:()=>'/tmp'},session:{fromPartition:()=>ses},screen:{getDisplayMatching:()=>({id:1,workArea:{x:0,y:0,width:1024,height:768}})},desktopCapturer:{getSources:async()=>[{display_id:'1'}]},systemPreferences:{getMediaAccessStatus:k=>k==='screen'&&denied?'denied':'granted'}};
  const exports={};
  vm.runInNewContext(fs.readFileSync(require.resolve('./record.cjs'),'utf8'),{exports,__dirname,process:{platform:'darwin'},setTimeout,clearTimeout,require:key=>key==='electron'?electron:key==='node:os'?{release:()=> '27.0'}:key==='node:fs/promises'?{open:async()=>({stat:async()=>({size:0}),close:async()=>{closed=true}}),unlink:async()=>{}}:require(key)});
  await exports.open({once(){},getBounds(){}});
@@ -47,7 +47,11 @@ async function integrated(mode){
  vm.runInNewContext(fs.readFileSync(require.resolve('./record.js'),'utf8'),{window:{capture:{call,onAction(){}}},document:{querySelector:k=>els[k],body:{classList:{remove(){}}}},navigator:{mediaDevices},setTimeout,clearTimeout,clearInterval});
  assert.equal(check(wc,'media'),false);
  await els['#start'].onclick();
+ if(denied){
+  assert.equal(mic,false);assert.equal(display,false);assert.equal(openedPicker,false);
+  assert.equal(els['#start'].textContent,'Выбрать экран в macOS');console.log('DENIED_NO_AUTOSTART_PASS');return;
+ }
  assert.equal(mic,mode==='both');assert.equal(openedPicker,false);assert.equal(display,true);assert.equal(closed,true);assert.equal(check(wc,'media'),false);
  console.log('PASS integrated',mode);
 }
-(async()=>{await integrated('both');await integrated('system')})();
+(async()=>{await integrated('both');await integrated('system');await integrated('system',true)})();

@@ -266,3 +266,30 @@ async function captureRoom(options,nativeImage=require('electron').nativeImage){
  }
 }
 module.exports={canCaptureRoom,captureRoom,observeRoomPresentation,CaptureError,capturePreview:preview};
+
+// One already-authorized placed guest. No activation, OS capture or hidden siblings.
+module.exports.background=async function(browser,row,allowed,signal){
+ const bank=browser.mouseDesktops.bank,tab=browser.tabs.get(row.id),wc=tab?.view?.webContents;
+ const current=()=>!signal.aborted&&browser.privateMode===false&&!browser.disposed&&
+  bank.active!==row.roomId&&bank.members[row.id]===row.roomId&&row.placed&&
+  bank.items.some(r=>r.id===row.roomId&&Object.values(r.layout.slots).includes(row.id))&&
+  !!wc&&browser.tabs.get(row.id)===tab&&tab.view.webContents===wc&&!tab.visible&&
+  !wc.isDestroyed()&&wc.session===browser.session&&allowed(row);
+ if(!current())denied();
+ const {width,height}=tab.view.getBounds();
+ if(width<2||height<2||width*height>MAX_PIXELS)denied();
+ const release=browser.mouseDesktops.surfaces.reserveCapture(Math.min(MAX_PIXELS,width*height*4));
+ if(!release)denied();
+ let timer;
+ try{
+  const read=Promise.resolve().then(()=>wc.capturePage(undefined,{stayHidden:true,stayAwake:false})).finally(release);
+  let image=await Promise.race([read,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('capture timeout')),1000)})]);
+  if(!current()||image.isEmpty())denied();
+  const size=image.getSize();
+  if(size.width<2||size.height<2)denied();
+  if(size.width>1280)image=image.resize({width:1280,quality:'good'});
+  const png=image.toPNG();
+  if(!current()||png.length>MAX_PNG)denied();
+  return {ids:[row.id],png,eligible:current,preview:preview(image,png,png.readUInt32BE(16),png.readUInt32BE(20),current)};
+ }finally{clearTimeout(timer)}
+};
