@@ -9,6 +9,16 @@ module.exports={...common,fileAssociations:[...['docx','xlsx','pptx'].map(ext=>(
  extraMetadata:{...specific.extraMetadata,version:'6.0.141'},
  files:[...files,'ocr141.cjs','mouse-retire.cjs','mouse-pinch.cjs','mouse-personal.cjs','mouse-personal-data.cjs','record*.cjs','record.html','record.js','mouse/record-button.js','mouse-office-templates.cjs','mouse-site-permissions.cjs','mouse-platform.node',...(windows?['mouse-windows*.cjs','!mouse-windows*.test.cjs','icons/mouse-browser.ico',...heif]:['mouse-linux*.cjs','!mouse-linux*.test.cjs'])],
  asarUnpack:['mouse-platform.node',...(windows?heif:[])],
- extraResources:[{from:'ocr-runtime',to:'ocr-runtime',filter:['**/*']},...(windows?['mouse-buttons.exe',{from:'mouse-voice-runtime',to:'mouse-voice',filter:['**/*']}]:[])],
+ extraResources:[...(windows?['mouse-buttons.exe',{from:'mouse-voice-runtime',to:'mouse-voice',filter:['**/*']}]:[])],
  ...(windows?{win:specific.win,nsis:specific.nsis}:{linux:specific.linux,appImage:specific.appImage,deb:specific.deb,afterPack:specific.afterPack,executableName:specific.executableName}),
+ afterPack:async ctx=>{
+   if(!windows)await specific.afterPack(ctx);
+   const fs=require('node:fs'),path=require('node:path');
+   const src=path.join(__dirname,'ocr-runtime'),dst=path.join(ctx.appOutDir,'resources','ocr-runtime');
+   fs.cpSync(src,dst,{recursive:true,filter:file=>!['.bin','@tesseract.js-data'].includes(path.basename(file))});
+   for(const file of ['rus.traineddata.gz','eng.traineddata.gz','node_modules/tesseract.js/src/index.js','node_modules/tesseract.js-core/tesseract-core.wasm.js']){
+     if(!fs.statSync(path.join(dst,file)).size)throw Error('Missing '+file);
+   }
+   console.log('OCR141 verified staged files',require.resolve(path.join(dst,'node_modules','tesseract.js')));
+ },
  publish:null};
