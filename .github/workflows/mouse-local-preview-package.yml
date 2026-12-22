@@ -1,4 +1,4 @@
-name: Mouse isolated local connector Mac preview package
+name: Mouse local connector Mac 149 preview and exact 148 upgrade
 on:
   push:
     branches: [mouse/local-mcp-permissions-20261222]
@@ -60,10 +60,10 @@ jobs:
           node --check mouse/input-language-ui.js
           node --check mouse/browser.js
           node --check mouse/home-access.js
-          grep -q "editRights=.*'6.0.148'" mouse/home-access.js
+          grep -q "const editRights=clearerAccess" mouse/home-access.js
           git grep -l -E '6\.0\.94|MOUSE_694' -- '*.cjs' 'mouse/*.js' | head -100 || true
           node --check mouse/mac-visual.cjs
-      - name: Package isolated preview (base 6.0.148) for macOS arm64
+      - name: Package isolated preview 6.0.149 (base 6.0.148) for macOS arm64
         run: |
           npm run prepare:runtime
           python3 -B mouse-voice-prepare.py
@@ -73,7 +73,7 @@ jobs:
           npx --no-install electron-builder --config mouse-local-preview-build.cjs --mac dmg zip --arm64 --publish never
       - name: Verify mounted Mac package
         run: |
-          build="dist-mouse/Mouse-Browser-6.0.148-mac-arm64.dmg"
+          build="dist-mouse/Mouse-Browser-6.0.149-mac-arm64.dmg"
           mount="$RUNNER_TEMP/mouse95-volume"
           mkdir -p "$mount"
           hdiutil attach "$build" -readonly -nobrowse -mountpoint "$mount"
@@ -84,7 +84,7 @@ jobs:
           for js in reader encoder; do
             test -f "$app/Contents/Resources/app/mouse/flash/$js.js" || grep -aq "\"$js.js\"" "$app/Contents/Resources/app.asar"
           done
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" = '6.0.148'
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" = '6.0.149'
           /usr/libexec/PlistBuddy -c 'Print :NSCameraUsageDescription' "$app/Contents/Info.plist"
           /usr/libexec/PlistBuddy -c 'Print :NSMicrophoneUsageDescription' "$app/Contents/Info.plist"
           codesign -d --entitlements - --xml "$app" > "$RUNNER_TEMP/rights.plist"
@@ -96,7 +96,7 @@ jobs:
 
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
-      - run: cp dist-mouse/Mouse-Browser-6.0.148-mac-arm64.dmg ../
+      - run: cp dist-mouse/Mouse-Browser-6.0.149-mac-arm64.dmg ../
       - run: python -m pip install playwright==1.56.0
       - run: python tools/flash146.py
         working-directory: .
@@ -107,12 +107,12 @@ jobs:
         run: |
           set -euo pipefail
           mkdir "$RUNNER_TEMP/mount"
-          hdiutil attach Mouse-Browser-6.0.148-mac-arm64.dmg -readonly -nobrowse -mountpoint "$RUNNER_TEMP/mount"
+          hdiutil attach Mouse-Browser-6.0.149-mac-arm64.dmg -readonly -nobrowse -mountpoint "$RUNNER_TEMP/mount"
           trap 'hdiutil detach "$RUNNER_TEMP/mount"' EXIT
           ditto "$RUNNER_TEMP/mount/Mouse Browser.app" "$RUNNER_TEMP/Mouse Browser.app"
           app="$RUNNER_TEMP/Mouse Browser.app"
           codesign --verify --strict --deep "$app"
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" = '6.0.148'
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" = '6.0.149'
           for bundle in "$app" "$app"/Contents/Frameworks/*Helper*.app; do
             test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconFile' "$bundle/Contents/Info.plist")" = MouseSystem-v141.icns
             echo "Checking app and helper icons: $bundle"
@@ -132,26 +132,28 @@ jobs:
           JS
           ./node_modules/.bin/esbuild editor.js --bundle --outfile=fixture.js
           cd "$GITHUB_WORKSPACE"
-          python tools/start6117.py "$app/Contents/MacOS/Mouse Browser"
+          python tools/start6149.py "$app/Contents/MacOS/Mouse Browser"
 
-      - name: Verify update button and installed profile from 6.0.114
+      - name: Verify actual published 6.0.148 Update button and preserved profile
         working-directory: .
         run: |
           set -euo pipefail
-          python3 -B tools/check117-upgrade.py
-          dmg="$PWD/Mouse-Browser-6.0.148-mac-arm64.dmg"
-          mkdir "$RUNNER_TEMP/proof114"
-          cd "$RUNNER_TEMP/proof114"
-          python3 "$GITHUB_WORKSPACE/tools/mouse699-from114-update-button.py" "$dmg" --from-version 6.0.114
-          python3 "$GITHUB_WORKSPACE/tools/mouse699-from114-upgrade.py" "$dmg" --from-version 6.0.114
-          python3 "$GITHUB_WORKSPACE/tools/mouse699-from114-upgrade-evidence.py" --directory "$PWD" --platform darwin --previous 6.0.114 --package "$dmg" --output "$PWD/upgrade-acceptance.json"
+          python3 -B tools/check149-upgrade.py
+          python3 -B -m unittest discover -s tools -p test_mouse699_from148_upgrade.py -v
+          dmg="$PWD/Mouse-Browser-6.0.149-mac-arm64.dmg"
+          mkdir "$RUNNER_TEMP/proof148"
+          cd "$RUNNER_TEMP/proof148"
+          python3 "$GITHUB_WORKSPACE/tools/mouse699-from148-update-button.py" "$dmg" --from-version 6.0.148
+          python3 "$GITHUB_WORKSPACE/tools/mouse699-from148-upgrade.py" "$dmg" --from-version 6.0.148
+          python3 "$GITHUB_WORKSPACE/tools/mouse699-from148-upgrade-evidence.py" --directory "$PWD" --platform darwin --previous 6.0.148 --package "$dmg" --output "$PWD/upgrade-acceptance.json"
 
       - name: Stage preview artifacts (not an update channel)
         run: |
           mkdir -p "$RUNNER_TEMP/mouse-local-preview"
-          cp dist-mouse/Mouse-Browser-6.0.148-mac-arm64.dmg "$RUNNER_TEMP/mouse-local-preview/Mouse-Local-Connector-Preview-6.0.148-mac-arm64.dmg"
-          cp dist-mouse/Mouse-Browser-6.0.148-mac-arm64.zip "$RUNNER_TEMP/mouse-local-preview/Mouse-Local-Connector-Preview-6.0.148-mac-arm64.zip"
+          cp dist-mouse/Mouse-Browser-6.0.149-mac-arm64.dmg "$RUNNER_TEMP/mouse-local-preview/Mouse-Local-Connector-Preview-6.0.149-mac-arm64.dmg"
+          cp dist-mouse/Mouse-Browser-6.0.149-mac-arm64.zip "$RUNNER_TEMP/mouse-local-preview/Mouse-Local-Connector-Preview-6.0.149-mac-arm64.zip"
           git rev-parse HEAD > "$RUNNER_TEMP/mouse-local-preview/source.txt"
+          cp "$RUNNER_TEMP/proof148/upgrade-acceptance.json" "$RUNNER_TEMP/mouse-local-preview/upgrade-acceptance.json"
           cd "$RUNNER_TEMP/mouse-local-preview"
           shasum -a 256 *.dmg *.zip > SHA256SUMS
       - uses: actions/upload-artifact@v4
