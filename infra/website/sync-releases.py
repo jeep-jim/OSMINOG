@@ -13,10 +13,12 @@ from pathlib import Path
 import pwd
 import re
 import subprocess
+import stat
+import urllib.request
 import sys
 import tempfile
 
-from release_catalog import (OPTIONAL_PLATFORMS, PLATFORMS, download_verified, platform_files, public_to_manifest,
+from release_catalog import (OPTIONAL_PLATFORMS, PLATFORMS, download_verified, filename_details, platform_files, public_to_manifest,
                              resolve_releases, validate_manifest, version_tuple)
 
 HERE = Path(__file__).resolve().parent
@@ -170,6 +172,107 @@ def publish(manifest, identity, work):
         raise
 
 
+def retention_public_check(manifest):
+    """No redirect or stale public catalog may authorize deletion."""
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *args, **kwargs):
+            return None
+    opener = urllib.request.build_opener(NoRedirect())
+    with opener.open('https://mouse.black/downloads.json', timeout=20) as response:
+        if response.status != 200 or public_to_manifest(json.loads(response.read(65537))) != manifest:
+            raise ValueError('Public catalog differs from verified deployment')
+    for item in platform_files(manifest).values():
+        req = urllib.request.Request('https://mouse.black/downloads/' + item['filename'], method='HEAD')
+        with opener.open(req, timeout=20) as response:
+            if response.status != 200 or int(response.headers.get('Content-Length', '0')) != item['size']:
+                raise ValueError('Public installer unavailable: ' + item['filename'])
+
+
+def retain_installers(manifest, identity):
+    """Remove only known, strictly older versions after the public verifier.
+    Run under both the outer release-sync lock and the website deployment lock.
+    No rollback after deletion; failures are reported and retried on a later tick.
+    """
+    manifest = validate_manifest(manifest)
+    selected = platform_files(manifest)
+    live = {item['filename']: item for item in selected.values()}
+    versions = {platform: version_tuple(filename_details(item['filename'])[1])
+                for platform, item in selected.items()}
+    lock_path = BASE / '.deploy.lock'
+    with os.fdopen(os.open(lock_path, os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW, 0o600), 'w') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        def snapshot(path):
+            data = path.lstat()
+            if not stat.S_ISREG(data.st_mode) or data.st_uid != os.getuid():
+                raise ValueError('Unsafe installer path: ' + str(path))
+            return (data.st_dev, data.st_ino, data.st_size, data.st_mtime_ns)
+        def folder(path):
+            if path.resolve(strict=True) != path or not path.is_dir():
+                raise ValueError('Unsafe installer directory: ' + str(path))
+        def state_is_current():
+            if read_json(BASE / 'downloads' / 'manifest.json', 16384) != manifest:
+                raise ValueError('Staged catalog changed')
+            for root in (BASE, PUBLIC):
+                active = current_site(root)
+                if active.name != identity or public_to_manifest(read_json(active / 'downloads.json', 65536)) != manifest:
+                    raise ValueError('Active website changed')
+        state_is_current()
+        deletes, verified = [], []
+        for root in (BASE, PUBLIC):
+            folder(root)
+            folder(root / 'downloads')
+            folder(root / 'releases')
+            active = current_site(root)
+            for name,item in live.items():
+                path = root / 'downloads' / name
+                before = snapshot(path)
+                if before[2] != item['size']:
+                    raise ValueError('Current installer size mismatch: ' + name)
+                with path.open('rb') as stream:
+                    hasher = hashlib.sha256()
+                    for chunk in iter(lambda: stream.read(1024 * 1024), b''):
+                        hasher.update(chunk)
+                    digest = hasher.hexdigest()
+                if digest != item['sha256'] or snapshot(path) != before:
+                    raise ValueError('Current installer hash mismatch: ' + name)
+                verified.append((path,before))
+            directories = [root / 'downloads']
+            for release in (root / 'releases').iterdir():
+                if re.fullmatch(r'[0-9a-f]{40}', release.name):
+                    folder(release)
+                    downloads = release / 'downloads'
+                    if downloads.exists() or downloads.is_symlink():
+                        folder(downloads)
+                        if release != active:
+                            directories.append(downloads)
+            for directory in directories:
+                for path in directory.iterdir():
+                    if path.name in live:
+                        # Old APK hardlinks to still-current installers remain.
+                        continue
+                    try:
+                        platform, version = filename_details(path.name)
+                    except ValueError:
+                        continue  # unrelated data and unknown names are never deleted
+                    if platform in versions and version_tuple(version) < versions[platform]:
+                        deletes.append((path,snapshot(path)))
+        retention_public_check(manifest)
+        state_is_current()
+        if any(snapshot(path) != stamp for path,stamp in verified + deletes):
+            raise ValueError('Installer changed before retention')
+        for path,stamp in deletes:
+            if snapshot(path) != stamp:
+                raise ValueError('Old installer changed before removal')
+            path.unlink()
+        # Verify the current catalog and current files were not affected.
+        state_is_current()
+        if any(snapshot(path) != stamp for path,stamp in verified):
+            raise ValueError('Current installer changed during retention')
+        retention_public_check(manifest)
+        print('MOUSE_INSTALLER_RETENTION_OK removed_links=' + str(len(deletes)), flush=True)
+        return len(deletes)
+
+
 def synchronize(*, force=False, require_feeds=False):
     metadata = read_json(ROOT / 'SOURCE.json', 65536)
     source = metadata['source']
@@ -222,9 +325,23 @@ def synchronize(*, force=False, require_feeds=False):
         if needs_publication:
             with tempfile.TemporaryDirectory(prefix='release-', dir=AUTOMATION / 'work') as temporary:
                 publish(candidate, wanted, Path(temporary))
+    # Never prune before the new site has passed real full-byte public checks.
+    # Publication and deletion are separate: a retention failure must not roll
+    # back to a release whose old installer links may already have been removed.
+    retention_pending = bool(last.get('retentionPending'))
+    if needs_publication or retention_pending:
+        try:
+            removed = retain_installers(candidate, wanted)
+            reports.append('RETENTION OK removed_links=' + str(removed))
+            retention_pending = False
+        except (OSError, ValueError, RuntimeError, http.client.HTTPException) as error:
+            reports.append('RETENTION PENDING ' + str(error))
+            print(reports[-1], flush=True)
+            retention_pending = True
     state = {
         'schema': 1, 'source': source, 'checkedAt': datetime.now(timezone.utc).isoformat(),
         'verifiedDeployment': wanted, 'manifest': candidate, 'reports': reports,
+        'retentionPending': retention_pending,
         'result': 'published' if needs_publication else 'current',
     }
     atomic_json(state_path, state)
@@ -262,3 +379,4 @@ def main():
 
 if __name__ == '__main__':
     sys.exit(main())
+

@@ -71,6 +71,7 @@ class SyncRuntimeTests(unittest.TestCase):
         self.download = self.stack.enter_context(patch.object(sync, 'download_verified'))
         self.real_publish = sync.publish
         self.publish = self.stack.enter_context(patch.object(sync, 'publish', side_effect=self.fake_publish))
+        self.retain = self.stack.enter_context(patch.object(sync, 'retain_installers', return_value=0))
         self.stack.enter_context(redirect_stdout(io.StringIO()))
 
     def activate(self, private, identity):
@@ -92,10 +93,28 @@ class SyncRuntimeTests(unittest.TestCase):
         self.resolve.assert_called_once_with(self.current)
         self.download.assert_not_called()
         self.publish.assert_not_called()
+        self.retain.assert_not_called()
         self.assertEqual(state['result'], 'current')
         self.assertEqual(state['verifiedDeployment'], self.prior_state['verifiedDeployment'])
         self.assertEqual(json.loads((self.automation / 'last-check.json').read_text())['result'], 'current')
         self.assertEqual((self.automation / 'state.json').stat().st_mode & 0o777, 0o600)
+
+    def test_retention_is_after_verified_publication_and_retries_without_republishing(self):
+        self.resolve.return_value = manifest({'macos': '6.0.37'}), ['UPDATE macos']
+        def retain(candidate, identity):
+            self.assertEqual(sync.current_site().name, identity)
+            raise ValueError('test retention failure')
+        self.retain.side_effect = retain
+        state = sync.synchronize()
+        self.assertEqual(state['result'], 'published')
+        self.assertTrue(state['retentionPending'])
+        self.publish.assert_called_once()
+        self.retain.side_effect = None
+        state = sync.synchronize()
+        self.assertEqual(state['result'], 'current')
+        self.assertFalse(state['retentionPending'])
+        self.publish.assert_called_once()
+        self.assertEqual(self.retain.call_count, 2)
 
     def test_public_catalog_is_authoritative_over_older_seed(self):
         newer = manifest({'macos': '6.0.37'})
@@ -387,3 +406,4 @@ class BundleValidationTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
