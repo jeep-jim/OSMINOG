@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-22.12 [REG efc6f765](https://github.com/jeep-jim/OSMINOG/actions/runs/50959074313) удалены старые установщики. SHA256 и HTTPS OK Mac147, Win/Linux143, Home71, TV1.0.1. Разово. Следить за ростом.
+22.12 [REG](https://github.com/jeep-jim/OSMINOG/actions/runs/50959074313) очистка PASS. [Автоочистка#244](https://github.com/jeep-jim/OSMINOG/pull/244) merged cf954f78, REG PENDING. [MCP/UI#243](https://github.com/jeep-jim/OSMINOG/pull/243) draft; 8 тестов и OCR PASS; курсор PENDING. Личный путь сохранять.
 
 [Флэш Mac147 Win/Linux142 Android71 TEST](docs/desktop/2026-12-21-flash71.md)
 [99](docs/desktop/2026-12-15-mouse99.md) · [98](docs/desktop/2026-12-15-mouse98.md)
