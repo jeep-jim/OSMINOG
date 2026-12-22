@@ -328,3 +328,28 @@ test('private lower-site transfer and height stay in its independent in-memory b
  assert.equal(privateService.preferences().slots.p1,preview.id);assert.equal(privateService.preferences().aiPreviewRatio,.36);assert.deepEqual(normal.saved,before);assert.equal(normalService.preferences().aiPreviewRatio,.7);
  assert.equal((await store.get('quadroPreferences')).quadroPreferences.aiPreviewRatio,.36);privateWorkspace.b.dispose();store.destroy();assert.deepEqual(await store.get(['mouseDesktopsV1','quadroPreferences']),{});normal.b.dispose();
 });
+
+for(const platform of ['win32','linux','darwin'])test('Panel continuity across rooms on '+platform,async t=>{
+ for(const privateMode of [false,true]){
+  const f=fixture(),page=f.b.make(),chat=f.b.make(),preview=f.b.make();
+  f.b.privateMode=privateMode;chat.lane=preview.lane='side';preview.previewOf=chat.id;
+  const service=await install({...f,browser:f.b,platform,trusted:()=>{}});
+  t.after(()=>f.b.dispose());
+  const start=service.bank.active,other=service.bank.items.find(r=>r.id!==start).id;
+  await service.savePreferences({...service.preferences(),aiOpen:true,aiId:chat.id,aiWidth:418,aiPreviewRatio:.61});
+  for(const id of [other,start]){
+   const {preferences:p,state}=await f.handlers.get('mouse:desktops')({},'switch',{id,from:service.bank.active,preferences:service.preferences()});
+   assert.equal(!!state.followPanel,!privateMode);
+   assert.equal(service.bank.members[page.id],start);
+   for(const tab of [chat,preview]){
+    assert.equal(service.bank.members[tab.id],privateMode?start:id);
+    assert.equal(f.b.tabs.get(tab.id),tab);
+   }
+   if(!privateMode||id===start){
+    assert.equal(p.aiId,chat.id);assert.equal(p.aiOpen,true);
+    assert.equal(p.aiWidth,418);assert.equal(p.aiPreviewRatio,.61);
+   }else assert.equal(!!p.aiOpen,false);
+  }
+  await service.flush();
+ }
+});

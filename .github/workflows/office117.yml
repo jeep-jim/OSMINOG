@@ -1,7 +1,7 @@
 name: Mouse Office compatibility
 on:
   push:
-    branches: [mouse/desktop147-win]
+    branches: [mouse/desktop148-win]
 permissions:
   contents: read
 jobs:

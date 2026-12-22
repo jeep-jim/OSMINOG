@@ -1,7 +1,7 @@
 name: Mouse local connector checks only
 on:
   push:
-    branches: [mouse/desktop147-win]
+    branches: [mouse/desktop148-win]
 permissions:
   contents: read
 concurrency:
@@ -27,6 +27,7 @@ jobs:
       - run: npm install --prefix ../browser-test --no-audit --no-fund --ignore-scripts playwright@1.55.1
       - run: node ../browser-test/node_modules/playwright/cli.js install chromium
       - run: |
+          node --test --test-name-pattern="^Panel continuity" mouse-desktops.test.cjs
           node --test mouse-local-{panel,functions,mcp,native-grant,stdio}.test.cjs
           node --test --test-name-pattern='^148 |^149 successor' mouse-home-access-ui.test.cjs
       - if: runner.os != 'Windows'
