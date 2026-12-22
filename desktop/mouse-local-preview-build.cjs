@@ -7,4 +7,22 @@ const modules=['mouse-local-panel.cjs',
  'mouse-local-mcp.cjs','mouse-local-native-grant.cjs','mouse-local-native.cjs',
  'mouse-local-stdio.cjs','mouse-local-tool-schema.cjs','mouse-local-wire.cjs'
 ];
-module.exports={...base,publish:null,extraResources:[...(base.extraResources||[]),{from:'.',to:'mouse-mcp',filter:['mouse-local-stdio.cjs','mouse-local-client.cjs','mouse-local-wire.cjs','mouse-local-tool-schema.cjs','mouse-local-functions.cjs']}],extraMetadata:{...base.extraMetadata,version:'6.0.150'},files:[...base.files,...modules,'!mouse-local-*.test.cjs']};
+module.exports={...base,publish:null,afterPack:async ctx=>{
+   if(base.afterPack)await base.afterPack(ctx);
+   const fs=require('node:fs'),path=require('node:path');
+   const resources=path.join(ctx.appOutDir,'Mouse Browser.app','Contents','Resources');
+   const asar=require('@electron/asar'),bundle=path.join(resources,'app.asar');
+   const external=['stdio','client','wire','tool-schema','functions'];
+   const target=path.join(resources,'mouse-mcp');
+   fs.mkdirSync(target,{recursive:true});
+   for(const part of [...external,'channel','mcp','native-grant','native','panel']){
+     const name='mouse-local-'+part+'.cjs',src=fs.readFileSync(path.join(__dirname,name));
+     if(!src.equals(asar.extractFile(bundle,name)))throw Error('MCP archive mismatch: '+name);
+     if(external.includes(part)){
+       const out=path.join(target,name);
+       fs.writeFileSync(out,src);
+       if(!src.equals(fs.readFileSync(out)))throw Error('MCP helper mismatch: '+name);
+     }
+   }
+   console.log('MOUSE_MCP_ARCHIVE_AND_STDIO_OK');
+ }, extraMetadata:{...base.extraMetadata,version:'6.0.150'},files:[...base.files,...modules,'!mouse-local-*.test.cjs']};
