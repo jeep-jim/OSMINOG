@@ -1,7 +1,7 @@
 name: Mouse local connector checks only
 on:
   push:
-    branches: [mouse/desktop146-win]
+    branches: [mouse/desktop147-win]
 permissions:
   contents: read
 concurrency:
