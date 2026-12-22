@@ -1,0 +1,63 @@
+'use strict';
+// Experimental legacy MCP JSON-RPC stdio bridge. No native access on listing
+// or initialize; the first connect_mouse call claims an explicitly enabled
+// private local descriptor. Not a published MCP package.
+const {connectLocal}=require('./mouse-local-client.cjs');
+const {listLocalTools}=require('./mouse-local-tool-schema.cjs');
+const {lineReader,send,REQUEST_MAX,REPLY_MAX}=require('./mouse-local-wire.cjs');
+const versions=new Set(['2024-11-05','2025-03-26','2025-06-18','2025-11-25']);
+const toolError=()=>({isError:true,content:[{type:'text',text:'Enable a new local connection in Mouse, then run connect_mouse.'}]});
+function serve({input,output,descriptor,connect=connectLocal}){
+ let state='new',closed=false,busy=false,attempted=false,client,activeId;
+ const respond=(id,result,error)=>{if(!closed&&!send(output,{jsonrpc:'2.0',id,...(error?{error}:{result})},REPLY_MAX))close();};
+ const err=(id,code,message)=>respond(id,null,{code,message});
+ const validId=id=>typeof id==='string'&&id.length<=256||Number.isSafeInteger(id);
+ function close(){if(closed)return;closed=true;client?.close();detach();input.pause?.();}
+ const detach=lineReader(input,REQUEST_MAX,message=>{
+  if(!message||typeof message!=='object'||Array.isArray(message)||message.jsonrpc!=='2.0'||typeof message.method!=='string'){
+   err(null,-32600,'Invalid request');return;
+  }
+  const {id,method,params={}}=message;
+  if(!Object.hasOwn(message,'id')){
+   if(method==='notifications/initialized'&&state==='initializing')state='ready';
+   if(method==='notifications/cancelled'&&busy&&params?.requestId===activeId){client?.close();close();}
+   return;
+  }
+  if(!validId(id)){err(null,-32600,'Invalid request id');return;}
+  if(!params||typeof params!=='object'||Array.isArray(params)){err(id,-32602,'Invalid params');return;}
+  if(method==='initialize'){
+   if(state!=='new'||typeof params.protocolVersion!=='string'){err(id,-32602,'Invalid initialize');return;}
+   state='initializing';respond(id,{protocolVersion:versions.has(params.protocolVersion)?params.protocolVersion:'2025-11-25',
+    capabilities:{tools:{}},serverInfo:{name:'Mouse',version:'0.1.0'}});return;
+  }
+  if(method==='ping'){respond(id,{});return;}
+  if(state!=='ready'){err(id,-32000,'Initialize first');return;}
+  if(method==='tools/list'){respond(id,{tools:listLocalTools()});return;}
+  if(method!=='tools/call'){err(id,-32601,'Method not found');return;}
+  if(busy||!listLocalTools().some(tool=>tool.name===params.name)||params.arguments!==undefined&&
+     (!params.arguments||typeof params.arguments!=='object'||Array.isArray(params.arguments))){
+   err(id,-32602,'Invalid or concurrent tool request');return;
+  }
+  busy=true;activeId=id;
+  void (async()=>{
+   try{
+    if(!client){
+     if(attempted||params.name!=='connect_mouse'){respond(id,toolError());return;}
+     attempted=true;
+     const conn=await connect(descriptor);
+     if(closed){conn.close();return;}client=conn;
+    }
+    const result=await client.call(params.name,params.arguments??{});
+    respond(id,result);
+   }catch{client?.close();respond(id,toolError());}
+   finally{busy=false;activeId=undefined;}
+  })();
+ },close);
+ input.once('end',close);input.once('error',close);output.once('error',close);
+ return Object.freeze({close});
+}
+if(require.main===module){
+ if(process.argv.length!==4||process.argv[2]!=='--descriptor')process.exitCode=2;
+ else serve({input:process.stdin,output:process.stdout,descriptor:process.argv[3]});
+}
+module.exports={serve};

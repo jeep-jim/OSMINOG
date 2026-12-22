@@ -297,3 +297,21 @@
 #home-access-permission-actions {margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}
 #home-access-permission-actions button {font:inherit;min-height:28px;padding:5px 8px;white-space:normal}
 #home-access-permission-actions[hidden] {display:none}
+
+/* A labeled disclosure is independent of the access switch. Keep it visible
+   at compact widths and prioritize the native permission sheet. */
+#home-access-settings-label[hidden]{display:none}
+#home-access[data-clearer-access=true] #home-access-settings-label{
+ flex:none; color:var(--text); font-size:11px; font-weight:600;
+}
+#home-access[data-clearer-access=true] #home-access-toggle:focus-visible{
+ outline:2px solid var(--accent);outline-offset:2px;border-radius:4px;
+}
+#home-access[data-clearer-access=true] #home-access-options{display:flex;flex-direction:column;box-sizing:border-box}
+#home-access[data-clearer-access=true] #home-access-options[hidden]{display:none}
+#home-access[data-clearer-access=true]:is([data-phase=connected],[data-phase=reading]) #home-access-permissions{order:-1;margin-top:2px}
+#home-access[data-clearer-access=true] #home-access-setup{white-space:normal;overflow-wrap:anywhere}
+@container (max-width:280px){
+ #home-access[data-clearer-access=true] #home-access-toggle{gap:4px}
+ #home-access[data-clearer-access=true] #home-access-settings-label{font-size:10px}
+}

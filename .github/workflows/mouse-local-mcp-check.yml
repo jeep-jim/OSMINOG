@@ -1,0 +1,26 @@
+name: Mouse local MCP prototype checks
+on:
+  push:
+    branches: [mouse/local-mcp-permissions-20261222]
+    paths:
+      - 'desktop/mouse-local-*.cjs'
+      - '.github/workflows/mouse-local-mcp-check.yml'
+permissions:
+  contents: read
+jobs:
+  private-ipc:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test private IPC, native grant, function and stdio adapters
+        run: node --test desktop/mouse-local-*.test.cjs
