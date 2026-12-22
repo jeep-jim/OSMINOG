@@ -21,9 +21,9 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   <div id="home-access-hub" hidden>
    <p id="home-access-error" role="alert" hidden></p>
    <details id="home-access-local" hidden>
-    <summary>Локальный клиент ИИ · MCP</summary>
-    <p>Для клиентов с поддержкой stdio и Node.js. Выберите модель в своём клиенте. Кадры по запросу, без непрерывной передачи.</p>
-    <select id="home-access-model" aria-label="Клиент ИИ"><option>ChatGPT</option><option>Claude</option><option>Gemini</option><option>DeepSeek</option><option>Qwen</option><option>Ollama</option></select>
+    <summary>Mouse Connector · локальные приложения</summary>
+    <p>Для совместимых MCP-клиентов и Python-приложений. Подключайте локально, без сервера Mouse. Доступ на 15 минут к текущей комнате. Каждое действие управления подтверждается.</p>
+    <select id="home-access-model" aria-label="Локальный клиент"><option>ChatGPT</option><option>Claude</option><option>Gemini</option><option>DeepSeek</option><option>Qwen</option><option>Ollama</option><option>Blender / Python</option><option>Другой локальный клиент</option></select>
     <button type="button" id="home-access-local-start">Подключить</button>
     <input id="home-access-local-code" aria-label="Код MCP" maxlength="6" inputmode="numeric" autocomplete="off" placeholder="Код MCP">
     <button type="button" id="home-access-local-confirm">Подтвердить</button>
