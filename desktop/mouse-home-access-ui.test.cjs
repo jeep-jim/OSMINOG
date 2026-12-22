@@ -1030,3 +1030,68 @@ for(const version of ['6.0.92','6.0.93'])test(version+' late API or web-controll
  assert.equal(f.$('permissions-rows').textContent,before);assert.equal(f.$('control').checked,false);
  assert.ok(f.calls.every(c=>['state','hub-state','enable','confirm'].includes(c.action)));
 });
+
+test('148 labeled settings leave control off until the existing switch is explicitly enabled', async()=>{
+ const f=fixture({version:'6.0.148',configured:true}),$=f.$;await flush();
+ assert.equal($('settings-label').hidden,false);
+ assert.equal($('settings-label').textContent,'Настройки');
+ $('toggle').dispatch('click');await flush();
+ assert.equal($('settings-label').textContent,'Свернуть');
+ assert.equal($('switch').checked,false);
+ assert.equal($('control').checked,false);
+ assert.equal(f.calls.some(c=>c.action==='enable'),false);
+ $('toggle').dispatch('click');
+ assert.equal($('settings-label').textContent,'Настройки');
+});
+
+test('148 active settings report confirmed native permissions and preserve them while collapsed',async()=>{
+ const f=fixture({version:'6.0.148',configured:true}),$=f.$;await flush();
+ f.hooks.changed({phase:'connected',aiId:'chat',scope:'home',control:true,shell:true,mode:'session',unlimited:true,count:19,total:20});
+ assert.equal($('hub').hidden,false);
+ assert.equal($('permissions').hidden,false);
+ assert.match($('permissions-rows').textContent,/Весь Дом/);
+ assert.match($('permissions-rows').textContent,/Без повторных подтверждений Mouse/);
+ assert.match($('permissions-rows').textContent,/Без ограничения времени/);
+ assert.match($('permissions-rows').textContent,/19 из 20/);
+ $('toggle').dispatch('click');
+ assert.equal($('settings-label').textContent,'Настройки');
+ assert.equal($('hub').hidden,true);
+ assert.match($('toggle').title,/Без лимита/);
+ $('toggle').dispatch('click');await flush();
+ assert.equal($('permissions').hidden,false);
+ assert.match($('permissions-rows').textContent,/19 из 20/);
+ assert.equal(f.calls.some(c=>['enable','disable','change-permissions'].includes(c.action)),false);
+});
+
+test('148 launcher preserves the personal connector without enabling access',async()=>{
+ const f=fixture({version:'6.0.148',configured:false,url:''}),$=f.$;await flush();
+ assert.equal($('setup').hidden,false);
+ assert.match($('setup').textContent,/ChatGPT · личный коннектор/);
+ assert.equal($('switch').checked,false);
+ $('setup').dispatch('click'); await flush();
+ assert.equal(f.calls.at(-1).action,'personal-setup');
+ assert.equal(f.calls.some(c=>c.action==='enable'),false);
+});
+
+test('149 successor retains the permission summary without another patch allowlist entry',async()=>{
+ const f=fixture({version:'6.0.149',configured:true}),$=f.$;await flush();
+ f.hooks.changed({phase:'connected',aiId:'chat',scope:'room',control:true,shell:true,mode:'each',minutes:5,count:1,total:3});
+ assert.equal($('permissions').hidden,false);
+ assert.match($('permissions-rows').textContent,/На каждое действие/);
+ assert.equal($('rights').hidden,false);
+ assert.equal($('settings-label').textContent,'Свернуть');
+});
+
+test('148 shows real frame counters and distinguishes permitted tools from an active task',async()=>{
+ const f=fixture({version:'6.0.148',configured:true}),$=f.$;await flush();
+ const grant={phase:'connected',aiId:'chat',scope:'home',control:true,shell:true,mode:'session',unlimited:true,count:19,total:20};
+ f.hooks.changed(grant);
+ assert.match($('permissions-rows').textContent,/Нет подтверждённых кадров/);
+ assert.match($('permissions-rows').textContent,/АвтодиалогНе запущен/);
+ f.hooks.changed({...grant,frames134:{frames:12,errors:1}});
+ assert.match($('permissions-rows').textContent,/Кадров получено: 12 · ошибок: 1/);
+ assert.match($('permissions-rows').textContent,/Доступны в рамках разрешений/);
+ f.hooks.changed({phase:'off',aiId:'chat'});
+ assert.equal($('permissions').hidden,true);
+ assert.equal($('permissions-rows').textContent,'');
+});

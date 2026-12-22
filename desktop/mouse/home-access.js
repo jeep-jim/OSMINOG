@@ -14,6 +14,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
     <span class="home-access-dot" aria-hidden="true"></span>
     <span id="home-access-label" role="status" aria-live="polite" aria-atomic="true"><span id="home-access-status"></span><span id="home-access-target"></span></span>
     <span id="home-access-count" hidden></span>
+    <span id="home-access-settings-label" hidden></span>
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
    </button>
   </div>
@@ -76,8 +77,12 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  // These names describe target windows; only ChatGPT can control the Home.
  const peerNames=new Map([['chatgpt.com','ChatGPT'],['claude.ai','Claude'],['gemini.google.com','Gemini'],
   ['chat.deepseek.com','DeepSeek'],['alice.yandex.ru','Алиса'],['alisa.yandex.ru','Алиса']]);
- const inspectRights=['6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83','6.0.84','6.0.85','6.0.86','6.0.87','6.0.88','6.0.89','6.0.90','6.0.91','6.0.92','6.0.93','6.0.94','6.0.99','6.0.100','6.0.103','6.0.107','6.0.148'].includes(N.version);
- const editRights=['6.0.94','6.0.99','6.0.100','6.0.103','6.0.107','6.0.148'].includes(N.version);
+ // Preserve old fixture compatibility; future releases from this source must not
+ // lose the native permission UI just because the patch version changes.
+ const currentPatch=/^6\.0\.(\d+)$/.exec(String(N.version||''));
+ const clearerAccess=!!currentPatch&&Number(currentPatch[1])>=148;
+ const inspectRights=clearerAccess||['6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83','6.0.84','6.0.85','6.0.86','6.0.87','6.0.88','6.0.89','6.0.90','6.0.91','6.0.92','6.0.93','6.0.94','6.0.99','6.0.100','6.0.103','6.0.107','6.0.148'].includes(N.version);
+ const editRights=clearerAccess||['6.0.94','6.0.99','6.0.100','6.0.103','6.0.107','6.0.148'].includes(N.version);
  const supportsSession=inspectRights||['6.0.76','6.0.77'].includes(N.version);
  const actions=supportsSession||['6.0.71','6.0.72','6.0.73','6.0.74','6.0.75'].includes(N.version);
  let clockTimer;
@@ -345,7 +350,17 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    [t('Доступ','Access'),access],
    ...(hasControl?[[t('Подтверждение','Approval'),approvals]]:[]),
    [t('Срок','Duration'),duration],
-   ...(available?[[t('Окна','Windows'),state.count+t(' из ',' of ')+state.total]]:[])
+   ...(available?[[t('Окна','Windows'),state.count+t(' из ',' of ')+state.total]]:[]),
+   // A reported counter is evidence of collection, not a new permission.
+   ...(clearerAccess&&open?[
+    [t('Панели и инструменты Mouse','Mouse panels and tools'),liveTalk()?t('Приостановлены на время диалога','Paused during conversation'):
+     state.shell===true&&hasControl?t('Доступны в рамках разрешений','Available within permissions'):t('Не разрешены','Not allowed')],
+    [t('Наблюдение и OCR','Observation and OCR'),state.frames134&&Number.isSafeInteger(state.frames134.frames)?
+     t('Кадров получено: ','Frames received: ')+state.frames134.frames+
+      (Number.isSafeInteger(state.frames134.errors)?t(' · ошибок: ',' · errors: ')+state.frames134.errors:''):
+     t('Нет подтверждённых кадров','No confirmed frames')],
+    [t('Автодиалог','Automated dialogue'),liveTalk()?t('Идёт диалог','Conversation running'):t('Не запущен','Not running')]
+   ]:[])
   ];
   const list=state.scope==='selected'?(state.selectedWindows||windows.filter(w=>(state.ids||[]).includes(w.id))):[];
   const caption=liveTalk()?t('Разрешения · действует только диалог','Permissions · conversation only'):
@@ -375,6 +390,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   setup.hidden=live||(view.configured&&state.needsLogin!==true);
   setup.disabled=!!busy||setup.hidden;
   setup.textContent=view.configured?t('Войти в коннектор','Sign in to connector'):t('Подключить ChatGPT','Connect ChatGPT');
+  if(clearerAccess&&!view.configured)setup.textContent=t('ChatGPT · личный коннектор','ChatGPT · personal connector');
   toolsUI(live);
   const local=m.state.desktops?.items?.find(room=>room.id===m.desktopId);
   const name=roomName(live&&state.roomId||m.desktopId,live&&state.room||local?.name);
@@ -400,8 +416,8 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   const fraction=counted?state.count+t(' из ',' of ')+state.total:'';
   const available=counted?t('Доступно окон — ','Available windows — ')+fraction:'';
   const automatic=t('Без подтверждений','No prompts');
-  const displayedControl=editing?state.control===true:control.checked;
-  const displayedSession=editing?state.control===true&&state.mode==='session':sessionMode();
+  const displayedControl=(clearerAccess&&open)||editing?state.control===true:control.checked;
+  const displayedSession=(clearerAccess&&open)||editing?state.control===true&&state.mode==='session':sessionMode();
   $('status').textContent=actions&&open?(displayedSession?automatic:displayedControl?t('Управление','Control'):t('Только чтение','Read only')):
    sessionMode()&&!live&&!expanded?automatic+' · '+target:label;
   $('target').textContent=open?' · '+target:'';
@@ -416,6 +432,20 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   }
   compactStatus();
   if(inspectRights&&started())toggle.title+=' · '+(expanded?t('Скрыть разрешения','Hide permissions'):t('Показать разрешения','Show permissions'));
+  if(clearerAccess){
+   const settings=$('settings-label');
+   settings.hidden=false;
+   settings.textContent=expanded?t('Свернуть','Collapse'):t('Настройки','Settings');
+   const summary=open?[displayedSession?t('Без повторных подтверждений Mouse','No repeat approvals in Mouse'):
+    displayedControl?t('Управление','Control'):t('Только чтение','Read only'),target,available,
+    state.unlimited===true?t('Без лимита','No time limit'):''].filter(Boolean).join(' · '):toggle.title;
+   toggle.title=summary+' · '+settings.textContent;
+   panel.dataset.clearerAccess='true';
+   // A newly opened sheet must begin with the native grant, not a scrolled-away draft.
+   if(open&&expanded&&!editing){
+    $('permissions').hidden=false;
+   }
+  }
   toggle.setAttribute('aria-label',toggle.title);
   switcher.setAttribute('aria-label',title);switcher.checked=live;
   switcher.hidden=!view.configured;
@@ -448,6 +478,9 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    open?(control.checked?t('Назовите окно и действие в этом чате.','Name the window and action in this chat.'):t('Спросите об открытом окне прямо в этом чате.','Ask about an open window here.')):
    !view.chat?t('Откройте беседу в ChatGPT или отправьте первое сообщение. Затем включите доступ.','Open a ChatGPT conversation or send your first message. Then turn on access.'):
    t('Включите переключатель сверху и напишите «@Mouse дай код подключения». Голосом: «Маус, подключи весь Дом с управлением» — затем скопируйте и вставьте код командами Маусу.','Turn on the switch above and send “@Mouse give me a pairing code”. By voice: “Маус, подключи весь Дом с управлением”, then ask Mouse to copy and paste the code.');
+  if(clearerAccess&&!view.configured)$('help').textContent=t(
+   'Доступен личный коннектор ChatGPT. Сохраните файл настройки или проверьте ссылку уже созданного личного сайта. Управление Домом включается только после отдельного подтверждения.',
+   'A personal ChatGPT connector is available. Save its setup file or verify an existing private site URL. Home control requires a separate confirmation.');
   $('command').hidden=!waiting;
   $('command').textContent=waiting?t('@Mouse дай код подключения','@Mouse give me a pairing code'):'';
   const coverage=scope==='selected'?
@@ -515,7 +548,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    windows=next.windows;rebuildPicker();
   }
   if(next.phase!==before&&['confirm','waiting'].includes(next.phase)||next.error)expanded=true;
-  if(granted()&&before!=='connected'&&before!=='reading')expanded=editRights;
+  if(granted()&&before!=='connected'&&before!=='reading'){expanded=editRights;if(clearerAccess)$('hub').scrollTop=0;}
   if(editRights&&next.contextPairPhase)expanded=true;
   if(chatSession()&&next.phase==='off'&&next.notice&&!next.error)expanded=false;
   message=next.error||'';
@@ -590,7 +623,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  toggle.addEventListener('click',()=>{
   expanded=!expanded;
   if(expanded)void refreshHub();else {++hubSerial;globalThis.clearTimeout?.(hubTimer);}
-  if(expanded&&inspectRights)options.scrollTop=0;render();
+  if(expanded&&inspectRights){options.scrollTop=0;if(clearerAccess)$('hub').scrollTop=0;}render();
   if(expanded&&view&&!started())void request('state');
  });
  for(const radio of radios)radio.addEventListener('change',()=>{
@@ -659,7 +692,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   sync();
   if(!view||panel.hidden)return false;
   expanded=true;
-  render();options.scrollTop=0;
+  render();options.scrollTop=0;if(clearerAccess)$('hub').scrollTop=0;
   toggle.focus?.({preventScroll:true});void refreshHub();
   return true;
  }
