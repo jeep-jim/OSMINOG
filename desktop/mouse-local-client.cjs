@@ -4,6 +4,7 @@
 const fs=require('node:fs/promises'),{constants}=require('node:fs'),net=require('node:net'),path=require('node:path');
 const {lineReader,exact,send,REQUEST_MAX,REPLY_MAX}=require('./mouse-local-wire.cjs');
 async function readDescriptor(file){
+ if(process.platform==='win32')return require('./mouse-local-windows.cjs').read(file,fs,exact);
  if(typeof process.getuid!=='function'||typeof file!=='string'||!path.isAbsolute(file))throw Error('Local connection unavailable');
  const dir=path.dirname(file),st=await fs.lstat(dir);
  if(path.basename(file)!=='connect.json'||!st.isDirectory()||st.isSymbolicLink()||st.uid!==process.getuid()||

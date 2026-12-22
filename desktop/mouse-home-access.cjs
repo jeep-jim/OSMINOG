@@ -221,7 +221,9 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     emit(next);
     return next;
   }
+  let localPanel;
   function cancel(){
+    localPanel?.stop();
     loginRequired=null;off();
     closeLogin();
   }
@@ -475,6 +477,10 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     if(!enabled)return {phase:'off'};
     if(!options||typeof options!=='object'||Array.isArray(options)||JSON.stringify(options).length>8192)throw Error('Invalid request');
     if(active&&!active.access.usable())off();
+    if(action==='local-mcp'){
+      localPanel??=require('./mouse-local-panel.cjs').panel({browser,win,dialog:electron.dialog,valid:()=>safe()&&enabled&&initialized});
+      return localPanel.request(options.operation,options);
+    }
     if(action==='hub-state')return hub(options);
     if(action==='hub-clear'){if(conversation(browser,options.aiId))progress.clear();return hub(options);}
     if(action==='microphone')return browser.mouseMicrophone?.settings();
