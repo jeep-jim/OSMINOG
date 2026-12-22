@@ -28,7 +28,14 @@ function createNativeLocalGrant({browser,options,signal,ownerValid,onState=()=>{
  function state(){return Object.freeze({provider:'local',phase:!safe()?'off':grant?.status().phase||'waiting',
   scope,control,minutes,expiresAt:expires,...(safe()&&grant?{count:grant.status().count,total:grant.status().total}:{})});}
  function stop(){if(stopped)return;stopped=true;identity='';grant?.stop();signal.removeEventListener('abort',stop);notify();}
- grant=createGrant({browser,options:{scope,ids,aiId:'@native-local',control,shell:false},live:true,valid:safe,emit:notify,
+ // Reuse the protected composer, receipts and room capture. Native shell
+ // commands and unattended conversation initiation stay disabled.
+ const extras=control&&options.webTools===true?require('./mouse-home-extras.cjs').createExtras({
+   browser,scope,signal,rooms:()=>{},shellEnabled:false,
+   lease:{deadline:()=>expires||0,valid:safe,allows:()=>false,record(){}}
+ }):undefined;
+ const web=extras&&{...extras,list:()=>[],messenger:undefined,typed:()=>{}};
+ grant=createGrant({browser,extras:web,options:{scope,ids,aiId:'@native-local',control,shell:false},live:true,valid:safe,emit:notify,
   // No session-wide auto-approval at this stage, and no shell extras.
   approve:async(details,cancel)=>{
     if(!safe()||!control||cancel?.aborted)return false;
