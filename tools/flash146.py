@@ -102,4 +102,26 @@ with sync_playwright() as pw:
     print(page.evaluate("()=>['error','connection-status','session-status','qr-hint'].map(k=>document.getElementById(k).textContent)"))
    raise
   finally:ctx.close()
+ p=b.new_page(viewport={'width':330,'height':740})
+ p.set_default_timeout(7000)
+ p.add_init_script('('+fixture+')'+'(0);'+"""
+ const base=window.MouseFlashNative.call;
+ const contact={accountId:104,deviceId:'a'.repeat(32),name:'Mouse',avatar:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='};
+ window.MouseFlashNative.call=async(action,payload)=>{
+  if(action==='config')return {...await base(action,payload),account:{accountId:2}};
+  if(action==='list-contacts')return [contact];
+  if(action==='account-devices'){window.lookup=payload.accountId;return {devices:[contact,{...contact,deviceId:'b'.repeat(32)}]}}
+  return base(action,payload)
+ };
+ """)
+ p.goto(Path('desktop/mouse/flash/index.html').resolve().as_uri())
+ p.wait_for_selector('#id-recent-list img.flash-avatar')
+ p.wait_for_function("document.querySelector('#id-recent-list img').naturalWidth>0")
+ p.click('#choose-source')
+ p.fill('#id-recipient','104')
+ p.click('#id-send')
+ p.wait_for_selector('#id-devices .id-device')
+ assert p.evaluate('window.lookup')==104 and p.locator('.id-device').count()==2
+ assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+ print('FLASH_ID_SEARCH_AND_AVATAR_PASS')
  b.close()
