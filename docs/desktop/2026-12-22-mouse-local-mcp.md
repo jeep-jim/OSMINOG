@@ -23,3 +23,9 @@
 Claude: https://www.anthropic.com/research/desktop-extensions
 
 Путь для браузера, отдельное исследование: https://developers.openai.com/plugins/build/plugins — шаблон public HTTPS endpoint с пользовательским URL потенциально устраняет ручное создание custom connector, но не устраняет необходимость собственного доступного endpoint у пользователя. Secure MCP Tunnel не заменяет remote public submission. Не обещать этот режим до проверки и не добавлять постоянный трафик через REG.
+
+
+## Этап 2 — локальный IPC и экспериментальный stdio
+- Реализованы отдельные статические schemas, private Unix-domain socket (POSIX: не TCP), одноразовый файл rendezvous (0600), закрытый временный каталог (0700), случайный 256-битный токен, ограниченный протокол, один клиент и последовательные запросы. Авторизация нативного grant обязательна; транспорт не может выдавать разрешения. Разрыв соединения, Stop/abort и timeout прекращают выдачу результатов и закрывают grant; без автоматического повтора команд. Windows named pipe/ACL отдельно не реализован.
+- Экспериментальный legacy MCP stdio JSON-RPC bridge поддерживает initialize/notifications/initialized/tools/list/tools/call/ping, версии 2024-11-05–2025-11-25; это не официальный SDK или готовый plugin. Перечень tools не открывает соединение. Только connect_mouse начинает первую попытку. Нужны официальный MCP SDK/актуальные протоколы, проверка supported clients и нативная интеграция grant/пользовательский setup. Не копировать файлы на пользовательские устройства до этих проверок.
+- 4 adapter + 2 stdio fixture tests PASS; 6 реальных Unix socket тестов заблокированы EPERM listen в облачной песочнице, результат не считать PASS. Подготовлена изолированная CI проверка на Ubuntu/macOS (без публикации). Не заявлять Claude/ChatGPT совместимость без испытаний в реальных клиентах; OCR/курсор и full native access ещё открыты.

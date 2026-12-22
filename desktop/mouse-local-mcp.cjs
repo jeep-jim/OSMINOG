@@ -4,20 +4,8 @@
 // or browser credentials are created here. The caller can't provide a binding.
 const {randomBytes}=require('node:crypto');
 const {safePreview}=require('./mouse-home-transport.cjs');
-const windowId={type:'string',pattern:'^w[1-9][0-9]{0,12}$'};
-const object=(properties,required=[])=>({type:'object',properties,required,additionalProperties:false});
-const tool=(name,description,inputSchema,readOnlyHint)=>({name,description,inputSchema,annotations:{readOnlyHint}});
-const tools=[
- tool('connect_mouse','Request a code for the current local Mouse connection. Confirm it in the trusted Mouse window.',object({}),true),
- tool('list_windows','List windows explicitly shared with this connection.',object({}),true),
- tool('read_window','Read one shared window using its current handle.',object({window:windowId},['window']),true),
- tool('search_windows','Search text in shared windows.',object({query:{type:'string',minLength:1,maxLength:100}},['query']),true),
- tool('window_controls','List available controls for an authorized shared window.',object({window:windowId},['window']),true),
- tool('act_on_window','Perform one authorized action. Mouse enforces the native scope, approval and expiry.',object({
-  window:windowId,action:{type:'string',enum:['click','type','scroll','navigate','back','forward','reload']},
-  target:{type:'string',maxLength:20},value:{type:'string',maxLength:20000}
- },['window','action']),false)
-];
+const {listLocalTools}=require('./mouse-local-tool-schema.cjs');
+const tools=listLocalTools();
 const invalid=()=>({isError:true,content:[{type:'text',text:'Mouse access is unavailable or the request is invalid. Check the selected local connection in Mouse.'}]});
 function validArgs(args,schema){
  if(!args||typeof args!=='object'||Array.isArray(args))return false;
@@ -36,7 +24,7 @@ function createLocalTools({getGrant,signal}={}){
  const binding=randomBytes(32).toString('base64');
  let closed=false,busy=false;
  const close=()=>{closed=true;};
- const list=()=>structuredClone(tools);
+ const list=listLocalTools;
  async function call(name,args={}){
   const spec=tools.find(x=>x.name===name);
   if(closed||busy||signal?.aborted||!spec||!validArgs(args,spec.inputSchema))return invalid();
