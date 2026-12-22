@@ -20,6 +20,16 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   </div>
   <div id="home-access-hub" hidden>
    <p id="home-access-error" role="alert" hidden></p>
+   <details id="home-access-local" hidden>
+    <summary>Локальный клиент ИИ · MCP</summary>
+    <p>Для клиентов с поддержкой stdio и Node.js. Выберите модель в своём клиенте. Кадры по запросу, без непрерывной передачи.</p>
+    <select id="home-access-model" aria-label="Клиент ИИ"><option>ChatGPT</option><option>Claude</option><option>Gemini</option><option>DeepSeek</option><option>Qwen</option><option>Ollama</option></select>
+    <button type="button" id="home-access-local-start">Подключить</button>
+    <input id="home-access-local-code" aria-label="Код MCP" maxlength="6" inputmode="numeric" autocomplete="off" placeholder="Код MCP">
+    <button type="button" id="home-access-local-confirm">Подтвердить</button>
+    <button type="button" id="home-access-local-stop">Отключить MCP</button>
+    <output id="home-access-local-status"></output>
+   </details>
    <p id="home-access-hub-current"></p>
    <p id="home-access-hub-guide"></p>
    <details id="home-access-log134" hidden><summary>Журнал автодиалога</summary><pre id="home-access-events134" style="white-space:pre-wrap;overflow:auto;max-height:180px;font:12px/1.5 system-ui"></pre></details>
@@ -115,6 +125,26 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  const liveTalk=()=> chatSession()&&granted()&&state.talk;
  // This is a display check. The main process independently validates the live
  // webContents URL and the connector session before issuing or using a grant.
+ if(clearerAccess&&$('local')){
+  const box=$('local'),code=$('local-code'),status=$('local-status');
+  box.hidden=false;
+  let sequence=0,timer;
+  async function local(operation){
+   const id=++sequence;
+   clearTimeout(timer);
+   const args={operation,name:$('model').value};
+   if(operation==='confirm'){args.code=code.value;code.value='';}
+   try{
+    const result=await N.homeAccess('local-mcp',args);
+    if(sequence!==id)return;
+    const labels={connected:'подключён',reading:'выполняет команду',confirm:'введите код',waiting:'ожидание клиента',off:'отключён'};
+    status.textContent=result.error||[result.name,labels[result.phase]].filter(Boolean).join(' · ');
+    if(box.open&&view&&result.phase!=='off')timer=setTimeout(()=>local('status'),2000);
+   }catch{status.textContent='Подключение недоступно';}
+  }
+  for(const op of ['start','confirm','stop'])$('local-'+op).addEventListener('click',()=>local(op));
+  box.addEventListener('toggle',()=>{if(box.open)void local('status');else{code.value='';clearTimeout(timer);}});
+ }
  function current(){
   if(m.homeAccessEnabled===false||m.privateMode||!m.desktopId||!m.aiOpen)return null;
   const tab=selected(),configured=m.homeConnectorConfigured!==false;

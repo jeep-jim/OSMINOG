@@ -8,7 +8,7 @@ function composerAdapter({visible,blocked,protectedField,telegram}) {
   // Keep the AI hosts aligned with mouse-home-reader's CHATS surface list.
   const known=/^(?:chatgpt\.com|chat\.openai\.com|chat\.deepseek\.com|claude\.ai|gemini\.google\.com|chat\.qwen\.ai|chat\.qwenlm\.ai|copilot\.microsoft\.com|chat\.mistral\.ai|grok\.com|(?:www\.)?perplexity\.ai|(?:alice|alisa)\.yandex\.(?:ru|com)|web\.telegram\.org|web\.whatsapp\.com|(?:www\.|m\.)?(?:vk\.com|vk\.ru|instagram\.com|facebook\.com|messenger\.com)|web\.vk\.me|(?:web\.)?max\.ru|(?:canary\.|ptb\.)?discord\.com|app\.element\.io)$/i.test(location.hostname);
   const fields='textarea,[contenteditable]:not([contenteditable=false i])';
-  const composerBox='form,[data-composer],[data-testid=composer],#chat-input-container,.chat-input-container,.chat-input,.Composer,.composer,[data-testid=conversation-compose-box]';
+  const composerBox='form,[data-testid="composer-container"],#composer-background,[data-composer],[data-testid=composer],#chat-input-container,.chat-input-container,.chat-input,.Composer,.composer,[data-testid=conversation-compose-box]';
   const chipSelector='[data-attachment],[data-file-id],[data-testid=attachment],[data-testid*=attachment-pill],[data-testid*=attachment-preview],[data-testid*=attachment-chip],.ds-file-card,.attachment-preview,.attachment-chip';
   const removeSelector='[data-testid*=remove-file],[data-testid*=remove-attachment],[data-testid*=remove-image],[aria-label^="Remove file" i],[aria-label^="Remove image" i],[aria-label^="Remove attachment" i],[aria-label^="Удалить файл" i],[aria-label^="Удалить изображение" i],[aria-label^="Удалить вложение" i]';
   const buttons='button,[role=button i]';
@@ -19,6 +19,13 @@ function composerAdapter({visible,blocked,protectedField,telegram}) {
   const text=n=>{
     if(typeof n.value==='string')return n.value;
     if(!n.textContent&&!n.querySelector('img,video,svg,[contenteditable=false]'))return '';
+    // ProseMirror renders each logical line as a paragraph. innerText
+    // adds paragraph spacing which isn't part of the outgoing message.
+    if(n.matches('.ProseMirror')&&n.childNodes.length&&
+       [...n.childNodes].every(p=>p.nodeName==='P'&&[...p.childNodes].every(v=>v.nodeType===3||v.nodeName==='BR'))){
+      return [...n.children].map(p=>[...p.childNodes].map(v=>v.nodeName==='BR'?
+        (v.matches('.ProseMirror-trailingBreak')||p.childNodes.length===1?'':'\n'):v.data).join('')).join('\n').replace(/\u00a0/g,' ');
+    }
     const value=n.innerText||n.textContent||'';
     // Chromium represents line-ending/repeated spaces with NBSP in rich
     // editors. Compare their plain-text representation without losing lines.
@@ -204,7 +211,8 @@ function composerAdapter({visible,blocked,protectedField,telegram}) {
     p.input.focus({preventScroll:true});
     if(document.activeElement!==p.input||!same(p))return false;
     if(p.input.localName==='textarea')p.input.setSelectionRange(all?0:text(p.input).length,text(p.input).length);
-    else{const r=document.createRange();r.selectNodeContents(p.input);if(!all)r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r);}
+    else{const r=document.createRange();const last=!all&&p.input.matches('.ProseMirror')&&p.input.lastElementChild;
+      r.selectNodeContents(last&&last.localName==='p'?last:p.input);if(!all)r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r);}
     return true;
   }
   async function clearText(p){
@@ -270,9 +278,15 @@ function composerAdapter({visible,blocked,protectedField,telegram}) {
       }
       if(typeof op.value!=='string'||!op.value.length)return false;
       const picture=prior?.picture;invalidate();
-      if(!document.execCommand('insertText',false,op.value))return false;
+      const value=op.value.replace(/\r\n?/g,'\n');
+      if(p.input.matches('.ProseMirror')&&value.includes('\n')){
+        const data=new DataTransfer();data.setData('text/plain',value);
+        // A handled paste is final, even if the editor commits asynchronously.
+        const fallback=p.input.dispatchEvent(new ClipboardEvent('paste',{clipboardData:data,bubbles:true,cancelable:true}));
+        if(fallback&&(!matches(entry)||document.activeElement!==p.input||!document.execCommand('insertText',false,value)))return false;
+      }else if(!document.execCommand('insertText',false,value))return false;
       await sleep(0);
-      const expected=before+(p.input.localName==='textarea'?op.value:op.value.replace(/\u00a0/g,' '));
+      const expected=before+(p.input.localName==='textarea'?value:value.replace(/\u00a0/g,' '));
       if(!same(p)||text(p.input)!==expected)return false;
       if((!before&&!occupied(attachments(p))||prior)&&(!picture||pictureCurrent(p,picture)))remember(p,expected,picture);
       return 'composer-typed';

@@ -1,0 +1,38 @@
+name: Mouse local connector checks only
+on:
+  push:
+    branches: [mouse/desktop146-win]
+permissions:
+  contents: read
+concurrency:
+  group: mouse-local-review-win
+  cancel-in-progress: true
+jobs:
+  connector:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm install --prefix ../browser-test --no-audit --no-fund --ignore-scripts playwright@1.55.1
+      - run: node ../browser-test/node_modules/playwright/cli.js install chromium
+      - run: |
+          node --test mouse-local-{panel,functions,mcp,native-grant,stdio}.test.cjs
+          node --test --test-name-pattern='^148 |^149 successor' mouse-home-access-ui.test.cjs
+      - if: runner.os != 'Windows'
+        run: node --test mouse-local-channel.test.cjs
+      - run: node --test mouse-local-native.test.cjs
+      - run: |
+          export PLAYWRIGHT_MODULE="$(node -p "require.resolve('../browser-test/node_modules/playwright')")"
+          export PLAYWRIGHT_EXECUTABLE="$(node -p "require(process.env.PLAYWRIGHT_MODULE).chromium.executablePath()")"
+          node --test mouse-home-composer.test.cjs
