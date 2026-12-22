@@ -2,11 +2,12 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const {panel}=require('./mouse-local-panel.cjs');
 test('native setup keeps descriptor out of IPC and stops on room change or revoke',async()=>{
- const browser={mouseDesktops:{bank:{active:1}}};let opts,closed=false,called=0;
- const p=panel({resources:'/test',browser,valid:()=>true,dialog:{showMessageBox:async()=>({response:2})},
-  open:async options=>{called++;opts=options;return {state:()=>({phase:'waiting'}),descriptorPath:'/private/connection',close:async()=>{closed=true}}}});
+ const browser={mouseDesktops:{bank:{active:1}}};let opts,closed=false,called=0,descriptor,dialogs=[];
+ const p=panel({resources:'/test',platform:'darwin',publish:async p=>{descriptor=p;},browser,valid:()=>true,dialog:{showMessageBox:async(_,options)=>{dialogs.push(options);return {response:2};}},
+  open:async options=>{called++;opts=options;return {state:()=>({phase:'waiting'}),descriptorPath:'/private/connect.json',close:async()=>{closed=true}}}});
  assert.equal((await p.request('start',{name:'unknown'})).phase,'error');
  assert.deepEqual(await p.request('start',{name:'Claude'}),{name:'Claude',phase:'waiting'});
+ assert.equal(descriptor,'/private/connect.json');assert.match(dialogs[1].detail,/mouse-connector/);assert.doesNotMatch(dialogs[1].detail,/private\/connect.json/);
  assert.equal(opts.options.webTools,true);assert.equal(opts.ownerValid(),true);
  await p.request('start',{name:'Qwen'});assert.equal(called,1);
  browser.mouseDesktops.bank.active=2;assert.equal(opts.ownerValid(),false);

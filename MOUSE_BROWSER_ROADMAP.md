@@ -1,5 +1,7 @@
 # Mouse — рабочая сводка
 
+22.12 — по поручению владельца Mouse Connector Mac-first: отдельный SDK и встроенный запуск, стабильная локальная конфигурация без ключа/сервера. База опубликованной Mac150 `5a3f010a1e5224cb4eace71325959781dba8fed5`; [план и проверки](docs/desktop/2026-12-22-universal-connector-mac.md). Отдельная preview-ветка, не изменять release/REG/личный ChatGPT. Blender Python → Mouse; двустороннее управление, официальный OpenAI и лендинг после приёмки.
+
 22.12 Флэш · macOS · 4db1f2a4ba265db8cd4be9b9f5b908e21e555f7e · [CI 50972395372](https://github.com/jeep-jim/OSMINOG/actions/runs/50972395372) прошли. Компактная панель, история по устройствам. Отдельная ветка, без изменения версий. Далее — объединение после текущего выпуска и проверка на устройствах.
 
 **[Mac91 опубликован](docs/desktop/2026-12-14-mouse91-control.md).** [Инструкция](docs/desktop/2026-12-14-mouse91-guide.md), [точные source/publisher и проверки](docs/desktop/evidence/mouse691-macos-publication.json). Control91 server `49212126274` SUCCESS, verifier сохранён. Native90→91, профиль/vault, fullscreen, графики и guest/revoke PASS; native refresh и рабочие графики ID1 требуют проверки. **Windows90 сохранён:** [source/publisher и 89→90](docs/desktop/2026-12-14-mouse90-window13.md). Другие каналы и старые пакеты сохранять.

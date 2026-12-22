@@ -50,6 +50,6 @@ async function connectLocal(file,{timeout=30000}={}){
  }
  try{await exchange({hello:1,token:d.token},0,5000);}
  catch(error){close();throw error;}
- return Object.freeze({call(name,args={}){return exchange({id:++next,name,args},next,timeout);},close});
+ return Object.freeze({call(name,args={}){return exchange({id:++next,name,args},next,timeout);},close,isClosed:()=>closed});
 }
 module.exports={connectLocal};
