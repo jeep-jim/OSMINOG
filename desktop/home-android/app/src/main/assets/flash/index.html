@@ -36,12 +36,26 @@
       </div>
 
     </section>
+    <section id="finished" class="card" hidden>
+      <h2 id="result" role="status"></h2>
+      <button type="button" id="again" class="primary">Передать ещё</button>
+      <button type="button" id="dismiss" class="secondary">Закрыть</button>
+    </section>
+    <div id="sharing" hidden>
+      <button class="primary" id="share-link" type="button">Скопировать ссылку</button>
+      <p class="quiet" id="link-hint" role="status"></p>
+    </div>
     <nav class="modes" aria-label="Действие Флэш">
       <button id="send-mode" type="button" aria-pressed="true">Отправить</button>
       <button id="receive-mode" type="button" aria-pressed="false">Принять</button>
       <button id="qr-mode" type="button" aria-pressed="false">Мой QR</button>
+      <button id="by-link" type="button">Ввести ссылку</button>
       <button id="camera" type="button">Сканер</button>
     </nav>
+    <form id="redeem" hidden>
+      <input id="link-entry" placeholder="Вставьте ссылку Флэша" aria-label="Ссылка Флэша" maxlength="8192" required autocomplete="off">
+      <button class="primary">Открыть</button>
+    </form>
     <section id="scanner" class="card" hidden>
       <video id="preview" muted playsinline autoplay></video>
       <p id="camera-message" role="status"></p>
@@ -53,7 +67,7 @@
       <h2 id="receive-title">Приглашение</h2>
       <label for="join-text">Вставьте приглашение целиком</label>
       <textarea id="join-text" rows="4" maxlength="8192" spellcheck="false" autocomplete="off" placeholder="mouse-flash://join#…"></textarea>
-      <button id="join" type="button" class="primary">Подключиться</button>
+      <button id="join" type="button" class="primary">Найти</button>
       <p class="quiet">По приглашению можно принять файлы.</p>
     </section>
       <div id="invite-panel" class="card invite" hidden>
@@ -67,11 +81,11 @@
     </section>
     <section id="id-connection" class="card" hidden aria-labelledby="id-heading">
       <h2 id="id-heading">Подключиться по Mouse ID</h2>
-      <p id="id-account-required" class="quiet" hidden>Войдите в Mouse ID через значок аккаунта в Доме, чтобы подключаться без пересылки приглашения. Без входа используйте вкладку QR.</p>
+      <p id="id-account-required" class="quiet" hidden>Войдите в Mouse ID через значок аккаунта в Доме, чтобы подключаться без пересылки приглашения. Без входа доступны ссылка и QR.</p>
       <div id="id-controls">
         <div class="id-own"><label for="id-own-number">Ваш Mouse ID</label><input id="id-own-number" readonly aria-label="Ваш Mouse ID"></div>
         <label for="id-recipient">Mouse ID собеседника</label>
-        <div class="id-target"><input id="id-recipient" inputmode="numeric" maxlength="16" autocomplete="off" placeholder="Введите ID"><button id="id-send" class="primary" type="button">Подключиться</button></div>
+        <div class="id-target"><input id="id-recipient" inputmode="numeric" maxlength="16" autocomplete="off" placeholder="Mouse ID получателя"><button id="id-send" class="primary" type="button">Подключиться</button></div>
         <p id="id-policy" role="status" hidden></p><ul id="id-devices"></ul>
         <p id="id-request-status" role="status" hidden></p><button id="id-cancel" class="secondary" type="button" hidden>Отменить запрос</button><button id="id-reconnect" class="secondary" type="button" hidden>Подключиться снова</button>
         <section id="id-recent" hidden><h3>Недавние подключения</h3><ul id="id-recent-list"></ul></section>

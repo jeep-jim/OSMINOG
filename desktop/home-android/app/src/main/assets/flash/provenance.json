@@ -29,8 +29,8 @@
   "files": {
     "flash.js": {
       "source": "desktop/mouse/flash/flash.js",
-      "sha256": "1cfcfa2f76f4e3255420d913ae4518be3f6138dfe9f27b2b8303e2885d318c83",
-      "packagedSha256": "8c9cfec4f0eb05e497b8456d849ac005f465dc0471775dbf3d42ea0b1cdf892a",
+      "sha256": "7f3e9fdb297091eddb5677f6e8253c01b4080102eaeab807cbe0695ffd4cfe5f",
+      "packagedSha256": "92f785d98b7517a5916868fe8d59fdc3ede01b35b6d02fe99879418ab70efb38",
       "adaptation": "Native file bridge, packaged resource paths and Android presentation labels"
     },
     "transfer.js": {
@@ -51,7 +51,7 @@
     },
     "connection-ui.css": {
       "source": "desktop/mouse/flash/connection-ui.css",
-      "sha256": "d5a8b17158c5b86a5ab63555b883ca977229930354f4a394342cc63cb258a938"
+      "sha256": "c635fe2537977cb7761b6420512626e13c4a065ac21ef39ca18ff762a60e2444"
     },
     "chrome-icons.js": {
       "source": "desktop/mouse/chrome-icons.js",
@@ -59,8 +59,8 @@
     },
     "index.html": {
       "source": "desktop/mouse/flash/index.html",
-      "sha256": "0f42d13bb8b280ececd5dc2cb7b763bd87c7ea8a2527050b2ad8885f7a23cb11",
-      "packagedSha256": "bd8b12102b8668cc901d78ed84b6f63e9b5aeece7f03947bb5b2d2c7693efb48",
+      "sha256": "c21e208f4e7cbfc1fb4e6a8879561b877e7e461104ee922106421880c88d3f8f",
+      "packagedSha256": "cc2cfcd62935bcc0a4cc3bfac3f50382f987e6a2928fbccc0408916299a5f3e1",
       "adaptation": "Native file bridge, packaged resource paths and Android presentation labels"
     }
   }

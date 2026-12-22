@@ -102,10 +102,25 @@
     $('choose-source').disabled=startingBlocked||!available;$('choose-folder').disabled=startingBlocked||!available;$('create-invite').disabled=startingBlocked||!source||!available;
     $('join').disabled=startingBlocked||!available||!$('join-text').value.trim();
     $('send-mode').disabled=startingBlocked;$('receive-mode').disabled=startingBlocked;
+    const done=!!session?.completed, invitation=$('invite-text').value;
+    $('finished').hidden=!done;
+    $('result').textContent=done?(session.fileRole==='host'?'Успешно передано':'Файлы получены'):'';
     $('send-panel').hidden=!!running;
+    $('camera').hidden=!config?.nativeScanner;
+    $('by-link').disabled=startingBlocked||!available;
+    if(running||source)$('redeem').hidden=true;
+    $('by-link').hidden=!!config?.nativeScanner||!!source;
+    $('qr-mode').textContent=source?'QR для отправки':'QR для получения';
+    $('sharing').hidden=!(invitation||source&&!running&&!pending);
+    $('share-link').disabled=busy||!available;
+    if(!invitation)$('link-hint').textContent='Отправьте ссылку получателю. На другом ПК откройте Флэш → «Ввести ссылку».';
+    $('id-connection').classList.toggle('select-peer',!!source&&!running&&!pending);
+    $('id-send').textContent='Найти';
+
     $('camera').parentElement.hidden=!!running;
     $('camera').disabled=$('qr-mode').disabled=startingBlocked||!available;
     if(!startingBlocked&&available&&$('id-code-input').value.trim()){
+      try{parseCode($('id-code-input').value.trim())}catch{$('id-code-input').value='';showError(Error('Нужна действующая ссылка Флэша.'))}
       window.dispatchEvent(new Event('flash-scan-done'));
       queueMicrotask(()=>{if(!$('id-code-join').disabled)$('id-code-join').click()});
     }
@@ -122,7 +137,7 @@
     $('pause').textContent='Остановить';
     $('pause').hidden=!running;$('new-transfer').hidden=running;$('new-transfer').disabled=busy||pending;
     $('open-received-folder').hidden=!receivedFolderId();$('open-received-folder').disabled=busy;$('open-received-folder').textContent=folderLabel();
-    $('close-session').hidden=!pending&&!source&&!session&&!$('join-text').value.trim();$('close-session').disabled=busy;
+    $('close-session').hidden=!pending&&!running;$('close-session').disabled=busy;
     for(const button of $('resumable-list').querySelectorAll('button'))button.disabled=startingBlocked||(!['delete','open-folder','more'].includes(button.dataset.action)&&!available);
     for(const id of ['find-devices','own-devices'])$(id).disabled=startingBlocked||!config?.account;
     for(const button of document.querySelectorAll('#device-choices button,#incoming-invitations button'))button.disabled=startingBlocked||!available;
@@ -141,7 +156,11 @@
     const remaining=manifest.files.length?manifest.files.length-12:manifest.directories.length-12;
     if(remaining>0){const li=document.createElement('li');li.className='more';li.textContent=`И ещё ${remaining.toLocaleString('ru-RU')}`;list.append(li);}
   }
-  function summary(manifest){return`${manifest.files.length.toLocaleString('ru-RU')} файлов · ${manifest.directories.length.toLocaleString('ru-RU')} папок · ${size(manifest.totalBytes)}`;}
+  function summary(manifest){
+    const count=(n,forms)=>n+' '+forms[new Intl.PluralRules('ru').select(n)];
+    const f=manifest.files.length,d=manifest.directories.length;
+    return [f&&count(f,{one:'файл',few:'файла',many:'файлов'}),d&&count(d,{one:'папка',few:'папки',many:'папок'}),size(manifest.totalBytes)].filter(Boolean).join(' · ');
+  }
   function renderSource(){
     $('source-summary').hidden=!source;if(!source)return;
     $('source-total').textContent=summary(source.manifest);filesView($('source-files'),source.manifest);
@@ -612,6 +631,25 @@
       generation++;clearTimeout(frameTimer);stream?.getTracks().forEach(t=>t.stop());
       stream=null;$('preview').srcObject=null;$('scanner').hidden=true;
     }
+    $('again').onclick=()=>$('new-transfer').click();
+    $('dismiss').onclick=()=>run(closeSession);
+    $('by-link').onclick=()=>{
+      $('redeem').hidden=!$('redeem').hidden;
+      if(!$('redeem').hidden)$('link-entry').focus();
+    };
+    $('redeem').onsubmit=e=>{
+      e.preventDefault();
+      const value=$('link-entry').value.trim();
+      try{parseCode(value)}catch{showError(Error('Нужна действующая ссылка Флэша.'));return}
+      if(busy||active()||connectionUI?.hasPending())return;
+      $('link-entry').value='';$('id-code-input').value=value;controls();
+    };
+    $('share-link').onclick=()=>run(async()=>{
+      if(!$('invite-text').value){setMode('qr');await createOutgoing()}
+      const text=$('invite-text').value;parseCode(text);
+      await call('copy-invite',{text});
+      $('link-hint').textContent='Ссылка скопирована. На другом ПК откройте Флэш → «Ввести ссылку».';
+    });
     $('stop-camera').onclick=stopCamera;
     window.addEventListener('pagehide',stopCamera);
     document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)stopCamera()});

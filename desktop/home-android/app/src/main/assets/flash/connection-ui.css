@@ -78,3 +78,18 @@ html:root[data-surface=files] .modes[hidden]{display:none!important}
 #id-code-out #qr-image{max-width:100%;margin-inline:auto}
 #id-code-out #id-code-copy{margin-top:12px;width:100%}
 #id-connection:has(#id-recent:not([hidden])){margin-top:10px}
+main:has(#finished:not([hidden]))>:not(#finished),#id-connection:not(.select-peer):has(#id-controls[hidden]),.session-actions:has(#close-session[hidden]):has(#session-status:empty),#id-connection:not(.select-peer):not(:has(#id-controls:not([hidden]) :is(#id-recent,#id-cancel,#id-reconnect,#id-policy):not([hidden]),#id-devices li,#id-request-status:not([hidden]):not(:empty))){display:none!important}
+#id-connection.select-peer:not([hidden]),#id-connection.select-peer #id-account-required:not([hidden]){display:block!important}
+#id-connection.select-peer .id-target{display:flex!important}
+#id-recipient,#link-entry{width:0;min-width:0;flex:1}
+#redeem:not([hidden]){display:flex;gap:8px;margin:10px 0}
+#link-entry{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:10px;padding:10px}
+#sharing,#finished{text-align:center;margin:12px 0}
+#sharing button,#finished button{width:100%;margin-top:8px}
+#link-hint{margin:8px 0;overflow-wrap:anywhere}
+html:root[data-surface=files] .modes:not([hidden]):has(#camera[hidden]):has(#by-link[hidden]){grid-template-columns:1fr}
+html:root[data-surface=files] .modes button[hidden]{display:none!important}
+html:root[data-surface=files] #choose-source{min-height:86px;padding:12px;gap:4px}
+#choose-source .plus{line-height:1}
+html:root[data-surface=files] :is(#peer-history li button,#id-recent-list .id-remove){flex:0 0 38px;width:38px;min-width:38px;height:38px;min-height:38px;display:grid;place-items:center;border-radius:50%;padding:0;font-size:0;color:var(--muted);border:0}
+:is(#peer-history li button,#id-recent-list .id-remove)::before{content:"";width:16px;height:16px;background:linear-gradient(45deg,transparent 45%,currentColor 46% 54%,transparent 55%),linear-gradient(-45deg,transparent 45%,currentColor 46% 54%,transparent 55%)}

@@ -1,7 +1,7 @@
 name: Android Flash verification
 on:
   push:
-    branches: [mouse/flash-simple-android]
+    branches: [mouse/flash-simple-send-android]
 permissions:
   contents: read
   actions: read
@@ -20,6 +20,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: {gradle-version: '9.6.0', cache-read-only: false}
       - name: Install the app's pinned Android build tools
+      - name: Check interoperable QR transfer
         run: |
           "${ANDROID_HOME:?}/cmdline-tools/latest/bin/sdkmanager" "cmdline-tools;23.0"
           "$ANDROID_HOME/cmdline-tools/23.0/bin/sdkmanager" "platforms;android-37.2" "build-tools;36.0.0"
@@ -36,3 +37,13 @@ jobs:
           --init-script "$GITHUB_WORKSPACE/tools/mouse650-ci-repositories.init.gradle"
           :app:assembleDebug
       - run: node tools/home60-flash-bundle.cjs --check
+      - name: Check interoperable QR transfer
+        run: |
+          export ZXING="$(find "${GRADLE_USER_HOME:-$HOME/.gradle}/caches" -name 'core-3.5.3.jar' | head -1)"
+          test -s "$ZXING"
+          javac -cp "$ZXING" tools/Qr70.java
+          npm install --prefix "$RUNNER_TEMP/qr" --ignore-scripts --no-audit --no-fund --no-save qrcode-generator@1.4.4 jsqr@1.4.0
+          cp "$RUNNER_TEMP/qr/node_modules/qrcode-generator/qrcode.js" desktop/mouse/flash/encoder.js
+          cp "$RUNNER_TEMP/qr/node_modules/jsqr/dist/jsQR.js" desktop/mouse/flash/reader.js
+          python3 -m pip install playwright==1.56.0
+          python3 tools/flash70.py

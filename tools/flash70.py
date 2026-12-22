@@ -67,7 +67,7 @@ with sync_playwright() as pw:
     assert p.is_visible('.actions button[data-action=delete]')
     p.click('#resumable-title')
     assert not p.is_visible('.more')
-    assert not p.is_visible('#receive-mode') and p.is_visible('#camera')
+    assert not p.is_visible('#receive-mode') and p.is_visible('#camera')==bool(i)
     assert p.locator('#choose-source').evaluate('el=>getComputedStyle(el).borderStyle')=='dashed'
    a,c=pages[maker],pages[1-maker]
    if not reverse:a.click('#choose-source')
@@ -88,7 +88,7 @@ with sync_playwright() as pw:
    receive.wait_for_selector('#incoming-panel')
    receive.check('#confirm-code')
    receive.click('#approve-receiver')
-   receive.wait_for_selector('#connection-panel.complete')
+   receive.wait_for_selector('#finished')
    assert receive.evaluate('window.received')=='Mouse test'
    print('FLASH70_QR_PASS',maker,reverse)
   except Exception:
