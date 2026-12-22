@@ -130,7 +130,7 @@ console.log('MULTI134_PASS',state.sent);
   };
   await run('document.body.style.fontSize="28px";document.body.insertAdjacentHTML("afterbegin","<h1>Mouse Home 134</h1>")');
   const idle=await sample();
-  const obs=observe({browser:{mouseDesktops:{bank:{active:1}}},rows:()=>[{placed:true,roomId:1}],valid:()=>true,signal:abort.signal,notify:()=>{},
+  const obs=observe({browser:{mouseDesktops:{bank:{active:1}}},rows:()=>[{id:'w',placed:true,roomId:1}],valid:()=>true,signal:abort.signal,notify:()=>{},
    grab:async()=>({png:(await wc.capturePage()).toPNG(),ids:['w'],eligible:()=>true}),ocr:async png=>JSON.parse(await native.readText134(png))});
   const active=await sample();
   const count=obs.latest()?.words.length||0;

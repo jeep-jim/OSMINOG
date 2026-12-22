@@ -30,7 +30,8 @@ jobs:
           node --test mouse-local-{panel,functions,mcp,native-grant,stdio}.test.cjs
           node --test --test-name-pattern='^148 |^149 successor' mouse-home-access-ui.test.cjs
       - if: runner.os != 'Windows'
-        run: node --test mouse-local-channel.test.cjs mouse-local-native.test.cjs
+        run: node --test mouse-local-channel.test.cjs
+      - run: node --test mouse-local-native.test.cjs
       - run: |
           export PLAYWRIGHT_MODULE="$(node -p "require.resolve('../browser-test/node_modules/playwright')")"
           export PLAYWRIGHT_EXECUTABLE="$(node -p "require(process.env.PLAYWRIGHT_MODULE).chromium.executablePath()")"
