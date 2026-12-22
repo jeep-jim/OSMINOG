@@ -1,7 +1,7 @@
-name: Mouse Office 6.0.144 windows package checks
+name: Mouse Office 6.0.145 windows package checks
 on:
   push:
-    branches: [mouse/desktop144-win]
+    branches: [mouse/desktop145-win]
 permissions:
   contents: read
 jobs:
@@ -24,7 +24,7 @@ jobs:
         with: {node-version: '22'}
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
-      - run: node --test mouse-retire.test.cjs personal.test.cjs chat-login.test.cjs
+      - run: node --test mouse-retire.test.cjs personal.test.cjs mouse-personal-recovery.test.cjs chat-login.test.cjs
       - name: Restore platform components pinned to published Windows 90
         uses: actions/checkout@v4
         with:
@@ -73,11 +73,11 @@ jobs:
       - name: Verify connector controls on the upgraded desktop
         run: |
           node --check mouse/home-access.js
-          node --test --test-name-pattern='^148 |^149 successor' mouse-home-access-ui.test.cjs
+          node --test --test-name-pattern='^148 |^149 successor|^Windows setup' mouse-home-access-ui.test.cjs
       - name: Build installers
         run: |
           npx --no-install electron-builder --config mouse6117-desktop.cjs --win nsis --x64 --publish never
-          sha256sum dist-mouse-windows/Mouse-Browser-6.0.144-*
+          sha256sum dist-mouse-windows/Mouse-Browser-6.0.145-*
       - run: python -m pip install playwright==1.56.0
       - run: python -m playwright install chromium --only-shell
       - run: python ../pdf109-ui.py
@@ -98,9 +98,9 @@ jobs:
         run: python start6117.py "dist-mouse-windows/win-unpacked/Mouse Browser.exe"
       - uses: actions/upload-artifact@v4
         with:
-          name: mouse144-windows-x64
+          name: mouse145-windows-x64
           if-no-files-found: error
           path: |
-            desktop/dist-mouse-windows/Mouse-Browser-6.0.144-Windows-x64.exe
+            desktop/dist-mouse-windows/Mouse-Browser-6.0.145-Windows-x64.exe
 
 # Run the package and companion checks on the same toolbar revision.
