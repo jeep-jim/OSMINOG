@@ -1081,3 +1081,17 @@ test('149 successor retains the permission summary without another patch allowli
  assert.equal($('rights').hidden,false);
  assert.equal($('settings-label').textContent,'Свернуть');
 });
+
+test('148 shows real frame counters and distinguishes permitted tools from an active task',async()=>{
+ const f=fixture({version:'6.0.148',configured:true}),$=f.$;await flush();
+ const grant={phase:'connected',aiId:'chat',scope:'home',control:true,shell:true,mode:'session',unlimited:true,count:19,total:20};
+ f.hooks.changed(grant);
+ assert.match($('permissions-rows').textContent,/Нет подтверждённых кадров/);
+ assert.match($('permissions-rows').textContent,/АвтодиалогНе запущен/);
+ f.hooks.changed({...grant,frames134:{frames:12,errors:1}});
+ assert.match($('permissions-rows').textContent,/Кадров получено: 12 · ошибок: 1/);
+ assert.match($('permissions-rows').textContent,/Доступны в рамках разрешений/);
+ f.hooks.changed({phase:'off',aiId:'chat'});
+ assert.equal($('permissions').hidden,true);
+ assert.equal($('permissions-rows').textContent,'');
+});

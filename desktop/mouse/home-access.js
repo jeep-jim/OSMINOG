@@ -350,7 +350,17 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    [t('Доступ','Access'),access],
    ...(hasControl?[[t('Подтверждение','Approval'),approvals]]:[]),
    [t('Срок','Duration'),duration],
-   ...(available?[[t('Окна','Windows'),state.count+t(' из ',' of ')+state.total]]:[])
+   ...(available?[[t('Окна','Windows'),state.count+t(' из ',' of ')+state.total]]:[]),
+   // A reported counter is evidence of collection, not a new permission.
+   ...(clearerAccess&&open?[
+    [t('Панели и инструменты Mouse','Mouse panels and tools'),liveTalk()?t('Приостановлены на время диалога','Paused during conversation'):
+     state.shell===true&&hasControl?t('Доступны в рамках разрешений','Available within permissions'):t('Не разрешены','Not allowed')],
+    [t('Наблюдение и OCR','Observation and OCR'),state.frames134&&Number.isSafeInteger(state.frames134.frames)?
+     t('Кадров получено: ','Frames received: ')+state.frames134.frames+
+      (Number.isSafeInteger(state.frames134.errors)?t(' · ошибок: ',' · errors: ')+state.frames134.errors:''):
+     t('Нет подтверждённых кадров','No confirmed frames')],
+    [t('Автодиалог','Automated dialogue'),liveTalk()?t('Идёт диалог','Conversation running'):t('Не запущен','Not running')]
+   ]:[])
   ];
   const list=state.scope==='selected'?(state.selectedWindows||windows.filter(w=>(state.ids||[]).includes(w.id))):[];
   const caption=liveTalk()?t('Разрешения · действует только диалог','Permissions · conversation only'):
