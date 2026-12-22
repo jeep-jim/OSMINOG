@@ -1,7 +1,7 @@
 name: Mouse 6.0.150 mac package and 149 upgrade
 on:
   push:
-    branches: [mouse/desktop150-mac26]
+    branches: [mouse/desktop150-mac26-retry]
     paths: ['.github/workflows/mouse117-mac.yml']
 permissions:
   contents: read
@@ -63,7 +63,7 @@ jobs:
           grep -q "const editRights=clearerAccess" mouse/home-access.js
           git grep -l -E '6\.0\.94|MOUSE_694' -- '*.cjs' 'mouse/*.js' | head -100 || true
           node --check mouse/mac-visual.cjs
-      - name: Package isolated preview 6.0.150 (base 6.0.149) for macOS arm64
+      - name: Package verified local modules 6.0.150 (base 6.0.149) for macOS arm64
         run: |
           npm run prepare:runtime
           python3 -B mouse-voice-prepare.py
