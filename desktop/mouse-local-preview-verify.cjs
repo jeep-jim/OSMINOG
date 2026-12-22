@@ -14,6 +14,6 @@ for(const name of files){
  const expected=fs.readFileSync(path.join(__dirname,name));
  assert.deepEqual(actual,expected,'Packaged source differs: '+name);
 }
-assert.equal(JSON.parse(asar.extractFile(bundle,'package.json').toString('utf8')).version,'6.0.151');
+assert.equal(JSON.parse(asar.extractFile(bundle,'package.json').toString('utf8')).version,'6.0.152');
 assert.ok(!asar.listPackage(bundle).some(name=>/mouse-local-[^/]+\.test\.cjs$/.test(name)), 'Fixture shipped in preview');
 console.log('MOUSE_LOCAL_PREVIEW_ARCHIVE_OK files='+files.length);

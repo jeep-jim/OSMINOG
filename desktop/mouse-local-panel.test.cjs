@@ -29,3 +29,18 @@ test('capture samples again after one second, retries OCR, rejects stale room an
  }finally{ctrl.abort();}
  assert.equal(observer.latest('a'),null);
 });
+
+test('native connector status preserves permissions when a pairing code is mistyped',async()=>{
+ const browser={mouseDesktops:{bank:{active:1}}};
+ let phase='waiting';
+ const p=panel({resources:'/test',platform:'darwin',publish:async()=>{},browser,valid:()=>true,dialog:{showMessageBox:async()=>({response:2})},
+  clipboard:{writeText(){}},open:async()=>({descriptorPath:'/private/descriptor',state:()=>({phase,control:true,scope:'room'}),
+   close:async()=>{},confirm:code=>{if(code!=='123456')return false;phase='connected';return true;}})});
+ const initial=await p.request('start',{name:'Другой локальный клиент'});
+ assert.deepEqual(initial,{phase:'waiting',control:true,scope:'room',name:'Другой локальный клиент'});
+ phase='confirm';
+ assert.deepEqual(await p.request('confirm',{code:'000000'}),{name:initial.name,phase:'confirm',control:true,scope:'room',error:'Проверьте код подключения'});
+ assert.equal((await p.request('copy',{})).phase,'confirm');
+ assert.equal((await p.request('confirm',{code:'123456'})).phase,'connected');
+ assert.equal((await p.request('stop',{})).phase,'off');
+});

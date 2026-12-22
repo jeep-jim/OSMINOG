@@ -1103,3 +1103,73 @@ test('151 standalone connector is visible without ChatGPT and copy/update requir
  f.tab.url=initial;f.ui.sync();await flush();assert.equal(f.$('head').hidden,false);assert.equal(f.$('switch').checked,false);
  f.model.privateMode=true;f.ui.sync();assert.equal(f.document.querySelector('#home-access').hidden,true);
 });
+
+test('152 compact header, explicit connection choice, pending code and live disconnect',async()=>{
+ let local={phase:'off'};
+ const f=fixture({version:'6.0.152',configured:true,onCall:(action,args)=>{
+  if(action!=='local-mcp')return;
+  if(args.operation==='start')local={phase:'waiting',name:args.name,control:true};
+  if(args.operation==='confirm')local={...local,phase:args.code==='123456'?'connected':'confirm',...(args.code==='123456'?{}:{error:'Проверьте код'})};
+  if(args.operation==='stop')local={phase:'off'};
+  return local;
+ }}),$=f.$;
+ await flush();
+ const panel=f.document.querySelector('#home-access');
+ assert.equal($('local').hidden,true);assert.equal($('choice').hidden,true);
+ assert.equal($('hub').hidden,true);assert.equal($('switch').checked,false);
+ $('toggle').dispatch('click');await flush();assert.equal($('choice').hidden,false);
+ assert.equal($('local').hidden,true);assert.equal($('hub').hidden,false);
+ $('app-mode').dispatch('click');assert.equal($('hub').hidden,true);assert.equal($('local').hidden,false);
+ assert.equal($('local-code').hidden,true);assert.equal($('local-stop').hidden,true);
+ $('local-start').dispatch('click');await flush();
+ assert.equal(panel.dataset.phase,'waiting');assert.equal($('switch').checked,true);assert.equal($('choice').hidden,true);
+ assert.equal($('local-start').hidden,true);assert.equal($('local-code').hidden,true);
+ $('toggle').dispatch('click');assert.equal($('local').hidden,true);assert.equal($('choice').hidden,true);
+ // Stop is available from the single compact switch itself.
+ f.toggle();await flush();assert.equal(panel.dataset.phase,'off');assert.equal($('switch').checked,false);
+ assert.equal(f.calls.filter(c=>c.action==='enable').length,0);
+});
+
+test('152 personal ChatGPT pending switch and permission flow are preserved',async()=>{
+ const f=fixture({version:'6.0.152',configured:true}),$=f.$;await flush();
+ f.toggle();await flush();assert.equal(f.document.querySelector('#home-access').dataset.phase,'waiting');
+ assert.equal($('local').hidden,true);assert.equal($('choice').hidden,true);
+ f.hooks.changed({phase:'confirm',aiId:'chat',scope:'room'});assert.equal($('pair').hidden,false);
+ assert.equal(f.document.querySelector('#home-access').dataset.phase,'confirm');
+ f.hooks.changed({phase:'connected',aiId:'chat',scope:'room',control:false,count:1,total:1});assert.equal($('permissions').hidden,false);
+ assert.equal(f.document.querySelector('#home-access').dataset.phase,'connected');
+ $('toggle').dispatch('click');assert.equal($('hub').hidden,true);assert.equal($('local').hidden,true);
+ f.toggle();await flush();assert.equal($('switch').checked,false);
+});
+
+test('152 local-only view has one compact header and no misleading web AI names',async()=>{
+ const f=fixture({version:'6.0.152',configured:true,url:'https://chat.deepseek.com/chat'}),$=f.$;await flush();
+ assert.equal($('head').hidden,false);assert.equal($('local').hidden,true);assert.equal($('choice').hidden,true);
+ $('toggle').dispatch('click');assert.equal($('local').hidden,false);assert.equal($('hub').hidden,true);
+ assert.doesNotMatch($('model').textContent,/ChatGPT|DeepSeek|Gemini/);
+ assert.equal($('local-advanced').open,false);
+});
+
+test('152 local code can be retried and only the native connected phase turns the switch green',async()=>{
+ let native={phase:'off'};
+ const f=fixture({version:'6.0.152',configured:true,onCall:(action,args)=>{
+  if(action!=='local-mcp')return;
+  if(args.operation==='start')native={phase:'waiting',control:true};
+  if(args.operation==='confirm'){
+   if(args.code==='234567')native={phase:'connected',control:true};
+   else return {...native,error:'Проверьте код'};
+  }
+  return native;
+ }}),$=f.$;
+ await flush();$('toggle').dispatch('click');await flush();$('app-mode').dispatch('click');$('local-start').dispatch('click');await flush();
+ native={phase:'confirm',control:true};
+ $('toggle').dispatch('click');$('toggle').dispatch('click');await flush();
+ assert.equal($('local-code').hidden,false);assert.equal($('local-confirm').disabled,true);
+ $('local-code').value='123456';$('local-code').dispatch('input');$('local-confirm').dispatch('click');await flush();
+ assert.equal(f.document.querySelector('#home-access').dataset.phase,'confirm');
+ assert.match($('local-status').textContent,/Проверьте код/);
+ $('local-code').value='234567';$('local-code').dispatch('input');$('local-confirm').dispatch('click');await flush();
+ assert.equal(f.document.querySelector('#home-access').dataset.phase,'connected');
+ assert.equal($('local-code').hidden,true);assert.equal($('local-stop').hidden,false);
+ assert.match($('local-guide').textContent,/с подтверждением действий/);
+});

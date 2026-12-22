@@ -323,3 +323,23 @@
 #home-access-local p{margin:6px 0;color:var(--muted);font-size:11px;line-height:1.4}
 #home-access-local button,#home-access-local select,#home-access-local input{margin:3px 3px 3px 0;max-width:100%;font-size:11px}
 #home-access-local-status{display:block;margin-top:4px;overflow-wrap:anywhere}
+
+/* One unchanged compact row. All connector-specific controls live in Settings. */
+#home-access[data-simple-connector=true] #home-access-choice {
+ box-sizing:border-box;width:min(100%,520px);padding:0 var(--access-inset) 7px;
+ display:flex;gap:6px;flex:none;
+}
+#home-access[data-simple-connector=true] #home-access-choice[hidden],
+#home-access[data-simple-connector=true] #home-access-local [hidden] {display:none!important}
+#home-access-choice button {flex:1;min-width:0;min-height:29px;padding:4px 6px;font-size:11px;white-space:normal;line-height:1.3}
+#home-access-choice button[aria-pressed=true] {border-color:var(--accent);color:var(--accent)}
+#home-access[data-simple-connector=true] #home-access-local {border:0;max-height:none;min-height:0;padding:0 var(--access-inset) 8px;overflow:auto}
+#home-access[data-simple-connector=true] #home-access-local > :is(select, button, input) {box-sizing:border-box;min-height:30px}
+#home-access[data-simple-connector=true] #home-access-local-start {width:100%;margin-right:0}
+#home-access[data-simple-connector=true] #home-access-local-advanced {margin-top:8px;border-top:1px solid var(--line);padding-top:6px}
+@media (forced-colors:none) {
+ #home-access[data-simple-connector=true]:is([data-phase=waiting],[data-phase=confirm]) #home-access-switch:checked {
+  --mouse-switch-on:#d89229;
+  background-color:#d89229!important;
+ }
+}
