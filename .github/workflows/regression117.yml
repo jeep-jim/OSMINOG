@@ -1,7 +1,7 @@
 name: Document regressions
 on:
   push:
-    branches: [mouse/desktop150-mac26-mcp]
+    branches: [mouse/desktop150-mac15-mcp]
 permissions:
   contents: read
 jobs:
