@@ -81,7 +81,7 @@ async function createLocalChannel({createGrant,signal,parent=os.tmpdir(),pairTim
   setupTimer=setTimeout(onAbort,pairTimeout);setupTimer.unref?.();
   signal?.addEventListener('abort',onAbort,{once:true});
   if(signal?.aborted)throw Error('Local connection cancelled');
-  return Object.freeze({descriptorPath,close});
+  return Object.freeze({descriptorPath,close,isOpen:()=>!stopped});
  }catch(error){await close().catch(()=>{});throw error;}
 }
 module.exports={createLocalChannel};

@@ -22,5 +22,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Test local socket, pairing fixtures and stdio
-        run: node --test desktop/mouse-local-mcp.test.cjs desktop/mouse-local-channel.test.cjs desktop/mouse-local-stdio.test.cjs
+      - name: Test private IPC, native grant, function and stdio adapters
+        run: node --test desktop/mouse-local-*.test.cjs
