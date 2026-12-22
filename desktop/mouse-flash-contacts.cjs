@@ -14,7 +14,8 @@ function valid(value) {
     !Number.isSafeInteger(value.lastUsedAt) || value.lastUsedAt < 0 || value.lastUsedAt > Date.now() + 60000) return null;
   let avatar = null;
   try { if (value.avatar && avatarHash(value.avatar)) avatar = value.avatar; } catch { /* Invalid images are never rendered. */ }
-  return {accountId: value.accountId, deviceId: value.deviceId, name: value.name, avatar, lastUsedAt: value.lastUsedAt};
+  const deviceName = typeof value.deviceName === 'string' ? value.deviceName.replace(/[\x00-\x1f\x7f]/g, '').trim().slice(0,100) : '';
+  return {...(deviceName ? {deviceName} : {}), accountId: value.accountId, deviceId: value.deviceId, name: value.name, avatar, lastUsedAt: value.lastUsedAt};
 }
 class FlashContacts {
   constructor({directory}) {
@@ -31,8 +32,8 @@ class FlashContacts {
       if (value?.v !== 1 || !Array.isArray(value.contacts) || value.contacts.length > MAX_CONTACTS) return [];
       const seen = new Set();
       return value.contacts.map(valid).filter(item => {
-        if (!item || seen.has(item.accountId)) return false;
-        seen.add(item.accountId); return true;
+        if (!item || seen.has(item.accountId+':'+item.deviceId)) return false;
+        seen.add(item.accountId+':'+item.deviceId); return true;
       }).sort((a, b) => b.lastUsedAt - a.lastUsedAt);
     } catch (error) {
       if (error.code === 'ENOENT' || error.code === 'ELOOP' || error instanceof SyntaxError) return [];
@@ -62,11 +63,11 @@ class FlashContacts {
   remember(peer) {
     const contact = valid({...peer, lastUsedAt: Date.now()});
     if (!contact) throw Error('Invalid verified contact');
-    return this.change(items => [contact, ...items.filter(item => item.accountId !== contact.accountId)]);
+    return this.change(items => [contact, ...items.filter(item => item.accountId !== contact.accountId || item.deviceId !== contact.deviceId)]);
   }
-  remove(accountId) {
+  remove(accountId,deviceId) {
     if (!Number.isSafeInteger(accountId) || accountId < 1) throw Error('Invalid Mouse ID');
-    return this.change(items => items.filter(item => item.accountId !== accountId));
+    return this.change(items => items.filter(item => item.accountId !== accountId || (deviceId !== undefined && item.deviceId !== deviceId)));
   }
 }
 module.exports = {FlashContacts, MAX_CONTACTS};
