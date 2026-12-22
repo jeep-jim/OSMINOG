@@ -24,7 +24,19 @@ function packageText(seed,en){
  const payload=require('node:zlib').gunzipSync(Buffer.from(require('./mouse-personal-data.cjs'),'base64')).toString('utf8').replace('MOUSE_UNIQUE_SEED',seed);
  return (en?'Mouse Home • personal setup for ChatGPT Work. Keep this file private.':'Mouse Home • персональная настройка для ChatGPT Work. Не публикуйте этот файл.')+'\n'+payload;
 }
-async function guide({electron,win,store,session,ready,locale,commit}){
+// Accept only a complete Mouse template. Never execute the selected file.
+function originalSeed(text){
+ const normalized=text.replace(/^\uFEFF/,'').replace(/\r\n/g,'\n');
+ for(const en of [false,true]){
+  const sample=packageText('0'.repeat(64),en);
+  const at=sample.indexOf('0'.repeat(64));
+  if(at<0)continue;
+  const seed=normalized.slice(at,at+64);
+  if(valid(seed)&&normalized===packageText(seed,en))return seed;
+ }
+ throw Error('template');
+}
+async function guide({electron,win,store,mode,siteUrl,session,ready,locale,commit}){
  const en=locale==='en',t=(ru,english)=>en?english:ru;
  async function ask(message,detail,buttons){
   if(!ready())throw Error('cancel');
@@ -36,13 +48,21 @@ async function guide({electron,win,store,session,ready,locale,commit}){
  try{
   let data=(await store.get([storageKey]))[storageKey];
   const pending=valid(data?.seed)&&!data.origin;
-  const create=t('Сохранить файл','Save setup file'),check=t('Проверить ссылку из буфера','Check copied URL');
-  const choice=await ask(t('Подключить личный ChatGPT','Connect your ChatGPT account'),
-   pending?t('Если личный сайт уже создан, откройте его в обычном окне Mouse и войдите в тот же аккаунт. Скопируйте адрес сайта и нажмите «Проверить». Новый файл заменит предыдущую настройку.','Open your new personal site in a normal Mouse window, sign in with the same account, then copy its URL and select Check. A new file replaces the pending setup.'):
-   t('Сохраните файл настройки и приложите его к новому чату в режиме «Работа» своего ChatGPT. Файл содержит код коннектора и уникальную метку, без истории и паролей. Команды и ответы будут проходить через ваш сайт ChatGPT Sites.','Save the setup file and attach it to a new ChatGPT Work chat in your account. It contains connector code and a unique marker, no history or passwords. Commands and replies pass through your ChatGPT Site.'),
-   pending?[check,create,stop]:[create,stop]);
-  if(choice===(pending?2:1))return;
-  if(!pending||choice===1){
+  if(mode===undefined){
+   const check=t('Проверить ссылку из буфера','Check copied URL'),create=t('Сохранить файл','Save setup file');
+   const choice=await ask(t('Подключить личный ChatGPT','Connect personal ChatGPT'),
+    t('Новый TXT заменит текущую настройку.','A new TXT replaces pending setup.'),
+    pending?[check,create,stop]:[create,stop]);
+   if(choice===(pending?2:1))return;
+   if(pending&&choice===0){mode='verify';siteUrl=electron.clipboard.readText().trim();}
+   else mode='export';
+  }else if(mode==='create'){
+   if(await ask(t('Создать новый коннектор?','Create a new connector?'),
+    t('Новый TXT заменит текущую настройку. Для готового сайта отмените и проверьте ссылку.','A new TXT replaces pending setup. Cancel to verify an existing URL.'),
+    [t('Сохранить файл','Save setup file'),stop])!==0)return;
+   mode='export';
+  }else if(mode!=='verify'&&mode!=='recover')return;
+  if(mode==='export'){
    const pick=await electron.dialog.showSaveDialog(win,{title:'Mouse Home',defaultPath:path.join(electron.app.getPath('downloads'),'Mouse-Home.txt'),filters:[{name:'Mouse Home',extensions:['txt']}]});
    if(pick.canceled||!pick.filePath||!ready())return;
    data={seed:token()};
@@ -55,9 +75,24 @@ async function guide({electron,win,store,session,ready,locale,commit}){
     [t('Скопировать сообщение','Copy message'),t('Закрыть','Close')])===0)electron.clipboard.writeText(prompt);
    return;
   }
-  const origin=site(electron.clipboard.readText().trim());
-  if(!origin||!ready())throw Error('site');
+  const origin=site(siteUrl);
+  if(!origin)return {error:t('Нужен адрес https://…chatgpt.site/ без дополнительных параметров.','Enter a root https://…chatgpt.site/ URL.')};
+  if(!ready())return;
+  if(mode==='recover'||!pending){
+   if(mode!=='recover'&&await ask(t('Локальная настройка не найдена','Local setup missing'),
+    t('Выберите исходный TXT, по которому создан сайт. Файл останется на компьютере.','Select the TXT used to create the site. It stays on this device.'),
+    [t('Выбрать TXT','Choose TXT'),stop])!==0)return;
+   const pick=await electron.dialog.showOpenDialog(win,{title:'Mouse Home',properties:['openFile'],filters:[{name:'Mouse Home',extensions:['txt']}]});
+   if(pick.canceled||!pick.filePaths?.length||!ready())return;
+   try{
+    const file=pick.filePaths[0],info=await fs.stat(file);
+    if(!info.isFile()||info.size>131072)throw Error('size');
+    data={seed:originalSeed(await fs.readFile(file,'utf8'))};
+   }catch{return {error:t('Выберите исходный TXT Mouse Home без изменений.','Choose the original unmodified Mouse Home TXT.')};}
+   if(!ready())return;
+  }
   if(await ask(t('Это ваш личный сайт Mouse?','Is this your own Mouse site?'),origin+'\n\n'+t('Подтвердите только адрес из своего чата. Сайт получит запрос проверки. Окна останутся закрыты до подтверждения кода.','Confirm only the address from your own chat. The site will receive a check request. Windows remain private until you confirm the pairing code.'),[t('Проверить','Verify'),stop])!==0)return;
+  if(!ready())return;
   const record=await verify(origin,data.seed,body=>require('./mouse-home-transport.cjs').post(session,origin,'check',AbortSignal.timeout(10000),body));
   if(!ready())return;
   await store.set({[storageKey]:record});
@@ -65,7 +100,7 @@ async function guide({electron,win,store,session,ready,locale,commit}){
   commit(record);
   await electron.dialog.showMessageBox(win,{title:'Mouse Home',message:t('Личный коннектор проверен','Personal connector verified'),detail:t('В 13-м окне откройте беседу, выберите окна и включите доступ. Напишите «@Mouse дай код подключения». Введите шесть цифр в Mouse.','In window 13 open a conversation, select windows and enable access. Ask “@Mouse give me a pairing code” and enter the six digits in Mouse.')});
  }catch(e){
-  if(ready())return {error:e.code==='EEXIST'?t('Выберите новое имя файла.','Choose a new filename.'):t('Не удалось завершить настройку. Откройте свой сайт в Mouse, войдите в тот же аккаунт и скопируйте адрес. Проверьте, что использован последний файл.','Setup failed. Open your site in Mouse, sign in with the same account and copy the site address. Use the latest setup file.')};
+  if(ready())return {error:e.code==='EEXIST'?t('Выберите новое имя файла.','Choose a new filename.'):t('Не удалось завершить настройку. Откройте свой сайт в Mouse, войдите в тот же аккаунт и скопируйте адрес. Проверьте адрес и восстановите настройку из исходного TXT.','Setup failed. Open your site in Mouse, sign in with the same account and copy the site address. Restore from the original TXT.')};
  }
 }
 module.exports={guide,site,verify,saved,storageKey,packageText};

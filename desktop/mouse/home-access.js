@@ -47,6 +47,11 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
     <label id="home-access-timed-choice"><input type="checkbox" id="home-access-timed" autocomplete="off"><span id="home-access-routine"></span></label>
    </div>
    <p id="home-access-note"><span id="home-access-help"></span><strong id="home-access-command" hidden></strong></p>
+   <div id="home-access-existing" hidden>
+    <input id="home-access-site" type="url" autocomplete="off" spellcheck="false" maxlength="300" placeholder="https://….chatgpt.site/">
+    <button type="button" id="home-access-verify"></button>
+    <button type="button" id="home-access-recover"></button>
+   </div>
    <button type="button" id="home-access-setup" hidden></button>
    <div id="home-access-pair" hidden>
     <input type="text" id="home-access-code" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="6" placeholder="000000" aria-describedby="home-access-note home-access-disclosure">
@@ -399,7 +404,13 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   setup.hidden=live||(view.configured&&state.needsLogin!==true);
   setup.disabled=!!busy||setup.hidden;
   setup.textContent=view.configured?t('Войти в коннектор','Sign in to connector'):t('Подключить ChatGPT','Connect ChatGPT');
-  if(clearerAccess&&!view.configured)setup.textContent=t('ChatGPT · личный коннектор','ChatGPT · personal connector');
+  $('existing').hidden=view.configured||live;
+  $('site').setAttribute('aria-label',t('Адрес личного сайта Mouse','Personal Mouse site URL'));
+  $('verify').textContent=t('Проверить ссылку','Verify URL');
+  $('recover').textContent=t('Восстановить из TXT','Restore from TXT');
+  for(const id of ['verify','recover','site'])$(id).disabled=!!busy||$('existing').hidden;
+  if(view.configured)$('site').value='';
+  if(!view.configured)setup.textContent=t('ChatGPT · личный коннектор — создать новый TXT','Create a new connector (TXT)');
   toolsUI(live);
   const local=m.state.desktops?.items?.find(room=>room.id===m.desktopId);
   const name=roomName(live&&state.roomId||m.desktopId,live&&state.room||local?.name);
@@ -487,9 +498,9 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    open?(control.checked?t('Назовите окно и действие в этом чате.','Name the window and action in this chat.'):t('Спросите об открытом окне прямо в этом чате.','Ask about an open window here.')):
    !view.chat?t('Откройте беседу в ChatGPT или отправьте первое сообщение. Затем включите доступ.','Open a ChatGPT conversation or send your first message. Then turn on access.'):
    t('Включите переключатель сверху и напишите «@Mouse дай код подключения». Голосом: «Маус, подключи весь Дом с управлением» — затем скопируйте и вставьте код командами Маусу.','Turn on the switch above and send “@Mouse give me a pairing code”. By voice: “Маус, подключи весь Дом с управлением”, then ask Mouse to copy and paste the code.');
-  if(clearerAccess&&!view.configured)$('help').textContent=t(
-   'Доступен личный коннектор ChatGPT. Сохраните файл настройки или проверьте ссылку уже созданного личного сайта. Управление Домом включается только после отдельного подтверждения.',
-   'A personal ChatGPT connector is available. Save its setup file or verify an existing private site URL. Home control requires a separate confirmation.');
+  if(!view.configured)$('help').textContent=t(
+   'Уже создали сайт? Вставьте его адрес и нажмите «Проверить ссылку». Если настройка потеряна, выберите исходный TXT. Доступ к окнам подтверждается отдельно.',
+   'Already created a site? Paste its URL and select Verify URL. If setup is missing, choose the original TXT. Window access requires separate confirmation.');
   $('command').hidden=!waiting;
   $('command').textContent=waiting?t('@Mouse дай код подключения','@Mouse give me a pairing code'):'';
   const coverage=scope==='selected'?
@@ -631,7 +642,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   events++;receive(next);
  });
  toggle.addEventListener('click',()=>{
-  if(view&&!view.configured&&!expanded){expanded=true;render();void request('personal-setup',{locale:m.locale});return;}
+  if(view&&!view.configured&&!expanded){showSite();return;}
   expanded=!expanded;remember(!expanded);
   if(expanded)void refreshHub();else {++hubSerial;globalThis.clearTimeout?.(hubTimer);}
   if(expanded&&inspectRights){options.scrollTop=0;if(clearerAccess)$('hub').scrollTop=0;}render();
@@ -651,7 +662,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  });
  switcher.addEventListener('change',()=>{
   if(started()||busy==='enable'){void request('disable');return;}
-  if(view&&!view.configured){switcher.checked=false;expanded=true;render();void request('personal-setup',{locale:m.locale});return;}
+  if(view&&!view.configured){switcher.checked=false;showSite();return;}
   if(!view?.chat||!view.configured||current()?.key!==view.key||switcher.disabled){sync();render();return;}
   expanded=true;void request('enable',accessOptions());
  });
@@ -697,7 +708,19 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  code.addEventListener('input',()=>{code.value=code.value.replace(/\D/g,'').slice(0,6);confirm.disabled=!!busy||code.value.length!==6||editRights&&state.contextPairPhase==='confirm'&&state.phase!=='connected';});
  code.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();pair();}});
  confirm.addEventListener('click',pair);
- setup.addEventListener('click',()=>{if(!setup.disabled&&!setup.hidden)void request(view.configured?'setup':'personal-setup',{locale:m.locale});});
+ function showSite(){
+  remember(false);expanded=true;render();$('site').focus();
+ }
+ function checkSite(mode){
+  if(!view||view.configured||busy||$('existing').hidden)return;
+  const siteUrl=$('site').value.trim();
+  if(!siteUrl){message=t('Вставьте адрес сайта Mouse.','Enter your Mouse site URL.');render();$('site').focus();return;}
+  void request('personal-setup',{locale:m.locale,mode,siteUrl});
+ }
+ $('verify').addEventListener('click',()=>checkSite('verify'));
+ $('recover').addEventListener('click',()=>checkSite('recover'));
+ $('site').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();checkSite('verify');}});
+ setup.addEventListener('click',()=>{if(!setup.disabled&&!setup.hidden)void request(view.configured?'setup':'personal-setup',{locale:m.locale,mode:'create'});});
  globalThis.MouseLocale?.onChange?.(()=>{if(view){rebuildPicker();render();}});
  function reveal(){
   sync();

@@ -488,7 +488,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
       const ready=()=>safe()&&enabled&&initialized&&!!store&&!active&&!origin&&transport===listen;
       if(guiding||!ready())return {phase:'off'};
       guiding=true;
-      return wizard.guide({electron,win,store,session:browser.session,ready,locale:options.locale,commit:value=>{
+      return wizard.guide({electron,win,store,mode:options.mode,siteUrl:options.siteUrl,session:browser.session,ready,locale:options.locale,commit:value=>{
         personal=value;origin=value.origin;emit(capabilities());
       }}).then(r=>r||{phase:'off'}).finally(()=>{guiding=false;});
     }

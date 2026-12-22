@@ -1095,3 +1095,21 @@ test('148 shows real frame counters and distinguishes permitted tools from an ac
  assert.equal($('permissions').hidden,true);
  assert.equal($('permissions-rows').textContent,'');
 });
+
+test('Windows setup opens a URL field, never saves a TXT on toggle',async()=>{
+ const f=fixture({platform:'win32',version:'6.0.144',configured:false}),$=f.$;
+ await flush();
+ $('switch').checked=true;$('switch').dispatch('change');await flush();
+ assert.equal($('switch').checked,false);
+ assert.equal($('existing').hidden,false);
+ assert.equal($('options').hidden,false);
+ assert.equal(f.calls.some(c=>c.action==='personal-setup'),false);
+ $('site').value='https://example.chatgpt.site/';
+ for(const mode of ['verify','recover']){
+  $(mode).dispatch('click');await flush();
+  assert.equal(f.calls.at(-1).action,'personal-setup');
+  assert.equal(f.calls.at(-1).args.mode,mode);
+  assert.equal(f.calls.at(-1).args.siteUrl,$('site').value);
+ }
+ assert.equal(f.calls.some(c=>c.action==='enable'),false);
+});

@@ -48,3 +48,14 @@ html[data-theme=dark] #ai-preview-pane .pane-address input:focus{color:var(--tex
 @media(forced-colors:active) {
  #ai-address :is(input,button):focus-visible { outline: 2px solid Highlight; outline-offset: -2px; }
 }
+
+/* Windows uses just the provider wrapper's single chevron. */
+:root[data-platform="win32"] #ai-chat-pane .ai-provider #ai-select {
+ appearance:none !important;
+ -webkit-appearance:none !important;
+ background-image:none !important;
+ padding-inline-end:30px !important;
+}
+@container ai-toolbar (max-width:414px) {
+ :root[data-platform="win32"] #ai-chat-pane .ai-provider #ai-select { padding-inline-end:0 !important; }
+}
