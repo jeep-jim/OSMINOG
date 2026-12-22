@@ -1,0 +1,23 @@
+'use strict';
+// Trusted main process only. Explicit click + confirmation, exact repository
+// channel, SHA-256/size verification, strict ZIP allowlist and atomic switch.
+const fs=require('node:fs/promises'),path=require('node:path'),crypto=require('node:crypto');
+const {execFile}=require('node:child_process'),{promisify}=require('node:util');
+const exec=promisify(execFile),rt=require('./mouse-connector-runtime.cjs');
+const REPO='jeep-jim/OSMINOG-Releases',FEED=`https://raw.githubusercontent.com/${REPO}/main/channels/mouse/connector-macos-arm64.json`,LIMIT=128*1024*1024;
+function candidate(m,current){if(!m||m.schema!==1||m.wireVersion!==rt.WIRE||m.platform!=='darwin'||m.arch!=='arm64'||!rt.validVersion(m.version))throw Error('Неверный канал Mouse Connector');const name=`Mouse-Connector-${m.version}-mac-arm64.zip`,url=`https://github.com/${REPO}/releases/download/mouse-connector-v${m.version}-mac-arm64/${name}`;if(m.url!==url||!Number.isSafeInteger(m.size)||m.size<=0||m.size>LIMIT||!/^sha256:[a-f0-9]{64}$/.test(m.digest||''))throw Error('Некорректный пакет Mouse Connector');return rt.newer(m.version,current)?{...m,name}:null;}
+async function updateConnector({dialog,win,fetcher=globalThis.fetch,home,valid=()=>true,run=exec}={}){
+ const previous=await rt.active(home),current=previous?.version||rt.BUNDLED;
+ const response=await fetcher(FEED,{headers:{Accept:'application/json','User-Agent':'Mouse-Connector'},signal:AbortSignal.timeout(15000)});if(!response.ok||!response.body)throw Error('Канал обновлений коннектора недоступен');let length=0,parts=[];for await(const chunk of response.body){length+=chunk.length;if(length>65536)throw Error('Канал слишком большой');parts.push(Buffer.from(chunk));}const c=candidate(JSON.parse(Buffer.concat(parts).toString('utf8')),current);
+ if(!c)return `Mouse Connector ${current} · актуальная версия`;
+ if(!valid())throw Error('Подключение изменилось');const answer=await dialog.showMessageBox(win,{type:'question',message:`Обновить Mouse Connector ${current} → ${c.version}?`,detail:'Новый локальный пакет будет установлен отдельно от браузера. Открытые подключения не изменятся; новая версия используется при следующем запуске клиента.',buttons:['Отмена','Обновить'],cancelId:0,defaultId:0});if(answer.response!==1||!valid())return 'Обновление отменено';
+ const dir=await rt.root(home,true),runtimes=await rt.privateDir(path.join(dir,'runtimes'),true),stage=await fs.mkdtemp(path.join(dir,'.update-')),zip=path.join(stage,'connector.zip');await fs.chmod(stage,0o700);
+ try{const r=await fetcher(c.url,{signal:AbortSignal.timeout(300000)});if(!r.ok||!r.body)throw Error('Не удалось скачать Mouse Connector');const file=await fs.open(zip,'wx',0o600),hash=crypto.createHash('sha256');let size=0;try{for await(const chunk of r.body){if(!valid())throw Error('Обновление отменено');size+=chunk.length;if(size>c.size)throw Error('Размер пакета изменился');hash.update(chunk);await file.writeFile(chunk);}await file.sync();}finally{await file.close();}if(size!==c.size||'sha256:'+hash.digest('hex')!==c.digest)throw Error('Контрольная сумма Mouse Connector не совпадает');
+  const prefix=c.name.slice(0,-4),listing=(await run('/usr/bin/unzip',['-Z1',zip],{timeout:15000,maxBuffer:128000})).stdout.trim().split('\n');const expected=[prefix+'/',...rt.files.map(n=>prefix+'/'+n)];if(listing.length!==expected.length||expected.some(n=>!listing.includes(n)))throw Error('Неожиданное содержимое ZIP');
+  const modes=(await run('/usr/bin/unzip',['-Z','-l',zip],{timeout:15000,maxBuffer:128000})).stdout.split('\n').filter(line=>/^[d\-lcbps][rwxStTs\-]{9}\s/.test(line));if(modes.length!==expected.length||modes.some(line=>line[0]!=='-'&&!(line[0]==='d'&&line.endsWith(prefix+'/'))))throw Error('Недопустимый тип записи ZIP');
+  await run('/usr/bin/ditto',['-x','-k',zip,stage],{timeout:60000,maxBuffer:128000});const extracted=path.join(stage,prefix);const st=await fs.lstat(extracted);if(!st.isDirectory()||st.isSymbolicLink())throw Error('Недопустимый каталог пакета');await fs.chmod(extracted,0o700);await rt.verifyRuntime(extracted);
+  await run('/usr/bin/codesign',['--verify','--strict',path.join(extracted,'node')],{timeout:15000,maxBuffer:128000});const v=(await run(path.join(extracted,'mouse-connector'),['--version'],{timeout:15000,maxBuffer:128000})).stdout.trim();if(v!==`Mouse Connector ${c.version}`)throw Error('Версия пакета не совпадает');
+  if(!valid())throw Error('Обновление отменено');const dest=path.join(runtimes,'v'+c.version);await fs.rename(extracted,dest);await rt.select(dir,c.version);return `Mouse Connector ${c.version} установлен. Перезапустите локальный MCP-клиент.`;
+ }finally{await fs.rm(stage,{recursive:true,force:true});}
+}
+module.exports={candidate,updateConnector,FEED};

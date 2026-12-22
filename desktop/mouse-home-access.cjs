@@ -481,7 +481,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     if(!options||typeof options!=='object'||Array.isArray(options)||JSON.stringify(options).length>8192)throw Error('Invalid request');
     if(active&&!active.access.usable())off();
     if(action==='local-mcp'){
-      localPanel??=require('./mouse-local-panel.cjs').panel({browser,win,dialog:electron.dialog,valid:()=>safe()&&enabled&&initialized});
+      localPanel??=require('./mouse-local-panel.cjs').panel({browser,win,dialog:electron.dialog,clipboard:electron.clipboard,valid:()=>safe()&&enabled&&initialized});
       return localPanel.request(options.operation,options);
     }
     if(action==='hub-state')return hub(options);

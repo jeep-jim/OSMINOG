@@ -1,0 +1,10 @@
+#!/bin/sh
+# No network, no install scripts, no PATH lookup. Bundled Electron or standalone Node.
+set -eu
+here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+if [ -x "$here/node" ]; then
+  exec "$here/node" "$here/mouse-local-launch.cjs" "$@"
+fi
+app="$here/../../MacOS/Mouse Browser"
+if [ ! -x "$app" ]; then printf '%s\n' 'Mouse Connector runtime missing.' >&2; exit 1; fi
+ELECTRON_RUN_AS_NODE=1 exec "$app" "$here/mouse-local-launch.cjs" "$@"

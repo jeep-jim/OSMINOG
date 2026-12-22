@@ -7,8 +7,8 @@ const {listLocalTools}=require('./mouse-local-tool-schema.cjs');
 const {lineReader,send,REQUEST_MAX,REPLY_MAX}=require('./mouse-local-wire.cjs');
 const versions=new Set(['2024-11-05','2025-03-26','2025-06-18','2025-11-25']);
 const toolError=()=>({isError:true,content:[{type:'text',text:'Enable a new local connection in Mouse, then run connect_mouse.'}]});
-function serve({input,output,descriptor,connect=connectLocal}){
- let state='new',closed=false,busy=false,attempted=false,client,activeId;
+function serve({input,output,descriptor,discover=require('./mouse-local-discovery.cjs').discoverDescriptor,connect=connectLocal}){
+ let state='new',closed=false,busy=false,attempted=false,client,activeId,lastDescriptor;
  const respond=(id,result,error)=>{if(!closed&&!send(output,{jsonrpc:'2.0',id,...(error?{error}:{result})},REPLY_MAX))close();};
  const err=(id,code,message)=>respond(id,null,{code,message});
  const validId=id=>typeof id==='string'&&id.length<=256||Number.isSafeInteger(id);
@@ -41,15 +41,19 @@ function serve({input,output,descriptor,connect=connectLocal}){
   busy=true;activeId=id;
   void (async()=>{
    try{
+    if(client?.isClosed?.())client=null;
     if(!client){
-     if(attempted||params.name!=='connect_mouse'){respond(id,toolError());return;}
-     attempted=true;
-     const conn=await connect(descriptor);
+     if(params.name!=='connect_mouse'||descriptor&&attempted){respond(id,toolError());return;}
+     const selected=descriptor||await discover();
+     if(closed)return;
+     if(attempted&&selected===lastDescriptor){respond(id,toolError());return;}
+     attempted=true;lastDescriptor=selected;
+     const conn=await connect(selected);
      if(closed){conn.close();return;}client=conn;
     }
     const result=await client.call(params.name,params.arguments??{});
     respond(id,result);
-   }catch{client?.close();respond(id,toolError());}
+   }catch{client?.close();client=null;respond(id,toolError());}
    finally{busy=false;activeId=undefined;}
   })();
  },close);
@@ -57,7 +61,9 @@ function serve({input,output,descriptor,connect=connectLocal}){
  return Object.freeze({close});
 }
 if(require.main===module){
- if(process.argv.length!==4||process.argv[2]!=='--descriptor')process.exitCode=2;
- else serve({input:process.stdin,output:process.stdout,descriptor:process.argv[3]});
+ if(process.argv.length===3&&process.argv[2]==='--version')process.stdout.write('Mouse Connector 0.1.0\n');
+ else if(process.argv.length===2||process.argv.length===3&&process.argv[2]==='--auto')serve({input:process.stdin,output:process.stdout});
+ else if(process.argv.length===4&&process.argv[2]==='--descriptor')serve({input:process.stdin,output:process.stdout,descriptor:process.argv[3]});
+ else process.exitCode=2;
 }
 module.exports={serve};
