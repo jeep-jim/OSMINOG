@@ -8,7 +8,7 @@ function composerAdapter({visible,blocked,protectedField,telegram}) {
   // Keep the AI hosts aligned with mouse-home-reader's CHATS surface list.
   const known=/^(?:chatgpt\.com|chat\.openai\.com|chat\.deepseek\.com|claude\.ai|gemini\.google\.com|chat\.qwen\.ai|chat\.qwenlm\.ai|copilot\.microsoft\.com|chat\.mistral\.ai|grok\.com|(?:www\.)?perplexity\.ai|(?:alice|alisa)\.yandex\.(?:ru|com)|web\.telegram\.org|web\.whatsapp\.com|(?:www\.|m\.)?(?:vk\.com|vk\.ru|instagram\.com|facebook\.com|messenger\.com)|web\.vk\.me|(?:web\.)?max\.ru|(?:canary\.|ptb\.)?discord\.com|app\.element\.io)$/i.test(location.hostname);
   const fields='textarea,[contenteditable]:not([contenteditable=false i])';
-  const composerBox='form,[data-composer],[data-testid=composer],#chat-input-container,.chat-input-container,.chat-input,.Composer,.composer,[data-testid=conversation-compose-box]';
+  const composerBox='form,[data-testid="composer-container"],#composer-background,[data-composer],[data-testid=composer],#chat-input-container,.chat-input-container,.chat-input,.Composer,.composer,[data-testid=conversation-compose-box]';
   const chipSelector='[data-attachment],[data-file-id],[data-testid=attachment],[data-testid*=attachment-pill],[data-testid*=attachment-preview],[data-testid*=attachment-chip],.ds-file-card,.attachment-preview,.attachment-chip';
   const removeSelector='[data-testid*=remove-file],[data-testid*=remove-attachment],[data-testid*=remove-image],[aria-label^="Remove file" i],[aria-label^="Remove image" i],[aria-label^="Remove attachment" i],[aria-label^="Удалить файл" i],[aria-label^="Удалить изображение" i],[aria-label^="Удалить вложение" i]';
   const buttons='button,[role=button i]';
