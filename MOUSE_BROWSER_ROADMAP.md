@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-21.12 Флэш · macOS · [QR, сканер, входящие, история](docs/desktop/flash-simple.md) 569d71a11c4a79c38407134580fd865fdba85384 · [CI](https://github.com/jeep-jim/OSMINOG/actions/runs/50821468480). QR в обе стороны прошёл проверку в Chromium. Без выпуска. Далее — проверка на устройствах. [Архив](https://github.com/jeep-jim/OSMINOG/blob/569d71a11c4a79c38407134580fd865fdba85384/MOUSE_BROWSER_ROADMAP.md)
+22.12 Флэш · macOS · 750a30ba5277ad468ccaaa771be979dd75c9c3cf · [Chromium и тесты жестов](https://github.com/jeep-jim/OSMINOG/actions/runs/50953532816) прошли. Ссылка, Mouse ID, фото, итог, перетаскивание и Figma. Без выпуска. Далее — проверка на устройствах.
 
 **[Mac91 опубликован](docs/desktop/2026-12-14-mouse91-control.md).** [Инструкция](docs/desktop/2026-12-14-mouse91-guide.md), [точные source/publisher и проверки](docs/desktop/evidence/mouse691-macos-publication.json). Control91 server `49212126274` SUCCESS, verifier сохранён. Native90→91, профиль/vault, fullscreen, графики и guest/revoke PASS; native refresh и рабочие графики ID1 требуют проверки. **Windows90 сохранён:** [source/publisher и 89→90](docs/desktop/2026-12-14-mouse90-window13.md). Другие каналы и старые пакеты сохранять.
 
