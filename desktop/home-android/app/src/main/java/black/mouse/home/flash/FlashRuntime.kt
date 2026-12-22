@@ -293,6 +293,10 @@ internal class FlashRuntime(private val owner: FlashService, val profileKey: Str
                     }
                 }
             }
+            "dismiss-panel" -> {
+                withContext(Dispatchers.Main) { host.get()?.finish() }
+                return JSONObject()
+            }
             "qr-history" -> return synchronized(this) {
                 val prefs = owner.getSharedPreferences("flash-qr-history", Context.MODE_PRIVATE)
                 val old = JSONArray(prefs.getString(profileKey, "[]") ?: "[]")
@@ -301,7 +305,7 @@ internal class FlashRuntime(private val owner: FlashService, val profileKey: Str
                 require(id.matches(Regex("[a-f0-9]{32}")))
                 if (!p.has("remove")) check(proven.containsKey(id))
                 val next = JSONArray()
-                if (!p.has("remove")) next.put(JSONObject().put("deviceId", id).put("name", p.optString("name","Mouse").take(100)))
+                if (!p.has("remove")) next.put(JSONObject().put("deviceId", id).put("name", p.optString("name","Mouse").take(100)).put("avatar", verified[id]?.takeIf { it.optString("publicKey") == proven[id] }?.opt("avatar")))
                 for (i in 0 until old.length()) {
                     val item = old.getJSONObject(i)
                     if (item.optString("deviceId") != id && next.length() < 200) next.put(item)
