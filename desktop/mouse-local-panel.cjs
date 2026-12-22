@@ -6,6 +6,11 @@ const {publishDescriptor}=require('./mouse-local-discovery.cjs');
 function panel({browser,win,dialog,valid,resources=process.resourcesPath,platform=process.platform,publish=publishDescriptor,clipboard,update=require('./mouse-connector-update.cjs').updateConnector,open=openNativeLocalConnection}){
  let current,updating=false;
  const config=()=>({command:path.join(resources,'mouse-mcp','mouse-connector'),args:['--auto']});
+ function snapshot(){
+  if(!current)return {phase:'off'};
+  const state=current.link?.state();
+  return {name:current.name,phase:state?.phase||'waiting',...(typeof state?.control==='boolean'?{control:state.control}:{}),...(state?.scope?{scope:state.scope}:{})};
+ }
  function stop(){
   const previous=current;current=null;
   previous?.abort.abort();void previous?.link?.close().catch(()=>{});
@@ -14,9 +19,9 @@ function panel({browser,win,dialog,valid,resources=process.resourcesPath,platfor
   if(action==='stop'){stop();return {phase:'off'};}
   if(!valid()){stop();return {phase:'off'};}
   if(current?.link?.state().phase==='off')stop();
-  if(action==='copy'&&platform==='darwin'&&resources&&clipboard){clipboard.writeText(JSON.stringify({mcpServers:{mouse:config()}},null,2));return {phase:current?.link?.state().phase||'off',notice:'Настройки MCP скопированы'};}
-  if(action==='update'&&platform==='darwin'){if(updating)return {phase:current?.link?.state().phase||'off',notice:'Обновление уже проверяется'};updating=true;try{const notice=await update({dialog,win,valid});return {phase:current?.link?.state().phase||'off',notice};}catch(e){return {phase:current?.link?.state().phase||'off',error:e.message};}finally{updating=false;}}
-  if(action==='confirm'&&current?.link&&!current.link.confirm(args.code))return {phase:'error',error:'Проверьте код подключения'};
+  if(action==='copy'&&platform==='darwin'&&resources&&clipboard){clipboard.writeText(JSON.stringify({mcpServers:{mouse:config()}},null,2));return {...snapshot(),notice:'Настройки MCP скопированы'};}
+  if(action==='update'&&platform==='darwin'){if(updating)return {...snapshot(),notice:'Обновление уже проверяется'};updating=true;try{const notice=await update({dialog,win,valid});return {...snapshot(),notice};}catch(e){return {...snapshot(),error:e.message};}finally{updating=false;}}
+  if(action==='confirm'&&current?.link&&!current.link.confirm(args.code))return {...snapshot(),error:'Проверьте код подключения'};
   if(action==='start'){
    const name=args.name;
    if(!names.includes(name)||current||!resources)return {phase:'error',error:'Проверьте выбранный клиент и завершите предыдущее подключение'};
@@ -51,7 +56,7 @@ function panel({browser,win,dialog,valid,resources=process.resourcesPath,platfor
     }
    }catch{if(current===item)stop();return {phase:'error',error:'Локальное подключение недоступно'};}
   }
-  return current?{name:current.name,phase:current.link?.state().phase||'waiting'}:{phase:'off'};
+  return snapshot();
  }
  return {request,stop};
 }

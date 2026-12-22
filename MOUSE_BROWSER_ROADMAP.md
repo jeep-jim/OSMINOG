@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-22.12 — [Mac151 Connector](docs/desktop/2026-12-22-mouse151-connector-release.md): штатный выпуск 150→151, отдельный ZIP и кнопка обновления, без REG/API. [Preview CI](https://github.com/jeep-jim/OSMINOG/actions/runs/51059119590) PASS; новый source/публикация pending. Личный ChatGPT сохранить; Blender→Mouse SDK, двустороннее управление/публичный OpenAI pending.
+22.12 — [Mac152 компактное подключение](docs/desktop/2026-12-22-mouse152-connector-ui.md): одна строка, оранжевый pending, зелёный connected; 10 целевых DOM PASS, CSS/native/151→152 CI pending. [Mac151](docs/desktop/2026-12-22-mouse151-connector-release.md) опубликован: source 5237f531da9934d131ce126b83e3ed2989e0c2cc / 51062393029; publisher 51062799235. Connector 0.1.0 неизменен; personal keep; public OpenAI/Blender←Mouse pending. Без REG/API. [Автоочистка#244](https://github.com/jeep-jim/OSMINOG/pull/244) PASS 50965177225, −10 ссылок.
 
 22.12 Флэш · macOS · 4db1f2a4ba265db8cd4be9b9f5b908e21e555f7e · [CI 50972395372](https://github.com/jeep-jim/OSMINOG/actions/runs/50972395372) прошли. Компактная панель, история по устройствам. Отдельная ветка, без изменения версий. Далее — объединение после текущего выпуска и проверка на устройствах.
 
