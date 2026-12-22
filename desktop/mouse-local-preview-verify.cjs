@@ -5,7 +5,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const asar=require('@electron/asar');
 const bundle=process.argv[2];
 if(!bundle)throw Error('Usage: node mouse-local-preview-verify.cjs <app.asar>');
-const files=['mouse-local-channel.cjs','mouse-local-client.cjs','mouse-local-functions.cjs',
+const files=['mouse-local-panel.cjs','mouse-local-channel.cjs','mouse-local-client.cjs','mouse-local-functions.cjs',
  'mouse-local-mcp.cjs','mouse-local-native-grant.cjs','mouse-local-native.cjs',
  'mouse-local-stdio.cjs','mouse-local-tool-schema.cjs','mouse-local-wire.cjs',
  'mouse-main.cjs','mouse-preload.cjs','mouse-home-transport.cjs','mouse-home-mcp.cjs','mouse-home-reader.cjs','mouse/home-access.js','mouse/home-access.css'];

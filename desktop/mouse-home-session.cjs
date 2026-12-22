@@ -373,7 +373,7 @@ function createTalk({browser,source,lease,valid,signal,emit,finish,win,electron,
   }
   return Object.freeze({syncVision,releaseVision:()=>{vision?.stop();vision=null;},latestFrame:id=>vision?.latest(id),livePeer:()=>current?.messenger?current.b.tab.id:null,offer,messengerOffer,confirm,start,startPeer,status,stopConversation,active:()=>!!current});
 }
-module.exports={bounded,createSession,createTalk};
+module.exports={bounded,createSession,createTalk,observeFrames};
 
 // Isolated world. Only a verified, active transcript can feed a conversation.
 // Nothing from the page can change the recipient, duration or task.
@@ -498,7 +498,12 @@ function observeFrames({rows,browser,valid,signal,notify,grab,ocr,background}){
   const stats={frames:0,changed:0,skipped:0,ocr:0,ms:0,rooms:0,errors:0};
   let stopped=false,round=0,recognizing=false;
   const live=()=>!stopped&&!signal.aborted&&valid();
-  const eligible=f=>{try{return live()&&!!f&&f.image.eligible()&&Date.now()-f.at<10000}catch{return false}};
+  const eligible=f=>{try{
+    if(!live()||!f||!f.image.eligible()||Date.now()-f.at>=2500)return false;
+    if(f.active!==(browser.mouseDesktops.bank.active===f.room))return false;
+    const allowed=new Set(rows().filter(r=>r.placed&&r.roomId===f.room).map(r=>r.id));
+    return f.image.ids.length>0&&f.image.ids.every(id=>allowed.has(id));
+  }catch{return false}};
   function latest(id){
     for(const [key,f] of frames){
       if(!eligible(f)){frames.delete(key);continue}
@@ -511,7 +516,7 @@ function observeFrames({rows,browser,valid,signal,notify,grab,ocr,background}){
     running.add(key);
     const start=performance.now();
     try{
-      const image=await get();
+      const at=Date.now(),image=await get();
       if(!live()||!image.eligible())return;
       const digest=require('node:crypto').createHash('sha256').update(image.png).digest('hex');
       stats.frames++;
@@ -521,11 +526,15 @@ function observeFrames({rows,browser,valid,signal,notify,grab,ocr,background}){
         stats.changed++;
         if(ocr&&recognizing){stats.skipped++;frames.delete(key);return}
         recognizing=true;
-        try{words=ocr?await ocr(image.png):[];}finally{recognizing=false}
+        try{words=ocr?await ocr(image.png):[];if(!Array.isArray(words))throw Error();}
+        catch{stats.errors++;words=null;}finally{recognizing=false}
         if(!live()||!image.eligible())return;
       }
-      stats.ocr=words.length;
-      frames.delete(key);frames.set(key,{image,words,room,digest,at:Date.now()});
+      stats.ocr=words?.length||0;
+      const frame={image,words:words||[],room,digest:words?digest:null,at,active:key==='active',ocrFailed:!words};
+      frame.current=()=>eligible(frame);
+      if(!eligible(frame)){frames.delete(key);return}
+      frames.delete(key);frames.set(key,frame);
       let bytes=0;
       for(const [k,v] of [...frames].reverse()){
         bytes+=v.image.png.length+(v.image.preview?.data?.length||0);
@@ -557,7 +566,8 @@ function observeFrames({rows,browser,valid,signal,notify,grab,ocr,background}){
         }
         for(let j=0;j<work.length&&live();j++){
           if(j>0&&performance.now()-started>900){stats.skipped+=work.length-j;break}
-          await work[(round+j)%work.length]();
+          const first=groups.has(active)?1:0;
+          await work[j<first?j:first+(round+j-first)%(work.length-first)]();
         }
         round++;
         if(live()&&(round===1||round%5===0))notify({...stats});

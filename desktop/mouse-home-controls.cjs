@@ -1625,13 +1625,17 @@ function createControls({resolve,approve,extras,roomCapture}) {
       if(extra){
         const valid=()=>{try{return current(row,session)===wc;}catch{return false;}};
         try{
-          if(item.action==='copy'&&!['frame133','vision134','cursor141'].includes(item.target)){
+          if(item.action==='copy'&&!['frame133','vision134','cursor141','ocrText'].includes(item.target)){
             clear();
             if((value.match(/https?:\/\/\S+/ig)||[]).some(link=>!safeURL(link)))reject(DENIED);
           }
           const result=await extras.perform(row,wc,{action:item.action,target:item.target,value,...(item.proposal?{proposal:item.proposal}:{}),
             ...(item.shellProof?{shellProof:item.shellProof}:{}),
             ...(item.target==='capture:editor'?{captureSource:()=>editorCapture(row,wc,session,item.editorPlan)}:{})},valid);
+          if(item.target==='ocrText'){
+            if(!valid()||roomCapture?.authorized(row)!==true||typeof result!=='string')reject(UNAVAILABLE);
+            extras.record();return result;
+          }
           if(item.action==='mac_visual'&&result?.preview){
             current(row,session);
             const eligible=()=>roomCapture?.authorized(row)===true&&result.eligible();

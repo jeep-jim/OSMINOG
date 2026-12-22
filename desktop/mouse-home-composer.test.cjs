@@ -342,3 +342,22 @@ test('94 PNG ownership never follows a detached file picker or a picker replaced
   assert.equal(await changed.page.evaluate(()=>document.querySelector('input[type=file]').files.length),1);
   assert.doesNotMatch(await changed.list(),send);assert.equal(await changed.page.evaluate(()=>window.sends),0);
 });
+
+test('ProseMirror plain paste preserves paragraphs, code and blank lines exactly once',opt,async t=>{
+ const f=await fixture(t);
+ const p=await f.tab('https://chatgpt.com/g/g-project/c/review',chat({host:'chatgpt'}));
+ await p.page.evaluate(()=>{
+  const n=document.querySelector('#prompt-textarea');
+  n.className='ProseMirror';n.innerHTML='<p><br class="ProseMirror-trailingBreak"></p>';
+  n.addEventListener('paste',e=>{
+   e.preventDefault();window.pastes++;
+   n.replaceChildren(...e.clipboardData.getData('text/plain').split('\n').map(v=>{
+    const line=document.createElement('p');line.textContent=v;return line;
+   }));
+  });
+ });
+ const text='Проверь только текст\r\n\r\nconst x = "<b>";\r\n'+'строка '.repeat(200);
+ assert.match(await p.act(input,text),/Содержимое поля проверено/);
+ assert.deepEqual(await p.page.evaluate(()=>[window.pastes,window.sends]),[1,0]);
+ assert.match(await p.list(),send);
+});

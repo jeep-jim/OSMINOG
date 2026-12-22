@@ -1,0 +1,45 @@
+'use strict';
+const path=require('node:path');
+const {openNativeLocalConnection}=require('./mouse-local-native.cjs');
+const names=['ChatGPT','Claude','Gemini','DeepSeek','Qwen','Ollama'];
+function panel({browser,win,dialog,valid,resources=process.resourcesPath,open=openNativeLocalConnection}){
+ let current;
+ function stop(){
+  const previous=current;current=null;
+  previous?.abort.abort();void previous?.link?.close().catch(()=>{});
+ }
+ async function request(action,args){
+  if(action==='stop'){stop();return {phase:'off'};}
+  if(!valid()){stop();return {phase:'off'};}
+  if(current?.link?.state().phase==='off')stop();
+  if(action==='confirm'&&current?.link&&!current.link.confirm(args.code))return {phase:'error',error:'Проверьте код подключения'};
+  if(action==='start'){
+   const name=args.name;
+   if(!names.includes(name)||current||!resources)return {phase:'error',error:'Проверьте выбранный клиент и завершите предыдущее подключение'};
+   const item={name,abort:new AbortController(),room:browser.mouseDesktops.bank.active};
+   current=item;
+   const ownerValid=()=>current===item&&valid()&&browser.mouseDesktops.bank.active===item.room;
+   try{
+    const {response}=await dialog.showMessageBox(win,{type:'question',buttons:['Отмена','Чтение','Чтение и управление'],cancelId:0,defaultId:0,
+      message:name+' · локальный клиент MCP',detail:'Доступ к разрешённым окнам текущей комнаты на 15 минут. Клиент может передать данные выбранной модели. Каждое действие управления требует подтверждения. Название модели задаёте вы, Mouse не проверяет приложение по имени.'});
+    if(!ownerValid()||![1,2].includes(response)){if(current===item)stop();return {phase:'off'};}
+    const link=await open({browser,ownerValid,signal:item.abort.signal,options:{scope:'room',control:response===2,webTools:response===2,minutes:15},
+      approve:async({site,title,action,target,value},signal)=>{
+       if(!ownerValid()||signal?.aborted)return false;
+       const answer=await dialog.showMessageBox(win,{type:'question',buttons:['Отмена','Разрешить'],defaultId:0,cancelId:0,
+         message:name+' · '+action+' · '+site,detail:[title,target,value].filter(Boolean).join('\n')});
+       return ownerValid()&&!signal?.aborted&&answer.response===1;
+      }});
+    if(!ownerValid()){await link.close();return {phase:'off'};}
+    item.link=link;
+    // Only the native dialog sees the path. The one-time token stays on disk.
+    await dialog.showMessageBox(win,{type:'info',message:'Настройка локального клиента MCP · '+name,
+      detail:'Добавьте сервер stdio в совместимый локальный клиент с Node.js. Вызовите connect_mouse и введите код в Mouse. Не отправляйте настройки в чат.\n'+
+       JSON.stringify({command:'node',args:[path.join(resources,'mouse-mcp','mouse-local-stdio.cjs'),'--descriptor',link.descriptorPath]},null,2)});
+   }catch{if(current===item)stop();return {phase:'error',error:'Локальное подключение недоступно'};}
+  }
+  return current?{name:current.name,phase:current.link?.state().phase||'waiting'}:{phase:'off'};
+ }
+ return {request,stop};
+}
+module.exports={panel};
