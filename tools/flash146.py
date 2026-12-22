@@ -106,7 +106,7 @@ with sync_playwright() as pw:
  p.set_default_timeout(7000)
  p.add_init_script('('+fixture+')'+'(0);'+"""
  const base=window.MouseFlashNative.call;
- const contact={accountId:104,deviceId:'a'.repeat(32),name:'Mouse',avatar:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='};
+ const contact={accountId:104,deviceId:'a'.repeat(32),name:'Mouse',deviceName:'TECNO KL4',avatar:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='};
  window.MouseFlashNative.call=async(action,payload)=>{
   if(action==='config')return {...await base(action,payload),account:{accountId:2}};
   if(action==='list-contacts')return [contact];
@@ -117,6 +117,11 @@ with sync_playwright() as pw:
  p.goto(Path('desktop/mouse/flash/index.html').resolve().as_uri())
  p.wait_for_selector('#id-recent-list img.flash-avatar')
  p.wait_for_function("document.querySelector('#id-recent-list img').naturalWidth>0")
+ assert p.inner_text('#id-recent-list small')=='TECNO KL4'
+ assert p.inner_text('#qr-mode')=='QR' and p.inner_text('#by-link')=='Ссылка'
+ assert p.locator('.modes button:visible svg').count()==2
+ assert p.locator('#choose-source').evaluate("e=>getComputedStyle(e).flexDirection==='row' && e.offsetHeight<70")
+ assert p.locator('#id-recent-list .id-remove').evaluate("e=>getComputedStyle(e).backgroundColor==='rgba(0, 0, 0, 0)'")
  p.click('#choose-source')
  p.fill('#id-recipient','104')
  p.click('#id-send')

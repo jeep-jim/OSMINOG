@@ -44,7 +44,9 @@
    const image=/^data:image\/(png|jpeg|webp);base64,/.test(peer.avatar||'');
    const avatar=doc.createElement(image?'img':'span');avatar.className='flash-avatar';
    if(image){avatar.alt='';avatar.src=peer.avatar}else avatar.textContent=Array.from(peer.name||'?')[0].toUpperCase();
-   parent.append(avatar);const text=doc.createElement('span');text.className='id-peer-label';line(text,peer.name,'strong');if(parent.tagName!=='BUTTON')line(text,'Mouse ID '+peer.accountId,'small');parent.append(text);}
+   parent.append(avatar);const text=doc.createElement('span');text.className='id-peer-label';line(text,peer.name,'strong');if(parent.classList.contains('id-recent-peer')){
+    line(text,peer.deviceName||'Mouse ID '+peer.accountId,'small');
+   }else if(parent.tagName!=='BUTTON')line(text,'Mouse ID '+peer.accountId,'small');parent.append(text);}
   function message(text){outgoing.textContent=text;outgoing.hidden=!text;}
   function intent(){return state().hasSource?'send':'receive';}
   async function send(peer){
@@ -71,13 +73,14 @@
    const devices=(result.devices||[]).filter(p=>!Array.isArray(p.capabilities)||p.capabilities.includes('files'));
    if(!devices.length){message('Устройство сейчас недоступно. Проверьте, запущен ли Mouse.');return;}
    const same=devices.find(peer=>peer.deviceId===deviceId);
+   if(deviceId&&!same){message('Это устройство сейчас недоступно.');return;}
    if(same||devices.length===1){await send(same||devices[0]);return;}
    message('Выберите устройство');
    for(const peer of devices){const li=doc.createElement('li'),button=doc.createElement('button');button.type='button';button.className='id-device';peerLabel(button,peer);line(button,peer.deviceName||'Устройство Mouse','small');button.addEventListener('click',()=>run(()=>send(peer)));li.append(button);$('id-devices').append(li);}controls();
   }
   async function refreshRecent(){
    const values=await call('list-contacts');if(stopped)return;recent.replaceChildren();
-   for(const peer of (Array.isArray(values)?values:[]).slice(0,50)){const li=doc.createElement('li'),button=doc.createElement('button'),remove=doc.createElement('button');button.type='button';button.className='id-recent-peer';peerLabel(button,peer);button.addEventListener('click',()=>run(async()=>{$('id-recipient').value=String(peer.accountId);await discover(peer.accountId,peer.deviceId);}));remove.type='button';remove.className='id-remove';remove.textContent='×';remove.setAttribute('aria-label','Удалить из недавних: '+peer.name);remove.addEventListener('click',()=>run(async()=>{await call('remove-contact',{accountId:peer.accountId});await refreshRecent();}));li.append(button,remove);recent.append(li);}
+   for(const peer of (Array.isArray(values)?values:[]).slice(0,50)){const li=doc.createElement('li'),button=doc.createElement('button'),remove=doc.createElement('button');button.type='button';button.className='id-recent-peer';peerLabel(button,peer);button.addEventListener('click',()=>run(async()=>{$('id-recipient').value=String(peer.accountId);await discover(peer.accountId,peer.deviceId);}));remove.type='button';remove.className='id-remove';remove.textContent='×';remove.setAttribute('aria-label','Удалить из недавних: '+peer.name+' '+(peer.deviceName||''));remove.addEventListener('click',()=>run(async()=>{await call('remove-contact',{accountId:peer.accountId,deviceId:peer.deviceId});await refreshRecent();}));li.append(button,remove);recent.append(li);}
    $('id-recent').hidden=recent.children.length===0;controls();
   }
   async function accept(item){

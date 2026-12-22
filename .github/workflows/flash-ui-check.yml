@@ -16,5 +16,6 @@ jobs:
           cp "$RUNNER_TEMP/qr/node_modules/jsqr/dist/jsQR.js" desktop/mouse/flash/reader.js
           python -m pip install playwright
           node tools/flash-bridge.cjs
+          node tools/flash-device-history.cjs
           node tools/flash-pinch.cjs
           python tools/flash146.py
