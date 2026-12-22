@@ -1095,3 +1095,11 @@ test('148 shows real frame counters and distinguishes permitted tools from an ac
  assert.equal($('permissions').hidden,true);
  assert.equal($('permissions-rows').textContent,'');
 });
+
+test('151 standalone connector is visible without ChatGPT and copy/update require a click',async()=>{
+ const f=fixture({version:'6.0.151',url:'https://chat.deepseek.com/chat',configured:true,onCall:(action,args)=>action==='local-mcp'?{phase:'off',notice:args.operation}:undefined});
+ await flush();assert.equal(f.$('head').hidden,true);assert.equal(f.$('local').hidden,false);assert.deepEqual(f.calls,[]);
+ for(const op of ['copy','update']){f.$('local-'+op).dispatch('click');await flush();assert.equal(f.calls.at(-1).action,'local-mcp');assert.equal(f.calls.at(-1).args.operation,op);}
+ f.tab.url=initial;f.ui.sync();await flush();assert.equal(f.$('head').hidden,false);assert.equal(f.$('switch').checked,false);
+ f.model.privateMode=true;f.ui.sync();assert.equal(f.document.querySelector('#home-access').hidden,true);
+});

@@ -315,3 +315,11 @@
  #home-access[data-clearer-access=true] #home-access-toggle{gap:4px}
  #home-access[data-clearer-access=true] #home-access-settings-label{font-size:10px}
 }
+
+/* The local connector has its own visible disclosure, separate from ChatGPT. */
+#home-access-head[hidden],#home-access-local[hidden]{display:none!important}
+#home-access-local{box-sizing:border-box;width:min(100%,520px);max-height:min(250px,40vh);overflow:auto;padding:6px var(--access-inset);flex:0 1 auto;border-block-end:1px solid var(--line)}
+#home-access-local summary{cursor:pointer;font-weight:550;color:var(--text)}
+#home-access-local p{margin:6px 0;color:var(--muted);font-size:11px;line-height:1.4}
+#home-access-local button,#home-access-local select,#home-access-local input{margin:3px 3px 3px 0;max-width:100%;font-size:11px}
+#home-access-local-status{display:block;margin-top:4px;overflow-wrap:anywhere}

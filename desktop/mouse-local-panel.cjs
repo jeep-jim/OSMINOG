@@ -3,8 +3,9 @@ const path=require('node:path');
 const {openNativeLocalConnection}=require('./mouse-local-native.cjs');
 const names=['ChatGPT','Claude','Gemini','DeepSeek','Qwen','Ollama','Blender / Python','Другой локальный клиент'];
 const {publishDescriptor}=require('./mouse-local-discovery.cjs');
-function panel({browser,win,dialog,valid,resources=process.resourcesPath,platform=process.platform,publish=publishDescriptor,open=openNativeLocalConnection}){
- let current;
+function panel({browser,win,dialog,valid,resources=process.resourcesPath,platform=process.platform,publish=publishDescriptor,clipboard,update=require('./mouse-connector-update.cjs').updateConnector,open=openNativeLocalConnection}){
+ let current,updating=false;
+ const config=()=>({command:path.join(resources,'mouse-mcp','mouse-connector'),args:['--auto']});
  function stop(){
   const previous=current;current=null;
   previous?.abort.abort();void previous?.link?.close().catch(()=>{});
@@ -13,6 +14,8 @@ function panel({browser,win,dialog,valid,resources=process.resourcesPath,platfor
   if(action==='stop'){stop();return {phase:'off'};}
   if(!valid()){stop();return {phase:'off'};}
   if(current?.link?.state().phase==='off')stop();
+  if(action==='copy'&&platform==='darwin'&&resources&&clipboard){clipboard.writeText(JSON.stringify({mcpServers:{mouse:config()}},null,2));return {phase:current?.link?.state().phase||'off',notice:'Настройки MCP скопированы'};}
+  if(action==='update'&&platform==='darwin'){if(updating)return {phase:current?.link?.state().phase||'off',notice:'Обновление уже проверяется'};updating=true;try{const notice=await update({dialog,win,valid});return {phase:current?.link?.state().phase||'off',notice};}catch(e){return {phase:current?.link?.state().phase||'off',error:e.message};}finally{updating=false;}}
   if(action==='confirm'&&current?.link&&!current.link.confirm(args.code))return {phase:'error',error:'Проверьте код подключения'};
   if(action==='start'){
    const name=args.name;
@@ -38,11 +41,9 @@ function panel({browser,win,dialog,valid,resources=process.resourcesPath,platfor
     if(platform==='darwin'){
      await publish(link.descriptorPath);
      if(!ownerValid()){await link.close();return {phase:'off'};}
-     const command=path.join(resources,'mouse-mcp','mouse-connector');
-     const config={command,args:['--auto']};
      await dialog.showMessageBox(win,{type:'info',message:'Mouse Connector · '+name,
       detail:name==='Blender / Python'?'Python SDK: '+path.join(resources,'mouse-mcp','mouse_connector.py')+'\nУкажите путь к Mouse Connector в SDK. Вызовите connect_mouse и подтвердите код в Mouse.':
-       'Один раз добавьте эту конфигурацию в совместимый локальный MCP-клиент. Node.js отдельно не нужен. Вызовите connect_mouse и подтвердите код в Mouse. Название клиента не означает, что его веб-версия поддерживает MCP.\n'+JSON.stringify(config,null,2)});
+       'Один раз добавьте эту конфигурацию в совместимый локальный MCP-клиент. Node.js отдельно не нужен. Вызовите connect_mouse и подтвердите код в Mouse. Название клиента не означает, что его веб-версия поддерживает MCP.\n'+JSON.stringify({mcpServers:{mouse:config()}},null,2)});
     }else{
      await dialog.showMessageBox(win,{type:'info',message:'Настройка локального клиента MCP · '+name,
        detail:'Добавьте сервер stdio в совместимый локальный клиент с Node.js. Вызовите connect_mouse и введите код в Mouse. Не отправляйте настройки в чат.\n'+

@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-22.12 — по поручению владельца Mouse Connector Mac-first: отдельный SDK и встроенный запуск, стабильная локальная конфигурация без ключа/сервера. База опубликованной Mac150 `5a3f010a1e5224cb4eace71325959781dba8fed5`; [план и проверки](docs/desktop/2026-12-22-universal-connector-mac.md). Отдельная preview-ветка, не изменять release/REG/личный ChatGPT. Blender Python → Mouse; двустороннее управление, официальный OpenAI и лендинг после приёмки.
+22.12 — [Mac151 Connector](docs/desktop/2026-12-22-mouse151-connector-release.md): штатный выпуск 150→151, отдельный ZIP и кнопка обновления, без REG/API. [Preview CI](https://github.com/jeep-jim/OSMINOG/actions/runs/51059119590) PASS; новый source/публикация pending. Личный ChatGPT сохранить; Blender→Mouse SDK, двустороннее управление/публичный OpenAI pending.
 
 22.12 Флэш · macOS · 4db1f2a4ba265db8cd4be9b9f5b908e21e555f7e · [CI 50972395372](https://github.com/jeep-jim/OSMINOG/actions/runs/50972395372) прошли. Компактная панель, история по устройствам. Отдельная ветка, без изменения версий. Далее — объединение после текущего выпуска и проверка на устройствах.
 

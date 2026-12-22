@@ -18,9 +18,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
    </button>
   </div>
-  <div id="home-access-hub" hidden>
-   <p id="home-access-error" role="alert" hidden></p>
-   <details id="home-access-local" hidden>
+  <details id="home-access-local" hidden>
     <summary>Mouse Connector · локальные приложения</summary>
     <p>Для совместимых MCP-клиентов и Python-приложений. Подключайте локально, без сервера Mouse. Доступ на 15 минут к текущей комнате. Каждое действие управления подтверждается.</p>
     <select id="home-access-model" aria-label="Локальный клиент"><option>ChatGPT</option><option>Claude</option><option>Gemini</option><option>DeepSeek</option><option>Qwen</option><option>Ollama</option><option>Blender / Python</option><option>Другой локальный клиент</option></select>
@@ -28,8 +26,12 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
     <input id="home-access-local-code" aria-label="Код MCP" maxlength="6" inputmode="numeric" autocomplete="off" placeholder="Код MCP">
     <button type="button" id="home-access-local-confirm">Подтвердить</button>
     <button type="button" id="home-access-local-stop">Отключить MCP</button>
-    <output id="home-access-local-status"></output>
+    <button type="button" id="home-access-local-copy">Скопировать настройки MCP</button>
+    <button type="button" id="home-access-local-update">Обновить коннектор</button>
+    <output id="home-access-local-status" aria-live="polite"></output>
    </details>
+  <div id="home-access-hub" hidden>
+   <p id="home-access-error" role="alert" hidden></p>
    <p id="home-access-hub-current"></p>
    <p id="home-access-hub-guide"></p>
    <details id="home-access-log134" hidden><summary>Журнал автодиалога</summary><pre id="home-access-events134" style="white-space:pre-wrap;overflow:auto;max-height:180px;font:12px/1.5 system-ui"></pre></details>
@@ -117,19 +119,19 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   let sequence=0,timer;
   async function local(operation){
    const id=++sequence;
-   clearTimeout(timer);
+   globalThis.clearTimeout?.(timer);
    const args={operation,name:$('model').value};
    if(operation==='confirm'){args.code=code.value;code.value='';}
    try{
     const result=await N.homeAccess('local-mcp',args);
     if(sequence!==id)return;
     const labels={connected:'подключён',reading:'выполняет команду',confirm:'введите код',waiting:'ожидание клиента',off:'отключён'};
-    status.textContent=result.error||[result.name,labels[result.phase]].filter(Boolean).join(' · ');
-    if(box.open&&view&&result.phase!=='off')timer=setTimeout(()=>local('status'),2000);
+    status.textContent=result.error||result.notice||[result.name,labels[result.phase]].filter(Boolean).join(' · ');
+    if(box.open&&view&&result.phase!=='off')timer=globalThis.setTimeout?.(()=>local('status'),2000);
    }catch{status.textContent='Подключение недоступно';}
   }
-  for(const op of ['start','confirm','stop'])$('local-'+op).addEventListener('click',()=>local(op));
-  box.addEventListener('toggle',()=>{if(box.open)void local('status');else{code.value='';clearTimeout(timer);}});
+  for(const op of ['start','confirm','stop','copy','update'])$('local-'+op).addEventListener('click',()=>local(op));
+  box.addEventListener('toggle',()=>{if(box.open)void local('status');else{code.value='';globalThis.clearTimeout?.(timer);}});
  }
  function current(){
   if(m.homeAccessEnabled===false||m.privateMode||!m.desktopId||!m.aiOpen)return null;
@@ -138,7 +140,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   if(!tab)return m.aiId?null:{desk:m.desktopId,key:base+'|start',aiId:'',web:true,chat:false,configured};
   if(tab.lane!=='side'||tab.previewOf||tab.id!==m.aiId||tab.privateMode||tab.internal)return null;
   let url;try{url=new URL(tab.url);}catch{return null;}
-  if(url.origin!=='https://chatgpt.com'||url.username||url.password)return null;
+  if(url.origin!=='https://chatgpt.com'||url.username||url.password)return Number(currentPatch?.[1])>=151?{desk:m.desktopId,key:[base,tab.id,'local'].join('|'),aiId:tab.id,localOnly:true}:null;
   const chat=/^\/(?:g\/[^/]+\/)?c\/[\w-]+\/?$/.test(url.pathname);
   const start=/^\/(?:g\/[^/]+\/?)?$/.test(url.pathname);
   if(!chat&&!start)return null;
@@ -414,6 +416,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  }
  function render(){
   if(!view)return;
+  if(view.localOnly){$('head').hidden=true;$('hub').hidden=true;options.hidden=true;panel.dataset.phase='off';panel.dataset.start='false';layout();return;}
   const additionalPair=editRights&&state.contextPairPhase==='confirm';
   const enabling=busy==='enable',live=started()||enabling,open=granted(),pairing=state.phase==='confirm'||additionalPair,startPage=!view.aiId;
   $('head').hidden=false;switcher.hidden=false;
@@ -721,6 +724,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  function reveal(){
   sync();
   if(!view||panel.hidden)return false;
+  if(view.localOnly){$('local').open=true;$('local').querySelector('summary')?.focus();layout();return true;}
   expanded=true;
   render();options.scrollTop=0;if(clearerAccess)$('hub').scrollTop=0;
   toggle.focus?.({preventScroll:true});void refreshHub();
