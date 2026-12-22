@@ -51,7 +51,7 @@ with isolated_profile() as root:
                             welcome.locator('[data-ob="dismiss"]').click(timeout=15000,no_wait_after=True)
                             print('Clean onboarding completed')
                             break
-                        if log.exists() and 'MOUSE_READY 6.0.148' in log.read_text(errors='replace'): break
+                        if log.exists() and 'MOUSE_READY 6.0.149' in log.read_text(errors='replace'): break
                         time.sleep(1)
                     else: raise RuntimeError('No welcome page in isolated Mouse fixture '+str([p.url.split('/')[-1] for p in pages])+' '+(log.read_text(errors='replace')[-900:] if log.exists() else 'no log'))
             for _ in range(120):
@@ -59,7 +59,7 @@ with isolated_profile() as root:
                 data=log.read_text(errors='replace') if log.exists() else ''
                 if any(x in data for x in ('STARTUP_FAILED','PRELOAD_ERROR','Uncaught Exception')):
                     raise RuntimeError('Startup error: '+data[-1600:])
-                if 'MOUSE_READY 6.0.148' in data:
+                if 'MOUSE_READY 6.0.149' in data:
                     time.sleep(4)
                     if p.poll()!=None: raise RuntimeError('Mouse exited')
                     if attempt:
@@ -140,6 +140,92 @@ with isolated_profile() as root:
                             time.sleep(.6)
                             if page.evaluate("snapshot97()")!=before: raise RuntimeError('Classic state changed')
                             print('MOUSE99_CLASSIC_MINIMIZE_RESTORE_PASS')
+                            from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
+                            import threading
+                            class Editor(BaseHTTPRequestHandler):
+                                def do_GET(self):
+                                    self.send_response(200)
+                                    self.send_header('Content-Type','text/html; charset=utf-8')
+                                    self.end_headers()
+                                    if self.path.endswith('?grid'):
+                                        self.wfile.write(b'<body><style>.ProseMirror{white-space:pre-wrap;min-height:65px}p{min-height:25px}</style><script>'+(Path(os.environ['RUNNER_TEMP'])/'editor128'/'fixture.js').read_bytes()+b'</script></body>')
+                                        return
+                                    self.wfile.write(b'<div contenteditable="true" role="textbox" style="min-height:65px"><p><br></p></div>')
+                            with ThreadingHTTPServer(('127.0.0.1',0),Editor) as server:
+                                threading.Thread(target=server.serve_forever,daemon=True).start()
+                                url='http://127.0.0.1:%d/editor'%server.server_port
+                                page.evaluate("u=>{window.events125=[];MouseNative.onInputSuggestion(v=>events125.push(v?.replacement||null));return MouseTest.openPage(u).then(t=>MouseTest.showClassic(t.id))}",url)
+                                for _ in range(60):
+                                    guest=next((q for c in browser.contexts for q in c.pages if q.url==url),None)
+                                    if guest: break
+                                    page.wait_for_timeout(150)
+                                assert guest,'Guest not found'
+                                guest.wait_for_timeout(950)
+                                guest.locator('p').first.click(timeout=5000)
+                                guest.keyboard.type('ghbdtn vbh ',delay=120)
+                                guest.wait_for_timeout(400)
+                                print("Editor state",guest.evaluate("({html:document.body.innerHTML,focused:document.hasFocus(),width:innerWidth,height:innerHeight})"))
+                                guest.evaluate("""()=>{const p=document.querySelector('p');p.replaceWith(p.cloneNode(true));const t=document.querySelector('p').firstChild;getSelection().collapse(t,t.length)}""")
+                                guest.wait_for_timeout(2000)
+                                print('Correction events',page.evaluate('events125'))
+                                def apply_inline(editor_page,delay=100):
+                                    popup=editor_page.locator('aside[data-mouse-layout-preview]')
+                                    popup.wait_for(state='visible',timeout=5000)
+                                    bounds=popup.bounding_box()
+                                    assert editor_page.evaluate("document.hasFocus() && document.activeElement.isContentEditable")
+                                    editor_page.mouse.click(bounds['x']+bounds['width']-42,bounds['y']+bounds['height']-20,delay=delay)
+                                    popup.wait_for(state='detached',timeout=5000)
+                                assert page.evaluate('!!events125.at(-1)'),'No persistent correction'
+                                guest.evaluate("window.stableOffer=document.querySelector('[data-mouse-layout-preview]')")
+                                for _ in range(10):
+                                    guest.wait_for_timeout(150)
+                                    assert guest.evaluate("stableOffer && stableOffer.isConnected && stableOffer===document.querySelector('[data-mouse-layout-preview]')"), 'Correction popup flashed/recreated'
+                                assert guest.evaluate("document.hasFocus()"), 'Suggestion stole editor focus'
+                                apply_inline(guest,180)
+                                guest.wait_for_timeout(600)
+                                assert ' '.join(guest.locator('div').first.inner_text().lower().split())=='привет мир'
+                                assert guest.evaluate("document.querySelector('div').textContent.replaceAll(String.fromCharCode(160),' ')==='привет мир '")
+                                print('PACKAGED_CORRECTION_PASS')
+                                page.locator('#return-to-grid').click(timeout=5000)
+                                wait_state("!MouseTest.model.classicTabId")
+                                page.wait_for_timeout(600)
+                                gridurl=url+'?grid'
+                                page.evaluate("u=>{const m=MouseTest.model;const pane=Object.keys(m.slots).find(k=>k!=='p0'&&!Object.hasOwn(m.pinnedPanes,k));if(!pane)throw Error('Missing grid slot');return MouseTest.openPage(u,pane)}",gridurl)
+                                for _ in range(70):
+                                    grid=next((q for c in browser.contexts for q in c.pages if q.url==gridurl),None)
+                                    if grid: break
+                                    page.wait_for_timeout(150)
+                                assert grid and not page.evaluate('!!MouseTest.model.classicTabId')
+                                grid.wait_for_timeout(1100)
+                                grid.locator('p').first.click(timeout=5000)
+                                grid.keyboard.type('ghbdtn',delay=100)
+                                grid.wait_for_timeout(1600)
+                                assert page.evaluate("events125.at(-1)==='привет'")
+                                apply_inline(grid)
+                                grid.wait_for_timeout(900)
+                                assert grid.evaluate("editor.state.doc.textContent==='привет' && document.querySelector('#prompt-textarea').textContent==='привет' && inputLog.at(-1)[1]")
+                                print("WIN149_SINGLE_WORD_PASS")
+                                grid.locator('p').first.click(timeout=5000)
+                                grid.keyboard.press('Control+a')
+                                grid.keyboard.press('Backspace')
+                                grid.wait_for_timeout(350)
+                                grid.keyboard.type('ghbdtn vbh',delay=110)
+                                grid.wait_for_timeout(1500)
+                                assert page.evaluate("events125.at(-1)==='привет мир'")
+                                apply_inline(grid)
+                                grid.wait_for_timeout(900)
+                                assert grid.evaluate("editor.state.doc.textContent==='привет мир' && document.querySelector('#prompt-textarea').textContent==='привет мир'")
+                                print("WIN149_EXACT_PHRASE_PASS")
+                                grid.locator('p').first.click(timeout=5000)
+                                grid.keyboard.press('Control+a')
+                                grid.keyboard.press('Backspace')
+                                grid.wait_for_timeout(350)
+                                grid.keyboard.type('ghbdtn vbh - yt vtyztn rjnjhsq hfp ',delay=110)
+                                grid.wait_for_timeout(1600)
+                                apply_inline(grid,delay=180)
+                                grid.wait_for_timeout(700)
+                                assert grid.evaluate("editor.state.doc.textContent.replaceAll(String.fromCharCode(160),' ')==='привет мир - не меняет который раз ' && inputLog.at(-1)[1]")
+                                print('WIN149_LONG_FIRST_CLICK_PASS')
                             with page.context.expect_page(timeout=15000) as opened:
                                 page.evaluate("MouseNative.recordScreen()")
                             rec=opened.value

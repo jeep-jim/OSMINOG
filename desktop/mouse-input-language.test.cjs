@@ -189,3 +189,31 @@ test('Mac forwards a bubble wheel only into the exact current visible page witho
  await assert.rejects(f.command('scroll',{token,x:450,y:350,deltaX:0,deltaY:Infinity}),/Invalid/);f.page.visible=false;assert.equal((await f.command('scroll',{token,x:450,y:350,deltaX:0,deltaY:60})).ok,false);assert.equal(posted.length,1);f.service.dispose();
  const zoomed=fixture({platform:'darwin'}),events=[];zoomed.wc.getZoomFactor=()=>2;zoomed.wc.sendInputEvent=value=>events.push(value);zoomed.proposal({...value(),anchor:{...rawAnchor(),viewportWidth:200,viewportHeight:150,y:60,width:100}});assert.equal((await zoomed.command('scroll',{token,x:750,y:350,deltaX:0,deltaY:60})).ok,true);assert.deepEqual(events,[{type:'mouseWheel',x:350,y:250,deltaX:-0,deltaY:-60}]);zoomed.service.dispose();
 });
+
+test('Windows inline suggestion presents in the existing page without focusing a sibling and applies once',async()=>{
+ const f=fixture({platform:'win32'});
+ f.proposal({...value(),anchor:rawAnchor(),inline:true,editorActive:true});
+ assert.equal(await f.command('present-correction',{token,en:false}),true);
+ assert.deepEqual(f.calls.at(-1).data,{action:'present',token,en:false});
+ assert.equal(f.calls.some(x=>x.kind==='focus'),false);
+ f.ipc.emit('mouse:layout-inline-choice',{...f.event,senderFrame:{}},token,true,true);
+ f.ipc.emit('mouse:layout-inline-choice',f.event,token,true,false);
+ assert.equal(f.calls.filter(x=>x.data?.action==='accept').length,0);
+ f.ipc.emit('mouse:layout-inline-choice',f.event,token,true,true);
+ const command=f.calls.find(x=>x.data?.action==='accept').data;
+ f.ipc.emit('mouse:layout-inline-choice',f.event,token,true,true);
+ assert.equal(f.calls.filter(x=>x.data?.action==='accept').length,1);
+ f.ipc.emit(I.RESULT,f.event,{...command,result:{ok:true,from:'en',to:'ru',undoPreserved:true}});
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(f.messages.at(-1).data.nativeResult.ok,true);
+ assert.equal(f.calls.some(x=>x.kind==='focus'),false);
+ f.service.dispose();
+});
+test('Windows inline correction is invalidated when the room changes',async()=>{
+ const f=fixture({platform:'win32'});
+ f.proposal({...value(),anchor:rawAnchor(),inline:true,editorActive:true});
+ f.browser.mouseDesktops.bank.active='elsewhere';f.service.refresh();
+ f.ipc.emit('mouse:layout-inline-choice',f.event,token,true,true);
+ assert.equal(f.calls.some(x=>x.data?.action==='accept'),false);
+ assert.equal(f.messages.filter(x=>x.channel===I.SUGGESTION).at(-1).data,null);f.service.dispose();
+});
