@@ -1,12 +1,12 @@
 name: Native clipboard
 on:
   push:
-    branches: [mouse/desktop148-mac]
+    branches: [mouse/desktop148-mac15]
 permissions:
   contents: read
 jobs:
   native:
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 12
     defaults:
       run:
