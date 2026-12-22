@@ -1,0 +1,31 @@
+name: Inspect Flash compact layout with synthetic contacts
+on:
+  push:
+    branches: [mouse/inspect-compact-flash]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: |
+          python -m pip install playwright
+          python - <<'PY'
+          import base64
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          mock=Path('tools/home61-flash-layout.test.cjs').read_text().split('function nativeFixture')[1].split('async function observeLayout')[0]
+          mock='(function nativeFixture'+mock.strip()+')'
+          with sync_playwright() as pw:
+            b=pw.chromium.launch(channel='chrome')
+            for theme,width in [('light',360),('dark',390)]:
+              page=b.new_page(viewport={'width':width,'height':650})
+              page.add_init_script(mock.replace('Собеседник с длинным именем','Stas')+'({theme:"'+theme+'"})')
+              page.goto(Path('desktop/home-android/app/src/main/assets/flash/index.html').resolve().as_uri())
+              page.wait_for_selector('#id-recent-list small',timeout=5000)
+              data=base64.b64encode(page.screenshot()).decode()
+              for i in range(0,len(data),2000):print('PREVIEW',theme,data[i:i+2000])
+            b.close()
+          PY
