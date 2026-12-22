@@ -39,6 +39,8 @@
    id=paneTabId(pane.dataset.pane);
   }
   const item=tab(id);if(!item||item.documentId||item.lane==='side'||id===m.aiId)return;
+  // Magnification belongs to the Figma canvas in either view.
+  try{if(/(^|\.)figma\.com\.?$/i.test(new URL(item.url).hostname))return;}catch{}
   if(m.classicTabId?(id!==m.classicTabId||delta>=0):(!Object.values(m.slots).includes(id)||delta<=0))return;
   pinchPending=true;
   safe(async()=>{try{if(m.classicTabId)await returnClassicWithPreview();else await showClassic(id);}finally{pinchPending=false;}});
