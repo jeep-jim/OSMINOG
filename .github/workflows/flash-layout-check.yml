@@ -1,7 +1,7 @@
 name: Android Flash layout
 on:
   push:
-    branches: [mouse/flash-simple-send-android]
+    branches: [mouse/flash-simple-send-android, mouse/flash-simple-compact-android]
 permissions:
   contents: read
   actions: read

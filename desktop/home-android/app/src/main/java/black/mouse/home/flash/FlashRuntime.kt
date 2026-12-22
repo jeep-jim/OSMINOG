@@ -253,7 +253,9 @@ internal class FlashRuntime(private val owner: FlashService, val profileKey: Str
             "account-verify" -> {
                 if (p.isNull("certificate")) return null
                 val peer = accounts.verifyPeer(p.getJSONObject("certificate"), p.getJSONObject("identity"))
-                verified[peer.getString("deviceId")] = JSONObject(peer.toString()).put("publicKey", p.getJSONObject("identity").getString("publicKey"))
+                verified[peer.getString("deviceId")] = JSONObject(peer.toString())
+                    .put("deviceName", p.getJSONObject("identity").optString("name").trim().take(100))
+                    .put("publicKey", p.getJSONObject("identity").getString("publicKey"))
                 return peer
             }
             "account-devices" -> return accounts.lookup(p.getLong("accountId"))
@@ -283,7 +285,7 @@ internal class FlashRuntime(private val owner: FlashService, val profileKey: Str
             "account-presence" -> return accounts.presence()
             "account-incoming" -> return accounts.incoming()
             "list-contacts" -> return accounts.contacts()
-            "remove-contact" -> return accounts.removeContact(p.getLong("accountId"))
+            "remove-contact" -> return accounts.removeContact(p.getLong("accountId"), p.optString("deviceId").ifBlank { null })
             "signal" -> {
                 val opening = p.getString("operation") in setOf("create", "join")
                 if (opening) { check(!hasActiveSession); proven.clear(); provenTranscripts.clear(); verified.clear(); currentPeer = null; activeRoomId = null; requestBinding = null }
@@ -305,7 +307,12 @@ internal class FlashRuntime(private val owner: FlashService, val profileKey: Str
                 require(id.matches(Regex("[a-f0-9]{32}")))
                 if (!p.has("remove")) check(proven.containsKey(id))
                 val next = JSONArray()
-                if (!p.has("remove")) next.put(JSONObject().put("deviceId", id).put("name", p.optString("name","Mouse").take(100)).put("avatar", verified[id]?.takeIf { it.optString("publicKey") == proven[id] }?.opt("avatar")))
+                if (!p.has("remove")) {
+                    val profile = verified[id]?.takeIf { it.optString("publicKey") == proven[id] }
+                    val deviceName = p.optString("name","Mouse").take(100)
+                    next.put(JSONObject().put("deviceId", id).put("deviceName", deviceName)
+                        .put("name", profile?.optString("name") ?: deviceName).put("avatar", profile?.opt("avatar")))
+                }
                 for (i in 0 until old.length()) {
                     val item = old.getJSONObject(i)
                     if (item.optString("deviceId") != id && next.length() < 200) next.put(item)

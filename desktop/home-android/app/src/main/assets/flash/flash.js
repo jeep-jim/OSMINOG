@@ -102,7 +102,7 @@
     $('by-link').disabled=startingBlocked||!available;
     if(running||source)$('redeem').hidden=true;
     $('by-link').hidden=!!source;
-    $('qr-mode').textContent=source?'QR для отправки':'QR для получения';
+    $('qr-mode').setAttribute('aria-label',source?'QR для отправки':'QR для получения');
     $('sharing').hidden=!(invitation||source&&!running&&!pending);
     $('share-link').disabled=busy||!available;
     if(!invitation)$('link-hint').textContent='Отправьте ссылку получателю. На другом ПК откройте Флэш → «Ввести ссылку».';
@@ -600,7 +600,12 @@
         avatar.className='flash-avatar';if(image){avatar.alt='';avatar.src=peer.avatar}else avatar.textContent=Array.from(peer.name||'?')[0].toUpperCase();
         remove.textContent='×';remove.setAttribute('aria-label','Удалить '+peer.name);
         remove.onclick=()=>awaitHistory({remove:peer.deviceId});
-        row.append(avatar,document.createTextNode(peer.name),remove);list.append(row);
+        const caption=document.createElement('span');
+        caption.className='id-peer-label';caption.textContent=peer.name;
+        if(peer.deviceName&&peer.deviceName!==peer.name){
+          const device=document.createElement('small');device.textContent=peer.deviceName;caption.append(device);
+        }
+        row.append(avatar,caption,remove);list.append(row);
       }
       area.hidden=!list.children.length;
     }catch{}

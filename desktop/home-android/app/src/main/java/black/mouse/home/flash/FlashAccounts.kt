@@ -135,11 +135,28 @@ internal class FlashAccounts(private val context: Context, private val repo: Hom
     }
     private fun contactPrefs() = context.getSharedPreferences("flash-contacts-" + (repo.state.value.accountId ?: "guest"), Context.MODE_PRIVATE)
     fun contacts(): JSONArray = try { JSONArray(contactPrefs().getString("contacts", "[]")) } catch (_: Exception) { JSONArray() }
-    fun removeContact(id: Long): JSONObject { val old = contacts(); val next = JSONArray(); for (i in 0 until old.length()) if (old.getJSONObject(i).optLong("accountId") != id) next.put(old.getJSONObject(i)); check(contactPrefs().edit().putString("contacts", next.toString()).commit()); return JSONObject().put("ok", true) }
+    @Synchronized
+    fun removeContact(id: Long, deviceId: String? = null): JSONObject {
+        val old = contacts()
+        val next = JSONArray()
+        for (i in 0 until old.length()) {
+            val row = old.getJSONObject(i)
+            if (row.optLong("accountId") != id || (deviceId != null && row.optString("deviceId") != deviceId)) next.put(row)
+        }
+        check(contactPrefs().edit().putString("contacts", next.toString()).commit())
+        return JSONObject().put("ok", true)
+    }
+    @Synchronized
     fun remember(peer: JSONObject) {
         if (repo.state.value.accountId == null) return
-        val old = contacts(); val next = JSONArray().put(peer)
-        for (i in 0 until old.length()) if (old.getJSONObject(i).optLong("accountId") != peer.getLong("accountId") && next.length() < 100) next.put(old.getJSONObject(i))
+        val old = contacts()
+        val next = JSONArray().put(peer)
+        for (i in 0 until old.length()) {
+            if (next.length() >= 100) break
+            val row = old.getJSONObject(i)
+            if (row.optLong("accountId") != peer.getLong("accountId") ||
+                row.optString("deviceId") != peer.getString("deviceId")) next.put(row)
+        }
         check(contactPrefs().edit().putString("contacts", next.toString()).commit())
     }
     private fun invitationHash(value: JSONObject): String = HomeCrypto.hash("MouseFlashAccountInvite:v1:" + HomeCrypto.ordered("v" to 1, "invite" to value.getString("invite"), "fromCertificate" to value.getJSONObject("fromCertificate"), "toDeviceId" to value.getString("toDeviceId"), "issuedAt" to value.getLong("issuedAt"), "expiresAt" to value.getLong("expiresAt")))

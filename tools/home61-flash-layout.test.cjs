@@ -10,7 +10,7 @@ const sha=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
 function nativeFixture(options){
   const history={send:[{transferId:'1'.repeat(32),fileCount:2,totalBytes:1200}],receive:[{transferId:'2'.repeat(32),fileCount:3,totalBytes:2400,folderName:'Папка для продолжения передачи'}]};
   let completed=[{transferId:'3'.repeat(32),fileCount:1,totalBytes:3145728,folderName:'Полученные-фотографии-и-документы-с-длинным-названием-без-пробелов'}];
-  const contacts=[{accountId:42,deviceId:'4'.repeat(32),name:'Собеседник с длинным именем',avatar:null}],calls=[];
+  const contacts=[{accountId:42,deviceId:'4'.repeat(32),name:'Собеседник с длинным именем',deviceName:'TECNO KL4',avatar:null}],calls=[];
   globalThis.FlashLayoutFixture={calls,options};
   globalThis.RTCPeerConnection=class {constructor(){throw Error('RTC is unavailable in this offline layout fixture');}};
   globalThis.MouseFlashBridge={post(raw){
@@ -67,6 +67,17 @@ async function observeLayout(){
     }
     if($('camera') && !$('receive-mode').offsetWidth){
       const pick=$('choose-source'),scan=$('camera'),qr=$('qr-mode');
+      check(getComputedStyle(pick).flexDirection==='row','picker-direction');
+      check($('id-recent-list').querySelector('small')?.textContent==='TECNO KL4','device-name');
+      for(const id of ['send-panel','id-connection','resumable-panel']){
+        check(getComputedStyle($(id)).backgroundColor==='rgba(0, 0, 0, 0)','card-fill:'+id);
+      }
+      for(const selector of ['.id-recent-peer','.id-remove','.resume-entry','.more']){
+        check(getComputedStyle(document.querySelector(selector)).backgroundColor==='rgba(0, 0, 0, 0)','button-fill:'+selector);
+      }
+      for(const [action,label] of [[qr,'QR'],[$('by-link'),'Ссылка'],[scan,'Сканер']]){
+        check(action.textContent===label&&!!action.querySelector('svg'),'icon:'+label);
+      }
       check(getComputedStyle(pick).borderStyle==='dashed','missing-dashed-picker');
       check(!$('id-recipient').offsetWidth&&!$('send-mode').offsetWidth,'legacy-form-visible');
       for(const button of [pick,scan,qr,$('by-link')]){
