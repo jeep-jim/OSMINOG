@@ -121,7 +121,10 @@ globalThis.createMouseBrowsing=({N,openPage,selected,show,restore,status,locale,
     if(!fileRow){const remove=button('×',async()=>{await library('remove',{kind:rowKind,id:item.id});selection.delete(item.id);excluded.delete(item.id);await render()},'library-remove');remove.title=tr('Удалить запись','Remove entry');remove.setAttribute('aria-label',remove.title+': '+title);actions.append(remove);}
     checkbox=record?.checkbox||make('input','library-check');checkbox.type='checkbox';checkbox.dataset.id=item.id;checkbox.setAttribute('aria-label',tr('Выделить: ','Select: ')+title);checkbox.onchange=()=>{if(allSelected){if(checkbox.checked)excluded.delete(item.id);else excluded.add(item.id)}else if(checkbox.checked)selection.add(item.id);else selection.delete(item.id);controls()};
    }
-   if(fileRow)fileControls(row,label,rowKind,item);
+   if(fileRow){
+    fileControls(row,label,rowKind,item);
+    if(receivedFlash){visual.draggable=true;visual.ondragstart=label.ondragstart;}
+   }
    reconcile(row,[...(fileSize?[fileSize]:[]),...(checkbox?[checkbox]:[]),...(!contentOnly||visual.hidden?[visual]:[]),body,...(actions.children.length?[actions]:[])]);if(rowKind==='downloads')downloadProgress(row,item);record=Object.assign(record||{row,img},{item,shape,checkbox});rowRecords.set(item.id,record);nodes.push(row);if(item.url||['downloads','captures'].includes(rowKind))icons.push(record);
   }
   for(const key of dayRecords.keys())if(!days.has(key))dayRecords.delete(key);reconcile(list,nodes);list.scrollTop=scrollTop;if(anchor?.isConnected)list.scrollTop+=anchor.getBoundingClientRect().top-anchorTop;for(const record of icons)setIcon(record,rowKind);

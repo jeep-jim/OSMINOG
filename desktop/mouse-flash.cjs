@@ -218,6 +218,12 @@ class FlashService {
     } finally { context.pending--; }
   }
   async dispatch(context, action, payload) {
+    if(action==='dismiss-panel'){
+      const win=context.window;
+      if(win.parentWindow){if(win.visible)win.parentWindow.webContents.send('mouse:sidebar-dismiss','flash');}
+      else win.close();
+      return {};
+    }
     if(action==='qr-arrival'){
       need(context.provenPeers.has(payload.deviceId),'Unverified device');
       const parent=context.window.parentWindow;
@@ -246,7 +252,11 @@ class FlashService {
         if(!id)return peers;
         need(/^[a-f0-9]{32}$/.test(id)&&(payload.remove||context.provenPeers.has(id)),'Invalid device');
         peers=peers.filter(peer=>peer.deviceId!==id);
-        if(!payload.remove)peers.unshift({deviceId:id,name:String(payload.name||'Mouse').slice(0,100)});
+        if(!payload.remove){
+          const profile=context.verifiedPeers?.get(id);
+          const avatar=profile&&profile.publicKey===context.provenPeers.get(id)?profile.avatar:null;
+          peers.unshift({deviceId:id,name:String(payload.name||'Mouse').slice(0,100),avatar});
+        }
         peers=peers.slice(0,200);
         await fs.writeFile(file+'.tmp',JSON.stringify(peers),{mode:0o600});await fs.rename(file+'.tmp',file);
         return peers;
