@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-22.12 Флэш · Linux · e182564f201aeeaa3770f1f1734d36b378592493 · [Chromium и тесты жестов](https://github.com/jeep-jim/OSMINOG/actions/runs/50953536159) прошли. Ссылка, Mouse ID, фото, итог, перетаскивание и Figma. Без выпуска. Далее — проверка на устройствах.
+22.12 Флэш · Linux · f7b8986cade70fe747ef989d2a7428e272c1b44b · [CI 50972393440](https://github.com/jeep-jim/OSMINOG/actions/runs/50972393440) прошли. Компактная панель, история по устройствам. Отдельная ветка, без изменения версий. Далее — объединение после текущего выпуска и проверка на устройствах.
 
 **[Mac91 опубликован](docs/desktop/2026-12-14-mouse91-control.md).** [Инструкция](docs/desktop/2026-12-14-mouse91-guide.md), [точные source/publisher и проверки](docs/desktop/evidence/mouse691-macos-publication.json). Control91 server `49212126274` SUCCESS, verifier сохранён. Native90→91, профиль/vault, fullscreen, графики и guest/revoke PASS; native refresh и рабочие графики ID1 требуют проверки. **Windows90 сохранён:** [source/publisher и 89→90](docs/desktop/2026-12-14-mouse90-window13.md). Другие каналы и старые пакеты сохранять.
 
