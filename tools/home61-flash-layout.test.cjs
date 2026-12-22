@@ -17,7 +17,7 @@ function nativeFixture(options){
     const {id,action,payload}=JSON.parse(raw);calls.push({action,payload});
     let value;
     switch(action){
-      case 'config':value={surface:'files',panel:true,theme:options.theme,locale:'ru',receivedFolder:true,connectionRequests:{version:1},
+      case 'config':value={nativeScanner:true,surface:'files',panel:true,theme:options.theme,locale:'ru',receivedFolder:true,connectionRequests:{version:1},
         account:{accountId:7},device:{deviceId:'a'.repeat(32),name:'Synthetic layout fixture',publicKey:'cHVibGlj'},
         broker:'https://offline.mouse.invalid',stunServers:[],freeLimitBytes:100000000000,blockBytes:1048576};break;
       case 'list-resumable':value=history;break;
@@ -69,7 +69,7 @@ async function observeLayout(){
       const pick=$('choose-source'),scan=$('camera'),qr=$('qr-mode');
       check(getComputedStyle(pick).borderStyle==='dashed','missing-dashed-picker');
       check(!$('id-recipient').offsetWidth&&!$('send-mode').offsetWidth,'legacy-form-visible');
-      for(const button of [pick,scan,qr]){
+      for(const button of [pick,scan,qr,$('by-link')]){
         const rect=button.getBoundingClientRect();
         check(rect.width>0&&within(rect,{left:0,right:innerWidth}),'action-width:'+button.id);
         check(button.scrollWidth<=button.clientWidth+1,'text-overflow:'+button.id);

@@ -1,0 +1,15 @@
+name: Android Flash layout
+on:
+  push:
+    branches: [mouse/flash-simple-send-android]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  layout:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: node --test tools/home61-flash-layout.test.cjs
