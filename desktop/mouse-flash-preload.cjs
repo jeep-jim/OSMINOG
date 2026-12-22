@@ -1,7 +1,7 @@
 'use strict';
 const {contextBridge, ipcRenderer, webUtils} = require('electron');
 const channel = process.argv.find(value => value.startsWith('--mouse-flash-channel='))?.slice('--mouse-flash-channel='.length);
-const actions = new Set(['share-qr','qr-arrival','qr-history','config', 'choose-source', 'choose-folder', 'resume-source', 'choose-destination', 'read-block', 'source-hash', 'bind-peer', 'write-block', 'complete-file', 'finish', 'pause', 'list-resumable', 'list-completed', 'forget-transfer', 'list-contacts', 'remove-contact', 'identity-sign', 'identity-verify', 'signal', 'copy-invite']);
+const actions = new Set(['dismiss-panel','share-qr','qr-arrival','qr-history','config', 'choose-source', 'choose-folder', 'resume-source', 'choose-destination', 'read-block', 'source-hash', 'bind-peer', 'write-block', 'complete-file', 'finish', 'pause', 'list-resumable', 'list-completed', 'forget-transfer', 'list-contacts', 'remove-contact', 'identity-sign', 'identity-verify', 'signal', 'copy-invite']);
 if (process.platform === 'darwin') actions.add('open-received-folder');
 if (process.platform === 'darwin') actions.add('open-surface');
 for (const action of ['account-devices', 'account-send', 'account-presence', 'account-incoming', 'account-verify']) actions.add(action);

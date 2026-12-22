@@ -15,7 +15,7 @@ const context={window:{parentWindow:{},visible:false,isDestroyed:()=>false},acti
 const mocks={'./mouse-flash-files.cjs':{},'./mouse-flash-contacts.cjs':{FlashContacts:class{}},'./trust.cjs':{},electron};
 function load(file){
  const module={exports:{}};
- vm.runInNewContext(fs.readFileSync('desktop/'+file,'utf8'),{module,require:n=>mocks[n]||require(n),__dirname:dir,performance,process:{isMainFrame:true,platform,argv:['--mouse-flash-channel=mouse:flash-native:'+'a'.repeat(32)]},window:{addEventListener:(event,fn)=>{if(event==='drop')drop=fn}},setTimeout:(fn,ms)=>setTimeout(fn,ms).unref()});
+ vm.runInNewContext(fs.readFileSync('desktop/'+file,'utf8'),{module,require:n=>mocks[n]||require(n),__dirname:dir,performance,process:{isMainFrame:true,platform,argv:['--mouse-flash-channel=mouse:flash-native:'+'a'.repeat(32)]},document:{querySelector:()=>({getClientRects:()=>[{}]})},window:{addEventListener:(event,fn)=>{if(event==='drop')drop=fn}},setTimeout:(fn,ms)=>setTimeout(fn,ms).unref()});
  return module.exports;
 }
 const {FlashService}=load('mouse-flash.cjs');
@@ -24,7 +24,7 @@ service.context=context;
 electron.ipcRenderer={invoke:(channel,a,p)=>service.dispatch(context,a,p)};
 load('mouse-flash-preload.cjs');
 let result;api.onDrop(()=>result=api.call('drop-source'));
-const event={preventDefault(){},target:{closest(){return true}},dataTransfer:{files:[{path:'/tmp/picture.png'},{path:'/tmp/file.zip'}]}};
+const event={preventDefault(){},target:{closest(){return null}},dataTransfer:{files:[{path:'/tmp/picture.png'},{path:'/tmp/file.zip'}]}};
 drop(event);assert(!result);drop({...event,isTrusted:true});await result;assert.deepEqual([...paths],['/tmp/picture.png','/tmp/file.zip']);
 await assert.rejects(api.call('drop-source'));
 const peer={deviceId:'e'.repeat(32),name:'Phone',sending:true};

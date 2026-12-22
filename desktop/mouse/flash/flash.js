@@ -109,13 +109,15 @@
     $('camera').hidden=!config?.nativeScanner;
     $('by-link').disabled=startingBlocked||!available;
     if(running||source)$('redeem').hidden=true;
-    $('by-link').hidden=!!config?.nativeScanner||!!source;
+    $('by-link').hidden=!!source;
     $('qr-mode').textContent=source?'QR для отправки':'QR для получения';
     $('sharing').hidden=!(invitation||source&&!running&&!pending);
     $('share-link').disabled=busy||!available;
     if(!invitation)$('link-hint').textContent='Отправьте ссылку получателю. На другом ПК откройте Флэш → «Ввести ссылку».';
     $('id-connection').classList.toggle('select-peer',!!source&&!running&&!pending);
     $('id-send').textContent='Найти';
+    $('id-connection').classList.toggle('transferring',running&&!pending);
+    $('peer-history').classList.toggle('transferring',running||pending);
 
     $('camera').parentElement.hidden=!!running;
     $('camera').disabled=$('qr-mode').disabled=startingBlocked||!available;
@@ -135,9 +137,9 @@
     $('approve-receiver').textContent=$('resume-receive').checked?'Продолжить':'Получить';
     $('confirm-code').disabled=!session?.authenticated||!['host-approval','receiver-approval','waiting-manifest','receiving-manifest'].includes(session?.engine?.phase);
     $('pause').textContent='Остановить';
-    $('pause').hidden=!running;$('new-transfer').hidden=running;$('new-transfer').disabled=busy||pending;
+    $('pause').hidden=!running||pending;$('new-transfer').hidden=running;$('new-transfer').disabled=busy||pending;
     $('open-received-folder').hidden=!receivedFolderId();$('open-received-folder').disabled=busy;$('open-received-folder').textContent=folderLabel();
-    $('close-session').hidden=!pending&&!running;$('close-session').disabled=busy;
+    $('close-session').hidden=true;$('close-session').disabled=busy;
     for(const button of $('resumable-list').querySelectorAll('button'))button.disabled=startingBlocked||(!['delete','open-folder','more'].includes(button.dataset.action)&&!available);
     for(const id of ['find-devices','own-devices'])$(id).disabled=startingBlocked||!config?.account;
     for(const button of document.querySelectorAll('#device-choices button,#incoming-invitations button'))button.disabled=startingBlocked||!available;
@@ -601,8 +603,9 @@
       const peers=await call('qr-history',change),area=$('peer-history'),list=area.querySelector('ul');
       list.replaceChildren();
       for(const peer of peers){
-        const row=document.createElement('li'),avatar=document.createElement('span'),remove=document.createElement('button');
-        avatar.className='flash-avatar';avatar.textContent=Array.from(peer.name||'?')[0].toUpperCase();
+        const image=/^data:image\/png;base64,/.test(peer.avatar||'');
+        const row=document.createElement('li'),avatar=document.createElement(image?'img':'span'),remove=document.createElement('button');
+        avatar.className='flash-avatar';if(image){avatar.alt='';avatar.src=peer.avatar}else avatar.textContent=Array.from(peer.name||'?')[0].toUpperCase();
         remove.textContent='×';remove.setAttribute('aria-label','Удалить '+peer.name);
         remove.onclick=()=>awaitHistory({remove:peer.deviceId});
         row.append(avatar,document.createTextNode(peer.name),remove);list.append(row);
@@ -616,6 +619,7 @@
     $('feature-description').textContent='Отправляйте и получайте файлы между устройствами.';
     const brand=document.querySelector('.brand>svg');if(brand&&globalThis.MouseChromeIcons){brand.setAttribute('viewBox','0 0 24 24');brand.innerHTML=MouseChromeIcons.paths.flash;}
     $('feature-name').textContent='Флэш';
+    $('id-connection').after($('peer-history'));
     const state=()=>({busy,running:!!active(),mode,hasSource:!!source});
     connectionUI=globalThis.MouseConnectionUI?.create({document,config,call,run,state,selectFiles:selectRequestedFiles,stop:resetSession,onPendingChange:controls,
       prepare:async(peer,purpose,requestId=null,guard=null)=>{if(purpose!=='files')throw Error('Доступна только передача файлов.');await createOutgoing(peer,{request:true,guard});checkRequestGuard(guard);session.requiresRequest=true;if(requestId)session.requestId=requestId;$('invite-panel').hidden=true;$('invite-text').value='';return session.invite.text;},
@@ -632,7 +636,10 @@
       stream=null;$('preview').srcObject=null;$('scanner').hidden=true;
     }
     $('again').onclick=()=>$('new-transfer').click();
-    $('dismiss').onclick=()=>run(closeSession);
+    $('dismiss').onclick=()=>run(async()=>{
+      await closeSession();$('session-status').textContent='';
+      await call('dismiss-panel');
+    });
     $('by-link').onclick=()=>{
       $('redeem').hidden=!$('redeem').hidden;
       if(!$('redeem').hidden)$('link-entry').focus();

@@ -13,6 +13,7 @@ fixture="""index=>{
  case 'list-completed':return [{transferId:'e'.repeat(32),fileCount:1,totalBytes:10}];
  case 'list-resumable':return {};
  case 'qr-history':return p.deviceId?[p]:[];
+ case 'dismiss-panel':window.dismissed=true;return {};
  case 'copy-invite':window.copied=p.text;return {};
  case 'share-qr':window.shared=p.png;return {};
  case 'signal':
@@ -58,8 +59,13 @@ with sync_playwright() as pw:
     assert not p.is_visible('#receive-mode')
     assert not p.is_visible('#camera') and p.is_visible('#qr-mode')
     assert p.locator('#choose-source').evaluate('e=>getComputedStyle(e).borderStyle')=='dashed'
+    assert not p.is_visible('#id-connection')
    a,c=pages
-   if not reverse:a.click('#choose-source')
+   if not reverse:
+    a.click('#choose-source')
+    assert a.is_visible('#share-link') and a.is_visible('#id-account-required')
+    assert '1 файл ·' in a.inner_text('#source-total')
+
    a.click('#qr-mode' if reverse else '#share-link')
    a.wait_for_selector('#qr-image')
    a.wait_for_timeout(300)
@@ -83,6 +89,9 @@ with sync_playwright() as pw:
    receive.wait_for_selector('#finished')
    assert receive.evaluate('window.received')=='Mouse test'
    assert not receive.is_visible('#connection-panel')
+   send.wait_for_selector('#finished')
+   send.click('#dismiss')
+   send.wait_for_function('window.dismissed===true')
    receive.click('#again')
    receive.wait_for_selector('#peer-history .flash-avatar')
    assert receive.inner_text('#peer-history .flash-avatar')=='M'
