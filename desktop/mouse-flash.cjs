@@ -94,9 +94,8 @@ class FlashService {
       need(!this.disposed && this.canOpen(), 'Flash is unavailable in this browser mode');
       const partition = 'mouse-flash-' + randomBytes(16).toString('hex');
       const ses = this.e.session.fromPartition(partition, {cache: false});
-      const camera=(wc,permission)=>permission==='media'&&wc===this.context?.window.webContents&&wc?.getURL()===this.entry;
-      ses.setPermissionCheckHandler((wc,permission,origin,details)=>camera(wc,permission)&&details.mediaType==='video');
-      ses.setPermissionRequestHandler((wc,permission,done,details)=>done(camera(wc,permission)&&details.mediaTypes?.length===1&&details.mediaTypes[0]==='video'));
+      ses.setPermissionCheckHandler(()=>false);
+      ses.setPermissionRequestHandler((_wc,_permission,done)=>done(false));
       ses.on('will-download', event => event.preventDefault());
       // No HTTP/file navigation or renderer fetch is needed: the bounded native proxy owns signaling.
       ses.webRequest.onBeforeRequest({urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*']}, (_details, done) => done({cancel: true}));
