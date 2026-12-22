@@ -57,7 +57,6 @@
 
 html:root[data-surface=files] .modes{grid-template-columns:1fr 1fr;gap:8px;background:none;padding:0}
 #send-mode,#receive-mode,.intro,#send-panel .section-title,#id-heading,#id-account-required,.id-own,.id-target,label[for=id-recipient],.qr-pair,#account-route>label,#account-route>.recipient-row,#own-devices,#qr-scan>h2,#qr-scan>p,#qr-manual,#id-code-join,#invite-panel,#code-fallback>h2{display:none!important}
-#id-connection:not(:has(#id-recent:not([hidden]),#id-devices li,#id-request-status:not([hidden]),#id-cancel:not([hidden]),#id-policy:not([hidden]),#id-reconnect:not([hidden]))){display:none}
 html:root[data-surface=files] #choose-source{border:1px dashed var(--accent,#4886ec)!important;border-radius:16px!important;min-height:112px;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:transparent!important}
 #choose-source .plus{font-size:32px;font-weight:300}
 html:root[data-surface=files] #choose-source:is(:hover,.over,:focus-visible){background:var(--accent-soft)!important}
@@ -93,3 +92,10 @@ html:root[data-surface=files] #choose-source{min-height:86px;padding:12px;gap:4p
 #choose-source .plus{line-height:1}
 html:root[data-surface=files] :is(#peer-history li button,#id-recent-list .id-remove){flex:0 0 38px;width:38px;min-width:38px;height:38px;min-height:38px;display:grid;place-items:center;border-radius:50%;padding:0;font-size:0;color:var(--muted);border:0}
 :is(#peer-history li button,#id-recent-list .id-remove)::before{content:"";width:16px;height:16px;background:linear-gradient(45deg,transparent 45%,currentColor 46% 54%,transparent 55%),linear-gradient(-45deg,transparent 45%,currentColor 46% 54%,transparent 55%)}
+#id-connection.transferring,#peer-history.transferring,#transfer-timing{display:none!important}
+html:root[data-surface=files] .modes:has(#camera:not([hidden])):has(#by-link:not([hidden])){grid-template-columns:repeat(3,minmax(0,1fr))}
+html:root[data-surface=files] .modes:has(#camera:not([hidden])) button{font-size:13px;white-space:normal;overflow-wrap:anywhere}
+#id-connection.select-peer .id-target{margin-bottom:8px}
+#id-connection.select-peer #id-send{flex:none}
+#source-files{max-height:104px;overflow:auto}
+#peer-history:has(ul:empty),#code-fallback:has(#id-code-out[hidden]),main:has(#finished:not([hidden])) #id-connection.select-peer{display:none!important}

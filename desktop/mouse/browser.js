@@ -901,6 +901,10 @@ window.addEventListener('wheel',e=>{
  N.onState(receiveState);N.onFocus(({id})=>{if(!m.ready)return;const pane=L.leaves(m.tree).find(p=>m.slots[p]===id);if(pane)setActive(pane)});N.onError(setStatus);
  function dismissSidebar(kind){if(overlays.active()||capturePriority.active())return;if(kind==='settings'&&m.settingsOpen)settingsUI.close();else if(kind==='flash'&&m.flashOpen)flashUI.close(false);}
  N.onSidebarDismiss?.(dismissSidebar);
+ // Hover with a native file from Downloads or Finder, then drop inside Flash.
+ $('#flash-button')?.addEventListener('dragenter',event=>{
+  if(event.isTrusted&&!m.flashOpen&&!m.privateMode&&event.dataTransfer?.types.includes('Files'))safe(()=>action('flash'));
+ });
  let dismissClick=false;
  document.addEventListener('click',event=>{if(dismissClick){dismissClick=false;event.preventDefault();event.stopImmediatePropagation();}},true);
  document.addEventListener('pointerdown',event=>{
