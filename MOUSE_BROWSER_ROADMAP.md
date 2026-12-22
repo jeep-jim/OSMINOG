@@ -1,5 +1,6 @@
 # Mouse — рабочая сводка
 
+22.12 [REG efc6f765](https://github.com/jeep-jim/OSMINOG/actions/runs/50959074313) удалены старые установщики. SHA256 и HTTPS OK Mac147, Win/Linux143, Home71, TV1.0.1. Разово. Следить за ростом.
 
 [Флэш Mac147 Win/Linux142 Android71 TEST](docs/desktop/2026-12-21-flash71.md)
 [99](docs/desktop/2026-12-15-mouse99.md) · [98](docs/desktop/2026-12-15-mouse98.md)
@@ -15,7 +16,7 @@
 - [Перевод](docs/desktop/2026-12-12-google-page-translation.md): Google запросил CAPTCHA. [ChatGPT](docs/desktop/2026-12-12-chatgpt-sign-in.md), [автоответы](docs/desktop/2026-12-12-mac81-windows65-telegram.md).
 - **65 сохранять:** вход/страницы/пароли; fullscreen/вкладки/превью/жесты/Дом; температуры раздельно; блокнот без счётчика; «+» граница; свайп в свою комнату; плагины постоянно, Google Переводчик default; Mac→Windows. [Задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Windows64 не публиковать.
 
-История: [87](docs/desktop/2026-12-13-mouse87.md), [86](docs/desktop/2026-12-13-mouse86.md), [Mac85](docs/desktop/2026-12-13-mouse85-voice-home.md), [Windows85](docs/desktop/2026-12-13-windows85.md). [Windows65 разбор](docs/desktop/2026-12-10-mouse665-publication-followup.md), [P/R/Q/T](docs/desktop/2026-12-10-windows65-site-accent-release-notes.md). Свитчи [84](docs/desktop/2026-12-13-mouse84-ai-switches.md) заменены решением 14.12.
+[История 65–87](https://github.com/jeep-jim/OSMINOG/blob/efc6f765c461babe87c251e68bc90d82b73e82f5/MOUSE_BROWSER_ROADMAP.md)
 
 ## Android68 TEST
 
