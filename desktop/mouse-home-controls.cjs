@@ -710,11 +710,16 @@ function pageControls(op,makeComposer) {
       if (editor && (node!==state.pin?.input || !matchesDraft(state.pin,''))) continue;
       if (send && (!bound || !onlySend(state.pin,node))) continue;
       const google=prompt&&prompt.input===node&&!aiOccupied(prompt.box)?prompt:null;
+      // React may open the row menu on native hover and move the target
+      // between mouseDown and mouseUp. Activate the exact validated chat link.
+      const chatLink=location.origin==='https://chatgpt.com'&&node.matches('a[href]')&&
+        node.origin===location.origin&&/^\/(?:g\/[^/]+\/)?c\/[\w-]+\/?$/.test(node.pathname)&&
+        !node.search&&!node.hash&&!node.closest('article,form,[data-message-author-role]');
       const descriptor={ref:new WeakRef(node),signature:JSON.stringify(item),editor,send,google};
       state.nodes.push(descriptor);
       delete item.binding;
       rows.push(editor?{...item,telegramEditor:true}:googlePage?
-        {...item,googlePage:true,upload:google?(google.picker?'file':'paste'):''}:({...item,nativeClick:!!op.nativeInput&&!send&&item.kind==='click'}));
+        {...item,googlePage:true,upload:google?(google.picker?'file':'paste'):''}:({...item,nativeClick:!!op.nativeInput&&!chatLink&&!send&&item.kind==='click'}));
       if(op.nativeInput&&!editor&&!send&&!google&&!composerBridge?.owns(node)){
         const add=(role,caption,kind='click')=>virtual.push({target:{...descriptor,role,
           ...(role==='elementKey'?{initialValue:editValue(node)}:{})},row:{kind,caption:caption+' · '+item.caption,role}});
@@ -1449,6 +1454,9 @@ function createControls({resolve,approve,extras,roomCapture}) {
         if (!item || item.kind!==action) reject(UNAVAILABLE);
         const multiline=item.composer&&item.role==='composer-input'||item.extra&&item.textPolicy==='note';
         const max=multiline?20000:800;
+        if(action==='type'&&!multiline&&!item.extra&&!item.role&&row.site==='chatgpt.com'&&
+           (value.length>max||/[\r\n\t]/.test(value)))
+          reject('Mouse видит обычное поле, но не подтвердил редактор чата. Текст не вставлен. Проверьте открытый чат и обновите список элементов.');
         if (action==='click' && value || action==='type' && (!value.trim() || value.length>max ||
             UNSAFE.test(multiline?value.replace(/[\r\n\t]/g,''):value) || !multiline&&PROTECTED.test(value) || SECRET.test(secretInput(item,value)))) reject(DENIED);
       } else if (action==='scroll') {
