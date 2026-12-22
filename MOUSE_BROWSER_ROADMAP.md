@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-22.12 [Автоочистка#244](https://github.com/jeep-jim/OSMINOG/pull/244) REG [50965177225](https://github.com/jeep-jim/OSMINOG/actions/runs/50965177225) PASS, −10 ссылок. [MCP/UI#243](https://github.com/jeep-jim/OSMINOG/pull/243) draft; no paid API/REG; Linux25 PASS; Mac preview 50969996129 queued; OCR PASS/cursor pending; personal keep.
+22.12 [Автоочистка#244](https://github.com/jeep-jim/OSMINOG/pull/244) REG [50965177225](https://github.com/jeep-jim/OSMINOG/actions/runs/50965177225) PASS, −10 ссылок. [MCP/UI#243](https://github.com/jeep-jim/OSMINOG/pull/243) draft; no API/REG cost; Mac148→149 50971537552 queued; Win/Linux143→144 pending; OCR+/cursor?; personal keep.
 
 [Флэш Mac147 Win/Linux142 Android71 TEST](docs/desktop/2026-12-21-flash71.md)
 [99](docs/desktop/2026-12-15-mouse99.md) · [98](docs/desktop/2026-12-15-mouse98.md)
