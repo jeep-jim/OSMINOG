@@ -49,7 +49,7 @@ internal class FlashAccounts(private val context: Context, private val repo: Hom
             val supported = (0 until capabilities.length()).map { capabilities.getString(it) }
             require(supported.toSet().size == supported.size && supported.all { it in setOf("files", "screen") })
             val record = JSONObject().put("accountId", id).put("deviceId", c.getString("deviceId"))
-                .put("name", c.getString("name")).put("deviceName", name).put("avatar", JSONObject.NULL).put("certificate", certificate).put("capabilities", JSONArray(supported))
+                .put("name", c.getString("name")).put("deviceName", name).put("avatar", verifiedPhoto(c, result.optJSONObject("account")?.optString("avatar"))).put("certificate", certificate).put("capabilities", JSONArray(supported))
             synchronized(choices) { choices[c.getString("deviceId")] = JSONObject(record.toString()).put("expiresAt", minOf(now() + 90000, c.getLong("expiresAt"))).put("encryptionKey", c.getString("encryptionKey")) }
             output.put(record)
         } catch (_: Exception) { /* Invalid/unpinned device entries never become recipients. */ }
@@ -105,11 +105,33 @@ internal class FlashAccounts(private val context: Context, private val repo: Hom
         } catch (_: Exception) { /* Consumed malformed or expired mail grants no capability. */ }
         return JSONObject().put("invitations", output)
     }
-    fun verifyPeer(certificate: JSONObject, identity: JSONObject): JSONObject {
+    private fun verifiedPhoto(c: JSONObject, value: String?): Any {
+        if (value == null || c.isNull("avatarHash") || !value.startsWith("data:image/png;base64,")) return JSONObject.NULL
+        return try {
+            val bytes = HomeCrypto.un64(value.substringAfter(','), max = 512 * 1024)
+            val header = java.nio.ByteBuffer.wrap(bytes)
+            require(bytes.size >= 33 && header.getLong(0) == -8552249625308161526L)
+            require(header.getInt(8) == 13 && header.getInt(12) == 0x49484452)
+            require(header.getInt(16) in 1..256 && header.getInt(20) in 1..256)
+            require(HomeCrypto.hex(HomeCrypto.sha256(bytes)) == c.getString("avatarHash"))
+            value
+        } catch (_: Exception) { JSONObject.NULL }
+    }
+    suspend fun verifyPeer(certificate: JSONObject, identity: JSONObject): JSONObject {
         val device = AccountProof.identityJson(identity)
         val c = AccountProof.verifyCertificate(certificate, device.getString("deviceId"))
         require(c.getString("publicKey") == device.getString("publicKey"))
-        return JSONObject().put("accountId", c.getLong("accountId")).put("deviceId", c.getString("deviceId")).put("name", c.getString("name")).put("avatar", JSONObject.NULL)
+        val id = c.getLong("accountId")
+        val photo = when {
+            c.isNull("avatarHash") || repo.state.value.accountId == null -> null
+            id == repo.state.value.accountId -> repo.state.value.avatar
+            else -> try {
+                kotlinx.coroutines.withTimeoutOrNull(3000L) {
+                    repo.request("GET", "/flash/devices/$id").optJSONObject("account")?.optString("avatar")
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { null }
+        }
+        return JSONObject().put("accountId", c.getLong("accountId")).put("deviceId", c.getString("deviceId")).put("name", c.getString("name")).put("avatar", verifiedPhoto(c, photo))
     }
     private fun contactPrefs() = context.getSharedPreferences("flash-contacts-" + (repo.state.value.accountId ?: "guest"), Context.MODE_PRIVATE)
     fun contacts(): JSONArray = try { JSONArray(contactPrefs().getString("contacts", "[]")) } catch (_: Exception) { JSONArray() }
