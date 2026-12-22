@@ -13,6 +13,7 @@ fixture="""index=>{
  case 'list-completed':return [{transferId:'e'.repeat(32),fileCount:1,totalBytes:10}];
  case 'list-resumable':return {};
  case 'qr-history':return p.deviceId?[p]:[];
+ case 'copy-invite':window.copied=p.text;return {};
  case 'share-qr':window.shared=p.png;return {};
  case 'signal':
  if(p.operation==='create')return {signalId:'1',broker,roomId:MouseFlashCrypto.randomId(16),joinToken:MouseFlashCrypto.randomId(32),expiresAt:Date.now()+600000};
@@ -55,32 +56,21 @@ with sync_playwright() as pw:
     p.click('#resumable-title')
     assert not p.is_visible('.more')
     assert not p.is_visible('#receive-mode')
-    assert p.is_visible('#camera') and p.is_visible('#qr-mode')
+    assert not p.is_visible('#camera') and p.is_visible('#qr-mode')
     assert p.locator('#choose-source').evaluate('e=>getComputedStyle(e).borderStyle')=='dashed'
    a,c=pages
    if not reverse:a.click('#choose-source')
-   a.click('#qr-mode')
+   a.click('#qr-mode' if reverse else '#share-link')
    a.wait_for_selector('#qr-image')
    a.wait_for_timeout(300)
    a.click('#id-code-copy')
    assert a.evaluate("()=>window.shared?.startsWith('iVBOR')")
    print('QR_SIZE',a.locator('#qr-image').bounding_box())
    img=a.locator('#qr-image').screenshot()
-   if reverse:
-    import base64
-    c.evaluate('''async value=>{
-      const picture=new Image();picture.src='data:image/png;base64,'+value;await picture.decode();
-      const canvas=document.createElement('canvas');canvas.width=picture.width;canvas.height=picture.height;
-      const ctx=canvas.getContext('2d');ctx.drawImage(picture,0,0);
-      navigator.mediaDevices.getUserMedia=async()=>{window.cameraStream=canvas.captureStream(10);setTimeout(()=>ctx.drawImage(picture,0,0),120);return cameraStream};
-    }''',base64.b64encode(img).decode())
-    c.click('#camera')
-    c.wait_for_selector('#scanner',state='hidden')
-    assert c.evaluate("()=>window.cameraStream?.getTracks().every(t=>t.readyState==='ended')")
-   else:
-    c.click('#camera')
-    c.set_input_files('#qr-file',dict(name='code.png',mimeType='image/png',buffer=img))
-
+   a.click('#share-link')
+   c.click('#by-link')
+   c.fill('#link-entry',a.evaluate('window.copied'))
+   c.click('#redeem button')
    send,receive=(c,a) if reverse else (a,c)
    send.wait_for_selector('#approve-host',timeout=35000)
    receive.wait_for_selector('#peer-panel')
@@ -90,8 +80,10 @@ with sync_playwright() as pw:
    receive.wait_for_selector('#incoming-panel')
    receive.check('#confirm-code')
    receive.click('#approve-receiver')
-   receive.wait_for_selector('#connection-panel.complete')
+   receive.wait_for_selector('#finished')
    assert receive.evaluate('window.received')=='Mouse test'
+   assert not receive.is_visible('#connection-panel')
+   receive.click('#again')
    receive.wait_for_selector('#peer-history .flash-avatar')
    assert receive.inner_text('#peer-history .flash-avatar')=='M'
    print('FLASH_SIMPLE_QR_PASS',reverse)

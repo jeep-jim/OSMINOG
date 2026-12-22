@@ -17,10 +17,10 @@ if (process.isMainFrame) contextBridge.exposeInMainWorld('MouseFlashNative', Obj
     ipcRenderer.on(channel+':hide',()=>callback());
   },
   onDrop(ready) {
-    window.addEventListener('dragover',e=>e.preventDefault());
+    window.addEventListener('dragover',e=>{e.preventDefault();if(e.dataTransfer)e.dataTransfer.dropEffect='copy'});
     window.addEventListener('drop',event=>{
       event.preventDefault();
-      if(!event.isTrusted||!event.target.closest?.('#choose-source:enabled'))return;
+      if(!event.isTrusted||!document.querySelector('#choose-source:enabled')?.getClientRects().length)return;
       const paths=Array.from(event.dataTransfer.files,file=>webUtils.getPathForFile(file));
       if(!paths.length||paths.length>1000||paths.some(p=>!p))return;
       dropped=paths;ready();setTimeout(()=>{if(dropped===paths)dropped=null},10000);
