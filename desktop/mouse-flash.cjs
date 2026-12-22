@@ -255,7 +255,9 @@ class FlashService {
         if(!payload.remove){
           const profile=context.verifiedPeers?.get(id);
           const avatar=profile&&profile.publicKey===context.provenPeers.get(id)?profile.avatar:null;
-          peers.unshift({deviceId:id,name:String(payload.name||'Mouse').slice(0,100),avatar});
+          const deviceName=String(payload.name||'Mouse').slice(0,100);
+          const name=profile&&profile.publicKey===context.provenPeers.get(id)?profile.name:deviceName;
+          peers.unshift({deviceId:id,name,deviceName,avatar});
         }
         peers=peers.slice(0,200);
         await fs.writeFile(file+'.tmp',JSON.stringify(peers),{mode:0o600});await fs.rename(file+'.tmp',file);
@@ -301,11 +303,11 @@ class FlashService {
     if (action === 'account-incoming') return context.accounts.incoming();
     if (action === 'account-verify') {
       const peer = await context.accounts.verifyPeer(payload);
-      if (peer) context.verifiedPeers.set(peer.deviceId, {...peer, publicKey: payload.identity.publicKey});
+      if (peer) context.verifiedPeers.set(peer.deviceId, {...peer, deviceName: payload.identity.name, publicKey: payload.identity.publicKey});
       return peer;
     }
     if (action === 'list-contacts') return this.contacts.list();
-    if (action === 'remove-contact') return this.contacts.remove(payload.accountId);
+    if (action === 'remove-contact') return this.contacts.remove(payload.accountId,payload.deviceId);
     if (action === 'identity-sign') return context.identity.sign(payload.transcriptHash);
     if (action === 'identity-verify') {
       const result = require('./mouse-flash-identity.cjs').verify(payload);
