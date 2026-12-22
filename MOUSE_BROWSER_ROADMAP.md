@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-21.12 Флэш · Android · [QR, сканер, входящие, история](docs/desktop/flash-simple.md) 809bf7f0551af8843412e338891d1edd3e7b3e9a · [CI](https://github.com/jeep-jim/OSMINOG/actions/runs/50821315778). Сборка assembleDebug и проверка ресурсов прошли. [Цвет панелей](https://github.com/jeep-jim/OSMINOG/actions/runs/50822024526) проверен на трёх фонах. Без выпуска. Далее — проверка на устройствах. [Архив](https://github.com/jeep-jim/OSMINOG/blob/809bf7f0551af8843412e338891d1edd3e7b3e9a/MOUSE_BROWSER_ROADMAP.md)
+22.12 Флэш · Android · 7f3674829ed48684eb15acd99cda41a318216d85 · [APK и QR](https://github.com/jeep-jim/OSMINOG/actions/runs/50953638796), [вёрстка](https://github.com/jeep-jim/OSMINOG/actions/runs/50953638884) прошли. Ссылка, Mouse ID, фото, итог. Без выпуска. Далее — проверка на устройствах.
 
 **Опубликованный Mac64 и сохранённая подготовка Windows64.** [Mac: изменения и проверки](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [audit](docs/desktop/evidence/mouse664-macos-publication.json), [Windows: перенос и история](docs/desktop/2026-12-07-windows64-parity.md).
 
