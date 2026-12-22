@@ -1,0 +1,100 @@
+name: Mouse installer retention 20261222
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/mouse-installer-retention.yml']
+permissions:
+  contents: read
+concurrency:
+  group: mouse-website-deploy
+  cancel-in-progress: false
+jobs:
+  retain:
+    if: github.run_attempt == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    environment: osminog-reg
+    steps:
+      - name: Keep verified current downloads per platform
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.OSMINOG_REG_SSH_KEY }}
+          SSH_USER: ${{ vars.OSMINOG_REG_SSH_USER }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test "${SSH_USER:-osminog}" = osminog
+          test -n "$SSH_PRIVATE_KEY"
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
+          key=$(mktemp); hosts=$(mktemp)
+          trap 'rm -f "$key" "$hosts"' EXIT
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$key"
+          unset SSH_PRIVATE_KEY
+          ssh-keygen -y -f "$key" >/dev/null
+          printf '%s\n' '151.248.113.177 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAwiP6mOUcqHc5+Xvih7YY0Ikc7TyNsIoLoFTVx1JcSV' > "$hosts"
+          ssh_args=(-i "$key" -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=12 -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$hosts" -o ServerAliveInterval=15 -o ServerAliveCountMax=2)
+          ssh "${ssh_args[@]}" osminog@151.248.113.177 'set -eu; test "$(id -un)" = osminog; test "$(id -u)" -ne 0; cd /opt/osminog/website; exec 9>.deploy.lock; flock -w 90 9; python3 -I -B -' <<'PY'
+          import os,re,json,hashlib,shutil,stat,urllib.request
+          from pathlib import Path
+          roots=[Path('/opt/osminog/website'),Path('/var/www/mouse.black')]
+          def check(ok):
+              if not ok: raise RuntimeError('retention guard')
+          def parse(name):
+              m=re.fullmatch(r'Mouse-(Browser|Home|TV)-(\d+\.\d+\.\d+)-(mac-arm64\.dmg|Windows-x64\.exe|Linux-x64\.AppImage|Android\.apk)',name)
+              if not m:return None
+              a,v,b=m.groups()
+              if (a=='Browser')==(b=='Android.apk'):return None
+              return (a,b),tuple(map(int,v.split('.')))
+          def items(d):
+              return {x['filename']:(x['size'],x['sha256']) for x in d['files']+[d[k] for k in ('android','androidTv') if k in d]}
+          def public():
+              with urllib.request.urlopen('https://mouse.black/downloads.json',timeout=20) as r:
+                  check(items(json.load(r))==live)
+              for name,(size,_) in live.items():
+                  req=urllib.request.Request('https://mouse.black/downloads/'+name,method='HEAD')
+                  with urllib.request.urlopen(req,timeout=20) as r:check(r.status==200 and int(r.headers['Content-Length'])==size)
+          manifest=roots[0]/'downloads/manifest.json'
+          live=items(json.loads(manifest.read_bytes()))
+          versions=dict(parse(n) for n in live)
+          check(len(live)==len(versions)>=3)
+          print('Current',sorted(live),flush=True)
+          deletes=[]
+          def snapshot(p):
+              st=p.lstat()
+              check(stat.S_ISREG(st.st_mode) and st.st_uid==os.getuid())
+              return st.st_dev,st.st_ino,st.st_size,st.st_mtime_ns
+          for root in roots:
+              check(root.resolve()==root and (root/'downloads').resolve()==root/'downloads')
+              current=(root/'current').resolve(strict=True)
+              check(current.parent==root/'releases' and items(json.loads((current/'downloads.json').read_bytes()))==live)
+              for name,(size,digest) in live.items():
+                  p=root/'downloads'/name
+                  check(snapshot(p)[2]==size)
+                  h=hashlib.sha256()
+                  with p.open('rb') as f:
+                      for b in iter(lambda:f.read(1048576),b''): h.update(b)
+                  check(h.hexdigest()==digest)
+              dirs=[root/'downloads']+[d/'downloads' for d in (root/'releases').iterdir() if re.fullmatch('[0-9a-f]{40}',d.name) and (d/'downloads').exists()]
+              for folder in dirs:
+                  check(folder.resolve()==folder)
+                  for p in folder.iterdir():
+                      identity=parse(p.name)
+                      if not identity or p.name in live:continue
+                      platform,version=identity
+                      if platform not in versions or version>=versions[platform]:
+                          print('Preserving unconfirmed',p.name)
+                          continue
+                      check(folder.parent!=current)
+                      deletes.append((p,snapshot(p)))
+          public()
+          print('Verified before removal',len(deletes),flush=True)
+          before=shutil.disk_usage(roots[0]).free
+          check(items(json.loads(manifest.read_bytes()))==live)
+          for p,identity in deletes:
+              check(snapshot(p)==identity and parse(p.name)[1]<versions[parse(p.name)[0]])
+              p.unlink()
+          os.sync()
+          print('Removed links',len(deletes),'free delta',shutil.disk_usage(roots[0]).free,flush=True)
+          public()
+          print('Current links verified, free bytes',shutil.disk_usage(roots[0]).free)
+          PY
