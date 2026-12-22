@@ -546,6 +546,7 @@ window.addEventListener('wheel',e=>{
  async function switchDesktop(id,add=false,{keepNora=false,keepDrag=false,homeTicket=''}={}){
 
   while(m.switching)await deskSwitch;if(!add&&id===m.desktopId)return;roomTabsUI?.close();
+  const previousPanel=m.aiOpen?{id:m.aiId,folded:!!m.aiFolded}:null;
   const keepOpen=keepNora&&desktopUI?.isOpen===true,oldFocusPane=m.focusPane,oldFocusAI=m.focusAI;
   globalThis.MouseDesktopSlide?.trace?.('switch.begin');
   try{m.switching=true;clearTimeout(m.saveTimer);if(!keepDrag)arrangement?.cancel();addressTools?.close();browsing.hideHints();if(!keepOpen)browsing.close();feedback.hide();}catch(error){globalThis.MouseDesktopSlide?.trace?.('switch.end');throw error;}
@@ -556,7 +557,10 @@ window.addEventListener('wheel',e=>{
    const order=m.state.desktops?.items||[],direction=add?1:(order.findIndex(d=>d.id===id)>=order.findIndex(d=>d.id===m.desktopId)?1:-1);
    await MouseDesktopSlide.run({N,workspace:$('#workspace'),model:m,layout:layoutNow,direction,lease,change:async()=>{
    globalThis.MouseDesktopSlide?.trace?.('switch.select');const result=await N.desktops(homeTicket?'home-window':add?'add':'switch',{id,from:m.desktopId,preferences:prefs(),...(homeTicket?{ticket:homeTicket}:{})});globalThis.MouseDesktopSlide?.trace?.('switch.selected');
-   const p=result.preferences;if(!stateReceiver.accept(result.state,p.desktopId))return;m.desktopId=p.desktopId;m.viewRequest=(m.viewRequest||0)+1;m.classicTabId='';m.mode=p.mode||'';m.presetTabs=p.presetTabs||{};m.tree=L.validate(p.tree);m.slots=p.slots||{};m.pinnedPanes=L.pins(p);m.active=p.active;m.tabOrder=p.tabOrder||[];m.aiOpen=p.aiOpen===true;m.aiWidth=p.aiWidth||360;m.aiPreviewRatio=L.previewRatio(p.aiPreviewRatio);m.aiId=p.aiId||'';restoreFold();m.aiSessions=p.aiSessions||{};
+   const p=result.preferences;if(!stateReceiver.accept(result.state,p.desktopId))return;m.desktopId=p.desktopId;m.viewRequest=(m.viewRequest||0)+1;m.classicTabId='';m.mode=p.mode||'';m.presetTabs=p.presetTabs||{};m.tree=L.validate(p.tree);m.slots=p.slots||{};m.pinnedPanes=L.pins(p);m.active=p.active;m.tabOrder=p.tabOrder||[];m.aiOpen=p.aiOpen===true;m.aiWidth=p.aiWidth||360;m.aiPreviewRatio=L.previewRatio(p.aiPreviewRatio);m.aiId=p.aiId||'';if(result.state.followPanel&&m.aiOpen&&previousPanel?.id===m.aiId){
+    m.aiFolded=previousPanel.folded?{id:m.aiId,desk:m.desktopId}:null;
+    rememberFold(previousPanel.folded);
+   }else restoreFold();m.aiSessions=p.aiSessions||{};
    // A background swipe keeps the native window and sidebar geometry stable.
    // Keep fullscreen ownership represented in the UI until its normal exit.
    m.focusAI=!!(keepOpen&&oldFocusAI&&m.aiOpen&&!m.libraryOpen);m.focusPane=keepOpen&&(oldFocusPane||oldFocusAI&&!m.focusAI)?m.active:'';

@@ -1,7 +1,7 @@
-name: Mouse 6.0.146 linux package checks
+name: Mouse 6.0.147 linux package checks
 on:
   push:
-    branches: [mouse/desktop146-linux]
+    branches: [mouse/desktop147-linux]
 permissions:
   contents: read
 jobs:
@@ -53,7 +53,7 @@ jobs:
       - name: Build installers
         run: |
           npx --no-install electron-builder --config mouse6117-desktop.cjs --linux AppImage deb --x64 --publish never
-          sha256sum dist-mouse-linux/Mouse-Browser-6.0.146-*
+          sha256sum dist-mouse-linux/Mouse-Browser-6.0.147-*
       - name: Inspect pages and stop in-flight navigation
         run: xvfb-run -a ./node_modules/.bin/electron mouse-devtools-native.cjs
       - run: python -m pip install playwright==1.56.0
@@ -61,10 +61,10 @@ jobs:
         run: xvfb-run -a sh -c 'openbox >/tmp/wm.log 2>&1 & exec python ../tools/start623linux.py "$PWD/dist-mouse-linux/linux-unpacked/mouse-browser"'
       - uses: actions/upload-artifact@v4
         with:
-          name: mouse146-linux-x64
+          name: mouse147-linux-x64
           if-no-files-found: error
           path: |
-            desktop/dist-mouse-linux/Mouse-Browser-6.0.146-Linux-x64.AppImage
-            desktop/dist-mouse-linux/Mouse-Browser-6.0.146-Linux-x64.deb
+            desktop/dist-mouse-linux/Mouse-Browser-6.0.147-Linux-x64.AppImage
+            desktop/dist-mouse-linux/Mouse-Browser-6.0.147-Linux-x64.deb
 
 # Run the package and companion checks on the same toolbar revision.
