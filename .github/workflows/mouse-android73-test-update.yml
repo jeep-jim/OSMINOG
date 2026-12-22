@@ -276,3 +276,5 @@ jobs:
           retention-days: 14
 
 # Check the exact HTTPS-only visibility script as well as the existing site scripts.
+
+# Keep package and emulator evidence in the same workflow attempt after QEMU interruption.
