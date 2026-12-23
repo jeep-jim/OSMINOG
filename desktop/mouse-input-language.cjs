@@ -71,7 +71,10 @@ function projectAnchor(anchor,{view,parent=null,viewport,zoom=1,shellZoom=1}){
 function proposal(value,convert,{anchored=false}={}){
  if(!plain(value)||Object.keys(value).some(key=>!['token','original','replacement','from','to',...(anchored?['anchor']:[])].includes(key))||!TOKEN.test(value.token||'')||!['en','ru'].includes(value.from)||!['en','ru'].includes(value.to)||value.from===value.to)return null;
  if(typeof value.original!=='string'||typeof value.replacement!=='string'||!value.original||value.original.length>MAX_WORD||!value.replacement||value.replacement.length>MAX_WORD||/[\r\n\x00]/.test(value.original+value.replacement)||value.original===value.replacement)return null;
- try{if(convert(value.original,value.from,value.to)!==value.replacement)return null;}catch{return null;}
+ try{if(convert(value.original,value.from,value.to)!==value.replacement){
+  const split=anchored&&require('./mouse/input-correction.js').segmented(value.original);
+  if(!split||split.from!==value.from||split.to!==value.to||split.replacement!==value.replacement)return null;
+ }}catch{return null;}
  const anchor=anchored?cleanAnchor(value.anchor):null;if(anchored&&!anchor)return null;
  return{token:value.token,original:value.original,replacement:value.replacement,from:value.from,to:value.to,...(anchored?{anchor}:{})};
 }

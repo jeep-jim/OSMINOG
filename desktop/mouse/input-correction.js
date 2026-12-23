@@ -19,6 +19,17 @@ function createMouseInputCorrectionTools(){
  for(const word of 'это что за по к тому же свит свитч работает работать ещё предлагает перевод переключатель подсказка почему середине хочу могу всё текст меня раскладка кнопка опять снова'.split(' '))words.ru.add(word);
  for(const word of 'вот какая началась чате любом исчезает применить форма тест пишу тебе бро огонь появляется авто исправление автоисправление мигает позади видно вижу работает переключатель подсказка раскладка исправить текст переводить копируется вставляется'.split(' '))words.ru.add(word);
  const letters={en:/[a-z]+/g,ru:/[а-яё]+/g};
+ function segmented(line){
+   if(line.length<=MAX_PHRASE&&!/(?:https?:|www\.|@|:\/\/|[={}<>_]|\x60)/i.test(line)){
+    const parts=line.split(/([\t\u2000-\u200b\u202f\ufeff]+|[^\x00-\x7fа-яё\u00a0]+|[!?():|#*]+|[ ]{2,})/iu);
+    const runs=parts.map(part=>/[a-zа-яё]/i.test(part)?detect(part):null);
+    const first=runs.find(Boolean);
+    if(first&&runs.filter(Boolean).length>1&&parts.every((part,k)=>!/[a-zа-яё]/i.test(part)||runs[k]?.from===first.from)){
+     return {...first,original:line,replacement:parts.map((part,k)=>runs[k]?.replacement??part).join('')};
+    }
+   }
+   return null;
+ }
  function convert(text,from,to){
   if(typeof text!=='string'||!maps[from]||!maps[to])return null;
   if(from===to)return text;
@@ -243,14 +254,7 @@ function createMouseInputCorrectionTools(){
    let proposal=detect(line);
    // Preserve the exact input range. Score separated runs individually only
    // when every alphabetic run independently looks like the same layout.
-   if(anchored&&!proposal&&line.length<=MAX_PHRASE&&!/(?:https?:|www\.|@|:\/\/|[={}<>_]|\x60)/i.test(line)){
-    const parts=line.split(/([\t\u2000-\u200b\u202f\ufeff]+|[^\x00-\x7fа-яё\u00a0]+|[!?():|#*]+|[ ]{2,})/iu);
-    const runs=parts.map(part=>/[a-zа-яё]/i.test(part)?detect(part):null);
-    const first=runs.find(Boolean);
-    if(first&&runs.filter(Boolean).length>1&&parts.every((part,k)=>!/[a-zа-яё]/i.test(part)||runs[k]?.from===first.from)){
-     proposal={...first,original:line,replacement:parts.map((part,k)=>runs[k]?.replacement??part).join('')};
-    }
-   }
+   if(anchored&&!proposal)proposal=segmented(line);
    if(anchored&&!proposal){
     // Long consonant runs across several words are a layout warning even
     // outside the short vocabulary. Never apply a guess automatically.
@@ -427,7 +431,7 @@ function createMouseInputCorrectionTools(){
   const invalidate=()=>{inputRevision++;cancelFrame(inputFrame);inputFrame=null;clear();};
   return{accept,reject,prepareChoice,refreshGeometry,invalidate,cancel(id){if(!pending||pending.token!==id)return{ok:false,reason:'stale'};invalidate();return{ok:true};},dispose(){if(disposed)return;disposed=true;invalidate();for(const off of listeners)off();}};
  }
- return{MAX_PHRASE,convert,detect,listen};
+ return{MAX_PHRASE,convert,detect,segmented,listen};
 }
 if(typeof module==='object'&&module.exports)module.exports={createMouseInputCorrectionTools,...createMouseInputCorrectionTools()};
 else globalThis.MouseInputCorrection=createMouseInputCorrectionTools();
