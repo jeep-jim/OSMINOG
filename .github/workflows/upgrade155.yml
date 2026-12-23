@@ -1,0 +1,40 @@
+name: Verify installed Mouse 155 windows
+on:
+  push:
+    branches: [mouse/upgrade155-windows-1]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  install:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Verify source, jobs and immutable package bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/verify155.py
+      - run: python -m pip install playwright==1.56.0
+      - name: Fresh install and restart using clean profile
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dest = Join-Path $env:RUNNER_TEMP 'Mouse155'
+          $p = Start-Process -FilePath .\Mouse-Browser-6.0.155-Windows-x64.exe -ArgumentList "/S /D=$dest" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Installer returned $($p.ExitCode)" }
+          $exe = Join-Path $dest 'Mouse Browser.exe'
+          if (!(Test-Path $exe)) { throw 'Mouse executable missing' }
+          foreach ($path in @("rus.traineddata.gz","eng.traineddata.gz","node_modules/tesseract.js/src/index.js","node_modules/tesseract.js-core/tesseract-core.wasm.js")) { if (!(Test-Path "$dest/resources/ocr-runtime/$path")) { throw "Missing OCR $path" } }
+          python tools/start155.py "$exe"
+          if ($LASTEXITCODE -ne 0) { throw 'Startup failed' }
+      - name: Open 150 profile with 155
+        run: |
+          $dest = Join-Path $env:RUNNER_TEMP 'OldMouse150'
+          curl.exe -fL --retry 3 -o old.exe 'https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-windows-v6.0.150-x64/Mouse-Browser-6.0.150-Windows-x64.exe'
+          if ((Get-FileHash old.exe).Hash -ne '154edec9619e486fda46d96508dab3260d9476d4431b7f27a15e85e3d5ffaf8a' -or (Get-Item old.exe).Length -ne 184123249) {throw 'Baseline mismatch'}
+          $p = Start-Process -FilePath .\old.exe -ArgumentList "/S /D=$dest" -Wait -PassThru
+          if ($p.ExitCode -ne 0) {throw 'Old install failed'}
+          python tools/start155.py "$env:RUNNER_TEMP\Mouse155\Mouse Browser.exe" "$dest\Mouse Browser.exe"
