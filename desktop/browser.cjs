@@ -137,7 +137,30 @@ class BrowserWorkspace{
   const colorOwner=()=>!this.disposed&&!wc.isDestroyed()&&this.tabs.get(t.id)===t;
   const colorDocument=()=>colorOwner()&&!t.siteColorPending&&!!siteOrigin(t.siteColorDocument)&&siteOrigin(wc.getURL())===siteOrigin(t.siteColorDocument);
   view.setBorderRadius?.(0);view.setBounds({x:0,y:0,width:1000,height:800});view.setVisible(false);this.win.contentView.addChildView(view);
-  wc.setWindowOpenHandler(({url:next,referrer})=>{if(managedExtension)return{action:'deny'};try{if(t.project===this.project){const url=address(next),opts=popupOptions(referrer,url);if(this.mouseOpenFrom&&require('./mouse-page-interactions.cjs').createPageInteractionTools().sameSite(url,wc.getURL()||t.url)){void wc.loadURL(url,opts[REF]?{httpReferrer:opts[REF]}:{}).catch(error=>{if(!wc.isDestroyed()){t.error=error.message;this.pageStateChanged(t);}});}else if(this.mouseOpenFrom)this.mouseOpenFrom(t,url,opts);else this.open({...opts,url,lane:t.provider?'side':t.lane});}}catch{}return{action:'deny'}});
+  // Google Identity Services needs the real opener and the original POST body.
+  const claudeLogin=(next)=>{
+   try{
+    const source=new URL(wc.getURL());
+    if(source.origin!=='https://claude.ai'||!/^\/login(?:\/|$)/.test(source.pathname))return false;
+    if(next==='about:blank')return true;
+    const target=new URL(next);
+    return target.origin==='https://accounts.google.com'&&/^\/(gsi|o|v3)\//.test(target.pathname);
+   }catch{return false;}
+  };
+  wc.on('did-create-window',child=>{
+   child.webContents.setWindowOpenHandler(()=>({action:'deny'}));
+   const close=()=>{if(!child.isDestroyed())child.destroy();};
+   wc.once('destroyed',close);
+   child.once('closed',()=>wc.removeListener('destroyed',close));
+  });
+  wc.setWindowOpenHandler(({url:next,referrer})=>{
+   if(managedExtension)return{action:'deny'};
+   if(t.project===this.project&&claudeLogin(next)){
+    return {action:'allow',overrideBrowserWindowOptions:{parent:this.win,width:540,height:720,show:true,
+     frame:true,transparent:false,alwaysOnTop:false,webPreferences:{session:this.session,sandbox:true,
+      contextIsolation:true,nodeIntegration:false,webSecurity:true,allowRunningInsecureContent:false,preload:''}}};
+   }
+   try{if(t.project===this.project){const url=address(next),opts=popupOptions(referrer,url);if(this.mouseOpenFrom&&require('./mouse-page-interactions.cjs').createPageInteractionTools().sameSite(url,wc.getURL()||t.url)){void wc.loadURL(url,opts[REF]?{httpReferrer:opts[REF]}:{}).catch(error=>{if(!wc.isDestroyed()){t.error=error.message;this.pageStateChanged(t);}});}else if(this.mouseOpenFrom)this.mouseOpenFrom(t,url,opts);else this.open({...opts,url,lane:t.provider?'side':t.lane});}}catch{}return{action:'deny'}});
   wc.on('will-navigate',(e,next)=>{if(managedExtension){e.preventDefault();return;}try{const url=address(next);if(t.project===this.project&&this.mousePreviewNavigation?.(t,url)){e.preventDefault();this.mouseOpenFrom(t,url);}}catch{e.preventDefault()}});
   wc.on('did-start-navigation',(_e,_url,inPlace,isMainFrame)=>{if(isMainFrame){t.navigationEpoch=(t.navigationEpoch||0)+1;if(!inPlace){t.siteColorEpoch++;t.siteColorPending=true;t.siteColorDocument='';t.siteThemeColor='';if(colorOwner())this.pageStateChanged(t);}if(this.pointerTarget?.id===t.id)this.pointerTarget=null}});
   wc.on('will-redirect',(e,next)=>{if(managedExtension){e.preventDefault();return;}try{address(next)}catch{e.preventDefault()}});
