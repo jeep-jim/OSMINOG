@@ -197,7 +197,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    $('local-advanced').querySelector('summary').textContent=t('Настройки подключения','Connection settings');
    $('local-guide').textContent=online?t('Доступ к текущей комнате на 15 минут. Остановить можно в любой момент.','Room access for 15 minutes. Stop at any time.'):
     phase==='confirm'?t('Введите код, полученный в Claude.','Enter the code from Claude.'):
-    t('1. Нажмите «Подключить» и выберите права. 2. Добавьте настройки Mouse в Claude Desktop и перезапустите Claude. 3. Вызовите connect_mouse и введите код здесь. Веб-чат Claude работает отдельно.','1. Connect and select permissions. 2. Add Mouse to Claude Desktop and restart it. 3. Run connect_mouse and enter the code here. The web chat is separate.');
+    t('1. Выберите права доступа.\n2. Добавьте настройки Mouse в Claude Desktop и перезапустите приложение.\n3. Вызовите connect_mouse и введите код здесь.\nВеб-чат Claude работает отдельно.','1. Choose permissions.\n2. Add Mouse settings to Claude Desktop and restart it.\n3. Run connect_mouse and enter the code here.\nThe web chat is separate.');
   }
   if(pairOnly&&!app)return;
   if(!app){

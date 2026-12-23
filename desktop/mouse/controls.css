@@ -85,9 +85,9 @@ html body .mouse-secret-field button.mouse-eye:hover{background:color-mix(in srg
  }
  #home-access[data-simple-connector=true] #home-access-local,
  #home-access[data-simple-connector=true] #home-access-local-advanced{border:0;box-shadow:none;padding-top:2px}
- #home-access #home-access-local-guide{font-size:12px;line-height:1.5;color:var(--muted);margin:6px 0 10px}
+ #home-access #home-access-local-guide{white-space:pre-line;font-size:12px;line-height:1.5;color:var(--muted);margin:6px 0 10px}
  #home-access #home-access-local-advanced>summary{font-size:12px;font-weight:500;padding-block:4px}
  #home-access #home-access-local-advanced>button:not([hidden]){display:block;width:100%;min-height:32px;margin:6px 0 0;padding:6px 10px;white-space:normal;font:inherit}
- #home-access #home-access-local-status:empty{display:none}
+ #home-access #home-access-local-status:empty{display:none!important}
  #home-access #home-access-local-status:not(:empty){border:1px solid var(--line);border-radius:9px;padding:8px 10px;line-height:1.45}
 }
