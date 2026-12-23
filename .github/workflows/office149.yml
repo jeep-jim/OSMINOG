@@ -1,7 +1,7 @@
 name: Mouse Office compatibility
 on:
   push:
-    branches: [mouse/windows149-input-correction]
+    branches: [mouse/home23-check-windows]
 permissions:
   contents: read
 jobs:
