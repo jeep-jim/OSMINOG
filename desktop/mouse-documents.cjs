@@ -98,6 +98,20 @@ class DocumentService{
   if(r.archive){if(!args.parts||typeof args.parts!=='object'||Array.isArray(args.parts)||Object.keys(args.parts).length>256)throw Error('Неверные изменения документа');const allowed=kind==='pptx'?/^(?:\[Content_Types\]\.xml|ppt\/(?:media\/mouse[a-f0-9]{32}\.png|presentation\.xml|_rels\/presentation\.xml\.rels|slides\/(?:slide\d+\.xml|_rels\/slide\d+\.xml\.rels)))$/:kind==='docx'?/^(?:\[Content_Types\]\.xml|word\/(?:(?:document|header\d*|footer\d*)\.xml|_rels\/document\.xml\.rels|media\/mouse[a-f0-9]{32}\.png))$/:/^(?:\[Content_Types\]\.xml|xl\/(?:(?:workbook|styles)\.xml|worksheets\/(?:[^/]+\.xml|_rels\/[^/]+\.xml\.rels)|drawings\/(?:drawing\d+\.xml|_rels\/drawing\d+\.xml\.rels)|media\/mouse[a-f0-9]{32}\.png))$/;for(const [part,value]of Object.entries(args.parts)){if(!allowed.test(part)||typeof value!=='string'||value.length>16*1024*1024||/<!DOCTYPE|<!ENTITY/i.test(value))throw Error('Неподдерживаемая часть документа');}bytes=this.zip().save(r.archive,args.parts);}
   else{if(!(args.bytes instanceof Uint8Array))throw Error('Нужны байты документа');bytes=Buffer.from(args.bytes);if(kind==='pdf'&&!bytes.subarray(0,1024).includes(Buffer.from('%PDF-')))throw Error('Неверный PDF');}
   if(bytes.length>MAX_FILE)throw Error('Сохраняемый документ превышает 32 МБ');
+  if(args.homeCopy){
+   const owner=this.homeShell?.();
+   const allowed=()=>{check();if(r.private||!owner||owner!==this.homeShell?.()||owner.verify(args.homeCopy,'document:edit',{id:r.id})!==true)throw Error('Доступ остановлен');};
+   allowed();
+   const pathName=r.savedPath||r.originalPath;
+   if(!pathName||!['pdf','docx','xlsx'].includes(kind))throw Error('Нет папки документа');
+   const name=path.basename(pathName,path.extname(pathName))+' — Mouse '+crypto.randomUUID().slice(0,8)+path.extname(pathName);
+   const file=path.join(path.dirname(pathName),name);
+   await fs.writeFile(file,bytes,{flag:'wx',mode:0o600});
+   allowed();
+   const result=await fileState(file);allowed();
+   if(result?.hash!==digest(bytes))throw Error('Не удалось проверить копию');
+   return {verified:true,copy:name};
+  }
   const saveAs=args.saveAs===true||!r.savedPath;let target=r.savedPath;
   if(saveAs){const extension=path.extname(r.name),base=path.basename(r.name,extension),result=await this.dialog.showSaveDialog(this.win,{title:r.private?(process.platform==='win32'?'Сохранить копию · файл останется на компьютере':'Сохранить копию · файл останется на Mac'):'Сохранить документ',defaultPath:path.join(r.savedPath||r.originalPath?path.dirname(r.savedPath||r.originalPath):require('node:os').homedir(),base+(r.savedPath?'':' — копия')+extension),filters:[{name:kind.toUpperCase(),extensions:[extension.slice(1)]}],properties:['showOverwriteConfirmation','createDirectory']});check();if(result.canceled||!result.filePath)return{cancelled:true};target=path.resolve(result.filePath);if(path.extname(target).toLowerCase()!==extension.toLowerCase())throw Error('Сохраните файл с расширением '+extension);}
   target=await canonicalTarget(target);check();const before=await fileState(target);check();const expected=target===r.originalPath?r.originalHash:target===r.savedPath?r.savedHash:null;

@@ -38,6 +38,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
     <output id="home-access-local-status" aria-live="polite"></output>
    </details>
   <div id="home-access-hub" hidden>
+   <p id="home-access-intro" hidden></p>
    <p id="home-access-error" role="alert" hidden></p>
    <p id="home-access-hub-current"></p>
    <p id="home-access-hub-guide"></p>
@@ -417,8 +418,8 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  function controlSummary(live){
   if(!control.checked)return t('Только чтение','Read only');
   if(!actions)return t('Перед каждым действием Mouse спросит разрешение. Вы сможете отказаться.','Mouse will ask before each action. You can decline.');
-  const native=editRights&&(!live||state.shell===true)?t('Управление Mouse также включает панели, настройки оформления и языка, блокнот и скриншотер. ',
-   'Mouse control also includes panels, appearance and language settings, notes and the screenshot editor. '):'';
+  const native=editRights&&(!live||state.shell===true)?t('Управление Mouse также включает панели, настройки оформления и языка, блокнот и скриншотер. Также доступны загрузки, запись в буфер обмена и файловые диалоги. В режиме «Весь Дом» доступны чтение и правка активного документа. ',
+   'Mouse control also includes panels, appearance and language settings, notes, downloads, screenshots, clipboard writes and file dialogs. Whole Home also allows reading and editing the active document. '):'';
   const duration=!validTime()?t('Введите от 1 до 60 минут. ','Enter 1 to 60 minutes. '):
    noLimit()?t('До закрытия чата или остановки. ','Until you close the chat or stop. '):
    live&&state.expiresAt?t('Команд за сеанс — ','Commands this session — ')+(state.actions||0)+'. ':
@@ -528,6 +529,10 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   const additionalPair=editRights&&state.contextPairPhase==='confirm';
   const enabling=busy==='enable',live=started()||enabling,open=granted(),pairing=state.phase==='confirm'||additionalPair,startPage=!view.aiId;
   $('head').hidden=false;switcher.hidden=false;
+  if($('intro')){
+   $('intro').hidden=live||!expanded;
+   $('intro').textContent=t('Войдите в аккаунт ИИ. Проверьте, поддерживает ли ваш тариф внешние инструменты. Локальную модель можно подключить через совместимое приложение без облачной подписки.','Sign in to your AI service and check whether your plan supports external tools. A compatible app can use a local model without a cloud subscription.');
+  }
   setup.hidden=live||(view.configured&&state.needsLogin!==true);
   setup.disabled=!!busy||setup.hidden;
   setup.textContent=view.configured?t('Войти в коннектор','Sign in to connector'):t('Подключить ChatGPT','Connect ChatGPT');

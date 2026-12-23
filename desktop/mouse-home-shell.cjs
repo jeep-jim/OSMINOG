@@ -6,7 +6,7 @@ const unavailable=()=>{throw Error('Функция Mouse или разрешен
 // The caller holds a scoped, live grant. The shell receives a one-use ticket,
 // not an AI-supplied function name or command. Its ordinary UI methods own
 // persistence, native layout and notebook revisions.
-function createShell({browser,win,lease,signal,enabled=false}){
+function createShell({browser,win,lease,signal,enabled=false,scope}){
  let editorSource=null;
  signal?.addEventListener('abort',()=>{editorSource=null;},{once:true});
  function available(){
@@ -16,10 +16,10 @@ function createShell({browser,win,lease,signal,enabled=false}){
  }
  function list(){
   if(!available())return [];
-  return catalogue.map(({id,label,action,kind,textPolicy})=>({action,target:id,kind,textPolicy,
+  return catalogue.filter(x=>scope==='home'||!['document:inspect','document:edit','panel:inspect','panel:scroll'].includes(x.id)).map(({id,label,action,kind,textPolicy})=>({action,target:id,kind,textPolicy,
    description:'Mouse · '+label}));
  }
- const needsNote=target=>/^notebook:(?:append|save|preview|edit|list|select|rename|replace|copy|export-md|export-txt)$/.test(target);
+ const needsNote=target=>/^notebook:(?:find|insert|read|minimize|append|save|preview|edit|list|select|rename|replace|copy|export-md|export-txt)$/.test(target);
  const needsCapture=target=>target.startsWith('capture:')&&target!=='capture:editor';
  const needsWindow=target=>/^window:(?:pin|unpin|fullscreen|restore|split-x|split-y|bookmark)$/.test(target);
  async function targetValue(code){
@@ -81,6 +81,14 @@ function createShell({browser,win,lease,signal,enabled=false}){
   const item=catalogue.find(x=>x.id===target&&x.action===action);
   if(!item)unavailable();
   const command=request(target,value),service=browser.mouseDesktops,bank=service?.bank;
+  if(target==='downloads:find'){
+   if(!valid())unavailable();
+   const found=await targetValue('globalThis.MouseHomeDownloads?.('+JSON.stringify(JSON.parse(value))+')');
+   if(!valid()||!available()||!Array.isArray(found?.items))unavailable();
+   return 'Данные открытой панели загрузок · '+JSON.stringify(found);
+  }
+  const docTask=['document:inspect','document:edit','panel:inspect','panel:scroll'].includes(target);
+  if(docTask&&scope!=='home')unavailable();
   let source=null;
   if(target==='capture:editor'){
    const opened=await captureTarget();
@@ -91,6 +99,11 @@ function createShell({browser,win,lease,signal,enabled=false}){
   }
   if(needsNote(target)){
    if(!sameNote(shellProof,await noteTarget(target,value))||!valid())unavailable();
+   if(target==='notebook:read'){
+    const page=await targetValue('globalThis.MouseHomeNoteRead?.('+Number(value)+')');
+    if(!sameNote(shellProof,page?.target)||typeof page.text!=='string'||!sameNote(shellProof,await noteTarget(target,value))||!valid()||!available())unavailable();
+    return 'Данные заметки Mouse · '+JSON.stringify({title:page.title,saved:page.saved,offset:Number(value),next:page.next,text:page.text});
+   }
    command.noteTarget={...shellProof};
   }else if(needsCapture(target)){
    if(!sameCapture(shellProof,await captureTarget())||!valid())unavailable();
@@ -156,6 +169,9 @@ function createShell({browser,win,lease,signal,enabled=false}){
    },
    verify(key,expectedId,detail){
     if(key!==ticket||!consumed||expectedId!==undefined&&expectedId!==command.id)unavailable();
+    if(expectedId==='document:edit'){
+     const q=JSON.parse(command.value);if(q.op!=='copy'||q.id!==detail?.id)unavailable();
+    }
     if(/^notebook:(?:copy|export-md|export-txt)$/.test(expectedId||'')&&detail?.id!==command.noteTarget?.id)unavailable();
     if(detail&&command.noteTarget&&(detail.id!==command.noteTarget.id||detail.revision!==undefined&&detail.revision!==command.noteTarget.revision))unavailable();
     if(/^window:(?:pin|unpin|bookmark|fullscreen|restore)$/.test(expectedId||'')&&
@@ -175,7 +191,8 @@ function createShell({browser,win,lease,signal,enabled=false}){
     if(!canReopen(key)||!reopenURL||reopenTaken||value!==reopenURL)return false;
     reopenTaken=true;return true;
    },
-   finish(key,ok){if(key!==ticket||!consumed)unavailable();check();finished=true;settle(ok===true);return true;}
+   finish(key,ok,report){if(key!==ticket||!consumed)unavailable();check();finished=true;
+    settle(docTask?(ok===true&&typeof report==='string'&&report.length<=16000?report:false):ok===true);return true;}
   };
   const cancel=()=>{expired=true;settle(false);};
   service.homeShell=pending;
@@ -189,7 +206,9 @@ function createShell({browser,win,lease,signal,enabled=false}){
     check();return result;
    }
    win.webContents.send('mouse:activate-tab',{homeShell:{ticket,from:desk}});
-   if(await done!==true)return 'Mouse не подтвердил результат. Проверьте открытую панель перед повтором.';
+   const answer=await done;
+   if(docTask&&typeof answer==='string'){check();return 'Данные Mouse · '+answer;}
+   if(answer!==true)return 'Mouse не подтвердил результат. Проверьте открытую панель перед повтором.';
    check();
    if(target==='capture:editor'){
     const snapshot=await captureTarget();check();

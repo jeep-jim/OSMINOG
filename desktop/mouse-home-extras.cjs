@@ -36,7 +36,7 @@ function createExtras({browser,win,electron,scope,lease,signal,rooms,talk,shellE
   const pending=new WeakMap();
   const bank=browser.mouseDesktops.bank;
   const roomAction=rooms||require('./mouse-home-rooms.cjs').createRooms({browser,win,electron,scope,lease});
-  const shell=require('./mouse-home-shell.cjs').createShell({browser,win,lease,signal,enabled:shellEnabled});
+  const shell=require('./mouse-home-shell.cjs').createShell({browser,win,lease,signal,enabled:shellEnabled,scope});
   const shellActions=new Set(['open_panel','apply_setting','write_note','open_capture','native_clipboard','native_file']);
   const deadline=()=>lease.deadline();
   // This only filters the control list exposed to an AI. The user can still
@@ -286,6 +286,6 @@ function createExtras({browser,win,electron,scope,lease,signal,rooms,talk,shellE
     }
     if(proposal)return {kind:'type',action:'talk',proposal,description:'Mouse · Автодиалог до остановки или окончания доступа · введите задачу владельца или «задача | первое сообщение». Для всех уже открытых разрешённых переписок по явному поручению начните с [ALL] и укажите общую задачу без первого сообщения. Новые входящие передаются ИИ. Для первого ответа с документом начните с [TXT].'+(clip?' Для разрешённого изображения из буфера Mouse — [PNG].':'')+''};
   }
-  return {livePeer:()=>talk?.livePeer?.(),stopTalk:()=>talk?.stopConversation(),messenger,list,typed,reserved,prepare,perform,deadline,signal,record:lease.record,talking:()=>!!talk?.active()};
+  return {internal:()=>shell.list().filter(c=>/^(notebook:|document:|downloads:|panel:|settings:)/.test(c.target)),livePeer:()=>talk?.livePeer?.(),stopTalk:()=>talk?.stopConversation(),messenger,list,typed,reserved,prepare,perform,deadline,signal,record:lease.record,talking:()=>!!talk?.active()};
 }
 module.exports={createExtras,points,stroke};

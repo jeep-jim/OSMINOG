@@ -1,0 +1,160 @@
+name: Mouse 6.0.153 macOS package and 152 upgrade
+on:
+  push:
+    branches: [mouse/home23-mac]
+permissions:
+  contents: read
+jobs:
+  mac:
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      CSC_FOR_PULL_REQUEST: 'true'
+    runs-on: macos-26
+    timeout-minutes: 65
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: git grep -l -F "6.0.117" -- "*.cjs" "mouse/*.js" || true
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci --no-audit --no-fund
+      - name: Verify local connector and new settings tests
+        run: |
+          node --test mouse-local-*.test.cjs mouse-connector-update.test.cjs
+          node --test --test-name-pattern='^148 |^149 successor|^151 standalone|^152 ' mouse-home-access-ui.test.cjs
+      - name: Bundle local QR encoder and photo reader
+        run: |
+          deps="$RUNNER_TEMP/flash-qr"
+          npm install --prefix "$deps" --ignore-scripts --no-audit --no-fund --no-save qrcode-generator@1.4.4 jsqr@1.4.0
+          cp "$deps/node_modules/qrcode-generator/qrcode.js" mouse/flash/encoder.js
+          cp "$deps/node_modules/jsqr/dist/jsQR.js" mouse/flash/reader.js
+          cp "$deps/node_modules/jsqr/LICENSE" mouse/flash/jsqr.LICENSE.txt
+          node --check mouse/flash/flash.js
+      - run: node node_modules/electron/cli.js messenger133.cjs
+      # Test revision 04d19f4
+      # Test revision c7d07e7
+      # Test revision 1f68c33
+      # Test revision e9685b5
+      # Test revision 6b3c1b2
+      - run: node node_modules/electron/cli.js suggestion124.cjs
+      - run: node --test mouse-retire.test.cjs personal.test.cjs mouse-profile.test.cjs mouse-macos-system-icon.test.cjs
+      - run: node --test pdf-opening.test.cjs pdf103.test.cjs pdf-inline.test.cjs mouse-document-pdf-text.test.cjs mouse-input-correction.test.cjs mouse-input-language.test.cjs mouse-global-capture.test.cjs mac-visual.test.cjs mouse-devtools.test.cjs mouse-room-tabs.test.cjs rooms98.test.cjs mouse-home-access.test.cjs mouse-home-controls.test.cjs
+      - run: node -e "Promise.resolve().then(()=>require('./mouse6117-build.cjs').beforePack()).catch(e=>{console.error(e);process.exitCode=1})"
+      - name: Verify delegated recording commands
+        run: |
+          node --check record.cjs
+          node capture135.test.cjs
+          node --check record-controls.cjs
+          node --check mouse-home-shell.cjs
+          node -e "const a=require('./mouse/home-shell.js'),t=require('node:assert/strict');a.request('record:mark','[25,75]');t.throws(()=>a.request('record:mark','[120,75]'));a.request('record:clear')"
+      - run: clang -arch arm64 buttons.c -framework ApplicationServices -o mouse-buttons
+      - run: node node_modules/electron/cli.js mouse-devtools-native.cjs
+      - run: node node_modules/electron/cli.js mac-visual-native.cjs
+      - name: Verify version-specific entry points and generate upgrade checks
+        run: |
+          node --test mouse-input-correction.test.cjs mouse-cleanup.test.cjs
+          node --check mouse/input-language-ui.js
+          node --check mouse/browser.js
+          node --check mouse/home-access.js
+          grep -q "const editRights=clearerAccess" mouse/home-access.js
+          git grep -l -E '6\.0\.94|MOUSE_694' -- '*.cjs' 'mouse/*.js' | head -100 || true
+          node --check mouse/mac-visual.cjs
+      - name: Package verified local modules 6.0.153 (base 6.0.152) for macOS arm64
+        run: |
+          npm run prepare:runtime
+          python3 -B mouse-voice-prepare.py
+          node mouse-native-build.cjs
+          MOUSE_BENCH134=1 node node_modules/electron/cli.js messenger133.cjs
+          node mouse-icon.cjs
+          npx --no-install electron-builder --config mouse-local-preview-build.cjs --mac dmg zip --arm64 --publish never
+      - name: Verify mounted Mac package
+        run: |
+          build="dist-mouse/Mouse-Browser-6.0.153-mac-arm64.dmg"
+          mount="$RUNNER_TEMP/mouse95-volume"
+          mkdir -p "$mount"
+          hdiutil attach "$build" -readonly -nobrowse -mountpoint "$mount"
+          trap 'hdiutil detach "$mount"' EXIT
+          app="$mount/Mouse Browser.app"
+          codesign --verify --strict --deep "$app"
+          node mouse-local-preview-verify.cjs "$app/Contents/Resources/app.asar"
+          connector="$app/Contents/Resources/mouse-mcp/mouse-connector"
+          python3 mouse-connector/smoke.py "$connector"
+          MOUSE_CONNECTOR_EXECUTABLE="$connector" node --test mouse-connector/channel-smoke.cjs
+          for js in reader encoder; do
+            test -f "$app/Contents/Resources/app/mouse/flash/$js.js" || grep -aq "\"$js.js\"" "$app/Contents/Resources/app.asar"
+          done
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" = '6.0.153'
+          /usr/libexec/PlistBuddy -c 'Print :NSCameraUsageDescription' "$app/Contents/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :NSMicrophoneUsageDescription' "$app/Contents/Info.plist"
+          codesign -d --entitlements - --xml "$app" > "$RUNNER_TEMP/rights.plist"
+          cat "$RUNNER_TEMP/rights.plist"
+          plutil -lint "$RUNNER_TEMP/rights.plist"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.security.device.camera' "$RUNNER_TEMP/rights.plist")" = true
+          test "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.security.device.audio-input' "$RUNNER_TEMP/rights.plist")" = true
+          shasum -a 256 dist-mouse/*.dmg dist-mouse/*.zip
+
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: cp dist-mouse/Mouse-Browser-6.0.153-mac-arm64.dmg ../
+      - run: python -m pip install playwright==1.56.0
+      - run: python tools/flash146.py
+        working-directory: .
+      - run: python tools/archive144.py
+        working-directory: .
+      - name: Fresh install and restart using clean profile
+        working-directory: .
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/mount"
+          hdiutil attach Mouse-Browser-6.0.153-mac-arm64.dmg -readonly -nobrowse -mountpoint "$RUNNER_TEMP/mount"
+          trap 'hdiutil detach "$RUNNER_TEMP/mount"' EXIT
+          ditto "$RUNNER_TEMP/mount/Mouse Browser.app" "$RUNNER_TEMP/Mouse Browser.app"
+          app="$RUNNER_TEMP/Mouse Browser.app"
+          codesign --verify --strict --deep "$app"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" = '6.0.153'
+          for bundle in "$app" "$app"/Contents/Frameworks/*Helper*.app; do
+            test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconFile' "$bundle/Contents/Info.plist")" = MouseSystem-v141.icns
+            echo "Checking app and helper icons: $bundle"
+            for icon in MouseSystem-v141.icns MouseSystem-v133.icns MouseSystem-v66.icns MouseSystem-v121.icns MouseSystem-v120.icns MouseSystem-v88.icns electron.icns icon.icns; do
+              cmp "$bundle/Contents/Resources/$icon" "$app/Contents/Resources/icon.icns"
+            done
+          done
+          npm install --prefix "$RUNNER_TEMP/editor128" --no-audit --no-fund --ignore-scripts prosemirror-view@1.37.2 prosemirror-state@1.4.3 prosemirror-schema-basic@1.2.3 esbuild@0.25.5
+          cd "$RUNNER_TEMP/editor128"
+          cat > editor.js <<'JS'
+          import {EditorState} from 'prosemirror-state';
+          import {EditorView} from 'prosemirror-view';
+          import {schema} from 'prosemirror-schema-basic';
+          window.editor=new EditorView(document.body,{state:EditorState.create({schema}),attributes:{id:'prompt-textarea',role:'textbox'}});
+          window.inputLog=[];
+          document.addEventListener('input',e=>inputLog.push([e.inputType,e.isTrusted]),true);
+          JS
+          ./node_modules/.bin/esbuild editor.js --bundle --outfile=fixture.js
+          cd "$GITHUB_WORKSPACE"
+          python tools/start6153.py "$app/Contents/MacOS/Mouse Browser"
+
+      - name: Verify actual published 6.0.152 Update button and preserved profile
+        working-directory: .
+        run: |
+          set -euo pipefail
+          python3 -B tools/check152-upgrade.py
+          python3 -B -m unittest discover -s tools -p test_mouse699_from152_upgrade.py -v
+          dmg="$PWD/Mouse-Browser-6.0.153-mac-arm64.dmg"
+          mkdir "$RUNNER_TEMP/proof152"
+          cd "$RUNNER_TEMP/proof152"
+          python3 "$GITHUB_WORKSPACE/tools/mouse699-from152-update-button.py" "$dmg" --from-version 6.0.152
+          python3 "$GITHUB_WORKSPACE/tools/mouse699-from152-upgrade.py" "$dmg" --from-version 6.0.152
+          python3 "$GITHUB_WORKSPACE/tools/mouse699-from152-upgrade-evidence.py" --directory "$PWD" --platform darwin --previous 6.0.152 --package "$dmg" --output "$PWD/upgrade-acceptance.json"
+
+      - name: Verify Home scope, fallback, document tickets and notebook persistence
+        run: node --test --test-name-pattern="whole Home document|unavailable DOM|94 the existing control|notebook target is pinned" mouse-home-shell.test.cjs mouse-home-controls.test.cjs mouse-home-access-ui.test.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mouse153-mac-arm64
+          if-no-files-found: error
+          path: |
+            desktop/dist-mouse/Mouse-Browser-6.0.153-mac-arm64.dmg
+            desktop/dist-mouse/Mouse-Browser-6.0.153-mac-arm64.zip

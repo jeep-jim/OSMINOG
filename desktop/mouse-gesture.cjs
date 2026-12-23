@@ -102,6 +102,11 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,di
    const current=context(),wc=event.sender;if(!current||current.busy||!wc||wc.isDestroyed()||event.senderFrame!==wc.mainFrame)return;
    let page;for(const item of current.browser?.tabs.values()||[]){if(item.view?.webContents===wc){page=item;break;}}
    if(!page||!page.visible||page.view.getVisible?.()===false||page.clipView?.getVisible?.()===false||current.browser.mouseDesktops?.bank.members[page.id]!==current.active||!/^https?:/i.test(wc.getURL()))return;
+   if(value?.scope==='pinch'&&Number.isFinite(value.delta)&&Math.abs(value.delta)>=14){
+    const figma=/(^|\.)figma\.com\.?$/i.test(new URL(wc.getURL()).hostname);
+    if(figma!==!!value.figmaChrome||process.platform==='darwin'&&!figma)return;
+    shellContents.send('mouse:window-pinch',{id:page.id,delta:value.delta,desk:current.active,figmaChrome:figma});return;
+   }
    if(value?.scope!=='page')return;closedWheel(value,'page',page.id,current);
   }catch{/* A closing guest cannot escape its current browsing session. */}
  }

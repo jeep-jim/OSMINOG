@@ -1358,9 +1358,13 @@ function createControls({resolve,approve,extras,roomCapture}) {
       const clip=held(),stage=photos.get(wc);
       if(stage&&(!clip||stage.clipId!==clip.id||stage.row!==row||Date.now()>=stage.until))photos.delete(wc);
       const nativeInput=typeof wc.sendInputEvent==='function'&&typeof wc.getZoomFactor==='function';
-      const rows=await invoke(wc,{command:'list',token:session.token,transfer:!!extras,nativeInput,imageTransfer:!!clip?.png,photoId:photos.get(wc)?.id,...drafts.get(wc)?.binding});
+      let rows=await invoke(wc,{command:'list',token:session.token,transfer:!!extras,nativeInput,imageTransfer:!!clip?.png,photoId:photos.get(wc)?.id,...drafts.get(wc)?.binding}).catch(()=>null);
       current(row,session);
-      if (!Array.isArray(rows)) reject(UNAVAILABLE);
+      const shellOnly=!Array.isArray(rows);
+      if(shellOnly){
+       if(!extras?.internal?.().length)reject(UNAVAILABLE);
+       rows=[];
+      }
       const lines=[],optional=[];
       const capture=visibleRoom(row);
       if(capture){
@@ -1417,7 +1421,8 @@ function createControls({resolve,approve,extras,roomCapture}) {
           lines.push(route+' · type · '+label);
         }
       }
-      const available=extras?.list(row,wc)||[];
+      const priority=[];
+      const available=shellOnly?extras.internal():extras?.list(row,wc)||[];
       if(rows.some(r=>r.kind==='type')&&extras?.messenger){
         const offered=await extras.messenger(row,wc,clip?.png?clip:null);
         current(row,session);
@@ -1427,13 +1432,13 @@ function createControls({resolve,approve,extras,roomCapture}) {
         if(extra.target==='capture:editor'&&!capture)continue;
         const name='c'+(++sequence);
         session.targets.set(name,{...extra,index:-1,extra:true,...(extra.target==='capture:editor'?{editorPlan:capture}:{})});
-        lines.push(name+' · '+extra.kind+' · '+extra.description);
+        (extra.target?.startsWith?.('notebook:')||['panel:inspect','panel:scroll','document:inspect','document:edit','downloads:find','panel:notebook','panel:downloads','document:open','panel:captures','ocrText','vision134'].includes(extra.target)?priority:lines).push(name+' · '+extra.kind+' · '+extra.description);
       }
       // The relay accepts at most 26 000 UTF-16 characters, including its
       // trusted header. Preserve existing page/image/Mouse commands before
       // optional pointer aliases, and never retain an undisclosed handle.
       const output=[];let size=0,omitted=0;
-      for(const line of [...lines,...optional]){
+      for(const line of [...priority,...lines,...optional]){
         if(size+line.length+1<=24000){output.push(line);size+=line.length+1;}
         else{omitted++;const name=line.match(/^(c\d+) · /)?.[1];if(name)session.targets.delete(name);}
       }
@@ -1470,6 +1475,8 @@ function createControls({resolve,approve,extras,roomCapture}) {
         return capture(row,wc,session,item);
       }
       const extra=item?.extra===true;
+      const internal=extra&&extras.internal?.().some(c=>c.target===item.target&&c.action===item.action&&c.kind===item.kind)&&
+        /^(notebook:|document:|downloads:|panel:|settings:)/.test(item.target);
       if(extra){
         // A failed/revoked fresh capture must never leave an older PNG ready
         // under the new command's apparent success or subsequent paste list.
@@ -1488,7 +1495,7 @@ function createControls({resolve,approve,extras,roomCapture}) {
       const rect=item?.role==='crop'?crop(value):[0,0,100,100];
       const op={action:item?.paste?'type':action,token:session.token,index:item?.index??-1,until:Math.min(extras?.deadline()??Infinity,clip?.until??Infinity,sending?stage.until:Infinity),googlePaste:item?.googlePaste,
         ...drafts.get(wc)?.binding,...(item?.role?{rect,photoId:item.photoId}:{})};
-      if (await invoke(wc,{...op,command:'check'})!==true) reject(UNAVAILABLE);
+      if (!internal&&await invoke(wc,{...op,command:'check'})!==true) reject(UNAVAILABLE);
       current(row,session);
       session.ready=false;
       const pointerAction=['canvasClick','canvasMenu','canvasDrag'].includes(item?.role);
@@ -1501,7 +1508,7 @@ function createControls({resolve,approve,extras,roomCapture}) {
         target:item?.description||NAMES[action],value:clip?.text||clip?.label||dest||value,...(extra&&item.proposal?{proposal:item.proposal}:{})});
       if (allowed!==true) reject(CANCELLED);
       current(row,session);
-      if (await invoke(wc,{...op,command:'check'})!==true) reject(UNAVAILABLE);
+      if (!internal&&await invoke(wc,{...op,command:'check'})!==true) reject(UNAVAILABLE);
       current(row,session);
       if (destination(wc,action,value)!==dest) reject(UNAVAILABLE);
       if(clip&&held()!==clip)reject(UNAVAILABLE);

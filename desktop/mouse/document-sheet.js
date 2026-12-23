@@ -115,6 +115,20 @@
    const a=F.address(selected),delta={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]}[e.key];if(delta){e.preventDefault();choose(F.column(Math.max(1,Math.min(16384,a.col+delta[1])))+Math.max(1,Math.min(1048576,a.row+delta[0])));}else if(e.key==='Enter'||e.key==='F2'){e.preventDefault();if(!formula.disabled){formula.focus();formula.select();}}};
   draw();updateBar();if(Number.isFinite(view.scrollLeft))viewport.scrollLeft=Math.max(0,view.scrollLeft);if(Number.isFinite(view.scrollTop))viewport.scrollTop=Math.max(0,view.scrollTop);if(input.draft?.pending){const q=input.draft.pending;sheet=workbook.sheet(q.sheet);select.value=sheet.name;choose(q.ref);formula.value=q.text;edited=true}
   return{
+   home(q){
+    if(edited||readOnly||sheet.hidden||sheet.protected)return null;
+    if(q.op==='sheet'){
+     const next=workbook.sheets.find(s=>s.name===q.sheet&&!s.hidden&&!s.protected);
+     if(!next)return null;select.value=next.name;select.onchange();if(sheet!==next)return null;
+    }
+    const a=F.address(q.cell||selected);if(!a)return null;
+    const input=()=>workbook.input(sheet.name,a.ref);
+    if(q.op==='cell'){
+     if(!q.cell||q.sheet!==sheet.name||input()!==q.before||workbook.readonly(sheet.name,a.ref))return null;
+     workbook.set(sheet.name,a.ref,q.text);onChange();choose(a.ref);draw();updateBar();
+    }else if(q.op&&q.op!=='sheet')return null;
+    return {sheets:workbook.sheets.filter(s=>!s.hidden&&!s.protected).map(s=>s.name),sheet:sheet.name,cell:a.ref,input:input(),display:workbook.display(sheet.name,a.ref).text,matched:q.op==='cell'?input()===q.text:undefined};
+   },
    pictureTarget(){if(sheet.protected)throw Error('Лист защищён');return {path:sheet.path,...F.address(selected)}},
    fillBackground(target,v){const ref=target.closest('[data-cell]')?.dataset.cell;if(!ref||!commit())throw Error('Выберите ячейку');workbook.fill(sheet,ref,v);choose(ref);draw();onChange()},
    currentText:()=>formula.value,

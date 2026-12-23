@@ -318,6 +318,10 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
       if(action==='mac_visual'&&(process.platform!=='darwin'||!item.options.shell))return false;
       if(action==='mac_visual'&&item.lease.allows('click')&&['page','point','menu','selected','copySelection','write'].includes(arguments[0].visualTarget))return true;
       if(action!=='mac_visual'&&item.lease.allows(action))return true;
+      // Only a live session with shell control covers these local actions.
+      // Native file pickers still decide the destination.
+      if(item.options.shell===true&&item.lease.allows('write_note')&&
+        ['open_capture','native_clipboard','native_file'].includes(action))return true;
       if(!electron.dialog)return false;
       const labels={
         mac_visual:t('Действие на Mac','Mac action'),

@@ -493,7 +493,7 @@ async function messengerPage(peer,kind,data){
 }
 
 // Capture only reachable guest surfaces. One frame at a time, no disk cache.
-function observeFrames({rows,browser,valid,signal,notify,grab,ocr,background}){
+function observeFrames({rows,browser,valid,signal,notify,grab,ocr,background,interval=1000}){
   const frames=new Map(),running=new Set(),positions=new Map();
   const stats={frames:0,changed:0,skipped:0,ocr:0,ms:0,rooms:0,errors:0};
   let stopped=false,round=0,recognizing=false;
@@ -575,7 +575,7 @@ function observeFrames({rows,browser,valid,signal,notify,grab,ocr,background}){
     }catch{stats.errors++}
   }
   let ticking=false;
-  const timer=setInterval(tick,1000);timer.unref?.();void tick();
+  const timer=setInterval(tick,interval===2000?2000:1000);timer.unref?.();void tick();
   const stop=()=>{stopped=true;clearInterval(timer);frames.clear();positions.clear();signal.removeEventListener('abort',stop)};
   signal.addEventListener('abort',stop,{once:true});
   return {stop,latest,stats};

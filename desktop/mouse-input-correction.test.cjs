@@ -647,3 +647,15 @@ test('Capture type filters apply before pagination and select-all',()=>{
   assert.ok(ids.every(id=>types.includes(archive.items.find(r=>r.id===id).type)));
  }
 });
+
+test('Indentation and symbols preserve both layout runs and undo in one step',()=>{
+ for(const gap of ['\t','  ',' \u00a0 ',' 😀 ','\u202f',' | ']){
+  const text='  ghbdtn'+gap+'rjhjxt z yt gjybvf.';
+  const f=fixture({anchored:true,replaceEditedNode:true}),host=f.editable(''),p=f.paragraph(text);
+  f.append(host,p);f.typeSegment(host,p.childNodes[0]);f.frame();
+  const offer=f.notices.at(-1);assert.ok(offer,gap);
+  assert.ok(f.controller.accept(f.controller.prepareChoice(offer.token)).ok);
+  assert.equal(p.textContent,'  привет'+gap+'короче я не понимаю');
+  f.undo();assert.equal(p.textContent,text);
+ }
+});

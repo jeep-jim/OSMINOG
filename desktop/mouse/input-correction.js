@@ -234,13 +234,23 @@ function createMouseInputCorrectionTools(){
   function propose(target,previous=null){
    if(disposed||!active||composing||compositionBlocked||currentElement()!==target)return;
    const snapshot=read(target);if(snapshot&&!snapshot.text.trim())dismissed.delete(target);if(!anchored&&dismissed.has(target)||!snapshot||snapshot.start!==snapshot.end||/[a-zа-яё]/i.test(snapshot.text[snapshot.end]||(snapshot.end===snapshot.text.length?snapshot.after:'')||''))return;
-   const caret=snapshot.start,lineStart=Math.max(snapshot.text.lastIndexOf('\n',caret-1),snapshot.text.lastIndexOf('\r',caret-1),snapshot.text.lastIndexOf('\t',caret-1))+1;
+   const caret=snapshot.start,lineStart=Math.max(snapshot.text.lastIndexOf('\n',caret-1),snapshot.text.lastIndexOf('\r',caret-1),anchored?-1:snapshot.text.lastIndexOf('\t',caret-1))+1;
    let start=Math.max(lineStart,caret-MAX_PHRASE);
    if(start>lineStart){const gap=snapshot.text.slice(start,caret).search(/\s/);if(gap<0)return;start+=gap+1;}
    while(start<caret&&/\s/.test(snapshot.text[start]))start++;
    if(start===0&&/[a-zа-яё]/i.test(snapshot.before||''))return;
    const line=snapshot.text.slice(start,caret);
    let proposal=detect(line);
+   // Preserve the exact input range. Score separated runs individually only
+   // when every alphabetic run independently looks like the same layout.
+   if(anchored&&!proposal&&line.length<=MAX_PHRASE&&!/(?:https?:|www\.|@|:\/\/|[={}<>_]|\x60)/i.test(line)){
+    const parts=line.split(/([\t\u2000-\u200b\u202f\ufeff]+|[^\x00-\x7fа-яё\u00a0]+|[!?():|#*]+|[ ]{2,})/iu);
+    const runs=parts.map(part=>/[a-zа-яё]/i.test(part)?detect(part):null);
+    const first=runs.find(Boolean);
+    if(first&&runs.filter(Boolean).length>1&&parts.every((part,k)=>!/[a-zа-яё]/i.test(part)||runs[k]?.from===first.from)){
+     proposal={...first,original:line,replacement:parts.map((part,k)=>runs[k]?.replacement??part).join('')};
+    }
+   }
    if(anchored&&!proposal){
     // Long consonant runs across several words are a layout warning even
     // outside the short vocabulary. Never apply a guess automatically.

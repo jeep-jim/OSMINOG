@@ -67,6 +67,9 @@ class BrowserWorkspace{
   // Browser profile remains on this device; no proxy, sync endpoint or screen relay.
   this.contextScope=null;this.contextScopes=new Map();this.contextSharing={includeChats:false};this.network={mode:'system',server:''};
   this.session=options.session||session.fromPartition('persist:osminog-browser');
+  if(process.platform==='darwin'&&this.session.registerPreloadScript&&!this.session.mousePinchRegistered){
+   this.session.registerPreloadScript({type:'frame',filePath:path.join(__dirname,'mouse-pinch.cjs')});this.session.mousePinchRegistered=true;
+  }
   const ua=this.session.getUserAgent?.();if(ua)this.session.setUserAgent(require('./network.cjs').browserUserAgent(ua));
   this.connectionDiagnostics=new (require('./connection-diagnostics.cjs').ConnectionDiagnostics)({channel:id=>{const t=[...this.tabs.values(),...this.providers.values()].find(t=>t.view.webContents.id===id);return t?(t.ephemeral?'service-tab':'user-tab'):'session-or-worker'}});
   if(!options.privateMode)this.connectionDiagnostics.attach(this.session);
