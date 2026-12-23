@@ -792,7 +792,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   }
   panel.hidden=!view;code.value='';switcher.checked=false;switcher.disabled=true;
   if(!view){globalThis.clearTimeout?.(hubTimer);hub={activity:[]};layout();return;}
-  expanded=!!view.localOnly||!view.aiId||scope!=='room';
+  expanded=(pairOnly&&!!view.localOnly)||!view.aiId||scope!=='room';
   place();
   render();
   if(view.chat||scope==='selected'&&view.web)void request('state');
