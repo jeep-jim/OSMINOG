@@ -36,6 +36,14 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
     <button type="button" id="home-access-local-update">Обновить коннектор</button>
     </details>
     <output id="home-access-local-status" aria-live="polite"></output>
+    <section id="home-access-experiment" hidden>
+     <strong>Веб-ИИ · эксперимент</strong>
+     <p id="home-access-experiment-guide"></p>
+     <textarea id="home-access-experiment-task" maxlength="1500" rows="3" aria-label="Задача веб-ИИ"></textarea>
+     <button type="button" id="home-access-experiment-start">Выполнить задачу</button>
+     <button type="button" id="home-access-experiment-stop" hidden>Стоп</button>
+     <output id="home-access-experiment-status" aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere"></output>
+    </section>
    </details>
   <div id="home-access-hub" hidden>
    <p id="home-access-intro" hidden></p>
@@ -145,6 +153,36 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  // A single compact header; connection type is chosen only inside Settings.
  let localState={phase:'off'},localMode=false,localBusy='',localNotice='',localTimer,localSerial=0,localReady=false;
  const localActive=()=>['waiting','confirm','connected','reading'].includes(localState.phase)||localBusy==='start';
+ let experimentBusy=false,experimentSerial=0;
+ const experimentVersion=Number(currentPatch?.[1])>=154;
+ const experimentSite=()=>{
+  if(!experimentVersion||!view?.localOnly)return false;
+  try{const u=new URL(selected()?.url);return u.protocol==='https:'&&
+   (['chat.deepseek.com','alice.yandex.ru','alisa.yandex.ru','gemini.google.com'].includes(u.hostname)||
+    /^(?:www\.)?google\.[a-z.]+$/i.test(u.hostname)&&
+      (u.pathname==='/aimode'||u.searchParams.get('udm')==='50'));}catch{return false}
+ };
+ function experimentUI(){
+  $('experiment').hidden=!experimentSite();
+  $('experiment-guide').textContent=t('Одна задача в текущей комнате, до 5 минут. Текст окон может быть отправлен этому ИИ. Каждое действие нужно подтвердить.','One task in the current room, up to five minutes. Window text may be shared with this AI. Each action requires approval.');
+  $('experiment-task').placeholder=t('Например: создай тестовую заметку Mouse и сохрани её','For example, create and save a test Mouse note');
+  $('experiment-task').disabled=experimentBusy;
+  $('experiment-start').disabled=experimentBusy||localActive()||started();
+  $('experiment-stop').hidden=!experimentBusy;
+ }
+ async function experimentRequest(operation){
+  const owner=view;
+  if(!owner||!experimentSite()||operation==='start'&&(experimentBusy||localActive()||started()))return;
+  const id=++experimentSerial;
+  if(operation==='start'){experimentBusy=true;$('experiment-status').textContent=t('Выполняется…','Running…');experimentUI();}
+  try{
+   const r=await N.homeAccess('experiment-web',{operation,aiId:owner.aiId,text:$('experiment-task').value});
+   if(view===owner&&id===experimentSerial)$('experiment-status').textContent=r.error||r.notice||t('Остановлено','Stopped');
+  }catch{if(view===owner&&id===experimentSerial)$('experiment-status').textContent=t('Тест недоступен','Test unavailable');}
+  finally{if(view===owner&&id===experimentSerial){experimentBusy=false;experimentUI();}}
+ }
+ $('experiment-start').addEventListener('click',()=>void experimentRequest('start'));
+ $('experiment-stop').addEventListener('click',()=>void experimentRequest('stop'));
  const useLocal=()=>simpleConnector&&(view?.localOnly||(!started()&&busy!=='enable'&&(localMode||localActive())));
  function localUI(){
   if(!simpleConnector||!view)return;
@@ -182,6 +220,8 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    active?t('Откройте настроенное приложение и вызовите connect_mouse. Затем введите полученный код здесь.','Open the configured app, invoke connect_mouse and enter the code here.'):
    t('Выберите совместимое приложение. Mouse выдаст настройки и попросит разрешение.','Choose a compatible app. Mouse supplies setup and asks for permission.');
   $('local-status').textContent=localNotice;
+  experimentUI();
+  if(experimentBusy)$('local-start').disabled=true;
   if(!app){
    // Existing grants are never hidden, even if a legacy client is already active.
    if(active){$('local').hidden=!expanded;$('local').open=expanded;$('local-start').hidden=true;$('local-stop').hidden=false;}
@@ -734,6 +774,11 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   const next=current();
   if(next?.key===view?.key)return;
   const previous=view;
+  if(experimentBusy&&previous){
+   ++experimentSerial;experimentBusy=false;
+   void N.homeAccess('experiment-web',{operation:'stop',aiId:previous.aiId}).catch(()=>{});
+   $('experiment-status').textContent='';$('experiment-task').value='';
+  }
   // Keep the same object while a request or pairing is pending. Native state
   // asserts continuity and the chat identity must remain identical.
   if(next&&previous&&m.state.followPanel===true&&next.desk!==previous.desk&&

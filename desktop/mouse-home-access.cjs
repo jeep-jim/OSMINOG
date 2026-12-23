@@ -222,7 +222,10 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     return next;
   }
   let localPanel;
+  const webExperiment=require('./mouse-home-experiment.cjs').experiment({browser,win,electron,
+    valid:()=>safe()&&enabled&&initialized,canStart:()=>!active&&!localPanel?.busy()});
   function cancel(){
+    webExperiment.stop();
     localPanel?.stop();
     loginRequired=null;off();
     closeLogin();
@@ -263,6 +266,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
   }
   function enable(options){
     if(active)return state();
+    if(webExperiment.busy())return {phase:'error',error:'Остановите тест веб-ИИ.'};
     const {aiId,scope,ids,locale}=options;
     const t=(ru,en)=>locale==='en'?en:ru;
     const source=conversation(browser,aiId);
@@ -484,7 +488,9 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     if(!enabled)return {phase:'off'};
     if(!options||typeof options!=='object'||Array.isArray(options)||JSON.stringify(options).length>8192)throw Error('Invalid request');
     if(active&&!active.access.usable())off();
+    if(action==='experiment-web')return webExperiment.request(options.operation,options);
     if(action==='local-mcp'){
+      if(options.operation==='start'&&webExperiment.busy())return {phase:'error',error:'Остановите тест веб-ИИ.'};
       localPanel??=require('./mouse-local-panel.cjs').panel({browser,win,dialog:electron.dialog,clipboard:electron.clipboard,valid:()=>safe()&&enabled&&initialized});
       return localPanel.request(options.operation,options);
     }

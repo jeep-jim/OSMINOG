@@ -58,6 +58,6 @@ function panel({browser,win,dialog,valid,resources=process.resourcesPath,platfor
   }
   return snapshot();
  }
- return {request,stop};
+ return {request,stop,busy:()=>!!current};
 }
 module.exports={panel};
