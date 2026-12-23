@@ -1,7 +1,7 @@
 name: Native clipboard
 on:
   push:
-    branches: [mouse/desktop147-linux]
+    branches: [mouse/home23-check-linux]
 permissions:
   contents: read
 jobs:
