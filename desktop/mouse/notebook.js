@@ -1,6 +1,6 @@
 'use strict';
 globalThis.createMouseNotebook=({N,locale=()=> 'ru',layout=()=>{},status=()=>{},beforeOpen=async()=>{},openPage=async()=>{}})=>{
- if(!['darwin','win32'].includes(N.platform)||typeof N.notebook!=='function')return null;
+ if(!['darwin','win32','linux'].includes(N.platform)||typeof N.notebook!=='function')return null;
  const core=MouseNotebookCore,workspace=document.querySelector('#workspace'),button=document.querySelector('#notebook-button');
  const tr=(ru,en)=>locale()==='en'?en:ru,make=(tag,cls,text)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;};
  const panel=make('section','mouse-notebook');panel.id='mouse-notebook';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','false');panel.setAttribute('aria-label','Блокнот');
@@ -27,10 +27,14 @@ globalThis.createMouseNotebook=({N,locale=()=> 'ru',layout=()=>{},status=()=>{},
   if(boot)return boot;boot=(async()=>{const result=await N.notebook('state');notes=result.notes;ui=result.ui;active=ui.active;sync();renderList();return result;})().catch(error=>{boot=null;throw error;});return boot;
  }
  function currentRect(){const area=workspace.getBoundingClientRect(),rect=panel.getBoundingClientRect();return{x:rect.left-area.left,y:rect.top-area.top,width:rect.width,height:rect.height};}
- function place(rect=ui.rect){
-  const area=workspace.getBoundingClientRect(),maxWidth=Math.max(260,area.width-16),maxHeight=Math.max(220,area.height-16),width=Math.min(maxWidth,Math.max(Math.min(600,maxWidth),rect?.width||780)),height=Math.min(maxHeight,Math.max(Math.min(360,maxHeight),rect?.height||560));
-  const x=Math.max(8,Math.min(area.width-width-8,rect?.x??Math.max(8,(area.width-width)/2))),y=Math.max(8,Math.min(area.height-height-8,rect?.y??Math.max(8,(area.height-height)/2)));
-  Object.assign(panel.style,{left:x+'px',top:y+'px',width:width+'px',height:height+'px'});layout();
+ function place(rect=ui.rect,notify=true){
+  const area=workspace.getBoundingClientRect(),side=document.querySelector('#ai-panel');
+  const edge=side&&!side.hidden?side.getBoundingClientRect().left-area.left:area.width;
+  const span=edge>16?Math.min(area.width,edge):area.width;
+  panel.style.minWidth=Math.min(260,Math.max(1,span-16))+'px';
+  const maxWidth=Math.max(1,span-16),maxHeight=Math.max(220,area.height-16),width=Math.min(maxWidth,Math.max(Math.min(600,maxWidth),rect?.width||780)),height=Math.min(maxHeight,Math.max(Math.min(360,maxHeight),rect?.height||560));
+  const x=Math.max(8,Math.min(span-width-8,rect?.x??Math.max(8,(span-width)/2))),y=Math.max(8,Math.min(area.height-height-8,rect?.y??Math.max(8,(area.height-height)/2)));
+  Object.assign(panel.style,{left:x+'px',top:y+'px',width:width+'px',height:height+'px'});if(notify)layout();
  }
  function uiChanged(){if(panel.hidden||blocked)return;ui.rect=currentRect();ui.active=active;clearTimeout(uiTimer);uiTimer=setTimeout(()=>void run(saveUI),400);}
  async function saveUI(){clearTimeout(uiTimer);uiTimer=0;if(blocked)return;const value={...ui,active};const previous=uiPending;const work=(async()=>{await previous?.catch(()=>{});return N.notebook('ui',value);})();uiPending=work;try{await work;}finally{if(uiPending===work)uiPending=null;}}
@@ -101,6 +105,19 @@ globalThis.createMouseNotebook=({N,locale=()=> 'ru',layout=()=>{},status=()=>{},
  });
  // Fixed connector actions use the ordinary revision-aware editor/store. The
  // target getter returns identity only; note bodies and snippets stay local.
+ function homeRead(offset){
+  const target=homeTarget(),rec=record();
+  if(!target||!Number.isSafeInteger(offset)||offset<0||offset>rec.note.text.length)return null;
+  const text=rec.note.text;
+  let end=Math.min(text.length,offset+8000);
+  if(end<text.length&&/[\uD800-\uDBFF]/.test(text[end-1]))end--;
+  return {target,title:rec.note.title,text:text.slice(offset,end),next:end<text.length?end:null,saved:rec.saved===rec.version};
+ }
+ async function persisted(rec){
+  const {id,revision,title,text}=rec.note,version=rec.version;
+  const disk=await N.notebook('get',{id});
+  return !blocked&&active===id&&rec===record()&&rec.saved===version&&rec.version===version&&disk.id===id&&disk.revision===revision&&disk.text===text&&disk.title===title;
+ }
  function homeTarget(kind='',value=''){
   if(kind==='select'){
    if(blocked||typeof value!=='string'||!value||value.length>200)return null;
@@ -118,7 +135,7 @@ globalThis.createMouseNotebook=({N,locale=()=> 'ru',layout=()=>{},status=()=>{},
   const sameTarget=()=>{const next=homeTarget(kind==='select'?'select':'',text);return kind==='create'||!!pinned&&!!next&&next.id===pinned.id&&next.revision===pinned.revision&&next.version===pinned.version;};
   const permitted=async()=>{if(blocked||!await check()||blocked)throw Error('Доступ к блокноту завершён.');return true;};
   await permitted();
-  if(!['create','append','replace','rename','select','copy','export-md','export-txt','save','preview','edit','list'].includes(kind))throw Error('Неизвестная команда блокнота.');
+  if(!['find','insert','minimize','create','append','replace','rename','select','copy','export-md','export-txt','save','preview','edit','list'].includes(kind))throw Error('Неизвестная команда блокнота.');
   if(['create','append','replace'].includes(kind)&&(typeof text!=='string'||!text.trim()||text.length>20000))throw Error('Недопустимый текст заметки.');
   if(['rename','select'].includes(kind)&&(typeof text!=='string'||!text.trim()||text.length>200||/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u.test(text)))throw Error('Недопустимое название заметки.');
   if(kind==='select'){
@@ -136,13 +153,23 @@ globalThis.createMouseNotebook=({N,locale=()=> 'ru',layout=()=>{},status=()=>{},
   if(panel.hidden||!active)throw Error('Сначала откройте нужную заметку в блокноте.');
   if(!sameTarget())throw Error('Выбранная заметка изменилась. Запросите элементы заново.');
   const id=active;
+  if(kind==='find'){
+   const at=record().note.text.indexOf(text);if(at<0)return false;
+   ui.view='edit';renderContent();editor.focus();editor.setSelectionRange(at,at+text.length);
+   await permitted();return sameTarget()&&!panel.hidden&&editor.value.slice(editor.selectionStart,editor.selectionEnd)===text;
+  }
+  if(kind==='insert'){
+   const [before,after]=JSON.parse(text),a=editor.selectionStart,b=editor.selectionEnd;
+   if(editor.hidden||record().note.text!==editor.value||editor.value.slice(a,b)!==before)return false;
+   text=editor.value.slice(0,a)+after+editor.value.slice(b);kind='replace';
+  }
   if(['append','replace','rename'].includes(kind)){
    await save();await permitted();
    if(panel.hidden||active!==id||record()?.version!==pinned.version)throw Error('Выбранная заметка изменилась.');
    const rec=record(),next=kind==='append'?rec.note.text+(rec.note.text?'\n':'')+text:kind==='replace'?text:rec.note.text;
    const nextTitle=kind==='rename'?text.trim():rec.note.title;
    rec.note.text=next;rec.note.title=nextTitle;rec.version++;rec.error='';ui.view='edit';renderContent();
-   await save(rec);await permitted();return active===id&&rec.note.text===next&&rec.note.title===nextTitle&&rec.saved===rec.version;
+   await save(rec);await permitted();const ok=active===id&&rec.note.text===next&&rec.note.title===nextTitle&&await persisted(rec);await permitted();return ok;
   }
   if(['copy','export-md','export-txt'].includes(kind)){
    await save();await permitted();
@@ -153,11 +180,12 @@ globalThis.createMouseNotebook=({N,locale=()=> 'ru',layout=()=>{},status=()=>{},
    await permitted();
    return result?.ok===true&&active===id&&record()===rec&&rec.version===version&&rec.note.revision===revision;
   }
-  if(kind==='save'){await flush();await permitted();return active===id&&record()?.saved===record()?.version;}
+  if(kind==='minimize'){await minimize();await permitted();return panel.hidden&&active===id;}
+  if(kind==='save'){await flush();await permitted();const ok=active===id&&await persisted(record());await permitted();return ok;}
   await permitted();
   if(!sameTarget())throw Error('Выбранная заметка изменилась. Запросите элементы заново.');
   if(kind==='list')ui.listOpen=true;else ui.view=kind;
   renderContent();uiChanged();return !panel.hidden&&active===id&&(kind==='list'?ui.listOpen:ui.view===kind);
  }
- sync();return{open,openArchive,flush,sync,homeAction,homeTarget,init:()=>initialize().catch(()=>{}),minimize,bounds:()=>panel.hidden?null:panel.getBoundingClientRect(),isOpen:()=>!panel.hidden,hide:()=>{openTicket++;panel.hidden=true;sync();layout();}};
+ sync();return{open,openArchive,flush,sync,homeAction,homeTarget,homeRead,fitSide:()=>{if(!panel.hidden)place(currentRect(),false);},init:()=>initialize().catch(()=>{}),minimize,bounds:()=>panel.hidden?null:panel.getBoundingClientRect(),isOpen:()=>!panel.hidden,hide:()=>{openTicket++;panel.hidden=true;sync();layout();}};
 };

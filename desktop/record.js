@@ -1,6 +1,15 @@
 'use strict';
 const {call,onAction}=window.capture;
 const button=document.querySelector('#start'),pause=document.querySelector('#pause'),sound=document.querySelector('#sound'),msg=document.querySelector('p');
+const formats=document.querySelector('#formats');
+const types={mp4:['video/mp4'],webm:['video/webm;codecs=vp8,opus','video/webm'],mov:['video/quicktime']};
+const supported=key=>types[key].find(type=>globalThis.MediaRecorder?.isTypeSupported(type));
+formats.hidden=false;sound.value='both';
+for(const opt of formats.querySelectorAll('input')){
+ opt.disabled=!supported(opt.value);
+ if(opt.disabled){opt.parentElement.title='Кодек недоступен на этом устройстве';opt.parentElement.style.opacity='.5';}
+}
+const first=formats.querySelector('input:enabled');if(first)first.checked=true;else button.disabled=true;
 let recorder,streams=[],ctx,timer,cancel=false,working=false;
 function stop(){
  cancel=true;
@@ -22,7 +31,10 @@ button.onclick=async()=>{
  let opened=false,error='',pending=Promise.resolve(),queued=0;
  try{
   msg.textContent='Подготовка записи…';
-  opened=await call('begin');if(!opened||cancel)return;
+  const format=formats.querySelector('input:checked')?.value,mimeType=supported(format);
+  if(!mimeType)throw Error('Формат недоступен');
+  formats.disabled=true;
+  opened=await call('begin',format);if(!opened||cancel)return;
   msg.textContent='Ожидаю разрешения системы…';
   
   const desktop=await navigator.mediaDevices.getDisplayMedia({video:{cursor:'always',frameRate:{ideal:30,max:30}},audio:sys});
@@ -41,8 +53,8 @@ button.onclick=async()=>{
    if(track.readyState!=='live')throw Error('Источник недоступен.');
    track.onended=stop;
   }
-  const mimeType=['video/webm;codecs=vp8,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
-  recorder=new MediaRecorder(output,mimeType?{mimeType}:{});
+  recorder=new MediaRecorder(output,{mimeType});
+  if(recorder.mimeType.split(';')[0]!==mimeType.split(';')[0])throw Error('Формат записи изменился');
   const done=new Promise(resolve=>recorder.onstop=resolve);
   recorder.onerror=()=>{error='Запись прервана.';stop()};
   recorder.ondataavailable=({data})=>{
@@ -67,7 +79,7 @@ button.onclick=async()=>{
   let path='';
   if(opened)try{path=await call('end')}catch{error='Не удалось завершить сохранение.'}
   msg.textContent=error||(path?'Сохранено · '+path:'Запись отменена');
-  document.body.classList.remove('recording');working=false;button.disabled=sound.disabled=false;button.className='';button.textContent='Начать запись';
+  document.body.classList.remove('recording');working=false;button.disabled=sound.disabled=false;button.className='';formats.disabled=false;button.textContent='Начать запись экрана';
  }
 };
 

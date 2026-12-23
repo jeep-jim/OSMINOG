@@ -3,7 +3,11 @@ globalThis.createMouseAIPanel=({N,presets,selected,open,safe,model,layout,homeCh
  const grid=document.createElement('div');grid.className='ai-preset-grid';grid.setAttribute('aria-label','Выберите ИИ');
  const names={'https://chatgpt.com/':'chatgpt','https://claude.ai/':'claude','https://gemini.google.com/':'gemini','https://chat.deepseek.com/':'deepseek'};
  presets.forEach(site=>{const b=document.createElement('button');b.type='button';b.className='ai-preset-card';b.dataset.aiUrl=site.url;b.title='Открыть '+site.name;const frame=document.createElement('span');frame.className='ai-preset-icon';const image=document.createElement('img');image.src=names[site.url]?'providers/'+names[site.url]+'.png':'globe.svg';image.alt='';image.width=36;image.height=36;const label=document.createElement('span');label.textContent=site.name;frame.append(image);b.append(frame,label);b.onclick=()=>safe(()=>open(site.url));grid.append(b);});
- document.querySelector('#ai-slot .empty').prepend(grid);
+ const welcome=document.querySelector('#ai-slot .empty');
+ welcome.prepend(grid);
+ const heading=document.createElement('strong');heading.className='mouse-assistant-heading';
+ heading.textContent=model.locale==='en'?'Choose your assistant':'Выберите своего помощника';
+ welcome.prepend(heading);
  const controls=document.querySelector('.ai-controls');
  // The web view owns the committed URL. Editing must survive unrelated state
  // events, but no draft or copied indicator may move to another tab or room.

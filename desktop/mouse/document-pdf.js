@@ -905,6 +905,29 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
   for(const e of edits){if(['replace','image','grid','fill'].includes(e.type))continue;const target=out.getPage(e.page-1),colour=toColor(e.color);if(e.type==='text'){const lines=e.text.split('\n');for(let i=0;i<lines.length;i++)target.drawText(lines[i],{x:e.x,y:e.y-i*e.size*1.2,size:e.size,font:embedded,color:colour});}else if(e.type==='highlight')target.drawRectangle({x:Math.min(e.x,e.x2),y:Math.min(e.y,e.y2),width:Math.abs(e.x2-e.x),height:Math.abs(e.y2-e.y),color:colour,opacity:.28});else if(e.type==='pen')for(let i=1;i<e.points.length;i++)target.drawLine({start:{x:e.points[i-1][0],y:e.points[i-1][1]},end:{x:e.points[i][0],y:e.points[i][1]},thickness:e.width,color:colour});}
   return{bytes:new Uint8Array(await out.save())};
  }
- return{printPDF,navigateHistory,flushText,exportChanges,getView:()=>({page,scale,tool,selectedId}),getDraft:()=>({pdf:{...state.snapshot(),pictures:structuredClone(pictures),pending:structuredClone([...pendingText.values()])}}),dispose(){resetTranslation();strip.remove();translationCache.clear();cleanupFill?.();pasteEvents.abort();thumbs.disconnect();observer.disconnect();clearTimeout(scrollTimer);clearTimeout(zoomTimer);host.classList.remove('pdfdesk');disposed=true;epoch++;renderTask?.cancel();renderedPage?.cleanup();void task.destroy();void inspectorPromise?.then(reader=>reader.dispose()).catch(()=>{});host.replaceChildren();}};
+ async function home(q,valid){
+  await flushText();if(!await valid()||applying||disposed||pendingText.size)return null;
+  if(q.op==='page'){
+   if(!Number.isInteger(q.page)||q.page<1||q.page>pdf.numPages)return null;
+   page=q.page;scroll.scrollTop=slots[page-1].offsetTop-deck.offsetTop;await draw();
+  }else if(q.op==='undo'){
+   if(!past.length)return null;
+   const before=JSON.stringify(edits);await navigateHistory(false);await ensurePreview();
+   if(before===JSON.stringify(edits))return null;
+  }else if(q.op&&q.op!=='replace')return null;
+  if(!await valid())return null;
+  const n=page,ticket=epoch;await inspectPage(ticket);
+  if(!await valid()||disposed||epoch!==ticket||pageInfo?.page!==n||page!==n||pendingText.size)return null;
+  const runs=pageInfo.runs,offset=q.offset||0;
+  if(q.op==='replace'){
+   const run=runs[q.index];
+   if(q.page!==n||!Number.isSafeInteger(q.index)||!run||currentText(run)!==q.before||/[\r\n]/.test(q.text))return null;
+   selectRun(run.sourceId);replacement.value=q.text;stageText();await applyButton.onclick();
+   if(!await valid()||pendingText.size||appliedText(run)!==q.text)return null;
+   return {page:n,index:q.index,text:appliedText(run)};
+  }
+  return {page:n,pages:pdf.numPages,total:runs.length,offset,runs:runs.slice(offset,offset+20).map((r,k)=>({index:offset+k,text:currentText(r).slice(0,500),length:currentText(r).length}))};
+ }
+ return{home,printPDF,navigateHistory,flushText,exportChanges,getView:()=>({page,scale,tool,selectedId}),getDraft:()=>({pdf:{...state.snapshot(),pictures:structuredClone(pictures),pending:structuredClone([...pendingText.values()])}}),dispose(){resetTranslation();strip.remove();translationCache.clear();cleanupFill?.();pasteEvents.abort();thumbs.disconnect();observer.disconnect();clearTimeout(scrollTimer);clearTimeout(zoomTimer);host.classList.remove('pdfdesk');disposed=true;epoch++;renderTask?.cancel();renderedPage?.cleanup();void task.destroy();void inspectorPromise?.then(reader=>reader.dispose()).catch(()=>{});host.replaceChildren();}};
 };
 

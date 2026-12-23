@@ -164,5 +164,21 @@ globalThis.createMouseBrowsing=({N,openPage,selected,show,restore,status,locale,
  }
  document.addEventListener('pointerdown',e=>{if(globalThis.MouseCapturePriority?.active())return;if(anchor&&e.target!==anchor&&!pop.contains(e.target))hideHints()});window.addEventListener('resize',hideHints);
  async function action(name){if(names[name]&&d.open&&kind===name){d.close();return;}if(names[name])return open(name);if(name==='bookmark'){const t=selected();if(!t||t.internal){status(tr('Сначала откройте сайт','Open a site first'));return}await N.library('bookmark',{id:t.id});status(tr('Добавлено в закладки','Bookmark saved'));return}if(name==='reopen'){const item=await N.library('reopen');if(item)await openPage(item.url);else status(tr('Нет закрытых окон','No recently closed windows'));return}}
- return{action,bind,hideHints,bounds,open,render,close:()=>{if(d.open)d.close()},isOpen:()=>d.open};
+ async function findDownloads([day,part,onlySelected]){
+  const current=generation,valid=()=>current===generation&&d.open&&kind==='downloads'&&document.documentElement.dataset.private!=='true';
+  const matches=[];
+  for(let offset=0;offset<300;offset+=100){
+   if(!valid())return null;
+   const page=await library('list',{kind:'downloads',query:part,offset});
+   if(!valid())return null;
+   for(const item of page.items){
+    const stamp=new Date(item.at),date=[stamp.getFullYear(),String(stamp.getMonth()+1).padStart(2,'0'),String(stamp.getDate()).padStart(2,'0')].join('-');
+    const name=String(item.filename||item.title||'').split(/[\\/]/).pop();
+    if(date===day&&(!onlySelected||checked(item.id))&&name.toLowerCase().includes(part.toLowerCase()))matches.push({name:name.slice(0,255),date,selected:checked(item.id)});
+   }
+   if(offset+100>=page.total)break;
+  }
+  return valid()?{total:matches.length,items:matches.slice(0,20)}:null;
+ }
+ return{findDownloads,action,bind,hideHints,bounds,open,render,close:()=>{if(d.open)d.close()},isOpen:()=>d.open};
 };

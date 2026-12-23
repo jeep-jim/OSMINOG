@@ -316,6 +316,10 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
       if(item.talk?.active())return false;
       if(action==='talk')return !!item.talk&&item.talk.confirm(proposal,value,signal);
       if(item.lease.allows(action))return true;
+      // Only a live session with shell control covers these local actions.
+      // Native file pickers still decide the destination.
+      if(item.options.shell===true&&item.lease.allows('write_note')&&
+        ['open_capture','native_clipboard','native_file'].includes(action))return true;
       if(!electron.dialog)return false;
       const labels={
         open_adjacent:t('Открыть рядом','Open alongside'),open_room:t('Открыть в комнате','Open in room'),

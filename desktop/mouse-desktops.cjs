@@ -414,10 +414,10 @@ async function install({browser,store,ipcMain,trusted,win,powerMonitor,screen,pl
   if(!args||typeof args!=='object'||JSON.stringify(args).length>120000)throw Error('Invalid desktop request');
   if(['home-shell-take','home-shell-check','home-shell-finished'].includes(action)){
    const pending=browser.mouseDesktops?.homeShell;
-   if(!['darwin','win32'].includes(platform)||browser.privateMode!==false||!pending)throw Error('Управление Mouse недоступно');
+   if(!['darwin','win32','linux'].includes(platform)||browser.privateMode!==false||!pending)throw Error('Управление Mouse недоступно');
    if(action==='home-shell-take')return pending.take(args.ticket);
    if(action==='home-shell-check')return pending.verify(args.ticket);
-   return pending.finish(args.ticket,args.ok);
+   return pending.finish(args.ticket,args.ok,args.report);
   }
   // An AI request can only resume an approved, native operation. Neither URL,
   // target ID nor side is taken from the shell or a web page.
