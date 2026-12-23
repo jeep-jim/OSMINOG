@@ -77,12 +77,12 @@ function installVideoSpace(){
  const installed=Symbol.for('mouse.videoSpace');
  if(window[installed])return;
  window[installed]=true;
- let last=null,serial=0;
- window.addEventListener('play',e=>{if(e.target instanceof HTMLVideoElement){last=e.target;serial++}},true);
- window.addEventListener('pause',e=>{if(e.target instanceof HTMLVideoElement)serial++},true);
+ let last=null;
+ window.addEventListener('play',e=>{if(e.target instanceof HTMLVideoElement){last=e.target}},true);
+
  window.addEventListener('keydown',e=>{
   if(!e.isTrusted||e.defaultPrevented||e.isComposing||e.altKey||e.metaKey||e.ctrlKey||e.shiftKey||e.key!==' '||document.hidden)return;
-  if(e.composedPath().some(n=>n instanceof Element&&(n.isContentEditable||n.matches('input,textarea,select,button,a[href],summary,[role="textbox"],[role="button"],[role="slider"],[role="combobox"],[role="checkbox"],[role="menuitem"],[role="switch"]'))))return;
+  if(e.composedPath().some(n=>n instanceof Element&&(n.isContentEditable||n.matches('input,textarea,select,button,a[href],summary,[role="textbox"],[role="searchbox"],[role="combobox"],[role="slider"],[role="spinbutton"],[role="button"],[role="slider"],[role="combobox"],[role="checkbox"],[role="menuitem"],[role="switch"]'))))return;
   const full=document.fullscreenElement;
   let best=null,score=0;
   for(const v of document.querySelectorAll('video')){
@@ -95,9 +95,11 @@ function installVideoSpace(){
   if(!best)return;
   e.preventDefault();
   if(e.repeat)return;
-  const paused=best.paused,stamp=serial;
+  // Playback events are queued. A late pause event from the preceding
+  // keystroke must not invalidate this key. Observe the selected player itself.
+  const paused=best.paused,src=best.currentSrc,stream=best.srcObject;
   setTimeout(()=>{
-   if(best.isConnected&&serial===stamp&&best.paused===paused&&!document.hidden){
+   if(best.isConnected&&best.currentSrc===src&&best.srcObject===stream&&best.paused===paused&&!document.hidden){
     if(paused)best.play().catch(()=>{});else best.pause()
    }
   },0)

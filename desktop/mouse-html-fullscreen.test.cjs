@@ -20,7 +20,7 @@ function fixture({preexisting=false,clip=false,modal=false}={}){
   setFullScreen(value){this.requests.push(value);},setBounds(value){this.bounds={...value};this.writes.push({...value});this.emit('resize');}});win.contentView.addChildView(shell);
  const sessions=[];
  const makeSession=()=>{const ses=new EventEmitter();ses.setPermissionCheckHandler=fn=>ses.check=fn;ses.setPermissionRequestHandler=fn=>ses.request=fn;sessions.push(ses);return ses;};
- const module={exports:{}};vm.runInNewContext(fs.readFileSync(path.join(__dirname,'browser.cjs'),'utf8'),{module,exports:module.exports,__dirname,URL,Set,Map,setTimeout,clearTimeout,require:id=>{
+ const module={exports:{}};vm.runInNewContext(fs.readFileSync(path.join(__dirname,'browser.cjs'),'utf8'),{module,process:{platform:"darwin"},exports:module.exports,__dirname,URL,Set,Map,setTimeout,clearTimeout,require:id=>{
   if(id==='electron')return{View,WebContentsView:View,session:{fromPartition:makeSession},dialog:{showMessageBox:()=>assert.fail('Fullscreen must not request unrelated permission prompts')}};
   if(id==='./connection-diagnostics.cjs')return{ConnectionDiagnostics:class{attach(){}}};
   if(id==='./page-context.cjs')return{readPage:'',providerFor:()=>null};

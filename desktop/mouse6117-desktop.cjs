@@ -6,7 +6,7 @@ const windows=target==='windows';
 const files=desktop.files.filter(f=>!f.endsWith('.node')&&!f.endsWith('.icns'));
 const heif=['mouse-heif-worker.cjs','mouse-heif-decode.cjs','mouse-heif-color-profile.cjs','node_modules/libheif-js/**','third-party/mouse64-heif/**'];
 module.exports={...common,fileAssociations:[...['docx','xlsx','pptx'].map(ext=>({ext,name:ext.toUpperCase(),role:'Editor',rank:'Alternate'})),{ext:'pdf',name:'PDF',role:'Editor'}],appId:specific.appId,artifactName:specific.artifactName,directories:specific.directories,
- extraMetadata:{...specific.extraMetadata,version:'6.0.148'},
+ extraMetadata:{...specific.extraMetadata,version:'6.0.155'},
  files:[...files,'mouse-local-panel.cjs','mouse-local-windows.cjs',...["mouse-local-channel.cjs","mouse-local-client.cjs","mouse-local-functions.cjs","mouse-local-mcp.cjs","mouse-local-native-grant.cjs","mouse-local-native.cjs","mouse-local-stdio.cjs","mouse-local-tool-schema.cjs","mouse-local-wire.cjs"],'ocr141.cjs','mouse-retire.cjs','mouse-pinch.cjs','mouse-personal.cjs','mouse-personal-data.cjs','record*.cjs','record.html','record.js','mouse/record-button.js','mouse-office-templates.cjs','mouse-site-permissions.cjs','mouse-platform.node',...(windows?['mouse-windows*.cjs','!mouse-windows*.test.cjs','icons/mouse-browser.ico',...heif]:['mouse-linux*.cjs','!mouse-linux*.test.cjs'])],
  asarUnpack:['mouse-platform.node',...(windows?heif:[])],
  extraResources:[...(windows?['mouse-buttons.exe',{from:'mouse-voice-runtime',to:'mouse-voice',filter:['**/*']}]:[])],

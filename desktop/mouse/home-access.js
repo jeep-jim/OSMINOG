@@ -99,6 +99,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   ['chat.deepseek.com','DeepSeek'],['alice.yandex.ru','Алиса'],['alisa.yandex.ru','Алиса']]);
  // Preserve old fixture compatibility; future releases from this source must not
  // lose the native permission UI just because the patch version changes.
+ const pairOnly=Number(String(N.version).split('.')[2])>=155;
  const currentPatch=/^6\.0\.(\d+)$/.exec(String(N.version||''));
  const clearerAccess=!!currentPatch&&Number(currentPatch[1])>=144;
  const inspectRights=clearerAccess||['6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83','6.0.84','6.0.85','6.0.86','6.0.87','6.0.88','6.0.89','6.0.90','6.0.91','6.0.92','6.0.93','6.0.94','6.0.99','6.0.103','6.0.143'].includes(N.version);
@@ -123,7 +124,12 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  // webContents URL and the connector session before issuing or using a grant.
  if(clearerAccess&&$('local')){
   const box=$('local'),code=$('local-code'),status=$('local-status');
-  box.hidden=false;
+  box.hidden=pairOnly;
+  if(pairOnly){
+   panel.append(box);box.querySelector('summary').textContent='Claude · Управление Mouse';
+   box.querySelector('p').textContent='1. Нажмите «Подключить» и выберите права. 2. Добавьте конфигурацию Mouse в локальный клиент Claude с Node.js. 3. Вызовите connect_mouse и введите код здесь. Веб-чат Claude работает отдельно.';
+   $('local-stop').textContent='Остановить и отключить';
+  }
   code.hidden=$('local-confirm').hidden=$('local-stop').hidden=true;
   let sequence=0,timer;
   async function local(operation){
@@ -133,11 +139,12 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    if(operation==='confirm'){args.code=code.value;code.value='';}
    try{
     const result=await N.homeAccess('local-mcp',args);
-    if(sequence!==id)return;
+    if(sequence!==id||!view)return;
     const labels={connected:'подключён',reading:'выполняет команду',confirm:'введите код',waiting:'ожидание клиента',off:'отключён'};
     const pending=result.phase==='confirm',running=pending||['waiting','connected','reading'].includes(result.phase);
     code.hidden=$('local-confirm').hidden=!pending;
     $('local-stop').hidden=!running;$('local-start').hidden=running;$('model').disabled=running;
+    if(pairOnly)box.querySelector('summary').textContent='Claude · '+(labels[result.phase]||'Управление Mouse');
     status.textContent=result.error||[result.name,labels[result.phase]].filter(Boolean).join(' · ');
     if(box.open&&view&&result.phase!=='off')timer=setTimeout(()=>local('status'),2000);
    }catch{status.textContent='Подключение недоступно';}
@@ -149,9 +156,14 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   if(m.homeAccessEnabled===false||m.privateMode||!m.desktopId||!m.aiOpen)return null;
   const tab=selected(),configured=m.homeConnectorConfigured!==false;
   const base=[m.desktopId,configured].join('|');
+  if(!tab&&pairOnly)return null;
   if(!tab)return m.aiId?null:{desk:m.desktopId,key:base+'|start',aiId:'',web:true,chat:false,configured};
   if(tab.lane!=='side'||tab.previewOf||tab.id!==m.aiId||tab.privateMode||tab.internal)return null;
   let url;try{url=new URL(tab.url);}catch{return null;}
+  if(pairOnly&&url.origin!=='https://chatgpt.com'){
+   if(url.origin!=='https://claude.ai'||url.username||url.password)return null;
+   return {desk:m.desktopId,key:base+'|claude|'+tab.id,aiId:tab.id,localOnly:true};
+  }
   if(url.origin!=='https://chatgpt.com'||url.username||url.password)return null;
   const chat=/^\/(?:g\/[^/]+\/)?c\/[\w-]+\/?$/.test(url.pathname);
   const start=/^\/(?:g\/[^/]+\/?)?$/.test(url.pathname);
@@ -428,6 +440,12 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  }
  function render(){
   if(!view)return;
+  if(pairOnly){
+   const box=$('local');box.hidden=!view.localOnly&&!expanded;
+   if(view.localOnly)box.open=true;else if(!expanded)box.open=false;
+   if(view.localOnly){for(const child of panel.children)child.hidden=child!==box;layout();return;}
+   $('head').hidden=false;
+  }
   const additionalPair=editRights&&state.contextPairPhase==='confirm';
   const enabling=busy==='enable',live=started()||enabling,open=granted(),pairing=state.phase==='confirm'||additionalPair,startPage=!view.aiId;
   $('head').hidden=false;switcher.hidden=false;
@@ -655,6 +673,12 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    (!previous.aiId||previous.aiId===next.aiId);
   if(!draft){chosen.clear();windows=[];picker.replaceChildren();scope='room';}
   resetHub();view=next;state={phase:'off'};busy='';message='';clearLocal();
+  if(pairOnly&&!view)panel.remove();
+  if(pairOnly&&view){
+   $('local').open=false;
+   panel.dataset.assistant=view.localOnly?'claude':'chatgpt';
+   $('model').replaceChildren(new Option('Claude','Claude'));$('model').hidden=true;
+  }
   panel.hidden=!view;code.value='';switcher.checked=false;switcher.disabled=true;
   if(!view){globalThis.clearTimeout?.(hubTimer);hub={activity:[]};layout();return;}
   expanded=!collapsed&&(!view.aiId||scope!=='room');
