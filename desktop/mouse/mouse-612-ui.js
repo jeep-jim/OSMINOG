@@ -5,6 +5,21 @@ globalThis.createMouseAIPanel=({N,presets,selected,open,safe,model,layout,homeCh
  presets.forEach(site=>{const b=document.createElement('button');b.type='button';b.className='ai-preset-card';b.dataset.aiUrl=site.url;b.title='Открыть '+site.name;const frame=document.createElement('span');frame.className='ai-preset-icon';const image=document.createElement('img');image.src=names[site.url]?'providers/'+names[site.url]+'.png':'globe.svg';image.alt='';image.width=36;image.height=36;const label=document.createElement('span');label.textContent=site.name;frame.append(image);b.append(frame,label);b.onclick=()=>safe(()=>open(site.url));grid.append(b);});
  const welcome=document.querySelector('#ai-slot .empty');
  welcome.prepend(grid);
+ if(Number(String(N.version).split('.')[2])>=155){
+  const chooser=document.createElement('section');chooser.className='mouse-connect-pair';
+  const en=model.locale==='en';
+  const title=document.createElement('strong');title.textContent=en?'Connect AI':'Подключение ИИ';chooser.append(title);
+  for(const [name,key] of [['ChatGPT','chatgpt'],['Claude','claude']]){
+   const site=presets.find(s=>names[s.url]===key);if(!site)continue;
+   const row=document.createElement('div'),logo=document.createElement('img'),label=document.createElement('span'),button=document.createElement('button');
+   logo.src='providers/'+key+'.png';logo.alt='';label.textContent=name;
+   button.type='button';button.textContent=en?'Connect':'Подключить';
+   button.setAttribute('aria-label',button.textContent+' '+name);
+   button.onclick=()=>safe(()=>open(site.url));row.append(logo,label,button);chooser.append(row);
+  }
+  const note=document.createElement('small');note.textContent=en?'Access starts only with your permission. Other sites open as web chats.':'Доступ к Дому — только с вашего разрешения. Остальные сервисы открываются как сайты.';
+  chooser.append(note);welcome.insertBefore(chooser,grid);
+ }
  const heading=document.createElement('strong');heading.className='mouse-assistant-heading';
  heading.textContent=model.locale==='en'?'Choose your assistant':'Выберите своего помощника';
  welcome.prepend(heading);

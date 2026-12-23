@@ -1173,14 +1173,3 @@ test('152 local code can be retried and only the native connected phase turns th
  assert.equal($('local-code').hidden,true);assert.equal($('local-stop').hidden,false);
  assert.match($('local-guide').textContent,/с подтверждением действий/);
 });
-
-test('154 web experiment only starts from explicit local panel action and preserves old connector',async()=>{
- const f=fixture({version:'6.0.154',configured:true,url:'https://chat.deepseek.com/a/chat/s/demo',onCall:(action,args)=>{
-  if(action==='experiment-web'){assert.equal(args.aiId,'chat');assert.equal(args.operation,'start');assert.equal(args.text,'test note');return {phase:'done',notice:'Test answer'};}
- }});await flush();f.$('toggle').dispatch('click');await flush();
- assert.equal(f.$('experiment').hidden,false);assert.equal(f.calls.some(c=>c.action==='experiment-web'),false);
- f.$('experiment-task').value='test note';f.$('experiment-start').dispatch('click');await flush();
- assert.equal(f.$('experiment-status').textContent,'Test answer');
- const old=fixture({version:'6.0.153',configured:true,url:'https://chat.deepseek.com/a/chat/s/demo'});await flush();old.$('toggle').dispatch('click');await flush();
- assert.equal(old.$('experiment').hidden,true);
-});

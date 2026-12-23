@@ -358,3 +358,15 @@
 #home-access #home-access-hub-guide{display:none}
 #home-access #home-access-switch:checked{background:#d78c1d}
 #home-access:is([data-phase=connected],[data-phase=reading]) #home-access-switch:checked{background:#269e70}
+
+.mouse-connect-pair{width:min(100%,420px);box-sizing:border-box;text-align:left;padding:14px;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,currentColor 4%,transparent);margin:10px auto}
+.mouse-connect-pair>div{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:9px;align-items:center;padding:10px 0}
+.mouse-connect-pair>div+div{border-top:1px solid var(--line)}
+.mouse-connect-pair img{width:28px;height:28px;object-fit:contain;border-radius:8px;background:white}
+.mouse-connect-pair button{padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer}
+.mouse-connect-pair button:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
+.mouse-connect-pair small{display:block;opacity:.78;line-height:1.4}
+#home-access[data-assistant] [hidden]{display:none!important}
+#home-access[data-assistant=claude] #home-access-local{max-height:42vh;overflow:auto}
+#home-access[data-assistant] #home-access-status:before{content:'';display:inline-block;width:17px;height:17px;background:white url(providers/chatgpt.png) center/contain no-repeat;vertical-align:middle;margin-right:6px;border-radius:5px}
+#home-access[data-assistant=claude] #home-access-status:before{background-image:url(providers/claude.png)}

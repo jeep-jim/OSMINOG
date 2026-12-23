@@ -33,7 +33,7 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,di
   if(!state)return null;
   const identity=value.privateMode||store,active=state.desktopId||state.desktops?.active,members=bank?.members||value.browser?.mouseDesktops?.bank.members||{};
   const classicTabId=classicView?.identity===identity&&classicView.desktopId===active&&members[classicView.tabId]===active?classicView.tabId:'';
-  return{identity,privateMode:value.privateMode||null,busy:!!value.busy||!enabled()||win.isFocused?.()===false||!!value.browser?.mouseHtmlFullscreen?.owns(value.browser),browser:value.browser,previews:value.desktopService.previews,active,members,items:state.desktops?.items||[],classicTabId};
+  return{identity,privateMode:value.privateMode||null,transition:!!value.busy||!enabled()||win.isFocused?.()===false,busy:!!value.busy||!enabled()||win.isFocused?.()===false||!!value.browser?.mouseHtmlFullscreen?.owns(value.browser),browser:value.browser,previews:value.desktopService.previews,active,members,items:state.desktops?.items||[],classicTabId};
  }
  function state(current=context()){
   return{supported:supported&&enabled(),enabled:enabled(),learned:current?.privateMode?privateLearned.has(current.privateMode):learned,recognizer:'two-finger-or-wheel'};
@@ -97,11 +97,28 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,di
   request.timer=setTimer(()=>{if(pending===request)clearPending();},5000);request.timer?.unref?.();
   shellContents.send(EVENT,{id:request.id,direction:gesture.direction,from:request.from,to:request.to,source:'trusted-wheel',surface,tabId,gesture,...(request.classicTabId?{returnToGrid:true,classicTabId:request.classicTabId}:{})});return true;
  }
+ const videoSwipes=new WeakMap();
  function pageWheel(event,value){
   try{
-   const current=context(),wc=event.sender;if(!current||current.busy||!wc||wc.isDestroyed()||event.senderFrame!==wc.mainFrame)return;
+   const current=context(),wc=event.sender;if(!current||current.transition||(current.busy&&value?.scope!=='video-grid')||!wc||wc.isDestroyed()||event.senderFrame!==wc.mainFrame)return;
    let page;for(const item of current.browser?.tabs.values()||[]){if(item.view?.webContents===wc){page=item;break;}}
    if(!page||!page.visible||page.view.getVisible?.()===false||page.clipView?.getVisible?.()===false||current.browser.mouseDesktops?.bank.members[page.id]!==current.active||!/^https?:/i.test(wc.getURL()))return;
+   if(value?.scope==='video-grid'){
+    const full=current.browser.mouseHtmlFullscreen,owner=full?.owner;
+    if(!owner||!full.owns(current.browser,page)||owner.wc!==wc||page.lane==='side'||/(^|\.)figma\.com\.?$/i.test(new URL(wc.getURL()).hostname))return;
+    const {deltaX:x,deltaY:y}=value;
+    if(!Number.isFinite(x)||!Number.isFinite(y)||Math.abs(x)<4||Math.abs(x)>1024||Math.abs(x)<1.5*Math.abs(y))return;
+    let swipe=videoSwipes.get(owner);
+    if(!swipe){swipe={motion:accumulator()};videoSwipes.set(owner,swipe);}
+    if(swipe.exiting||!swipe.motion.push(value))return;
+    swipe.exiting=true;
+    void full.requestExit().then(ok=>{
+     const next=context();
+     if(ok&&next&&!next.transition&&next.browser===current.browser&&next.active===current.active&&!full.active&&next.members[page.id]===current.active&&!wc.isDestroyed())
+      shellContents.send('mouse:window-pinch',{videoGrid:true,id:page.id,desk:current.active});
+    }).catch(()=>{swipe.exiting=false;});
+    return;
+   }
    if(value?.scope==='pinch'&&Number.isFinite(value.delta)&&Math.abs(value.delta)>=14){
     const figma=/(^|\.)figma\.com\.?$/i.test(new URL(wc.getURL()).hostname);
     if(figma!==!!value.figmaChrome||process.platform==='darwin'&&!figma)return;

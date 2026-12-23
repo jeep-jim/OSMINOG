@@ -216,7 +216,13 @@ if(typeof document?.elementFromPoint==='function'&&location.protocol==='https:')
   window.addEventListener('pageshow',()=>{documentActive=true;});
  }
   if(typeof MouseDesktopWheel!=='undefined'&&typeof window!=='undefined'&&/^https?:$/.test(location.protocol)){
-    let wheel=null;const start=()=>{if(!wheel)wheel=MouseDesktopWheel.listen({window,scope:()=> 'page',send:value=>ipcRenderer.send('mouse:desktop-wheel',value)});};
+    let wheel=null;const start=()=>{if(!wheel)wheel=MouseDesktopWheel.listen({window,scope:()=>{
+      const full=document.fullscreenElement;
+      if(!full)return 'page';
+      if(/(^|\.)figma\.com\.?$/i.test(location.hostname))return null;
+      const video=full.matches('video')?full:full.querySelector('video');
+      return video?.videoWidth&&video.getClientRects().length?'video-grid':null;
+    },send:value=>ipcRenderer.send('mouse:desktop-wheel',value)});};
     start();window.addEventListener('pageshow',start);window.addEventListener('pagehide',()=>{wheel?.dispose();wheel=null;});
   }
  // The activity observer is lexical to this isolated preload. Only its small

@@ -45,7 +45,16 @@
   pinchPending=true;
   safe(async()=>{try{if(m.classicTabId)await returnClassicWithPreview();else await showClassic(id);}finally{pinchPending=false;}});
  }
- N.onWindowPinch?.(applyWindowPinch);
+ N.onWindowPinch?.(value=>{
+  if(!value?.videoGrid)return applyWindowPinch(value);
+  if(m.switching||m.desktopId!==value.desk||!tab(value.id)||m.focusAI)return;
+  if(m.classicTabId&&m.classicTabId!==value.id)return;
+  if(m.focusPane&&paneTabId(m.focusPane)!==value.id)return;
+  safe(async()=>{
+   if(m.focusPane&&m.focusPane!=='p0'){restorePane();await N.window('pane-restore');}
+   if(m.desktopId===value.desk&&!m.switching&&m.classicTabId===value.id)await returnToGrid();
+  });
+ });
  function paneTabId(pane){return pane==='p0'?m.classicTabId:m.slots[pane];}
  function visibleTree(){return m.classicTabId?{id:'p0'}:m.focusPane?{id:m.focusPane}:m.tree;}
  function selected(){return tab(m.classicTabId||m.slots[m.active]);}

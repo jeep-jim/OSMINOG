@@ -36,14 +36,6 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
     <button type="button" id="home-access-local-update">Обновить коннектор</button>
     </details>
     <output id="home-access-local-status" aria-live="polite"></output>
-    <section id="home-access-experiment" hidden>
-     <strong>Веб-ИИ · эксперимент</strong>
-     <p id="home-access-experiment-guide"></p>
-     <textarea id="home-access-experiment-task" maxlength="1500" rows="3" aria-label="Задача веб-ИИ"></textarea>
-     <button type="button" id="home-access-experiment-start">Выполнить задачу</button>
-     <button type="button" id="home-access-experiment-stop" hidden>Стоп</button>
-     <output id="home-access-experiment-status" aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere"></output>
-    </section>
    </details>
   <div id="home-access-hub" hidden>
    <p id="home-access-intro" hidden></p>
@@ -107,6 +99,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   ['chat.deepseek.com','DeepSeek'],['alice.yandex.ru','Алиса'],['alisa.yandex.ru','Алиса']]);
  // Preserve old fixture compatibility; future releases from this source must not
  // lose the native permission UI just because the patch version changes.
+ const pairOnly=Number(String(N.version).split('.')[2])>=155;
  const currentPatch=/^6\.0\.(\d+)$/.exec(String(N.version||''));
  const simpleConnector=Number(currentPatch?.[1])>=152;
  const clearerAccess=!!currentPatch&&Number(currentPatch[1])>=148;
@@ -153,43 +146,13 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  // A single compact header; connection type is chosen only inside Settings.
  let localState={phase:'off'},localMode=false,localBusy='',localNotice='',localTimer,localSerial=0,localReady=false;
  const localActive=()=>['waiting','confirm','connected','reading'].includes(localState.phase)||localBusy==='start';
- let experimentBusy=false,experimentSerial=0;
- const experimentVersion=Number(currentPatch?.[1])>=154;
- const experimentSite=()=>{
-  if(!experimentVersion||!view?.localOnly)return false;
-  try{const u=new URL(selected()?.url);return u.protocol==='https:'&&
-   (['chat.deepseek.com','alice.yandex.ru','alisa.yandex.ru','gemini.google.com'].includes(u.hostname)||
-    /^(?:www\.)?google\.[a-z.]+$/i.test(u.hostname)&&
-      (u.pathname==='/aimode'||u.searchParams.get('udm')==='50'));}catch{return false}
- };
- function experimentUI(){
-  $('experiment').hidden=!experimentSite();
-  $('experiment-guide').textContent=t('Одна задача в текущей комнате, до 5 минут. Текст окон может быть отправлен этому ИИ. Каждое действие нужно подтвердить.','One task in the current room, up to five minutes. Window text may be shared with this AI. Each action requires approval.');
-  $('experiment-task').placeholder=t('Например: создай тестовую заметку Mouse и сохрани её','For example, create and save a test Mouse note');
-  $('experiment-task').disabled=experimentBusy;
-  $('experiment-start').disabled=experimentBusy||localActive()||started();
-  $('experiment-stop').hidden=!experimentBusy;
- }
- async function experimentRequest(operation){
-  const owner=view;
-  if(!owner||!experimentSite()||operation==='start'&&(experimentBusy||localActive()||started()))return;
-  const id=++experimentSerial;
-  if(operation==='start'){experimentBusy=true;$('experiment-status').textContent=t('Выполняется…','Running…');experimentUI();}
-  try{
-   const r=await N.homeAccess('experiment-web',{operation,aiId:owner.aiId,text:$('experiment-task').value});
-   if(view===owner&&id===experimentSerial)$('experiment-status').textContent=r.error||r.notice||t('Остановлено','Stopped');
-  }catch{if(view===owner&&id===experimentSerial)$('experiment-status').textContent=t('Тест недоступен','Test unavailable');}
-  finally{if(view===owner&&id===experimentSerial){experimentBusy=false;experimentUI();}}
- }
- $('experiment-start').addEventListener('click',()=>void experimentRequest('start'));
- $('experiment-stop').addEventListener('click',()=>void experimentRequest('stop'));
- const useLocal=()=>simpleConnector&&(view?.localOnly||(!started()&&busy!=='enable'&&(localMode||localActive())));
+ const useLocal=()=>pairOnly?!!view?.localOnly:simpleConnector&&(view?.localOnly||(!started()&&busy!=='enable'&&(localMode||localActive())));
  function localUI(){
   if(!simpleConnector||!view)return;
   const app=useLocal(),active=localActive(),phase=localBusy==='start'?'waiting':localState.phase;
   const online=['connected','reading'].includes(phase);
   panel.dataset.simpleConnector='true';
-  $('choice').hidden=!expanded||started()||busy==='enable'||active||!localReady||!!view.localOnly;
+  $('choice').hidden=pairOnly||!expanded||started()||busy==='enable'||active||!localReady||!!view.localOnly;
   $('chat-mode').textContent=t('ChatGPT в этом окне','ChatGPT in this window');
   $('app-mode').textContent=t('Приложение на Mac','App on Mac');
   $('chat-mode').setAttribute('aria-pressed',String(!app));
@@ -200,7 +163,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   $('local-advanced').querySelector('summary').textContent=t('Настройки для разработчиков','Developer settings');
   $('local-start').hidden=active;
   $('local-start').disabled=!!localBusy||!localReady||started()||!!busy;
-  $('model').hidden=active;
+  $('model').hidden=pairOnly||active;
   $('model').disabled=!!localBusy;
   $('local-code').hidden=phase!=='confirm';
   $('local-confirm').hidden=phase!=='confirm';
@@ -220,8 +183,13 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    active?t('Откройте настроенное приложение и вызовите connect_mouse. Затем введите полученный код здесь.','Open the configured app, invoke connect_mouse and enter the code here.'):
    t('Выберите совместимое приложение. Mouse выдаст настройки и попросит разрешение.','Choose a compatible app. Mouse supplies setup and asks for permission.');
   $('local-status').textContent=localNotice;
-  experimentUI();
-  if(experimentBusy)$('local-start').disabled=true;
+  if(pairOnly&&!app){box.hidden=true;box.open=false;return;}
+  if(pairOnly){
+   $('local-advanced').querySelector('summary').textContent=t('Настройки подключения','Connection settings');
+   $('local-guide').textContent=online?t('Доступ к текущей комнате на 15 минут. Остановить можно в любой момент.','Room access for 15 minutes. Stop at any time.'):
+    phase==='confirm'?t('Введите код, полученный в Claude.','Enter the code from Claude.'):
+    t('1. Нажмите «Подключить» и выберите права. 2. Добавьте настройки Mouse в Claude Desktop и перезапустите Claude. 3. Вызовите connect_mouse и введите код здесь. Веб-чат Claude работает отдельно.','1. Connect and select permissions. 2. Add Mouse to Claude Desktop and restart it. 3. Run connect_mouse and enter the code here. The web chat is separate.');
+  }
   if(!app){
    // Existing grants are never hidden, even if a legacy client is already active.
    if(active){$('local').hidden=!expanded;$('local').open=expanded;$('local-start').hidden=true;$('local-stop').hidden=false;}
@@ -234,6 +202,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   switcher.setAttribute('aria-label',t('Подключить приложение','Connect app'));
   $('status').textContent=phase==='confirm'?t('Введите код приложения','Enter app code'):
     online?t('Приложение подключено','App connected'):active?t('Ожидаем приложение','Waiting for app'):t('Подключить приложение','Connect app');
+  if(pairOnly)$('status').textContent='Claude · '+(online?t('Подключено','Connected'):active?t('Ожидание кода','Waiting for code'):t('Подключить','Connect'));
   $('target').textContent='';$('count').hidden=true;$('settings-label').hidden=false;
   $('settings-label').textContent=expanded?t('Свернуть','Collapse'):active?t('Настройки','Settings'):t('Подключения','Connections');
   toggle.title=$('status').textContent+' · '+$('settings-label').textContent;
@@ -283,9 +252,14 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   if(m.homeAccessEnabled===false||m.privateMode||!m.desktopId||!m.aiOpen)return null;
   const tab=selected(),configured=m.homeConnectorConfigured!==false;
   const base=[m.desktopId,configured].join('|');
+  if(!tab&&pairOnly)return null;
   if(!tab)return m.aiId?null:{desk:m.desktopId,key:base+'|start',aiId:'',web:true,chat:false,configured};
   if(tab.lane!=='side'||tab.previewOf||tab.id!==m.aiId||tab.privateMode||tab.internal)return null;
   let url;try{url=new URL(tab.url);}catch{return null;}
+  if(pairOnly&&url.origin!=='https://chatgpt.com'){
+   if(url.origin!=='https://claude.ai'||url.username||url.password)return null;
+   return {desk:m.desktopId,key:base+'|claude|'+tab.id,aiId:tab.id,localOnly:true};
+  }
   if(url.origin!=='https://chatgpt.com'||url.username||url.password)return Number(currentPatch?.[1])>=151?{desk:m.desktopId,key:[base,tab.id,'local'].join('|'),aiId:tab.id,localOnly:true}:null;
   const chat=/^\/(?:g\/[^/]+\/)?c\/[\w-]+\/?$/.test(url.pathname);
   const start=/^\/(?:g\/[^/]+\/?)?$/.test(url.pathname);
@@ -774,11 +748,6 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   const next=current();
   if(next?.key===view?.key)return;
   const previous=view;
-  if(experimentBusy&&previous){
-   ++experimentSerial;experimentBusy=false;
-   void N.homeAccess('experiment-web',{operation:'stop',aiId:previous.aiId}).catch(()=>{});
-   $('experiment-status').textContent='';$('experiment-task').value='';
-  }
   // Keep the same object while a request or pairing is pending. Native state
   // asserts continuity and the chat identity must remain identical.
   if(next&&previous&&m.state.followPanel===true&&next.desk!==previous.desk&&
@@ -803,13 +772,18 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   if(!draft){chosen.clear();windows=[];picker.replaceChildren();scope='room';}
   resetHub();view=next;state={phase:'off'};busy='';message='';clearLocal();
   if(simpleConnector){++localSerial;globalThis.clearTimeout?.(localTimer);localBusy='';localState={phase:'off'};localNotice='';localReady=false;localMode=!!view?.localOnly;$('local-code').value='';}
+  if(pairOnly&&!view)panel.remove();
+  if(pairOnly&&view){
+   panel.dataset.assistant=view.localOnly?'claude':'chatgpt';
+   $('model').replaceChildren(new Option('Claude','Claude'));$('model').hidden=true;
+  }
   panel.hidden=!view;code.value='';switcher.checked=false;switcher.disabled=true;
   if(!view){globalThis.clearTimeout?.(hubTimer);hub={activity:[]};layout();return;}
-  expanded=!view.aiId||scope!=='room';
+  expanded=!!view.localOnly||!view.aiId||scope!=='room';
   place();
   render();
   if(view.chat||scope==='selected'&&view.web)void request('state');
-  if(simpleConnector)void localRequest('status');
+  if(simpleConnector&&(!pairOnly||view.localOnly))void localRequest('status');
  }
  N.onHomeAccess(next=>{
   if(typeof next?.configured==='boolean'){m.homeConnectorConfigured=next.configured;sync();}
@@ -823,7 +797,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   if(expanded&&!useLocal())void refreshHub();else {++hubSerial;globalThis.clearTimeout?.(hubTimer);}
   if(expanded&&inspectRights){options.scrollTop=0;if(clearerAccess)$('hub').scrollTop=0;}render();
   if(expanded&&view&&!started()&&!useLocal())void request('state');
-  if(simpleConnector&&expanded&&!localBusy)void localRequest('status');
+  if(simpleConnector&&(!pairOnly||view.localOnly)&&expanded&&!localBusy)void localRequest('status');
  });
  for(const radio of radios)radio.addEventListener('change',()=>{
   if(started()&&!editing||busy||!radio.checked)return;

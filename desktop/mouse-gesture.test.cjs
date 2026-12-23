@@ -808,3 +808,16 @@ test('gestures re-enable immediately from Settings without relaunch or reopening
   assert.equal(f.ui.diagnostics().supported,false);
  }finally{f.dispose();}
 });
+
+test('155 fullscreen video swipe exits only the owner and returns once to this room',async()=>{
+ const f=await fixture(),page=f.normalPage,browser=f.normalBrowser;
+ let exits=0;
+ const full=browser.mouseHtmlFullscreen={active:true,owner:{wc:page.view.webContents},owns:(b,p)=>full.active&&b===browser&&(!p||p===page),async requestExit(){exits++;full.active=false;return true}};
+ const step=()=>f.pageWheel(page,{scope:'video-grid',deltaX:62,deltaY:2});
+ f.pageWheel(page,{scope:'video-grid',deltaX:0,deltaY:100});
+ step();assert.equal(exits,0);step();step();await new Promise(r=>setImmediate(r));
+ assert.equal(exits,1);assert.equal(f.latest(),undefined);
+ assert.equal(f.sent.filter(s=>s.packet?.videoGrid).length,1);
+ full.owner={wc:page.view.webContents};full.active=true;step();step();await new Promise(r=>setImmediate(r));
+ assert.equal(exits,2);assert.equal(f.active(),'b');f.controller.dispose();
+});
