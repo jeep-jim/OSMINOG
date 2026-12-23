@@ -20,6 +20,18 @@ with sync_playwright() as pw:
   window.go=url=>{tab.url=url;ui.sync()};ui.sync();
  }""",sys.argv[1])
  p.locator('#home-access-switch').wait_for()
+ p.locator('#home-access-toggle').click()
+ p.locator('#home-access-local > summary').click()
+ p.locator('#home-access-local-start').click()
+ p.locator('#home-access-local-code').fill('123456')
+ p.locator('#home-access-local-confirm').click()
+ p.locator('#home-access-local-stop').wait_for()
+ p.locator('#home-access-switch').evaluate("el=>el.click()")
+ p.wait_for_timeout(80)
+ assert p.evaluate("calls.some(([a])=>a==='enable')"),p.evaluate('calls')
+ assert not p.evaluate("calls.some(([a,q])=>q.operation==='stop')")
+ p.locator('#home-access-local-stop').click()
+ p.evaluate('calls.length=0')
  for site in ['gemini.google.com','chat.deepseek.com','alice.yandex.ru','claude.ai.invalid','example.org']:
   p.evaluate("url=>go(url)",'https://'+site+'/')
   assert not p.locator('#home-access').count()

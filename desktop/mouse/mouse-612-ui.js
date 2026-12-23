@@ -15,10 +15,15 @@ globalThis.createMouseAIPanel=({N,presets,selected,open,safe,model,layout,homeCh
    logo.src='providers/'+key+'.png';logo.alt='';label.textContent=name;
    button.type='button';button.textContent=en?'Connect':'Подключить';
    button.setAttribute('aria-label',button.textContent+' '+name);
-   button.onclick=()=>safe(()=>open(site.url));row.append(logo,label,button);chooser.append(row);
+   button.onclick=()=>safe(async()=>{
+    if(model.privateMode||!supported)return;
+    if(!await setHomeEnabled(true))return;
+    await open(site.url);access?.sync();revealHome();
+   });row.append(logo,label,button);chooser.append(row);
   }
   const note=document.createElement('small');note.textContent=en?'Access starts only with your permission. Other sites open as web chats.':'Доступ к Дому — только с вашего разрешения. Остальные сервисы открываются как сайты.';
-  chooser.append(note);welcome.insertBefore(chooser,grid);
+  chooser.append(note);chooser.hidden=!!model.privateMode;
+  welcome.insertBefore(chooser,grid);
  }
  const heading=document.createElement('strong');heading.className='mouse-assistant-heading';
  heading.textContent=model.locale==='en'?'Choose your assistant':'Выберите своего помощника';
@@ -147,6 +152,8 @@ globalThis.createMouseAIPanel=({N,presets,selected,open,safe,model,layout,homeCh
  }
  function sync(){
   if(model.aiOpen&&!wasOpen&&supported&&!model.privateMode){attempt=0;void refreshHomeAccess();}
+  const chooser=welcome.querySelector?.('.mouse-connect-pair');
+  if(chooser)chooser.hidden=!!model.privateMode||!supported;
   wasOpen=!!model.aiOpen;
   access?.sync();syncAddress();const t=selected();document.querySelector('[data-action=ai-back]').disabled=!t?.back;document.querySelector('[data-action=ai-forward]').disabled=!t?.forward;document.querySelector('[data-action=ai-reload]').disabled=!t;}
  sync();return{sync,refreshHomeAccess,setHomeEnabled,revealHome};

@@ -158,11 +158,11 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   $('chat-mode').setAttribute('aria-pressed',String(!app));
   $('app-mode').setAttribute('aria-pressed',String(app));
   const box=$('local');box.hidden=!expanded||!app;
-  box.open=expanded&&app;
+  if(!pairOnly||app)box.open=expanded&&app;
   $('local-advanced').hidden=!app;
   $('local-advanced').querySelector('summary').textContent=t('Настройки для разработчиков','Developer settings');
   $('local-start').hidden=active;
-  $('local-start').disabled=!!localBusy||!localReady||started()||!!busy;
+  $('local-start').disabled=!!localBusy||!localReady||(!pairOnly&&started())||!!busy;
   $('model').hidden=pairOnly||active;
   $('model').disabled=!!localBusy;
   $('local-code').hidden=phase!=='confirm';
@@ -183,13 +183,23 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    active?t('Откройте настроенное приложение и вызовите connect_mouse. Затем введите полученный код здесь.','Open the configured app, invoke connect_mouse and enter the code here.'):
    t('Выберите совместимое приложение. Mouse выдаст настройки и попросит разрешение.','Choose a compatible app. Mouse supplies setup and asks for permission.');
   $('local-status').textContent=localNotice;
-  if(pairOnly&&!app){box.hidden=true;box.open=false;return;}
+  if(pairOnly){
+   const summary=box.querySelector('summary');
+   summary.hidden=app;
+   summary.textContent='Claude · '+(online?t('Подключено','Connected'):active?t('Ожидание кода','Waiting for code'):t('Подключить отдельно','Connect separately'));
+   if(!app){
+    box.hidden=!expanded;
+    box.open=expanded&&(active||box.dataset.requested==='1');
+    $('local-advanced').hidden=false;
+   }
+  }
   if(pairOnly){
    $('local-advanced').querySelector('summary').textContent=t('Настройки подключения','Connection settings');
    $('local-guide').textContent=online?t('Доступ к текущей комнате на 15 минут. Остановить можно в любой момент.','Room access for 15 minutes. Stop at any time.'):
     phase==='confirm'?t('Введите код, полученный в Claude.','Enter the code from Claude.'):
     t('1. Нажмите «Подключить» и выберите права. 2. Добавьте настройки Mouse в Claude Desktop и перезапустите Claude. 3. Вызовите connect_mouse и введите код здесь. Веб-чат Claude работает отдельно.','1. Connect and select permissions. 2. Add Mouse to Claude Desktop and restart it. 3. Run connect_mouse and enter the code here. The web chat is separate.');
   }
+  if(pairOnly&&!app)return;
   if(!app){
    // Existing grants are never hidden, even if a legacy client is already active.
    if(active){$('local').hidden=!expanded;$('local').open=expanded;$('local-start').hidden=true;$('local-stop').hidden=false;}
@@ -210,7 +220,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  }
  async function localRequest(operation){
   if(!simpleConnector||!view||localBusy&&operation!=='stop')return;
-  if(operation==='start'&&(!localReady||localActive()||started()||busy))return;
+  if(operation==='start'&&(!localReady||localActive()||(!pairOnly&&started())||busy))return;
   if(operation==='confirm'&&(localState.phase!=='confirm'||!/^\d{6}$/.test($('local-code').value)))return;
   const owner=view,id=++localSerial;
   globalThis.clearTimeout?.(localTimer);
@@ -240,6 +250,9 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    const option=document.createElement('option');option.value=value;option.textContent=label;model.append(option);
   }
   model.value='Другой локальный клиент';
+  if(pairOnly)box.addEventListener('toggle',()=>{
+   if(view&&!view.localOnly&&expanded)box.dataset.requested=box.open?'1':'0';
+  });
   for(const op of ['start','confirm','stop','copy','update'])$('local-'+op).addEventListener('click',()=>void localRequest(op));
   $('local-code').addEventListener('input',()=>{$('local-code').value=$('local-code').value.replace(/\D/g,'').slice(0,6);localUI();});
   $('local-code').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();void localRequest('confirm');}});
@@ -783,7 +796,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   place();
   render();
   if(view.chat||scope==='selected'&&view.web)void request('state');
-  if(simpleConnector&&(!pairOnly||view.localOnly))void localRequest('status');
+  if(simpleConnector)void localRequest('status');
  }
  N.onHomeAccess(next=>{
   if(typeof next?.configured==='boolean'){m.homeConnectorConfigured=next.configured;sync();}
@@ -813,7 +826,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  });
  switcher.addEventListener('change',()=>{
   if(useLocal()){if(localActive())void localRequest('stop');else {expanded=true;render();void localRequest('start');}return;}
-  if(simpleConnector&&(localActive()||!localReady)&&!started()){render();return;}
+  if(simpleConnector&&!pairOnly&&(localActive()||!localReady)&&!started()){render();return;}
   if(started()||busy==='enable'){void request('disable');return;}
   if(view&&!view.configured){switcher.checked=false;expanded=true;render();void request('personal-setup',{locale:m.locale});return;}
   if(!view?.chat||!view.configured||current()?.key!==view.key||switcher.disabled){sync();render();return;}

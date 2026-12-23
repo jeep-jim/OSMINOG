@@ -370,3 +370,8 @@
 #home-access[data-assistant=claude] #home-access-local{max-height:42vh;overflow:auto}
 #home-access[data-assistant] #home-access-status:before{content:'';display:inline-block;width:17px;height:17px;background:white url(providers/chatgpt.png) center/contain no-repeat;vertical-align:middle;margin-right:6px;border-radius:5px}
 #home-access[data-assistant=claude] #home-access-status:before{background-image:url(providers/claude.png)}
+
+#ai-slot .empty:has(.mouse-connect-pair){justify-content:safe center}
+#ai-slot .empty:has(.mouse-connect-pair)>*{flex-shrink:0}
+#home-access[data-assistant=chatgpt] #home-access-local:not([hidden]){max-height:32vh;overflow:auto}
+#home-access[data-assistant] #home-access-local>summary{line-height:1.5}
