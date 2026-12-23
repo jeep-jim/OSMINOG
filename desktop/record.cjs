@@ -16,20 +16,20 @@ exports.open=async (owner,download)=>{
  if(panel&&!panel.isDestroyed()){panel.restore();panel.show();return}
  const partition='mouse-local-record',ses=session.fromPartition(partition);
  const url=pathToFileURL(path.join(__dirname,'record.html')).href;
- const w=panel=new BrowserWindow({width:360,height:246,useContentSize:true,resizable:false,maximizable:false,fullscreenable:false,show:false,alwaysOnTop:true,autoHideMenuBar:true,title:'Запись экрана',backgroundColor:'#192331',webPreferences:{partition,preload:path.join(__dirname,'record-pre.cjs'),backgroundThrottling:false,sandbox:true,contextIsolation:true,nodeIntegration:false}});
+ const w=panel=new BrowserWindow({width:410,height:274,useContentSize:true,resizable:false,maximizable:false,fullscreenable:false,show:false,alwaysOnTop:true,autoHideMenuBar:true,title:'Запись экрана',backgroundColor:'#192331',webPreferences:{partition,preload:path.join(__dirname,'record-pre.cjs'),backgroundThrottling:false,sandbox:true,contextIsolation:true,nodeIntegration:false}});
  const wc=w.webContents;
  const monitor=()=>require('electron').screen.getDisplayMatching(owner.getBounds());
  function compact(active){
   const {x,y,width}=monitor().workArea;
   w.setResizable(true);
-  w.setContentSize(active?314:360,active?58:246);
+  w.setContentSize(active?314:410,active?58:274);
   w.setResizable(false);w.setMaximizable(false);
   const b=w.getBounds();
   w.setPosition(Math.round(x+width-b.width-16),Math.round(y+16));
  }
  compact(false);w.once('ready-to-show',()=>{if(!w.isDestroyed())w.show()});
  wc.setWindowOpenHandler(()=>({action:'deny'}));wc.on('will-navigate',e=>e.preventDefault());
- let displayId;let delegated=false,controls,screen,handle,file,busy=false,writing=false,choosing=false;
+ let extension='webm';let displayId;let delegated=false,controls,screen,handle,file,busy=false,writing=false,choosing=false;
  const local=f=>!w.isDestroyed()&&f===wc.mainFrame&&f.url===url;
  const permit=(c,p,d)=>c===wc&&local(c.mainFrame)&&busy&&(p==='display-capture'||(p==='media'&&!d?.mediaTypes?.includes('video')));
  ses.setPermissionCheckHandler((c,p,o,d)=>permit(c,p,d));
@@ -49,6 +49,8 @@ exports.open=async (owner,download)=>{
  ipcMain.handle(channel,async(e,op,arg)=>{
   if(!local(e.senderFrame))throw Error('Access denied');
   if(op==='begin'&&!busy&&!choosing){
+   if(!['webm','mp4','mov'].includes(arg))throw Error('Недопустимый формат');
+   extension=arg;
    choosing=true;
    try{
     const id=String(monitor().id);
@@ -61,7 +63,7 @@ exports.open=async (owner,download)=>{
     const system=!src&&picker;
     if(!system&&!src)throw Error('Нет доступа к экрану. Разрешите запись экрана для Mouse и полностью перезапустите приложение.');
     setSource(system);
-    file=path.join(app.getPath('temp'),'Mouse-'+require('node:crypto').randomUUID()+'.webm');
+    file=path.join(app.getPath('temp'),'Mouse-'+require('node:crypto').randomUUID()+'.'+extension);
     handle=await fs.open(file,'wx',0o600);displayId=src?.display_id;screen=src;busy=true;return true;
    }finally{choosing=false}
   }
@@ -72,15 +74,15 @@ exports.open=async (owner,download)=>{
    writing=true;try{await handle.writeFile(arg)}finally{writing=false}return
   }
   if(op==='end'&&!writing){const size=(await handle.stat().catch(()=>null))?.size;await finish();if(!size){if(size===0)await fs.unlink(file).catch(()=>{});return ''}
-   const name='Mouse-'+new Date().toISOString().slice(0,19).replace(/:/g,'-')+'.webm';
+   const name='Mouse-'+new Date().toISOString().slice(0,19).replace(/:/g,'-')+'.'+extension;
    for(;;){
-    const result=await dialog.showSaveDialog(w,{title:'Сохранить запись',defaultPath:path.join(app.getPath('downloads'),name),filters:[{name:'WebM',extensions:['webm']}]});
+    const result=await dialog.showSaveDialog(w,{title:'Сохранить запись',defaultPath:path.join(app.getPath('downloads'),name),filters:[{name:extension.toUpperCase(),extensions:[extension]}]});
     if(result.canceled){
      const {response}=await dialog.showMessageBox(w,{message:'Удалить несохранённое видео?',buttons:['Вернуться к сохранению','Удалить'],cancelId:0});
      if(!response)continue;
      await fs.unlink(file);return '';
     }
-    const dest=/\.webm$/i.test(result.filePath)?result.filePath:result.filePath+'.webm';
+    const dest=result.filePath.toLowerCase().endsWith('.'+extension)?result.filePath:result.filePath+'.'+extension;
     try{await fs.copyFile(file,dest,require('node:fs').constants.COPYFILE_EXCL)}
     catch{await dialog.showMessageBox(w,{message:'Файл уже существует или папка недоступна. Выберите другое имя или папку.'});continue}
     await fs.unlink(file).catch(()=>{});

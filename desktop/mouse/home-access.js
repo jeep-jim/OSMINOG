@@ -19,9 +19,10 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    </button>
   </div>
   <div id="home-access-hub" hidden>
+   <p id="home-access-intro" hidden></p>
    <p id="home-access-error" role="alert" hidden></p>
    <details id="home-access-local" hidden>
-    <summary>Локальный клиент ИИ · MCP</summary>
+    <summary>Локальные ИИ и приложения</summary>
     <p>Для клиентов с поддержкой stdio и Node.js. Выберите модель в своём клиенте. Кадры по запросу, без непрерывной передачи.</p>
     <select id="home-access-model" aria-label="Клиент ИИ"><option>ChatGPT</option><option>Claude</option><option>Gemini</option><option>DeepSeek</option><option>Qwen</option><option>Ollama</option></select>
     <button type="button" id="home-access-local-start">Подключить</button>
@@ -57,12 +58,14 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
     <label id="home-access-timed-choice"><input type="checkbox" id="home-access-timed" autocomplete="off"><span id="home-access-routine"></span></label>
    </div>
    <p id="home-access-note"><span id="home-access-help"></span><strong id="home-access-command" hidden></strong></p>
+   <details id="home-access-recovery" hidden><summary>Настройка личного коннектора и восстановление</summary>
    <div id="home-access-existing" hidden>
     <input id="home-access-site" type="url" autocomplete="off" spellcheck="false" maxlength="300" placeholder="https://….chatgpt.site/">
     <button type="button" id="home-access-verify"></button>
     <button type="button" id="home-access-recover"></button>
    </div>
    <button type="button" id="home-access-setup" hidden></button>
+   </details>
    <div id="home-access-pair" hidden>
     <input type="text" id="home-access-code" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="6" placeholder="000000" aria-describedby="home-access-note home-access-disclosure">
     <button type="button" id="home-access-confirm" class="primary"></button>
@@ -128,6 +131,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  if(clearerAccess&&$('local')){
   const box=$('local'),code=$('local-code'),status=$('local-status');
   box.hidden=false;
+  code.hidden=$('local-confirm').hidden=$('local-stop').hidden=true;
   let sequence=0,timer;
   async function local(operation){
    const id=++sequence;
@@ -138,6 +142,9 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
     const result=await N.homeAccess('local-mcp',args);
     if(sequence!==id)return;
     const labels={connected:'подключён',reading:'выполняет команду',confirm:'введите код',waiting:'ожидание клиента',off:'отключён'};
+    const pending=result.phase==='confirm',running=pending||['waiting','connected','reading'].includes(result.phase);
+    code.hidden=$('local-confirm').hidden=!pending;
+    $('local-stop').hidden=!running;$('local-start').hidden=running;$('model').disabled=running;
     status.textContent=result.error||[result.name,labels[result.phase]].filter(Boolean).join(' · ');
     if(box.open&&view&&result.phase!=='off')timer=setTimeout(()=>local('status'),2000);
    }catch{status.textContent='Подключение недоступно';}
@@ -322,8 +329,8 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  function controlSummary(live){
   if(!control.checked)return t('Только чтение','Read only');
   if(!actions)return t('Перед каждым действием Mouse спросит разрешение. Вы сможете отказаться.','Mouse will ask before each action. You can decline.');
-  const native=editRights&&(!live||state.shell===true)?t('Управление Mouse также включает панели, настройки оформления и языка, блокнот и скриншотер. ',
-   'Mouse control also includes panels, appearance and language settings, notes and the screenshot editor. '):'';
+  const native=editRights&&(!live||state.shell===true)?t('Управление Mouse также включает панели, настройки оформления и языка, блокнот и скриншотер. Также доступны загрузки, запись в буфер обмена и файловые диалоги. В режиме «Весь Дом» доступны чтение и правка активного документа. ',
+   'Mouse control also includes panels, appearance and language settings, notes, downloads, screenshots, clipboard writes and file dialogs. Whole Home also allows reading and editing the active document. '):'';
   const duration=!validTime()?t('Введите от 1 до 60 минут. ','Enter 1 to 60 minutes. '):
    noLimit()?t('До закрытия чата или остановки. ','Until you close the chat or stop. '):
    live&&state.expiresAt?t('Команд за сеанс — ','Commands this session — ')+(state.actions||0)+'. ':
@@ -431,10 +438,15 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   const additionalPair=editRights&&state.contextPairPhase==='confirm';
   const enabling=busy==='enable',live=started()||enabling,open=granted(),pairing=state.phase==='confirm'||additionalPair,startPage=!view.aiId;
   $('head').hidden=false;switcher.hidden=false;
+  if($('intro')){
+   $('intro').hidden=live||!expanded;
+   $('intro').textContent=t('Войдите в аккаунт ИИ. Проверьте, поддерживает ли ваш тариф внешние инструменты. Локальную модель можно подключить через совместимое приложение без облачной подписки.','Sign in to your AI service and check whether your plan supports external tools. A compatible app can use a local model without a cloud subscription.');
+  }
   setup.hidden=live||(view.configured&&state.needsLogin!==true);
   setup.disabled=!!busy||setup.hidden;
   setup.textContent=view.configured?t('Войти в коннектор','Sign in to connector'):t('Подключить ChatGPT','Connect ChatGPT');
   $('existing').hidden=view.configured||live;
+  if($('recovery'))$('recovery').hidden=$('existing').hidden&&setup.hidden;
   $('site').setAttribute('aria-label',t('Адрес личного сайта Mouse','Personal Mouse site URL'));
   $('verify').textContent=t('Проверить ссылку','Verify URL');
   $('recover').textContent=t('Восстановить из TXT','Restore from TXT');

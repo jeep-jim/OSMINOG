@@ -4,7 +4,7 @@ const {createShell}=require('./mouse-home-shell.cjs');
 const commands=require('./mouse/home-shell.js');
 const {createSession}=require('./mouse-home-session.cjs');
 
-function fixture({enabled=true,reply=true}={}){
+function fixture({enabled=true,reply=true,scope}={}){
  const abort=new AbortController(),lease=createSession({control:true,mode:'session'});lease.start();
  const f={allowed:true,received:[],tasks:[],replayed:[],errors:[],reads:[],note:{id:'fixture-note',revision:1,version:0},
   capture:{session:1,revision:1,width:1200,height:800},layout:{slots:{p1:'one'}}};
@@ -26,11 +26,11 @@ function fixture({enabled=true,reply=true}={}){
     assert.throws(()=>pending.take(homeShell.ticket));
     assert.equal(pending.verify(homeShell.ticket),true);
     await f.onTask?.(task,pending,homeShell.ticket);
-    if(reply)pending.finish(homeShell.ticket,true);else pending.finish(homeShell.ticket,false);
+    if(reply)pending.finish(homeShell.ticket,true,f.report);else pending.finish(homeShell.ticket,false);
    }catch(error){f.errors.push(error);abort.abort();}
   });
  }}};
- const bridge=createShell({browser,win,lease,signal:abort.signal,enabled});
+ const bridge=createShell({browser,win,lease,signal:abort.signal,enabled,scope});
  return Object.assign(f,{browser,win,page,wc,abort,lease,bridge,
   run:(target,value='',shellProof)=>bridge.perform({id:'one'},{target,value,shellProof,action:commands.catalogue.find(x=>x.id===target)?.action},()=>f.allowed)});
 }
@@ -225,4 +225,14 @@ test('catalogue routes only supported methods and preserves multiline note text'
  const api=Object.fromEntries(['settings','theme','language','notebook','capture','panel'].map(name=>[name,async(...args)=>{seen.push([name,...args]);return true;}]));
  for(const [id,value]of [['settings:appearance',''],['theme:glass',''],['language:en',''],['notebook:create','a\nb'],['capture:editor',''],['panel:home','']])assert.equal(await commands.apply({id,value},api),true);
  assert.deepEqual(seen,[['settings','appearance'],['theme','glass'],['language','en'],['notebook','create','a\nb'],['capture','editor',''],['panel','home']]);
+});
+
+test('whole Home document ticket reports verified data only within the assigned scope',async()=>{
+ for(const scope of ['selected','room','home']){
+  const f=fixture({scope});f.report='{"page":1}';
+  assert.equal(f.bridge.list().some(c=>c.target==='document:inspect'),scope==='home');
+  if(scope==='home')assert.match(await f.run('document:inspect','{}'),/page/);
+  else await assert.rejects(f.run('document:inspect','{}'));
+  f.lease.stop();await assert.rejects(f.run('document:inspect','{}'));
+ }
 });

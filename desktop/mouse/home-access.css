@@ -321,3 +321,18 @@
 #home-access-existing #home-access-site { width:100%; min-width:0; box-sizing:border-box; font-size:12px; padding:6px; color:var(--text); background:var(--bg); border:1px solid var(--line); border-radius:6px; user-select:text; }
 #home-access-existing button { flex:1 1 auto; height:auto; white-space:normal; padding:5px; font-size:12px; }
 #home-access-existing #home-access-verify { background:var(--accent); color:var(--bg); border-radius:6px; }
+
+/* Shared desktop connector layout */
+#ai-slot .empty .mouse-assistant-heading{display:block;font-size:16px;line-height:1.35;margin:0 0 12px}
+#home-access #home-access-intro{font-size:12px;line-height:1.5;color:var(--muted);margin:4px 0 12px;white-space:normal;overflow-wrap:anywhere}
+#home-access :is(#home-access-local,#home-access-recovery){box-sizing:border-box;min-width:0;margin:6px 0 10px;padding:10px;border:1px solid var(--line);border-radius:11px;overflow-wrap:anywhere}
+#home-access :is(#home-access-local,#home-access-recovery) summary{cursor:pointer;line-height:1.5;font-weight:550;white-space:normal}
+#home-access #home-access-local:not([hidden])[open]>:is(input,button,select,output):not([hidden]),
+#home-access #home-access-existing:not([hidden])>:is(input,button){box-sizing:border-box;display:block;width:100%;margin:8px 0 0;min-height:32px;height:auto;white-space:normal;max-width:100%;padding:6px 10px;line-height:1.4}
+#home-access #home-access-existing:not([hidden]){display:block}
+#home-access #home-access-local [hidden],#home-access #home-access-intro[hidden],#home-access #home-access-recovery[hidden]{display:none!important}
+#home-access #home-access-hub-progress{max-height:160px;overflow:auto}
+#home-access #home-access-permissions-rows>*{min-width:0;overflow-wrap:anywhere}
+#home-access #home-access-hub-guide{display:none}
+#home-access #home-access-switch:checked{background:#d78c1d}
+#home-access:is([data-phase=connected],[data-phase=reading]) #home-access-switch:checked{background:#269e70}

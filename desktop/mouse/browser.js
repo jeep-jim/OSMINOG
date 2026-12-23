@@ -30,7 +30,7 @@
  const prefs=()=>({desktopId:m.desktopId,mode:m.mode,presetTabs:m.presetTabs,tree:m.tree,tabOrder:MouseTabOrder.ordered(m.state.tabs,m.tabOrder).map(t=>t.id),slots:m.slots,...(Object.keys(m.pinnedPanes).length?{pinnedPanes:m.pinnedPanes}:{}),active:m.active,theme:m.theme,appearance:m.appearance,locale:m.locale,libraryWidth:m.libraryWidth,settingsWidth:m.settingsWidth,flashWidth:m.flashWidth,aiOpen:m.aiOpen,aiWidth:m.aiWidth,aiPreviewRatio:m.aiPreviewRatio,aiId:m.aiId,aiSites:m.aiSites,aiSessions:m.aiSessions});
  function save(reason='layout'){if(!m.ready||m.switching)return;m.saveReason=typeof reason==='string'?reason:'layout';clearTimeout(m.saveTimer);m.saveTimer=setTimeout(()=>{if(m.drag||m.switching)return;const snapshot=structuredClone(prefs());safe(()=>N.save(snapshot,{reason:m.saveReason}));},200)}
  let pinchPending=false;
- function applyWindowPinch({x,y,delta,id,desk}){
+ function applyWindowPinch({x,y,delta,id,desk,figmaChrome}){
   if(pinchPending||m.switching||m.drag||m.swapDrag||m.focusAI||m.settingsOpen||m.libraryOpen||m.flashOpen||htmlFullscreen||desktopUI?.isOpen||document.querySelector('dialog[open]:not([data-nonmodal])')||desk&&desk!==m.desktopId)return;
   if(!id){
    const el=document.elementFromPoint(x,y);
@@ -40,7 +40,7 @@
   }
   const item=tab(id);if(!item||item.documentId||item.lane==='side'||id===m.aiId)return;
   // Magnification belongs to the Figma canvas in either view.
-  try{if(/(^|\.)figma\.com\.?$/i.test(new URL(item.url).hostname))return;}catch{}
+  try{if(!figmaChrome&&/(^|\.)figma\.com\.?$/i.test(new URL(item.url).hostname))return;}catch{}
   if(m.classicTabId?(id!==m.classicTabId||delta>=0):(!Object.values(m.slots).includes(id)||delta<=0))return;
   pinchPending=true;
   safe(async()=>{try{if(m.classicTabId)await returnClassicWithPreview();else await showClassic(id);}finally{pinchPending=false;}});
@@ -397,6 +397,7 @@ window.addEventListener('wheel',e=>{
   // macOS uses the existing transparent shell above the live native pages.
   // Keep their original viewport and let shell input dismiss a quick panel.
   // Platforms without this compositor retain their existing viewport reservation.
+  notebookUI?.fitSide?.();
   const quickPanels=[roomTabsUI?.bounds(),zoomUI?.bounds(),toneUI?.bounds(),inputLanguageUI?.bounds(),notebookUI?.bounds(),addressOverlay?addressBounds:null,addressOverlay?hint:null].filter(Boolean);
   for(const zoom of settingsOverlay.enabled?[]:quickPanels){for(const p of panels){if(p.x<zoom.right&&p.x+p.width>zoom.left&&p.y+p.height>zoom.top&&p.y<zoom.bottom){
    p.height=Math.max(0,Math.min(p.y+p.height,zoom.top-2)-p.y);p.roundBottom=0;
@@ -712,10 +713,12 @@ window.addEventListener('wheel',e=>{
    requestLayout();ok=true;
   }finally{await N.desktops('home-finished',{ticket,ok});}
  }
+ Object.defineProperty(globalThis,'MouseHomeDownloads',{value:q=>browsing.findDownloads(q)});
+ Object.defineProperty(globalThis,'MouseHomeNoteRead',{value:offset=>notebookUI?.homeRead(offset)||null});
  Object.defineProperty(globalThis,'MouseHomeNoteTarget',{value:(kind,value)=>notebookUI?.homeTarget(kind,value)||null});
  Object.defineProperty(globalThis,'MouseHomeCaptureTarget',{value:()=>capture.homeTarget?.()||null});
  async function applyHomeShell({ticket,from}){
-  let ok=false,taken=false;
+  let ok=false,taken=false,report;
   const ready=()=>m.ready&&!m.privateMode&&!m.switching&&!m.drag&&m.desktopId===from;
   const check=async()=>ready()&&await N.desktops('home-shell-check',{ticket})===true&&ready();
   const persisted=async predicate=>{
@@ -728,6 +731,42 @@ window.addEventListener('wheel',e=>{
    await globalThis.MouseFlush();if(!ready())return;
    const command=await N.desktops('home-shell-take',{ticket});taken=true;
    if(!await check())return;
+   if(command.id==='panel:inspect'||command.id==='panel:scroll'){
+    const panels={notebook:$('#mouse-notebook'),settings:$('#settings-dialog[open]'),downloads:$('#library-dialog[open][data-kind=downloads]'),toolbar:$('#statusbar')};
+    const shown=n=>n?.isConnected&&n.getClientRects().length&&n.checkVisibility({checkOpacity:true,checkVisibilityCSS:true});
+    const result={};
+    if(command.id==='panel:scroll'){
+     const [name,dy]=JSON.parse(command.value),owner=panels[name];
+     if(!shown(owner)||!await check()||!shown(owner))return;
+     const nodes=name==='notebook'?owner.querySelectorAll('.notebook-editor,.notebook-preview'):name==='downloads'?owner.querySelectorAll('#library-rows'):[owner,...owner.querySelectorAll('main,section,div')];
+     const node=Array.from(nodes).filter(n=>shown(n)&&n.scrollHeight>n.clientHeight&&/auto|scroll/.test(getComputedStyle(n).overflowY)).sort((a,b)=>b.clientHeight-a.clientHeight)[0];
+     if(!node)return;
+     const before=node.scrollTop;node.scrollBy({top:dy,behavior:'instant'});
+     result.scroll={name,before,after:node.scrollTop,moved:node.scrollTop!==before};
+    }
+    for(const [name,owner] of Object.entries(panels)){
+     if(!shown(owner))continue;
+     result[name]=Array.from(owner.querySelectorAll('button,[role=button],summary,[role=switch]')).filter(shown).slice(0,32).map(n=>{
+      const r=n.getBoundingClientRect();
+      return [String(n.getAttribute('aria-label')||n.title||n.innerText||n.id).slice(0,80),Math.round(r.x+r.width/2),Math.round(r.y+r.height/2),!!n.disabled];
+     });
+    }
+    report=JSON.stringify(result);ok=await check()&&report.length<=16000;return;
+   }
+   if(['document:inspect','document:edit'].includes(command.id)){
+    const q=JSON.parse(command.value),id=selected()?.documentId,r=documentsUI?.records.get(id),editor=r?.editor;
+    const valid=async()=>await check()&&selected()?.documentId===id&&r?.visible&&r.editor===editor&&!r.private&&!r.readOnly&&!r.protected;
+    if(!id||!editor?.home||q.id!==undefined&&q.id!==id||!await valid())return;
+    let data;
+    if(q.op==='copy'){
+     const revision=r.revision,payload=await documentsUI.exportDocument(id);
+     if(!await valid()||r.revision!==revision)return;
+     data=await N.documents('save',{...payload,id,expectedRevision:revision,homeCopy:ticket});
+     if(!data?.verified)return;
+    }else data=await editor.home(q,valid);
+    if(!data||!await valid())return;
+    report=JSON.stringify({id,kind:r.kind,name:r.name,data});ok=report.length<=16000;return;
+   }
    const sourceWindow=()=>{
     const target=command.windowTarget;
     if(!target||target.desk!==from||typeof target.id!=='string'||!tab(target.id)||tab(target.id).internal||tab(target.id).lane==='side')return null;
@@ -884,7 +923,7 @@ window.addEventListener('wheel',e=>{
     }
    })===true;
    if(!await check())ok=false;
-  }finally{if(taken)await N.desktops('home-shell-finished',{ticket,ok}).catch(()=>{});}
+  }finally{if(taken)await N.desktops('home-shell-finished',{ticket,ok,report}).catch(()=>{});}
  }
  N.onActivateTab?.(value=>safe(async()=>{if(value.homeShell&&['darwin','win32','linux'].includes(N.platform))return applyHomeShell(value.homeShell);if(value.homeWindow&&['darwin','win32','linux'].includes(N.platform))return applyHomeWindow(value.homeWindow);if(!m.ready||m.switching||value.desk!==m.desktopId)return;const request=m.viewRequest=(m.viewRequest||0)+1,next=await N.browser('state');if(request===m.viewRequest&&stateReceiver.refresh(next,value.desk)&&tab(value.id))await showClassic(value.id);}));
  function receiveState(state){

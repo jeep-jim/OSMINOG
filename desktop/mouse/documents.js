@@ -499,7 +499,27 @@ globalThis.createMouseOffice=async options=>{
   for(const n of nodes){for(const b of n.querySelectorAll('button'))b.replaceWith(b.textContent);d.body.append(n)}
   try{await Promise.all(Array.from(d.images,i=>i.decode().catch(()=>{})));w.onafterprint=()=>setTimeout(()=>iframe.remove(),500);w.print()}finally{setTimeout(()=>iframe.remove(),300000)}
  }
- return {flushText:()=>inserting,printPDF,navigateHistory,getDraft:()=>editor.getDraft(),getView:()=>editor.getView(),exportChanges:async()=>{await inserting;return editor.exportChanges()},dispose(){cleanupFill?.();disposed=true;clearTimeout(timer);editor.dispose();shell.remove()}}
+ async function home(q,valid){
+  if(locked||disposed||!['docx','xlsx'].includes(doc.kind))return null;
+  await inserting;if(!await valid()||locked||disposed)return null;
+  if(q.op==='undo'){
+   if(!history.length)return null;
+   const before=JSON.stringify(editor.getDraft());await navigateHistory(false);
+   if(!await valid()||JSON.stringify(editor.getDraft())===before)return null;
+   q={};
+  }
+  if(doc.kind==='xlsx')return editor.home(q);
+  const items=editor.textItems();
+  if(q.op==='replace'){
+   if(!Number.isSafeInteger(q.index)||items[q.index]?.text!==q.before)return null;
+   clearTimeout(timer);timer=null;items[q.index].write(q.text);changed();
+   return editor.textItems()[q.index]?.text===q.text?{index:q.index,text:q.text}:null;
+  }
+  if(q.op)return null;
+  const offset=q.offset||0;
+  return {total:items.length,offset,runs:items.slice(offset,offset+20).map((v,n)=>({index:offset+n,text:v.text.slice(0,500),length:v.text.length}))};
+ }
+ return {home,flushText:()=>inserting,printPDF,navigateHistory,getDraft:()=>editor.getDraft(),getView:()=>editor.getView(),exportChanges:async()=>{await inserting;return editor.exportChanges()},dispose(){cleanupFill?.();disposed=true;clearTimeout(timer);editor.dispose();shell.remove()}}
 };
 })();
 

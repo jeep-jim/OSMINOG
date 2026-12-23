@@ -642,3 +642,13 @@ test('Mac80 Telegram explicit send survives delayed Tiptap commits, rechecks con
   });
 
 test('99 individual commands expose no subscription entry point',()=>{assert.equal(require('./mouse-home-controls.cjs').telegramWatch,undefined);});
+
+test('unavailable DOM still permits a fresh scoped internal ticket and revocation always wins',async()=>{
+ const command={target:'notebook:read',action:'open_panel',kind:'type',description:'Mouse · read note'};
+ const f=fixture({list:()=>[command],internal:()=>[command],prepare:(_wc,_item,v)=>v,perform:async()=> 'verified',deadline:()=>Infinity,record(){}});
+ f.wc.executeJavaScriptInIsolatedWorld=async()=>{throw Error('no DOM')};
+ const target=(await f.list()).split(' ')[0];
+ assert.equal(await f.act({action:'type',target,value:'0'}),'verified');
+ const next=(await f.list()).split(' ')[0];f.state.during=()=>{f.state.valid=false};
+ await assert.rejects(f.act({action:'type',target:next,value:'0'}));
+});
