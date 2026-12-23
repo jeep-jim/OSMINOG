@@ -12,7 +12,7 @@ function panel({browser,win,dialog,valid,resources=process.resourcesPath,open=op
   if(action==='stop'){stop();return {phase:'off'};}
   if(!valid()){stop();return {phase:'off'};}
   if(current?.link?.state().phase==='off')stop();
-  if(action==='confirm'&&current?.link&&!current.link.confirm(args.code))return {phase:'error',error:'Проверьте код подключения'};
+  if(action==='confirm'&&current?.link&&!current.link.confirm(args.code))return {phase:current.link.state().phase,name:current.name,error:'Проверьте код подключения'};
   if(action==='start'){
    const name=args.name;
    if(!names.includes(name)||current||!resources)return {phase:'error',error:'Проверьте выбранный клиент и завершите предыдущее подключение'};

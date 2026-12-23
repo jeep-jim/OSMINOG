@@ -27,6 +27,8 @@ function createMouseDesktopWheelTools(){
   const wheel=event=>{
    const time=now(),data=normalize(event,window.innerHeight||800);if(!data)return;
    const path=typeof event.composedPath==='function'?event.composedPath():[event.target],next=scope(event,path),controls=next==='nora'||next==='control';
+   // Inertia following a fullscreen exit belongs to the same video swipe.
+   if(owner==='video-grid'&&next!==owner&&time-last<=COOLDOWN_MS){last=time;return;}
    if(time-last>QUIET_MS||owner!==next){owner=next;blocked=false;axis=null;}last=time;if(!owner||blocked)return;
    const candidate=axisOf(data,controls);
    if(!candidate){if(Math.abs(data.deltaY)>=4&&Math.abs(data.deltaY)>Math.abs(data.deltaX)*1.5)blocked=true;return;}
