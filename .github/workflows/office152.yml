@@ -1,7 +1,7 @@
 name: Mouse Office compatibility
 on:
   push:
-    branches: [mouse/desktop152-connector-ui]
+    branches: [mouse/home23-check-mac]
 permissions:
   contents: read
 jobs:
