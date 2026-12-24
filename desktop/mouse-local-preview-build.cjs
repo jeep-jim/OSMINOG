@@ -1,5 +1,5 @@
 'use strict';
-// Verified 6.0.159 candidate based on the published 6.0.156.
+// 6.0.159 candidate based on the published 6.0.158.
 // Publication is a separate, immutable-byte step.
 const base=require('./mouse6117-build.cjs');
 const modules=['mouse-claude-web.cjs','mouse-local-panel.cjs','mouse-local-discovery.cjs','mouse-connector-runtime.cjs','mouse-connector-update.cjs','mouse-local-launch.cjs',

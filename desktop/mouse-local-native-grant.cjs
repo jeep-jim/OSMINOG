@@ -33,7 +33,7 @@ function createNativeLocalGrant({browser,options,signal,ownerValid,onState=()=>{
  // commands and unattended conversation initiation stay disabled.
  const extras=control&&options.webTools===true?require('./mouse-home-extras.cjs').createExtras({
    browser,scope,signal,rooms:()=>{},shellEnabled:false,
-   lease:{deadline:()=>expires||0,valid:safe,allows:()=>false,record(){}}
+   lease:{deadline:()=>persistent&&safe()?Number.MAX_SAFE_INTEGER:expires||0,valid:safe,allows:()=>false,record(){}}
  }):undefined;
  const web=extras&&{...extras,list:()=>[],messenger:undefined,typed:()=>{}};
  grant=createGrant({browser,extras:web,options:{scope,ids,aiId:'@native-local',control,shell:false},live:true,valid:safe,emit:notify,
@@ -55,7 +55,7 @@ function createNativeLocalGrant({browser,options,signal,ownerValid,onState=()=>{
   try{
    const reply=await grant.run(job,AbortSignal.any([signal,...(cancel?[cancel]:[])]));
    if(persistent&&bank.active!==room)return unavailable();
-  if(!usable()||cancel?.aborted||!reply)return unavailable();
+   if(!usable()||cancel?.aborted||!reply)return unavailable();
    if(job.name==='connect_mouse'&&!reply.failed){
     return {...reply,text:reply.text.replace(/Введите эти 6 цифр[^.]*\./,'Введите эти 6 цифр только в настройках локального подключения Mouse.')};
    }
