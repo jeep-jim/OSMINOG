@@ -1,7 +1,7 @@
 name: Mouse Office compatibility
 on:
   push:
-    branches: [mouse/room-tools-160-mac]
+    branches: [mouse/office-pdf166-mac]
 permissions:
   contents: read
 jobs:
@@ -13,7 +13,7 @@ jobs:
         working-directory: desktop
     steps:
       - uses: actions/checkout@v4
-        with: {persist-credentials: false}
+        with: {persist-credentials: false, ref: 355d2af09c5596cee9e9af36a13a2bc8a63ebc8b}
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
       - uses: actions/setup-python@v5
@@ -23,6 +23,7 @@ jobs:
       - run: python -m playwright install chromium --only-shell
       - run: python ../tools/connector152-ui.py
       - run: python check114.py
+      - run: cd mouse && python ../text166.py
       - run: cd mouse && python ../pdf111-ui.py
 
       - name: Mouse 159 connector visibility and playback lifecycle
