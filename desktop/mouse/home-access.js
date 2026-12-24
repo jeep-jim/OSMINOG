@@ -160,7 +160,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
     if(pairOnly)box.querySelector('summary').textContent='Claude · '+(labels[result.phase]||'Управление Mouse');
     status.textContent=result.error||result.notice||[result.name,labels[result.phase]].filter(Boolean).join(' · ');
     if(box.open&&view&&result.phase!=='off')timer=setTimeout(()=>local('status'),2000);
-   }catch{status.textContent='Подключение недоступно';}
+   }catch{$('local-start').disabled=false;status.textContent='Подключение недоступно';}
   }
   for(const op of ['start','confirm','stop'])$('local-'+op).addEventListener('click',()=>local(op));
   $('local-copy').addEventListener('click',()=>local('copy-web'));
