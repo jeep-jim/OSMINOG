@@ -1,0 +1,112 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const {DesktopSurfaces}=require('./mouse-surfaces.cjs');
+const {createReader}=require('./mouse-home-reader.cjs');
+const {canCaptureRoom,captureRoom,observeRoomPresentation}=require('./mouse-home-capture.cjs');
+// Exercise the shipped layout entry/exit hooks, not a replacement epoch.
+const workspace={exports:{}};
+vm.runInNewContext(fs.readFileSync(path.join(__dirname,'browser.cjs'),'utf8'),{
+ module:workspace,exports:workspace.exports,__dirname,URL,Set,Map,setTimeout,clearTimeout,
+ require:id=>id==='electron'?{}:require(id.startsWith('.')?path.join(__dirname,id):id)
+},{filename:'actual BrowserWorkspace capture layout'});
+const layout=(browser,panels=browser.panels)=>workspace.exports.BrowserWorkspace.prototype.layout.call(browser,panels);
+
+function fixture(t){
+ const desk={id:'one',layout:{slots:{},tree:{}}},other={id:'two',layout:{slots:{}}};
+ const bank={active:desk.id,items:[desk,other],members:{},followPanel:true};
+ const calls=[],session={},win={contentView:{children:[]},isVisible:()=>true,isMinimized:()=>false,
+  isDestroyed:()=>false,getContentSize:()=>[1920,1200]};
+ const browser={project:'profile',session,privateMode:false,win,tabs:new Map(),providers:new Map(),panels:[],layoutPages:new Set(),mouseRoundedPanes:true,
+  mouseCanCaptureRoom:()=>true,mouseDesktops:{bank,previews:{}}};
+ const surfaces=browser.mouseDesktops.surfaces=new DesktopSurfaces({browser,bank,win,screen:{getAllDisplays:()=>[{scaleFactor:2}]}});
+ t.after(()=>surfaces.dispose());
+ function page(id,x,y,width,height,color,margin=0){
+  const bounds={x,y,width,height},clip={x:x+margin,y,width:width-margin,height};
+  const url='https://example.org/'+id;
+  const wc={session,mainFrame:{processId:1,routingId:2},isDestroyed:()=>false,isLoadingMainFrame:()=>false,
+   getURL:()=>url,getTitle:()=>id,capturePage:async(rect,settings)=>{
+    calls.push({id,rect,settings});
+    const size={width:rect.width*2,height:rect.height*2};
+    return {isEmpty:()=>false,getSize:scale=>{assert.equal(scale,2);return size;},getScaleFactors:()=>[1,2],toBitmap:({scaleFactor})=>{
+     assert.equal(scaleFactor,2);
+     return Buffer.alloc(size.width*size.height*4,Buffer.from([color,3,4,255]));
+    }};
+   }};
+  const native=(rect,extra={})=>({rect:{...rect},shown:true,...extra,getVisible(){return this.shown;},setVisible(value){this.shown=value;},getBounds(){return {...this.rect};},setBounds(value){this.rect={...value};}});
+  const view=native(margin?{...bounds,x:-margin,y:0}:bounds,{webContents:wc});
+  const clipView=margin?native(clip,{children:[view]}):null;
+  const tab={id,view,clipView,bounds,captureGeometry:{clip,roundBottom:0},visible:true,project:browser.project,siteColorDocument:url};
+  win.contentView.children.push(clipView||view);
+  browser.panels.push({id,...bounds,...(margin?{clip}:{}),roundBottom:0});browser.tabs.set(id,tab);browser.layoutPages.add(tab);
+  bank.members[id]=desk.id;desk.layout.slots['p'+browser.tabs.size]=id;
+  return tab;
+ }
+ const a=page('a',100,50,120,100,13,20),b=page('b',320,50,100,100,44);
+ b.captureGeometry.roundBottom=12;
+ browser.panels.find(p=>p.id==='b').roundBottom=12;
+ // An ungranted pane occupies the gap. Another authorised tab is not on screen.
+ const unshared=page('unshared',220,50,100,100,88),hidden=page('hidden',420,50,100,100,99);
+ hidden.visible=false;browser.layoutPages.delete(hidden);
+ browser.panels=browser.panels.filter(p=>p.id!=='hidden');
+ const control=new AbortController(),state={on:true};
+ const reader=createReader(browser,{scope:'selected',ids:['a','b','hidden'],aiId:'assistant',valid:()=>state.on,live:true});
+ const input={browser,rows:reader.list(),valid:row=>reader.isCurrent(row),signal:control.signal,roomId:'one'};
+ const encoder={createFromBitmap(data,size){
+  encoder.data=data;encoder.size=size;
+  const png=Buffer.alloc(32);
+  Buffer.from('89504e470d0a1a0a','hex').copy(png);png.writeUInt32BE(size.width,16);png.writeUInt32BE(size.height,20);
+  return {toPNG:()=>png};
+ }};
+ return {browser,bank,surfaces,page,a,b,hidden,unshared,calls,state,control,input,encoder,run:()=>captureRoom(input,encoder)};
+}
+
+test('Chromium silent video, still and form. Scoped native compositor -> MCP image',async t=>{
+ const f=fixture(t),{browser,bank}=f,{PNG}=require('pngjs');
+ const host=await require('playwright-core').chromium.launch({executablePath:process.env.PLAYWRIGHT_EXECUTABLE,headless:true});
+ t.after(()=>host.close());
+ const page=await host.newPage({viewport:{width:200,height:200}});
+ await page.setContent('<style>*{margin:0}video,img{display:block;width:200px;height:200px}</style><video autoplay muted playsinline></video>');
+ await page.evaluate(async()=>{
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=200;
+  const ctx=canvas.getContext('2d'),v=document.querySelector('video'),stream=canvas.captureStream(0);
+  window.paint=color=>new Promise(resolve=>{
+   v.requestVideoFrameCallback(()=>resolve());
+   ctx.fillStyle=color;ctx.fillRect(0,0,200,200);stream.getVideoTracks()[0].requestFrame();
+  });
+  v.srcObject=stream;await paint('red');await v.play();
+ });
+ const wc=f.b.view.webContents;
+ wc.capturePage=async()=>{
+  const {data}=PNG.sync.read(await page.screenshot());
+  return {isEmpty:()=>false,getSize:()=>({width:200,height:200}),getScaleFactors:()=>[2],toBitmap:()=>data};
+ };
+ const mod=require('node:module'),original=mod._load;
+ mod._load=function(id,...args){
+  if(id==='electron')return {nativeImage:{createFromBitmap:(data,size)=>({toPNG:()=>PNG.sync.write({...size,data})})}};
+  if(id==='./ocr141.cjs')return {read:async()=>{throw Error('OCR offline')}};
+  return original.call(this,id,...args);
+ };
+ t.after(()=>{mod._load=original});
+ const g=require('./mouse-home-mcp.cjs').grant({browser,options:{aiId:'assistant',scope:'selected',ids:['b'],control:true},live:true,valid:()=>true,emit:()=>{},approve:async d=>d.action==='copy',extras:{record(){},signal:f.control.signal}});
+ const client=require('./mouse-local-mcp.cjs').createLocalTools({getGrant:()=>g});
+ assert((await client.call('visual_context')).isError);
+ const code=(await client.call('connect_mouse')).content[0].text.match(/\d{6}/)[0];
+ assert(g.confirm(code));
+ const snap=async()=>{
+  const r=await client.call('visual_context');assert.equal(r.isError,false,r.content[0].text);
+  assert.match(r.content[0].text,/OCR unavailable/);
+  const im=r.content.find(b=>b.type==='image');assert(im);
+  return PNG.sync.read(Buffer.from(im.data,'base64')).data;
+ };
+ const a=await snap();
+ await page.evaluate(()=>paint('blue'));
+ await page.waitForFunction(()=>{const c=document.createElement('canvas').getContext('2d');c.drawImage(document.querySelector('video'),0,0);return c.getImageData(50,50,1,1).data[2]>200});
+ const b=await snap();assert(a[20200]>200&&b[20202]>200);
+ await page.evaluate(()=>{const c=document.createElement('canvas'),p=c.getContext('2d');p.fillStyle='green';p.fillRect(0,0,300,150);const img=new Image();img.src=c.toDataURL();document.body.replaceChildren(img);return img.decode()});
+ assert((await snap())[20201]>90);
+ await page.setContent('<button style="width:200px;height:200px;background:yellow">Next</button>');
+ const ui=await snap();assert(ui[8080]>200&&ui[8081]>200);
+ assert.deepEqual(f.calls,[]);g.stop();assert((await client.call('visual_context')).isError);
+});
