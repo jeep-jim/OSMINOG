@@ -676,8 +676,13 @@
   toggle.title=label('Инструменты','Tools');toggle.setAttribute('aria-label',toggle.title);
   const labels={'emoji-button':['Эмодзи','Emoji'],'notebook-button':['Блокнот','Notes'],'flash-button':['Флэш','Flash'],'screenshot-button':['Скриншот','Screenshot'],'record-button':['Запись','Record'],'history-button':['История','History'],bookmarks:['Закладки','Bookmarks'],'downloads-button':['Загрузки','Downloads'],'global-zoom-button':['Масштаб','Zoom'],'temperature-button':['Оттенки','Tones'],clock:['Часы','Clock'],weather:['Погода','Weather'],calendar:['Календарь','Calendar']};
   const widgets={clock:'◷',weather:'☁',calendar:'▦'};
+  const marks={
+   weather:'<path d="M7 18a5 5 0 1 1 1-9.9 6 6 0 0 1 11.5 2.7A3.7 3.7 0 0 1 19 18Z"/>',
+   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
+   calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 14h2m4 0h2m-8 3h2"/>'
+  };
   for(const [id,glyph] of Object.entries(widgets)){
-   const b=make('button',rail,glyph);b.className='mini-widget';b.id='mini-'+id;b.title=label(...labels[id]);rail.insertBefore(b,lib);b.onclick=()=>widget(id);
+   const b=make('button',rail,glyph);b.className='mini-widget';b.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">'+marks[id]+'</svg>';b.id='mini-'+id;b.title=label(...labels[id]);rail.insertBefore(b,lib);b.onclick=()=>widget(id);
   }
   const entries=()=>Object.keys(labels).map(id=>[id,id==='bookmarks'?lib.querySelector('[data-action=bookmarks]'):document.getElementById(widgets[id]?'mini-'+id:id)]).filter(([,b])=>b);
   let timer;
@@ -749,12 +754,12 @@
    position();
   }
   function menu(){
-   show(label('Инструменты · + на панель','Tools · + to pin'));
+   show(label('Инструменты · нажмите + для закрепления','Tools · + to pin'));
    for(const [id,b] of entries()){
     if(b.hidden)continue;
     const cell=make('section',deck),tile=make('button',cell),name=label(...labels[id]);tile.className='tile';
     const icon=b.querySelector('svg')?.cloneNode(true);
-    if(icon){icon.removeAttribute('id');tile.append(icon);}else make('span',tile,widgets[id]||'◉');
+    if(widgets[id]){const slot=make('span',tile);slot.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">'+marks[id]+'</svg>';}else if(icon){icon.removeAttribute('id');tile.append(icon);}else make('span',tile,widgets[id]||'◉');
     tile.append(name);tile.disabled=b.disabled;tile.oncontextmenu=e=>{e.preventDefault();close();b.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}));};
     tile.onclick=()=>{if(widgets[id])return widget(id);close();b.click();};
     const pin=make('button',cell,pinned.has(id)?'✓':'+');pin.className='pin';
