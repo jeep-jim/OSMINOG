@@ -1,0 +1,22 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),L=require('./mouse/layout.js');
+const {createMouseContextMenu}=require('./mouse/context-menu.js');
+const src=fs.readFileSync(__dirname+'/mouse/browser.js','utf8');
+const native=fs.readFileSync(__dirname+'/mouse-context-menu.cjs','utf8');
+assert(!native.includes('outsideRoom'));
+const button=native.match(/\{id:'mouse-context-outside'.*?\}(?=,\{id:'mouse-context-pin')/)[0];
+for(const count of [1,2,4])require('node:test')('live outside and return '+count,async()=>{
+ const tree=L.preset(count),panes=L.leaves(tree),pane=panes[0],desk='room',id='mail';
+ const tabs=[{id:'other'},{id},...panes.slice(1).map(id=>({id}))];
+ const m={ready:true,desktopId:desk,tree,state:{tabs},slots:Object.fromEntries(panes.map((p,i)=>[p,i?p:id])),active:pane};
+ const noop=()=>{},live=tabs[1];
+ const moveOutside=new Function('m','L','mainTabs','tab','renderTree','applySide','save','roomTabsUI','return '+src.slice(src.indexOf('function moveOutside('),src.indexOf(' async function placeRoomTab(')))(m,L,()=>tabs,id=>tabs.find(t=>t.id===id),noop,noop,noop,null);
+ let placed;
+ const ui=createMouseContextMenu({model:m,L,N:{onContextAction:noop},document:{addEventListener:noop},restoreFocused:noop,moveOutside,placeRoomTab:(...args)=>placed=args});
+ const click=pane=>new Function('target','emit','guarded','icon','en','canLayout','pinned','return '+button)({id,pane},action=>ui.apply({id,pane,desk,action}),(_,f)=>f,noop,false,true,false).click();
+ m.pinnedPanes={[pane]:id};assert.equal(await click(pane),false);
+ m.pinnedPanes=count===4?{[panes[1]]:panes[1]}:{};
+ assert.equal(await click(pane),true);
+ assert.equal(m.slots[pane]||'','');assert.equal(m.tabOrder.at(-2),id);assert.equal(m.state.tabs[1],live);
+ if(count!==2)assert.equal(m.tree,tree);
+ assert.equal(await click(pane),false);assert.equal(await click(''),true);assert.deepEqual(placed,[id,desk]);
+});
