@@ -142,7 +142,7 @@ globalThis.createMouseSettings=({N,siteIcon=()=>null,model:m,action,openPage,set
     <section class="settings-card" data-settings-section="passwords" data-pages="imports" data-keywords="password credential пароль пароли логин copy" hidden>
      ${heading('key','amber','Ваши пароли')}
      <div id="settings-local-passwords" hidden><p class="hint">Пароли сайтов хранятся только на этом устройстве. Их открывает тот же пароль, который вы указали при регистрации Mouse ID.</p><button id="settings-password-manager" type="button" data-settings-action="passwords">Управлять паролями</button></div>
-     <details id="settings-passwords" class="settings-details"><summary>Сохранённые пароли</summary><input id="settings-password-query" type="search" placeholder="Сайт или логин" autocomplete="off" aria-label="Найти сохранённый пароль"><div id="settings-password-list"></div><button type="button" id="settings-password-more" hidden>Показать ещё</button></details>
+     <details id="settings-passwords" class="settings-details"><summary>Сохранённые пароли</summary><input id="settings-password-query" type="search" placeholder="Поиск паролей" autocomplete="off" aria-label="Найти сохранённый пароль"><div id="settings-password-list"></div><button type="button" id="settings-password-more" hidden>Показать ещё</button></details>
     </section>
     <section class="settings-card" data-settings-section="adblock-subscriptions" data-pages="privacy" data-keywords="adblock subscriptions easylist ruadlist фильтры списки обновление подписки url реклама" hidden></section>
     <section class="settings-card" data-settings-section="adblock-exclusions" data-pages="privacy" data-keywords="adblock exception allowlist сайт исключения домен адрес url www реклама" hidden></section>
@@ -368,15 +368,36 @@ globalThis.createMouseSettings=({N,siteIcon=()=>null,model:m,action,openPage,set
  }
  function clearSearch(){ $('#settings-search').value='';filter();$('.settings-main').scrollTop=0;$('#settings-search').focus({preventScroll:true}); }
  function selectPage(id){
-  if(!pages.some(p=>p.id===id))return;selectedPage=id;$('#settings-search').value='';filter();$('.settings-main').scrollTop=0;$('.settings-nav-item[data-settings-page='+id+']')?.scrollIntoView?.({block:'nearest',inline:'nearest'});
+  if(!pages.some(p=>p.id===id))return;selectedPage=id;
+  if(id==='imports'&&!m.privateMode&&typeof N.passwords!=='function'){
+   const section=$('#settings-passwords');if(section.open)void run(()=>passwords());else section.open=true;
+  }
+  $('#settings-search').value='';filter();$('.settings-main').scrollTop=0;$('.settings-nav-item[data-settings-page='+id+']')?.scrollIntoView?.({block:'nearest',inline:'nearest'});
  }
 
  async function passwords(append=false){
   if(m.privateMode)return;const ticket=++serial;if(!append)credentialOffset=0;const result=await N.import('credentials/list',{query:$('#settings-password-query').value,offset:credentialOffset});if(ticket!==serial)return;
   const list=$('#settings-password-list');if(!append)list.replaceChildren();
   if(!result.available){const p=document.createElement('p');p.className='hint';p.textContent=result.reason;list.append(p);return;}
+  while(ticket===serial&&!m.privateMode&&result.items.length&&credentialOffset+result.items.length<result.total){
+   const next=await N.import('credentials/list',{query:$('#settings-password-query').value,offset:credentialOffset+result.items.length});
+   if(!next.items?.length||next.total!==result.total)break;
+   result.items.push(...next.items);
+  }
+  if(ticket!==serial||m.privateMode)return;
+  const groups=new Map();
   for(const item of result.items){const row=document.createElement('article');row.className='settings-credential';const labels=document.createElement('div'),site=document.createElement('strong'),user=document.createElement('span');site.textContent=item.origin;user.textContent=item.username;const badge=document.createElement("div");badge.className="pw-badge";badge.append(siteIcon(item.origin)||new URL(item.origin).hostname.replace(/^www\./,"").charAt(0).toUpperCase());labels.className="pw-title";labels.append(badge,site,user);row.append(labels);
-   for(const [name,label]of [['copy','Копировать'],['remove','Удалить']]){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>run(async()=>{const out=await N.import('credentials/'+name,{id:item.id});if(name==='copy'&&out.copied)message('Пароль скопирован на '+out.clearAfterSeconds+' секунд.');if(name==='remove'&&out.removed){await passwords();await importState();}});row.append(b);}list.append(row);}
+   for(const [name,label]of [['copy','Копировать'],['remove','Удалить']]){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>run(async()=>{const out=await N.import('credentials/'+name,{id:item.id});if(name==='copy'&&out.copied)message('Пароль скопирован на '+out.clearAfterSeconds+' секунд.');if(name==='remove'&&out.removed){await passwords();await importState();}});row.append(b);}const host=new URL(item.origin).hostname;
+   if(!groups.has(host))groups.set(host,[]);groups.get(host).push(row);}
+  for(const [host,rows] of [...groups].sort(([a],[b])=>a.localeCompare(b))){
+   const group=document.createElement('details'),head=document.createElement('summary'),icon=document.createElement('span'),count=document.createElement('small'),arrow=document.createElement('span');
+   icon.className='pw-badge';icon.append(siteIcon('https://'+host)||host[0].toUpperCase());
+   head.style.cssText='display:flex;align-items:center;gap:12px;padding:12px 6px;border-bottom:1px solid var(--line);cursor:pointer';
+   const n=rows.length;
+   count.textContent=n>1?n+' '+(n%100>=11&&n%100<=14?'аккаунтов':n%10===1?'аккаунт':n%10>=2&&n%10<=4?'аккаунта':'аккаунтов'):'';
+   arrow.style.marginLeft='auto';arrow.textContent='›';group.ontoggle=()=>arrow.textContent=group.open?'⌄':'›';
+   head.append(icon,host,count,arrow);group.append(head,...rows);list.append(group);
+  }
   credentialOffset+=result.items.length;$('#settings-password-more').hidden=credentialOffset>=result.total;
   if(!result.total){const p=document.createElement('p');p.className='hint';p.textContent=$('#settings-password-query').value.trim()?'Нет совпадений.':'Паролей пока нет. Активный сеанс на сайте не сохраняет пароль автоматически.';list.append(p);}
  }
