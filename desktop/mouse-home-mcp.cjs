@@ -67,7 +67,7 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
   const makeControls=(sourceReader=reader,allowed=canControl,sourceExtras=extras)=>allowed?controlModule.createControls({extras:sourceExtras,
     // One browser grant is the sole source of candidate pixels. Never ask the
     // renderer which tabs belong to a room or let an action supply a room ID.
-    roomCapture:sourceExtras?{browser,rows:()=>permitted()&&reader===sourceReader?sourceReader.list():[],
+    roomCapture:sourceExtras?{browser,handle:id=>handles.get(id)?.name,rows:()=>permitted()&&reader===sourceReader?sourceReader.list():[],
       valid:row=>permitted()&&reader===sourceReader&&sourceReader.isCurrent(row),
       // Delivery happens after phase returns to connected. It retains all
       // grant/document checks, without permitting another pixel acquisition.
@@ -203,7 +203,7 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
     const labels=rows.map(label), readHandles=[];
     // Spend space on real rows first. An index is optional; the read header
     // always carries its own adjacent handles even in a crowded Home.
-    const hint=canControl&&extras?'\nMouse · window_controls для выбранного окна показывает доступные по текущим правам команды, включая снимок, OCR и панели, если они доступны.':'';
+    const hint=canControl&&extras?'\nVision First: for visual questions call visual_context first. If absent use window_controls then click Vision First. Mouse · window_controls для выбранного окна показывает доступные по текущим правам команды, включая снимок, OCR и панели, если они доступны.':'';
     let budget=9700-hint.length-labels.join('\n').length;
     for(const index of [false,true]){
       for(const [i,row] of rows.entries()){
@@ -302,7 +302,7 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
     }
     if(!hasBinding(caller))return connectionFailure('unbound_binding');
     if(phase!=='connected')return connectionFailure('pending_pair');
-    const command=name==='window_controls'||name==='act_on_window';
+    const command=name==='visual_context'||name==='window_controls'||name==='act_on_window';
     if(command&&!controls)return failure('Управление выключено. Его включает владелец в панели Mouse до подключения.');
     if(!command&&!['list_windows','read_window','search_windows'].includes(name))return failure();
     if(!args||typeof args!=='object'||Array.isArray(args))return failure();
@@ -320,6 +320,20 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
     try{
       const rows=snapshot();
       if(!rows.length)return failure('Сейчас нет доступных окон в выбранной области. Дождитесь загрузки страницы и обновите список.');
+      if(name==='visual_context'){
+        if(!extras||Object.keys(args).some(key=>key!=='window'))return failure();
+        const only=Object.hasOwn(args,'window'),bank=browser.mouseDesktops.bank;
+        const visible=rows.filter(r=>r.placed&&r.roomId===bank.active&&browser.tabs.get(r.id)?.visible);
+        const row=only?visible.find(r=>handles.get(r.id)?.name===args.window):visible[0];
+        if(!row)return failure('Нет видимого разрешённого окна в активной комнате.');
+        for(const r of only?[row]:visible)requested.add(r);
+        notify(row);
+        const shot=await controls.vision(row,only);
+        const preview=safePreview(shot.preview);
+        if(!permitted()||!preview||!shot.eligible())return failure();
+        imageEligible=shot.eligible;
+        return {...ok(shot.text),preview,eligible};
+      }
       if(name==='list_windows'){
         for(const row of rows)requested.add(row);
         return {...listing(rows),eligible};
@@ -416,7 +430,7 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
     }catch{return failure();}
     finally{commandSignal=null;if(usable())update('connected');}
   }
-  const operations=new Set(['list_windows','read_window','search_windows','window_controls','act_on_window']);
+  const operations=new Set(['visual_context','list_windows','read_window','search_windows','window_controls','act_on_window']);
   function report(action,phase){
     try{if(typeof progress==='function')Promise.resolve(progress({action,phase})).catch(()=>{});}catch{}
   }

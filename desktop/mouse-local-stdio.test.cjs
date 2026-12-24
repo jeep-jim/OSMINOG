@@ -17,7 +17,7 @@ test('stdio advertises tools without opening native channel; explicit pairing re
   assert.equal((await h.sendReq(1,'tools/list')).error.code,-32000);
   const init=await h.sendReq(2,'initialize',{protocolVersion:'2025-11-25'});
   assert.equal(init.result.protocolVersion,'2025-11-25');h.sendMsg({method:'notifications/initialized'});
-  assert.equal((await h.sendReq(3,'tools/list')).result.tools.length,6);assert.equal(opens,0);
+  assert.equal((await h.sendReq(3,'tools/list')).result.tools.length,7);assert.equal(opens,0);
   assert.equal((await h.sendReq(4,'tools/call',{name:'list_windows'})).result.isError,true);assert.equal(opens,0);
   assert.equal((await h.sendReq(5,'tools/call',{name:'connect_mouse'})).result.isError,false);
   assert.equal((await h.sendReq(6,'tools/call',{name:'list_windows'})).result.isError,false);

@@ -11,7 +11,7 @@ const fixture=()=>{
 };
 test('same six schemas for MCP, Ollama object and compatible function JSON',async()=>{
  const a=fixture(),b=fixture();
- assert.equal(listFunctions().length,6);a.bridge.list()[0].function.name='fake';assert.equal(a.bridge.list()[0].function.name,'connect_mouse');
+ assert.equal(listFunctions().length,7);a.bridge.list()[0].function.name='fake';assert.equal(a.bridge.list()[0].function.name,'connect_mouse');
  for(const [f,format] of [[a,'object'],[b,'json-string']]){
   assert.equal(f.opens,0);
   assert.equal((await f.bridge.invoke(call('list_windows',{},format),format)).isError,true);

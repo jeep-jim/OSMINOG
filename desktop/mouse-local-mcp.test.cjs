@@ -5,7 +5,7 @@ test('local transport exposes fixed tool schemas, never lets caller supply sessi
  const jobs=[];
  const grant={usable:()=>true,run:async job=>{jobs.push(job);return {text:'ok',failed:false};}};
  const a=createLocalTools({getGrant:()=>grant}),b=createLocalTools({getGrant:()=>grant});
- const list=a.list();assert.equal(list.length,6);list.length=0;assert.equal(a.list().length,6);
+ const list=a.list();assert.equal(list.length,7);list.length=0;assert.equal(a.list().length,7);
  assert.equal((await a.call('read_window',{window:'native-id'})).isError,true);
  assert.equal((await a.call('list_windows',{binding:'forged'})).isError,true);
  assert.equal((await a.call('search_windows',{query:'x'.repeat(101)})).isError,true);

@@ -39,8 +39,9 @@ function createLocalTools({getGrant,signal}={}){
       typeof reply?.text!=='string'||reply.text.length>26000||typeof reply.failed!=='boolean'||
       (reply.eligible&&reply.eligible()!==true))return invalid();
    const content=[{type:'text',text:reply.text}];
+   if(name==='visual_context'&&!reply.failed&&!Object.hasOwn(reply,'preview'))return invalid();
    if(Object.hasOwn(reply,'preview')){
-    if(reply.failed||name!=='act_on_window'||args.action!=='click'||typeof reply.eligible!=='function')return invalid();
+    if(reply.failed||(name!=='visual_context'&&(name!=='act_on_window'||args.action!=='click'))||typeof reply.eligible!=='function')return invalid();
     const preview=safePreview(reply.preview);
     if(!preview)return invalid();
     content.push({type:'image',mimeType:preview.mimeType,data:preview.data});
