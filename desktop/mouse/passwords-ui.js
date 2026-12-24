@@ -69,7 +69,7 @@ globalThis.createMousePasswordsUI=({N,show,siteIcon=()=>null,locale=()=> 'ru',st
   text('#password-setup-form label:nth-child(1) span','Пароль Mouse ID','Mouse ID password');text('#password-setup-form button[type="submit"]','Подтвердить Mouse ID','Confirm Mouse ID');
   text('#password-unlock h3','Пароли заблокированы','Passwords locked');text('#password-unlock-form label span','Пароль Mouse ID','Mouse ID password');text('#password-unlock-form button[type="submit"]','Разблокировать','Unlock');text('[data-pw="system-unlock"]','Системное подтверждение','System confirmation');text('[data-pw="recovery-mode"]','Забыли пароль?','Forgot password?');
   text('#password-recover h3','Перенести прежние пароли в Mouse ID','Use Mouse ID for existing passwords');text('#password-recover p','Введите сохранённый код прежнего хранилища и текущий пароль Mouse ID. Записи останутся на этом устройстве и будут открываться паролем Mouse ID.','Enter your existing vault recovery code and current Mouse ID password. Entries stay on this device and will unlock with your Mouse ID password.');text('#password-recover-form label:nth-child(1) span','Прежний код восстановления','Existing recovery code');text('#password-recover-form label:nth-child(2) span','Текущий пароль Mouse ID','Current Mouse ID password');text('#password-recover-form button[type="submit"]','Подтвердить и перенести','Confirm and migrate');text('[data-pw="back"]','Назад','Back');
-  text('#pw-add summary','Добавить или обновить пароль','Add or update password');
+  text('#pw-add summary','Добавить','Add');
   text('#pw-manual label:nth-child(1) span','Сайт (HTTPS)','Website (HTTPS)');
   text('#pw-manual label:nth-child(2) span','Логин','Username');
   text('#pw-manual label:nth-child(3) span','Пароль','Password');
@@ -78,7 +78,7 @@ globalThis.createMousePasswordsUI=({N,show,siteIcon=()=>null,locale=()=> 'ru',st
   text('[data-pw="import-csv"]','Импорт паролей CSV','Import passwords CSV');
   $('[data-pw="import-csv"]').hidden=typeof N.import!=='function';
   const heading=tr('Сохранённые входы','Saved sign-ins');
-  $('#password-list-section h3').textContent=heading+(state?.unlocked&&Number.isSafeInteger(state.count)?' · '+state.count:'');text('[data-pw="lock"]','Закрыть хранилище','Lock vault');$('#password-search').placeholder=tr('Сайт или логин','Website or username');$('#password-search').ariaLabel=tr('Найти сохранённый пароль','Find a saved password');text('[data-pw="more"]','Показать ещё','Show more');text('#password-search-status','Поиск…','Searching…');
+  $('#password-list-section h3').textContent=heading+(state?.unlocked&&Number.isSafeInteger(state.count)?' · '+state.count:'');text('[data-pw="lock"]','Закрыть хранилище','Lock vault');$('#password-search').placeholder=tr('Поиск паролей','Search passwords');$('#password-search').ariaLabel=tr('Найти сохранённый пароль','Find a saved password');text('[data-pw="more"]','Показать ещё','Show more');text('#password-search-status','Поиск…','Searching…');
   text('#password-security h3','Защита и приватность','Security and privacy');text('#password-save-enabled + span','Предлагать сохранение логинов и паролей','Offer to save usernames and passwords');text('#password-fill-enabled + span','Разрешить заполнение выбранной формы','Allow filling the selected sign-in form');text('#password-system-enabled + span','Использовать системное подтверждение','Use system authentication');text('.password-timeout span','Автоблокировка, минут','Auto-lock, minutes');text('[data-pw="change-mode"]','Обновить связь с Mouse ID','Update Mouse ID link');
   text('#password-auth h3','Подтвердите действие','Confirm this action');text('#password-auth-form label span','Пароль Mouse ID','Mouse ID password');text('#password-auth-form button[type="submit"]','Подтвердить','Confirm');text('[data-pw="system-auth"]','Системное подтверждение','System confirmation');text('[data-pw="cancel-auth"]','Отмена','Cancel');text('footer span','Только на этом устройстве · Пароли и формы не отправляются в синхронизацию','Only on this device · Passwords and forms are never synced');
   text('#password-account-binding h3','Один пароль для Mouse','One Mouse password');
@@ -111,7 +111,67 @@ globalThis.createMousePasswordsUI=({N,show,siteIcon=()=>null,locale=()=> 'ru',st
  function finishList(ticket){if(ticket!==listEpoch)return;listPending=false;renderListState();}
  function cancelSearch(){clearTimeout(searchTimer);searchTimer=undefined;listEpoch++;listPending=false;renderListState();}
  function canFill(origin){return !busy&&!listPending&&!auth&&state?.unlocked===true&&state?.recoveryAcknowledged===true&&state?.context?.hasForm===true&&state.context.origin===origin&&state.settings?.fill!==false;}
+ const siteStyle=doc.createElement('style');
+ siteStyle.textContent=`
+ #mouse-password-dialog .site-stack{display:block;border-radius:14px;overflow:hidden;background:color-mix(in srgb,currentColor 5%,transparent);padding:0 14px}
+ #mouse-password-dialog .site-stack:empty{display:none}
+ #mouse-password-dialog .site-stack details,#mouse-password-dialog .site-stack .site-line{padding:0;margin:0;background:none;border:0;border-bottom:1px solid var(--line)}
+ #mouse-password-dialog .site-stack summary,#mouse-password-dialog .site-stack button.site-line{display:flex;align-items:center;gap:12px;min-height:49px;width:100%;padding:7px 2px;cursor:pointer;list-style:none;text-align:left;font:500 14px system-ui;color:var(--text)}
+ #mouse-password-dialog .site-stack summary::-webkit-details-marker{display:none}
+ #mouse-password-dialog .site-stack summary:hover,#mouse-password-dialog .site-stack .site-line:hover{background:color-mix(in srgb,currentColor 5%,transparent)}
+ #mouse-password-dialog .site-stack .site-label{overflow-wrap:anywhere;min-width:0}
+ #mouse-password-dialog .site-stack .site-count{font-size:12px;color:var(--muted);white-space:nowrap}
+ #mouse-password-dialog .site-stack .chev{margin-left:auto;font-size:20px}
+ #mouse-password-dialog .site-stack details[open]>summary .chev{transform:rotate(90deg)}
+ #mouse-password-dialog .site-stack .pw-badge{display:grid;place-items:center;width:22px;height:22px;flex-shrink:0;border-radius:6px;background:color-mix(in srgb,var(--accent,#679eff) 20%,transparent)}
+ #mouse-password-dialog .site-stack img{width:18px;height:18px}
+ #mouse-password-dialog .site-stack .password-entry{padding:12px 0 12px 34px}
+ #mouse-password-dialog #password-search,#mouse-password-dialog .site-search{border-radius:23px;width:100%;box-sizing:border-box;margin:0 0 12px}
+ #mouse-password-dialog #pw-add:not([open]){margin:8px 0;padding:0;background:none;border:0}
+ #mouse-password-dialog #pw-add summary{display:inline-block;color:var(--accent,#83baff);padding:7px 16px;border-radius:24px;border:1px solid currentColor}
+ #mouse-password-dialog .password-content{padding-top:10px}
+ #mouse-password-dialog #password-context:empty{display:none}
+ `;
+ dialog.append(siteStyle);
+ const listSection=$('#password-list-section'),stack=$('#password-entries'),search=$('#password-search');
+ stack.classList.add('site-stack');listSection.prepend(search);
+ const tools=$('[data-pw="refresh-list"]').parentElement;listSection.append(tools);
+ const catalog=doc.createElement('section');catalog.hidden=true;$('#password-unlock').before(catalog);
+ let pickedHost='',catalogEpoch=0;
+ const piece=(owner,tag,cls,value='')=>{const n=doc.createElement(tag);n.className=cls;n.textContent=value;owner.append(n);return n;};
+ function siteLine(header,host,count){
+  const badge=piece(header,'span','pw-badge'),icon=siteIcon('https://'+host);
+  if(icon)badge.append(icon);else badge.textContent=host.replace(/^www\./,'')[0]?.toUpperCase()||'';
+  piece(header,'span','site-label',host);
+  const suffix=count%100>=11&&count%100<=14?'аккаунтов':count%10===1?'аккаунт':count%10>=2&&count%10<=4?'аккаунта':'аккаунтов';
+  piece(header,'span','site-count',count>1?count+' '+tr(suffix,'accounts'):'');
+  piece(header,'span','chev','›');
+ }
+ function discardCatalog(){catalogEpoch++;catalog.replaceChildren();catalog.hidden=true;}
+ async function showCatalog(){
+  discardCatalog();const token=catalogEpoch,account=state?.accountId;
+  if(!dialog.open||!account||!state.accountBound||state.unlocked||state.private||auth)return;
+  const sites=await N.passwords('site-index').catch(()=>[]);
+  if(disposed||!dialog.open||token!==catalogEpoch||account!==state?.accountId||state.unlocked||!Array.isArray(sites)||!sites.length)return;
+  catalog.hidden=false;
+  const input=piece(catalog,'input','site-search');input.type='search';input.placeholder=tr('Поиск паролей','Search passwords');
+  const add=piece(catalog,'button','site-add',tr('Добавить','Add'));add.type='button';
+  const box=piece(catalog,'div','site-stack');
+  const choose=host=>{pickedHost=host;discardCatalog();$('#password-unlock-form input').focus();};
+  add.onclick=()=>choose('+');
+  const draw=()=>{
+   box.replaceChildren();
+   for(const {host,count} of sites){
+    if(!host.toLowerCase().includes(input.value.trim().toLowerCase()))continue;
+    const row=piece(box,'button','site-line');row.type='button';siteLine(row,host,count);row.onclick=()=>choose(host);
+   }
+   if(!box.childElementCount)piece(box,'p','password-muted',tr('Нет совпадений','No results'));
+  };
+  input.oninput=draw;draw();
+ }
+
  function render(){
+  if(state?.unlocked||!state?.accountId||state?.private||auth||bindingMode||recoveryMode)discardCatalog();
   translations();const configured=state?.configured===true,unlocked=state?.unlocked===true,ack=state?.recoveryAcknowledged===true;
   const bound=state?.accountBound===true,accountMode=!!state?.accountId;
   const guest=!!state&&!accountMode&&state.private!==true;$('#password-account-required').hidden=!guest||!!auth;
@@ -146,6 +206,13 @@ globalThis.createMousePasswordsUI=({N,show,siteIcon=()=>null,locale=()=> 'ru',st
   try{
    if(disposed||ticket!==listEpoch||!dialog.open||auth||!state?.unlocked)return;
    const query=$('#password-search').value,startOffset=append?offset:0,result=await N.passwords('list',{query,offset:startOffset});
+   if(!append&&result.total>result.items?.length) {
+    while(ticket===listEpoch&&dialog.open&&result.items.length<result.total){
+     const next=await N.passwords('list',{query,offset:result.items.length});
+     if(!next.items?.length||next.total!==result.total)break;
+     result.items.push(...next.items);
+    }
+   }
    if(disposed||ticket!==listEpoch||!dialog.open||auth||!state?.unlocked)return;
    if(!Array.isArray(result?.items)||!Number.isSafeInteger(result.total)||result.total<0||result.available===false||(!startOffset&&result.total&&!result.items.length)){
     throw Error(tr('Список не загрузился. Обновите его.','List unavailable. Refresh to retry.'));
@@ -155,7 +222,17 @@ globalThis.createMousePasswordsUI=({N,show,siteIcon=()=>null,locale=()=> 'ru',st
     $('#password-list-section h3').textContent=tr('Сохранённые входы','Saved sign-ins')+' · '+result.total;
    }
    const box=$('#password-entries');if(!append)box.replaceChildren();
+   const groups=new Map();
+   for(const detail of box.querySelectorAll('details[data-host]'))groups.set(detail.dataset.host,detail);
    for(const item of result.items||[]){
+    const domain=new URL(item.origin).hostname;
+    let group=groups.get(domain);
+    if(!group){
+     group=piece(box,'details','site-group');group.dataset.host=domain;
+     piece(group,'summary','');groups.set(domain,group);
+     if(pickedHost===domain)group.open=true;
+     group.ontoggle=()=>{if(!group.open){for(const input of group.querySelectorAll('.password-revealed')){input.value='';input.remove();}}};
+    }
     const row=doc.createElement('div');row.className='password-entry';const name=doc.createElement('div'),site=doc.createElement('strong'),user=doc.createElement('span');site.textContent=item.origin;user.textContent=item.username||tr('Без логина','No username');const badge=doc.createElement('div');badge.className='pw-badge';
     const host=new URL(item.origin).hostname.replace(/^www\./,'');
     const icon=siteIcon(item.origin);
@@ -164,12 +241,19 @@ globalThis.createMousePasswordsUI=({N,show,siteIcon=()=>null,locale=()=> 'ru',st
     const actions=doc.createElement('div');actions.className='password-actions';
     for(const [action,ru,en]of [['fill','Заполнить','Fill'],['reveal','Показать','Reveal'],['copy','Копировать','Copy'],['remove','Удалить','Delete']]){
      const button=doc.createElement('button');button.type='button';button.textContent=tr(ru,en);if(action==='fill')fillOrigins.set(button,item.origin);
-     button.onclick=()=>{if(busy||listPending||button.disabled||!row.isConnected||row.parentElement!==box)return;cancelSearch();auth={id:item.id,purpose:action,origin:item.origin,username:item.username,row};
+     button.onclick=()=>{if(busy||listPending||button.disabled||!row.isConnected||!box.contains(row))return;cancelSearch();auth={id:item.id,purpose:action,origin:item.origin,username:item.username,row};
       if(state?.revealSession&&state?.unlocked){void run(()=>authenticate('session'));return;}
       $('#password-auth p').textContent=item.origin+' · '+(item.username||'');render();$('#password-auth-form input').focus();};actions.append(button);
     }
-    row.append(actions);box.append(row);
+    row.append(actions);group.append(row);
    }
+   for(const [host,group] of [...groups].sort(([a],[b])=>a.localeCompare(b))){
+    const summary=group.querySelector('summary');summary.replaceChildren();
+    siteLine(summary,host,group.querySelectorAll('.password-entry').length);box.append(group);
+   }
+   if(pickedHost==='+')$('#pw-add').open=true;
+   if(pickedHost&&groups.has(pickedHost))groups.get(pickedHost).scrollIntoView?.({block:'nearest'});
+   pickedHost='';
    offset=(result.offset||0)+(result.items?.length||0);$('[data-pw="more"]').hidden=offset>=(result.total||0);
    if(!offset){const empty=doc.createElement('p');empty.className='password-muted';empty.textContent=query.trim()?tr('Нет совпадений. Проверьте сайт или логин.','No matching site or username.'):tr('В этом хранилище на устройстве нет сохранённых входов. Проверьте выбранный Mouse ID. Пароли с других устройств автоматически не переносятся.','No saved passwords. Code, QR and third-party sign-ins do not save a site password. Check the active Mouse ID or import a CSV here.');box.append(empty);}
   }catch(error){if(disposed||ticket!==listEpoch||!dialog.open||auth)return;if(!append)$('#password-entries').replaceChildren();throw error;}
@@ -191,11 +275,11 @@ globalThis.createMousePasswordsUI=({N,show,siteIcon=()=>null,locale=()=> 'ru',st
    if(state?.private){status(tr('Пароли доступны в обычном режиме.','Passwords are available outside private mode.'));return;}
    notice();if(show)await show(dialog);else dialog.showModal();
    if(disposed||ticket!==epoch||state?.private===true){if(dialog.open)dialog.close();return;}
-   render();if(state?.unlocked&&state?.recoveryAcknowledged)await list(false);
+   render();if(state?.unlocked&&state?.recoveryAcknowledged)await list(false);else await showCatalog();
   }finally{opening=false;}
  }
  function close(){onClose();if(dialog.open)dialog.close();}
- const onClose=()=>{epoch++;cancelSearch();auth=null;recoveryMode=false;bindingMode=false;clearDisplayed();$('#password-search').value='';$('#password-entries').replaceChildren();
+ const onClose=()=>{discardCatalog();pickedHost='';epoch++;cancelSearch();auth=null;recoveryMode=false;bindingMode=false;clearDisplayed();$('#password-search').value='';$('#password-entries').replaceChildren();
   if(state?.revealSession&&state?.unlocked){state={...state,unlocked:false};void N.passwords('lock-view').catch(()=>{});}
  };dialog.addEventListener('close',onClose);dialog.addEventListener('cancel',onClose);dialog.querySelector('.password-close').onclick=close;dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)close();}});
  const values=form=>Object.fromEntries(new FormData(form));
@@ -256,7 +340,7 @@ globalThis.createMousePasswordsUI=({N,show,siteIcon=()=>null,locale=()=> 'ru',st
    offer=event;render();status(event.accountLoginRequired?tr('Чтобы сохранить пароль на этом устройстве, создайте Mouse ID или войдите.','Create a Mouse ID or sign in to save this password on this device.'):tr('Можно сохранить пароль сайта на этом устройстве.','You can save this website password on this device.'));
    void presentOffer(event.id).catch(error=>status(error.message));
   }else if(event.kind==='expired'&&offer?.id===event.id){offer=null;closePrompt();render();}
-  else if(event.kind==='locked'){
+  else if(event.kind==='locked'){discardCatalog();pickedHost='';
    epoch++;cancelSearch();auth=null;offer=null;recoveryCode='';closePrompt();clearDisplayed();state={...state,unlocked:false};$('#password-entries').replaceChildren();
    if(['private','screen-lock','sleep','dispose','profile'].includes(event.reason))close();render();
   }else if(event.kind==='state'){
