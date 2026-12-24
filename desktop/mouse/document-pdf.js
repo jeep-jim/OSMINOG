@@ -484,20 +484,25 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
  },{capture:true,signal:pasteEvents.signal});
  async function fileAction(action){try{await MouseNative.documents(action,{id:doc.id})}catch(e){status(e.message)}}
  function layoutLine(run,rect){
-  const blocks=[...runLayer.querySelectorAll('[data-source-id]')].map(b=>({id:b.dataset.sourceId,x:parseFloat(b.style.left),y:parseFloat(b.style.top),w:+b.dataset.w,h:+b.dataset.h})).filter(b=>Math.abs(b.y+0.8*b.h-rect.top-0.8*rect.height)<Math.max(1,rect.height*.22)&&b.h>rect.height*.63&&b.h<rect.height*1.5).sort((a,b)=>a.x-b.x);
+  const blocks=[...runLayer.querySelectorAll('[data-source-id]')].map(b=>({id:b.dataset.sourceId,x:parseFloat(b.style.left),y:parseFloat(b.style.top),w:+b.dataset.w,h:+b.dataset.h})).filter(b=>Math.abs(b.y+0.8*b.h-rect.top-0.8*rect.height)<Math.max(1,rect.height*.30)&&b.h>rect.height*.58&&b.h<rect.height*1.7).sort((a,b)=>a.x-b.x);
   let first=blocks.findIndex(b=>b.id===run.sourceId),last=first;
-  if(first<0||tool!=='edit')return {parts:[run],rect,value:currentText(run)};
+  if(first<0)return {parts:[run],rect,value:currentText(run)};
   const borders=pageInfo.grid.map(g=>[viewport.convertToViewportPoint(...g.from),viewport.convertToViewportPoint(...g.to)]).filter(([a,b])=>Math.abs(a[0]-b[0])<1&&Math.min(a[1],b[1])<rect.top+rect.height/2&&Math.max(a[1],b[1])>rect.top+rect.height/2);
-  const face=b=>pageInfo.runs.find(r=>r.sourceId===b.id)?.sourceFont.replace(/^[A-Z]{6}\+/,'');
-  const join=(a,b)=>face(a)===face(b)&&b.x-a.x-a.w<rect.height*.76&&b.x-a.x-a.w>-rect.height*.4&&!borders.some(([p])=>p[0]>a.x+a.w/2&&p[0]<b.x+b.w/2);
+  const byId=new Map(pageInfo.runs.map(r=>[r.sourceId,r]));
+  const join=(a,b)=>{
+   const h=Math.max(a.h,b.h),gap=b.x-a.x-a.w;
+   return gap<1.55*h&&gap>-Math.min(.55*h,.8*Math.min(a.w,b.w))&&
+    !borders.some(([p])=>p[0]>a.x+a.w/2&&p[0]<b.x+b.w/2);
+  };
   while(first>0&&join(blocks[first-1],blocks[first]))first--;
   while(last+1<blocks.length&&join(blocks[last],blocks[last+1]))last++;
-  const group=blocks.slice(first,last+1),parts=group.map(b=>pageInfo.runs.find(r=>r.sourceId===b.id));
+  const group=blocks.slice(first,last+1),parts=group.map(b=>byId.get(b.id));
   let value='';
+  const offsets=[];
   const stride=group.slice(1).map((b,i)=>b.x-group[i].x);
   const fixed=parts.every(r=>[...r.before].length===1)&&stride.length>=2&&stride.every(d=>Math.abs(d-stride[0])<.08*rect.height);
-  parts.forEach((r,i)=>{const v=currentText(r);if(v&&i&&!fixed&&group[i].x-group[i-1].x-group[i-1].w>rect.height*.19&&!/\s$/.test(value)&&!/^\s/.test(v))value+=' ';value+=v});
-  return {parts,value,rect:{...rect,left:group[0].x,width:group.at(-1).x+group.at(-1).w-group[0].x}};
+  parts.forEach((r,i)=>{const v=currentText(r);if(v&&i&&!fixed&&group[i].x-group[i-1].x-group[i-1].w>rect.height*.19&&!/\s$/.test(value)&&!/^\s/.test(v))value+=' ';offsets.push(value.length);value+=v});
+  return {parts,value,offsets,rect:{...rect,top:group[0].y,height:group[0].h,left:group[0].x,width:group.at(-1).x+group.at(-1).w-group[0].x}};
  }
  function textObject(o){return o?.kind==='run'||o?.v?.type==='text'}
  function textButton(menu,input){
@@ -620,8 +625,23 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
    const next=new Map(priorPending);
    if(input.value!==initial||size.value!==originalSize||fonts.value!==originalKey){
     
+    // Preserve separately drawn fonts and coordinates when inserting spaces.
+    const count=input.value.length-initial.length;
+    let at=0;
+    while(at<initial.length&&input.value[at]===initial[at])at++;
+    const shift=count>0&&size.value===originalSize&&fonts.value===originalKey&&
+      group.parts.length>1&&group.offsets&&/^ +$/.test(input.value.slice(at,at+count))&&input.value.slice(at+count)===initial.slice(at);
+    const anchor=shift?group.offsets.findLastIndex(x=>x<=at):-1;
+    const delta=shift?ctx.measureText(' '.repeat(count)).width*Number(input.dataset.fit)/scale:0;
     for(const [i,r]of group.parts.entries()){
      const old=priorPending.get(r.sourceId)||edits.findLast(e=>e.sourceId===r.sourceId);
+     if(shift){
+      if(i<anchor)continue;
+      const v=old?.text??r.before,pos=at-group.offsets[i];
+      const text=i===anchor?v.slice(0,pos)+' '.repeat(count)+v.slice(pos):v;
+      next.set(r.sourceId,{type:'replace',page,sourceId:r.sourceId,before:r.before,text,size:old?.size||r.state.size,fontKey:old?.fontKey||r.state.font,dx:(old?.dx||0)+(i>anchor?delta:0),dy:old?.dy||0});
+      continue;
+     }
      const same=input.value===initial&&size.value===originalSize&&fonts.value===originalKey,txt=same?currentText(r):i?'':input.value;
      const ratio=size.value===originalSize?1:+size.value/real;
      const key=fonts.value===originalKey?(old?.fontKey||r.state.font):fonts.value;
@@ -637,7 +657,7 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
   let i=0;while(i<input.value.length&&(ctx.measureText(input.value.slice(0,i)).width+ctx.measureText(input.value.slice(0,i+1)).width)/2<target)i++;
   input.setSelectionRange(i,i);
   input.oninput=size.oninput=fonts.onchange=update;
-  box.onkeydown=e=>{if(e.isComposing)return;
+  box.onkeydown=e=>{if(e.target===input)e.stopPropagation();if(e.isComposing)return;
    if(e.target===input&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)){
     e.preventDefault();e.stopPropagation();
     const y=rect.top+Math.max(rect.height,+size.value*scale*1.2),n=page,pt=+size.value;
