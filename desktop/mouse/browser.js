@@ -85,6 +85,18 @@ window.addEventListener('wheel',e=>{
  async function placeHomeTab(id,pane){if(pane==='p0')return showClassic(id);if(!L.leaves(m.tree).includes(pane)||m.slots[pane]&&!tab(m.slots[pane])?.internal)throw Error('Это окно уже занято');if(Object.hasOwn(m.pinnedPanes,pane))throw Error('Сначала открепите окно');const source=Object.keys(m.slots).find(p=>m.slots[p]===id);if(source&&Object.hasOwn(m.pinnedPanes,source))throw Error('Сначала открепите окно');if(!tab(id)||tab(id).lane==='side')throw Error('Окно уже закрыто');const old=m.slots[pane]||'';if(source)m.slots[source]=old;m.slots[pane]=id;m.active=pane;m.viewRequest=(m.viewRequest||0)+1;m.classicTabId='';renderTree();save('place-tab');}
  // Moving an outside tab is explicit: occupy an empty slot or add one pane,
  // preserving every existing tab and pinned pane. Previewing never calls this.
+ function moveOutside(id,pane,desk){
+  if(m.switching||m.drag||m.swapDrag||desk!==m.desktopId||!id||!pane||m.slots[pane]!==id||!tab(id)||tab(id).lane==='side'||Object.hasOwn(L.pins(m),pane))return false;
+  // Only move the assignment. Keep the same tab, history and live guest.
+  const slots={...m.slots};delete slots[pane];
+  let tree=L.remove(m.tree,pane);
+  if(!tree||!L.preservesPins(m,{tree,slots})){tree=m.tree;slots[pane]='';}
+  const panes=L.leaves(tree),placed=new Set(panes.map(p=>slots[p]).filter(Boolean));
+  const rest=mainTabs().map(t=>t.id).filter(key=>key!==id);
+  const tabOrder=[...rest.filter(key=>placed.has(key)),id,...rest.filter(key=>!placed.has(key))];
+  Object.assign(m,{tree,slots,tabOrder,active:panes.includes(m.active)?m.active:panes[0],classicTabId:'',viewRequest:(m.viewRequest||0)+1});
+  renderTree();applySide();save('layout');roomTabsUI?.sync();return true;
+ }
  async function placeRoomTab(id,desk=m.desktopId,drop=null){
   while(m.switching)await deskSwitch;
   if(desk!==m.desktopId||!tab(id)||tab(id).lane==='side')return;
@@ -860,7 +872,7 @@ window.addEventListener('wheel',e=>{
   }
   return showClassic(result.id,{remember:false});
  }
- contextUI=createMouseContextMenu({N,model:m,L,openAdjacent,returnToGrid,showClassic,togglePaneFullscreen:toggleRoomWindow,show:(dialog,options)=>overlays.show(dialog,options),flush:()=>globalThis.MouseFlush?.(),activate:activateDesktopTab,setActive,changeLayout:requestGrid,split,pinPane,restoreFocused:async()=>{if(m.focusPane||m.focusAI){restorePane();await N.window('pane-restore');}},status:setStatus});
+ contextUI=createMouseContextMenu({N,model:m,L,openAdjacent,returnToGrid,showClassic,togglePaneFullscreen:toggleRoomWindow,show:(dialog,options)=>overlays.show(dialog,options),flush:()=>globalThis.MouseFlush?.(),activate:activateDesktopTab,setActive,changeLayout:requestGrid,split,pinPane,moveOutside,placeRoomTab,restoreFocused:async()=>{if(m.focusPane||m.focusAI){restorePane();await N.window('pane-restore');}},status:setStatus});
  chromeControls=createMouseChromeControls({model:m,tab,stop:id=>safe(()=>N.browser('stop',{id}))});chromeControls.fullscreen(nativeFullscreen);
  async function applyHomeWindow({ticket,from,desk,switchTo,focus}){
   let ok=false;

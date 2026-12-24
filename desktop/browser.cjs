@@ -248,7 +248,7 @@ class BrowserWorkspace{
   for(const [id,t] of this.tabs)if(t.managedExtension===extensionId){this.tabs.delete(id);this.destroy(t)}
   this.emit();
  }
- destroy(t){if(!t)return;t.closeOutside?.();this.mouseDevTools?.forget(t);this.mouseHtmlFullscreen?.remove(this,t);this.layoutPages?.delete(t);this.win.contentView.removeChildView(t.clipView||t.view);if(!t.view.webContents.isDestroyed())t.view.webContents.close({waitForBeforeUnload:false})}
+ destroy(t){if(!t)return;this.mouseDevTools?.forget(t);this.mouseHtmlFullscreen?.remove(this,t);this.layoutPages?.delete(t);this.win.contentView.removeChildView(t.clipView||t.view);if(!t.view.webContents.isDestroyed())t.view.webContents.close({waitForBeforeUnload:false})}
  async command(action,args={}){
   switch(action){
    case 'project':{const id=String(args.id||'').slice(0,200);if(id!==this.project){this.ai=null;this.provider='';this.contextIds=[]}if(id!==this.project){this.contextScopes.set(this.project,this.contextScope);this.contextScope=this.contextScopes.has(id)?this.contextScopes.get(id):null;this.contextRevision=(this.contextRevision||0)+1;this.agentTools?.stop();this.originalActions?.stop();this.context?.invalidate();this.pointerTarget=null;this.pointerEnabled=false}this.project=id;await this.restore(id);this.layout([]);this.emit();return this.state()}
@@ -339,7 +339,6 @@ class BrowserWorkspace{
   const affected=this.mouseSurfaceHold?all():new Set([...(this.layoutPages||all()),...desired.keys()]);
   const selected=new Set();
   for(const t of affected){
-   if(t.outsideRoom){desired.delete(t);continue;}
    if(t.view?.webContents?.isDestroyed?.()){desired.delete(t);this.mouseSafety?.forget(t);continue;}
    const next=desired.get(t),show=!!next&&!this.mouseSurfaceHold;
    if(next)selected.add(t);
