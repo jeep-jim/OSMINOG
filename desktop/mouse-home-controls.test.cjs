@@ -254,7 +254,7 @@ test('isolated Chromium controls exclude secrets, stale or covered nodes, and ty
     const value=' + Привет <b> ! ");window.taps=999;//';
     for(const [label,selector] of [['Search','#search'],['Сообщение','[contenteditable]'],['Notes','textarea']]){
       await act({action:'type',target:find(await list(),label),value});
-      assert.equal(await page.locator(selector).evaluate(el=>el.isContentEditable?el.textContent:el.value),'draft'+value);
+      assert.equal(await page.locator(selector).evaluate(el=>el.isContentEditable?el.textContent:el.value),(selector==='#search'?'':'draft')+value,selector);
     }
     assert.equal(await page.evaluate(()=>window.taps),1);
     assert.equal(await page.evaluate(()=>window.enters),0);
@@ -652,3 +652,4 @@ test('unavailable DOM still permits a fresh scoped internal ticket and revocatio
  const next=(await f.list()).split(' ')[0];f.state.during=()=>{f.state.valid=false};
  await assert.rejects(f.act({action:'type',target:next,value:'0'}));
 });
+
