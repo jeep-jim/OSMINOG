@@ -2,6 +2,20 @@
 // The only page-visible API reports progress for this page. It grants no browser,
 // terminal, file, or other-tab access. Native image drag still requires a gesture.
 const {ipcRenderer,contextBridge,webFrame,webUtils}=require('electron');
+// A restored document can render its poster, but must wait for its own user.
+if(process.argv?.includes('--mouse-restored-page')&&typeof window!=='undefined'){
+ const stop=event=>{
+  const el=event.target;
+  if(el instanceof HTMLMediaElement&&!el.paused)el.pause();
+ };
+ const unlock=event=>{
+  if(!event.isTrusted||event.type==='keydown'&&['Shift','Alt','Control','Meta','Tab','Escape'].includes(event.key))return;
+  for(const name of ['play','playing'])window.removeEventListener(name,stop,true);
+  for(const name of ['pointerdown','keydown','touchstart'])window.removeEventListener(name,unlock,true);
+ };
+ for(const name of ['play','playing'])window.addEventListener(name,stop,true);
+ for(const name of ['pointerdown','keydown','touchstart'])window.addEventListener(name,unlock,true);
+}
 // Install before page scripts/paint. This remains in the isolated preload and
 // changes only native scrollbars; no new bridge or page-callable method exists.
 if(typeof location!=='undefined'&&/^https?:$/.test(location.protocol)&&typeof webFrame?.insertCSS==='function'){
