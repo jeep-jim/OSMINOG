@@ -1,7 +1,7 @@
 name: Mouse Office compatibility
 on:
   push:
-    branches: [mouse/candidate159-windows]
+    branches: [mouse/room-tools-160-windows]
 permissions:
   contents: read
 jobs:
