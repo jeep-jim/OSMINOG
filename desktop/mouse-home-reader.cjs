@@ -292,7 +292,7 @@ function sameDocument(a, b) {
     a.row.id === b.row.id && a.row.roomId === b.row.roomId;
 }
 
-function createReader(browser, {scope, ids, aiId, valid, live = false} = {}) {
+function createReader(browser, {scope, ids, aiId, valid, pinRoom = false, live = false} = {}) {
   const bank = liveBank(browser);
   if (!bank || !['room', 'home', 'selected'].includes(scope) || typeof valid !== 'function' ||
       typeof aiId !== 'string' || !aiId) throw Error(DENIED);
@@ -303,7 +303,7 @@ function createReader(browser, {scope, ids, aiId, valid, live = false} = {}) {
   const pins = new Map(), snapshots = new WeakMap();
   const dynamic = live === true;
   // Follow only the receiver. inspectScope and occupied always use the ORIGINAL room.
-  const follows = dynamic && (bank.followPanel === true || scope === 'home');
+  const follows = dynamic && (pinRoom === true || bank.followPanel === true || scope === 'home');
   function inspectScope(id) {
     if (id === aiId || (scope === 'room' && bank.members[id] !== room)) return null;
     const page = inspect(browser, bank, id, dynamic);
