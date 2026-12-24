@@ -993,3 +993,21 @@ test('94 permission confirmation pins the disclosed room and selected documents 
   assert.equal(after.scope,before.scope);assert.equal(after.expiresAt,before.expiresAt);
  }
 });
+test('paired GPT stays bound to the same saved chat behind Claude and revokes on removal',async t=>{
+ const {browser,bank}=fixture();
+ const win=Object.assign(new EventEmitter(),{isDestroyed:()=>false,webContents:Object.assign(new EventEmitter(),{isDestroyed:()=>false,send(){}})});
+ let handle,active;
+ const electron={powerMonitor:new EventEmitter(),ipcMain:{handle:(_,fn)=>{handle=fn;},removeHandler(){}}};
+ const service=install({electron,win,browser,trusted:e=>assert.equal(e,win),available:()=>true,
+  transport:async(_,signal,access)=>{active=access;await new Promise(r=>signal.addEventListener('abort',r));}});
+ t.after(()=>service.dispose());
+ assert.equal(handle(win,'enable',opts).phase,'waiting');
+ const code=(await active.run({name:'connect_mouse',binding:a})).text.match(/\d{6}/)[0];
+ assert.equal(handle(win,'confirm',{aiId:'ai',code}).phase,'connected');
+ const layout=bank.current().layout;
+ layout.aiSessions={'https://chatgpt.com':'ai'};layout.aiId='claude';
+ assert.equal(handle(win,'state',{}).phase,'connected');
+ assert.ok(!(await active.run({name:'list_windows',binding:a})).failed);
+ assert.ok((await active.run({name:'list_windows',binding:b})).failed);
+ layout.aiSessions={};assert.equal(handle(win,'state',{}).phase,'off');
+});

@@ -41,7 +41,7 @@ test('Claude Web MCP: connection is scoped to confirmed session, native room and
  browser.tabs.get('source').view.webContents.getURL=()=> 'https://claude.ai/new';
  let port,url;const host='fixture.trycloudflare.com';
  const p=panel({browser,resources:'/test',platform:'darwin',valid:()=>true,dialog:{showMessageBox:async()=>({response:1})},
-  clipboard:{writeText:s=>url=new URL(s)},publish:()=>assert.fail(),webChannel:opts=>webChannel({...opts,tunnel:async x=>{port=x.port;return 'https://'+host}})});
+  clipboard:{writeText:s=>url=new URL(s)},publish:()=>assert.fail(),webChannel:opts=>webChannel({...opts,probe:async()=>{},tunnel:async x=>{port=x.port;return 'https://'+host}})});
  t.after(p.stop);
  assert.equal((await p.request('start',{web:true,name:'Claude',aiId:'other'})).phase,'off');
  const r=await p.request('start',{web:true,name:'Claude',aiId:'source'});
@@ -67,6 +67,22 @@ test('Claude Web MCP: connection is scoped to confirmed session, native room and
  const list=await call('list_windows');assert.match(list.content[0].text,/peer/);assert.doesNotMatch(list.content[0].text,/source/);
  assert.match((await call('read_window',{window:'w1'})).content[0].text,/fixture content/);
  assert.ok((await call('act_on_window',{window:'w1',action:'reload'})).isError);
+ for(let i=0;i<28;i++)assert.equal((await post('initialize')).status,200);
  bank.active='other';assert.ok((await call('list_windows')).isError);
+ bank.active=bank.items[0].id;assert.match((await call('list_windows')).content[0].text,/peer/);
  p.stop();await assert.rejects(post('initialize'));
+});
+test('public probe retries 530 and validates the session returned by this server',async()=>{
+ const {waitForMcp}=require('./mouse-claude-web.cjs');
+ const sessions=new Set(),ctl=new AbortController();
+ let attempts=0;
+ const unavailable=async()=>new Response(null,{status:530});
+ await assert.rejects(waitForMcp('unused',ctl.signal,sessions,unavailable,0,1),{httpStatus:530});
+ await waitForMcp('unused',ctl.signal,sessions,async(_,opts)=>{
+  if(++attempts===1)return unavailable();
+  sessions.add('fixture');
+  return Response.json({id:JSON.parse(opts.body).id,result:{capabilities:{tools:{}}}},{headers:{'mcp-session-id':'fixture'}});
+ },0,2);
+ assert.equal(attempts,2);assert.equal(sessions.size,0);
+ ctl.abort();await assert.rejects(waitForMcp('unused',ctl.signal,sessions,unavailable),{name:'AbortError'});
 });

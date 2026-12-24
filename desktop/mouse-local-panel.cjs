@@ -26,37 +26,42 @@ function panel({webChannel=require("./mouse-claude-web.cjs").webChannel,browser,
   }
   if(action==='copy'&&platform==='darwin'&&resources&&clipboard){clipboard.writeText(JSON.stringify({mcpServers:{mouse:config()}},null,2));return {...snapshot(),notice:'Настройки MCP скопированы'};}
   if(action==='update'&&platform==='darwin'){if(updating)return {...snapshot(),notice:'Обновление уже проверяется'};updating=true;try{const notice=await update({dialog,win,valid});return {...snapshot(),notice};}catch(e){return {...snapshot(),error:e.message};}finally{updating=false;}}
-  if(action==='confirm'&&current?.link&&!current.link.confirm(args.code))return {...snapshot(),error:'Проверьте код подключения'};
+  if(action==='confirm'&&current?.link){
+   if(!current.link.confirm(args.code))return {...snapshot(),error:'Проверьте код подключения'};
+   current.confirmed=true;
+  }
   if(action==='start'){
    const name=args.name;
    if(!names.includes(name)||current||!resources)return {phase:'error',error:'Проверьте выбранный клиент и завершите предыдущее подключение'};
    const web=args.web===true;
    const target=web&&browser.tabs?.get(args.aiId);
-   const owns=()=>{
+   const owns=(paired=false)=>{
     if(!web)return true;
     try{
      const bank=browser.mouseDesktops.bank,layout=bank.current().layout,wc=target.view.webContents;
      return platform==='darwin'&&name==='Claude'&&browser.tabs.get(args.aiId)===target&&target.lane==='side'&&
       !target.previewOf&&!browser.privateMode&&!browser.disposed&&target.project===browser.project&&
-      layout.aiOpen&&layout.aiId===args.aiId&&!wc.isDestroyed()&&wc.session===browser.session&&new URL(wc.getURL()).origin==='https://claude.ai';
+      (paired||layout.aiOpen&&layout.aiId===args.aiId)&&!wc.isDestroyed()&&wc.session===browser.session&&new URL(wc.getURL()).origin==='https://claude.ai';
     }catch{return false;}
    };
    if(!owns())return {phase:'off',error:'Откройте Claude в 13-м окне.'};
    const item={name,web,abort:new AbortController(),room:browser.mouseDesktops.bank.active};
    current=item;
-   const ownerValid=()=>current===item&&valid()&&owns()&&browser.mouseDesktops.bank.active===item.room;
+   const paired=()=>web&&item.confirmed===true;
+   const ownerValid=()=>current===item&&valid()&&owns(paired())&&(paired()||browser.mouseDesktops.bank.active===item.room);
    try{
     const {response}=await dialog.showMessageBox(win,{type:'question',signal:item.abort.signal,buttons:['Отмена','Чтение','Чтение и управление'],cancelId:0,defaultId:0,
-      message:web?'Claude в браузере · тест на 15 минут':name+' · Mouse Connector',detail:web?
-      'Mouse откроет временный HTTPS-адрес через Cloudflare. После подтверждения кода Claude сможет запрашивать данные разрешённых окон этой комнаты. Данные проходят через Cloudflare и Anthropic. Подключение доступно на уровне коннектора, не только одного чата. Каждое действие управления потребует подтверждения. Не передавайте ссылку другим людям.':'Доступ к разрешённым окнам текущей комнаты на 15 минут. Клиент может передать данные выбранной модели. Каждое действие управления требует подтверждения. Название модели задаёте вы, Mouse не проверяет приложение по имени.'});
+      message:web?'Claude в браузере · до отключения':name+' · Mouse Connector',detail:web?
+      'Mouse откроет временный HTTPS-адрес через Cloudflare. После подтверждения кода Claude сможет запрашивать данные разрешённых окон этой комнаты. Данные проходят через Cloudflare и Anthropic. Подключение доступно на уровне коннектора, не только одного чата. При выборе управления Mouse не будет повторно спрашивать разрешение в этой комнате. Отключить доступ можно в панели Mouse. Не передавайте ссылку другим людям.':'Доступ к разрешённым окнам текущей комнаты на 15 минут. Клиент может передать данные выбранной модели. Каждое действие управления требует подтверждения. Название модели задаёте вы, Mouse не проверяет приложение по имени.'});
     if(!ownerValid()||![1,2].includes(response)){if(current===item)stop();return {phase:'off'};}
     const link=await open({browser,ownerValid,
       ...(web?{channelFactory:async params=>{
        const channel=await webChannel({...params,resources});
        item.url=channel.url;return channel;
-      }}:{}),signal:item.abort.signal,options:{scope:'room',control:response===2,webTools:response===2,minutes:15},
+      }}:{}),signal:item.abort.signal,options:{scope:'room',control:response===2,webTools:response===2,...(web?{persistentRoom:true}:{minutes:15})},
       approve:async({site,title,action,target,value},signal)=>{
        if(!ownerValid()||signal?.aborted)return false;
+       if(web)return response===2&&paired()&&browser.mouseDesktops.bank.active===item.room;
        const answer=await dialog.showMessageBox(win,{type:'question',buttons:['Отмена','Разрешить'],defaultId:0,cancelId:0,
          message:name+' · '+action+' · '+site,detail:[title,target,value].filter(Boolean).join('\n')});
        return ownerValid()&&!signal?.aborted&&answer.response===1;
@@ -77,7 +82,7 @@ function panel({webChannel=require("./mouse-claude-web.cjs").webChannel,browser,
        detail:'Добавьте сервер stdio в совместимый локальный клиент с Node.js. Вызовите connect_mouse и введите код в Mouse. Не отправляйте настройки в чат.\n'+
         JSON.stringify({command:'node',args:[path.join(resources,'mouse-mcp','mouse-local-stdio.cjs'),'--descriptor',link.descriptorPath]},null,2)});
     }
-   }catch{if(current===item)stop();return {phase:'error',error:web?'Не удалось открыть временный адрес Cloudflare. Проверьте сеть или VPN и повторите.':'Локальное подключение недоступно'};}
+   }catch(e){if(current===item)stop();return {phase:'error',error:web&&e?.httpStatus===530?'Cloudflare HTTP 530. Публичный адрес MCP недоступен. Ссылка не выдана.':web?'Не удалось открыть временный адрес Cloudflare. Проверьте сеть или VPN и повторите.':'Локальное подключение недоступно'};}
   }
   return snapshot();
  }

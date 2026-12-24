@@ -27,7 +27,31 @@ function quickTunnel({port,signal,resources,ended}){
   child.stdout.on('data',read);child.stderr.on('data',read);
  });
 }
-async function webChannel({signal,createGrant,resources,tunnel=quickTunnel,setupMs=300000}){
+// Require a response from this process through the public route before sharing it.
+async function waitForMcp(url,signal,sessions,send=fetch,pause=2000,tries=32){
+ const delay=require('node:timers/promises').setTimeout;
+ let status=0;
+ for(let n=0;n<tries;n++){
+  signal.throwIfAborted();
+  const id=token();
+  try{
+   const response=await send(url,{method:'POST',redirect:'error',
+    signal:AbortSignal.any([signal,AbortSignal.timeout(4500)]),
+    headers:{'content-type':'application/json',accept:'application/json, text/event-stream'},
+    body:JSON.stringify({jsonrpc:'2.0',id,method:'initialize',params:{
+      protocolVersion:'2025-06-18',capabilities:{},clientInfo:{name:'Mouse readiness',version:'1'}}})});
+   status=response.status;
+   const sid=response.headers.get('mcp-session-id');
+   if(response.ok&&sessions.has(sid)){
+    const msg=await response.json();
+    if(msg.id===id&&msg.result?.capabilities?.tools){sessions.delete(sid);return;}
+   }else await response.body?.cancel();
+  }catch{signal.throwIfAborted();}
+  if(n+1<tries)await delay(pause,undefined,{signal});
+ }
+ throw Object.assign(Error('MCP unavailable'),{httpStatus:status});
+}
+async function webChannel({signal,createGrant,resources,tunnel=quickTunnel,probe=waitForMcp,setupMs=300000}){
  signal.throwIfAborted();
  const local=new AbortController(),combined=AbortSignal.any([signal,local.signal]);
  const route='/'+token()+'/mcp',sessions=new Set();
@@ -57,7 +81,10 @@ async function webChannel({signal,createGrant,resources,tunnel=quickTunnel,setup
    if(typeof id!=='string'&&!Number.isSafeInteger(id))return finish(400);
    const reply=result=>finish(200,{jsonrpc:'2.0',id,result});
    if(method==='initialize'){
-    if(sessions.size>=24)return finish(429);
+    if(sessions.size>=24){
+     const old=[...sessions].find(key=>key!==bound);
+     sessions.delete(old);
+    }
     const sid=token();sessions.add(sid);res.setHeader('Mcp-Session-Id',sid);
     const versions=['2025-11-25','2025-06-18','2025-03-26'];
     return reply({protocolVersion:versions.includes(params?.protocolVersion)?params.protocolVersion:versions[0],
@@ -82,7 +109,7 @@ async function webChannel({signal,createGrant,resources,tunnel=quickTunnel,setup
   }
   handle().catch(()=>finish(400));
  });
- const timer=setTimeout(close,setupMs);timer.unref();
+ let timer;
  const check=setInterval(()=>{if(grant&&['connected','reading'].includes(grant.state().phase))clearTimeout(timer);},250);check.unref();
  function close(){
   if(stopped)return;stopped=true;clearInterval(check);clearTimeout(timer);sessions.clear();
@@ -94,7 +121,10 @@ async function webChannel({signal,createGrant,resources,tunnel=quickTunnel,setup
   combined.throwIfAborted();
   origin=await tunnel({port:server.address().port,signal:combined,resources,ended:close});
   combined.throwIfAborted();
+  await probe(origin+route,combined,sessions);
+  combined.throwIfAborted();
+  timer=setTimeout(close,setupMs);timer.unref();
   return {url:origin+route,isOpen:()=>!stopped,close};
  }catch(e){close();throw e;}
 }
-module.exports={webChannel};
+module.exports={webChannel,waitForMcp};

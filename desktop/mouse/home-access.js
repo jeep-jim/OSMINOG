@@ -152,6 +152,10 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  const useLocal=()=>pairOnly?!!view?.localOnly:simpleConnector&&(view?.localOnly||(!started()&&busy!=='enable'&&(localMode||localActive())));
  function localUI(){
   if(!simpleConnector||!view)return;
+  if(webClaude&&pairOnly&&!view.localOnly){
+   $('local').hidden=true;$('local').open=false;$('choice').hidden=true;
+   return;
+  }
   const app=useLocal(),active=localActive(),phase=localBusy==='start'?'waiting':localState.phase;
   const online=['connected','reading'].includes(phase);
   panel.dataset.simpleConnector='true';
@@ -198,11 +202,12 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    copy.textContent=t('Скопировать ссылку для Claude','Copy link for Claude');
    $('overview').hidden=active;
    $('benefit').textContent=t('Подключить Дом к этому веб-чату','Connect Mouse to Claude on the web');
-   $('requirement').textContent=t('Сравнивайте страницы и работайте с окнами комнаты. Claude Desktop не нужен.\nТест на 15 минут через Cloudflare. Данные проходят через Cloudflare и Anthropic. Для каждого запуска нужна новая ссылка.','Compare pages and work with windows. No desktop app required.\n15-minute test via Cloudflare and Anthropic. A new link is required each time.');
+   $('requirement').textContent=t('Сравнивайте страницы и работайте с окнами комнаты. Claude Desktop не нужен.\nДо отключения через Cloudflare. Данные проходят через Cloudflare и Anthropic. Для каждого запуска нужна новая ссылка.','Compare pages and work with windows. No desktop app required.\nUntil disconnected via Cloudflare and Anthropic. A new link is required each time.');
    $('local-start').hidden=active;
    $('local-start').textContent=t('Выбрать права и создать ссылку','Choose permissions and create link');
    $('local-guide').hidden=!active;
-   if(localBusy==='start')$('local-guide').textContent=t('Подтвердите права. Создание адреса может занять до 35 секунд.','Choose access. The temporary address can take up to 35 seconds.');
+   if(localBusy==='start')$('local-guide').textContent=t('Подтвердите права. Проверяем доступность MCP через Cloudflare.','Choose access. Checking the MCP endpoint via Cloudflare.');
+   else if(online)$('local-guide').textContent=t('Доступ до отключения. ','Access until disconnected. ')+(localState.control?t('Управление без повторных запросов Mouse.','Control without repeated Mouse prompts.'):t('Только чтение.','Read only.'));
    else if(phase==='waiting')$('local-guide').textContent=t('1. Скопируйте ссылку. В Claude откройте Настройки → Connectors → Add → Custom → Web.\n2. Имя — Mouse. Вставьте ссылку, выберите No sign in. Включите Mouse в чате.\n3. Напишите «Вызови connect_mouse и покажи код». Подтвердите его здесь в течение 5 минут.','1. Copy the link. In Claude open Settings → Connectors → Add → Custom → Web.\n2. Name it Mouse, paste the URL and choose No sign in. Enable Mouse in the chat.\n3. Ask Claude to call connect_mouse and show the code. Confirm it here within 5 minutes.');
    else if(phase==='confirm')$('local-guide').textContent=t('Введите 6 цифр, которые показал Claude после вызова connect_mouse.','Enter the six digits Claude returned from connect_mouse.');
    $('local-stop').textContent=online?t('Отключить','Disconnect'):t('Отменить','Cancel');
@@ -258,6 +263,9 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   if(operation==='start'&&(!localReady||localActive()||(!pairOnly&&started())||busy))return;
   if(operation==='confirm'&&(localState.phase!=='confirm'||!/^\d{6}$/.test($('local-code').value)))return;
   const owner=view,id=++localSerial;
+  const quiet=webClaude&&operation==='status'&&localReady;
+  const previous=quiet?JSON.stringify(localState):'';
+  const noticeBefore=localNotice;
   globalThis.clearTimeout?.(localTimer);
   const args={operation,name:$('model').value||'Другой локальный клиент'};
   if(webClaude&&view.localOnly){
@@ -284,7 +292,8 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   }catch{
    if(id===localSerial&&owner===view){localNotice=t('Не удалось проверить подключение.','Could not check connection.');}
   }finally{
-   if(id===localSerial&&owner===view){localBusy='';render();
+   if(id===localSerial&&owner===view){localBusy='';
+    if(!quiet||previous!==JSON.stringify(localState)||noticeBefore!==localNotice)render();
     if(pairOnly&&view.localOnly&&operation!=='status'&&localNotice&&expanded)$('local-status').scrollIntoView?.({block:'nearest'});
     if(localActive()||!localReady)localTimer=globalThis.setTimeout?.(()=>localRequest('status'),1500);
    }
@@ -752,7 +761,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   if(view.aiId)layout();
  }
  function receive(next){
-  if(!view||!next?.phase||next.aiId!=null&&next.aiId!==view.aiId)return;
+  if(!view||view.localOnly||!next?.phase||next.aiId!=null&&next.aiId!==view.aiId)return;
   const active=next.phase!=='off'&&next.phase!=='error';
   if(active&&(busy==='disable'||!view.chat||!view.configured||next.api||next.web===true))return;
   const before=state.phase;
@@ -855,14 +864,14 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   expanded=(pairOnly&&(!!view.localOnly||!view.configured||!view.chat))||!view.aiId||scope!=='room';
   place();
   render();
-  if(view.chat||scope==='selected'&&view.web)void request('state');
-  if(simpleConnector)void localRequest('status');
+  if(!view.localOnly&&(view.chat||scope==='selected'&&view.web))void request('state');
+  if(simpleConnector&&(!webClaude||view.localOnly))void localRequest('status');
  }
  N.onHomeAccess(next=>{
   if(typeof next?.configured==='boolean'){m.homeConnectorConfigured=next.configured;sync();}
   if(next?.hub){if(view&&expanded)void refreshHub();return;}
   if(next?.draft)return;
-  if(!view||!next?.phase||next.aiId!=null&&next.aiId!==view.aiId)return;
+  if(!view||view.localOnly||!next?.phase||next.aiId!=null&&next.aiId!==view.aiId)return;
   events++;receive(next);
  });
  toggle.addEventListener('click',()=>{
