@@ -8,20 +8,26 @@ globalThis.createMouseAIPanel=({N,presets,selected,open,safe,model,layout,homeCh
  if(Number(String(N.version).split('.')[2])>=155){
   const chooser=document.createElement('section');chooser.className='mouse-connect-pair';
   const en=model.locale==='en';
-  const title=document.createElement('strong');title.textContent=en?'Connect AI':'Подключение ИИ';chooser.append(title);
+  const title=document.createElement('strong');title.textContent=en?'Work across your windows':'Один вопрос к нескольким окнам';
+  const lead=document.createElement('p');lead.textContent=en?'Compare offers, find a message or summarize open pages. You choose which windows to share and whether to allow actions.':'Сравните цены на сайтах, найдите сообщение или соберите сводку по страницам. Вы выбираете окна и решаете, можно ли ими управлять.';
+  chooser.append(title,lead);
   for(const [name,key] of [['ChatGPT','chatgpt'],['Claude','claude']]){
    const site=presets.find(s=>names[s.url]===key);if(!site)continue;
-   const row=document.createElement('div'),logo=document.createElement('img'),label=document.createElement('span'),button=document.createElement('button');
+   const row=document.createElement('div'),chat=document.createElement('button'),logo=document.createElement('img'),label=document.createElement('span'),button=document.createElement('button');
+   chat.type='button';chat.className='access-chat';chat.onclick=()=>safe(()=>open(site.url));
    logo.src='providers/'+key+'.png';logo.alt='';label.textContent=name;
-   button.type='button';button.textContent=en?'Connect':'Подключить';
+   const hint=document.createElement('small');
+   hint.textContent=key==='claude'?(en?'Access requires Claude Desktop':'Для доступа нужен Claude Desktop'):(en?'Your personal connector':'Личный коннектор Mouse');
+   label.append(hint);chat.append(logo,label);
+   button.type='button';button.textContent=en?'Setup':'Настроить';
    button.setAttribute('aria-label',button.textContent+' '+name);
    button.onclick=()=>safe(async()=>{
     if(model.privateMode||!supported)return;
     if(!await setHomeEnabled(true))return;
     await open(site.url);access?.sync();revealHome();
-   });row.append(logo,label,button);chooser.append(row);
+   });row.append(chat,button);chooser.append(row);
   }
-  const note=document.createElement('small');note.textContent=en?'Access starts only with your permission. Other sites open as web chats.':'Доступ к Дому — только с вашего разрешения. Остальные сервисы открываются как сайты.';
+  const note=document.createElement('small');note.textContent=en?'Select a name to chat without granting access.':'Нажмите на название, чтобы открыть чат без подключения.';
   chooser.append(note);chooser.hidden=!!model.privateMode;
   welcome.insertBefore(chooser,grid);
  }
@@ -153,7 +159,11 @@ globalThis.createMouseAIPanel=({N,presets,selected,open,safe,model,layout,homeCh
  function sync(){
   if(model.aiOpen&&!wasOpen&&supported&&!model.privateMode){attempt=0;void refreshHomeAccess();}
   const chooser=welcome.querySelector?.('.mouse-connect-pair');
-  if(chooser)chooser.hidden=!!model.privateMode||!supported;
+  if(chooser){
+   chooser.hidden=!!model.privateMode||!supported;
+   for(const card of grid.querySelectorAll('[data-ai-url]'))card.hidden=!chooser.hidden&&['chatgpt','claude'].includes(names[card.dataset.aiUrl]);
+   grid.hidden=![...grid.children].some(card=>!card.hidden);
+  }
   wasOpen=!!model.aiOpen;
   access?.sync();syncAddress();const t=selected();document.querySelector('[data-action=ai-back]').disabled=!t?.back;document.querySelector('[data-action=ai-forward]').disabled=!t?.forward;document.querySelector('[data-action=ai-reload]').disabled=!t;}
  sync();return{sync,refreshHomeAccess,setHomeEnabled,revealHome};

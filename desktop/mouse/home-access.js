@@ -25,6 +25,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   <details id="home-access-local" hidden>
     <summary>Mouse Connector · локальные приложения</summary>
     <p>Для совместимых MCP-клиентов и Python-приложений. Подключайте локально, без сервера Mouse. Доступ на 15 минут к текущей комнате. Каждое действие управления подтверждается.</p>
+    <div hidden class="access-overview" id="home-access-overview"><strong id="home-access-benefit"></strong><span id="home-access-requirement"></span></div>
     <p id="home-access-local-guide" hidden></p>
     <select id="home-access-model" aria-label="Локальный клиент"><option>ChatGPT</option><option>Claude</option><option>Gemini</option><option>DeepSeek</option><option>Qwen</option><option>Ollama</option><option>Blender / Python</option><option>Другой локальный клиент</option></select>
     <button type="button" id="home-access-local-start">Подключить</button>
@@ -32,6 +33,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
     <button type="button" id="home-access-local-confirm">Подтвердить</button>
     <button type="button" id="home-access-local-stop">Отключить MCP</button>
     <details id="home-access-local-advanced" hidden><summary>Настройки для разработчиков</summary>
+    <p hidden id="home-access-desktop-help"></p>
     <button type="button" id="home-access-local-copy">Скопировать настройки MCP</button>
     <button type="button" id="home-access-local-update">Обновить коннектор</button>
     </details>
@@ -184,22 +186,29 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    t('Выберите совместимое приложение. Mouse выдаст настройки и попросит разрешение.','Choose a compatible app. Mouse supplies setup and asks for permission.');
   $('local-status').textContent=localNotice;
   if(pairOnly){
-   const summary=box.querySelector('summary');
-   summary.hidden=app;
-   summary.textContent='Claude · '+(online?t('Подключено','Connected'):active?t('Ожидание кода','Waiting for code'):t('Подключить отдельно','Connect separately'));
-   if(!app){
-    box.hidden=!expanded;
-    box.open=expanded&&(active||box.dataset.requested==='1');
-    $('local-advanced').hidden=false;
-   }
+   const advanced=$('local-advanced');
+   if($('local-start').previousElementSibling!==advanced)advanced.after($('local-start'));
+   box.querySelector('summary').hidden=true;
+   box.hidden=!expanded||!app;
+   box.open=!box.hidden;
+   if(!app)return;
+   $('overview').hidden=active;
+   $('benefit').textContent=t('Что можно делать с Домом','What you can do with Mouse');
+   $('requirement').textContent=t('Сравнить страницы, найти текст и управлять разрешёнными окнами комнаты.\nДля этого нужен Claude Desktop. Веб-чат работает без установки, но доступа к Дому у него нет.','Compare pages, find text and control permitted windows in this room.\nRequires Claude Desktop. Web chat works without installation but cannot access Mouse.');
+   $('local-guide').hidden=!active;
+   if(localBusy==='start')$('local-guide').textContent=t('Выберите права в окне Mouse или нажмите «Отмена».','Choose permissions in Mouse or cancel.');
+   else if(phase==='waiting')$('local-guide').textContent=t('В Claude Desktop попросите вызвать connect_mouse. Код появится в приложении.','Ask Claude Desktop to run connect_mouse. The app will display a code.');
+   else if(phase==='confirm')$('local-guide').textContent=t('Введите 6 цифр из Claude Desktop.','Enter the 6 digits from Claude Desktop.');
+   advanced.querySelector('summary').textContent=t('Настроить Claude Desktop','Set up Claude Desktop');
+   $('desktop-help').hidden=false;
+   $('desktop-help').textContent=t('1. Скопируйте настройки Mouse. В Claude Desktop откройте настройки разработчика и добавьте запись mouse в mcpServers файла claude_desktop_config.json. Сохраните другие записи.\n2. Перезапустите только Claude Desktop. Затем выберите права в Mouse. Доступ действует 15 минут.','1. Copy the Mouse configuration. In Claude Desktop developer settings add the mouse entry to mcpServers in claude_desktop_config.json. Keep existing entries.\n2. Restart only Claude Desktop. Choose permissions in Mouse for 15 minutes.');
+   $('local-copy').textContent=t('Скопировать JSON для Claude Desktop','Copy JSON for Claude Desktop');
+   $('local-update').textContent=t('Проверить версию коннектора Mouse','Check Mouse connector version');
+   $('local-start').hidden=active||!advanced.open;
+   $('local-start').textContent=t('Выбрать права на 15 минут','Choose access for 15 minutes');
+   $('local-stop').textContent=online?t('Отключить','Disconnect'):t('Отменить подключение','Cancel pairing');
+   $('local-status').textContent=localBusy==='update'?t('Проверяем версию…','Checking version…'):localBusy==='copy'?t('Копируем…','Copying…'):localNotice;
   }
-  if(pairOnly){
-   $('local-advanced').querySelector('summary').textContent=t('Настройки подключения','Connection settings');
-   $('local-guide').textContent=online?t('Доступ к текущей комнате на 15 минут. Остановить можно в любой момент.','Room access for 15 minutes. Stop at any time.'):
-    phase==='confirm'?t('Введите код, полученный в Claude.','Enter the code from Claude.'):
-    t('1. Выберите права доступа.\n2. Добавьте настройки Mouse в Claude Desktop и перезапустите приложение.\n3. Вызовите connect_mouse и введите код здесь.\nВеб-чат Claude работает отдельно.','1. Choose permissions.\n2. Add Mouse settings to Claude Desktop and restart it.\n3. Run connect_mouse and enter the code here.\nThe web chat is separate.');
-  }
-  if(pairOnly&&!app)return;
   if(!app){
    // Existing grants are never hidden, even if a legacy client is already active.
    if(active){$('local').hidden=!expanded;$('local').open=expanded;$('local-start').hidden=true;$('local-stop').hidden=false;}
@@ -212,7 +221,11 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   switcher.setAttribute('aria-label',t('Подключить приложение','Connect app'));
   $('status').textContent=phase==='confirm'?t('Введите код приложения','Enter app code'):
     online?t('Приложение подключено','App connected'):active?t('Ожидаем приложение','Waiting for app'):t('Подключить приложение','Connect app');
-  if(pairOnly)$('status').textContent='Claude · '+(online?t('Подключено','Connected'):active?t('Ожидание кода','Waiting for code'):t('Подключить','Connect'));
+  if(pairOnly){
+   switcher.hidden=true;
+   $('intro').hidden=true;
+   $('status').textContent=online?t('Дом подключён','Connected'):localBusy==='start'?t('Выбор прав','Permissions'):active?t('Подключение приложения','Pairing desktop app'):t('Доступ к Дому','Access to Mouse');
+  }
   $('target').textContent='';$('count').hidden=true;$('settings-label').hidden=false;
   $('settings-label').textContent=expanded?t('Свернуть','Collapse'):active?t('Настройки','Settings'):t('Подключения','Connections');
   toggle.title=$('status').textContent+' · '+$('settings-label').textContent;
@@ -232,12 +245,18 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    if(id!==localSerial||owner!==view)return;
    if(r?.phase&&r.phase!=='error')localState=r;
    localReady=true;
-   if(operation!=='status')localNotice=r?.error||r?.notice||'';
+   if(operation!=='status'){
+    localNotice=r?.error||r?.notice||'';
+    if(operation==='copy'&&r?.notice&&!r.error)localNotice=t('JSON скопирован. Добавьте запись mouse в настройки Claude Desktop.','JSON copied. Add the mouse entry in Claude Desktop settings.');
+    if(operation==='start'&&r?.phase==='waiting')$('local-advanced').open=false;
+    if(operation==='start'&&r?.phase==='off'&&!r.error)localNotice=t('Подключение отменено. Доступ не выдан.','Cancelled. No access granted.');
+   }
    if(operation==='confirm'&&!r?.error)$('local-code').value='';
   }catch{
    if(id===localSerial&&owner===view){localNotice=t('Не удалось проверить подключение.','Could not check connection.');}
   }finally{
    if(id===localSerial&&owner===view){localBusy='';render();
+    if(pairOnly&&view.localOnly&&operation!=='status'&&localNotice&&expanded)$('local-status').scrollIntoView?.({block:'nearest'});
     if(localActive()||!localReady)localTimer=globalThis.setTimeout?.(()=>localRequest('status'),1500);
    }
   }
@@ -250,9 +269,14 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    const option=document.createElement('option');option.value=value;option.textContent=label;model.append(option);
   }
   model.value='Другой локальный клиент';
-  if(pairOnly)box.addEventListener('toggle',()=>{
-   if(view&&!view.localOnly&&expanded)box.dataset.requested=box.open?'1':'0';
-  });
+  if(pairOnly){
+   const advanced=$('local-advanced');
+   advanced.addEventListener('toggle',()=>{if(view?.localOnly){localUI();layout();}});
+   if(typeof ResizeObserver==='function'){
+    let last=-1;
+    new ResizeObserver(()=>{const h=panel.offsetHeight;if(last!==h){last=h;layout();}}).observe(panel);
+   }
+  }
   for(const op of ['start','confirm','stop','copy','update'])$('local-'+op).addEventListener('click',()=>void localRequest(op));
   $('local-code').addEventListener('input',()=>{$('local-code').value=$('local-code').value.replace(/\D/g,'').slice(0,6);localUI();});
   $('local-code').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();void localRequest('confirm');}});
@@ -690,6 +714,12 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   }
   $('error').hidden=!message;$('error').textContent=message;
   hubUI();localUI();
+  if(pairOnly&&!live&&phase==='off'){
+   $('status').textContent=scope==='room'?t('Доступ к Дому','Access to Mouse'):label;
+   $('intro').hidden=!expanded;
+   $('intro').classList.add('access-overview');
+   $('intro').textContent=t('Сравнивайте страницы, ищите текст и работайте с окнами по команде. Вы сами выбираете окна и права. Для подключения нужен личный коннектор Mouse в ChatGPT.','Compare pages, find text and act on windows. Choose windows and permissions. Requires your personal Mouse connector in ChatGPT.');
+  }
   if(view.aiId)layout();
  }
  function receive(next){
@@ -787,12 +817,13 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   if(simpleConnector){++localSerial;globalThis.clearTimeout?.(localTimer);localBusy='';localState={phase:'off'};localNotice='';localReady=false;localMode=!!view?.localOnly;$('local-code').value='';}
   if(pairOnly&&!view)panel.remove();
   if(pairOnly&&view){
+   $('local-advanced').open=false;
    panel.dataset.assistant=view.localOnly?'claude':'chatgpt';
    $('model').replaceChildren(new Option('Claude','Claude'));$('model').hidden=true;
   }
   panel.hidden=!view;code.value='';switcher.checked=false;switcher.disabled=true;
   if(!view){globalThis.clearTimeout?.(hubTimer);hub={activity:[]};layout();return;}
-  expanded=(pairOnly&&!!view.localOnly)||!view.aiId||scope!=='room';
+  expanded=(pairOnly&&(!!view.localOnly||!view.configured||!view.chat))||!view.aiId||scope!=='room';
   place();
   render();
   if(view.chat||scope==='selected'&&view.web)void request('state');

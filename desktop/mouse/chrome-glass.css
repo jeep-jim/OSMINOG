@@ -27,8 +27,8 @@
 :root[data-platform=darwin][data-glass-top=true] .toolbar #new-tab::before{background:transparent!important}
 /* The room-surface renderer owns the footer and its continuous drawer edge. */
 #settings-dialog .settings-theme-switch{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
-#settings-dialog .settings-theme-switch>button{flex:1;min-width:90px;min-height:38px;background:transparent;box-shadow:none}
-#settings-dialog .settings-theme-switch>button[aria-pressed=true]{color:var(--settings-ink);background:var(--settings-control);border-color:var(--settings-focus)}
+#settings-dialog .settings-theme-switch>button{border:0;border-radius:9px;flex:1;min-width:90px;min-height:38px;background:transparent;box-shadow:none}
+#settings-dialog .settings-theme-switch>button[aria-pressed=true]{color:var(--settings-ink);background:color-mix(in srgb,var(--settings-focus) 18%,transparent);font-weight:600}
 #settings-dialog .surface-glass-toggle{margin-top:12px}
 :root:not([data-platform=darwin]) [data-mac-glass]{display:none!important}
 @media(forced-colors:active){

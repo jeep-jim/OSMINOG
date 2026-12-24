@@ -29,7 +29,7 @@ function panel({browser,win,dialog,valid,resources=process.resourcesPath,platfor
    current=item;
    const ownerValid=()=>current===item&&valid()&&browser.mouseDesktops.bank.active===item.room;
    try{
-    const {response}=await dialog.showMessageBox(win,{type:'question',buttons:['Отмена','Чтение','Чтение и управление'],cancelId:0,defaultId:0,
+    const {response}=await dialog.showMessageBox(win,{type:'question',signal:item.abort.signal,buttons:['Отмена','Чтение','Чтение и управление'],cancelId:0,defaultId:0,
       message:name+' · Mouse Connector',detail:'Доступ к разрешённым окнам текущей комнаты на 15 минут. Клиент может передать данные выбранной модели. Каждое действие управления требует подтверждения. Название модели задаёте вы, Mouse не проверяет приложение по имени.'});
     if(!ownerValid()||![1,2].includes(response)){if(current===item)stop();return {phase:'off'};}
     const link=await open({browser,ownerValid,signal:item.abort.signal,options:{scope:'room',control:response===2,webTools:response===2,minutes:15},
@@ -46,7 +46,7 @@ function panel({browser,win,dialog,valid,resources=process.resourcesPath,platfor
     if(platform==='darwin'){
      await publish(link.descriptorPath);
      if(!ownerValid()){await link.close();return {phase:'off'};}
-     await dialog.showMessageBox(win,{type:'info',message:'Mouse Connector · '+name,
+     if(name!=='Claude')await dialog.showMessageBox(win,{type:'info',message:'Mouse Connector · '+name,
       detail:name==='Blender / Python'?'Python SDK: '+path.join(resources,'mouse-mcp','mouse_connector.py')+'\nУкажите путь к Mouse Connector в SDK. Вызовите connect_mouse и подтвердите код в Mouse.':
        'Один раз добавьте эту конфигурацию в совместимый локальный MCP-клиент. Node.js отдельно не нужен. Вызовите connect_mouse и подтвердите код в Mouse. Название клиента не означает, что его веб-версия поддерживает MCP.\n'+JSON.stringify({mcpServers:{mouse:config()}},null,2)});
     }else{

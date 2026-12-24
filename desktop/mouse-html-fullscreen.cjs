@@ -37,6 +37,11 @@ class HtmlFullscreen {
   if(this.records.has(page))return;
   const wc=page.view.webContents,record={browser,page,wc,listeners:[]};this.records.set(page,record);
   const on=(name,listener)=>{record.listeners.push([name,listener]);wc.on(name,listener);};
+  on('before-input-event',(event,input)=>{
+   if(input?.type==='keyDown'&&input.key==='Escape'&&this.owns(browser,page)){
+    const owner=this.owner;setTimeout(()=>{if(this.owner===owner)this.cancel('escape-timeout');},750).unref?.();
+   }
+  });
   on('enter-html-full-screen',()=>this.enter(browser,page));
   on('leave-html-full-screen',()=>{if(this.owns(browser,page))this.finish(this.owner);});
   on('did-start-navigation',(_event,detail,inPlace,main)=>{const d=detail&&typeof detail==='object'?detail:{isMainFrame:main,isSameDocument:inPlace};if(d.isMainFrame&&!d.isSameDocument&&this.owns(browser,page))this.cancel('page-navigation');});

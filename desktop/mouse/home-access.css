@@ -359,19 +359,28 @@
 #home-access #home-access-switch:checked{background:#d78c1d}
 #home-access:is([data-phase=connected],[data-phase=reading]) #home-access-switch:checked{background:#269e70}
 
-.mouse-connect-pair{width:min(100%,420px);box-sizing:border-box;text-align:left;padding:14px;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,currentColor 4%,transparent);margin:10px auto}
-.mouse-connect-pair>div{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:9px;align-items:center;padding:10px 0}
-.mouse-connect-pair>div+div{border-top:1px solid var(--line)}
+.mouse-connect-pair{width:min(100%,420px);box-sizing:border-box;text-align:left;padding:16px;border-radius:16px;background:linear-gradient(145deg,color-mix(in srgb,var(--accent,#5889ef) 12%,transparent),color-mix(in srgb,currentColor 4%,transparent));margin:6px auto 16px;color:var(--text)}
+.mouse-connect-pair>strong{font-size:16px;line-height:1.3}
+.mouse-connect-pair>p{font-size:12px;line-height:1.5;margin:7px 0 10px;color:var(--muted)}
+.mouse-connect-pair>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0}
 .mouse-connect-pair img{width:28px;height:28px;object-fit:contain;border-radius:8px;background:white}
-.mouse-connect-pair button{padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer}
-.mouse-connect-pair button:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
-.mouse-connect-pair small{display:block;opacity:.78;line-height:1.4}
-#home-access[data-assistant] [hidden]{display:none!important}
-#home-access[data-assistant=claude] #home-access-local{max-height:42vh;overflow:auto}
-#home-access[data-assistant] #home-access-status:before{content:'';display:inline-block;width:17px;height:17px;background:white url(providers/chatgpt.png) center/contain no-repeat;vertical-align:middle;margin-right:6px;border-radius:5px}
-#home-access[data-assistant=claude] #home-access-status:before{background-image:url(providers/claude.png)}
-
+.mouse-connect-pair button{padding:8px;border-radius:9px;border:0;background:color-mix(in srgb,currentColor 10%,transparent);box-shadow:none;color:inherit;cursor:pointer;font-size:12px}
+.mouse-connect-pair .access-chat{padding:4px 0;display:flex;gap:9px;align-items:center;background:transparent;text-align:left;white-space:normal;font-weight:600}
+.mouse-connect-pair button:hover{background:color-mix(in srgb,currentColor 15%,transparent)}
+.mouse-connect-pair small{display:block;font-size:11px;line-height:1.4;font-weight:400;color:var(--muted)}
+.mouse-connect-pair>small{margin-top:8px}
+#ai-slot .empty :is(.mouse-connect-pair,.ai-preset-grid,.ai-preset-card)[hidden]{display:none!important}
 #ai-slot .empty:has(.mouse-connect-pair){justify-content:safe center}
 #ai-slot .empty:has(.mouse-connect-pair)>*{flex-shrink:0}
 #home-access[data-assistant=chatgpt] #home-access-local:not([hidden]){max-height:32vh;overflow:auto}
 #home-access[data-assistant] #home-access-local>summary{line-height:1.5}
+#home-access[data-assistant] [hidden]{display:none!important}
+#home-access[data-assistant] .access-overview{
+ width:100%;box-sizing:border-box;padding:10px 12px;margin:4px 0 8px;border-radius:12px;
+ background:color-mix(in srgb,var(--accent,#528bda) 8%,transparent);line-height:1.5;
+ font-size:12px;color:var(--text);white-space:pre-line;overflow-wrap:anywhere
+}
+#home-access .access-overview strong{display:block;font-size:14px;line-height:1.3;margin-bottom:5px}
+#home-access[data-assistant] #home-access-local-advanced p{white-space:pre-line;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+#home-access[data-assistant] #home-access-local:not([hidden]){max-height:48vh;overflow:auto;margin-bottom:0}
+#home-access[data-assistant] #home-access-local-status:not(:empty){height:auto;min-height:0;overflow-wrap:anywhere}

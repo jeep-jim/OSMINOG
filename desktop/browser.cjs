@@ -156,7 +156,7 @@ class BrowserWorkspace{
   wc.setWindowOpenHandler(({url:next,referrer})=>{
    if(managedExtension)return{action:'deny'};
    if(t.project===this.project&&claudeLogin(next)){
-    return {action:'allow',overrideBrowserWindowOptions:{parent:this.win,width:540,height:720,show:true,
+    return {action:'allow',overrideBrowserWindowOptions:{parent:this.win,width:540,height:720,show:true,fullscreen:false,fullscreenable:false,kiosk:false,modal:false,closable:true,
      frame:true,transparent:false,alwaysOnTop:false,webPreferences:{session:this.session,sandbox:true,
       contextIsolation:true,nodeIntegration:false,webSecurity:true,allowRunningInsecureContent:false,preload:''}}};
    }

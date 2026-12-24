@@ -91,3 +91,10 @@ test('private workspace has independent owner permissions and detaches its fulls
  const f=fixture({preexisting:true});f.enter();f.win.webContents.emit('did-start-navigation',{},'about:blank',false,true);assert.equal(f.controller.active,false);
  const p=f.privateBrowser(),page=p.make('https://private.test/video',p.project);p.layout([{id:page.id,x:0,y:45,width:1320,height:770}]);assert.equal(f.sessions[0].check(f.pages[0].view.webContents,'fullscreen'),false);assert.equal(f.sessions[1].check(page.view.webContents,'fullscreen'),true);page.view.webContents.emit('enter-html-full-screen');assert.equal(f.controller.state().tabId,page.id);p.dispose();assert.equal(f.controller.active,false);assert.equal(page.view.webContents.listenerCount('enter-html-full-screen'),0);f.assertIdentities();f.close();
 });
+test('Escape restores the shell if a fullscreen page never emits leave',async()=>{
+ const f=fixture({preexisting:true});f.enter();
+ f.pages[0].view.webContents.emit('before-input-event',{preventDefault(){assert.fail('site receives Escape first')}},{type:'keyDown',key:'Escape'});
+ assert.equal(f.controller.active,true);
+ await new Promise(resolve=>setTimeout(resolve,820));
+ assert.equal(f.controller.active,false);f.close();
+});

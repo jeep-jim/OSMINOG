@@ -61,28 +61,15 @@ html body .mouse-secret-field button.mouse-eye:hover{background:color-mix(in srg
 #library-dialog #library-rows[data-large] .library-file-open.library-text-preview{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:unset!important;white-space:pre-wrap!important;text-align:left;overflow-wrap:anywhere;font:12px/1.45 ui-monospace,monospace!important;padding:7px!important}
 #library-dialog #library-rows[data-large] .library-file-open :is(.library-visual,.library-icon){width:100%!important;height:100%!important;max-height:none!important;max-width:none!important;object-fit:contain!important;margin:0!important;padding:0!important}
 
-/* Shared form surfaces in the Mouse shell. Keep icon controls, switches and destructive actions distinct. */
+/* Connector actions only. Search, settings and library own their controls. */
 @media (forced-colors:none){
- :root{--form-fill:rgb(20 30 45 / 6%);--action-fill:rgb(20 30 45 / 10%);--action-hover:rgb(20 30 45 / 16%);--action-main:#202632;--action-label:#fff}
- :root[data-theme=dark]{--form-fill:rgb(255 255 255 / 6%);--action-fill:rgb(255 255 255 / 12%);--action-hover:rgb(255 255 255 / 19%);--action-main:#f1f3f6;--action-label:#171c24}
- html body :is(dialog,#settings-dialog,#home-access,.settings-panel,.downloads-panel,.library-panel)
- :is(input:not([type]),input[type=text],input[type=email],input[type=number],input[type=password],input[type=search],input[type=url],textarea:not(.editor),select:not([multiple])):not([role=switch]){
-  border-color:transparent!important;box-shadow:none!important;background-color:var(--form-fill)!important;border-radius:9px!important;color:var(--text)!important
+ #home-access[data-assistant] #home-access-local button{
+  background:color-mix(in srgb,var(--text) 10%,transparent);color:var(--text);border:0;box-shadow:none;border-radius:9px
  }
- html body :is(dialog,#settings-dialog,#home-access,.settings-panel,.downloads-panel,.library-panel)
- button:not(:is([role],[aria-pressed],[aria-expanded],[aria-selected],[aria-label],.icon,.danger,.destructive,.close,[id*=delete],[id*=remove],[id*=stop],[id*=clear],[class*=switch],[class*=toggle],[class*=tab],[class*=icon],:has(svg,img))){
-  border-color:transparent!important;box-shadow:none!important;background:var(--action-fill)!important;color:var(--text)!important;border-radius:9px!important;
-  &:enabled:hover{background:var(--action-hover)!important}
-  &:active{filter:brightness(.92)}
-  &:disabled{opacity:.55}
- }
- html body :is(dialog,#settings-dialog,#home-access) button:is(.primary,#home-access-local-start,#home-access-local-confirm){
-  background:var(--action-main)!important;color:var(--action-label)!important;border-color:transparent!important;box-shadow:none!important;font-weight:550;
-  &:enabled:hover{background:var(--action-main)!important;filter:brightness(.94)}
- }
- html body :is(dialog,#settings-dialog,#home-access,.settings-panel,.downloads-panel,.library-panel) :is(button,input,textarea,select,summary):focus-visible{
-  outline:2px solid var(--accent,#568ce8)!important;outline-offset:1px!important
- }
+ #home-access[data-assistant] #home-access-local :is(#home-access-local-start,#home-access-local-confirm){background:var(--text);color:#fff;font-weight:550}
+ :root[data-theme=dark] #home-access[data-assistant] #home-access-local :is(#home-access-local-start,#home-access-local-confirm){color:#151923}
+ #home-access[data-assistant] #home-access-local button:enabled:hover{filter:brightness(.9)}
+ #home-access[data-assistant] :is(button,input,summary):focus-visible{outline:2px solid var(--accent,#568ce8);outline-offset:-2px}
  #home-access[data-simple-connector=true] #home-access-local,
  #home-access[data-simple-connector=true] #home-access-local-advanced{border:0;box-shadow:none;padding-top:2px}
  #home-access #home-access-local-guide{white-space:pre-line;font-size:12px;line-height:1.5;color:var(--muted);margin:6px 0 10px}
