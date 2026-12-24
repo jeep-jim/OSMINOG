@@ -202,9 +202,17 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    copy.textContent=t('Скопировать ссылку для Claude','Copy link for Claude');
    $('overview').hidden=active;
    $('benefit').textContent=t('Подключить Дом к этому веб-чату','Connect Mouse to Claude on the web');
-   $('requirement').textContent=t('Сравнивайте страницы и работайте с окнами комнаты. Claude Desktop не нужен.\nДо отключения через Cloudflare. Данные проходят через Cloudflare и Anthropic. Для каждого запуска нужна новая ссылка.','Compare pages and work with windows. No desktop app required.\nUntil disconnected via Cloudflare and Anthropic. A new link is required each time.');
+   $('requirement').textContent=t('Добавьте текст страницы в черновик Claude без ссылки. Для сравнения добавьте ещё одну. Управление окнами через MCP требует Cloudflare.','Add page text to a Claude draft without a link. Repeat to compare pages. MCP control requires Cloudflare.');
+   let draft=$('local-draft');
+   if(!draft){
+    draft=document.createElement('button');draft.type='button';draft.id='home-access-local-draft';
+    draft.addEventListener('click',()=>void localRequest('draft'));
+    $('local-start').before(draft);
+   }
+   draft.hidden=active;draft.disabled=!!localBusy||!localReady||!!busy;
+   draft.textContent=t('Добавить страницу в Claude','Add page to Claude');
    $('local-start').hidden=active;
-   $('local-start').textContent=t('Выбрать права и создать ссылку','Choose permissions and create link');
+   $('local-start').textContent=t('MCP через Cloudflare','Choose permissions and create link');
    $('local-guide').hidden=!active;
    if(localBusy==='start')$('local-guide').textContent=t('Подтвердите права. Проверяем доступность MCP через Cloudflare.','Choose access. Checking the MCP endpoint via Cloudflare.');
    else if(online)$('local-guide').textContent=t('Доступ до отключения. ','Access until disconnected. ')+(localState.control?t('Управление без повторных запросов Mouse.','Control without repeated Mouse prompts.'):t('Только чтение.','Read only.'));
