@@ -1,0 +1,31 @@
+name: Check published Mouse 159 downloads
+on:
+  push:
+    branches: [mouse/site159-final]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Verify public catalog and binaries
+        run: |
+          python3 - <<'PY'
+          import hashlib, urllib.request, time, re
+          def get(name):
+              return urllib.request.urlopen(urllib.request.Request('https://mouse.black/'+name,headers={'Cache-Control':'no-cache','User-Agent':'Mouse-version-check'}),timeout=45)
+          with get('downloads.json?verify=159final') as f: catalog=f.read().decode()
+          print('Files listed:',re.findall(r'Mouse-Browser-[a-zA-Z0-9.-]+',catalog)[:20])
+          failures=[]
+          for name,d in {"Mouse-Browser-6.0.159-mac-arm64.dmg":"sha256:30beb8b4796a25dadefa3016a5ee8574e99ddea6c3629d7b1d7c6e0fea558d20","Mouse-Browser-6.0.159-Linux-x64.AppImage":"sha256:e5f80d12501fc4386a5901d61b542742fd7ae0e01659c912497a9b4ad4473d05","Mouse-Browser-6.0.159-Linux-x64.deb":"sha256:31a7663d0396b467fa498cc30404da74a12ba40ecbff45e528bf176fbc86f8d9","Mouse-Browser-6.0.159-Windows-x64.exe":"sha256:c312d60de59d598400b6f98f4bd0fb62c4e97f473a8107e1a25464bd6ef9cbfc"}.items():
+              try:
+                  with (urllib.request.urlopen('https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-linux-v6.0.159-x64/Mouse-Browser-6.0.159-Linux-x64.deb',timeout=60) if name.endswith('.deb') else get('downloads/'+name)) as f:
+                      digest='sha256:'+hashlib.file_digest(f,'sha256').hexdigest()
+                  published=name.endswith('.deb') or '/downloads/'+name in catalog
+                  print(name,'catalog',published,'bytes',digest==d)
+                  if digest!=d or not published: failures.append(name)
+              except Exception as e:
+                  print(name,type(e).__name__,getattr(e,'code',None));failures.append(name)
+          assert not failures, failures
+          PY
