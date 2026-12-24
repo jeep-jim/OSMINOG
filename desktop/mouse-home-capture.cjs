@@ -256,7 +256,9 @@ async function captureRoom(options,nativeImage=require('electron').nativeImage){
   const boundedPreview=options.preview===true?preview(image,png,width,height,current):undefined;
   if(performance.now()>=expires)denied('readback-timeout');
   if(!current())denied('presentation-changed');
-  return {png,width,height,ids:pins.map(p=>p.id),eligible,sourceEligible,...(boundedPreview?{preview:boundedPreview}:{})};
+  const pct=n=>Math.round(n*1000)/10;
+  const boxes=pins.map(({id,geometry:{clip:c}})=>({id,rect:[pct((c.x-out.x)*out.sx/out.width),pct((c.y-out.y)*out.sy/out.height),pct(c.width*out.sx/out.width),pct(c.height*out.sy/out.height)]}));
+  return {png,width,height,boxes,ids:pins.map(p=>p.id),eligible,sourceEligible,...(boundedPreview?{preview:boundedPreview}:{})};
  }finally{
   stopped=true;clearTimeout(timer);signal?.removeEventListener('abort',abort);pending.delete(browser);
   if(browser.mouseRoomPresentationObserver===witness.observe){

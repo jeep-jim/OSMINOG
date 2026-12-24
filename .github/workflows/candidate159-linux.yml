@@ -1,7 +1,7 @@
-name: Mouse 6.0.165 linux package checks
+name: Mouse 6.0.166 linux package checks
 on:
   push:
-    branches: [mouse/outside165-linux]
+    branches: [mouse/vision166-linux]
 permissions:
   contents: read
 jobs:
@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
-      - run: node --test outside165.test.cjs
+      - run: node --test outside165.test.cjs vision166.test.cjs mouse-home-capture.test.cjs mouse-home-mcp.test.cjs
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
       - uses: actions/setup-python@v5
@@ -60,7 +60,7 @@ jobs:
           curl -fsSL --retry 3 https://raw.githubusercontent.com/cloudflare/cloudflared/2026.12.2/LICENSE -o "$RUNNER_TEMP/mouse-web/LICENSE"
           node --test --test-name-pattern='Claude Web|persistent room|public probe' mouse-local-native*.test.cjs
           npx --no-install electron-builder --config mouse6117-desktop.cjs --linux AppImage deb --x64 --publish never
-          sha256sum dist-mouse-linux/Mouse-Browser-6.0.165-*
+          sha256sum dist-mouse-linux/Mouse-Browser-6.0.166-*
       - name: Inspect pages and stop in-flight navigation
         run: xvfb-run -a ./node_modules/.bin/electron mouse-devtools-native.cjs
       - run: python -m pip install playwright==1.56.0
@@ -72,10 +72,10 @@ jobs:
         run: node --test mouse-gesture.test.cjs mouse-html-fullscreen.test.cjs
       - uses: actions/upload-artifact@v4
         with:
-          name: mouse165-linux-x64
+          name: mouse166-linux-x64
           if-no-files-found: error
           path: |
-            desktop/dist-mouse-linux/Mouse-Browser-6.0.165-Linux-x64.AppImage
-            desktop/dist-mouse-linux/Mouse-Browser-6.0.165-Linux-x64.deb
+            desktop/dist-mouse-linux/Mouse-Browser-6.0.166-Linux-x64.AppImage
+            desktop/dist-mouse-linux/Mouse-Browser-6.0.166-Linux-x64.deb
 
 # Run the package and companion checks on the same toolbar revision.

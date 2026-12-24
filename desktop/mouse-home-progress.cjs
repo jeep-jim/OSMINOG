@@ -1,6 +1,7 @@
 'use strict';
 // Local event labels only. No page text, prompts, URLs, credentials or replies.
 const names={
+ visual_context:['Визуальный кадр','Visual context'],
  access:['Доступ к Дому','Home access'],stop:['Доступ отключён','Access disconnected'],
  task:['Поручение в 13-м окне','Task in window 13'],reply:['Ответ ИИ получен','AI reply received'],
  dialogue:['Диалог','Conversation'],peer:['Собеседник выбран','Conversation selected'],
