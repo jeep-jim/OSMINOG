@@ -17,7 +17,7 @@ globalThis.createMouseAIPanel=({N,presets,selected,open,safe,model,layout,homeCh
    chat.type='button';chat.className='access-chat';chat.onclick=()=>safe(()=>open(site.url));
    logo.src='providers/'+key+'.png';logo.alt='';label.textContent=name;
    const hint=document.createElement('small');
-   hint.textContent=key==='claude'?(en?'Access requires Claude Desktop':'Для доступа нужен Claude Desktop'):(en?'Your personal connector':'Личный коннектор Mouse');
+   hint.textContent=key==='claude'?(en?'Web connector · 15 min':'Веб-коннектор · 15 минут'):(en?'Your personal connector':'Личный коннектор Mouse');
    label.append(hint);chat.append(logo,label);
    button.type='button';button.textContent=en?'Setup':'Настроить';
    button.setAttribute('aria-label',button.textContent+' '+name);
