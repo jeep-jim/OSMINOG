@@ -1,0 +1,17 @@
+name: Two independent Mouse sessions 159
+on:
+  push:
+    branches: [mouse/dual159-1-1]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm install --prefix "$RUNNER_TEMP/sdk" --ignore-scripts --no-audit --no-fund @modelcontextprotocol/sdk@1.32.3
+      - run: NODE_PATH="$RUNNER_TEMP/sdk/node_modules" node --test desktop/dual159.cjs
