@@ -1,0 +1,26 @@
+name: Validate public MCP for Mouse 158 with no user data
+on:
+  push:
+    branches: [mouse/site-probe158]
+permissions:
+  contents: read
+jobs:
+  transport:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://mouse.black/downloads/Mouse-Browser-6.0.158-mac-arm64.dmg -o "$RUNNER_TEMP/Mouse.dmg"
+          echo "aa94ad3b936b65653192b81e8c6b1e80c72347849c51bf96943f6f2252f3f4ee  $RUNNER_TEMP/Mouse.dmg" | shasum -a 256 -c -
+          mount="$RUNNER_TEMP/verify"
+          mkdir "$mount"
+          hdiutil attach "$RUNNER_TEMP/Mouse.dmg" -readonly -nobrowse -mountpoint "$mount"
+          trap 'hdiutil detach "$mount"' EXIT
+          codesign --verify --strict --deep "$mount/Mouse Browser.app"
+          ln -s "$mount/Mouse Browser.app/Contents/Resources/mouse-web" "$RUNNER_TEMP/mouse-web"
+          node tools/test-tunnel158.cjs
