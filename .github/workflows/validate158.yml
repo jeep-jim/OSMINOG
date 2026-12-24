@@ -1,0 +1,21 @@
+name: Verify Claude web bridge dependency
+on:
+  push:
+    branches: [mouse/assets158]
+permissions:
+  contents: read
+jobs:
+  assets:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: |
+          set -euo pipefail
+          curl -fsSL https://api.github.com/repos/cloudflare/cloudflared/releases/tags/2026.12.2 -o rel.json
+          jq -r '.assets[]|select(.name=="cloudflared-darwin-arm64.tgz" or .name=="cloudflared-linux-amd64")|[.name,.size,.digest,.browser_download_url]|@tsv' rel.json
+          jq -r .body rel.json |grep -E "darwin-arm64|linux-amd64:"
+          curl -fsSL https://github.com/cloudflare/cloudflared/releases/download/2026.12.2/cloudflared-darwin-arm64.tgz -o cf.tgz
+          wc -c cf.tgz
+          sha256sum cf.tgz
+          file cf.tgz
