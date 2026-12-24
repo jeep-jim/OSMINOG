@@ -1,7 +1,7 @@
 name: Mouse Office compatibility
 on:
   push:
-    branches: [mouse/room-tools-160-mac]
+    branches: [mouse/pull-check164-mac]
 permissions:
   contents: read
 jobs:
@@ -13,7 +13,7 @@ jobs:
         working-directory: desktop
     steps:
       - uses: actions/checkout@v4
-        with: {persist-credentials: false}
+        with: {persist-credentials: false, ref: ab12ea0bede23163b743982619f564417f28b5f9}
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
       - uses: actions/setup-python@v5
