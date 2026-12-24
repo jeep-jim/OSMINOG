@@ -1,7 +1,7 @@
 name: Document regressions
 on:
   push:
-    branches: [mouse/access-161-windows]
+    branches: [mouse/access-162-windows]
 permissions:
   contents: read
 jobs:
