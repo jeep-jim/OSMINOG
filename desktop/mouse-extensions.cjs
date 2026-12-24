@@ -37,7 +37,7 @@ function inspectManifest(text) {
     throw Error('Не поддерживаются широкие разрешения или доступ к произвольным сайтам');
   return {name:m.name,version:m.version, permissions, sites:[...new Set([...hosts,...scripts.flatMap(s=>s.matches)])],
     popupRel: popupRel(m.action?.default_popup),
-    iconRel:['32','48','16','128'].map(size=>m.icons?.[size]).find(x=>typeof x==='string'&&x.length<180&&
+    iconRel:['32','48','16','128','64','96','24'].flatMap(size=>[m.icons?.[size],m.action?.default_icon?.[size]]).concat(m.action?.default_icon).find(x=>typeof x==='string'&&x.length<180&&
       /^[a-z\d_.-]+(?:\/[a-z\d_.-]+)*\.png$/i.test(x)&&!x.split('/').some(part=>part==='.'||part==='..'))};
 }
 

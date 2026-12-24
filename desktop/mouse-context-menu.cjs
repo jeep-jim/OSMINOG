@@ -242,7 +242,7 @@ async function install({win,browser,store,library,ipcMain,trusted,notify=()=>{},
   const response=await fetch('https://api.met.no/weatherapi/locationforecast/2.0/compact?'+key,{redirect:'error',signal:AbortSignal.timeout(10000),headers:{'User-Agent':'MouseDesktop/1.0 https://mouse.black/'}});
   if(!response.ok)throw Error('Weather unavailable');
   const series=(await response.json()).properties.timeseries;
-  const data=series.filter(r=>Date.parse(r.time)>=now-3600000).slice(0,7).map(r=>({time:r.time,temp:r.data.instant.details.air_temperature,wind:r.data.instant.details.wind_speed}));
+  const data=series.filter(r=>Date.parse(r.time)>=now-3600000).slice(0,7).map(r=>({time:r.time,temp:r.data.instant.details.air_temperature,wind:r.data.instant.details.wind_speed,symbol:String(r.data.next_1_hours?.summary?.symbol_code||r.data.next_6_hours?.summary?.symbol_code||"").slice(0,64)}));
   if(!data.length||!data.every(r=>Number.isFinite(r.temp)&&Number.isFinite(r.wind)))throw Error('Invalid forecast');
   if(forecasts.size>64)forecasts.clear();
   forecasts.set(key,{data,until:Math.max(now+10800000,Date.parse(response.headers.get('expires'))||0)});

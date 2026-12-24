@@ -37,7 +37,24 @@
   const literal=(node,key,value)=>{if(root.MouseLocale?.literalAttribute)root.MouseLocale.literalAttribute(node,key,value);else{node.setAttribute('data-mouse-literal-'+key,'');node.setAttribute(key,value);}};
   const current=record=>!disposed&&m.ready!==false&&records.get(record.id)===record&&context===scope(m.state)&&windows(m.state).some(item=>item.id===record.id&&item.desk===record.desk&&item.url===record.url&&item.favicon===record.favicon);
   const safeIcon=value=>typeof value==='string'&&value.length<=200000&&/^data:image\/(?:png|webp|gif|jpeg|x-icon|vnd.microsoft.icon|svg\+xml);base64,[a-zA-Z0-9+/]+=*$/.test(value);
+  function tabLogo(record){
+   const tabs=doc.querySelectorAll?.('#tabstrip .tab-item[data-tab]')||[];
+   for(const tab of tabs){
+    if(tab.dataset.tab!==record.id)continue;
+    const src=tab.querySelector('.favicon')?.src;
+    if(safeIcon(src))return src;
+   }
+   return safeIcon(record.favicon)?record.favicon:'';
+  }
   function badgeFor(site){
+   const logos={
+    'web.telegram.org':'<circle cx="20" cy="20" r="20" fill="#29a8e9"/><path fill="white" d="M7 19 31 9Q33 8 32 12L28 30Q27 32 25 31L16 24 27 14 13 22 7 20Z"/>',
+    'web.whatsapp.com':'<circle cx="20" cy="20" r="20" fill="#24c662"/><path stroke="white" stroke-width="2" fill="none" d="M10 27A12 12 0 1 1 15 31L8 33Z"/><path fill="white" d="M13 14Q16 11 17 14L19 18 17 20Q19 24 23 25L25 22 29 24Q29 30 22 28 14 25 12 17Z"/>',
+    'vk.com':'<rect width="40" height="40" rx="10" fill="#07f"/><path fill="white" d="M5 11H10Q11 23 17 24V11H22V19Q27 18 29 11H35Q34 17 28 21 33 24 36 30H30Q27 24 22 24V30Q7 30 5 11"/>'
+   };
+   const logo=logos[site.replace(/^www\./,'')];
+   if(logo)return 'data:image/svg+xml;base64,'+btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">'+logo+'</svg>');
+
    const host=site.replace(/^www\./,'').toLowerCase(),name=host.split('.')[0];
    const letter=(name.match(/[a-z0-9]/i)?.[0]||'?').toUpperCase();
    const hue=Array.from(host).reduce((n,c)=>(n*31+c.charCodeAt(0))%360,0);
@@ -58,7 +75,7 @@
     active++;record.iconState='loading';
     // Reuse the native favicon cache and its bounded icon-only fetch. This
     // never captures, loads, focuses or resizes a hidden page.
-    Promise.resolve().then(()=>safeIcon(record.favicon)?record.favicon:N.favicon(record.id)).then(src=>{
+    Promise.resolve().then(()=>tabLogo(record)||N.favicon(record.id)).then(src=>{
      if(ticket!==epoch||request!==record.request||!current(record))return;
      record.iconState='done';if(safeIcon(src)){record.image.src=src;record.image.dataset.loaded='true';}else retry(record,ticket,request);
     }).catch(()=>{if(ticket===epoch&&request===record.request&&current(record)){record.iconState='done';retry(record,ticket,request);}}).finally(()=>{active--;drain();});
@@ -131,7 +148,7 @@
     if(!record){
      const control=make('button','notification-tray-window'),icon=make('span','notification-tray-icon'),image=make('img','notification-tray-favicon'),badge=make('span','notification-tray-count');
      control.type='button';control.dataset.tab=item.id;icon.setAttribute('aria-hidden','true');badge.setAttribute('aria-hidden','true');image.alt='';image.draggable=false;image.src=badgeFor(item.site);icon.append(image);control.append(icon,badge);
-     record={id:item.id,button:control,image,badge,request:0,iconState:'idle',visible:!observer&&index<4,busy:false};records.set(item.id,record);
+     record={id:item.id,button:control,image,badge,request:0,iconState:'idle',visible:index<4,busy:false};records.set(item.id,record);
      control.onclick=()=>open(record);control.onfocus=()=>{record.visible=true;requestIcon(record);};
      image.onerror=()=>{if(records.get(item.id)===record&&image.dataset.loaded){delete image.dataset.loaded;image.src=badgeFor(new URL(record.url).hostname);retry(record,epoch,record.request);}};
      tray.append(control);observer?.observe(control);
@@ -145,6 +162,7 @@
     const label=(english?'Open window: ':'Открыть окно: ')+item.title+'\n'+room+' · '+item.site+'\n'+(english?'Number from the site title: ':'Число из заголовка сайта: ')+item.count;
     literal(record.button,'title',label);literal(record.button,'aria-label',label);
     if(tray.children[index]!==record.button)tray.insertBefore(record.button,tray.children[index]||null);
+    const cached=tabLogo(record);if(cached&&record.image.src!==cached){record.image.src=cached;record.image.dataset.loaded="true";}
     requestIcon(record);
    }
    syncHost();
