@@ -184,7 +184,17 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,di
  const navigation=(_event,_url,_inPlace,isMainFrame)=>{if(isMainFrame!==false)reset();},blur=()=>{gridReturn=null;clearPending();intent.reset();feedback?.reset();};
  // Locking ends the input stream, but does not replace the renderer's view.
  const lock=()=>reset(true);
- const dispose=()=>{if(disposed)return;disposed=true;reset();win.removeListener('closed',dispose);win.removeListener('blur',blur);shellContents.removeListener('did-start-navigation',navigation);shellContents.removeListener('render-process-gone',reset);ipcMain.removeListener(PAGE_CHANNEL,pageWheel);powerMonitor?.removeListener('lock-screen',lock);powerMonitor?.removeListener('unlock-screen',lock);};
+ const dispose=()=>{if(disposed)return;disposed=true;if(process.platform==='darwin')ipcMain.removeHandler?.('mouse:pull-phase');reset();win.removeListener('closed',dispose);win.removeListener('blur',blur);shellContents.removeListener('did-start-navigation',navigation);shellContents.removeListener('render-process-gone',reset);ipcMain.removeListener(PAGE_CHANNEL,pageWheel);powerMonitor?.removeListener('lock-screen',lock);powerMonitor?.removeListener('unlock-screen',lock);};
+ if(process.platform==='darwin')ipcMain.handle('mouse:pull-phase',event=>{
+  const wc=event.sender,c=context();
+  if(!c||c.busy||!wc||wc.isDestroyed()||event.senderFrame!==wc.mainFrame||!/^https?:/i.test(wc.getURL()))return null;
+  const page=Array.from(c.browser?.tabs.values()||[]).find(t=>t.view?.webContents===wc);
+  if(!page?.visible||page.internal||page.view.getVisible?.()===false||page.clipView?.getVisible?.()===false||c.members[page.id]!==c.active)return null;
+  const phase=readNativePhase();
+  if(!phase?.attached||!phase.gesture||phase.phase==='cancelled')return null;
+  return {id:phase.gesture,held:phase.held&&phase.momentum==='none',fresh:now()-phase.startedAt<180,
+   released:phase.releasedAt>0&&now()-phase.releasedAt<250&&(phase.phase==='ended'||phase.momentum!=='none')};
+ });
  ipcMain.handle(CHANNEL,command);
  ipcMain.on(PAGE_CHANNEL,pageWheel);win.once('closed',dispose);win.on('blur',blur);
  shellContents.on('did-start-navigation',navigation);shellContents.on('render-process-gone',reset);

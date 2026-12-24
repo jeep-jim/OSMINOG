@@ -8,6 +8,7 @@ static id mouseScrollMonitor=nil;
 static NSEventPhase mouseScrollPhase=NSEventPhaseNone,mouseScrollMomentum=NSEventPhaseNone;
 static bool mouseScrollHeld=false;
 static uint64_t mouseScrollSerial=0,mouseScrollGesture=0;
+static double mousePullStart=0;
 static double mouseScrollAt=0,mouseScrollTimestamp=0,mouseScrollReleasedAt=0;
 static __weak NSView* mouseScrollOwner=nil;
 static __weak NSView* mouseScrollLastHit=nil;
@@ -43,7 +44,7 @@ static void observeMouseScroll(){
   // Even a repeated Began with the same native gesture counter invalidates
   // the old lease. A delayed main-process arm must match this exact epoch.
   if(phase&(NSEventPhaseBegan|NSEventPhaseMayBegin)){clearPassiveScroll();mouseScrollOwner=mouseScrollLastHit;mouseScrollOwnerSerial=mouseScrollSerial+1;}
-  if((phase&(NSEventPhaseBegan|NSEventPhaseMayBegin))&&!mouseScrollHeld){mouseScrollGesture++;mouseScrollReleasedAt=0;}
+  if((phase&(NSEventPhaseBegan|NSEventPhaseMayBegin))&&!mouseScrollHeld){mouseScrollGesture++;mouseScrollReleasedAt=0;mousePullStart=NSDate.date.timeIntervalSince1970*1000;}
   if(phase&(NSEventPhaseBegan|NSEventPhaseMayBegin|NSEventPhaseChanged|NSEventPhaseStationary))mouseScrollHeld=true;
   if(phase&(NSEventPhaseEnded|NSEventPhaseCancelled)||phase==NSEventPhaseNone)mouseScrollHeld=false;
   mouseScrollPhase=phase;mouseScrollMomentum=momentum;mouseScrollAt=NSDate.date.timeIntervalSince1970*1000;
@@ -63,7 +64,7 @@ static napi_value wheelState(napi_env e,napi_callback_info){
  boolean(e,result,"attached",attached);boolean(e,result,"held",attached&&mouseScrollHeld);number(e,result,"serial",mouseScrollSerial);number(e,result,"gesture",mouseScrollGesture);number(e,result,"at",mouseScrollAt);number(e,result,"timestamp",mouseScrollTimestamp);number(e,result,"releasedAt",mouseScrollReleasedAt);number(e,result,"windowNumber",mouseWindow?mouseWindow.windowNumber:0);
  napi_create_string_utf8(e,scrollPhaseName(mouseScrollPhase),NAPI_AUTO_LENGTH,&value);napi_set_named_property(e,result,"phase",value);
  napi_create_string_utf8(e,scrollPhaseName(mouseScrollMomentum),NAPI_AUTO_LENGTH,&value);napi_set_named_property(e,result,"momentum",value);
- number(e,result,"ownerSerial",mouseScrollOwnerSerial);
+ number(e,result,"startedAt",mousePullStart);number(e,result,"ownerSerial",mouseScrollOwnerSerial);
  // Last-event facts are immutable between wheel observations; changing the
  // main-process lease never rewrites the previous input's native receipt.
  napi_value route;napi_create_object(e,&route);const auto& observed=mouseScrollRouteObservation;
