@@ -51,7 +51,7 @@ function encodedReply(job,reply){
   if(!reply||typeof reply.text!=='string'||reply.text.length>replyLimits.text||typeof reply.failed!=='boolean'||!eligible(reply))reply=unavailable();
   let preview;
   if(Object.hasOwn(reply,'preview')){
-    preview=reply.failed===false&&job.name==='act_on_window'&&job.args?.action==='click'&&
+    preview=reply.failed===false&&(job.name==='visual_context'||job.name==='act_on_window'&&job.args?.action==='click')&&
       typeof reply.eligible==='function'?safePreview(reply.preview):null;
     if(!preview)reply=unavailable();
   }
@@ -130,7 +130,7 @@ async function listen(session,signal,access,origin,personal){
     if(typeof job.id!=='string'||!/^[a-f0-9-]{36}$/.test(job.id)||typeof job.pub!=='string'||job.pub.length!==88)throw Error('server');
     if(!access.usable()||signal.aborted)return;
     let answer;
-    if(job.name==='act_on_window'){
+    if(job.name==='act_on_window'||job.name==='visual_context'){
       const now=Date.now();
       for(const [id,expires] of actions)if(expires<=now)actions.delete(id);
       if(!Number.isSafeInteger(job.expires)||job.expires<=now+3000||job.expires>now+60000||actions.has(job.id)){

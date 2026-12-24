@@ -58,7 +58,7 @@ test('Claude Web MCP: connection is scoped to confirmed session, native room and
  assert.equal((await post('initialize',{},null,{},'/mcp')).status,404);
  const a=(await post('initialize')).id,b=(await post('initialize')).id;
  const call=async(name,args={},sid=a)=>(await post('tools/call',{name,arguments:args},sid)).result;
- assert.equal((await post('tools/list',{},a)).result.tools.length,6);
+ assert.equal((await post('tools/list',{},a)).result.tools.length,7);
  assert.ok((await call('list_windows')).isError);
  const code=(await call('connect_mouse')).content[0].text.match(/\b\d{6}\b/)[0];
  assert.ok((await call('list_windows')).isError);

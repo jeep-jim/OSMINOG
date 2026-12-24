@@ -1,7 +1,7 @@
-name: Mouse Office 6.0.165 windows package checks
+name: Mouse Office 6.0.166 windows package checks
 on:
   push:
-    branches: [mouse/outside165-windows]
+    branches: [mouse/vision166-windows]
 permissions:
   contents: read
 jobs:
@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
       - run: git grep -l -F "6.0.117" -- "*.cjs" "mouse/*.js" || true
-      - run: node --test outside165.test.cjs
+      - run: node --test outside165.test.cjs vision166.test.cjs mouse-home-capture.test.cjs mouse-home-mcp.test.cjs
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
       - uses: actions/setup-python@v5
@@ -84,7 +84,7 @@ jobs:
           curl -fsSL --retry 3 https://raw.githubusercontent.com/cloudflare/cloudflared/2026.12.2/LICENSE -o "$RUNNER_TEMP/mouse-web/LICENSE"
           node --test --test-name-pattern='Claude Web|persistent room|public probe' mouse-local-native*.test.cjs
           npx --no-install electron-builder --config mouse6117-desktop.cjs --win nsis --x64 --publish never
-          sha256sum dist-mouse-windows/Mouse-Browser-6.0.165-*
+          sha256sum dist-mouse-windows/Mouse-Browser-6.0.166-*
       - run: python -m pip install playwright==1.56.0
       - run: python -m playwright install chromium --only-shell
       - run: python ../pdf109-ui.py
@@ -122,9 +122,9 @@ jobs:
         run: node --test mouse-gesture.test.cjs mouse-html-fullscreen.test.cjs
       - uses: actions/upload-artifact@v4
         with:
-          name: mouse165-windows-x64
+          name: mouse166-windows-x64
           if-no-files-found: error
           path: |
-            desktop/dist-mouse-windows/Mouse-Browser-6.0.165-Windows-x64.exe
+            desktop/dist-mouse-windows/Mouse-Browser-6.0.166-Windows-x64.exe
 
 # Run the package and companion checks on the same toolbar revision.
