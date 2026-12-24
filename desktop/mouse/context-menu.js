@@ -21,7 +21,7 @@
  }
  function target(model,L,value){
   if(!value||typeof value!=='object'||typeof value.desk!=='string'||value.desk!==model.desktopId||!model.ready||model.switching)return null;
-  if(!['split-x','split-y','layout','pin','unpin','open-adjacent'].includes(value.action))return null;
+  if(!['split-x','split-y','layout','pin','unpin','open-adjacent','move-outside','return-room'].includes(value.action))return null;
   if(value.preserveOrder!==undefined&&(value.action!=='layout'||value.preserveOrder!==true))return null;
   if(value.action==='layout'&&(!COUNTS.has(value.count)||value.axis!==undefined&&!['x','y'].includes(value.axis)))return null;
   const id=typeof value.id==='string'?value.id:'',leaves=L.leaves(model.tree),tab=id?model.state.tabs.find(item=>item.id===id):null;
@@ -30,12 +30,14 @@
   if(!id&&!pane||value.pane!==undefined&&typeof value.pane!=='string'||value.pane&&value.pane!==pane)return null;
   if(!id&&pane&&model.slots[pane]&&!value.preserveOrder)return null;
   if(['pin','unpin'].includes(value.action)&&!pane)return null;
+  if(value.action==='move-outside'&&(!id||!pane||value.pane!==pane||Object.hasOwn(L.pins(model),pane)))return null;
+  if(value.action==='return-room'&&(!id||pane))return null;
   if(value.action==='open-adjacent'){
    const url=safeLink(value.url);return url&&tab&&!tab.internal?{id,pane,action:value.action,desk:model.desktopId,url}:null;
   }
   return{id,pane,action:value.action,count:value.count,axis:value.axis,preserveOrder:value.preserveOrder===true,desk:model.desktopId};
  }
- function createMouseContextMenu({N,model:m,L,openAdjacent,show,returnToGrid,showClassic,togglePaneFullscreen,activate,setActive,changeLayout,split,pinPane,restoreFocused,status,flush=async()=>{},document:doc=root.document}){
+ function createMouseContextMenu({N,model:m,L,openAdjacent,show,returnToGrid,showClassic,togglePaneFullscreen,activate,setActive,changeLayout,split,pinPane,moveOutside,placeRoomTab,restoreFocused,status,flush=async()=>{},document:doc=root.document}){
   let disposed=false,picking=false,cancelPick=null;
   const run=work=>Promise.resolve().then(work).catch(error=>{if(!disposed)status(error.message);});
   async function pick(current,aim=false){
@@ -137,6 +139,12 @@
    await restoreFocused();
    if(disposed||m.switching||m.desktopId!==owned.desk)return false;
    const current=target(m,L,value);if(!current)return false;
+   if(current.action==='move-outside')return moveOutside(current.id,current.pane,current.desk);
+   if(current.action==='return-room'){
+    if(m.classicTabId)await returnToGrid();
+    if(disposed||!target(m,L,value))return false;
+    await placeRoomTab(current.id,current.desk);return true;
+   }
    if(owned.id){await activate({desk:owned.desk,id:owned.id});}
    else if(L.leaves(m.tree).includes(owned.pane))setActive(owned.pane);else return false;
    if(disposed||m.switching||m.desktopId!==owned.desk)return false;
