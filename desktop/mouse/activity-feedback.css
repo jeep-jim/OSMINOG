@@ -22,3 +22,6 @@
 @keyframes mouse-capture-shutter{0%{transform:translateY(var(--shutter-away));opacity:0}36%{transform:translateY(0);opacity:1}100%{transform:translateY(var(--shutter-away));opacity:0}}
 @keyframes mouse-capture-confirm{0%{opacity:0;transform:scale(.96)}16%,76%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){#statusbar #downloads-button,.mouse-download-ring{transition:none}#downloads-button[data-indeterminate=true] .mouse-download-ring{animation:none;stroke-dasharray:12 8}.capture-shutter-blade{display:none}.capture-feedback-badge{animation:none!important;opacity:1;transform:none}}
+
+/* The tool tile clones just the SVG without its footer wrapper. */
+#tool-deck .tile svg:has(.mouse-download-arrow){fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
