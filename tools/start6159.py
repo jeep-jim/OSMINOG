@@ -375,6 +375,13 @@ with isolated_profile() as root:
                             page.wait_for_selector('#record-button[data-recording]',state='detached',timeout=5000)
                             if grid and not grid.is_closed(): verify_typing('after')
 
+                            for control,labels in [('record-button',('Запись','Record')),('downloads-button',('Загрузки','Downloads'))]:
+                                if not page.locator('#'+control).is_visible():
+                                    page.locator('#tools-toggle').click(timeout=5000)
+                                    tile=page.locator('#tool-deck section').filter(has_text=labels[0]).or_(page.locator('#tool-deck section').filter(has_text=labels[1]))
+                                    tile.locator('.pin').click(timeout=5000)
+                                    page.keyboard.press('Escape')
+                                    page.locator('#'+control).wait_for(state='visible',timeout=5000)
                             def options145():
                                 with page.context.expect_page(timeout=15000) as settings:
                                     page.locator('#record-button').click(timeout=5000)
