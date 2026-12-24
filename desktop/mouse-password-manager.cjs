@@ -8,8 +8,8 @@ const token=value=>typeof value==='string'&&/^[a-zA-Z0-9-]{1,100}$/.test(value);
 function cancelled(){const error=Error('Страница или доступ к паролям изменились. Повторите действие.');error.code='MOUSE_PASSWORD_CANCELLED';return error;}
 
 class PasswordManager{
- constructor({vault,win,browser,ipcMain,trusted,powerMonitor,clipboard,confirmLocalSave=null,bindAccount=null,isPrivate=()=>false,now=Date.now,setTimer=setTimeout,clearTimer=clearTimeout}){
-  Object.assign(this,{vault,win,browser,ipcMain,trusted,powerMonitor,clipboard,confirmLocalSave,bindAccount,isPrivate,now,setTimer,clearTimer});
+ constructor({vault,win,currentAccount=()=>null,browser,ipcMain,trusted,powerMonitor,clipboard,confirmLocalSave=null,bindAccount=null,isPrivate=()=>false,now=Date.now,setTimer=setTimeout,clearTimer=clearTimeout}){
+  Object.assign(this,{vault,win,currentAccount,browser,ipcMain,trusted,powerMonitor,clipboard,confirmLocalSave,bindAccount,isPrivate,now,setTimer,clearTimer});
   this.disposed=false;this.systemLocked=false;this.suspended=false;this.generation=0;this.pages=new Map();this.pending=new Map();this.usernames=new Map();this.fills=new Map();this.handlers=new Map();this.cachedState=null;this.lastRecovery='';this.clipboardHash='';this.clipboardTimer=null;this.clipboardQueue=Promise.resolve();
   for(const channel of CHANNELS){const handler=(event,payload)=>{try{this.receive(channel,event,payload);}catch{}};this.handlers.set(channel,handler);ipcMain.on(channel,handler);}
   if(!confirmLocalSave)ipcMain.handle('mouse:passwords',(event,action,args={})=>{trusted(event);return this.call(action,args);});
@@ -117,6 +117,40 @@ class PasswordManager{
    });this.guard(epoch);if(!result.filled)throw Error('Форма изменилась. Выберите поле входа заново.');return result;
   });
  }
+// Local domain catalogue only. No user names, row handles or credentials.
+ async siteIndex(epoch,write){
+  this.guard(epoch);
+  const state=this.vault.state(),id=state.accountId;
+  if(!state.accountBound||!id||id!==this.currentAccount?.())return [];
+  const {app,safeStorage}=require('electron'),fs=require('node:fs/promises'),path=require('node:path');
+  const valid=()=>{this.guard(epoch);if(id!==this.currentAccount?.()||id!==this.vault.state().accountId)throw cancelled();};
+  if(!safeStorage?.isEncryptionAvailable()||process.platform==='linux'&&(!safeStorage.getSelectedStorageBackend||['basic_text','unknown'].includes(safeStorage.getSelectedStorageBackend())))return [];
+  const file=path.join(app.getPath('userData'),'mouse-sites-'+createHash('sha256').update(String(id)).digest('hex')+'.enc');
+  if(write){
+   if(!state.unlocked||!state.recoveryAcknowledged)return [];
+   const groups=new Map();
+   for(let offset=0;offset<write.total;){
+    const batch=offset===0?write:await this.vault.list({offset});
+    valid();if(!batch.items.length||batch.total!==write.total||!this.vault.state().unlocked)return [];
+    for(const item of batch.items){
+     const host=new URL(item.origin).hostname;
+     groups.set(host,(groups.get(host)||0)+1);
+    }
+    offset+=batch.items.length;
+   }
+   const sites=Array.from(groups,([host,count])=>({host,count})).sort((a,b)=>a.host.localeCompare(b.host));
+   const tmp=file+'.'+randomUUID()+'.tmp';
+   try{
+    valid();await fs.writeFile(tmp,safeStorage.encryptString(JSON.stringify({id,sites})),{flag:'wx',mode:0o600});
+    valid();await fs.rename(tmp,file);
+   }finally{await fs.unlink(tmp).catch(()=>{});}
+   return sites;
+  }
+  const stat=await fs.lstat(file);if(!stat.isFile()||stat.size>4000000)return [];
+  const bytes=await fs.readFile(file);valid();
+  const saved=JSON.parse(safeStorage.decryptString(bytes));
+  return saved.id===id&&Array.isArray(saved.sites)?saved.sites:[];
+ }
  async call(action,args={}){
   if(action==='state'&&!this.allowed())return{available:false,private:true,configured:false,unlocked:false};
   this.guard();if(typeof action!=='string'||!args||typeof args!=='object'||Array.isArray(args)||Buffer.byteLength(JSON.stringify(args))>40000)throw Error('Некорректный запрос к паролям.');
@@ -150,7 +184,11 @@ class PasswordManager{
    if(!validCredential(record))throw Error('Проверьте сайт, логин и пароль.');
    try{result=await this.vault.upsert(record);}finally{record.password='';}
   }
-  else if(action==='list')result=await this.vault.list(args);
+  else if(action==='site-index'){result=await this.siteIndex(epoch,null).catch(()=>[]);}
+  else if(action==='list'){
+   result=await this.vault.list(args);
+   if(!args.offset&&!args.query)await this.siteIndex(epoch,result).catch(()=>{});
+  }
   else if(action==='authorize'){
    if(args.purpose==='fill'){const context=this.context();if(!context.hasForm)throw Error('Сначала выберите поле входа на сайте.');args={...args,origin:context.origin};}
    result=await this.vault.authorize(args);
@@ -165,7 +203,7 @@ class PasswordManager{
   }
   else if(action==='dismiss'){this.forget(args.id);return{dismissed:true};}
   else throw Error('Неизвестное действие с паролями.');
-  this.guard(epoch);if(typeof result?.recoveryCode==='string')this.lastRecovery=result.recoveryCode;if(!['list','authorize','fill','reveal'].includes(action))void this.changed();return result;
+  this.guard(epoch);if(typeof result?.recoveryCode==='string')this.lastRecovery=result.recoveryCode;if(!['site-index','list','authorize','fill','reveal'].includes(action))void this.changed();return result;
  }
  clipboardWork(work){const task=this.clipboardQueue.then(work);this.clipboardQueue=task.catch(()=>{});return task;}
  async clearOwnedClipboard(){this.clearTimer(this.clipboardTimer);this.clipboardTimer=null;const digest=this.clipboardHash;if(!digest)return;try{if(createHash('sha256').update(await this.clipboard.readText()).digest('hex')===digest)await this.clipboard.clear();if(this.clipboardHash===digest)this.clipboardHash='';}catch{}}
