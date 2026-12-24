@@ -1,7 +1,7 @@
 name: Verify Claude web bridge with synthetic data
 on:
   push:
-    branches: [mouse/room-tools-160-mac]
+    branches: [mouse/verify-pdf166-mac]
 permissions:
   contents: read
 jobs:
@@ -10,7 +10,7 @@ jobs:
     timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
-        with: {persist-credentials: false}
+        with: {persist-credentials: false, ref: 355d2af09c5596cee9e9af36a13a2bc8a63ebc8b}
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
       - run: cd desktop && node --test mouse-local-*.test.cjs mouse-home-access.test.cjs mouse-home-reader.test.cjs mouse-home-mcp.test.cjs
@@ -27,6 +27,6 @@ jobs:
     timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
-        with: {persist-credentials: false}
+        with: {persist-credentials: false, ref: 355d2af09c5596cee9e9af36a13a2bc8a63ebc8b}
       - run: python -m pip install playwright==1.56.0
       - run: cd desktop && PLAYWRIGHT_EXECUTABLE="$(which google-chrome)" python integration158.py darwin
