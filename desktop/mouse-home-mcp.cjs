@@ -328,7 +328,7 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
         if(!row)return failure('Нет видимого разрешённого окна в активной комнате.');
         for(const r of only?[row]:visible)requested.add(r);
         notify(row);
-        const shot=await controls.vision(row,only);
+        const shot=await controls.vision(row,only,null,caller);
         const preview=safePreview(shot.preview);
         if(!permitted()||!preview||!shot.eligible())return failure();
         imageEligible=shot.eligible;
@@ -365,7 +365,7 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
             // A successful navigation changes the document. Only the receipt,
             // never the text of a new page, may be returned in this case.
             notify(pinned);
-            const receipt=await controls.perform(pinned,{action,target,value});
+            const receipt=await controls.perform(pinned,{action,target,value},caller);
             if(receipt&&typeof receipt==='object'){
               const preview=safePreview(receipt.preview);
               if(action!=='click'||typeof receipt.text!=='string'||receipt.text.length>26000||
