@@ -1,7 +1,7 @@
 name: Native clipboard
 on:
   push:
-    branches: [mouse/candidate159-linux]
+    branches: [mouse/room-tools-160-linux]
 permissions:
   contents: read
 jobs:
