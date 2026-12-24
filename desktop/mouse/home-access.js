@@ -68,7 +68,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
     <label id="home-access-minutes-choice"><span id="home-access-duration"></span><input id="home-access-minutes" type="number" min="1" max="60" step="1" value="5"></label>
     <label id="home-access-timed-choice"><input type="checkbox" id="home-access-timed" autocomplete="off"><span id="home-access-routine"></span></label>
    </div>
-   <p id="home-access-note"><span id="home-access-help"></span><strong id="home-access-command" hidden></strong></p>
+   <p id="home-access-note"><button type="button" id="home-access-explain" aria-controls="home-access-control-note home-access-disclosure" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="home-access-help"></span><strong id="home-access-command" hidden></strong></p>
    <div id="home-access-pair" hidden>
     <input type="text" id="home-access-code" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="6" placeholder="000000" aria-describedby="home-access-note home-access-disclosure">
     <button type="button" id="home-access-confirm" class="primary"></button>
@@ -95,6 +95,29 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  const $=id=>panel.querySelector('#home-access-'+id),switcher=$('switch'),toggle=$('toggle'),options=$('options'),
   picker=$('windows'),code=$('code'),confirm=$('confirm'),setup=$('setup'),radios=panel.querySelectorAll('input[type=radio]');
  const t=(ru,en)=>m.locale==='en'?en:ru;
+ const explain=$('explain');
+ if(explain){
+  const style=document.createElement('style');
+  style.textContent=`
+   #home-access #home-access-intro{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:4px 0 10px!important;width:auto!important}
+   #home-access #home-access-note{position:relative;padding-right:34px!important;min-height:26px}
+   #home-access #home-access-explain{position:absolute;right:0;top:0;display:grid;place-items:center;width:28px;height:26px;min-width:0;padding:0;cursor:pointer;background:none;border:0;color:inherit}
+   #home-access #home-access-explain:hover{background:color-mix(in srgb,currentColor 9%,transparent)}
+   #home-access #home-access-explain[aria-expanded=true] svg{transform:rotate(180deg)}
+   #home-access:not([data-explained]) :is(#home-access-control-note,#home-access-disclosure){display:none!important}
+   #home-access:not(:has(:is(#home-access-control-note,#home-access-disclosure):not([hidden]))) #home-access-explain{display:none!important}
+  `;
+  panel.append(style);
+  const describe=()=>{
+   const open=panel.hasAttribute('data-explained');
+   explain.setAttribute('aria-expanded',String(open));
+   explain.title=open?t('Свернуть пояснения','Hide details'):t('Показать пояснения о доступе','Show access details');
+   explain.setAttribute('aria-label',explain.title);
+  };
+  describe();
+  explain.onclick=e=>{e.preventDefault();e.stopPropagation();panel.toggleAttribute('data-explained');describe();layout();};
+ }
+
  const control=$('control');
  // These names describe target windows; only ChatGPT can control the Home.
  const peerNames=new Map([['chatgpt.com','ChatGPT'],['claude.ai','Claude'],['gemini.google.com','Gemini'],
