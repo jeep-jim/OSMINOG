@@ -91,4 +91,4 @@ with sync_playwright() as pw:
     return parseFloat(outer.outlineWidth)>0&&inner.outlineWidth==='0px'&&inner.backgroundColor==='rgba(0, 0, 0, 0)'&&inner.boxShadow==='none';
    }"""),(theme,i)
    p.evaluate('document.querySelector("#workspace").remove()')
- print('158 UI PASS' ,sys.argv[1]);b.close()
+ print('159 UI PASS' ,sys.argv[1]);b.close()

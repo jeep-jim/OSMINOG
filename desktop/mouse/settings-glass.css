@@ -752,5 +752,5 @@ html[data-theme=dark] #workspace #settings-dialog {
 /* The search wrapper already draws the focus ring. */
 #workspace #settings-dialog[data-glass=true] .settings-search:focus-within > input#settings-search:focus,
 #workspace #library-dialog[data-glass=true] .library-search:focus-within > input#library-query:focus {
-  outline: none !important;
+  outline: 0 none !important;
 }
