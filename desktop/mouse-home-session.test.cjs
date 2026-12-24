@@ -110,13 +110,21 @@ test('90 sidebar startPeer keeps read-only, rejection, document pins and existin
 });
 
 test('90 messenger source may be DeepSeek but recipient name appears only after binding and consent remains explicit',async t=>{
- const f=dialogueFixture(t,{mode:'session',targetURL:'https://web.telegram.org/k/#143',io:{
-  sleep:(_ms,_value,{signal})=>new Promise(resolve=>signal.addEventListener('abort',resolve,{once:true})),
-  telegramWatch:async(_peer,op)=>op==='bind'?{name:'Verified\nPerson'}:op==='poll'?{items:[]}:true
- }});
- assert.equal(f.talk.startTelegram(f.row(),''),true);
- assert.equal(f.talk.status().peerName,'');await flush();
- assert.equal(f.dialogs.length,1);assert.match(f.dialogs[0].detail,/DeepSeek/);
+ const f=dialogueFixture(t,{mode:'timed',targetURL:'https://web.telegram.org/k/#143'});
+ f.peer.wc.executeJavaScriptInIsolatedWorld=async(world,[{code}])=>{
+  assert.equal(world,1494);
+  if(code.includes('"kind":"inspect"'))return {identity:'fixture',name:'Verified\nPerson'};
+  if(code.includes('"kind":"init"'))return new Promise(()=>{});
+  return true;
+ };
+ const pair=await f.talk.messengerOffer(f.row(),f.peer.wc);
+ assert(pair);assert.equal(f.talk.status(),null);
+ const topic='Короткий разговор';
+ assert.equal(f.talk.start(pair,topic),false);
+ assert(await f.talk.confirm(pair,topic,f.abort.signal));
+ assert.equal(f.dialogs.length,1);assert.match(f.dialogs[0].detail,/deepseek/i);
+ assert.match(f.dialogs[0].detail,/Verified Person/);
+ assert(f.talk.start(pair,topic));await flush();
  assert.equal(f.talk.status().peerName,'Verified Person');
  assert.equal(f.talk.status().sourceName,'DeepSeek');assert.equal(f.turns.length,0);
  f.talk.stopConversation();assert.equal(f.talk.status(),null);

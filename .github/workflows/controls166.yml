@@ -1,0 +1,27 @@
+name: Home permission and shell regression matrix
+on:
+  push:
+    branches: [mouse/shell-tests166]
+permissions:
+  contents: read
+jobs:
+  shell:
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        source: [59dc0b00fd4a257c67fe4e5d318cb46c38b7cbec, 1cd95170c23974f701c3e70a7219000d6ac1eeac, 3c96bbbe2d1392173a60e4d6690f8f7db1f09200]
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: tested
+          ref: ${{ matrix.source }}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: |
+          cp desktop/mouse-home-{session,extras}.test.cjs tested/desktop/
+          cd tested/desktop
+          node --test mouse-home-{session,shell,access,extras}.test.cjs
