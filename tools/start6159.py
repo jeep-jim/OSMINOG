@@ -69,8 +69,8 @@ with isolated_profile() as root:
                             page.locator('#flash-button svg[data-mingcute=flash]').first.wait_for(state='attached',timeout=15000)
                             page.wait_for_function("""()=>{
                               const $=id=>document.getElementById(id);
-                              const order=['emoji-button','notebook-button','flash-button','screenshot-button','record-button','history-button','downloads-button','ai-toggle','version-button','mini-clock','mini-weather','input-language-button','global-zoom-button','temperature-button','theme-button','settings-button'];
-                              return order.every((id,i)=>$(id)&&(!i||($(order[i-1]).compareDocumentPosition($(id))&4))) &&
+                              const order=['emoji-button','notebook-button','flash-button','screenshot-button','record-button','history-button','downloads-button','ai-toggle','mini-clock','mini-weather','input-language-button','global-zoom-button','temperature-button','theme-button','settings-button'];
+                              return document.querySelector('#footer-left .brand').nextElementSibling===$('version-button') && order.every((id,i)=>$(id)&&(!i||($(order[i-1]).compareDocumentPosition($(id))&4))) &&
                                $('settings-button').querySelector('.profile-avatar') && $('split-target') &&
                                getComputedStyle($('layout-control-title')).display==='none' &&
                                / - [0-9]+$/.test($('layout-current-label').textContent);
