@@ -1,7 +1,7 @@
 name: Verify Claude web bridge with synthetic data
 on:
   push:
-    branches: [mouse/connector159-checks]
+    branches: [mouse/connector159-mac26]
 permissions:
   contents: read
 jobs:
