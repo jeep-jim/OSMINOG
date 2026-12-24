@@ -1,0 +1,32 @@
+name: MCP audio protocol compatibility only
+on:
+  push:
+    branches: [mouse/audio166-probe]
+permissions:
+  contents: read
+jobs:
+  compatibility:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm install --ignore-scripts --no-audit --no-fund @modelcontextprotocol/sdk@1.32.3
+      - run: |
+          node --input-type=module <<'JS'
+          import {Client} from '@modelcontextprotocol/sdk/client/index.js';
+          import {Server} from '@modelcontextprotocol/sdk/server/index.js';
+          import {InMemoryTransport} from '@modelcontextprotocol/sdk/inMemory.js';
+          import {CallToolRequestSchema} from '@modelcontextprotocol/sdk/types.js';
+          import assert from 'node:assert/strict';
+          const pair=InMemoryTransport.createLinkedPair();
+          const server=new Server({name:'fixture',version:'1'},{capabilities:{tools:{}}});
+          const client=new Client({name:'SDK-only',version:'1'});
+          // Empty WAV header only. No samples, microphone, files or provider calls.
+          const block={type:'audio',mimeType:'audio/wav',data:'UklGRiQAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQAAAAA='};
+          server.setRequestHandler(CallToolRequestSchema,()=>({content:[block]}));
+          await Promise.all([server.connect(pair[0]),client.connect(pair[1])]);
+          const r=await client.callTool({name:'probe',arguments:{}});
+          assert.deepEqual(r.content,[block]);
+          console.log('AudioContent SDK round trip only. No inference tested.');
+          await client.close();await server.close();
+          JS
