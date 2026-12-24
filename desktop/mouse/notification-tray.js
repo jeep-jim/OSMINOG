@@ -36,7 +36,21 @@
   const scope=state=>JSON.stringify([state?.snapshot?.epoch||'',!!m.privateMode]);
   const literal=(node,key,value)=>{if(root.MouseLocale?.literalAttribute)root.MouseLocale.literalAttribute(node,key,value);else{node.setAttribute('data-mouse-literal-'+key,'');node.setAttribute(key,value);}};
   const current=record=>!disposed&&m.ready!==false&&records.get(record.id)===record&&context===scope(m.state)&&windows(m.state).some(item=>item.id===record.id&&item.desk===record.desk&&item.url===record.url&&item.favicon===record.favicon);
-  const safeIcon=value=>typeof value==='string'&&value.length<=200000&&/^data:image\/(?:png|jpeg|x-icon|vnd.microsoft.icon|svg\+xml);base64,[a-zA-Z0-9+/]+=*$/.test(value);
+  const safeIcon=value=>typeof value==='string'&&value.length<=200000&&/^data:image\/(?:png|webp|gif|jpeg|x-icon|vnd.microsoft.icon|svg\+xml);base64,[a-zA-Z0-9+/]+=*$/.test(value);
+  function badgeFor(site){
+   const host=site.replace(/^www\./,'').toLowerCase(),name=host.split('.')[0];
+   const letter=(name.match(/[a-z0-9]/i)?.[0]||'?').toUpperCase();
+   const hue=Array.from(host).reduce((n,c)=>(n*31+c.charCodeAt(0))%360,0);
+   const badge='<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><circle cx="20" cy="20" r="20" fill="hsl('+hue+',53%,42%)"/><text x="20" y="29" fill="white" font-family="sans-serif" font-weight="bold" font-size="26" text-anchor="middle">'+letter+'</text></svg>';
+   return 'data:image/svg+xml;base64,'+btoa(badge);
+  }
+  function retry(record,ticket,request){
+   if(ticket!==epoch||record.request!==request||!current(record)||record.tries>=3)return;
+   const ms=[800,4000,15000][record.tries++];
+   view.setTimeout?.(()=>{if(ticket!==epoch||record.request!==request||!current(record))return;
+    record.iconState='idle';requestIcon(record);
+   },ms);
+  }
   function drain(){
    while(active<2&&queue.length){
     const task=queue.shift(),{record,ticket,request}=task;
@@ -44,10 +58,10 @@
     active++;record.iconState='loading';
     // Reuse the native favicon cache and its bounded icon-only fetch. This
     // never captures, loads, focuses or resizes a hidden page.
-    Promise.resolve().then(()=>N.favicon(record.id)).then(src=>{
+    Promise.resolve().then(()=>safeIcon(record.favicon)?record.favicon:N.favicon(record.id)).then(src=>{
      if(ticket!==epoch||request!==record.request||!current(record))return;
-     record.iconState='done';if(safeIcon(src)){record.image.src=src;record.image.dataset.loaded='true';}
-    }).catch(()=>{if(ticket===epoch&&request===record.request&&current(record))record.iconState='done';}).finally(()=>{active--;drain();});
+     record.iconState='done';if(safeIcon(src)){record.image.src=src;record.image.dataset.loaded='true';}else retry(record,ticket,request);
+    }).catch(()=>{if(ticket===epoch&&request===record.request&&current(record)){record.iconState='done';retry(record,ticket,request);}}).finally(()=>{active--;drain();});
    }
   }
   function requestIcon(record){
@@ -116,15 +130,15 @@
     let record=records.get(item.id);
     if(!record){
      const control=make('button','notification-tray-window'),icon=make('span','notification-tray-icon'),image=make('img','notification-tray-favicon'),badge=make('span','notification-tray-count');
-     control.type='button';control.dataset.tab=item.id;icon.setAttribute('aria-hidden','true');badge.setAttribute('aria-hidden','true');image.alt='';image.draggable=false;image.src='globe.svg';icon.append(image);control.append(icon,badge);
+     control.type='button';control.dataset.tab=item.id;icon.setAttribute('aria-hidden','true');badge.setAttribute('aria-hidden','true');image.alt='';image.draggable=false;image.src=badgeFor(item.site);icon.append(image);control.append(icon,badge);
      record={id:item.id,button:control,image,badge,request:0,iconState:'idle',visible:!observer&&index<4,busy:false};records.set(item.id,record);
      control.onclick=()=>open(record);control.onfocus=()=>{record.visible=true;requestIcon(record);};
-     image.onerror=()=>{if(records.get(item.id)===record&&image.getAttribute('src')!=='globe.svg'){image.src='globe.svg';delete image.dataset.loaded;}};
+     image.onerror=()=>{if(records.get(item.id)===record&&image.dataset.loaded){delete image.dataset.loaded;image.src=badgeFor(new URL(record.url).hostname);retry(record,epoch,record.request);}};
      tray.append(control);observer?.observe(control);
     }
     const changed=record.desk!==item.desk||record.url!==item.url||record.favicon!==item.favicon;
     Object.assign(record,{desk:item.desk,url:item.url,favicon:item.favicon});
-    if(changed){record.request++;record.iconState='idle';record.image.src='globe.svg';delete record.image.dataset.loaded;}
+    if(changed){record.request++;record.iconState='idle';record.tries=0;record.image.src=badgeFor(item.site);delete record.image.dataset.loaded;}
     record.button.dataset.room=item.desk;record.button.dataset.count=String(item.count);record.button.disabled=record.busy;
     if(record.badge.textContent!==countLabel(item.count))record.badge.textContent=countLabel(item.count);
     const room=root.MouseLocale?.roomName(item.room,{platform:'darwin',locale:m.locale})||item.name||(english?'Room':'Комната');
