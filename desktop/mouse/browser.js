@@ -919,7 +919,7 @@ window.addEventListener('wheel',e=>{
    const command=await N.desktops('home-shell-take',{ticket});taken=true;
    if(!await check())return;
    if(command.id==='panel:inspect'||command.id==='panel:scroll'){
-    const panels={notebook:$('#mouse-notebook'),settings:$('#settings-dialog[open]'),downloads:$('#library-dialog[open][data-kind=downloads]'),toolbar:$('#statusbar')};
+    const panels={notebook:$('#mouse-notebook'),settings:$('#settings-dialog[open]'),downloads:$('#library-dialog[open][data-kind=downloads]'),toolbar:$('#statusbar'),topbar:$('.toolbar'),tools:$('#tool-deck'),extensions:$('#mouse-extensions-dialog[open]')};
     const shown=n=>n?.isConnected&&n.getClientRects().length&&n.checkVisibility({checkOpacity:true,checkVisibilityCSS:true});
     const result={};
     if(command.id==='panel:scroll'){
@@ -933,12 +933,19 @@ window.addEventListener('wheel',e=>{
     }
     for(const [name,owner] of Object.entries(panels)){
      if(!shown(owner))continue;
-     result[name]=Array.from(owner.querySelectorAll('button,[role=button],summary,[role=switch]')).filter(shown).slice(0,32).map(n=>{
+     const selector=name==='topbar'?'#new-tab,#return-to-grid,#room-tabs-button,button[data-action=back],button[data-action=forward],button[data-action=reload]':'button,[role=button],summary,[role=switch]';
+     result[name]=Array.from(owner.querySelectorAll(selector)).filter(shown).slice(0,32).map(n=>{
       const r=n.getBoundingClientRect();
       return [String(n.getAttribute('aria-label')||n.title||n.innerText||n.id).slice(0,80),Math.round(r.x+r.width/2),Math.round(r.y+r.height/2),!!n.disabled];
      });
     }
-    report=JSON.stringify(result);ok=await check()&&report.length<=16000;return;
+    report=JSON.stringify(result);
+    while(report.length>15700){
+     const items=Object.values(result).filter(Array.isArray).sort((a,b)=>b.length-a.length)[0];
+     if(!items?.length)break;
+     items.pop();result.truncated=true;report=JSON.stringify(result);
+    }
+    ok=await check()&&report.length<=16000;return;
    }
    if(['document:inspect','document:edit'].includes(command.id)){
     const q=JSON.parse(command.value),id=selected()?.documentId,r=documentsUI?.records.get(id),editor=r?.editor;

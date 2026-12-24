@@ -10,7 +10,7 @@ const tools=[
  tool('read_window','Text only. Use visual_context first for visuals. Read one shared window using its current handle.',object({window:windowId},['window']),true),
  tool('search_windows','Search text in shared windows.',object({query:{type:'string',minLength:1,maxLength:100}},['query']),true),
  tool('window_controls','List available controls for an authorized shared window.',object({window:windowId},['window']),true),
- tool('act_on_window','Perform one authorized action. Mouse enforces the native scope, approval and expiry.',object({
+ tool('act_on_window','Perform one authorized action. Use visual_context input token for precise gestures. Inspect results and never retry uncertain sends. Mouse enforces the native scope, approval and expiry.',object({
   window:windowId,action:{type:'string',enum:['click','type','scroll','navigate','back','forward','reload']},
   target:{type:'string',maxLength:20},value:{type:'string',maxLength:20000}
  },['window','action']),false)

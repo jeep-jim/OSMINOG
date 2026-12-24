@@ -1,7 +1,7 @@
 name: Mouse 6.0.166 linux package checks
 on:
   push:
-    branches: [mouse/row166-linux]
+    branches: [mouse/controls166-linux]
 permissions:
   contents: read
 jobs:
