@@ -203,7 +203,8 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
     const labels=rows.map(label), readHandles=[];
     // Spend space on real rows first. An index is optional; the read header
     // always carries its own adjacent handles even in a crowded Home.
-    let budget=9700-labels.join('\n').length;
+    const hint=canControl&&extras?'\nMouse · window_controls для выбранного окна показывает доступные по текущим правам команды, включая снимок, OCR и панели, если они доступны.':'';
+    let budget=9700-hint.length-labels.join('\n').length;
     for(const index of [false,true]){
       for(const [i,row] of rows.entries()){
         const h=handles.get(row.id);
@@ -216,7 +217,7 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
         labels[i]+=suffix;
       }
     }
-    return {...ok(labels.join('\n')),readHandles};
+    return {...ok(labels.join('\n')+hint),readHandles};
   }
   function section(h,page,requestedName){
     const tail=requestedName===h.tail;
