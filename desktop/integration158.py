@@ -15,7 +15,7 @@ with sync_playwright() as pw:
   const tab={id:'chat',lane:'side',url:'https://chatgpt.com/c/test'};
   const model={locale:'ru',aiId:'chat',aiOpen:true,desktopId:'one',homeConnectorConfigured:true,state:{desktops:{items:[{id:'one',name:'Room'}]}}};
   window.calls=[];let phase='off';
-  const N={platform,version:'6.0.158',onHomeAccess(cb){window.emitHome=cb},homeAccess:async(action,args)=>{
+  const N={platform,version:'6.0.159',onHomeAccess(cb){window.emitHome=cb},homeAccess:async(action,args)=>{
     calls.push([action,args]);if(action!=='local-mcp')return {phase:'off'};
     if(args.operation==='copy-web'){phase='confirm';return {phase:'waiting',ready:true,web:true,notice:'ok'}}
     if(args.operation==='start'){if(args.name!=='Claude'||!args.web||args.aiId!=='chat')throw Error('wrong endpoint');phase='waiting'}if(args.operation==='stop')phase='off';if(args.operation==='confirm')phase='connected';return {phase,name:'Claude',web:true,ready:true};
@@ -85,6 +85,7 @@ with sync_playwright() as pw:
    }""",[d,i])
    field=p.locator('#'+i);field.focus()
    p.wait_for_timeout(250)
+   print('focus',theme,i,field.evaluate('e=>[getComputedStyle(e.parentElement).outlineWidth,getComputedStyle(e).outlineWidth,getComputedStyle(e).backgroundColor,getComputedStyle(e).boxShadow]'))
    assert field.evaluate("""e=>{
     const outer=getComputedStyle(e.parentElement),inner=getComputedStyle(e);
     return parseFloat(outer.outlineWidth)>0&&inner.outlineWidth==='0px'&&inner.backgroundColor==='rgba(0, 0, 0, 0)'&&inner.boxShadow==='none';

@@ -92,7 +92,7 @@ async function webChannel({signal,createGrant,resources,tunnel=quickTunnel,probe
     const sid=token();sessions.add(sid);res.setHeader('Mcp-Session-Id',sid);
     const versions=['2025-11-25','2025-06-18','2025-03-26'];
     return reply({protocolVersion:versions.includes(params?.protocolVersion)?params.protocolVersion:versions[0],
-     capabilities:{tools:{}},serverInfo:{name:'Mouse',version:'6.0.158'},
+     capabilities:{tools:{}},serverInfo:{name:'Mouse',version:'6.0.159'},
      instructions:'Call connect_mouse and show the six digits to the user for confirmation in Mouse. Never ask for a password.'});
    }
    const sid=req.headers['mcp-session-id'];
