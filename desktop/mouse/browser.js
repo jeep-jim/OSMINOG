@@ -687,7 +687,11 @@
    calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 14h2m4 0h2m-8 3h2"/>'
   };
   for(const [id,glyph] of Object.entries(widgets)){
-   const b=make('button',rail,glyph);b.className='mini-widget';b.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">'+marks[id]+'</svg>';b.id='mini-'+id;b.title=label(...labels[id]);rail.insertBefore(b,lib);b.onclick=()=>!deck.hidden&&deck.dataset.view===id?close():widget(id);
+   const b=make('button',rail,glyph);b.className='mini-widget';b.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">'+marks[id]+'</svg>';b.id='mini-'+id;b.title=label(...labels[id]);const language=rail.querySelector('#input-language-button');
+   const besideLanguage=language&&(id==='clock'||id==='weather');
+   rail.insertBefore(b,besideLanguage?language:lib);
+   if(besideLanguage)b.style.order=getComputedStyle(language).order;
+   b.onclick=()=>!deck.hidden&&deck.dataset.view===id?close():widget(id);
   }
   const entries=()=>Object.keys(labels).map(id=>[id,id==='bookmarks'?lib.querySelector('[data-action=bookmarks]'):document.getElementById(widgets[id]?'mini-'+id:id)]).filter(([,b])=>b);
   let timer;
