@@ -49,6 +49,41 @@ function paneIds(preferences){try{return Layout.leaves(Layout.validate(preferenc
 function args(value,bounds){if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(key=>!['id','pane','x','y','kind'].includes(key))||!['x','y'].every(key=>Number.isFinite(value[key])&&value[key]>=0&&value[key]<(key==='x'?bounds.width:bounds.height))||value.kind!==undefined&&(value.kind!=='layout'||value.id!==undefined||value.pane!==undefined)||value.id!==undefined&&(typeof value.id!=='string'||value.id.length>100)||value.pane!==undefined&&(typeof value.pane!=='string'||value.pane!==''&&!/^p\d{1,8}$/.test(value.pane)))throw Error('Некорректная цель контекстного меню');return{...(value.kind?{kind:value.kind}:{}),id:value.id||'',pane:value.pane||'',x:Math.min(Math.floor(bounds.width)-1,Math.round(value.x)),y:Math.min(Math.floor(bounds.height)-1,Math.round(value.y))};}
 function gridLabel(item,en){if(item.count===2)return en?'2 panes · '+(item.axis==='x'?'side by side':'stacked'):'2 окна · '+(item.axis==='x'?'рядом':'друг над другом');return en?item.count+' '+(item.count===1?'pane':'panes'):item.count+' '+(item.count===1?'окно':item.count<=4?'окна':'окон');}
 
+function outsideRoom(browser,t){
+ if(t.outsideRoom){t.outsideRoom.close();return;}
+ const {BaseWindow}=require('electron'),owner=browser.win,view=t.view,wc=view.webContents;
+ if(owner.isDestroyed()||wc.isDestroyed()||browser.disposed)return;
+ const host=t.clipView||view;
+ const child=new BaseWindow({show:false,width:980,height:720,minWidth:340,minHeight:240,title:wc.getTitle()||'Mouse',backgroundColor:'#202735'});
+ let done=false;
+ function fit(){
+  if(done||child.isDestroyed()||wc.isDestroyed())return;
+  const [width,height]=child.getContentSize();
+  const bounds={x:0,y:0,width,height};
+  host.setBounds(bounds);if(host!==view)view.setBounds(bounds);
+  host.setVisible(true);view.setVisible(true);
+ }
+ function finish(restore=true){
+  if(done)return;done=true;
+  owner.removeListener('closed',dispose);
+  wc.removeListener('destroyed',dispose);
+  if(!child.isDestroyed())child.contentView.removeChildView(host);
+  delete t.outsideRoom;delete t.closeOutside;
+  if(restore&&!owner.isDestroyed()&&!wc.isDestroyed()&&!browser.disposed){
+   owner.contentView.addChildView(host);
+   host.setVisible(false);view.setVisible(false);t.visible=false;t.layoutSignature=null;
+   browser.layoutPages?.add(t);browser.layout(browser.panels);
+  }
+ }
+ function dispose(){finish(false);if(!child.isDestroyed())child.destroy();}
+ child.on('close',()=>finish());child.on('closed',()=>finish());
+ owner.once('closed',dispose);wc.once('destroyed',dispose);
+ t.outsideRoom=child;t.closeOutside=dispose;
+ try{
+  owner.contentView.removeChildView(host);child.contentView.addChildView(host);
+  child.on('resize',fit);fit();child.show();wc.focus();
+ }catch(error){finish();child.destroy();throw error;}
+}
 async function install({win,browser,store,library,ipcMain,trusted,notify=()=>{},isAvailable=()=>true,Menu,nativeImage,cursorPoint=()=>require('electron').screen.getCursorScreenPoint(),platform=process.platform}){
  if(!Menu||!nativeImage){const electron=require('electron');Menu??=electron.Menu;nativeImage??=electron.nativeImage;}
  // Keep the shell reference while the native window is alive. The window's
@@ -150,7 +185,7 @@ async function install({win,browser,store,library,ipcMain,trusted,notify=()=>{},
  function template(target,legacy=[],linkURL=''){
   const p=preferences(),en=p.locale==='en',url=target.internal?'':webURL(target.url),saved=!!url&&library.data.bookmarks.some(row=>row.url===url),canLayout=target.lane!=='side',pinned=Object.hasOwn(Layout.pins(p),target.pane),emit=(action,extra={})=>shellContents.send('mouse:context-action',{desk:target.desk,id:target.id,pane:target.pane,action,...extra});
   const bookmark={id:'mouse-context-bookmark',label:en?(saved?'Already in favorites':'Add to favorites'):(saved?'Уже в избранном':'Добавить в избранное'),icon:icon('star',{filled:saved}),enabled:!!url&&!saved,click:guarded(target,async()=>{if(!url||library.data.bookmarks.some(row=>row.url===url))return;library.bookmark(url,target.title);if(target.native?.favicon)library.favicon(url,target.native.favicon);await library.flush();notify();})};
-  const items=[bookmark,{type:'separator'},{id:'mouse-context-pin',label:en?(pinned?'Unpin pane':'Pin pane'):(pinned?'Открепить окно':'Закрепить окно'),icon:icon('pin',{filled:pinned}),enabled:canLayout&&!!target.pane,click:guarded(target,()=>emit(pinned?'unpin':'pin'))},{id:'mouse-context-split-x',label:en?'Split to the right':'Разделить справа',icon:icon('split-x'),enabled:canLayout&&!pinned&&target.panes<Layout.LIMIT,click:guarded(target,()=>emit('split-x'))},{id:'mouse-context-split-y',label:en?'Split below':'Разделить снизу',icon:icon('split-y'),enabled:canLayout&&!pinned&&target.panes<Layout.LIMIT,click:guarded(target,()=>emit('split-y'))},{id:'mouse-context-grid',label:en?'Pane layout':'Расположение окон',icon:icon('grid',{count:4}),enabled:canLayout,submenu:gridItems(target)}];
+  const items=[bookmark,{type:'separator'},{id:'mouse-context-outside',label:target.native?.outsideRoom?(en?'Return to room':'Вернуть в комнату'):(en?'Move outside room':'Вынести за комнату'),icon:icon('split-x'),enabled:!!target.native?.view,click:guarded(target,()=>outsideRoom(browser,target.native))},{id:'mouse-context-pin',label:en?(pinned?'Unpin pane':'Pin pane'):(pinned?'Открепить окно':'Закрепить окно'),icon:icon('pin',{filled:pinned}),enabled:canLayout&&!!target.pane,click:guarded(target,()=>emit(pinned?'unpin':'pin'))},{id:'mouse-context-split-x',label:en?'Split to the right':'Разделить справа',icon:icon('split-x'),enabled:canLayout&&!pinned&&target.panes<Layout.LIMIT,click:guarded(target,()=>emit('split-x'))},{id:'mouse-context-split-y',label:en?'Split below':'Разделить снизу',icon:icon('split-y'),enabled:canLayout&&!pinned&&target.panes<Layout.LIMIT,click:guarded(target,()=>emit('split-y'))},{id:'mouse-context-grid',label:en?'Pane layout':'Расположение окон',icon:icon('grid',{count:4}),enabled:canLayout,submenu:gridItems(target)}];
   const adBlock=require('./mouse-adblock-exceptions.cjs').contextItem({service:browser.mouseAdBlockExceptions,wc:target.native?.view?.webContents,getEnabled:browser.mouseAdBlockEnabled,locale:p.locale,valid:()=>valid(target),onError:report});if(adBlock&&url)items.splice(1,0,adBlock);
   if(target.native?.view?.webContents&&!target.internal){const wc=target.native.view.webContents,muted=wc.isAudioMuted();items.splice(1,0,{
    id:'mouse-context-mute',type:'checkbox',icon:icon(muted?'muted':'volume'),checked:muted,
@@ -195,9 +230,27 @@ async function install({win,browser,store,library,ipcMain,trusted,notify=()=>{},
   return new Promise(resolve=>{let settled=false;const closed=()=>{if(settled)return;settled=true;resolve({shown:true,closed:true});};menu.once('menu-will-close',closed);menu.popup({...options,callback:closed});});
  }
  const previousContext=browser.mouseContextMenu;browser.mouseContextMenu=(page,params,legacy)=>{try{return popup({id:page.id,pageActions:!!(params?.srcURL||params?.selectionText||params?.isEditable)},'guest',legacy,page,safeLink(params?.linkURL));}catch(error){report(error);return{shown:false};}};
+ const forecasts=new Map();
+ let nextWeather=0;
+ ipcMain.handle('mouse:weather',async(event,lat,lon)=>{
+  trusted(event);
+  if(!current()||browser.privateMode||!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)throw Error('Invalid location');
+  const key='lat='+lat.toFixed(2)+'&lon='+lon.toFixed(2),now=Date.now(),cached=forecasts.get(key);
+  if(cached?.until>now)return cached.data;
+  if(now<nextWeather)throw Error('Wait');
+  nextWeather=now+3000;
+  const response=await fetch('https://api.met.no/weatherapi/locationforecast/2.0/compact?'+key,{redirect:'error',signal:AbortSignal.timeout(10000),headers:{'User-Agent':'MouseDesktop/1.0 https://mouse.black/'}});
+  if(!response.ok)throw Error('Weather unavailable');
+  const series=(await response.json()).properties.timeseries;
+  const data=series.filter(r=>Date.parse(r.time)>=now-3600000).slice(0,7).map(r=>({time:r.time,temp:r.data.instant.details.air_temperature,wind:r.data.instant.details.wind_speed}));
+  if(!data.length||!data.every(r=>Number.isFinite(r.temp)&&Number.isFinite(r.wind)))throw Error('Invalid forecast');
+  if(forecasts.size>64)forecasts.clear();
+  forecasts.set(key,{data,until:Math.max(now+10800000,Date.parse(response.headers.get('expires'))||0)});
+  return data;
+ });
  ipcMain.handle('mouse:context-menu',(event,value)=>{trusted(event);if(!current())throw Error('Окно закрыто');if(value?.kind==='home-close')return homeClose(value);if(value?.kind==='page-menu-ready'||value?.kind==='page-menu')return pageReply(value);const input=args(value,win.getContentBounds());return popup(input,'shell');});
  const originalDispose=browser.dispose.bind(browser);browser.dispose=(...values)=>{dispose();return originalDispose(...values);};
- function dispose(){if(disposed)return;disposed=true;invalidate();tray?.dispose();if(browser.mouseTrayNotifications===tray)delete browser.mouseTrayNotifications;shellContents.removeListener('did-start-navigation',navigating);if(browser.mouseContextMenu!==previousContext)browser.mouseContextMenu=previousContext;ipcMain.removeHandler?.('mouse:context-menu');}
+ function dispose(){if(disposed)return;disposed=true;invalidate();tray?.dispose();if(browser.mouseTrayNotifications===tray)delete browser.mouseTrayNotifications;shellContents.removeListener('did-start-navigation',navigating);if(browser.mouseContextMenu!==previousContext)browser.mouseContextMenu=previousContext;ipcMain.removeHandler?.('mouse:weather');ipcMain.removeHandler?.('mouse:context-menu');}
  return{get lastMenu(){return lastMenu;},get lastTarget(){return lastTarget?{...lastTarget}:null;},flush:()=>tray?.flush()||Promise.resolve(),dispose};
 }
 module.exports={install,GRID,iconBitmap,args};
