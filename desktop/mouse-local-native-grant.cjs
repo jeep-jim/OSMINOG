@@ -16,6 +16,7 @@ function createNativeLocalGrant({browser,options,signal,ownerValid,onState=()=>{
  // excludes side, private, internal, password and other protected documents.
  const project=browser.project,session=browser.session,bank=browser.mouseDesktops?.bank;
  if(!bank||!session)throw Error('No active Mouse profile');
+ const persistent=scope==='room'&&options.persistentRoom===true,room=bank.active;
  let stopped=false,expires=0,deadline=0,grant,identity='',attempts=0;
  const safe=()=>{
   try{return !stopped&&!signal.aborted&&(!expires||now()<expires&&steady()<deadline)&&ownerValid()===true&&
@@ -26,7 +27,7 @@ function createNativeLocalGrant({browser,options,signal,ownerValid,onState=()=>{
  const notify=()=>{try{onState(state());}catch{}};
  const unavailable=()=>({text:'Локальное подключение Mouse закрыто. Включите новое подключение в Mouse.',failed:true});
  function state(){return Object.freeze({provider:'local',phase:!safe()?'off':grant?.status().phase||'waiting',
-  scope,control,minutes,expiresAt:expires,...(safe()&&grant?{count:grant.status().count,total:grant.status().total}:{})});}
+  scope,control,minutes:persistent?null:minutes,expiresAt:expires,...(safe()&&grant?{count:grant.status().count,total:grant.status().total}:{})});}
  function stop(){if(stopped)return;stopped=true;identity='';grant?.stop();signal.removeEventListener('abort',stop);notify();}
  // Reuse the protected composer, receipts and room capture. Native shell
  // commands and unattended conversation initiation stay disabled.
@@ -36,7 +37,7 @@ function createNativeLocalGrant({browser,options,signal,ownerValid,onState=()=>{
  }):undefined;
  const web=extras&&{...extras,list:()=>[],messenger:undefined,typed:()=>{}};
  grant=createGrant({browser,extras:web,options:{scope,ids,aiId:'@native-local',control,shell:false},live:true,valid:safe,emit:notify,
-  // No session-wide auto-approval at this stage, and no shell extras.
+  sessionConsent:()=>persistent&&control&&safe()&&bank.active===room,
   approve:async(details,cancel)=>{
     if(!safe()||!control||cancel?.aborted)return false;
     try{return await approve(details,cancel)===true&&safe()&&!cancel?.aborted;}catch{return false;}
@@ -45,6 +46,7 @@ function createNativeLocalGrant({browser,options,signal,ownerValid,onState=()=>{
  signal.addEventListener('abort',stop,{once:true});
  const usable=()=>safe()&&grant.usable()===true;
  async function run(job,cancel){
+  if(persistent&&bank.active!==room)return unavailable();
   if(!usable()||cancel?.aborted||!job||typeof job.binding!=='string'||!/^[A-Za-z0-9+/]{43}=$/.test(job.binding))return unavailable();
   // The first pair request fixes a single transport binding. No context
   // expansion even though the personal grant implementation supports it.
@@ -52,7 +54,8 @@ function createNativeLocalGrant({browser,options,signal,ownerValid,onState=()=>{
   if(!identity||identity!==job.binding)return unavailable();
   try{
    const reply=await grant.run(job,AbortSignal.any([signal,...(cancel?[cancel]:[])]));
-   if(!usable()||cancel?.aborted||!reply)return unavailable();
+   if(persistent&&bank.active!==room)return unavailable();
+  if(!usable()||cancel?.aborted||!reply)return unavailable();
    if(job.name==='connect_mouse'&&!reply.failed){
     return {...reply,text:reply.text.replace(/Введите эти 6 цифр[^.]*\./,'Введите эти 6 цифр только в настройках локального подключения Mouse.')};
    }
@@ -62,7 +65,7 @@ function createNativeLocalGrant({browser,options,signal,ownerValid,onState=()=>{
  function confirm(code){
   if(!usable()||grant.status().phase!=='confirm'||typeof code!=='string'||!/^\d{6}$/.test(code))return false;
   if(!grant.confirm(code)){if(++attempts>=3)stop();return false;}
-  expires=now()+minutes*60000;deadline=steady()+minutes*60000;notify();return true;
+  if(!persistent){expires=now()+minutes*60000;deadline=steady()+minutes*60000;}notify();return true;
  }
  return Object.freeze({usable,run,stop,confirm,state});
 }

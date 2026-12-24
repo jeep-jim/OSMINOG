@@ -52,3 +52,17 @@ test('rejects scope or control without a trustworthy native consent / approver',
  assert.throws(()=>fixture({approve:undefined}),/permissions/);
  assert.throws(()=>fixture({options:{scope:'selected',ids:['x','x']}}),/selection/);
 });
+test('persistent room outlives 15 minutes, pauses outside room and revokes on stop',async()=>{
+ const f=fixture({options:{scope:'room',control:true,persistentRoom:true}}),binding=bind();
+ const bank=f.browser.mouseDesktops.bank;
+ await f.g.run({name:'connect_mouse',binding});
+ assert.ok(f.g.confirm('123456'));
+ f.advance(86_400_000);
+ assert.ok(f.g.usable());assert.ok(f.params.sessionConsent());
+ bank.active='elsewhere';
+ assert.equal(f.params.sessionConsent(),false);
+ assert.ok((await f.g.run({name:'list_windows',binding})).failed);
+ bank.active=undefined;
+ assert.equal((await f.g.run({name:'list_windows',binding})).text,'shared data');
+ f.g.stop();assert.equal(f.g.usable(),false);
+});

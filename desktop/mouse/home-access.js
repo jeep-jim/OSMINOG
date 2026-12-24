@@ -26,7 +26,8 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
     <p>Для клиентов с поддержкой stdio и Node.js. Выберите модель в своём клиенте. Кадры по запросу, без непрерывной передачи.</p>
     <select id="home-access-model" aria-label="Клиент ИИ"><option>ChatGPT</option><option>Claude</option><option>Gemini</option><option>DeepSeek</option><option>Qwen</option><option>Ollama</option></select>
     <button type="button" id="home-access-local-start">Подключить</button>
-    <input id="home-access-local-code" aria-label="Код MCP" maxlength="6" inputmode="numeric" autocomplete="off" placeholder="Код MCP">
+    <button type="button" hidden id="home-access-local-copy">Скопировать ссылку для Claude</button>
+    <input id="home-access-local-code"  aria-label="Код MCP" maxlength="6" inputmode="numeric" autocomplete="off" placeholder="Код MCP">
     <button type="button" id="home-access-local-confirm">Подтвердить</button>
     <button type="button" id="home-access-local-stop">Отключить MCP</button>
     <output id="home-access-local-status"></output>
@@ -135,21 +136,27 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   async function local(operation){
    const id=++sequence;
    clearTimeout(timer);
-   const args={operation,name:$('model').value};
+   const owner=view,web=!!view?.localOnly;
+   const args={operation,name:$('model').value,...(web?{web:true,aiId:view.aiId}:{})};
+   if(web&&operation==='start'){$('local-start').disabled=true;status.textContent='Проверяем доступность MCP через Cloudflare…';}
    if(operation==='confirm'){args.code=code.value;code.value='';}
    try{
     const result=await N.homeAccess('local-mcp',args);
-    if(sequence!==id||!view)return;
+    if(sequence!==id||!view||owner!==view)return;
+    $('local-start').disabled=false;
+    $('local-copy').hidden=!web||!result.ready||result.phase!=='waiting';
+    if(web)box.querySelector('p').textContent='Выберите права. Добавьте ссылку в Claude как пользовательский коннектор Mouse без входа. Попросите вызвать connect_mouse и подтвердите код здесь. Доступ до отключения.';
     const labels={connected:'подключён',reading:'выполняет команду',confirm:'введите код',waiting:'ожидание клиента',off:'отключён'};
     const pending=result.phase==='confirm',running=pending||['waiting','connected','reading'].includes(result.phase);
     code.hidden=$('local-confirm').hidden=!pending;
     $('local-stop').hidden=!running;$('local-start').hidden=running;$('model').disabled=running;
     if(pairOnly)box.querySelector('summary').textContent='Claude · '+(labels[result.phase]||'Управление Mouse');
-    status.textContent=result.error||[result.name,labels[result.phase]].filter(Boolean).join(' · ');
+    status.textContent=result.error||result.notice||[result.name,labels[result.phase]].filter(Boolean).join(' · ');
     if(box.open&&view&&result.phase!=='off')timer=setTimeout(()=>local('status'),2000);
    }catch{status.textContent='Подключение недоступно';}
   }
   for(const op of ['start','confirm','stop'])$('local-'+op).addEventListener('click',()=>local(op));
+  $('local-copy').addEventListener('click',()=>local('copy-web'));
   box.addEventListener('toggle',()=>{if(box.open)void local('status');else{code.value='';clearTimeout(timer);}});
  }
  function current(){
@@ -581,7 +588,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   if(view.aiId)layout();
  }
  function receive(next){
-  if(!view||!next?.phase||next.aiId!=null&&next.aiId!==view.aiId)return;
+  if(!view||view.localOnly||!next?.phase||next.aiId!=null&&next.aiId!==view.aiId)return;
   const active=next.phase!=='off'&&next.phase!=='error';
   if(active&&(busy==='disable'||!view.chat||!view.configured||next.api||next.web===true))return;
   const before=state.phase;
@@ -690,7 +697,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   if(typeof next?.configured==='boolean'){m.homeConnectorConfigured=next.configured;sync();}
   if(next?.hub){if(view&&expanded)void refreshHub();return;}
   if(next?.draft)return;
-  if(!view||!next?.phase||next.aiId!=null&&next.aiId!==view.aiId)return;
+  if(!view||view.localOnly||!next?.phase||next.aiId!=null&&next.aiId!==view.aiId)return;
   events++;receive(next);
  });
  toggle.addEventListener('click',()=>{

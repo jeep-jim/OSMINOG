@@ -25,7 +25,7 @@ async function openNativeLocalConnection({browser,options,ownerValid,signal,appr
  let grant,channel,closed=false,checking,cleanup;
  const usable=()=>{try{return !closed&&!combined.aborted&&ownerValid()===true&&browser.project===project&&browser.session===profileSession&&
    browser.mouseDesktops?.bank===bank&&!browser.privateMode&&!browser.disposed&&
-   (policy.scope!=='room'||bank.active===room||grant&&bank.followPanel===true)&&
+   (policy.scope!=='room'||bank.active===room||grant&&(bank.followPanel===true||policy.persistentRoom===true))&&
    pins.every(pin=>browser.tabs.get(pin.id)===pin.tab&&pin.tab.view?.webContents===pin.wc);}catch{return false;}};
  const state=()=>grant?.state()||Object.freeze({provider:'local',phase:usable()&&channel?.isOpen?.()!==false?'waiting':'off',scope:policy.scope,control:policy.control===true});
  function report(){try{onState(state());}catch{}}

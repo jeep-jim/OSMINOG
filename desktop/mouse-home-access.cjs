@@ -7,11 +7,12 @@ const {listen,pinnedOrigin}=require('./mouse-home-transport.cjs');
 // receive a Home grant; opening another site never grants it control.
 const sideOrigins=new Set(['https://chatgpt.com','https://claude.ai','https://gemini.google.com',
   'https://chat.deepseek.com','https://alice.yandex.ru','https://alisa.yandex.ru']);
-function conversation(browser,aiId,whole=false) {
+function conversation(browser,aiId,whole=false,paired=false) {
   try{
-    const bank=browser.mouseDesktops.bank,room=whole?bank.items.find(d=>d.id===bank.members[aiId]):bank.current(),tab=browser.tabs.get(aiId);
+    const bank=browser.mouseDesktops.bank,room=(whole||paired)?bank.items.find(d=>d.id===bank.members[aiId]):bank.current(),tab=browser.tabs.get(aiId);
     if(!tab||tab.project!==browser.project||tab.lane!=='side'||tab.previewOf||tab.error||
-       bank.members[aiId]!==room.id||room.layout.aiId!==aiId||!room.layout.aiOpen)return null;
+       bank.members[aiId]!==room.id||!room.layout.aiOpen||
+       (room.layout.aiId!==aiId&&!(paired&&Object.values(room.layout.aiSessions||{}).includes(aiId))))return null;
     const wc=tab.view.webContents;
     if(wc.isDestroyed()||wc.session!==browser.session||wc.isLoadingMainFrame())return null;
     const url=new URL(wc.getURL());
@@ -195,7 +196,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     if(!active)return {phase:'off'};
     const {access,options,room}=active;
     const status=access.status();
-    if(['connected','reading'].includes(status.phase))active.lease.start();
+    if(['connected','reading'].includes(status.phase)){active.paired=true;active.lease.start();}
     const talk=active.talk?.status();
     return {...status,...active.lease.state(),...(active.journal134?.length||active.frames134?{journal134:active.journal134.slice(),frames134:active.frames134}:{}),...(talk?{talk}:active.talkNotice?{talkNotice:active.talkNotice}:{}),
       ...(options.scope==='selected'&&access.selection?{selectedWindows:access.selection()}:{}),
@@ -277,7 +278,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     }catch{return {phase:'error',error:t('Укажите от 1 до 60 минут.','Choose 1 to 60 minutes.')};}
     const valid=item.valid=()=>{
       if(active!==item||!enabled||!safe()||!item.lease.valid())return false;
-      const current=conversation(browser,aiId,item.options.scope==='home');
+      const current=conversation(browser,aiId,item.options.scope==='home',item.paired===true);
       return !!current&&current.tab===source.tab&&current.wc===source.wc&&current.frame===source.frame&&
         current.path===source.path&&(current.room===source.room||browser.mouseDesktops.bank.followPanel===true);
     };
@@ -356,7 +357,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
       const extras=item.options.control?require('./mouse-home-extras.cjs').createExtras({browser,win,electron,scope,
         shellEnabled:item.options.shell===true,talk:item.talk,lease:item.lease,signal:item.abort.signal}):null;
       const indicate=require('./mouse-home-indicator.cjs').createIndicator({electron,win,browser,signal:item.abort.signal});
-      item.access=grant({browser,options:item.options,valid,emit,live:true,approve,extras,indicate,
+      item.access=grant({browser,options:{...item.options,pinRoom:true},valid,emit,live:true,approve,extras,indicate,
         progress:progress.record,
         sessionConsent:()=>item.lease.allows('send')});}
     catch{
@@ -482,7 +483,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     if(!options||typeof options!=='object'||Array.isArray(options)||JSON.stringify(options).length>8192)throw Error('Invalid request');
     if(active&&!active.access.usable())off();
     if(action==='local-mcp'){
-      localPanel??=require('./mouse-local-panel.cjs').panel({browser,win,dialog:electron.dialog,valid:()=>safe()&&enabled&&initialized});
+      localPanel??=require('./mouse-local-panel.cjs').panel({browser,win,dialog:electron.dialog,clipboard:electron.clipboard,valid:()=>safe()&&enabled&&initialized});
       return localPanel.request(options.operation,options);
     }
     if(action==='hub-state')return hub(options);
