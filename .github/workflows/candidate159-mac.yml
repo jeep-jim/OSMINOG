@@ -1,7 +1,7 @@
 name: Mouse 6.0.166 macOS package and 164 upgrade
 on:
   push:
-    branches: [mouse/pdf166-mac]
+    branches: [mouse/pdf166-mac26]
 permissions:
   contents: read
 jobs:
@@ -9,14 +9,14 @@ jobs:
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       CSC_FOR_PULL_REQUEST: 'true'
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 65
     defaults:
       run:
         working-directory: desktop
     steps:
       - uses: actions/checkout@v4
-        with: {persist-credentials: false}
+        with: {persist-credentials: false, ref: 355d2af09c5596cee9e9af36a13a2bc8a63ebc8b}
       - run: git grep -l -F "6.0.117" -- "*.cjs" "mouse/*.js" || true
       - run: node --test outside165.test.cjs vision166.test.cjs mouse-home-capture.test.cjs mouse-home-mcp.test.cjs
       - uses: actions/setup-node@v4
