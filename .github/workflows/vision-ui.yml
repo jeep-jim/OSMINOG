@@ -1,0 +1,33 @@
+name: Vision First real Chromium surface and connector checks
+on:
+  push:
+    branches: [mouse/control-test-e]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm install --prefix "$RUNNER_TEMP/probe" --ignore-scripts --no-audit --no-fund playwright-core@1.56.0 pngjs@7.0.0
+      - name: Real Chromium video and image changes to native grant to local MCP
+        run: |
+          cd desktop
+          export NODE_PATH="$RUNNER_TEMP/probe/node_modules" PLAYWRIGHT_EXECUTABLE="$(which google-chrome)"
+          node --test vision-live166.test.cjs
+      - name: Electron native mouse keyboard zoom and scrolling
+        if: always()
+        working-directory: desktop
+        run: |
+          npm ci --no-audit --no-fund
+          xvfb-run -a node node_modules/electron/cli.js real-frame166.cjs
+      - name: Chromium regression tests including 13th window and access revocation
+        if: always()
+        run: |
+          cd desktop
+          export NODE_PATH="$RUNNER_TEMP/probe/node_modules" PLAYWRIGHT_MODULE=playwright-core PLAYWRIGHT_EXECUTABLE="$(which google-chrome)"
+          node --test vision166.test.cjs mouse-home-{capture,controls,mcp,voice-pair,transport,indicator}.test.cjs
