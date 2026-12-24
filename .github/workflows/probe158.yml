@@ -1,0 +1,19 @@
+name: Validate public MCP for Mouse 158 with no user data
+on:
+  push:
+    branches: [mouse/probe158]
+permissions:
+  contents: read
+jobs:
+  transport:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: |
+          bash tools/cloudflared158.sh
+          mv "$RUNNER_TEMP/mouse-cloudflared" "$RUNNER_TEMP/mouse-web"
+          node tools/test-tunnel158.cjs
