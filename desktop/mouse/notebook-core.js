@@ -6,7 +6,15 @@
   if(depth>3)return escape(text);let html='',plain='',linkEnd=text.indexOf(']('),linkStop=linkEnd>=0?text.indexOf(')',linkEnd+2):-1;const flush=()=>{html+=escape(plain);plain='';};
   for(let i=0;i<text.length;){
    if(text[i]==='\\'&&i+1<text.length){plain+=text[i+1];i+=2;continue;}
+   if(text.startsWith('{color:',i)){
+    const color=/^\{color:(#[0-9a-f]{6})\}/i.exec(text.slice(i,i+15)),stop=text.indexOf('{/color}',i+15);
+    if(color&&stop>=0){flush();html+='<span style="color:'+color[1]+'">'+inline(text.slice(i+15,stop),depth+1)+'</span>';i=stop+8;continue;}
+   }
    if(text[i]==='`'){const end=text.indexOf('`',i+1);if(end>i+1){flush();html+='<code>'+escape(text.slice(i+1,end))+'</code>';i=end+1;continue;}}
+   if(text.startsWith('***',i)||text.startsWith('{em}',i)){
+    const strong=text[i]==='*',start=i+(strong?3:4),stop=text.indexOf(strong?'***':'{/em}',start);
+    if(stop>start){flush();html+='<em>'+(strong?'<strong>':'')+inline(text.slice(start,stop),depth+1)+(strong?'</strong>':'')+'</em>';i=stop+(strong?3:5);continue;}
+   }
    const mark=text.startsWith('**',i)?'**':text.startsWith('~~',i)?'~~':text[i]==='*'?'*':'';
    if(mark){const end=text.indexOf(mark,i+mark.length);if(end>i+mark.length){flush();const tag=mark==='**'?'strong':mark==='~~'?'del':'em';html+='<'+tag+'>'+inline(text.slice(i+mark.length,end),depth+1)+'</'+tag+'>';i=end+mark.length;continue;}}
    if(text[i]==='['&&text[i-1]!=='!'){while(linkEnd>=0&&linkEnd<=i){linkEnd=text.indexOf('](',linkEnd+2);linkStop=linkEnd>=0?text.indexOf(')',linkEnd+2):-1;}const end=linkEnd,stop=linkStop;if(end>i&&stop>end){flush();const url=safeURL(text.slice(end+2,stop)),label=inline(text.slice(i+1,end),depth+1);html+=url?'<a href="'+escape(url)+'" rel="noreferrer">'+label+'</a>':label;i=stop+1;continue;}}
