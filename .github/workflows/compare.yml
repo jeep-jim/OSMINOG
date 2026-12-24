@@ -1,0 +1,36 @@
+name: Compare 164 and 166 Chromium input and permissions
+on:
+  push:
+    branches: [mouse/vision166-baseline]
+permissions:
+  contents: read
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: [ccb4b67bdd4b0c4078d73b2dfae5d9aeeb6c45db, fec323e141195c2500c228e28ab277bd9981e6f3]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: ${{ matrix.ref }}, persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm install --prefix "$RUNNER_TEMP/probe" --ignore-scripts --no-audit --no-fund playwright-core@1.56.0
+      - name: Verify search replaces query and plain text appends to existing drafts
+        run: |
+          cd desktop
+          export NODE_PATH="$RUNNER_TEMP/probe/node_modules" PLAYWRIGHT_MODULE=playwright-core PLAYWRIGHT_EXECUTABLE="$(which google-chrome)"
+          python - <<'PY'
+          from pathlib import Path
+          source=Path('mouse-home-controls.test.cjs').read_text()
+          assert source.count(",'draft'+value);")==1
+          Path('search-contract.test.cjs').write_text(source.replace(",'draft'+value);",",(selector==='#search'?'':'draft')+value,selector);"))
+          PY
+          node --test search-contract.test.cjs mouse-home-{capture,voice-pair,indicator}.test.cjs
+      - name: Original unchanged historical assertion
+        if: always()
+        run: |
+          cd desktop
+          export NODE_PATH="$RUNNER_TEMP/probe/node_modules" PLAYWRIGHT_MODULE=playwright-core PLAYWRIGHT_EXECUTABLE="$(which google-chrome)"
+          node --test --test-name-pattern='isolated Chromium controls' mouse-home-controls.test.cjs
