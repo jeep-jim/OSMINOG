@@ -62,4 +62,21 @@ with sync_playwright() as pw:
  p.evaluate("go('https://claude.ai/chat/1')")
  p.locator('#home-access-local-stop').click()
  assert p.evaluate("calls.some(([a,q])=>q.operation==='stop')")
- print('157 UI PASS',sys.argv[1]);b.close()
+ # Use the same workspace ancestor and glass attributes as the native shell.
+ for theme in ['light','dark']:
+  p.evaluate('t=>document.documentElement.dataset.theme=t',theme)
+  for d,i in [('settings','settings-search'),('library','library-query')]:
+   p.evaluate("""([d,i])=>{
+    const ws=document.createElement('div');ws.id='workspace';document.body.append(ws);
+    const e=document.createElement('dialog');e.dataset.glass='true';e.id=d+'-dialog';e.className=e.id;
+    e.innerHTML='<label class="'+d+'-search"><input type="search" id="'+i+'"></label>';
+    ws.append(e);e.showModal();
+   }""",[d,i])
+   field=p.locator('#'+i);field.focus()
+   p.wait_for_timeout(250)
+   assert field.evaluate("""e=>{
+    const outer=getComputedStyle(e.parentElement),inner=getComputedStyle(e);
+    return parseFloat(outer.outlineWidth)>0&&inner.outlineWidth==='0px'&&inner.backgroundColor==='rgba(0, 0, 0, 0)'&&inner.boxShadow==='none';
+   }"""),(theme,i)
+   p.evaluate('document.querySelector("#workspace").remove()')
+ print('157 UI PASS' ,sys.argv[1]);b.close()
