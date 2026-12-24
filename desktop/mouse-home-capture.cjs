@@ -160,6 +160,33 @@ function canvas(pins){
  const data=Buffer.alloc(width*height*4,Buffer.from([242,242,242,255]));
  return {data,width,height,x,y,sx:width/w,sy:height/h};
 }
+function makeInputMap(pins,out,current){
+ const rect=p=>{const c=p.geometry.clip;return [(c.x-out.x)*out.sx,(c.y-out.y)*out.sy,c.width*out.sx,c.height*out.sy]};
+ function point(id,x,y){
+  const p=pins.find(v=>v.id===id);
+  if(!p||![x,y].every(v=>Number.isFinite(v)&&v>=0&&v<100))return null;
+  const [l,t,w,h]=rect(p),{clip:c,bounds:b,roundTop,roundBottom}=p.geometry;
+  const a=Math.floor((x*out.width/100-l)*c.width/w),d=Math.floor((y*out.height/100-t)*c.height/h);
+  if(a<0||d<0||a>=c.width||d>=c.height)return null;
+  const r=(d<c.height/2?roundTop:roundBottom)||0;
+  if(Math.hypot(Math.max(0,r-Math.min(a,c.width-1-a)),Math.max(0,r-Math.min(d,c.height-1-d)))>r)return null;
+  return {x:a+c.x-b.x,y:d+c.y-b.y};
+ }
+ function patchLocal(id,pos){
+  const p=pins.find(v=>v.id===id),{bounds:b,clip:c}=p.geometry;
+  const [l,t,w,h]=rect(p);
+  let s='';
+  for(let j=-4;j<=4;j+=2)for(let i=-4;i<=4;i+=2){
+   const x=pos.x+b.x-c.x+i,y=pos.y+b.y-c.y+j;
+   if(x>=0&&x<c.width&&y>=0&&y<c.height){
+    const offset=4*(Math.floor(t+y*h/c.height)*out.width+Math.floor(l+x*w/c.width));
+    s+=out.data.toString('hex',offset,offset+4);
+   }
+  }
+  return s;
+ }
+ return {point,current,patchLocal,patch:(id,x,y)=>patchLocal(id,point(id,x,y))};
+}
 function draw(out,pin,image,scale){
  if(!image||image.isEmpty())denied('empty-readback');
  const scaleFactor=Math.max(...image.getScaleFactors());
@@ -258,7 +285,7 @@ async function captureRoom(options,nativeImage=require('electron').nativeImage){
   if(!current())denied('presentation-changed');
   const pct=n=>Math.round(n*1000)/10;
   const boxes=pins.map(({id,geometry:{clip:c}})=>({id,rect:[pct((c.x-out.x)*out.sx/out.width),pct((c.y-out.y)*out.sy/out.height),pct(c.width*out.sx/out.width),pct(c.height*out.sy/out.height)]}));
-  return {png,width,height,boxes,ids:pins.map(p=>p.id),eligible,sourceEligible,...(boundedPreview?{preview:boundedPreview}:{})};
+  return {png,width,height,boxes,...(options.input===true?{inputMap:makeInputMap(pins,out,current)}:{}),ids:pins.map(p=>p.id),eligible,sourceEligible,...(boundedPreview?{preview:boundedPreview}:{})};
  }finally{
   stopped=true;clearTimeout(timer);signal?.removeEventListener('abort',abort);pending.delete(browser);
   if(browser.mouseRoomPresentationObserver===witness.observe){

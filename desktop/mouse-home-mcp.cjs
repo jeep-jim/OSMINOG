@@ -103,6 +103,62 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
     if(!indicate||!permitted()||!reader.isCurrent(row))return false;
     try{return indicate(row.id,()=>usable()&&reader.isCurrent(row))===true;}catch{return false;}
   }
+  // Native aliases are deliberately separate from document handles. No read path
+  // accepts one, even if the tab is loading or has committed a new origin.
+  const nativePins=new Map();
+  let nativeSequence=0;
+  function keepNative(rows){
+    if(!canControl||!extras)return;
+    for(const [id,p] of nativePins)if(!sameTab(p))nativePins.delete(id);
+    for(const row of rows){
+      if(!row.placed||!reader.isCurrent(row))continue;
+      const tab=browser.tabs.get(row.id),wc=tab.view.webContents;
+      const pin=nativePins.get(row.id)||{name:'w'+(8000000000000+(++nativeSequence)),tab,wc,id:row.id,room:row.roomId,session:browser.session,project:browser.project,urls:new Set()};
+      if(!sameTab(pin))continue;
+      const url=controlModule.safeURL(wc.getURL());
+      if(!url)continue;
+      pin.urls.add(url);if(pin.urls.size>24)pin.urls.delete(pin.urls.values().next().value);
+      pin.url=url;nativePins.set(row.id,pin);
+    }
+  }
+  function sameTab(p){
+    try{
+      const {tab,wc,room,id}=p,d=browser.mouseDesktops,b=d.bank,l=b.items.find(x=>x.id===room)?.layout;
+      return usable()&&canControl&&!!extras&&!extras.signal?.aborted&&browser.privateMode===false&&!browser.disposed&&
+        !d.previews?.locked&&!d.previews?.disposed&&!d.surfaces?.locked&&b.members[id]===room&&l&&
+        Object.values(l.slots).includes(id)&&id!==options.aiId&&l.aiId!==id&&!Object.values(l.aiSessions||{}).includes(id)&&
+        browser.project===p.project&&browser.session===p.session&&browser.tabs.get(id)===tab&&tab.project===p.project&&
+        !tab.internal&&!tab.privateMode&&!tab.provider&&!tab.ephemeral&&!tab.managedExtension&&!tab.previewOf&&(!tab.lane||tab.lane==='main')&&
+        tab.view.webContents===wc&&wc.session===p.session&&!wc.isDestroyed();
+    }catch{return false}
+  }
+  function rescueAvailable(p){
+    return sameTab(p)&&browser.mouseDesktops.bank.active===p.room&&p.tab.visible===true;
+  }
+  async function rescue(p,args){
+    const {wc,tab}=p;
+    const action=args.action==='type'&&args.target==='stop'&&args.value==='stop'?'stop':args.action;
+    if(!['stop','back','forward','reload'].includes(action)||action!=='stop'&&(args.target||args.value)||args.action==='stop')return failure();
+    const history=wc.navigationHistory,epoch=tab.navigationEpoch,url=wc.getURL(),index=history?.getActiveIndex?.();
+    function destination(){
+      if(!permitted()||!rescueAvailable(p)||epoch!==tab.navigationEpoch||wc.getURL()!==url||history?.getActiveIndex?.()!==index)return '';
+      if(action==='stop')return wc.isLoadingMainFrame()?'stop':'';
+      if(action==='reload')return p.urls.has(url)&&!wc.isLoadingMainFrame()?url:'';
+      if(!Number.isInteger(index))return '';
+      const next=history.getEntryAtIndex(index+(action==='back'?-1:1))?.url;
+      return p.urls.has(next)?next:'';
+    }
+    const dest=destination();
+    if(!dest||!await approve({site:new URL(p.url).hostname,title:'Mouse',action:action==='stop'?'reload':action,target:action==='stop'?'Остановить загрузку':action,value:dest},commandSignal)||destination()!==dest)return failure();
+    if(action==='stop')wc.stop();
+    else if(action==='reload')wc.reload();
+    else if(action==='back')history.goBack();
+    else history.goForward();
+    extras.record();
+    await new Promise(done=>setTimeout(done,150));
+    if(!permitted()||!rescueAvailable(p))return failure();
+    return ok(JSON.stringify({loading:wc.isLoadingMainFrame(),error:!!tab.error,documentChanged:epoch!==tab.navigationEpoch||wc.getURL()!==url,next:'list_windows. Never retry a pending submission.'}));
+  }
   function snapshot(){
     const rows=reader.list();
     const active=new Set(rows.map(row=>row.id));
@@ -113,6 +169,7 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
         handles.set(row.id,{name:key(sequence++,0),row});
       }
     }
+    keepNative(rows);
     if(options.scope==='selected')picked=rows;
     count=rows.length;
     total=reader.total();
@@ -163,7 +220,7 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
     if(count!==before||total!==size||(labels&&labels!==JSON.stringify(picked)))emit();
   }
   const update=next=>{phase=next;emit();};
-  const stop=()=>{end=0;phase='off';policyEpoch++;code=binding='';contextBindings.clear();contextPair=null;handles.clear();picked=[];};
+  const stop=()=>{end=0;phase='off';policyEpoch++;code=binding='';contextBindings.clear();contextPair=null;nativePins.clear();handles.clear();picked=[];};
   const matchesPair=input=>usable()&&typeof input==='string'&&
     (phase==='confirm'&&!!code&&input===code||phase==='connected'&&pendingContext()?.phase==='confirm'&&input===contextPair.code);
   const confirm=input=>{
@@ -189,7 +246,7 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
     options={...next.options,ids:Array.isArray(next.options.ids)?[...next.options.ids]:[]};
     reader=replacement;extras=next.extras;
     canControl=allowed;controls=replacementControls;policyEpoch++;contextPair=null;
-    handles.clear();picked=[];count=rows.length;
+    nativePins.clear();handles.clear();picked=[];count=rows.length;
     snapshot();
     return status();
   }
@@ -319,6 +376,20 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
     update('reading');
     try{
       const rows=snapshot();
+      if(name==='act_on_window'&&typeof args.window==='string'&&/^w8[0-9]{12}$/.test(args.window)){
+        const pin=[...nativePins.values()].find(p=>p.name===args.window);
+        if(!pin||!rescueAvailable(pin))return failure();
+        return await rescue(pin,args);
+      }
+      if(name==='list_windows'&&nativePins.size){
+        const pins=[...nativePins.values()].filter(rescueAvailable);
+        if(pins.length){
+          const info=listing(rows);
+          for(const row of rows)requested.add(row);
+          info.text+='\nNavigation only. act_on_window back/forward/reload for previously allowed destinations or type target stop value stop. Never read these aliases. '+pins.map(p=>p.name+'='+ (handles.get(p.id)?.name||'unavailable')).join(' ');
+          return {...info,eligible};
+        }
+      }
       if(!rows.length)return failure('Сейчас нет доступных окон в выбранной области. Дождитесь загрузки страницы и обновите список.');
       if(name==='visual_context'){
         if(!extras||Object.keys(args).some(key=>key!=='window'))return failure();
@@ -328,7 +399,7 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
         if(!row)return failure('Нет видимого разрешённого окна в активной комнате.');
         for(const r of only?[row]:visible)requested.add(r);
         notify(row);
-        const shot=await controls.vision(row,only);
+        const shot=await controls.vision(row,only,null,caller);
         const preview=safePreview(shot.preview);
         if(!permitted()||!preview||!shot.eligible())return failure();
         imageEligible=shot.eligible;
@@ -365,7 +436,7 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
             // A successful navigation changes the document. Only the receipt,
             // never the text of a new page, may be returned in this case.
             notify(pinned);
-            const receipt=await controls.perform(pinned,{action,target,value});
+            const receipt=await controls.perform(pinned,{action,target,value},caller);
             if(receipt&&typeof receipt==='object'){
               const preview=safePreview(receipt.preview);
               if(action!=='click'||typeof receipt.text!=='string'||receipt.text.length>26000||
