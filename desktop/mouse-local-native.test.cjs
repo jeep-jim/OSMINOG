@@ -35,3 +35,38 @@ test('new local connection uses existing native Mouse grant, selected scope and 
  abort.abort();await session.close();assert.equal(session.state().phase,'off');
  await assert.rejects(client.call('list_windows'));
 });
+test('Claude Web MCP: connection is scoped to confirmed session, native room and revocation',async t=>{
+ const {webChannel}=require('./mouse-claude-web.cjs'),{panel}=require('./mouse-local-panel.cjs');
+ const browser=fixture(),bank=browser.mouseDesktops.bank;bank.current=()=>bank.items[0];bank.current().layout.aiOpen=true;
+ browser.tabs.get('source').view.webContents.getURL=()=> 'https://claude.ai/new';
+ let port,url;const host='fixture.trycloudflare.com';
+ const p=panel({browser,resources:'/test',platform:'darwin',valid:()=>true,dialog:{showMessageBox:async()=>({response:1})},
+  clipboard:{writeText:s=>url=new URL(s)},publish:()=>assert.fail(),webChannel:opts=>webChannel({...opts,tunnel:async x=>{port=x.port;return 'https://'+host}})});
+ t.after(p.stop);
+ assert.equal((await p.request('start',{web:true,name:'Claude',aiId:'other'})).phase,'off');
+ const r=await p.request('start',{web:true,name:'Claude',aiId:'source'});
+ assert.equal(r.ready,true);assert.equal(r.phase,'waiting');assert.ok(!JSON.stringify(r).includes('https'));
+ await p.request('copy-web',{});assert.equal(url.hostname,host);
+ function post(method,params={},id,extra={},path=url.pathname){
+  return new Promise((ok,fail)=>{
+   const req=require('node:http').request({host:'127.0.0.1',port,path,method:'POST',headers:{host,'content-type':'application/json',...(id?{'Mcp-Session-Id':id}:{}),...extra}},res=>{
+    let data='';res.on('data',s=>data+=s);res.on('end',()=>ok({status:res.statusCode,id:res.headers['mcp-session-id'],result:data?JSON.parse(data).result:null}));
+   });req.on('error',fail);req.end(JSON.stringify({id:1,jsonrpc:'2.0',method,params}));
+  });
+ }
+ assert.equal((await post('initialize',{},null,{origin:'https://evil.invalid'})).status,404);
+ assert.equal((await post('initialize',{},null,{},'/mcp')).status,404);
+ const a=(await post('initialize')).id,b=(await post('initialize')).id;
+ const call=async(name,args={},sid=a)=>(await post('tools/call',{name,arguments:args},sid)).result;
+ assert.equal((await post('tools/list',{},a)).result.tools.length,6);
+ assert.ok((await call('list_windows')).isError);
+ const code=(await call('connect_mouse')).content[0].text.match(/\b\d{6}\b/)[0];
+ assert.ok((await call('list_windows')).isError);
+ assert.equal((await p.request('confirm',{code})).phase,'connected');
+ assert.ok((await call('list_windows',{},b)).isError);
+ const list=await call('list_windows');assert.match(list.content[0].text,/peer/);assert.doesNotMatch(list.content[0].text,/source/);
+ assert.match((await call('read_window',{window:'w1'})).content[0].text,/fixture content/);
+ assert.ok((await call('act_on_window',{window:'w1',action:'reload'})).isError);
+ bank.active='other';assert.ok((await call('list_windows')).isError);
+ p.stop();await assert.rejects(post('initialize'));
+});

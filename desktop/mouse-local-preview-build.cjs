@@ -1,8 +1,8 @@
 'use strict';
-// Verified 6.0.157 candidate based on the published 6.0.156.
+// Verified 6.0.158 candidate based on the published 6.0.156.
 // Publication is a separate, immutable-byte step.
 const base=require('./mouse6117-build.cjs');
-const modules=['mouse-local-panel.cjs','mouse-local-discovery.cjs','mouse-connector-runtime.cjs','mouse-connector-update.cjs','mouse-local-launch.cjs',
+const modules=['mouse-claude-web.cjs','mouse-local-panel.cjs','mouse-local-discovery.cjs','mouse-connector-runtime.cjs','mouse-connector-update.cjs','mouse-local-launch.cjs',
  'mouse-local-channel.cjs','mouse-local-client.cjs','mouse-local-functions.cjs',
  'mouse-local-mcp.cjs','mouse-local-native-grant.cjs','mouse-local-native.cjs',
  'mouse-local-stdio.cjs','mouse-local-tool-schema.cjs','mouse-local-wire.cjs'
@@ -13,6 +13,10 @@ module.exports={...base,publish:null,afterPack:async ctx=>{
    const resources=path.join(ctx.appOutDir,'Mouse Browser.app','Contents','Resources');
    const asar=require('@electron/asar'),bundle=path.join(resources,'app.asar');
    const external=['stdio','client','wire','tool-schema','functions','discovery'];
+   const cf=path.join(process.env.RUNNER_TEMP,'mouse-cloudflared');
+   const web=path.join(resources,'mouse-web');fs.mkdirSync(web,{recursive:true});
+   for(const file of ['cloudflared','LICENSE'])fs.copyFileSync(path.join(cf,file),path.join(web,file));
+   fs.chmodSync(path.join(web,'cloudflared'),0o755);
    const target=path.join(resources,'mouse-mcp');
    fs.mkdirSync(target,{recursive:true});
    for(const part of [...external,'channel','mcp','native-grant','native','panel']){
@@ -34,4 +38,4 @@ module.exports={...base,publish:null,afterPack:async ctx=>{
      if(name==='mouse-connector')fs.chmodSync(path.join(target,name),0o755);
    }
    console.log('MOUSE_MCP_ARCHIVE_AND_STDIO_OK');
- }, extraMetadata:{...base.extraMetadata,version:'6.0.157'},files:[...base.files,...modules,'!mouse-local-*.test.cjs']};
+ }, extraMetadata:{...base.extraMetadata,version:'6.0.158'},files:[...base.files,...modules,'!mouse-local-*.test.cjs']};
