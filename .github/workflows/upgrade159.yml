@@ -1,0 +1,220 @@
+name: Verify installed Mouse 166 linux
+on:
+  push:
+    branches: [mouse/rowupgrade166-linux-1]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  install:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Write pinned 160 verification drivers
+        shell: bash
+        run: |
+          cat > tools/verify160.py <<'MOUSE_TEST'
+          import json,zipfile,subprocess,hashlib
+          from pathlib import Path
+          url='repos/jeep-jim/OSMINOG/actions/artifacts/17769600595'
+          artifact=json.loads(subprocess.check_output(['gh','api',url]))
+          assert artifact['workflow_run']['head_sha']=='a5fd84af5ca7a8679e42db4d8e897684d02522de' and artifact['digest']=='sha256:ac096a67e61e9468d498f87eb8276daa987f8d4cf3ca190a7644b70484020eb9'
+          with open('checked.zip','xb') as o:subprocess.run(['gh','api',url+'/zip'],stdout=o,check=True)
+          def digest(name):
+           with open(name,'rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+          assert digest('checked.zip')=='ac096a67e61e9468d498f87eb8276daa987f8d4cf3ca190a7644b70484020eb9'
+          expected={"Mouse-Browser-6.0.166-Linux-x64.AppImage":"4b8ce1c53a655ad1fd7e60b55661b6136037ac848a8d5ee9779375b66cec27e6","Mouse-Browser-6.0.166-Linux-x64.deb":"81077cc3b45d219b34b5782abd601d2f5958f648d7615b789b0777d47f0ff0df"}
+          with zipfile.ZipFile('checked.zip') as z:
+           assert sorted(z.namelist())==sorted(expected)
+           for name,value in expected.items():
+            z.extract(name)
+            assert digest(name)==value
+          MOUSE_TEST
+          cat > tools/start160.py <<'MOUSE_TEST'
+          import socket
+          from playwright.sync_api import sync_playwright
+          import os,subprocess,sys,tempfile,time
+          from pathlib import Path
+          sys.stdout.reconfigure(encoding='utf-8')
+          sys.stderr.reconfigure(encoding='utf-8')
+          import errno
+          from contextlib import contextmanager
+          @contextmanager
+          def isolated_profile():
+              directory=tempfile.TemporaryDirectory()
+              try:
+                  yield directory.name
+              finally:
+                  # A Chromium helper can finish flushing after its parent exits.
+                  for turn in range(12):
+                      try:
+                          directory.cleanup()
+                          break
+                      except OSError as error:
+                          if turn==11 or error.errno not in (errno.ENOTEMPTY,errno.EACCES,errno.EBUSY): raise
+                          time.sleep(.5)
+          with isolated_profile() as root:
+              profile=Path(root)/'profile'
+              profile.mkdir()
+              marker=profile/'check-profile.txt'
+              for attempt in range(2):
+                  prior=len(sys.argv)>2 and attempt==0
+                  ready='MOUSE_READY 6.0.165' if prior else 'MOUSE_READY 6.0.166'
+                  log=profile/'mouse-startup.log'
+                  if log.exists(): log.unlink()
+                  with socket.socket() as sock:
+                      sock.bind(('127.0.0.1',0))
+                      port=sock.getsockname()[1]
+                  p=subprocess.Popen([sys.argv[2 if prior else 1],'--remote-debugging-address=127.0.0.1','--remote-debugging-port='+str(port)],env=dict(os.environ,MOUSE_TEST_PROFILE=str(profile),CI='true',MOUSE_TEST_MINIMIZE='yes'))
+                  try:
+                      if not attempt and sys.platform in ('win32','darwin'):
+                          with sync_playwright() as pw:
+                              for n in range(45):
+                                  try:
+                                      browser=pw.chromium.connect_over_cdp('http://127.0.0.1:'+str(port),timeout=4000)
+                                      break
+                                  except Exception:
+                                      if n==44 or p.poll()!=None: raise
+                                      time.sleep(1)
+                              events=browser.new_browser_cdp_session()
+                              for n in range(60):
+                                  events.send('Browser.getVersion')
+                                  pages=[page for ctx in browser.contexts for page in ctx.pages]
+                                  welcome=next((page for page in pages if page.url.startswith('file:') and page.url.endswith('/mouse/welcome.html')),None)
+                                  if welcome:
+                                      welcome.locator('[data-language="ru"]').click(timeout=15000)
+                                      welcome.locator('[data-ob="language-next"]').click(timeout=15000)
+                                      welcome.locator('[data-ob="dismiss"]').click(timeout=15000,no_wait_after=True)
+                                      print('Clean onboarding completed')
+                                      break
+                                  if log.exists() and ready in log.read_text(errors='replace'): break
+                                  time.sleep(1)
+                              else: raise RuntimeError('No welcome page in isolated Mouse fixture '+str([p.url.split('/')[-1] for p in pages])+' '+(log.read_text(errors='replace')[-900:] if log.exists() else 'no log'))
+                      for _ in range(120):
+                          if p.poll()!=None: raise RuntimeError('Mouse exited before readiness '+str(p.returncode)+' '+(log.read_text(errors='replace')[-2200:] if log.exists() else 'no log'))
+                          data=log.read_text(errors='replace') if log.exists() else ''
+                          if any(x in data for x in ('STARTUP_FAILED','PRELOAD_ERROR','Uncaught Exception')):
+                              raise RuntimeError('Startup error: '+data[-1600:])
+                          if ready in data:
+                              time.sleep(4)
+                              if p.poll()!=None: raise RuntimeError('Mouse exited')
+                              if attempt:
+                                  with sync_playwright() as pw:
+                                      browser=pw.chromium.connect_over_cdp('http://127.0.0.1:'+str(port),timeout=10000)
+                                      page=next(t for c in browser.contexts for t in c.pages if t.url.startswith('file:') and t.url.endswith('/mouse/index.html'))
+                                      page.locator('#flash-button svg[data-mingcute=flash]').first.wait_for(state='attached',timeout=15000)
+                                      assert page.evaluate("""()=>typeof createMouseHomeAccess==='function' && !/start-telegram|home-access-telegram|Messenger auto-replies|Автоответы в мессенджере/.test(createMouseHomeAccess.toString()) && !document.querySelector('[id^="home-access-telegram"]')"""),'Legacy reply panel returned'
+                                      print('MOUSE99_NO_AUTO_REPLY_PANEL_PASS')
+                                      assert page.evaluate("""async()=>{
+                                        const n=window.MouseNative;
+                                        for(const k of ['homeAccess','onHomeAccess','recordScreen','notebook','dropDocuments']){
+                                          if(typeof n[k]!=='function')throw Error('missing '+k);
+                                        }
+                                        const state=await n.homeAccess('available',{});
+                                        return typeof state.configured==='boolean' && n.platform==='linux' && n.version==='6.0.166';
+                                      }""")
+                                      print('LINUX_123_HOME_IPC_PASS')
+                                      avatar=page.locator('#mouse-avatar-picker[open]')
+                                      if avatar.count():
+                                          avatar.locator('.avatar-picker-close').evaluate('(button)=>button.click()')
+                                          avatar.wait_for(state='hidden',timeout=12000)
+                                      for _ in range(3):
+                                          page.evaluate("document.getElementById('theme-button').click()")
+                                          page.wait_for_timeout(700)
+                                          state=page.evaluate("({...document.documentElement.dataset})")
+                                          if state.get('reducedTransparency')=='true' and state.get('glassRequestedTop')=='true' and state.get('glassRequestedBottom')=='true':
+                                              if state.get('glassTop')!='false' or state.get('glassBottom')!='false': raise RuntimeError('Accessibility setting ignored')
+                                              print('MOUSE99_GLASS_ACCESSIBILITY_FLASH_PASS',state.get('platform'))
+                                              break
+                                          if state.get('glassTop')=='true' and state.get('glassBottom')=='true':
+                                              print('MOUSE99_GLASS_FLASH_PASS',state.get('platform'),state.get('nativeGlass'),state.get('softwareGlass'))
+                                              break
+                                      else: raise RuntimeError('Glass did not activate '+str(state))
+                                      page.evaluate("""()=>{
+                                        const m=MouseTest.model;
+                                        window.room98=()=>JSON.stringify([m.desktopId,m.tree,m.slots,m.active,m.pinnedPanes]);
+                                        window.original98=room98();
+                                      }""")
+                                      def wait_state(expression,arg=None):
+                                          for _ in range(100):
+                                              if page.evaluate(expression,arg): return
+                                              page.wait_for_timeout(100)
+                                          raise RuntimeError('Missing state '+expression+' '+str(page.evaluate("({classic:!!MouseTest.model.classicTabId,modal:document.querySelector('dialog[open]')?.id,view:document.documentElement.dataset.viewMode})")))
+                                      for trial in range(2):
+                                          page.locator('#new-tab').click()
+                                          wait_state("!!MouseTest.model.classicTabId")
+                                          current=page.evaluate("MouseTest.model.classicTabId")
+                                          if trial:
+                                              page.locator('#tabstrip .tab-item.active').hover()
+                                              page.wait_for_timeout(220)
+                                              page.locator('#tabstrip .tab-item.active .tab-close').click(timeout=8000)
+                                              wait_state("id=>!MouseTest.model.state.tabs.some(t=>t.id===id)",arg=current)
+                                          if page.evaluate("!!MouseTest.model.classicTabId"):
+                                              page.locator('#return-to-grid').click()
+                                          wait_state("!MouseTest.model.classicTabId")
+                                          page.wait_for_timeout(350)
+                                          assert page.evaluate("room98()===original98"),'Grid changed on +'
+                                          assert page.evaluate("id=>MouseTest.model.state.tabs.some(t=>t.id===id)",current)==(trial==0)
+                                      print('MOUSE99_GRID_PASS')
+                                      before=page.evaluate("""async()=>{
+                                        const t=window.MouseTest,m=t.model;
+                                        const a=await t.openPage('mouse://start');
+                                        const b=await t.openPage('mouse://start');
+                                        if(!await t.showClassic(a.id))throw Error('classic setup failed');
+                                        window.snapshot97=()=>JSON.stringify([m.desktopId,m.classicTabId,m.slots,m.tree,m.state.tabs.map(x=>x.id)]);
+                                        if(m.classicTabId!==a.id)throw Error('wrong classic tab');
+                                        return snapshot97()
+                                      }""")
+                                      page.locator('[data-window=minimize]').click(timeout=10000)
+                                      for _ in range(100):
+                                          if 'MOUSE99_RESTORED' in log.read_text(errors='replace'): break
+                                          time.sleep(.15)
+                                      else: raise RuntimeError('Window did not minimize and restore: '+log.read_text(errors='replace')[-850:])
+                                      time.sleep(.6)
+                                      if page.evaluate("snapshot97()")!=before: raise RuntimeError('Classic state changed')
+                                      print('MOUSE99_CLASSIC_MINIMIZE_RESTORE_PASS')
+                              if prior: marker.write_text('143')
+                              if attempt and len(sys.argv)>2: assert marker.read_text()=='143'
+                              print('startup pass',attempt,ready)
+                              break
+                          time.sleep(1)
+                      else: raise RuntimeError('No Mouse readiness: '+data[-1300:])
+                  finally:
+                      if p.poll()==None:
+                          p.terminate()
+                          try: p.wait(timeout=10)
+                          except subprocess.TimeoutExpired: p.kill();p.wait()
+          MOUSE_TEST
+      - name: Verify source, jobs and immutable package bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/verify160.py
+      - run: python -m pip install playwright==1.56.0
+      - name: Fresh install and restart using clean profile
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y openbox xvfb libgtk-3-0 libnss3 libasound2 libgbm1
+          chmod +x Mouse-Browser-6.0.166-Linux-x64.AppImage
+          ./Mouse-Browser-6.0.166-Linux-x64.AppImage --appimage-extract >/dev/null
+          root="$PWD/squashfs-root/resources/ocr-runtime"
+          echo "758796d8fdea3c095a6899865e50a7a80b99d12d63a6e0e881ac14dcb1da51c2  $root/../mouse-web/cloudflared" | sha256sum -c -
+          for path in rus.traineddata.gz eng.traineddata.gz node_modules/tesseract.js/src/index.js node_modules/tesseract.js-core/tesseract-core.wasm.js; do test -s "$root/$path"; done
+          xvfb-run -a sh -c 'openbox >/tmp/wm.log 2>&1 & exec python tools/start160.py "$1"' sh "$PWD/squashfs-root/AppRun"
+          dpkg-deb -x Mouse-Browser-6.0.166-Linux-x64.deb "$RUNNER_TEMP/deb"
+          bin=$(find "$RUNNER_TEMP/deb/opt" -type f -name mouse-browser -print -quit)
+          test -x "$bin"
+          root="$(dirname "$bin")/resources/ocr-runtime"
+          echo "758796d8fdea3c095a6899865e50a7a80b99d12d63a6e0e881ac14dcb1da51c2  $root/../mouse-web/cloudflared" | sha256sum -c -
+          for path in rus.traineddata.gz eng.traineddata.gz node_modules/tesseract.js/src/index.js node_modules/tesseract.js-core/tesseract-core.wasm.js; do test -s "$root/$path"; done
+          xvfb-run -a sh -c 'openbox >/tmp/wm.log 2>&1 & exec python tools/start160.py "$1"' sh "$bin"
+      - name: Open 165 profile with 166
+        run: |
+          mkdir prior
+          (cd prior && curl -fL --retry 3 -o old 'https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-linux-v6.0.165-x64/Mouse-Browser-6.0.165-Linux-x64.AppImage' && echo '2b68b4122f571cdcd15ddac6d88c89fcd8e6eeb2a244b1ffefbf97dec5bc915e  old' | sha256sum -c - && test "$(stat -c%s old)" = "174392568" && chmod +x old && ./old --appimage-extract >/dev/null)
+          xvfb-run -a sh -c 'openbox >/tmp/wm.log 2>&1 & exec python tools/start160.py "$1" "$2"' sh "$PWD/squashfs-root/AppRun" "$PWD/prior/squashfs-root/AppRun"
+
