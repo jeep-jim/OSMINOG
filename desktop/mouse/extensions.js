@@ -1,6 +1,6 @@
 'use strict';
 globalThis.createMouseExtensionsUI=({N,showDialog,placeTab,currentTab=()=>undefined})=>{
- const mac=N.platform==='darwin';
+ const fullLayout=['darwin','win32','linux'].includes(N.platform);
  const $=id=>document.getElementById(id);
  const tray=$('mouse-extensions-tray'),toggle=$('mouse-extensions-button'),pins=$('mouse-extensions-pins');
  const modal=$('mouse-extensions-dialog'),list=$('mouse-extensions-list'),install=$('mouse-extensions-install'),status=$('mouse-extensions-status');
@@ -72,7 +72,7 @@ globalThis.createMouseExtensionsUI=({N,showDialog,placeTab,currentTab=()=>undefi
   });
   header.append(trigger,menu);
  }
- if(mac){
+ if(fullLayout){
   const outside=e=>{if(activeMenu&&!activeMenu.menu.contains(e.target)&&!activeMenu.trigger.contains(e.target))dismissMenu();};
   modal.addEventListener('pointerdown',outside,true);modal.addEventListener('focusin',outside,true);
   const escape=e=>{if(activeMenu){e.preventDefault();e.stopPropagation();dismissMenu(true);}};
@@ -85,7 +85,7 @@ globalThis.createMouseExtensionsUI=({N,showDialog,placeTab,currentTab=()=>undefi
  function extensionIcon(entry){
   const frame=el('span','mouse-extension-icon');frame.setAttribute('aria-hidden','true');
   const fallback=()=>{const puzzle=toggle.querySelector('svg');frame.replaceChildren(puzzle?puzzle.cloneNode(true):el('span','',extensionName(entry).slice(0,1)));frame.dataset.fallback='true';};
-  const safe=typeof entry.icon==='string'&&entry.icon.length<(mac?180000:32768)&&/^data:image\/png;base64,[a-z\d+/=]+$/i.test(entry.icon);
+  const safe=typeof entry.icon==='string'&&entry.icon.length<180000&&/^data:image\/png;base64,[a-z\d+/=]+$/i.test(entry.icon);
   if(safe){const img=el('img');img.alt='';img.src=entry.icon;img.onerror=fallback;frame.append(img);}else fallback();
   return frame;
  }
@@ -112,7 +112,7 @@ globalThis.createMouseExtensionsUI=({N,showDialog,placeTab,currentTab=()=>undefi
    entries=Array.isArray(state)?state:Array.isArray(state?.extensions)?state.extensions:[];
    if(action==='install-store-page'){status.dataset.result=state?.result||'install_error';status.textContent=state?.result==='success'?copy().installed:state?.result==='user_cancelled'?copy().cancelled:typeof state?.message==='string'&&state.message?state.message.slice(0,500):copy().error;}
    available=true;stateError=false;render();if(focusId)list.querySelectorAll('.mouse-extension-row').forEach(row=>{if(row.dataset.id===focusId)row.focus()});
-   if(mac&&action==='remove'&&modal.open)(list.querySelector('.mouse-extension-more')||modal.querySelector('[data-close-dialog]'))?.focus();
+   if(fullLayout&&action==='remove'&&modal.open)(list.querySelector('.mouse-extension-more')||modal.querySelector('[data-close-dialog]'))?.focus();
   }catch(e){if(!privateMode()){if(action==='state'){stateError=true;if(!available)render();}else{status.textContent=copy().error;if(action==='install-store-page'){status.dataset.result='ipc_error';status.dataset.detail=String(e?.message||e).slice(0,1000);}}}}
   finally{busy=false;install.disabled=false;store.disabled=false;renderStorePage();if(statePending){statePending=false;if(!privateMode())void run('state');}}
  }
@@ -126,7 +126,7 @@ globalThis.createMouseExtensionsUI=({N,showDialog,placeTab,currentTab=()=>undefi
   const pinned=entries.filter(e=>e.enabled&&e.pinned);
   for(const entry of pinned.slice(0,3)){
    const p=button('',()=>void (entry.browserAction?activate(entry,p):entry.actionPopup?run('open-page',{id:entry.id}):open(p,entry.id)));p.className='mouse-extension-pin';p.dataset.id=entry.id;p.title=extensionName(entry);p.setAttribute('aria-label',extensionName(entry));
-   if(mac)p.append(extensionIcon(entry));
+   if(fullLayout)p.append(extensionIcon(entry));
    else if(typeof entry.icon==='string'&&entry.icon.length<32768&&/^data:image\/png;base64,[a-z\d+/=]+$/i.test(entry.icon)){
     const icon=el('img');icon.alt='';icon.src=entry.icon;p.append(icon);
    }else p.append(toggle.querySelector('svg').cloneNode(true));
@@ -136,7 +136,7 @@ globalThis.createMouseExtensionsUI=({N,showDialog,placeTab,currentTab=()=>undefi
   if(!entries.length)list.append(el('p','',available?c.empty:stateError?c.loadError:c.loading));
   for(const entry of entries){
    const row=el('div','mouse-extension-row');row.dataset.id=entry.id;row.dataset.state=entry.error==='load_failed'?'restore-error':entry.enabled?'enabled':'disabled';row.tabIndex=-1;
-   if(mac){
+   if(fullLayout){
     const header=el('div','mouse-extension-heading'),meta=el('div','mouse-extension-meta'),name=el('strong','mouse-extension-name',extensionName(entry));name.title=extensionName(entry);
     const en=document.documentElement.lang==='en',source=entry.source==='chrome-web-store'?'Chrome Web Store':en?'Unpacked extension':'Из папки';
     const state=entry.error?en?'Could not load':'Не загрузилось':entry.enabled?en?'Enabled':'Включено':en?'Disabled':'Выключено';
@@ -146,11 +146,11 @@ globalThis.createMouseExtensionsUI=({N,showDialog,placeTab,currentTab=()=>undefi
    const actions=el('div','mouse-extension-actions');
    if(entry.enabled&&entry.browserAction){const action=button(c.open,()=>void activate(entry,action),'activate');actions.append(action);}
    else if(entry.enabled&&entry.actionPopup)actions.append(button(document.documentElement.lang==='en'?'Open page':'Открыть страницу',()=>void run('open-page',{id:entry.id})));
-   if(mac&&entry.optionsPage&&entry.enabled)actions.append(button(document.documentElement.lang==='en'?'Settings':'Настройки',()=>void run('open-page',{id:entry.id,kind:'options'}),'options'));
+   if(fullLayout&&entry.optionsPage&&entry.enabled)actions.append(button(document.documentElement.lang==='en'?'Settings':'Настройки',()=>void run('open-page',{id:entry.id,kind:'options'}),'options'));
    actions.append(button(entry.enabled?c.off:c.on,()=>void run('set-enabled',{id:entry.id,value:!entry.enabled},entry.id),'set-enabled'));
-   const pin=button(entry.pinned?c.unpin:c.pin,()=>void run('set-pinned',{id:entry.id,value:!entry.pinned},entry.id),'set-pinned');pin.disabled=!entry.enabled;if(mac)pin.setAttribute('aria-pressed',String(entry.pinned));
+   const pin=button(entry.pinned?c.unpin:c.pin,()=>void run('set-pinned',{id:entry.id,value:!entry.pinned},entry.id),'set-pinned');pin.disabled=!entry.enabled;if(fullLayout)pin.setAttribute('aria-pressed',String(entry.pinned));
    actions.append(pin);row.append(actions);
-   if(!mac){
+   if(!fullLayout){
     actions.append(button(c.remove,()=>void run('remove',{id:entry.id}),'remove'));
     if(entry.source==='chrome-web-store')actions.append(button(c.update,()=>void run('open-store',{id:entry.id}),'open-store'));
    }
@@ -163,7 +163,7 @@ globalThis.createMouseExtensionsUI=({N,showDialog,placeTab,currentTab=()=>undefi
   try{await showDialog(modal);if(privateMode()||!modal.open)return;if(!available)await run('state');await refreshStorePage();if(id)list.querySelectorAll('.mouse-extension-row').forEach(row=>{if(row.dataset.id===id)row.focus()});}
   catch{toggle.setAttribute('aria-expanded','false');}
  }
- async function activate(entry,from){const rect=from.getBoundingClientRect();if(modal.open)modal.close();await run('activate',{id:entry.id,tabId:currentTab(),anchor:{x:rect.x,y:rect.y,width:rect.width,height:rect.height}});if(mac&&status.textContent&&!privateMode()&&!modal.open){const message=status.textContent;await open(from,entry.id);status.textContent=message;}}
+ async function activate(entry,from){const rect=from.getBoundingClientRect();if(modal.open)modal.close();await run('activate',{id:entry.id,tabId:currentTab(),anchor:{x:rect.x,y:rect.y,width:rect.width,height:rect.height}});if(fullLayout&&status.textContent&&!privateMode()&&!modal.open){const message=status.textContent;await open(from,entry.id);status.textContent=message;}}
  toggle.onclick=()=>void open(toggle);install.onclick=()=>void run('install');store.onclick=()=>void run('open-store');
  storeInstall.onclick=()=>{if(!modal.open||busy||privateMode())return;if(!storePage||storePage.tabId!==currentTab()){void refreshStorePage();return;}if(!storeInstall.disabled)void run('install-store-page',{tabId:currentTab()});};
  N.onExtensions?.(()=>{if(!busy&&!privateMode())void run('state');});
