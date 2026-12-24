@@ -15,12 +15,12 @@ with sync_playwright() as pw:
   const tab={id:'chat',lane:'side',url:'https://chatgpt.com/c/test'};
   const model={locale:'ru',aiId:'chat',aiOpen:true,desktopId:'one',homeConnectorConfigured:true,state:{desktops:{items:[{id:'one',name:'Room'}]}}};
   window.calls=[];let phase='off';
-  const N={platform,version:'6.0.158',onHomeAccess(){},homeAccess:async(action,args)=>{
+  const N={platform,version:'6.0.158',onHomeAccess(cb){window.emitHome=cb},homeAccess:async(action,args)=>{
     calls.push([action,args]);if(action!=='local-mcp')return {phase:'off'};
     if(args.operation==='copy-web'){phase='confirm';return {phase:'waiting',ready:true,web:true,notice:'ok'}}
     if(args.operation==='start'){if(args.name!=='Claude'||!args.web||args.aiId!=='chat')throw Error('wrong endpoint');phase='waiting'}if(args.operation==='stop')phase='off';if(args.operation==='confirm')phase='connected';return {phase,name:'Claude',web:true,ready:true};
   }};
-  const ui=createMouseHomeAccess({N,model,selected:()=>tab,layout(){}});
+  const ui=createMouseHomeAccess({N,model,selected:()=>tab,layout(){window.layouts=(window.layouts||0)+1}});
   window.go=url=>{tab.url=url;ui.sync()};ui.sync();
  }""",sys.argv[1])
  p.locator('#home-access-switch').wait_for()
@@ -36,6 +36,16 @@ with sync_playwright() as pw:
   p.evaluate("url=>go(url)",'https://'+site+'/')
   assert not p.locator('#home-access').count()
  p.evaluate("go('https://claude.ai/chat/1')")
+ p.wait_for_timeout(180)
+ assert p.evaluate('''async()=>{
+   const panel=document.querySelector('#home-access'),before=layouts,h=panel.offsetHeight;
+   for(let i=0;i<60;i++){
+    emitHome({phase:i%2?'off':'reading',aiId:'chat'});
+    await new Promise(requestAnimationFrame);
+    if(h!==panel.offsetHeight||layouts!==before)return false;
+   }
+   return true;
+ }''')
  assert p.locator('#home-access-local-start').is_visible()
  assert p.locator('#home-access-switch').is_hidden()
  assert 'Cloudflare' in p.locator('#home-access-overview').inner_text()

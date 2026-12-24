@@ -7,22 +7,26 @@ const {spawn}=require('node:child_process');
 const {join}=require('node:path');
 const {createLocalTools}=require('./mouse-local-mcp.cjs');
 const token=()=>randomBytes(32).toString('hex');
-function quickTunnel({port,signal,resources,ended}){
+function quickTunnel({port,signal,resources,ended,diagnostic=()=>{}}){
  return new Promise((resolve,reject)=>{
   const child=spawn(join(resources,'mouse-web','cloudflared'),[
    'tunnel','--no-autoupdate','--protocol','http2','--url','http://127.0.0.1:'+port],
    {stdio:['ignore','pipe','pipe'],env:{HOME:'/var/empty',PATH:'/usr/bin:/bin',LANG:'C'}});
   let seen=false,tail='';
   const stop=()=>{if(child.exitCode===null&&!child.signalCode){child.kill();setTimeout(()=>{if(child.exitCode===null&&!child.signalCode)child.kill('SIGKILL');},2000).unref();}};
-  const timer=setTimeout(stop,35000);
+  const timer=setTimeout(()=>{diagnostic('timeout');stop();},75000);
   const done=()=>{clearTimeout(timer);signal.removeEventListener('abort',stop);reject(Error('tunnel'));ended();};
   child.once('error',done);child.once('exit',done);
   signal.addEventListener('abort',stop,{once:true});if(signal.aborted)stop();
   function read(data){
+   const line=data.toString();
+   for(const kind of ['Registered tunnel connection','Failed to dial','ERR','failed to request','timeout','certificate','429','trycloudflare.com','connection refused','no such host','error code','QUIC','EOF','failed to connect','Unauthorized','failed to parse','invalid character','expired']){
+    if(line.toLowerCase().includes(kind.toLowerCase()))diagnostic(kind);
+   }
    if(seen)return;
    tail=(tail+data.toString()).slice(-8192);
    const match=tail.match(/https:\/\/[a-z0-9-]{4,100}\.trycloudflare\.com(?=\s|\/|\|)/);
-   if(match){seen=true;clearTimeout(timer);resolve(match[0]);}
+   if(match){diagnostic('hostname allocated');seen=true;clearTimeout(timer);resolve(match[0]);}
   }
   child.stdout.on('data',read);child.stderr.on('data',read);
  });
@@ -51,7 +55,7 @@ async function waitForMcp(url,signal,sessions,send=fetch,pause=2000,tries=32){
  }
  throw Object.assign(Error('MCP unavailable'),{httpStatus:status});
 }
-async function webChannel({signal,createGrant,resources,tunnel=quickTunnel,probe=waitForMcp,setupMs=300000}){
+async function webChannel({signal,createGrant,resources,tunnel=quickTunnel,probe=waitForMcp,diagnostic,setupMs=300000}){
  signal.throwIfAborted();
  const local=new AbortController(),combined=AbortSignal.any([signal,local.signal]);
  const route='/'+token()+'/mcp',sessions=new Set();
@@ -119,7 +123,7 @@ async function webChannel({signal,createGrant,resources,tunnel=quickTunnel,probe
  try{
   await new Promise((ok,fail)=>{server.once('error',fail);server.listen(0,'127.0.0.1',ok);});
   combined.throwIfAborted();
-  origin=await tunnel({port:server.address().port,signal:combined,resources,ended:close});
+  origin=await tunnel({port:server.address().port,signal:combined,resources,diagnostic,ended:close});
   combined.throwIfAborted();
   await probe(origin+route,combined,sessions);
   combined.throwIfAborted();
