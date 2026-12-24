@@ -371,7 +371,7 @@ if(ownsProfile)app.whenReady().then(async()=>{
   localAuth=new (require('./mouse-local-auth.cjs').LocalAuth)({namespace:app.getPath('userData'),isAllowed:passwordAccess});
   passwordVault=new (require('./mouse-password-vault.cjs').PasswordVault)({file:path.join(app.getPath('userData'),'mouse-credentials.enc'),namespace:app.getPath('userData'),accountId:profileContext.active,deviceSave:true,safeStorage:require('electron').safeStorage,localAuth,isAllowed:passwordAccess,onChange:()=>void passwordManager?.changed()});
   try{await passwordVault.init();}catch{log('MOUSE_PASSWORD_VAULT_UNAVAILABLE');}
-  passwordManager=new (require('./mouse-password-manager.cjs').PasswordManager)({vault:passwordVault,win,browser,ipcMain,trusted,powerMonitor:require('electron').powerMonitor,clipboard:require('electron').clipboard,isPrivate:()=>!passwordAccess(),
+  passwordManager=new (require('./mouse-password-manager.cjs').PasswordManager)({currentAccount:()=>accountClient?.localIdentity()?.accountId??null,vault:passwordVault,win,browser,ipcMain,trusted,powerMonitor:require('electron').powerMonitor,clipboard:require('electron').clipboard,isPrivate:()=>!passwordAccess(),
    bindAccount:(args,guard)=>require('./mouse-password-account.cjs').bindAccountVault({vault:passwordVault,account:accountClient,accountId:profileContext.active,password:args.password,auth:args.auth,guard})});
   void passwordManager.changed();app.once('will-quit',()=>{passwordManager.dispose();localAuth.dispose();});
  }
@@ -438,7 +438,7 @@ browser.mouseAdBlockExceptions=adBlockExceptions;browser.mouseAdBlockEnabled=()=
     return result;
    }
   };
-  passwordManager=new (require('./mouse-password-manager.cjs').PasswordManager)({
+  passwordManager=new (require('./mouse-password-manager.cjs').PasswordManager)({currentAccount:()=>accountClient?.localIdentity()?.accountId??null,
    vault,win,browser,ipcMain,trusted,powerMonitor:require('electron').powerMonitor,
    isPrivate:()=>!!(privateMode?.current||privateMode?.busy||exitController?.isClosing())||!store.availability().available,
    confirmLocalSave:async origin=>(await dialog.showMessageBox(win,{type:'question',message:'Сохранить пароль этого сайта на устройстве?',detail:origin,buttons:['Отмена','Сохранить'],defaultId:0,cancelId:0,noLink:true})).response===1
