@@ -1,7 +1,7 @@
 name: Mouse Office compatibility
 on:
   push:
-    branches: [mouse/connector159-mac26]
+    branches: [mouse/room-tools-160-mac]
 permissions:
   contents: read
 jobs:
