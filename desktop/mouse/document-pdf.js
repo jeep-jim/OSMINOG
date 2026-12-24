@@ -95,6 +95,14 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
  };
  let pasteWork=Promise.resolve();
  const pasteEvents=new AbortController();document.addEventListener('paste',e=>{
+  if(!e.defaultPrevented&&e.isTrusted&&!translation&&host.contains(e.target)&&e.target.closest?.('.inlineBox')&&!e.clipboardData?.getData('text/plain')){
+   const file=Array.from(e.clipboardData?.files||[]).find(f=>/^image\/(png|jpeg|webp)$/.test(f.type));
+   if(file){
+    e.preventDefault();e.stopImmediatePropagation();
+    const p=page,box=e.target.closest('.inlineBox').getBoundingClientRect(),r=sheet.getBoundingClientRect();
+    flushInline?.();pasteWork=Promise.resolve(inFlight).then(()=>{if(!disposed&&page===p)return addPicture(file,[box.left-r.left,box.top-r.top])});return
+   }
+  }
   if(e.defaultPrevented||e.target.closest?.('textarea,input,[contenteditable=true]')||(!host.contains(e.target)&&document.querySelectorAll('.document-editor-host').length>1))return;
   if(translation||!host.isConnected||!host.getClientRects().length||!e.isTrusted)return;
   const f=Array.from(e.clipboardData?.files||[]).find(f=>/^image\/(png|jpeg|webp)$/.test(f.type));
@@ -159,6 +167,15 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
  function marks(){
   runLayer.querySelectorAll('.pdfMark').forEach(b=>b.remove());
   if(tool==='translate'&&!chosen.size)return;
+  for(const [key,o] of objects)if(o.kind==='mark')objects.delete(key);
+  for(const e of edits.filter(e=>e.page===page&&e.type==='text')){
+   const ctx=ink.getContext('2d');ctx.save();ctx.font=e.size+'px sans-serif';
+   const lines=e.text.split('\n'),w=Math.max(4,...lines.map(s=>ctx.measureText(s).width));ctx.restore();
+   const [x,y,r,t]=screen([e.x,e.y-e.size*(lines.length*1.2-1),e.x+w,e.y+e.size]);
+   const b=document.createElement('button');b.className='document-pdf-run pdfMark pdfTextMark';b.type='button';b.title='Править текст · Копировать как изображение';
+   Object.assign(b.style,{left:x+'px',top:y+'px',width:(r-x)+'px',height:(t-y)+'px'});
+   bind(b,e.uid??=newId(),'mark',e);runLayer.append(b);
+  }
   for(const e of edits.filter(e=>e.page===page&&['highlight','pen'].includes(e.type))){
    const line=e.type==='pen',a=viewport.convertToViewportPoint(...(line?e.points[0]:[e.x,e.y])),z=viewport.convertToViewportPoint(...(line?e.points.at(-1):[e.x2,e.y2]));
    const b=document.createElement('button'),x=z[0]-a[0],y=z[1]-a[1];b.className='document-pdf-run pdfMark';b.title='Перетащить · Delete для удаления';
@@ -206,6 +223,7 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
  .pdfdesk nav.wide span{display:block;font-size:12px}
  .pdfdesk nav button:last-child{margin-top:auto;position:sticky;bottom:0;background:var(--panel)}
  .pdfdesk .inlineBox{display:flex;align-items:center;line-height:1;box-sizing:border-box}
+ .pdfdesk .freeText{z-index:20;display:block}.pdfdesk .freeText textarea{border-radius:0!important;box-shadow:none!important}.pdfdesk .inlineBox div button{font-size:12px}
  .pdfdesk .inlineBox>input{flex:none;box-sizing:border-box;outline:none;border-radius:0;box-shadow:none}
  .pdfdesk .inlineBox div{padding:3px;white-space:nowrap;gap:3px}
  .pdfdesk .inlineBox select{max-width:160px;border:none;background:#f0f4f8;color:#162636;padding:5px;border-radius:4px}
@@ -303,7 +321,7 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
   }
  }
  async function activateNearest(){
-  if(disposed||applying||zooming||pending||runLayer.querySelector('.inlineBox'))return;
+  if(disposed||applying||zooming||pending||sheet.querySelector('.inlineBox'))return;
   const r=scroll.getBoundingClientRect(),mid=r.top+r.height*.5;
   const slot=[...visible].find(s=>{const b=s.getBoundingClientRect();return b.top<=mid&&b.bottom>=mid});
   if(slot&&slot.n!==page){page=slot.n;safeDraw();const b=pages.children[page-1];if(b.offsetTop<pages.scrollTop||b.offsetTop+b.offsetHeight>pages.scrollTop+pages.clientHeight)pages.scrollTop=b.offsetTop-pages.clientHeight*.4}
@@ -323,7 +341,7 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
  for(const dir of ['minus','plus'])foot.querySelector('[data-pdf='+dir+']').onclick=()=>zoom(scale+(dir==='plus'?.1:-.1));
  function mode(key,title,path){const b=icon(bar,title,path,()=>{if(!applying){if(translation)resetTranslation();color.value=key==='highlight'?'#ffda22':'#202020';setTool(key)}});b.dataset.pdfTool=key;return b}
  mode('select','Курсор','M4 3l16 10-7 1-4 7z');
- mode('edit','Текст и размер шрифта','M4 7V4h16v3M12 4v16m-4 0h8');
+ mode('edit','Текст · нажмите на строку или свободное место страницы','M4 7V4h16v3M12 4v16m-4 0h8');
  const picker=document.createElement('input');picker.type='file';picker.accept='image/png,image/jpeg,image/webp';picker.onchange=()=>{addPicture(picker.files[0]);picker.value=''};
  icon(bar,'Добавить изображение','M3 4h18v16H3zM3 16l6-6 6 6 3-3 3 3M16 8h1',()=>picker.click());
  mode('highlight','Маркер','M4 16L16 4l5 5L9 21H4zM7 13l5 5');
@@ -481,6 +499,86 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
   parts.forEach((r,i)=>{const v=currentText(r);if(v&&i&&!fixed&&group[i].x-group[i-1].x-group[i-1].w>rect.height*.19&&!/\s$/.test(value)&&!/^\s/.test(v))value+=' ';value+=v});
   return {parts,value,rect:{...rect,left:group[0].x,width:group.at(-1).x+group.at(-1).w-group[0].x}};
  }
+ function textObject(o){return o?.kind==='run'||o?.v?.type==='text'}
+ function textButton(menu,input){
+  const b=document.createElement('button');b.type='button';b.textContent='Копировать как изображение';
+  b.onmousedown=e=>e.preventDefault();
+  b.onclick=()=>{
+   const {selectionStart:a,selectionEnd:z,value}=input;
+   beginCopy({kind:'typed',value:a===z?value:value.slice(a,z),font:getComputedStyle(input).font||input.style.font,color:getComputedStyle(input).color});
+  };
+  menu.insertBefore(b,menu.querySelector('button'));
+ }
+ function freeText(left,top,old=null,value='',pt=14,stage=null){
+  if(!viewport||disposed||applying||flushInline)return;
+  clearPick();selectRun('');
+  const box=document.createElement('section'),input=document.createElement('textarea'),menu=document.createElement('div');
+  const size=document.createElement('input'),limit=viewport.width-left;
+  box.className='inlineBox freeText';size.type='number';size.min=6;size.max=72;size.step=1;
+  size.value=old?.size||Math.max(6,Math.min(72,Math.round(pt)));size.title='Размер в пунктах';
+  input.value=old?.text??value;input.wrap='off';input.maxLength=4000;input.placeholder='Текст';input.setAttribute('aria-label','Текст на странице');
+  input.style.cssText='display:block;resize:none;background:white;color:#111;border:0;outline:0;padding:0;margin:0;box-sizing:border-box;white-space:pre;min-width:0';
+  box.style.left=left+'px';box.style.top=top+'px';menu.style[top<44?'top':'bottom']='100%';
+  const fontSize=()=>Math.min(72,Math.max(6,+size.value||14));
+  function resize(){
+   const px=fontSize()*scale;
+   input.style.font=px+'px/1.2 sans-serif';
+   input.style.width=Math.max(20,Math.min(limit,Math.max(160,...input.value.split('\n').map(line=>line.length*px+24))))+'px';
+   input.style.height=Math.max(px*1.3,Math.min(viewport.height-top,(input.value.split('\n').length+1)*px*1.2+6))+'px';
+  }
+  function finish(cancel=false){
+   if(flushInline!==finish)return;
+   if(!cancel&&(old||input.value.trim())){
+    const sz=fontSize(),[x,y]=viewport.convertToPdfPoint(left,top+sz*scale);
+    const next=old?{...old,text:input.value,size:sz}:{type:'text',page,x,y,text:input.value,size:sz,color:'#111111',uid:newId()};
+    try{
+     if(old){
+      const i=edits.indexOf(old);if(i<0)throw Error('Текст уже изменён');
+      const list=edits.slice();list.splice(i,1,...(next.text.trim()?[next]:[]));
+      new MousePDFEdits({edits:list,rotations});edits.splice(0,edits.length,...list);
+     }else state.append(next);
+     changed();
+    }catch(err){status(err.message);input.focus();throw err}
+   }
+   flushInline=null;box.remove();paint();marks();stage?.(cancel);
+  }
+  input.oninput=size.oninput=resize;
+  box.onkeydown=e=>{
+   if(e.isComposing)return;
+   e.stopPropagation();
+   if(e.key==='Escape'){e.preventDefault();finish(true)}
+   if(e.key==='Enter'&&e.target===input&&(e.ctrlKey||e.metaKey)){
+    e.preventDefault();if(input.value.length-input.selectionEnd+input.selectionStart<4000){input.setRangeText('\n',input.selectionStart,input.selectionEnd,'end');resize()}
+   }
+  };
+  menu.append(size);textButton(menu,input);
+  const ok=document.createElement('button');ok.textContent='Готово';ok.type='button';ok.onclick=()=>finish();menu.append(ok);
+  box.append(input,menu);sheet.append(box);resize();
+  menu.style.left=Math.max(-left,Math.min(0,limit-menu.offsetWidth))+'px';
+  flushInline=finish;box.onfocusout=e=>{if(!box.contains(e.relatedTarget))finish()};
+  input.focus({preventScroll:true});input.setSelectionRange(old?input.value.length:0,old?input.value.length:0);
+ }
+ async function copyTextPNG(o){
+  const c=document.createElement('canvas'),ctx=c.getContext('2d');
+  if(o.kind==='run'){
+   const r=sheet.getBoundingClientRect(),a=o.b.getBoundingClientRect(),sx=base.width/r.width,sy=base.height/r.height;
+   const x=Math.max(0,Math.floor((a.left-r.left)*sx)),y=Math.max(0,Math.floor((a.top-r.top)*sy));
+   c.width=Math.min(base.width-x,Math.ceil(a.width*sx));c.height=Math.min(base.height-y,Math.ceil(a.height*sy));
+   if(!c.width||!c.height)throw Error('Текст вне страницы');
+   ctx.drawImage(base,x,y,c.width,c.height,0,0,c.width,c.height);
+  }else{
+   const value=o.kind==='typed'?o.value:o.v.text;if(!value.trim())throw Error('Выделите текст');
+   const font=o.font||((o.v?.size||14)*scale+'px sans-serif'),lines=value.split('\n');
+   ctx.font=font;const px=parseFloat(ctx.font.match(/[\d.]+px/)?.[0])||14;
+   const w=Math.ceil(Math.max(...lines.map(s=>ctx.measureText(s).width))+10),h=Math.ceil(lines.length*px*1.2+10);
+   const ratio=Math.min(2,Math.sqrt(15990000/(w*h)),8192/w,8192/h);
+   if(ratio<.5)throw Error('Скопируйте меньший фрагмент');
+   c.width=Math.floor(w*ratio);c.height=Math.floor(h*ratio);ctx.scale(ratio,ratio);
+   ctx.fillStyle=o.color||o.v?.color||'#111111';ctx.font=font;
+   lines.forEach((line,i)=>ctx.fillText(line,5,5+px*(1+1.2*i)));
+  }
+  return writePNG(c);
+ }
  function inline(run,rect,event){
   if(applying){
    const id=run.sourceId,x=event.clientX;
@@ -533,13 +631,26 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
    try{new MousePDFEdits({edits:[...edits,...next.values()],rotations});pendingText.clear();for(const pair of next)pendingText.set(...pair);changed(true)}catch(err){status(err.message)}
   }
   for(const d of [-1,1]){const b=document.createElement('button');b.textContent=d<0?'−':'+';b.onmousedown=e=>e.preventDefault();b.onclick=()=>{size.value=Math.max(.1,Math.min(512,+size.value+d));update()};if(d===1)menu.append(size);menu.append(b)}
-  box.append(input,menu);runLayer.append(box);resize();input.focus({preventScroll:true});
+  textButton(menu,input);box.append(input,menu);runLayer.append(box);resize();input.focus({preventScroll:true});
   menu.style.left=Math.min(0,viewport.width-rect.left-menu.offsetWidth)+'px';
   const ctx=base.getContext('2d');ctx.font=input.style.font;const target=(event.clientX-input.getBoundingClientRect().left)/+input.dataset.fit;
   let i=0;while(i<input.value.length&&(ctx.measureText(input.value.slice(0,i)).width+ctx.measureText(input.value.slice(0,i+1)).width)/2<target)i++;
   input.setSelectionRange(i,i);
   input.oninput=size.oninput=fonts.onchange=update;
-  box.onkeydown=e=>{if(e.isComposing)return;if(e.key==='Escape'){input.value=initial;size.value=originalSize;fonts.value=originalKey;update()}if(['Enter','Escape'].includes(e.key)){e.preventDefault();e.target.blur()}};
+  box.onkeydown=e=>{if(e.isComposing)return;
+   if(e.target===input&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)){
+    e.preventDefault();e.stopPropagation();
+    const y=rect.top+Math.max(rect.height,+size.value*scale*1.2),n=page,pt=+size.value;
+    if(y+pt*scale>viewport.height){status('Недостаточно места внизу страницы');return}
+    const rest=input.value.slice(input.selectionEnd),prefix=input.value.slice(0,input.selectionStart);
+    flushInline=null;box.remove();selectRun('');
+    freeText(rect.left,y,null,rest,pt,cancel=>{
+     if(disposed||page!==n)return;
+     if(!cancel&&input.value!==prefix){input.value=prefix;update()}
+     if(pendingText.has(run.sourceId))inFlight=applyButton.onclick();
+    });return;
+   }
+   if(e.key==='Escape'){input.value=initial;size.value=originalSize;fonts.value=originalKey;update()}if(['Enter','Escape'].includes(e.key)){e.preventDefault();e.target.blur()}};
   const finish=()=>{
    if(flushInline!==finish)return;
    flushInline=null;box.remove();selectRun('');
@@ -648,7 +759,7 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
      }
      const i=list.indexOf(v);if(i>=0)list.splice(i,1);
      if(!del){
-      const updated=mark.points?{...mark,points:arg||mark.points.map(([x,y])=>[x+dx,y+dy])}:{...mark,x:mark.x+dx,y:mark.y+dy,x2:mark.x2+dx,y2:mark.y2+dy};
+      const updated=mark.type==='text'?{...mark,x:mark.x+dx,y:mark.y+dy}:mark.points?{...mark,points:arg||mark.points.map(([x,y])=>[x+dx,y+dy])}:{...mark,x:mark.x+dx,y:mark.y+dy,x2:mark.x2+dx,y2:mark.y2+dy};
       list.splice(i<0?list.length:i,0,updated);
      }
     }
@@ -667,7 +778,8 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
  }
  let copying=null;
  function beginCopy(o){
-  const task=copyPicture(o);copying=task;
+  const task=o.kind==='image'?copyPicture(o):copyTextPNG(o);copying=task;
+  if(o.kind!=='image')task.then(()=>status('Текст скопирован как PNG'),()=>{});
   task.catch(err=>status(err.message)).finally(()=>{if(copying===task)copying=null})
  }
  async function copyPicture(o){
@@ -690,6 +802,9 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
     ctx.transform(a*sx,-b*sy,-d*sx,e*sy,(u+d)*sx+(v.dx||0)-x,t-(f+e)*sy-(v.dy||0));ctx.drawImage(c,0,0,1,1);
     c.width=tmp.width;c.height=tmp.height;c.getContext('2d').drawImage(tmp,0,0)
    }
+   return writePNG(c)
+ }
+ async function writePNG(c){
    const blob=new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error('Не удалось скопировать изображение'))));
    if(globalThis.MouseNative?.documents&&doc.id)await MouseNative.documents('copy-picture',{id:doc.id,png:c.toDataURL()});else
    await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
@@ -697,25 +812,25 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
  }
  sheet.addEventListener('copy',e=>{
   const o=chosen.values().next().value;
-  if(chosen.size!==1||o.kind!=='image'||e.target.closest('input,textarea,[contenteditable=true]'))return;
+  if(chosen.size!==1||(!textObject(o)&&o.kind!=='image')||e.target.closest('input,textarea,[contenteditable=true]'))return;
   e.preventDefault();e.stopImmediatePropagation();beginCopy(o)
  },{capture:true,signal:pasteEvents.signal});
  function imageMenu(e,o){
   clearPick();chosen.set(o.key,o);decorate();sheet.focus({preventScroll:true});
   popup=document.createElement('div');popup.className='objectMenu';popup.style.cssText='position:fixed;z-index:99999;display:grid;padding:5px;border-radius:10px;color:var(--text);background:var(--panel);box-shadow:0 5px 25px #0005;left:'+Math.max(0,Math.min(innerWidth-190,e.clientX))+'px;top:'+Math.max(0,Math.min(innerHeight-220,e.clientY))+'px';
-  for(const [label,fn]of [['Кадрировать',()=>{cropKey=o.key;decorate();status('Тяните оранжевые точки внутрь. Enter — завершить')}],['На передний план',()=>commit('front')],['На задний план',()=>commit('back')],['Копировать',()=>beginCopy(o)],['Удалить',()=>commit('delete')]]){
+  for(const [label,fn]of textObject(o)?[['Копировать как изображение',()=>beginCopy(o)]]:[['Кадрировать',()=>{cropKey=o.key;decorate();status('Тяните оранжевые точки внутрь. Enter — завершить')}],['На передний план',()=>commit('front')],['На задний план',()=>commit('back')],['Копировать',()=>beginCopy(o)],['Удалить',()=>commit('delete')]]){
    const b=document.createElement('button');b.textContent=label;b.style.textAlign='left';b.onclick=()=>{closeMenu();sheet.focus({preventScroll:true});Promise.resolve(fn()).catch(err=>status(err.message))};popup.append(b)
   }
   host.append(popup)
  }
  const capture={capture:true,signal:pasteEvents.signal};
  document.addEventListener('pointerdown',e=>{if(!popup?.contains(e.target))closeMenu()},capture);
- sheet.addEventListener('contextmenu',e=>{const o=objects.get(e.target.closest('[data-object]')?.dataset.object);if(o?.kind==='image'){e.preventDefault();e.stopPropagation();imageMenu(e,o)}},capture);
+ sheet.addEventListener('contextmenu',e=>{const o=objects.get(e.target.closest('[data-object]')?.dataset.object);if(o?.kind==='image'||textObject(o)){e.preventDefault();e.stopPropagation();imageMenu(e,o)}},capture);
  sheet.addEventListener('keydown',e=>{
   if(e.target.closest('input,select,textarea,.inlineBox')||!chosen.size)return;
   if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey){
    const current=chosen.values().next().value;
-   if(e.code==='KeyC'&&chosen.size===1&&current.kind==='image'){
+   if(e.code==='KeyC'&&chosen.size===1&&(current.kind==='image'||textObject(current))){
     e.preventDefault();e.stopImmediatePropagation();beginCopy(current);return
    }
    if(e.code==='KeyV'&&copying){
@@ -735,6 +850,12 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
   if(sheet.classList.contains('mouseFilling')||e.button!==0||e.target.closest('.inlineBox')||translation||applying)return;
   const grip=e.target.dataset.grip,ref=e.target.closest('[data-object]'),multi=e.ctrlKey||e.metaKey;
   const o=grip!=null?chosen.values().next().value:objects.get(ref?.dataset.object);
+  if(tool==='edit'&&!multi&&grip==null&&viewport&&(!o||o.v?.type==='text')){
+   e.preventDefault();e.stopImmediatePropagation();
+   const a=sheet.getBoundingClientRect(),b=o?.b.getBoundingClientRect();
+   const x=((b?.left??e.clientX)-a.left)*viewport.width/a.width,y=((b?.top??e.clientY)-a.top)*viewport.height/a.height;
+   freeText(Math.max(0,Math.min(viewport.width-20,x)),Math.max(0,Math.min(viewport.height-18*scale,y)),o?.v);return
+  }
   if(!o&&tool!=='select'){clearPick();return}
   if(o?.kind==='run'&&tool==='edit'&&!multi&&!chosen.has(o.key)){clearPick();return}
   e.preventDefault();e.stopImmediatePropagation();sheet.focus({preventScroll:true});

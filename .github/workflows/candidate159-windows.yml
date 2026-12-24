@@ -1,7 +1,7 @@
 name: Mouse Office 6.0.166 windows package checks
 on:
   push:
-    branches: [mouse/vision166-windows]
+    branches: [mouse/pdf166-windows]
 permissions:
   contents: read
 jobs:
