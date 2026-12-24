@@ -79,11 +79,16 @@ globalThis.createMouseNotebook=({N,locale=()=> 'ru',layout=()=>{},status=()=>{},
  }
  const formats=[['heading','H', 'Заголовок','Heading'],['bold','B','Жирный · ⌘B','Bold · ⌘B'],['italic','I','Курсив · ⌘I','Italic · ⌘I'],['strike','S','Зачёркнутый','Strikethrough'],['list','≡','Список','List'],['task','☑','Список задач','Task list'],['quote','❞','Цитата','Quote'],['code','</>','Код','Code'],['link','↗','Ссылка','Link']];
  const head=$('.notebook-header');
- if(N.platform==='darwin'){
-  for(const [cmd,color] of [['maximize','#28c840'],['minimize','#febc2e'],['close','#ff5f57']]){
-   const b=head.querySelector('[data-note-command='+cmd+']');head.prepend(b);
-   b.style.cssText='width:13px;min-width:13px;height:13px;min-height:13px;border-radius:50%;padding:0;border:0;background:'+color+';font:11px/13px system-ui;color:#312d2b';
+ const controls=document.querySelector('.traffic-space');
+ if(controls&&N.platform==='darwin'){
+  const group=document.createElement('div');group.className='notebook-traffic';
+  for(const [cmd,id] of [['close','quit'],['minimize','minimize'],['maximize','zoom']]){
+   const b=head.querySelector('[data-note-command='+cmd+']'),source=controls.querySelector('[data-window='+id+']');
+   if(!source)continue;
+   b.replaceChildren(...Array.from(source.childNodes,n=>n.cloneNode(true)));
+   group.append(b);
   }
+  head.prepend(group);
  }
  $('.notebook-views').style.display='none';
  editor.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.55 system-ui;user-select:text';

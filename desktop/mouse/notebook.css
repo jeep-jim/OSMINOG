@@ -63,3 +63,13 @@ html[data-platform=darwin] .notebook-find{display:flex;gap:5px;padding:7px 16px;
 html[data-platform=darwin] .notebook-find input{flex:1;min-width:0;height:29px;font-size:12px;padding:4px 8px;border:1px solid var(--line);border-radius:7px;background:transparent;color:var(--text)}
 @media(max-width:700px){html[data-platform=darwin] .notebook-list{width:140px;min-width:140px}html[data-platform=darwin] .notebook-toolbar{padding:0 10px 8px}html[data-platform=darwin] .notebook-title-row{padding:10px 8px 6px}html[data-platform=darwin] .notebook-editor,html[data-platform=darwin] .notebook-preview{padding:12px}}
 @media(forced-colors:active){html[data-platform=darwin] .mouse-notebook{border:1px solid CanvasText}html[data-platform=darwin] .mouse-notebook button[aria-pressed=true],html[data-platform=darwin] .notebook-note[aria-current=true]{outline:1px solid Highlight}}
+
+#mouse-notebook,#mouse-notebook :is(.notebook-header,.notebook-list,.notebook-menu>div,.notebook-toolbar,button,summary){border:none;box-shadow:none}
+#mouse-notebook{border-radius:16px;box-shadow:0 14px 44px #0004}
+#mouse-notebook .notebook-traffic{display:flex;align-items:center;gap:8px;margin:0 6px 0 2px}
+#mouse-notebook .notebook-traffic button{width:12px;min-width:12px;height:12px;min-height:12px;padding:0;border-radius:50%;display:grid;place-items:center;font:600 11px/12px system-ui;color:transparent}
+#mouse-notebook .notebook-traffic button:nth-child(1){background:#ff5f57}
+#mouse-notebook .notebook-traffic button:nth-child(2){background:#febc2e}
+#mouse-notebook .notebook-traffic button:nth-child(3){background:#28c840}
+#mouse-notebook .notebook-traffic svg{width:10px;height:10px}
+#mouse-notebook .notebook-traffic:is(:hover,:focus-within) button{color:#212121ba}

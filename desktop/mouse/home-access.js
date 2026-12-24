@@ -99,7 +99,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  if(explain){
   const style=document.createElement('style');
   style.textContent=`
-   #home-access #home-access-intro{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:4px 0 10px!important;width:auto!important}
+   #home-access #home-access-intro{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:4px 12px 10px!important;width:auto!important}
    #home-access #home-access-note{position:relative;padding-right:34px!important;min-height:26px}
    #home-access #home-access-explain{position:absolute;right:0;top:0;display:grid;place-items:center;width:28px;height:26px;min-width:0;padding:0;cursor:pointer;background:none;border:0;color:inherit}
    #home-access #home-access-explain:hover{background:color-mix(in srgb,currentColor 9%,transparent)}
