@@ -1,0 +1,47 @@
+name: Mouse intelligence foundation and isolated model storage
+on:
+  push:
+    branches: [mouse/intelligence-foundation-20261225]
+    paths: ['.github/workflows/mouse-intelligence-foundation.yml']
+permissions:
+  contents: read
+concurrency:
+  group: mouse-intelligence-storage
+  cancel-in-progress: false
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: node --test desktop/mouse-intelligence/agent.test.cjs
+      - run: node --check desktop/mouse-intelligence/native.cjs && bash -n tools/mouse-ai-storage-init.sh
+  storage:
+    needs: unit
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    environment: osminog-reg
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - name: Create only the Mouse-owned model directory and protection marker
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.OSMINOG_REG_SSH_KEY }}
+          SSH_USER: ${{ vars.OSMINOG_REG_SSH_USER }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$SSH_PRIVATE_KEY" || { echo 'Mouse SSH access unavailable'; exit 1; }
+          user=${SSH_USER:-osminog}
+          [[ "$user" == osminog ]] || { echo 'Unexpected service identity'; exit 1; }
+          umask 077
+          key=$(mktemp); hosts=$(mktemp)
+          trap 'rm -f "$key" "$hosts"' EXIT
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$key"
+          unset SSH_PRIVATE_KEY
+          printf '%s\n' '151.248.113.177 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAwiP6mOUcqHc5+Xvih7YY0Ikc7TyNsIoLoFTVx1JcSV' > "$hosts"
+          ssh -i "$key" -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=12 -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$hosts" "$user@151.248.113.177" 'bash -s' < tools/mouse-ai-storage-init.sh
+          echo 'Mouse model directory initialized; no model downloaded or service started. No AvtoCena files touched.' >> "$GITHUB_STEP_SUMMARY"
