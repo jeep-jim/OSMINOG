@@ -748,13 +748,41 @@
     Object.assign(cities,{'Asia/Новокузнецк':[53.76,87.14],'Asia/Кемерово':[55.35,86.09],'Asia/Барнаул':[53.35,83.76],'Asia/Красноярск':[56.01,92.87],'Asia/Новосибирск':[55.03,82.92],'Europe/Москва':[55.75,37.62],'Europe/Санкт-Петербург':[59.94,30.31]});
     const locationKey=key+'.city';
     let saved;try{saved=localStorage.getItem(locationKey);}catch{}
-    const pick=make('select',deck);pick.setAttribute('aria-label',label('Город','City'));pick.style.cssText='grid-column:1/-1;font:14px system-ui;padding:6px';
+    const search=make('input',deck);
+    search.type='search';search.autocomplete='off';search.spellcheck=false;
+    search.placeholder=label('Поиск города','Search cities');search.setAttribute('aria-label',search.placeholder);
+    search.style.cssText='grid-column:1/-1;min-width:0;font:14px system-ui;position:sticky;top:0;z-index:1';
+    const list=make('div',deck);list.style.cssText='grid-column:1/-1;height:min(175px,28vh);overflow:auto;overscroll-behavior:contain';
     const local=Intl.DateTimeFormat().resolvedOptions().timeZone;
-    for(const zone of Object.keys(cities).sort((a,b)=>a.split('/').pop().localeCompare(b.split('/').pop()))){
-     const opt=make('option',pick,zone.split('/').pop().replaceAll('_',' '));opt.value=zone;
+    const pick={value:Object.hasOwn(cities,saved)?saved:Object.hasOwn(cities,local)?local:'custom'};
+    const cityName=z=>z==='custom'?label('Свои координаты','Custom coordinates'):z.split('/').pop().replaceAll('_',' ');
+    const norm=s=>s.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ё/g,'е').replace(/[- ]+/g,' ');
+    const zones=Object.keys(cities).sort((a,b)=>cityName(a).localeCompare(cityName(b),m.locale==='en'?'en':'ru'));
+    function renderCities(){
+     const q=norm(search.value);
+     const matches=zones.filter(z=>norm(cityName(z)).includes(q));
+     if(q)matches.sort((a,b)=>Number(norm(cityName(b)).startsWith(q))-Number(norm(cityName(a)).startsWith(q)));
+     else matches.unshift(pick.value,'custom');
+     list.replaceChildren();list.scrollTop=0;
+     if(!matches.length)make('span',list,label('Город не найден','City not found'));
+     for(const z of new Set(matches)){
+      const row=make('button',list,(z===pick.value?'✓  ':'')+cityName(z));
+      row.style.cssText='display:block;width:100%;padding:8px 10px;text-align:left;font-size:14px';
+      row.setAttribute('aria-pressed',String(z===pick.value));
+      row.onclick=()=>{if(search.disabled)return;pick.value=z;search.value='';go.disabled=false;pick.onchange();renderCities();search.focus({preventScroll:true});};
+     }
     }
-    const custom=make('option',pick,label('Свои координаты','Custom coordinates'));custom.value='custom';
-    pick.value=Object.hasOwn(cities,saved)?saved:Object.hasOwn(cities,local)?local:'custom';
+    search.oninput=()=>{renderCities();go.disabled=true;result.textContent='';if(!search.value.trim())go.disabled=false;position();};
+    search.onkeydown=e=>{
+     if(e.isComposing)return;
+     if(e.key==='Enter'){e.preventDefault();list.querySelector('button')?.click();}
+     if(e.key==='ArrowDown'){e.preventDefault();list.querySelector('button')?.focus();}
+    };
+    list.onkeydown=e=>{
+     if(!['ArrowDown','ArrowUp'].includes(e.key))return;
+     e.preventDefault();(e.key==='ArrowDown'?e.target.nextElementSibling:e.target.previousElementSibling||search)?.focus();
+    };
+    renderCities();
     const coords=make('div',deck);coords.style.gridColumn='1/-1';
     const fields=['Широта / Lat','Долгота / Lon'].map(s=>{const f=make('input',coords);f.type='number';f.step='0.01';f.placeholder=s;f.style.width='46%';return f;});
     const result=make('header',deck);
@@ -763,7 +791,7 @@
     go.onclick=async()=>{
      const pos=cities[pick.value]||fields.map(f=>f.valueAsNumber);
      if(!pos.every(Number.isFinite)){result.textContent=label('Укажите координаты','Enter coordinates');return;}
-     go.disabled=pick.disabled=true;result.textContent='…';
+     go.disabled=search.disabled=true;result.textContent='…';
      try{
       let data;
       try{data=await N.weather(...pos);}catch(err){
@@ -782,9 +810,9 @@
        try{cell.textContent=time.toLocaleTimeString([],{...options,timeZone:tz});}catch{cell.textContent=time.toLocaleTimeString([],options);}
        make('span',cell,weatherGlyph(row.symbol));make('strong',cell,Math.round(row.temp)+'°');}
       go.textContent=label('Обновить прогноз','Refresh forecast');position();
-     }catch{result.textContent=label('Прогноз недоступен','Forecast unavailable');}finally{go.disabled=pick.disabled=false;}
+     }catch{result.textContent=label('Прогноз недоступен','Forecast unavailable');}finally{go.disabled=search.disabled=false;}
     };
-    position();return;
+    position();search.focus({preventScroll:true});return;
    }
    show(label(...labels[id]));
    if(id==='clock'){make('time',deck);make('header',deck,new Date().toLocaleDateString(undefined,{dateStyle:'full'}));syncRail();}
