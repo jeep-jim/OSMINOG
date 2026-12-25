@@ -201,3 +201,5 @@ jobs:
 
 # Retest verified source syntax and post-action invariants.
 
+
+# Retest initial panel read-only authorization and CSP-safe installed fixture.
