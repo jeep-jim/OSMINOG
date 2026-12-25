@@ -51,7 +51,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, ubuntu-24.04]
+        os: [ubuntu-22.04, windows-2025, macos-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 12
     defaults:
@@ -63,10 +63,13 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
       - run: npm ci --no-audit --no-fund
-      - run: xvfb-run -a node node_modules/electron/cli.js ${{ matrix.os == 'ubuntu-24.04' && '--disable-gpu' || '' }} real-frame166.cjs
-      - if: always()
+      - if: runner.os == 'Linux'
+        run: xvfb-run -a node node_modules/electron/cli.js real-frame166.cjs
+      - if: runner.os != 'Linux'
+        run: node node_modules/electron/cli.js real-frame166.cjs
+      - if: always() && runner.os == 'Linux'
         run: npm install --prefix "$RUNNER_TEMP/probe" --ignore-scripts --no-audit --no-fund playwright-core@1.56.0 pngjs@7.0.0
-      - if: always()
+      - if: always() && runner.os == 'Linux'
         run: |
           export NODE_PATH="$RUNNER_TEMP/probe/node_modules" PLAYWRIGHT_MODULE=playwright-core PLAYWRIGHT_EXECUTABLE="$(which google-chrome)"
           node --test vision-live166.test.cjs vision166.test.cjs mouse-home-{capture,controls,mcp,voice-pair,transport,indicator}.test.cjs mouse-local-*.test.cjs
