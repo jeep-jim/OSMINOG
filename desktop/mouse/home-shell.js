@@ -6,6 +6,7 @@
  const add=(id,label,action='open_panel',kind='click',textPolicy)=>rows.push(Object.freeze({id,label,action,kind,...(textPolicy?{textPolicy}:{})}));
  for(const [id,label]of Object.entries({overview:'Настройки',appearance:'Настройки оформления',surfaces:'Цвета панелей',workspace:'Комнаты и окна',privacy:'Приватность',imports:'Пароли и перенос',capture:'Настройки снимков',downloads:'Настройки загрузок',documents:'Настройки документов',about:'О Mouse'}))add('settings:'+id,label);
  for(const [id,label]of Object.entries({home:'Дом и комнаты',notebook:'Блокнот',history:'История окон',searches:'История поиска',bookmarks:'Закладки',downloads:'Загрузки',captures:'Снимки и текст',flash:'Флэш',layout:'Меню раскладки окон',voice:'Настройки голосовых команд'}))add('panel:'+id,'Открыть · '+label);
+ for(const [id,label] of Object.entries({weather:'Погода и поиск города',calendar:'Календарь',clock:'Часы',tools:'Инструменты',zoom:'Масштаб окон'}))add('panel:'+id,'Открыть · '+label);
  add('panel:close','Закрыть открытые панели Mouse');
  for(const [id,label] of Object.entries({system:'Начать · системный звук',mic:'Начать · микрофон',both:'Начать · система и микрофон',silent:'Начать без звука',pause:'Пауза',resume:'Продолжить',stop:'Стоп и сохранить',status:'Состояние'}))add('record:'+id,'Запись экрана · '+label,id==='stop'?'native_file':'open_panel');
  add('record:mark','Запись · подсветить точку экрана [x,y] в %','apply_setting','type');
@@ -39,7 +40,7 @@
  add('document:open','Открыть документ · выбрать файл на компьютере','native_file');
  add('downloads:find','Загрузки · поиск в открытой панели [ГГГГ-ММ-ДД,часть имени,только выделенные]','open_panel','type');
  add('panel:inspect','Нижняя панель и открытые инструменты · элементы и координаты');
- add('panel:scroll','Прокрутить панель · JSON [notebook, downloads или settings, смещение в пикселях]','open_panel','type');
+ add('panel:scroll','Прокрутить панель · JSON [notebook, downloads, tools или settings, смещение в пикселях]','open_panel','type');
  add('notebook:find','Найти и выделить текст в заметке','open_panel','type','note');
  add('notebook:insert','Заменить выделение · JSON [выделенный текст, новый текст]','write_note','type','note');
  add('notebook:read','Прочитать открытую заметку · позиция от 0','open_panel','type');
@@ -69,7 +70,7 @@
  function parameters(id,value){
   if(id==='panel:scroll'||id==='notebook:insert'){
    const q=JSON.parse(value);
-   if(!Array.isArray(q)||q.length!==2||(id==='panel:scroll'?(!['notebook','downloads','settings'].includes(q[0])||!Number.isInteger(q[1])||!q[1]||Math.abs(q[1])>5000):(!q[0]||!q.every(v=>typeof v==='string')||q[0]===q[1])))throw Error('Проверьте параметры');
+   if(!Array.isArray(q)||q.length!==2||(id==='panel:scroll'?(!['notebook','downloads','settings','tools'].includes(q[0])||!Number.isInteger(q[1])||!q[1]||Math.abs(q[1])>5000):(!q[0]||!q.every(v=>typeof v==='string')||q[0]===q[1])))throw Error('Проверьте параметры');
   }
   if(id==='document:inspect'||id==='document:edit'){
    const q=JSON.parse(value);
