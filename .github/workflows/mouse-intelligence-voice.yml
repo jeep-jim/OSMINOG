@@ -1,0 +1,25 @@
+name: Mouse Intelligence - local multilingual speech
+on:
+  push:
+    branches: [mouse/intelligence-foundation-20261225]
+    paths: ['desktop/mouse-intelligence/**', '.github/workflows/mouse-intelligence-voice.yml']
+permissions:
+  contents: read
+jobs:
+  voice-and-foundation:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: node --test desktop/mouse-intelligence/agent.test.cjs desktop/mouse-intelligence/voice.test.cjs
+      - run: node --check desktop/mouse-intelligence/native.cjs
+      - run: python -m py_compile desktop/mouse-intelligence/qwen-tts-worker.py
