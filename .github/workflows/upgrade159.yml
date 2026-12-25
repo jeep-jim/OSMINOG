@@ -1,7 +1,7 @@
 name: Verify installed Mouse 166 windows
 on:
   push:
-    branches: [mouse/ctrlupgrade166-windows-1]
+    branches: [mouse/verified-upgrade166-windows]
 permissions:
   contents: read
   actions: read
@@ -20,14 +20,14 @@ jobs:
           cat > tools/verify160.py <<'MOUSE_TEST'
           import json,zipfile,subprocess,hashlib
           from pathlib import Path
-          url='repos/jeep-jim/OSMINOG/actions/artifacts/17772305937'
+          url='repos/jeep-jim/OSMINOG/actions/artifacts/17819034096'
           artifact=json.loads(subprocess.check_output(['gh','api',url]))
-          assert artifact['workflow_run']['head_sha']=='1cd95170c23974f701c3e70a7219000d6ac1eeac' and artifact['digest']=='sha256:9071099ef9b822e8021ec16b6e9f500fde76ff5a77d3eea1b037abe85571f514'
+          assert artifact['workflow_run']['head_sha']=='755fbb65d5a4e9ea1937102d659fc035afc64135' and artifact['digest']=='sha256:71b0a6d386cc9ab5a5ef512e500b7ccee2c39a1ae09b1669f9c5c51c29880944'
           with open('checked.zip','xb') as o:subprocess.run(['gh','api',url+'/zip'],stdout=o,check=True)
           def digest(name):
            with open(name,'rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
-          assert digest('checked.zip')=='9071099ef9b822e8021ec16b6e9f500fde76ff5a77d3eea1b037abe85571f514'
-          expected={"Mouse-Browser-6.0.166-Windows-x64.exe":"d0f3f00a1be2983f98c3b6fdcf8e975a475168f0eb7bada2338711431ea1347d"}
+          assert digest('checked.zip')=='71b0a6d386cc9ab5a5ef512e500b7ccee2c39a1ae09b1669f9c5c51c29880944'
+          expected={"Mouse-Browser-6.0.166-Windows-x64.exe":"a46afb44934bd1d38b47f037d88ea94d14d262b48ee439b367c46ff67879947e"}
           with zipfile.ZipFile('checked.zip') as z:
            assert sorted(z.namelist())==sorted(expected)
            for name,value in expected.items():
