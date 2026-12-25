@@ -1,7 +1,7 @@
 name: Mouse 166 verified controls, Electron and panels
 on:
   push:
-    branches: [mouse/verified-input166]
+    branches: [mouse/checked166-ci]
 permissions:
   contents: read
 jobs:
@@ -59,7 +59,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
       - run: npm ci --no-audit --no-fund
-      - run: xvfb-run -a node node_modules/electron/cli.js --no-sandbox real-frame166.cjs
+      - run: xvfb-run -a node node_modules/electron/cli.js real-frame166.cjs
       - if: always()
         run: npm install --prefix "$RUNNER_TEMP/probe" --ignore-scripts --no-audit --no-fund playwright-core@1.56.0 pngjs@7.0.0
       - if: always()
