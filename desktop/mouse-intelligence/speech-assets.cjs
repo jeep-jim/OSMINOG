@@ -8,11 +8,11 @@ const files=Object.freeze({
     "maxBytes": 43567145,
     "sha256": "2249f97f10df7d828af1b0d10e3d1eeaa2198b60b9a999a7ed853c150181ccfd"
   },
-  "sherpa-onnx-whisper-tiny.tar.bz2": {
-    "file": "sherpa-onnx-whisper-tiny.tar.bz2",
-    "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-tiny.tar.bz2",
-    "maxBytes": 116204861,
-    "sha256": "c46116994e539aa165266d96b325252728429c12535eb9d8b6a2b10f129e66b1"
+  "sherpa-onnx-whisper-small.tar.bz2": {
+    "file": "sherpa-onnx-whisper-small.tar.bz2",
+    "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-small.tar.bz2",
+    "maxBytes": 639387718,
+    "sha256": "486a46afbb7ba798507190ffe02fea2dd726049af212e774537efac6afb210a6"
   },
   "vits-piper-en_US-hfc_male-medium.tar.bz2": {
     "file": "vits-piper-en_US-hfc_male-medium.tar.bz2",
@@ -41,8 +41,8 @@ const files=Object.freeze({
 });
 const runtime=files['sherpa-onnx-v1.13.8-osx-universal2-shared.tar.bz2'];
 // Linux runtime is for the reproducible speech gate, not a Linux Mouse release.
-const linuxRuntime=Object.freeze({file:'sherpa-onnx-v1.13.8-linux-x64-shared.tar.bz2',url:'https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.13.8/sherpa-onnx-v1.13.8-linux-x64-shared.tar.bz2',maxBytes:512*1024**2,sha256:'c0bdb7907d3a74bba1d55d22bf4d9fa75586cf1530614ebe88a27b9118e015c4'});
-const asr=files['sherpa-onnx-whisper-tiny.tar.bz2'];
+const linuxRuntime=Object.freeze({file:'sherpa-onnx-v1.13.8-linux-x64-shared.tar.bz2',url:'https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.13.8/sherpa-onnx-v1.13.8-linux-x64-shared.tar.bz2',maxBytes:28156791,sha256:'c0bdb7907d3a74bba1d55d22bf4d9fa75586cf1530614ebe88a27b9118e015c4'});
+const asr=files['sherpa-onnx-whisper-small.tar.bz2'];
 const voices=Object.freeze([
  {id:'dmitri',label:'Дмитрий · русский',language:'ru',base:'ru_RU-dmitri-medium',sample:'Привет! Я Маус. Чем могу помочь тебе сегодня?'},
  {id:'irina',label:'Ирина · русский',language:'ru',base:'ru_RU-irina-medium',sample:'Привет! Я Маус. Чем могу помочь тебе сегодня?'},

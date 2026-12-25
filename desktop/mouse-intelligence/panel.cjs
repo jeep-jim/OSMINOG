@@ -51,7 +51,7 @@ function install({electron,win,browser,trusted,available}){
    if(action==='voice-prepare'){
     const v=voiceSettings(value);voicePrefs={voice:v.voice.id,language:v.language,spokenReplies:v.spokenReplies};
     if(speech?.voice===v.voice.id)return true;
-    const consent=await dialog.showMessageBox(panel,{type:'question',buttons:['Загрузить голос','Отмена'],defaultId:1,cancelId:1,title:'Локальный голос Mouse',message:v.voice.label,detail:'Распознавание и нейронная озвучка работают только на этом Mac. Первый запуск потребует около 230 МБ загрузки. Микрофон будет включён только по кнопке записи.'});
+    const consent=await dialog.showMessageBox(panel,{type:'question',buttons:['Загрузить голос','Отмена'],defaultId:1,cancelId:1,title:'Локальный голос Mouse',message:v.voice.label,detail:'Распознавание и нейронная озвучка работают только на этом Mac. Первый запуск потребует около 750 МБ загрузки. Микрофон будет включён только по кнопке записи.'});
     own(e);if(consent.response!==0)return false;
     stopSpeech();speechAbort=new AbortController();const signal=speechAbort.signal;
     try{speech=await createLocalSpeech({root:path.join(app.getPath('userData'),'Mouse-AI-НЕ-УДАЛЯТЬ','speech'),settings:voicePrefs,signal,onProgress:announce});own(e);return true;}catch(err){stopSpeech();throw err;}

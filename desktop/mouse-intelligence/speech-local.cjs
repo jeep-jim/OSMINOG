@@ -24,14 +24,14 @@ function hasSpeech(wav){let sum=0,n=0,peak=0;for(let i=12;i+8<=wav.length;){cons
 async function createLocalSpeech({root,settings,signal,onProgress=()=>{},platform=process.platform,arch=process.arch}={}){
  check(signal);const isMac=platform==='darwin'&&arch==='arm64',isLinux=platform==='linux'&&arch==='x64';if(!isMac&&!isLinux)throw Error('Голосовой пакет пока для Apple Silicon');
  const p=voiceSettings(settings);await fs.mkdir(root,{recursive:true,mode:0o700});await inspect(root,true);
- const files=[isMac?runtime:linuxRuntime,asr,p.voice.asset],stats=await fs.statfs(root);if(stats.bavail*stats.bsize<2*1024**3)throw Error('Освободите 2 ГиБ на диске для голосового пакета');
+ const files=[isMac?runtime:linuxRuntime,asr,p.voice.asset],stats=await fs.statfs(root);if(stats.bavail*stats.bsize<3*1024**3)throw Error('Освободите 3 ГиБ на диске для голосового пакета');
  onProgress({phase:'voice-prepare'});const archives=[];for(const f of files)archives.push(await download(root,f,signal,onProgress));
  const area=await fs.mkdtemp(path.join(root,'speech-'));let stopped=false,busy=false;
  const close=async()=>{stopped=true;await fs.rm(area,{recursive:true,force:true});};
  try{
   for(let i=0;i<archives.length;i++)await unpack(archives[i],path.join(area,String(i)),signal);
   const engine=path.join(area,'0'),asrDir=path.join(area,'1'),ttsDir=path.join(area,'2');
-  const recognizer=await requireAsset(engine,'sherpa-onnx-offline'),synth=await requireAsset(engine,'sherpa-onnx-offline-tts'),encoder=await requireAsset(asrDir,'tiny-encoder.int8.onnx'),decoder=await requireAsset(asrDir,'tiny-decoder.int8.onnx'),tokens=await requireAsset(asrDir,'tiny-tokens.txt');
+  const recognizer=await requireAsset(engine,'sherpa-onnx-offline'),synth=await requireAsset(engine,'sherpa-onnx-offline-tts'),encoder=await requireAsset(asrDir,'small-encoder.int8.onnx'),decoder=await requireAsset(asrDir,'small-decoder.int8.onnx'),tokens=await requireAsset(asrDir,'small-tokens.txt');
   const model=await requireAsset(ttsDir,p.voice.base+'.onnx'),vitsTokens=await requireAsset(ttsDir,'tokens.txt'),data=await requireAsset(ttsDir,'espeak-ng-data',true);
   const lib=path.join(path.dirname(recognizer),'..','lib');
   const env={HOME:os.homedir(),PATH:'/usr/bin:/bin',TMPDIR:os.tmpdir(),...(isMac?{DYLD_LIBRARY_PATH:lib}:{LD_LIBRARY_PATH:lib}),OMP_NUM_THREADS:'2'};
