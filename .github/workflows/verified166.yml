@@ -48,7 +48,11 @@ jobs:
            print('20 cycles OK')
            b.close()
   inputs:
-    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 12
     defaults:
       run:
@@ -59,7 +63,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
       - run: npm ci --no-audit --no-fund
-      - run: xvfb-run -a node node_modules/electron/cli.js real-frame166.cjs
+      - run: xvfb-run -a node node_modules/electron/cli.js ${{ matrix.os == 'ubuntu-24.04' && '--disable-gpu' || '' }} real-frame166.cjs
       - if: always()
         run: npm install --prefix "$RUNNER_TEMP/probe" --ignore-scripts --no-audit --no-fund playwright-core@1.56.0 pngjs@7.0.0
       - if: always()
