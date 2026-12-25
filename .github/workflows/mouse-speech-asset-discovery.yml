@@ -1,0 +1,52 @@
+name: Mouse offline speech asset discovery
+on:
+  push:
+    branches: [mouse/intelligence-native-20261225]
+    paths: ['.github/workflows/mouse-speech-asset-discovery.yml']
+permissions:
+  contents: read
+jobs:
+  pins:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Resolve exact official release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: python
+        run: |
+          import json,os,urllib.request,hashlib
+          wanted={
+            'v1.13.8':['sherpa-onnx-v1.13.8-osx-universal2-shared.tar.bz2'],
+            'asr-models':['sherpa-onnx-whisper-tiny.tar.bz2'],
+            'tts-models':['vits-piper-ru_RU-dmitri-medium.tar.bz2','vits-piper-ru_RU-irina-medium.tar.bz2','vits-piper-en_US-lessac-medium.tar.bz2','vits-piper-en_US-hfc_male-medium.tar.bz2']}
+          def get(url):
+              h={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','User-Agent':'Mouse-build'}
+              with urllib.request.urlopen(urllib.request.Request(url,headers=h),timeout=45) as r:return json.load(r)
+          root='https://api.github.com/repos/k2-fsa/sherpa-onnx'
+          for tag,names in wanted.items():
+              release=get(root+'/releases/tags/'+tag)
+              pending=set(names)
+              for page in range(1,31):
+                  assets=get(root+'/releases/'+str(release['id'])+'/assets?per_page=100&page='+str(page))
+                  for a in assets:
+                      if a['name'] not in pending:continue
+                      pending.remove(a['name'])
+                      digest=a.get('digest')
+                      if not digest:
+                          url='https://github.com/k2-fsa/sherpa-onnx/releases/download/'+tag+'/'+a['name']
+                          assert a['browser_download_url']==url and 0<a['size']<800000000
+                          count=0;h=hashlib.sha256()
+                          with urllib.request.urlopen(url,timeout=100) as f:
+                              while True:
+                                  b=f.read(1024**2)
+                                  if not b:break
+                                  count+=len(b)
+                                  assert count<=a['size']
+                                  h.update(b)
+                          assert count==a['size']
+                          digest='sha256:'+h.hexdigest()
+                      assert digest.startswith('sha256:') and len(digest)==71
+                      print('PIN',tag,a['name'],a['size'],digest,flush=True)
+                  if not assets or not pending:break
+              if pending:raise RuntimeError('Missing official assets: '+str(sorted(pending)))
