@@ -129,6 +129,22 @@ test('Chromium silent video, still and form. Scoped native compositor -> MCP ima
   const input=r.content[0].text.match(/"input":"(v[a-f0-9]+)"/);assert(input,r.content[0].text);return input[1]
  };
  const act=(target,op)=>client.call('act_on_window',{window:'w1',action:'type',target,value:JSON.stringify(op)});
+ await page.setContent('<style>*{margin:0;border:0;padding:0}button{display:block;width:100px;height:20px}footer{background:cyan;height:140px}</style>'+['red','green','blue','yellow','magenta'].map((color,i)=>'<button aria-label="item '+i+'" style="background:'+color+'" onclick="this.style.background=\'black\';window.hits.push('+i+')"></button>').join('')+'<footer></footer><script>window.hits=[]</script>');
+ const five=await snap();
+ const atPixel=(pixels,x,y)=>Array.from(pixels.slice((y*100+x)*4,(y*100+x)*4+3));
+ assert.equal(new Set([10,30,50,70,90].map(y=>atPixel(five,65,y).join(','))).size,5);
+ const pick={kind:'click',x:65,y:67},expired=await frame();
+ await new Promise(resolve=>setTimeout(resolve,15200));
+ assert((await act(expired,pick)).isError);assert.deepEqual(await page.evaluate(()=>hits),[]);
+ const currentToken=await frame();
+ assert(!(await act(currentToken,pick)).isError);await chain;
+ assert.deepEqual(await page.evaluate(()=>hits),[3]);
+ assert.deepEqual(atPixel(await snap(),65,67),[0,0,0]);
+ assert(!(await act(await frame(),{kind:'wheel',x:65,y:67,dx:0,dy:-110})).isError);
+ await chain;await page.waitForFunction(()=>scrollY>=90);
+ assert.deepEqual(atPixel(await snap(),65,67),[0,255,255]);
+ console.log('FIVE_TARGETS_EXPIRY_SCROLL_PASS');
+ await page.evaluate(()=>scrollTo(0,0));events.length=0;
  await page.setContent('<style>*{margin:0}button{width:100px;height:100px}</style><button onclick="this.style.background=\'red\';this.innerText=Number(this.innerText)+1">0</button>');
  const token=await frame(),click={kind:'click',x:50,y:50};
  const reply=await act(token,click);console.log(reply.content[0].text,events);
