@@ -82,6 +82,22 @@ function pageControls(op,makeComposer) {
     }
     return text.trim();
   }
+  // A single rendered icon may carry the entire accessible name of its
+  // parent control (e.g. a social toolbar). Do not expose arbitrary SVG
+  // metadata or guess when there are competing visible labels.
+  function iconCaption(node) {
+    if(!node.matches('button,[role=button i],[role=link i],a[href]'))return '';
+    const icons=[...node.querySelectorAll('svg[aria-label]')].filter(icon=>
+      !icon.closest(blocked)&&icon.closest('button,[role=button i],[role=link i],a[href]')===node&&visible(icon));
+    if(icons.length!==1)return '';
+    return icons[0].getAttribute('aria-label')||'';
+  }
+  // A hidden, empty attachment picker is not an active file selection.
+  // Keep all other private fields and pending attachments blocked.
+  function blockingField(field){
+    return !field.matches('input[type=file i]')||!!field.files?.length||
+      field.checkVisibility({checkOpacity:true,checkVisibilityCSS:true});
+  }
   function describe(node) {
     if (!node || !node.isConnected || node.ownerDocument!==document ||
         !(node instanceof HTMLElement) || node.closest(blocked) || node.matches(':disabled') ||
@@ -98,8 +114,7 @@ function pageControls(op,makeComposer) {
     if(modal&&modal.querySelector('input[type=password i],[autocomplete*=one-time i],[autocomplete^="cc-" i]'))return null;
     // A comment composer can share a form with an empty, hidden file picker.
     // Never target that picker, or compose over a pending local attachment.
-    if (form && ([...form.querySelectorAll(privateFields)].some(field=>!edit||!field.matches('input[type=file i]')||
-        field.files?.length||field.checkVisibility({checkOpacity:true,checkVisibilityCSS:true})) ||
+    if (form && ([...form.querySelectorAll(privateFields)].some(blockingField) ||
         protectedField.test(form.getAttribute('action') || '') ||
         (form.target && !/^_self$/i.test(form.target)))) return null;
     if (node.hasAttribute('formaction') || node.hasAttribute('formtarget')) return null;
@@ -130,7 +145,7 @@ function pageControls(op,makeComposer) {
     // Name only the actual send state. Never infer it from a child icon.
     const mode=telegram&&!edit&&sendMode(node);
     if(mode==='blocked')return null;
-    const caption=(mode==='send'?'Отправить':text || meta[0] || meta[1] || meta[2] || labelled || (edit&&node.getAttribute('data-placeholder')) || (edit?'Поле ввода':'')).replace(/\s+/g,' ').trim();
+    const caption=(mode==='send'?'Отправить':text || meta[0] || meta[1] || meta[2] || labelled || (!edit&&iconCaption(node)) || (edit&&node.getAttribute('data-placeholder')) || (edit?'Поле ввода':'')).replace(/\s+/g,' ').trim();
     if (!caption || caption.length>320 || protectedField.test(caption+' '+text)) return null;
     return {binding,kind:choose?'select':edit?'type':'click',caption,href:link?.href || '',tag,fieldType:node.type || '',formAction:form?.action||'',
       ...(toggle?{checked:node.checked,indeterminate:node.indeterminate}:{})};
@@ -656,7 +671,7 @@ function pageControls(op,makeComposer) {
   if(op.command==='frame-hit'){
     const n=op.keyboard?document.activeElement:document.elementFromPoint(op.x/op.zoom,op.y/op.zoom);
     if(!n||n.closest(blocked+','+privateFields)||n.getRootNode()!==document||n.shadowRoot||
-       n.closest('form,dialog,[role=dialog]')?.querySelector(privateFields)||
+       [...(n.closest('form,dialog,[role=dialog]')?.querySelectorAll(privateFields)||[])].some(blockingField)||
        n.closest('label')?.control?.matches(privateFields)||n.closest('[data-mouse-private]'))return false;
     const field=n.closest('input,textarea,[contenteditable]:not([contenteditable=false])');
     const button=n.closest('button,a[href],select,[role=button],[role=link]');
