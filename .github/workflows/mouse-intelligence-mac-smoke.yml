@@ -1,4 +1,4 @@
-name: Mouse native intelligence real Mac inference gate
+name: Mouse native intelligence real Mac inference gate (retry after runner cancellation)
 on:
   push:
     branches: [mouse/intelligence-native-20261225]
