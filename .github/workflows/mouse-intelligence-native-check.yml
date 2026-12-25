@@ -1,0 +1,19 @@
+name: Mouse native intelligence source checks
+on:
+  push:
+    branches: [mouse/intelligence-native-20261225]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: node --test desktop/mouse-intelligence/*.test.cjs
+      - run: |
+          for f in desktop/mouse-intelligence/*.cjs desktop/mouse-intelligence/*.js desktop/mouse/intelligence-open.js desktop/mouse-main.cjs desktop/mouse-preload.cjs desktop/mouse-local-preview-build.cjs; do node --check "$f"; done
+          node --test desktop/transfer167.test.cjs desktop/vision166.test.cjs desktop/mouse-home-mcp.test.cjs desktop/mouse-home-capture.test.cjs

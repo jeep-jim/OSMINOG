@@ -2,6 +2,7 @@
 const {contextBridge,ipcRenderer,webUtils}=require('electron');
 const on=(channel,callback)=>{const listener=(_event,data)=>callback(data);ipcRenderer.on(channel,listener);return()=>ipcRenderer.removeListener(channel,listener)};
 if(process.isMainFrame)contextBridge.exposeInMainWorld('MouseNative',Object.freeze({
+ ...(process.platform==='darwin'&&process.arch==='arm64'?{openIntelligence:()=>ipcRenderer.invoke('mouse:intelligence-open')}:{}),
  recordScreen:()=>ipcRenderer.invoke('mouse:record-open'),onRecording:fn=>on('mouse:record-state',fn),recordAction:action=>ipcRenderer.invoke('mouse:record-action',action),platform:process.platform,arch:process.arch,
  ...(process.platform==='darwin'&&(process.argv.includes('--mouse-version=6.0.85')||process.argv.includes('--mouse-version=6.0.86')||process.argv.includes('--mouse-version=6.0.87')||process.argv.includes('--mouse-version=6.0.88')||process.argv.includes('--mouse-version=6.0.89')||process.argv.includes('--mouse-version=6.0.90')||process.argv.includes('--mouse-version=6.0.91')||process.argv.includes('--mouse-version=6.0.92')||process.argv.includes('--mouse-version=6.0.93')||process.argv.includes('--mouse-version=6.0.94')||process.argv.includes('--mouse-version=6.0.99')||process.argv.includes('--mouse-version=6.0.100')||process.argv.includes('--mouse-version=6.0.103')||(process.argv.includes('--mouse-version=6.0.148')||process.argv.includes('--mouse-version=6.0.150')||(process.argv.includes('--mouse-version=6.0.153')||process.argv.includes('--mouse-version=6.0.154')||process.argv.includes('--mouse-version=6.0.155')||process.argv.includes('--mouse-version=6.0.156')||process.argv.includes('--mouse-version=6.0.158')||process.argv.includes('--mouse-version=6.0.166')||process.argv.includes('--mouse-version=6.0.167'))))?{
    voiceHome:(action,args)=>ipcRenderer.invoke('mouse:voice-home',action,args),
@@ -68,4 +69,5 @@ if(process.isMainFrame&&typeof document!=='undefined')document.addEventListener(
  const target=event.composedPath?.()[0]||event.target;
  if(target?.matches?.('input,textarea,[contenteditable="true"],[contenteditable=""]')||target?.isContentEditable)ipcRenderer.send('mouse:input-focus');
 },true);
+
 

@@ -38,4 +38,5 @@ module.exports={...base,publish:null,afterPack:async ctx=>{
      if(name==='mouse-connector')fs.chmodSync(path.join(target,name),0o755);
    }
    console.log('MOUSE_MCP_ARCHIVE_AND_STDIO_OK');
- }, extraMetadata:{...base.extraMetadata,version:'6.0.167'},files:[...base.files,...modules,'!mouse-local-*.test.cjs']};
+ }, extraMetadata:{...base.extraMetadata,version:'6.0.167'},files:[...base.files,...modules,'mouse-intelligence/**/*','!mouse-intelligence/**/*.test.cjs','!mouse-intelligence/**/__pycache__/**','!mouse-local-*.test.cjs']};
+
