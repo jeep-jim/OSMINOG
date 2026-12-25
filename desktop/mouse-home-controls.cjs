@@ -1334,13 +1334,14 @@ function createControls({resolve,approve,extras,roomCapture}) {
     if(!Number.isInteger(repeats)||repeats<1||repeats>4||repeats>1&&kind!=='wheel')reject(DENIED);
     if(media&&(!['play','pause','volume','state'].includes(op.command)||op.command==='volume'&&(!Number.isFinite(op.level)||op.level<0||op.level>1)))reject(DENIED);
     const keyboard=series||kind==='key',drag=kind==='drag',wheel=kind==='wheel',move=kind==='hover';
-    if(!['video','click','right','double','hold','hover','drag','wheel','key'].includes(kind)||
+    if(!['video','click','right','double','hold','hover','drag','wheel','key','keys'].includes(kind)||
        !Number.isInteger(ms)||ms<0||ms>900||![dx,dy].every(v=>Number.isInteger(v)&&Math.abs(v)<=1500)||
        wheel&&!dx&&!dy||!Array.isArray(modifiers)||modifiers.length>3||!modifiers.every(m=>['shift','alt','primary','control','meta'].includes(m)))reject(DENIED);
     const mods=[...new Set(modifiers.map(m=>m==='primary'?(process.platform==='darwin'?'meta':'control'):m))];
+    if(op.via!==undefined&&!drag)reject(DENIED);
     if(!keyboard&&mods.some(m=>m!=='shift'))reject(DENIED);
     const edit=mods.includes('meta')||mods.includes('control');
-    if(series&&mods.some(m=>m!=='shift'))reject(DENIED);
+    if(series&&(key!==''||mods.some(m=>m!=='shift')))reject(DENIED);
     if(keyboard&&!series){
       if(typeof key!=='string'||!/^(?:[A-Za-z0-9]|Enter|Escape|Tab|Space|Backspace|Delete|Home|End|PageUp|PageDown|F[23789]|F10|Arrow(?:Left|Right|Up|Down))$/.test(key)||
        (edit&&!/^(?:[aA]|ArrowLeft|ArrowRight|Home|End|Backspace|Delete)$/.test(key))||
