@@ -1,7 +1,7 @@
 /* macOS: a live transparent shell above native pages. Only the chrome and
    Settings/quick controls paint over them; the underlay paints only the seams. */
 body:is(.settings-overlay-open,.quick-overlay-open,.avatar-overlay-open,.desktop-overlay-open),html:has(body:is(.settings-overlay-open,.quick-overlay-open,.avatar-overlay-open,.desktop-overlay-open)){background:transparent!important}
-body:is(.settings-overlay-open,.quick-overlay-open,.avatar-overlay-open,.desktop-overlay-open) :is(#workspace,#stage,.split,.branch,.pane,#ai-panel,.page-slot,#ai-slot,#ai-preview-slot){background:transparent!important;background-image:none!important}
+body:is(.settings-overlay-open,.quick-overlay-open,.avatar-overlay-open,.desktop-overlay-open) :is(#workspace,#stage,.split,.branch,.pane,#ai-panel,#ai-chat-pane,#ai-preview-pane,.page-slot,#ai-slot,#ai-preview-slot){background:transparent!important;background-image:none!important}
 /* Only a slot with an actual visible native page loses its shell placeholder.
    Empty/start/document/Port panes keep their own DOM content and backing. */
 body:is(.settings-overlay-open,.quick-overlay-open,.avatar-overlay-open,.desktop-overlay-open) [data-settings-native-page]>.empty{display:none!important}
