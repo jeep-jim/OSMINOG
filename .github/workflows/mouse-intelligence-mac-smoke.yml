@@ -24,5 +24,7 @@ jobs:
           with open(p,'wb') as f:
               f.write(b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',128,128,8,2,0,0,0))+chunk(b'IDAT',zlib.compress((b'\x00'+b'\xff\x00\x00'*128)*128))+chunk(b'IEND',b''))
           PY
+      - name: Record Mac hardware and reclaimable memory
+        run: sysctl -n hw.memsize && vm_stat
       - name: Download pinned runtime, verify weights, run actual text and image inference
         run: node desktop/mouse-intelligence/mac-runtime-smoke.cjs "$RUNNER_TEMP/mouse-red.png"

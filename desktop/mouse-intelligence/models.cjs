@@ -6,6 +6,9 @@ const hf=(repo,rev,file,sha256,maxBytes)=>Object.freeze({file,sha256,maxBytes,ur
 const nv=(f,s,n)=>hf('ggml-org/NVIDIA-Nemotron-3-Nano-Omni-30B-A3B-GGUF','71aa019ae91f4424e86ad82a314b9c4398b8a741',f,s,n);
 const qw=(f,s,n)=>hf('Qwen/Qwen3-VL-4B-Instruct-GGUF','main',f,s,n);
 const assets=Object.freeze({
+ tiny:Object.freeze({label:'Qwen3-VL 2B — экономная',memory:4*G,context:4096,files:[
+ hf('Qwen/Qwen3-VL-2B-Instruct-GGUF','704a1fab82bbe5dcafa49bcac91a9f4831375886','Qwen3VL-2B-Instruct-Q4_K_M.gguf','089d75c52f4b7ffc56ba998ffc50aae89fcafc755f9e7208aacca281dca6c2ae',2*G),
+ hf('Qwen/Qwen3-VL-2B-Instruct-GGUF','d38d39f5972e27cd58023f9b1e9f994b0c85ca47','mmproj-Qwen3VL-2B-Instruct-Q8_0.gguf','f9a68fabba69c3b81e153367b2c7521030b0fa8bb0de400c9599c8e6725f9c82',G)]}),
  qwen:Object.freeze({label:'Qwen3-VL 4B — лёгкая',memory:8*G,files:[
  qw('Qwen3VL-4B-Instruct-Q4_K_M.gguf','66358cb18bb6b3b1b6675aa412c7a88ef01d228f481184d13668e5201c730a0a',3*G),
  qw('mmproj-Qwen3VL-4B-Instruct-Q8_0.gguf','30ba2c7dd3127a4561b6cba9d13d0f711c91bdb38742e2f56d73c8cb596bd06d',G)]}),
