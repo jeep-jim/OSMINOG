@@ -137,14 +137,27 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
   }
   async function rescue(p,args){
     const {wc,tab}=p;
-    const action=args.action==='type'&&args.target==='stop'&&args.value==='stop'?'stop':args.action;
-    if(!['stop','back','forward','reload'].includes(action)||action!=='stop'&&(args.target||args.value)||args.action==='stop')return failure();
+    const restore=args.action==='type'&&args.target==='restore'&&args.value==='restore';
+    const action=restore?'back':args.action==='type'&&args.target==='stop'&&args.value==='stop'?'stop':args.action;
+    if(!['stop','back','forward','reload'].includes(action)||!restore&&action!=='stop'&&(args.target||args.value)||args.action==='stop')return failure();
     const history=wc.navigationHistory,epoch=tab.navigationEpoch,url=wc.getURL(),index=history?.getActiveIndex?.();
+    let restoreIndex;
     function destination(){
       if(!permitted()||!rescueAvailable(p)||epoch!==tab.navigationEpoch||wc.getURL()!==url||history?.getActiveIndex?.()!==index)return '';
       if(action==='stop')return wc.isLoadingMainFrame()?'stop':'';
       if(action==='reload')return p.urls.has(url)&&!wc.isLoadingMainFrame()?url:'';
       if(!Number.isInteger(index))return '';
+      if(restore){
+        if(typeof history.goToIndex!=='function')return '';
+        for(let i=index-1;i>=Math.max(0,index-100);i--){
+          const previous=history.getEntryAtIndex(i)?.url;
+          if(previous!==url&&p.urls.has(previous)){
+            if(restoreIndex!==undefined&&restoreIndex!==i)return '';
+            restoreIndex=i;return previous;
+          }
+        }
+        return '';
+      }
       const next=history.getEntryAtIndex(index+(action==='back'?-1:1))?.url;
       return p.urls.has(next)?next:'';
     }
@@ -152,12 +165,13 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
     if(!dest||!await approve({site:new URL(p.url).hostname,title:'Mouse',action:action==='stop'?'reload':action,target:action==='stop'?'Остановить загрузку':action,value:dest},commandSignal)||destination()!==dest)return failure();
     if(action==='stop')wc.stop();
     else if(action==='reload')wc.reload();
+    else if(restore)history.goToIndex(restoreIndex);
     else if(action==='back')history.goBack();
     else history.goForward();
     extras.record();
     await new Promise(done=>setTimeout(done,150));
     if(!permitted()||!rescueAvailable(p))return failure();
-    return ok(JSON.stringify({loading:wc.isLoadingMainFrame(),error:!!tab.error,documentChanged:epoch!==tab.navigationEpoch||wc.getURL()!==url,next:'list_windows. Never retry a pending submission.'}));
+    return ok(JSON.stringify({destinationReached:action==='stop'?undefined:wc.getURL()===dest&&!wc.isLoadingMainFrame()&&!tab.error,loading:wc.isLoadingMainFrame(),error:!!tab.error,documentChanged:epoch!==tab.navigationEpoch||wc.getURL()!==url,next:'list_windows. Never retry a pending submission.'}));
   }
   function snapshot(){
     const rows=reader.list();
@@ -386,7 +400,7 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
         if(pins.length){
           const info=listing(rows);
           for(const row of rows)requested.add(row);
-          info.text+='\nNavigation only. act_on_window back/forward/reload for previously allowed destinations or type target stop value stop. Never read these aliases. '+pins.map(p=>p.name+'='+ (handles.get(p.id)?.name||'unavailable')).join(' ');
+          info.text+='\nNavigation only. act_on_window back/forward/reload for previously allowed destinations or type target stop value stop. To return to the nearest earlier shared URL use type target restore value restore. Never read these aliases. '+pins.map(p=>p.name+'='+ (handles.get(p.id)?.name||'unavailable')).join(' ');
           return {...info,eligible};
         }
       }
