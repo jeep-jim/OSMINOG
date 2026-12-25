@@ -32,7 +32,7 @@ async function createLocalSpeech({root,settings,signal,onProgress=()=>{},platfor
   for(let i=0;i<archives.length;i++)await unpack(archives[i],path.join(area,String(i)),signal);
   const engine=path.join(area,'0'),asrDir=path.join(area,'1'),ttsDir=path.join(area,'2');
   const recognizer=await requireAsset(engine,'sherpa-onnx-offline'),synth=await requireAsset(engine,'sherpa-onnx-offline-tts');
-  const asrArgs=russian?['--nemo-ctc='+await requireAsset(asrDir,'model.int8.onnx'),'--tokens='+await requireAsset(asrDir,'tokens.txt')]:['--whisper-encoder='+await requireAsset(asrDir,'small-encoder.int8.onnx'),'--whisper-decoder='+await requireAsset(asrDir,'small-decoder.int8.onnx'),'--tokens='+await requireAsset(asrDir,'small-tokens.txt'),'--whisper-language='+(p.language==='auto'?'':p.language),'--whisper-task=transcribe'];
+  const asrArgs=russian?['--nemo-ctc-model='+await requireAsset(asrDir,'model.int8.onnx'),'--tokens='+await requireAsset(asrDir,'tokens.txt')]:['--whisper-encoder='+await requireAsset(asrDir,'small-encoder.int8.onnx'),'--whisper-decoder='+await requireAsset(asrDir,'small-decoder.int8.onnx'),'--tokens='+await requireAsset(asrDir,'small-tokens.txt'),'--whisper-language='+(p.language==='auto'?'':p.language),'--whisper-task=transcribe'];
   const model=await requireAsset(ttsDir,p.voice.base+'.onnx'),vitsTokens=await requireAsset(ttsDir,'tokens.txt'),data=await requireAsset(ttsDir,'espeak-ng-data',true);
   const lib=path.join(path.dirname(recognizer),'..','lib');
   const env={HOME:os.homedir(),PATH:'/usr/bin:/bin',TMPDIR:os.tmpdir(),...(isMac?{DYLD_LIBRARY_PATH:lib}:{LD_LIBRARY_PATH:lib}),OMP_NUM_THREADS:'2'};

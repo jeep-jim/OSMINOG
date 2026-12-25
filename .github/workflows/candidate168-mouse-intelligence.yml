@@ -31,7 +31,7 @@ jobs:
           PY
       - name: Real local 4B tool use, automatic observation and vision (CPU)
         run: node desktop/mouse-intelligence/mac-runtime-smoke.cjs "$RUNNER_TEMP/mouse-red.png"
-      - name: Real offline bilingual recognition and synthesis
+      - name: Real offline bilingual recognition and synthesis (GigaAM CTC CLI)
         run: node desktop/mouse-intelligence/speech-smoke.cjs
   mac:
     needs: linux-gate
