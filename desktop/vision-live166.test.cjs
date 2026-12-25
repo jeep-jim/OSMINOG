@@ -139,6 +139,10 @@ test('Chromium silent video, still and form. Scoped native compositor -> MCP ima
  await page.setContent('<input type=password style="width:100%;height:100px">');
  assert((await act(await frame(),click)).isError);
  await page.setContent('<style>*{margin:0}</style><canvas width=100 height=100></canvas><script>window.path=[];document.onmousemove=e=>{if(e.buttons)path.push(e.clientX)}</script>');
+ const outside=await act(await frame(),{kind:'drag',x:15,y:50,via:[[150,40]],toX:85,toY:50});
+ assert(outside.isError);
+ const badKeys=await act(await frame(),{kind:'keys',keys:['Enter','Enter']});
+ assert(badKeys.isError);
  const dragged=await act(await frame(),{kind:'drag',x:15,y:50,toX:85,toY:50});
  assert(!dragged.isError,dragged.content[0].text);await chain;assert((await page.evaluate(()=>path.length))>=5);
  const inactive=await frame();bank.active='two';assert((await act(inactive,click)).isError);bank.active='one';
@@ -160,6 +164,7 @@ test('Chromium silent video, still and form. Scoped native compositor -> MCP ima
  for(const command of ['volume','pause','play']){
   const r=await act(await frame(),{kind:'video',command,x:50,y:50,level:.4});
   assert(!r.isError,r.content[0].text);
+  assert.equal(JSON.parse(r.content[0].text).outcome,'verified');
   const state=JSON.parse(r.content[0].text).observed;
   assert.equal(state.volume,.4);assert.equal(state.paused,command==='pause');
  }
@@ -173,6 +178,12 @@ test('Chromium silent video, still and form. Scoped native compositor -> MCP ima
  const listing=await client.call('list_windows');
  const physical=listing.content[0].text.match(/(w8\d{12})=w1/)[1];
  assert((await client.call('read_window',{window:physical})).isError);
+ let restored=-1;
+ wc.navigationHistory={getActiveIndex:()=>2,getEntryAtIndex:i=>({url:i===1?'https://not-shared.example/':'https://example.org/b'}),goToIndex:i=>{restored=i}};
+ const oldURL=wc.getURL;wc.getURL=()=> 'https://not-shared.example/error';
+ const recovery=await client.call('act_on_window',{window:physical,action:'type',target:'restore',value:'restore'});
+ assert(!recovery.isError,recovery.content[0].text);assert.equal(restored,0);
+ wc.getURL=oldURL;
  let loading=true;wc.isLoadingMainFrame=()=>loading;wc.stop=()=>{loading=false};
  const stop=await client.call('act_on_window',{window:physical,action:'type',target:'stop',value:'stop'});
  assert(!stop.isError,stop.content[0].text);assert.equal(loading,false);
