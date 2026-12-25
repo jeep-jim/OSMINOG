@@ -7,7 +7,13 @@ permissions:
   contents: read
 jobs:
   model:
+    strategy:
+      fail-fast: false
+      matrix:
+        model: [tiny, qwen]
     runs-on: ubuntu-latest
+    env:
+      MOUSE_TEST_MODEL: ${{ matrix.model }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
