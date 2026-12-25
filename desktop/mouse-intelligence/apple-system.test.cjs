@@ -40,3 +40,19 @@ test('context keeps user request exact and never sends image payload',()=>{
  const c=compactContext([{role:'system',content:'x'},{role:'user',content:'abc'},{role:'user',content:[{type:'text',text:'w1 c2'},{type:'image_url',image_url:{url:'data:image/png;base64,test'}}]}],'abc');
  assert.match(c,/w1 c2/);assert.doesNotMatch(c,/image_url|base64/);
 });
+
+test('initial read-only capability state is allowed during hidden panel load, but mutations and foreign frames are denied',()=>{
+ const {isPanelOwner}=require('./panel.cjs');
+ const url='file:///mouse-intelligence/panel.html',frame={url};
+ const wc={mainFrame:frame,getURL:()=>url};
+ let visible=false,destroyed=false;
+ const panel={webContents:wc,isVisible:()=>visible,isDestroyed:()=>destroyed};
+ const e={sender:wc,senderFrame:frame};
+ assert.equal(isPanelOwner(e,panel,url,true,false),true);
+ assert.equal(isPanelOwner(e,panel,url,true,true),false);
+ assert.equal(isPanelOwner({...e,senderFrame:{url}},panel,url,true,false),false);
+ assert.equal(isPanelOwner({...e,sender:{}},panel,url,true,false),false);
+ assert.equal(isPanelOwner(e,panel,url,false,false),false);
+ visible=true;assert.equal(isPanelOwner(e,panel,url,true,true),true);
+ destroyed=true;assert.equal(isPanelOwner(e,panel,url,true,false),false);
+});
