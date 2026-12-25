@@ -32,7 +32,7 @@ jobs:
           def chunk(t,d):
               return struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d)&0xffffffff)
           with open(p,'wb') as f:
-              f.write(b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',128,128,8,2,0,0))+chunk(b'IDAT',zlib.compress((b'\x00'+b'\xff\x00\x00'*128)*128))+chunk(b'IEND',b''))
+              f.write(b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',128,128,8,2,0,0,0))+chunk(b'IDAT',zlib.compress((b'\x00'+b'\xff\x00\x00'*128)*128))+chunk(b'IEND',b''))
           PY
       - name: Real local vision inference (Apple Silicon)
         run: node mouse-intelligence/mac-runtime-smoke.cjs "$RUNNER_TEMP/mouse-red.png"
