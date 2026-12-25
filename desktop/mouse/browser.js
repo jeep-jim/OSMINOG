@@ -851,7 +851,13 @@
   window.addEventListener('resize',()=>{if(!deck.hidden)position();});
   new MutationObserver(syncRail).observe(lib,{subtree:true,attributes:true,attributeFilter:['hidden']});
   queueMicrotask(syncRail);
-  return {bounds:()=>deck.hidden?null:deck.getBoundingClientRect(),close};
+  return {bounds:()=>deck.hidden?null:deck.getBoundingClientRect(),close,
+   openPanel(name){
+    if(name==='tools')menu();
+    else if(['weather','calendar','clock'].includes(name))widget(name);
+    else return false;
+    return !deck.hidden&&deck.dataset.view===(name==='tools'?'menu':name)&&deck.getClientRects().length>0;
+   }};
  })();
  const zoomButton=$('#global-zoom-button');
  if(zoomButton)$('#temperature-button').before(zoomButton);
@@ -1083,6 +1089,19 @@
     notebook:(kind,text)=>notebookUI?.homeAction(kind,text,{check,target:command.noteTarget,ticket}),
     capture:async(kind,value)=>{if(kind!=='editor')return capture.homeAction(kind,value,{check,target:command.captureTarget,ticket});if(!capture.isOpen())await capture.open('browser',{homeTicket:ticket,valid:check});return await check()&&capture.isOpen();},
     panel:async name=>{
+     if(['weather','clock','calendar','tools','zoom'].includes(name)){
+      if(!await check())return false;
+      if(name==='zoom'){
+       toolTray.close?.();
+       if(!zoomUI?.bounds())$('#global-zoom-button')?.click();
+       await new Promise(resolve=>requestAnimationFrame(resolve));
+       return await check()&&!!zoomUI?.bounds();
+      }
+      await zoomUI?.close();
+      if(!await check()||!toolTray.openPanel?.(name))return false;
+      await new Promise(resolve=>requestAnimationFrame(resolve));
+      return await check()&&!!toolTray.bounds()&&$('#tool-deck').dataset.view===(name==='tools'?'menu':name);
+     }
      if(name==='notebook'){if(!notebookUI?.isOpen())await notebookUI?.open(undefined,{valid:ready});return await check()&&notebookUI?.isOpen()===true;}
      if(name==='home'){if(!desktopUI.isOpen)await desktopUI.open();return await check()&&desktopUI.isOpen;}
      if(name==='flash'){if(!flashUI.isOpen())await action('flash');return await check()&&flashUI.isOpen();}
@@ -1096,7 +1115,7 @@
       return await check()&&$('#layout-menu-button').getAttribute('aria-expanded')==='true';
      }
      if(name==='close'){
-      settingsUI.close();browsing.close();flashUI.close(false);await desktopUI.close({immediate:true});
+      toolTray.close?.();settingsUI.close();browsing.close();flashUI.close(false);await desktopUI.close({immediate:true});
       if(!await check())return false;
       await notebookUI?.minimize();if(!await check())return false;
       roomTabsUI?.close();toneUI?.close();await zoomUI?.close();if(!await check())return false;
