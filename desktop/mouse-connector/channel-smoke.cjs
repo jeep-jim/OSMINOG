@@ -22,7 +22,7 @@ test('packaged binary claims only a fresh local grant and stops on revoke', {tim
  const request=async(method,params)=>{assert.equal(send(p.stdin,{jsonrpc:'2.0',id:++i,method,params},REQUEST_MAX),true);
  const res=queue.length?queue.shift():await new Promise(r=>waiters.push(r));assert.ok(res,'client exited');assert.equal(res.id,i);return res.result;};
  await request('initialize',{protocolVersion:'2025-11-25'});send(p.stdin,{jsonrpc:'2.0',method:'notifications/initialized'},REQUEST_MAX);
- assert.equal((await request('tools/list',{})).tools.length,6);assert.equal(grants,0);
+ assert.deepEqual((await request('tools/list',{})).tools.map(t=>t.name),['connect_mouse','visual_context','list_windows','read_window','search_windows','window_controls','act_on_window']);assert.equal(grants,0);
  assert.equal((await request('tools/call',{name:'list_windows'})).isError,true);assert.equal(grants,0);
  assert.equal((await request('tools/call',{name:'connect_mouse'})).isError,false);assert.equal(grants,1);
  assert.equal((await request('tools/call',{name:'list_windows'})).isError,true);paired=true;
