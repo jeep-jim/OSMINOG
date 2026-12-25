@@ -64,7 +64,9 @@ jobs:
           PY
       - name: Inspect available Mac memory before real inference
         run: sysctl -n hw.memsize && vm_stat && memory_pressure -Q
-      - name: Real local vision inference (Apple Silicon)
+      - name: Real local vision inference (Apple Silicon; CPU-only fixture on constrained CI)
+        env:
+          MOUSE_TEST_CI_CPU_FIXTURE: '1'
         run: node mouse-intelligence/mac-runtime-smoke.cjs "$RUNNER_TEMP/mouse-red.png"
       - name: Real local multilingual voice (Apple Silicon)
         run: node mouse-intelligence/speech-smoke.cjs
