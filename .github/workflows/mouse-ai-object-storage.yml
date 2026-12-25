@@ -1,0 +1,42 @@
+name: Mouse AI - initialize dedicated REG S3 prefix
+on:
+  push:
+    branches: [mouse/intelligence-foundation-20261225]
+    paths: ['.github/workflows/mouse-ai-object-storage.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mouse-ai-object-storage
+  cancel-in-progress: false
+jobs:
+  provision:
+    if: github.ref == 'refs/heads/mouse/intelligence-foundation-20261225'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    environment: osminog-reg
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate bounded storage tool
+        run: bash -n tools/mouse-ai-s3-init.sh
+      - name: Initialize only the Mouse AI REG S3 marker
+        env:
+          MOUSE_KEY: ${{ secrets.MOUSE_AI_S3_ACCESS_KEY_ID }}
+          MOUSE_SECRET: ${{ secrets.MOUSE_AI_S3_SECRET_ACCESS_KEY }}
+          REG_KEY: ${{ secrets.REGCLOUD_S3_ACCESS_KEY_ID }}
+          REG_SECRET: ${{ secrets.REGCLOUD_S3_SECRET_ACCESS_KEY }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$MOUSE_KEY" && -n "$MOUSE_SECRET" ]]; then
+            export AWS_ACCESS_KEY_ID="$MOUSE_KEY" AWS_SECRET_ACCESS_KEY="$MOUSE_SECRET"
+          elif [[ -n "$REG_KEY" && -n "$REG_SECRET" ]]; then
+            export AWS_ACCESS_KEY_ID="$REG_KEY" AWS_SECRET_ACCESS_KEY="$REG_SECRET"
+          else
+            echo 'BLOCKED: no complete REG S3 credential pair in Mouse environment'
+            exit 2
+          fi
+          unset MOUSE_KEY MOUSE_SECRET REG_KEY REG_SECRET
+          bash tools/mouse-ai-s3-init.sh
+          echo 'REG S3 marker created/read back; no model or AvtoCena object changed.' >> "$GITHUB_STEP_SUMMARY"
