@@ -81,7 +81,7 @@ app.whenReady().then(async()=>{
   const r=await client.call('visual_context',{window:'w1'});
   const target=r.content[0].text.match(/"input":"(v[a-f0-9]+)"/)?.[1];assert(target,r.content[0].text);
   const receipt=await client.call('act_on_window',{window:'w1',action:'type',target,value:JSON.stringify(op)});
-  console.log(receipt.content[0].text);assert(!receipt.isError,receipt.content[0].text);
+  console.log(receipt.content[0].text);assert(!receipt.isError,receipt.content[0].text);return JSON.parse(receipt.content[0].text);
  }
  const wait=()=>new Promise(r=>setTimeout(r,400));
  win.focus();wc.focus();await wait();
@@ -90,11 +90,17 @@ app.whenReady().then(async()=>{
  await wc.executeJavaScript("document.body.innerHTML='<input type=search placeholder=Search style=width:90px>';document.querySelector('input').focus()");
  await wait();await run({kind:'key',key:'k'});
  assert.equal(await wc.executeJavaScript("document.querySelector('input').value"),'k');
+ const steps=await run({kind:'keys',keys:['Home','End']});
+ assert.equal(steps.outcome,'verified');
+ const stopped=await run({kind:'keys',keys:['End','Home']});
+ assert.equal(stopped.outcome,'unconfirmed');assert.equal(stopped.observed.length,1);
+ const selected=await run({kind:'keys',keys:['ArrowLeft'],modifiers:['shift']});
+ assert.equal(selected.outcome,'verified');assert.equal(await wc.executeJavaScript("document.activeElement.selectionStart"),0);
  await run({kind:'wheel',dx:-20,dy:-30,x:50,y:65});
  await wait();assert(await wc.executeJavaScript("scrollX>0&&scrollY>0"));
  await wc.executeJavaScript("scrollTo(0,0);document.body.innerHTML='<canvas width=100 height=100></canvas>';window.path=[];document.onmousemove=e=>{if(e.buttons)path.push(e.clientX)};true");
  wc.setZoomFactor(1.25);await wait();
- await run({kind:'drag',x:10,y:50,toX:85,toY:50});
+ await run({kind:'drag',x:10,y:50,via:[[35,30],[60,65]],toX:85,toY:50});
  const xs=await wc.executeJavaScript('path');console.log('path',xs);
  assert(xs.length&&Math.abs(xs.at(-1)-68)<=1);
  console.log('ELECTRON_FRAME_PASS');
