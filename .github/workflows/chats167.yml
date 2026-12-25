@@ -1,0 +1,19 @@
+name: Mouse Telegram and social composer verification
+on:
+  push:
+    branches: [mouse/vision167-social-repro]
+permissions:
+  contents: read
+jobs:
+  messenger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm install --prefix "$RUNNER_TEMP/probe" --ignore-scripts --no-audit --no-fund playwright-core@1.56.0
+      - run: |
+          export NODE_PATH="$RUNNER_TEMP/probe/node_modules" PLAYWRIGHT_MODULE=playwright-core PLAYWRIGHT_EXECUTABLE="$(which google-chrome)"
+          node --test desktop/messenger167.test.cjs
