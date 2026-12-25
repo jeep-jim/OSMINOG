@@ -1,0 +1,264 @@
+name: Verify installed Mouse 167 windows
+on:
+  push:
+    branches: [mouse/verified-upgrade167-windows]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  install:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Write pinned 160 verification drivers
+        shell: bash
+        run: |
+          cat > tools/verify160.py <<'MOUSE_TEST'
+          import json,zipfile,subprocess,hashlib
+          from pathlib import Path
+          url='repos/jeep-jim/OSMINOG/actions/artifacts/17836975094'
+          artifact=json.loads(subprocess.check_output(['gh','api',url]))
+          assert artifact['workflow_run']['head_sha']=='60b8390cdcb778470261e71da1649e0317f3e238' and artifact['digest']=='sha256:40845ecd4dfd21d4028a92ada9a0300b820e27bad03f2256c65905eeeb7fc68b'
+          with open('checked.zip','xb') as o:subprocess.run(['gh','api',url+'/zip'],stdout=o,check=True)
+          def digest(name):
+           with open(name,'rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+          assert digest('checked.zip')=='40845ecd4dfd21d4028a92ada9a0300b820e27bad03f2256c65905eeeb7fc68b'
+          expected={"Mouse-Browser-6.0.167-Windows-x64.exe":"894d31308adfe6d2599599e46660d7bb2b280f5b6a42a0ce35ee5dc5b6499e50"}
+          with zipfile.ZipFile('checked.zip') as z:
+           assert sorted(z.namelist())==sorted(expected)
+           for name,value in expected.items():
+            z.extract(name)
+            assert digest(name)==value
+          MOUSE_TEST
+          cat > tools/start160.py <<'MOUSE_TEST'
+          import socket
+          from playwright.sync_api import sync_playwright
+          import os,subprocess,sys,tempfile,time
+          from pathlib import Path
+          sys.stdout.reconfigure(encoding='utf-8')
+          sys.stderr.reconfigure(encoding='utf-8')
+          import errno
+          from contextlib import contextmanager
+          @contextmanager
+          def isolated_profile():
+              directory=tempfile.TemporaryDirectory()
+              try:
+                  yield directory.name
+              finally:
+                  # A Chromium helper can finish flushing after its parent exits.
+                  for turn in range(12):
+                      try:
+                          directory.cleanup()
+                          break
+                      except OSError as error:
+                          if turn==11 or error.errno not in (errno.ENOTEMPTY,errno.EACCES,errno.EBUSY): raise
+                          time.sleep(.5)
+          with isolated_profile() as root:
+              profile=Path(root)/'profile'
+              profile.mkdir()
+              marker=profile/'check-profile.txt'
+              for attempt in range(2):
+                  if attempt and len(sys.argv)>2:
+                      time.sleep(3)
+                      dest=Path(sys.argv[2]).parent
+                      subprocess.run(f'"{Path("Mouse-Browser-6.0.167-Windows-x64.exe").resolve()}" /S /D={dest}',check=True,timeout=300)
+                      sys.argv[1]=sys.argv[2]
+                  prior=len(sys.argv)>2 and attempt==0
+                  ready='MOUSE_READY 6.0.166' if prior else 'MOUSE_READY 6.0.167'
+                  log=profile/'mouse-startup.log'
+                  if log.exists(): log.unlink()
+                  with socket.socket() as sock:
+                      sock.bind(('127.0.0.1',0))
+                      port=sock.getsockname()[1]
+                  p=subprocess.Popen([sys.argv[2 if prior else 1],'--remote-debugging-address=127.0.0.1','--remote-debugging-port='+str(port)],env=dict(os.environ,MOUSE_TEST_PROFILE=str(profile),CI='true',MOUSE_TEST_MINIMIZE='yes'))
+                  try:
+                      if not attempt and sys.platform in ('win32','darwin'):
+                          with sync_playwright() as pw:
+                              for n in range(45):
+                                  try:
+                                      browser=pw.chromium.connect_over_cdp('http://127.0.0.1:'+str(port),timeout=4000)
+                                      break
+                                  except Exception:
+                                      if n==44 or p.poll()!=None: raise
+                                      time.sleep(1)
+                              events=browser.new_browser_cdp_session()
+                              for n in range(60):
+                                  events.send('Browser.getVersion')
+                                  pages=[page for ctx in browser.contexts for page in ctx.pages]
+                                  welcome=next((page for page in pages if page.url.startswith('file:') and page.url.endswith('/mouse/welcome.html')),None)
+                                  if welcome:
+                                      welcome.locator('[data-language="ru"]').click(timeout=15000)
+                                      welcome.locator('[data-ob="language-next"]').click(timeout=15000)
+                                      welcome.locator('[data-ob="dismiss"]').click(timeout=15000,no_wait_after=True)
+                                      print('Clean onboarding completed')
+                                      break
+                                  if log.exists() and ready in log.read_text(errors='replace'): break
+                                  time.sleep(1)
+                              else: raise RuntimeError('No welcome page in isolated Mouse fixture '+str([p.url.split('/')[-1] for p in pages])+' '+(log.read_text(errors='replace')[-900:] if log.exists() else 'no log'))
+                      for _ in range(120):
+                          if p.poll()!=None: raise RuntimeError('Mouse exited before readiness '+str(p.returncode)+' '+(log.read_text(errors='replace')[-2200:] if log.exists() else 'no log'))
+                          data=log.read_text(errors='replace') if log.exists() else ''
+                          if any(x in data for x in ('STARTUP_FAILED','PRELOAD_ERROR','Uncaught Exception')):
+                              raise RuntimeError('Startup error: '+data[-1600:])
+                          if ready in data:
+                              time.sleep(4)
+                              if p.poll()!=None: raise RuntimeError('Mouse exited')
+                              if attempt:
+                                  with sync_playwright() as pw:
+                                      browser=pw.chromium.connect_over_cdp('http://127.0.0.1:'+str(port),timeout=10000)
+                                      page=next(t for c in browser.contexts for t in c.pages if t.url.startswith('file:') and t.url.endswith('/mouse/index.html'))
+                                      page.locator('#flash-button svg[data-mingcute=flash]').first.wait_for(state='attached',timeout=15000)
+                                      assert page.evaluate("""()=>typeof createMouseHomeAccess==='function' && !/start-telegram|home-access-telegram|Messenger auto-replies|Автоответы в мессенджере/.test(createMouseHomeAccess.toString()) && !document.querySelector('[id^="home-access-telegram"]')"""),'Legacy reply panel returned'
+                                      print('MOUSE99_NO_AUTO_REPLY_PANEL_PASS')
+                                      assert page.evaluate("""()=>document.querySelector('#update-dialog')?.dataset.textControls==='true' && document.querySelectorAll('#update-dialog .update-header-action textPath').length===3 && !!document.querySelector('#mouse-suggest-layout') && typeof MouseNative.homeAccess==='function'"""), 'Missing Windows controls'
+                                      print('MOUSE101_WIN_CONTROLS_PASS')
+                                      result=page.evaluate("""async()=>{
+                                        const select=document.querySelector('#ai-select');
+                                        const arrow=getComputedStyle(select.closest('.ai-provider'),'::after');
+                                        const css=getComputedStyle(select);
+                                        const calls=[],model={desktopId:'demo',aiId:'test',locale:'ru',aiOpen:true,homeConnectorConfigured:false,state:{desktops:{items:[{id:'demo',name:'Test'}]}}};
+                                        const N={platform:'win32',version:'6.0.167',onHomeAccess(){},homeAccess:async (a,b)=>{calls.push([a,b]);return {phase:'off',windows:[]}}};
+                                        const original=new Set(document.querySelectorAll('#home-access'));
+                                        const ctl=createMouseHomeAccess({N,model,selected:()=>({lane:'side',id:'test',url:'https://chatgpt.com/c/demo'}),layout(){}});
+                                        ctl.sync();
+                                        const tick=()=>new Promise(r=>setTimeout(r,70));
+                                        await tick();
+                                        const panel=[...document.querySelectorAll('#home-access')].find(x=>!original.has(x));
+                                        const get=id=>panel.querySelector('#home-access-'+id);
+                                        get('switch').click();await tick();
+                                        const open=!get('existing').hidden&&!get('options').hidden&&!get('switch').checked&&get('site').type==='url';
+                                        const clean=!calls.some(([a])=>a==='personal-setup'||a==='enable');
+                                        get('site').value='https://example.chatgpt.site/';
+                                        get('verify').click();await tick();get('recover').click();await tick();
+                                        const modes=calls.filter(([a])=>a==='personal-setup').map(([,b])=>b.mode);
+                                        model.aiOpen=false;ctl.sync();panel.remove();
+                                        return {open,clean,modes,background:css.backgroundImage,appearance:css.appearance,arrow:arrow.content,platform:document.documentElement.dataset.platform};
+                                      }""")
+                                      print('Windows Home controls',result)
+                                      assert result['open'] and result['clean'] and result['modes']==['verify','recover'],result
+                                      assert result['background']=='none' and result['appearance']=='none' and result['arrow'] not in ('none','normal') and result['platform']=='win32',result
+                                      avatar=page.locator('#mouse-avatar-picker[open]')
+                                      if avatar.count():
+                                          avatar.locator('.avatar-picker-close').evaluate('(button)=>button.click()')
+                                          avatar.wait_for(state='hidden',timeout=12000)
+                                      for _ in range(3):
+                                          page.evaluate("document.getElementById('theme-button').click()")
+                                          page.wait_for_timeout(700)
+                                          state=page.evaluate("({...document.documentElement.dataset})")
+                                          if state.get('reducedTransparency')=='true' and state.get('glassRequestedTop')=='true' and state.get('glassRequestedBottom')=='true':
+                                              if state.get('glassTop')!='false' or state.get('glassBottom')!='false': raise RuntimeError('Accessibility setting ignored')
+                                              print('MOUSE99_GLASS_ACCESSIBILITY_FLASH_PASS',state.get('platform'))
+                                              break
+                                          if state.get('glassTop')=='true' and state.get('glassBottom')=='true':
+                                              print('MOUSE99_GLASS_FLASH_PASS',state.get('platform'),state.get('nativeGlass'),state.get('softwareGlass'))
+                                              break
+                                      else: raise RuntimeError('Glass did not activate '+str(state))
+                                      page.evaluate("""()=>{
+                                        const m=MouseTest.model;
+                                        window.room98=()=>JSON.stringify([m.desktopId,m.tree,m.slots,m.active,m.pinnedPanes]);
+                                        window.original98=room98();
+                                      }""")
+                                      def wait_state(expression,arg=None):
+                                          for _ in range(100):
+                                              if page.evaluate(expression,arg): return
+                                              page.wait_for_timeout(100)
+                                          raise RuntimeError('Missing state '+expression+' '+str(page.evaluate("({events:window.closeEvents,classic:!!MouseTest.model.classicTabId,modal:document.querySelector('dialog[open]')?.id,view:document.documentElement.dataset.viewMode})")))
+                                      for trial in range(2):
+                                          page.locator('#new-tab').click()
+                                          wait_state("!!MouseTest.model.classicTabId")
+                                          current=page.evaluate("MouseTest.model.classicTabId")
+                                          if trial:
+                                              page.evaluate("""()=>{window.closeEvents=[];for(const name of ['pointerdown','click'])document.addEventListener(name,e=>closeEvents.push([name,e.target.className,e.target.closest('.tab-item')?.dataset.pinned,e.target.closest('.tab-item')?.dataset.tab===MouseTest.model.classicTabId]),true)}""")
+                                              page.locator('#tabstrip .tab-item.active').hover()
+                                              page.wait_for_timeout(220)
+                                              page.locator('#tabstrip .tab-item.active .tab-close').click(timeout=8000)
+                                              wait_state("id=>!MouseTest.model.state.tabs.some(t=>t.id===id)",arg=current)
+                                          if page.evaluate("!!MouseTest.model.classicTabId"):
+                                              page.locator('#return-to-grid').click()
+                                          wait_state("!MouseTest.model.classicTabId")
+                                          page.wait_for_timeout(350)
+                                          assert page.evaluate("room98()===original98"),'Grid changed on +'
+                                          assert page.evaluate("id=>MouseTest.model.state.tabs.some(t=>t.id===id)",current)==(trial==0)
+                                      print('MOUSE99_GRID_PASS')
+                                      panel_check=page.evaluate("""async()=>{
+                                        const t=MouseTest,m=t.model,origin=m.desktopId;
+                                        const next=m.state.desktops.items.find(r=>r.id!==origin).id;
+                                        await t.openAI('https://panel-test.invalid/');
+                                        await t.save();
+                                        const id=m.aiId,width=m.aiWidth;
+                                        if(!id||!m.aiOpen||!m.state.followPanel)throw Error('Panel did not open');
+                                        localStorage.setItem('mouse.side.fold.'+next,'1');
+                                        const trace=[];
+                                        for(const room of [next,origin]){
+                                          await t.switchDesktop(room);
+                                          await new Promise(resolve=>setTimeout(resolve,500));
+                                          const rect=document.querySelector('#ai-slot').getBoundingClientRect();
+                                          if(m.desktopId!==room||!m.aiOpen||m.aiFolded||m.aiId!==id||m.aiWidth!==width||
+                                             !m.state.tabs.some(tab=>tab.id===id&&tab.lane==='side')||rect.width<1)
+                                            throw Error('Panel continuity failed');
+                                          trace.push([room,rect.x,rect.width]);
+                                        }
+                                        if(trace[0][1]!==trace[1][1]||trace[0][2]!==trace[1][2])throw Error('Panel geometry changed');
+                                        return trace;
+                                      }""")
+                                      print('MOUSE149_PANEL_ROUNDTRIP_PASS',panel_check)
+          
+                                      before=page.evaluate("""async()=>{
+                                        const t=window.MouseTest,m=t.model;
+                                        const a=await t.openPage('mouse://start');
+                                        const b=await t.openPage('mouse://start');
+                                        if(!await t.showClassic(a.id))throw Error('classic setup failed');
+                                        window.snapshot97=()=>JSON.stringify([m.desktopId,m.classicTabId,m.slots,m.tree,m.state.tabs.map(x=>x.id)]);
+                                        if(m.classicTabId!==a.id)throw Error('wrong classic tab');
+                                        return snapshot97()
+                                      }""")
+                                      page.locator('[data-window=minimize]').click(timeout=10000)
+                                      for _ in range(100):
+                                          if 'MOUSE99_RESTORED' in log.read_text(errors='replace'): break
+                                          time.sleep(.15)
+                                      else: raise RuntimeError('Window did not minimize and restore: '+log.read_text(errors='replace')[-850:])
+                                      time.sleep(.6)
+                                      if page.evaluate("snapshot97()")!=before: raise RuntimeError('Classic state changed')
+                                      print('MOUSE99_CLASSIC_MINIMIZE_RESTORE_PASS')
+                              if prior: marker.write_text('144')
+                              if attempt and len(sys.argv)>2: assert marker.read_text()=='144'
+                              print('startup pass',attempt,ready)
+                              break
+                          time.sleep(1)
+                      else: raise RuntimeError('No Mouse readiness: '+data[-1300:])
+                  finally:
+                      if p.poll()==None:
+                          p.terminate()
+                          try: p.wait(timeout=10)
+                          except subprocess.TimeoutExpired: p.kill();p.wait()
+          MOUSE_TEST
+      - name: Verify source, jobs and immutable package bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/verify160.py
+      - run: python -m pip install playwright==1.56.0
+      - name: Fresh install and restart using clean profile
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dest = Join-Path $env:RUNNER_TEMP 'Mouse160'
+          $p = Start-Process -FilePath .\Mouse-Browser-6.0.167-Windows-x64.exe -ArgumentList "/S /D=$dest" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Installer returned $($p.ExitCode)" }
+          $exe = Join-Path $dest 'Mouse Browser.exe'
+          if (!(Test-Path $exe)) { throw 'Mouse executable missing' }
+          foreach ($path in @("rus.traineddata.gz","eng.traineddata.gz","node_modules/tesseract.js/src/index.js","node_modules/tesseract.js-core/tesseract-core.wasm.js")) { if (!(Test-Path "$dest/resources/ocr-runtime/$path")) { throw "Missing OCR $path" } }
+          if ((Get-FileHash "$dest/resources/mouse-web/cloudflared.exe").Hash -ne "6957105acaf646bd45a85f651057bde93738a7124dc41d6324f8abfe530a7264") {throw "Unexpected tunnel helper"}
+          python tools/start160.py "$exe"
+          if ($LASTEXITCODE -ne 0) { throw 'Startup failed' }
+      - name: Open 166 profile with 167
+        run: |
+          $dest = Join-Path $env:RUNNER_TEMP 'OldMouse159'
+          curl.exe -fL --retry 3 -o old.exe 'https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-windows-v6.0.166-x64/Mouse-Browser-6.0.166-Windows-x64.exe'
+          if ((Get-FileHash old.exe).Hash -ne 'a46afb44934bd1d38b47f037d88ea94d14d262b48ee439b367c46ff67879947e' -or (Get-Item old.exe).Length -ne 198295079) {throw 'Baseline mismatch'}
+          $p = Start-Process -FilePath .\old.exe -ArgumentList "/S /D=$dest" -Wait -PassThru
+          if ($p.ExitCode -ne 0) {throw 'Old install failed'}
+          python tools/start160.py "$env:RUNNER_TEMP\Mouse160\Mouse Browser.exe" "$dest\Mouse Browser.exe"
+
