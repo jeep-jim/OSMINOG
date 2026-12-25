@@ -1,7 +1,7 @@
 name: Mouse 6.0.167 linux package checks
 on:
   push:
-    branches: [mouse/vision167-linux-draft]
+    branches: [mouse/vision167-linux-social]
 permissions:
   contents: read
 jobs:
