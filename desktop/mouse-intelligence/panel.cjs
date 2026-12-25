@@ -46,8 +46,9 @@ function install({electron,win,browser,trusted,available}){
      if(!ownerValid()||cancel?.aborted)return false;
      const safe=v=>String(v??'').slice(0,600);
      const answer=await dialog.showMessageBox(panel,{type:'question',buttons:['Разрешить','Отмена'],defaultId:1,cancelId:1,title:'Действие Mouse',message:'Разрешить действие: '+safe(details.action),detail:[details.site,details.title,details.target,details.value].map(safe).filter(Boolean).join('\n')});
-     return answer.response===0&&ownerValid()&&!cancel?.aborted;
+     if(answer.response!==0||!ownerValid()||cancel?.aborted)return false;win.focus();return ownerValid()&&!cancel?.aborted;
     };
+    win.focus();
     return await runNativeTask({browser,win,electron,policy:{scope:'home',shell:true,control:true,minutes:15},ownerValid,approve,signal,task:value,runtime:session,visualTask:true,onProgress:announce});
    }
    throw Error('Неизвестная команда');
