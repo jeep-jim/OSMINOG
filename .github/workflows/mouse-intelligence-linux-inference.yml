@@ -1,0 +1,28 @@
+name: Mouse real CPU vision and text inference gate
+on:
+  push:
+    branches: [mouse/intelligence-native-20261225]
+    paths: ['.github/workflows/mouse-intelligence-linux-inference.yml']
+permissions:
+  contents: read
+jobs:
+  model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Create known visual fixture
+        run: |
+          python3 - <<'PY'
+          import os,struct,zlib
+          p=os.path.join(os.environ['RUNNER_TEMP'],'mouse-red.png')
+          def chunk(t,d):
+              return struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d)&0xffffffff)
+          with open(p,'wb') as f:
+              f.write(b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',128,128,8,2,0,0))+chunk(b'IDAT',zlib.compress((b'\x00'+b'\xff\x00\x00'*128)*128))+chunk(b'IEND',b''))
+          PY
+      - name: Download pinned assets and infer locally
+        run: node desktop/mouse-intelligence/mac-runtime-smoke.cjs "$RUNNER_TEMP/mouse-red.png"

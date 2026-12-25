@@ -17,4 +17,6 @@ const assets=Object.freeze({
  nv('mmproj-NVIDIA-Nemotron-3-Nano-Omni-30B-A3B-Q8_0.gguf','23500a7469f2d2eb224c215f8bedc1f9224b2f66933108299e38808d9a0da3ad',2*G)]})
 });
 const runtime=Object.freeze({file:'llama-b13705-bin-macos-arm64.tar.gz',url:'https://github.com/ggml-org/llama.cpp/releases/download/b13705/llama-b13705-bin-macos-arm64.tar.gz',sha256:'c22fa36c7808c080f6a859d7e4d532b1fa032f364b22249d04e04ff60c015d71',maxBytes:G});
-module.exports={assets,runtime,G};
+// Only used by CI's CPU inference check; Windows/Linux panel release is not enabled.
+const linuxRuntime=Object.freeze({file:'llama-b13705-bin-ubuntu-x64.tar.gz',url:'https://github.com/ggml-org/llama.cpp/releases/download/b13705/llama-b13705-bin-ubuntu-x64.tar.gz',sha256:'64bcfdbe8ceec635bfec489b96963fa1e06d05a88ef6eb2a94a60ce2348a051b',maxBytes:24832066});
+module.exports={assets,runtime,linuxRuntime,G};
