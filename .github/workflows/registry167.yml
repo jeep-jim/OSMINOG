@@ -1,0 +1,27 @@
+name: Mouse 167 cross-platform command contracts
+on:
+  push:
+    branches: [mouse/vision167-registry]
+permissions:
+  contents: read
+jobs:
+  registry:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: node tools/check-mouse167.cjs
+      - uses: actions/checkout@v4
+        with:
+          ref: e2af115b61e3496ad38ca118f9baea1d05597fe6
+          path: platform1
+          sparse-checkout: desktop
+          persist-credentials: false
+      - run: mkdir -p platform1/tools && cp tools/{check-mouse167.cjs,mouse167-catalogue.json} platform1/tools && node platform1/tools/check-mouse167.cjs
+      - uses: actions/checkout@v4
+        with:
+          ref: 3667f12a4b01579fa60aaf5451ec31a50e9dbe5a
+          path: platform2
+          sparse-checkout: desktop
+          persist-credentials: false
+      - run: mkdir -p platform2/tools && cp tools/{check-mouse167.cjs,mouse167-catalogue.json} platform2/tools && node platform2/tools/check-mouse167.cjs
