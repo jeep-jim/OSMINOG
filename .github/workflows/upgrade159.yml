@@ -1,7 +1,7 @@
 name: Verify installed Mouse 166 linux
 on:
   push:
-    branches: [mouse/ctrlupgrade166-linux-1]
+    branches: [mouse/verified-upgrade166-linux]
 permissions:
   contents: read
   actions: read
@@ -20,14 +20,14 @@ jobs:
           cat > tools/verify160.py <<'MOUSE_TEST'
           import json,zipfile,subprocess,hashlib
           from pathlib import Path
-          url='repos/jeep-jim/OSMINOG/actions/artifacts/17770897847'
+          url='repos/jeep-jim/OSMINOG/actions/artifacts/17819601177'
           artifact=json.loads(subprocess.check_output(['gh','api',url]))
-          assert artifact['workflow_run']['head_sha']=='3c96bbbe2d1392173a60e4d6690f8f7db1f09200' and artifact['digest']=='sha256:fe8a217b5288cd6a069549caa885265256ed45836e8dcf3f27e88af92b5d0518'
+          assert artifact['workflow_run']['head_sha']=='95ee4e4d6882cd691f4d41a595de881c9cd598eb' and artifact['digest']=='sha256:e22c61587feb7a5ec28c718553f003adae0aeb31991cd4cb20b2ecfd873ee1a4'
           with open('checked.zip','xb') as o:subprocess.run(['gh','api',url+'/zip'],stdout=o,check=True)
           def digest(name):
            with open(name,'rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
-          assert digest('checked.zip')=='fe8a217b5288cd6a069549caa885265256ed45836e8dcf3f27e88af92b5d0518'
-          expected={"Mouse-Browser-6.0.166-Linux-x64.AppImage":"115e8f444bd7c78443d8a5095981e2c2bedec9eae5f828ee3fb99b1fb66e72d7","Mouse-Browser-6.0.166-Linux-x64.deb":"4846b3177b5fa8c554db367d1ac8d2f9abd6142ae711da6ae491f92b0ab10518"}
+          assert digest('checked.zip')=='e22c61587feb7a5ec28c718553f003adae0aeb31991cd4cb20b2ecfd873ee1a4'
+          expected={"Mouse-Browser-6.0.166-Linux-x64.AppImage":"180d6ba924c12cac91f6668f394bed548f5851a4074a416770f6ac8fbd096632","Mouse-Browser-6.0.166-Linux-x64.deb":"5b3cea0ecd36ad7dbe8537f0ccf4c0715a43970916a3042217c61536a3ddd755"}
           with zipfile.ZipFile('checked.zip') as z:
            assert sorted(z.namelist())==sorted(expected)
            for name,value in expected.items():
