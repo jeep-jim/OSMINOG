@@ -66,7 +66,12 @@ function composerAdapter({visible,blocked,protectedField,telegram}) {
     const anchors=[...document.querySelectorAll('[data-conversation-id],[data-thread-id],[data-account-id]')].filter(n=>!n.closest(transcript));
     if(anchors.length>128)return null;
     const peer=telegram?document.querySelector('.topbar .user-title,[data-testid="chat-header-info"] .title'):document.querySelector('[data-chat-header],header [data-conversation-id]');
-    const identity=JSON.stringify([location.href,telegram?'':document.title,input.id,label(input),input.getAttribute('name'),
+    // Only a leading unread count is volatile. Require an independent
+    // conversation anchor. Keep the remaining title, URL, peer and nodes pinned.
+    const anchored=anchors.some(n=>n.matches('header,header *,[data-chat-header]')&&
+      (n.dataset.conversationId?.trim()||n.dataset.threadId?.trim()));
+    const title=anchored?document.title.replace(/^\(\d{1,6}\+?\)\s*(?=\S)/u,''):document.title;
+    const identity=JSON.stringify([location.href,telegram?'':title,input.id,label(input),input.getAttribute('name'),
       input.dataset.peerId,peer?.textContent,peer?.querySelector('.peer-title')?.dataset.peerId,
       form?.action,form?.method,...anchors.map(n=>[n.dataset.conversationId,n.dataset.threadId,n.dataset.accountId])]);
     return {input,box,form,identity,anchors,doc:document,url:location.href};

@@ -1,7 +1,7 @@
 name: Mouse Office 6.0.167 windows package checks
 on:
   push:
-    branches: [mouse/vision167-windows-draft]
+    branches: [mouse/vision167-windows-social]
 permissions:
   contents: read
 jobs:
