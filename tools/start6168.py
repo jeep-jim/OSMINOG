@@ -67,6 +67,18 @@ with isolated_profile() as root:
                             browser=pw.chromium.connect_over_cdp('http://127.0.0.1:'+str(port),timeout=10000)
                             page=next(t for c in browser.contexts for t in c.pages if t.url.startswith('file:') and t.url.endswith('/mouse/index.html'))
                             page.locator('#flash-button svg[data-mingcute=flash]').first.wait_for(state='attached',timeout=15000)
+                            # Installed application must expose the native panel, not a browser mock.
+                            page.locator('#mouse-intelligence-button').wait_for(state='attached',timeout=15000)
+                            with page.context.expect_page(timeout=15000) as intelligence:
+                                page.evaluate("MouseNative.openIntelligence()")
+                            local_panel=intelligence.value
+                            local_panel.wait_for_selector('#model option',state='attached',timeout=15000)
+                            assert local_panel.evaluate("Array.from(document.querySelectorAll('#model option'),o=>o.value).join(',')==='tiny,qwen,nemotron'")
+                            assert local_panel.evaluate("document.querySelectorAll('#voice option').length===4")
+                            assert local_panel.locator('#mic').is_disabled() and local_panel.locator('#send').is_disabled()
+                            local_panel.close()
+                            print('INSTALLED_NATIVE_INTELLIGENCE_PANEL_OK')
+
                             page.wait_for_function("""()=>{
                               const $=id=>document.getElementById(id);
                               const order=['emoji-button','notebook-button','flash-button','screenshot-button','record-button','history-button','downloads-button','ai-toggle','mini-clock','mini-weather','input-language-button','global-zoom-button','temperature-button','theme-button','settings-button'];

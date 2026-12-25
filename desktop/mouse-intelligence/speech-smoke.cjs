@@ -9,7 +9,7 @@ function inputWav(wav){
 }
 (async()=>{const root=await fs.mkdtemp(path.join(os.tmpdir(),'mouse-speech-ci-'));const ac=new AbortController();let speech;
  try{
-  for(const [voice,language,phrase,expected] of [['lessac','en','Hello Mouse. Open the browser.',/mouse|mous/i],['dmitri','ru','Привет, Маус. Открой браузер.',/маус|мауз|мыш/i]]){
+  for(const [voice,language,phrase,expected] of [['lessac','en','Hello Mouse. Open the browser.',/open\s+(the\s+)?browser/i],['dmitri','ru','Привет, Маус. Открой браузер.',/открой[а-яё]*\s+(?:[а-яё]+\s+)?браузер/i]]){
    speech=await createLocalSpeech({root,settings:{voice,language},signal:ac.signal,onProgress:p=>{if(p.phase!=='download')console.log(p.phase);}});
    const wav=await speech.speak(phrase,{signal:ac.signal});assert.ok(pcmInfo(wav).seconds>0.5);console.log('LOCAL_TTS_OK',voice);
    const transcript=await speech.transcribe(inputWav(wav),{settings:{language},signal:ac.signal});assert.match(transcript,expected);console.log('LOCAL_ASR_OK',language);
