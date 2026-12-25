@@ -1760,6 +1760,10 @@ function createControls({resolve,approve,extras,roomCapture}) {
           const result=await invoke(wc,{...op,command:'run',value:clip?.text||value,
             ...(item.paste&&clip.png?{png:clip.png.toString('base64')}:{}),receiptId});
           current(row,session);
+          if(result?.stage==='draft-segment'&&Number.isSafeInteger(result.length)&&Number.isInteger(result.index)&&Number.isInteger(result.total)){
+            extras.record();
+            return 'MouseDraft '+result.index+'/'+result.total+' · '+result.length+' UTF-16. Поле сверено. Ничего не отправлено. '+(result.index<result.total?'Обновите элементы для следующей части.':'Проверьте чат перед отдельной отправкой.');
+          }
           if(result==='composer-typed'){extras.record();return 'Текст вставлен. Содержимое поля проверено; сообщение не отправлялось.';}
           if(result==='composer-staged'){
             if(held()!==clip)reject(UNAVAILABLE);

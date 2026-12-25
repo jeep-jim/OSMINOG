@@ -91,8 +91,16 @@ async function post(session,ORIGIN,op,signal,body={}){
     throw Error(r.status===0||[200,301,302,303,307,308,401,403].includes(r.status)?'auth':'server');
   }
   const source=await r.text();
-  if(source.length>5000)throw Error('server');
-  return JSON.parse(source);
+  // A 20k type argument may occupy up to 120k JSON characters after escaping.
+  // Keep the legacy bound for every other response.
+  if(source.length>(op==='poll'?126000:5000))throw Error('server');
+  const response=JSON.parse(source);
+  if(source.length>5000){
+    const job=response?.job,a=job?.args;
+    if(job?.name!=='act_on_window'||a?.action!=='type'||typeof a.value!=='string'||a.value.length>20000||
+       JSON.stringify({...response,job:{...job,args:{...a,value:''}}}).length>5000)throw Error('server');
+  }
+  return response;
 }
 async function listen(session,signal,access,origin,personal){
   if(personal){
