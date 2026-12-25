@@ -2,6 +2,11 @@
 const path=require('node:path'),{pathToFileURL}=require('node:url'),{randomBytes}=require('node:crypto');
 const {runNativeTask}=require('./native.cjs');
 const {probe,statusText,startSystem,listVoices,voiceSettings,createSystemSpeech}=require('./apple-system.cjs');
+function isPanelOwner(e,panel,url,access,visible=true){
+ if(!access||!panel||panel.isDestroyed()||(visible&&!panel.isVisible()))return false;
+ const wc=panel.webContents;
+ return wc.getURL()===url&&e.sender===wc&&!!e.senderFrame&&e.senderFrame===wc.mainFrame&&e.senderFrame.url===url;
+}
 function install({electron,win,browser,trusted,available}){
  const {app,BrowserWindow,ipcMain,dialog,powerMonitor,systemPreferences}=electron;
  const url=pathToFileURL(path.join(__dirname,'panel.html')).href;
@@ -44,9 +49,9 @@ function install({electron,win,browser,trusted,available}){
   wc.on('render-process-gone',close);current.on('hide',stop);current.on('closed',()=>{stop();if(panel===current)panel=null;});
   await current.loadURL(url);if(current.isDestroyed()||!available()){close();return false;}current.show();return true;
  }
- function own(e){if(!usable()||e.sender!==panel.webContents||e.senderFrame!==panel.webContents.mainFrame||e.senderFrame.url!==url)throw Error('Нет разрешения Mouse');}
- async function op(e,action,value){own(e);
-  if(action==='state'){const cap=await systemState();own(e);return {capabilities:cap,statusText:cap.status==='available'?'Системная модель готова.':statusText(cap.status),running:runtime?.isAlive()===true,busy,voiceReady:!!speech,micReady:speech?.canRecognize===true,voicePrefs,voices};}
+ function own(e,visible=true){if(!isPanelOwner(e,panel,url,!disposed&&available()===true&&!win.isDestroyed(),visible))throw Error('Нет разрешения Mouse');}
+ async function op(e,action,value){own(e,action!=='state');
+  if(action==='state'){const cap=await systemState();own(e,false);return {capabilities:cap,statusText:cap.status==='available'?'Системная модель готова.':statusText(cap.status),running:runtime?.isAlive()===true,busy,voiceReady:!!speech,micReady:speech?.canRecognize===true,voicePrefs,voices};}
   if(action==='stop'){stop();return true;}if(action==='cancel'){stopTask();return true;}
   if(action==='mic-cancel'){stopMic();return true;}
   if(action==='voice-settings'){if(busy||mic)throw Error('Сначала завершите текущую операцию');await systemState();const v=await voiceSettings(value,voices);own(e);voicePrefs=v;if(runtime?.isAlive())await prepareVoice();return true;}
@@ -108,4 +113,4 @@ function install({electron,win,browser,trusted,available}){
  const dispose=()=>{if(disposed)return;disposed=true;clearInterval(timer);close();ipcMain.removeHandler('mouse:intelligence-open');ipcMain.removeHandler('mouse:intelligence');powerMonitor.removeListener('lock-screen',close);powerMonitor.removeListener('suspend',close);};
  powerMonitor.on('lock-screen',close);powerMonitor.on('suspend',close);win.once('closed',dispose);app.once('will-quit',dispose);return {dispose};
 }
-module.exports={install};
+module.exports={install,isPanelOwner};
