@@ -17,8 +17,8 @@ jobs:
         run: |
           import json,os,urllib.request,hashlib
           wanted={
-            'v1.13.8':['sherpa-onnx-v1.13.8-osx-universal2-shared.tar.bz2'],
-            'asr-models':['sherpa-onnx-whisper-tiny.tar.bz2'],
+            'v1.13.8':['sherpa-onnx-v1.13.8-osx-universal2-shared.tar.bz2','sherpa-onnx-v1.13.8-linux-x64-shared.tar.bz2'],
+            'asr-models':['sherpa-onnx-whisper-small.tar.bz2'],
             'tts-models':['vits-piper-ru_RU-dmitri-medium.tar.bz2','vits-piper-ru_RU-irina-medium.tar.bz2','vits-piper-en_US-lessac-medium.tar.bz2','vits-piper-en_US-hfc_male-medium.tar.bz2']}
           def get(url):
               h={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','User-Agent':'Mouse-build'}
@@ -50,3 +50,9 @@ jobs:
                       print('PIN',tag,a['name'],a['size'],digest,flush=True)
                   if not assets or not pending:break
               if pending:raise RuntimeError('Missing official assets: '+str(sorted(pending)))
+
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - name: Identify version-specific sources for next normal update
+        run: |
+          git grep -l -F '6.0.167' -- desktop ':!desktop/*.test.cjs' ':!desktop/mouse-intelligence/**' || true
