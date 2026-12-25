@@ -1,0 +1,22 @@
+name: Mouse real offline speech gate
+on:
+  push:
+    branches: [mouse/intelligence-native-20261225]
+    paths: ['desktop/mouse-intelligence/speech*.cjs', '.github/workflows/mouse-intelligence-speech-smoke.yml']
+permissions:
+  contents: read
+jobs:
+  speech:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Real synthesis and recognition, no remote inference
+        run: node desktop/mouse-intelligence/speech-smoke.cjs
