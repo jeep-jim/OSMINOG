@@ -29,7 +29,7 @@ jobs:
           with open(p,'wb') as f:
               f.write(b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',128,128,8,2,0,0,0))+chunk(b'IDAT',zlib.compress((b'\x00'+b'\xff\x00\x00'*128)*128))+chunk(b'IEND',b''))
           PY
-      - name: Real local 4B tool use and vision (CPU)
+      - name: Real local 4B tool use, automatic observation and vision (CPU)
         run: node desktop/mouse-intelligence/mac-runtime-smoke.cjs "$RUNNER_TEMP/mouse-red.png"
       - name: Real offline bilingual recognition and synthesis
         run: node desktop/mouse-intelligence/speech-smoke.cjs

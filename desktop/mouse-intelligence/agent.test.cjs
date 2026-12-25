@@ -19,7 +19,7 @@ test('visual-first sends picture before the first model response and never claim
  assert.equal((await runAgent({...mock([],[],{visual_context:bad}),vision:true,visualTask:true})).status,'unavailable');
 });
 test('click obtains controls; reading the same window is mandatory after action',async()=>{
- const calls=[],m=mock([tool('act_on_window',{window:'w1',action:'click',target:'c1'}),tool('window_controls',{window:'w1'}),tool('act_on_window',{window:'w1',action:'click',target:'c1'}),tool('read_window',{window:'w1'}),answer('Observed result')],calls);
+ const calls=[],m=mock([tool('act_on_window',{window:'w1',action:'click',target:'c1'}),tool('window_controls',{window:'w1'}),tool('act_on_window',{window:'w1',action:'click',target:'c1'}),answer('Observed result')],calls);
  assert.equal((await runAgent(m)).status,'observed');
  assert.deepEqual(calls.filter(x=>x[0]!=='model').map(x=>x[0]),['window_controls','act_on_window','read_window']);
 });
@@ -27,8 +27,8 @@ test('uncertain send never retried; an answer alone is not confirmation',async()
  const calls=[],actions=[tool('window_controls',{window:'w1'}),tool('act_on_window',{window:'w1',action:'click',target:'c1'}),answer('Sent')];
  assert.equal((await runAgent(mock([...actions],calls,{act_on_window:bad}))).status,'unverified');
  assert.equal(calls.filter(x=>x[0]==='act_on_window').length,1);
- assert.equal((await runAgent(mock([...actions]))).status,'unverified');
- assert.equal((await runAgent(mock([...actions.slice(0,2),tool('read_window',{window:'w2'}),answer('Sent')]))).status,'unverified');
+ assert.equal((await runAgent(mock([...actions],[],{read_window:bad}))).status,'unverified');
+ assert.equal((await runAgent(mock([...actions.slice(0,2),tool('read_window',{window:'w2'}),answer('Sent')],[],{read_window:bad}))).status,'unverified');
 });
 test('revocation during model step blocks action; arbitrary tools and expanded arguments rejected',async()=>{
  const m=mock([]);let allowed=true;
@@ -36,6 +36,7 @@ test('revocation during model step blocks action; arbitrary tools and expanded a
  await assert.rejects(runAgent(m),/stopped/);
  assert.throws(()=>parse(tool('connect_mouse',{})));
  assert.throws(()=>parse(tool('exec',{command:'ls'})));
+ assert.deepEqual(parse(JSON.stringify({kind:'read_window',args:{window:'w1'}})),{kind:'tool',name:'read_window',args:{window:'w1'}});
  assert.throws(()=>parse(tool('window_controls',{window:'w1',scope:'home'})));
  assert.throws(()=>parse(tool('act_on_window',{window:'w1',action:'eval'})));
 });
@@ -86,4 +87,11 @@ test('recommendation excludes unvalidated, incompatible and oversized models',()
 test('a whole-room picture does not authorize a coordinate in an unrelated window',async()=>{
  const calls=[],m=mock([tool('act_on_window',{window:'w2',action:'type',target:'v1',value:'{}'}),answer('Not executed')],calls,{visual_context:ok('image',{mimeType:'image/png',data:'YWJjZA=='})});
  await runAgent({...m,vision:true,visualTask:true});assert.equal(calls.some(r=>r[0]==='act_on_window'),false);
+});
+
+test('real observation is automatic after an acknowledged action; failed observation blocks repetition',async()=>{
+ const actions=[tool('window_controls',{window:'w1'}),tool('act_on_window',{window:'w1',action:'click',target:'c1'}),answer('Observed')],calls=[];
+ const r=await runAgent(mock(actions,calls));assert.equal(r.status,'observed');
+ assert.deepEqual(calls.filter(x=>x[0]!=='model').map(x=>x[0]),['window_controls','act_on_window','read_window']);
+ const badCalls=[];assert.equal((await runAgent(mock([...actions],badCalls,{read_window:bad}))).status,'unverified');assert.equal(badCalls.filter(x=>x[0]==='act_on_window').length,1);
 });
