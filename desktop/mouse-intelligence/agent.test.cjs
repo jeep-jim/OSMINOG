@@ -91,7 +91,7 @@ test('a whole-room picture does not authorize a coordinate in an unrelated windo
 
 test('real observation is automatic after an acknowledged action; failed observation blocks repetition',async()=>{
  const actions=[tool('window_controls',{window:'w1'}),tool('act_on_window',{window:'w1',action:'click',target:'c1'}),answer('Observed')],calls=[];
- const r=await runAgent(mock(actions,calls));assert.equal(r.status,'observed');
+ const r=await runAgent(mock([...actions],calls));assert.equal(r.status,'observed');
  assert.deepEqual(calls.filter(x=>x[0]!=='model').map(x=>x[0]),['window_controls','act_on_window','read_window']);
  const badCalls=[];assert.equal((await runAgent(mock([...actions],badCalls,{read_window:bad}))).status,'unverified');assert.equal(badCalls.filter(x=>x[0]==='act_on_window').length,1);
 });

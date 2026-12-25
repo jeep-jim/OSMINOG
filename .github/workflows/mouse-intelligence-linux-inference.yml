@@ -32,3 +32,5 @@ jobs:
           PY
       - name: Download pinned assets and infer locally with automatic post-action observation
         run: node desktop/mouse-intelligence/mac-runtime-smoke.cjs "$RUNNER_TEMP/mouse-red.png"
+
+# Retest verified source syntax and post-action invariants.
