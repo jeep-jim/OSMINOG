@@ -77,7 +77,9 @@ with isolated_profile() as root:
                                 page.wait_for_timeout(150)
                             assert local_panel, 'Installed native intelligence window not found'
                             local_panel.wait_for_selector('#modelInfo',state='attached',timeout=15000)
-                            local_panel.wait_for_function("document.getElementById('modelInfo').textContent!=='Apple Intelligence · на устройстве · без загрузок Mouse'",timeout=30000)
+                            local_panel.wait_for_function("()=>document.getElementById('modelInfo').textContent!=='Apple Intelligence · на устройстве · без загрузок Mouse'",timeout=30000)
+                            assert local_panel.locator('#voice option').count()>0, 'Installed local voices not exposed'
+                            assert 'Нет разрешения Mouse' not in local_panel.locator('#answer').inner_text(), 'Initial panel state unauthorized'
                             assert local_panel.evaluate("!document.querySelector('#model,#voice-prepare') && document.querySelector('#start').textContent==='Включить мышку'")
                             assert local_panel.evaluate("!document.body.textContent.includes('Загрузить голос')")
                             assert local_panel.locator('#mic').is_disabled() and local_panel.locator('#send').is_disabled()
