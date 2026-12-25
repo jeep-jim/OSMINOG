@@ -34,4 +34,14 @@ async function runNativeTask({browser,win,electron,policy,ownerValid,approve,sig
   stopper.abort();grant?.stop();for(const [target,event] of events)target?.removeListener?.(event,revoke);
  }
 }
-module.exports={runNativeTask};
+// Trusted native voice entry point. Recording/playback and selection UI are
+// separate; a captured WAV is never exposed to Home pages or the task model.
+async function runNativeVoiceTask({wav,voiceSettings,speech,approveTranscript,signal,...params}={}){
+ if(typeof params.ownerValid!=='function'||params.ownerValid()!==true||params.browser?.privateMode!==false||
+  !signal||signal.aborted||typeof approveTranscript!=='function')throw Error('Native voice consent required');
+ const {voiceTurn}=require('./voice.cjs');
+ return voiceTurn({wav,settings:voiceSettings,speech,signal,
+  approveTranscript:async transcript=>params.ownerValid()===true&&await approveTranscript(transcript)===true&&params.ownerValid()===true,
+  runTask:(task,taskSignal)=>runNativeTask({...params,task,signal:taskSignal})});
+}
+module.exports={runNativeTask,runNativeVoiceTask};
