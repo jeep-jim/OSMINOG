@@ -1,7 +1,7 @@
 name: Mouse 6.0.167 macOS package and 166 upgrade
 on:
   push:
-    branches: [mouse/vision167-mac-social]
+    branches: [mouse/vision167-mac15-social]
 permissions:
   contents: read
 jobs:
@@ -9,7 +9,7 @@ jobs:
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       CSC_FOR_PULL_REQUEST: 'true'
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 65
     defaults:
       run:
