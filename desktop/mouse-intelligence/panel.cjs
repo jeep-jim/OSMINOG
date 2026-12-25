@@ -30,7 +30,7 @@ function install({electron,win,browser,trusted,available}){
   if(action==='state')return {running:runtime?.isAlive()===true,busy,voiceReady:!!speech,voicePrefs,voices:voices.map(v=>({id:v.id,label:v.label,language:v.language})),models:Object.entries(assets).map(([id,m])=>({id,label:m.label,minMemory:Math.ceil(m.memory/G),downloadGiB:Math.ceil(m.files.reduce((n,f)=>n+f.maxBytes,0)/G)}))};
   if(action==='stop'){stop();return true;}if(action==='cancel'){stopTask();return true;}
   if(action==='mic-cancel'){stopMic();return true;}
-  if(action==='voice-settings'){if(busy||mic)throw Error('Сначала завершите текущую операцию');const v=voiceSettings(value);if(speech&&speech.voice!==v.voice.id)stopSpeech();voicePrefs={voice:v.voice.id,language:v.language,spokenReplies:v.spokenReplies};return true;}
+  if(action==='voice-settings'){if(busy||mic)throw Error('Сначала завершите текущую операцию');const v=voiceSettings(value);if(speech&&(speech.voice!==v.voice.id||speech.language!==v.language))stopSpeech();voicePrefs={voice:v.voice.id,language:v.language,spokenReplies:v.spokenReplies};return true;}
   if(action==='mic-start'){
    if(busy||mic||!speech||!runtime?.isAlive()||!panel.isFocused())throw Error('Сначала запустите модель и голос');
    if(systemPreferences.getMediaAccessStatus('microphone')!=='granted'&&!await systemPreferences.askForMediaAccess('microphone'))throw Error('Разрешите микрофон в настройках macOS');
@@ -50,8 +50,8 @@ function install({electron,win,browser,trusted,available}){
   try{
    if(action==='voice-prepare'){
     const v=voiceSettings(value);voicePrefs={voice:v.voice.id,language:v.language,spokenReplies:v.spokenReplies};
-    if(speech?.voice===v.voice.id)return true;
-    const consent=await dialog.showMessageBox(panel,{type:'question',buttons:['Загрузить голос','Отмена'],defaultId:1,cancelId:1,title:'Локальный голос Mouse',message:v.voice.label,detail:'Распознавание и нейронная озвучка работают только на этом Mac. Первый запуск потребует около 750 МБ загрузки. Микрофон будет включён только по кнопке записи.'});
+    if(speech?.voice===v.voice.id&&speech.language===v.language)return true;
+    const consent=await dialog.showMessageBox(panel,{type:'question',buttons:['Загрузить голос','Отмена'],defaultId:1,cancelId:1,title:'Локальный голос Mouse',message:v.voice.label,detail:'Распознавание и нейронная озвучка работают только на этом Mac. Первый запуск потребует до 750 МБ загрузки. Микрофон будет включён только по кнопке записи.'});
     own(e);if(consent.response!==0)return false;
     stopSpeech();speechAbort=new AbortController();const signal=speechAbort.signal;
     try{speech=await createLocalSpeech({root:path.join(app.getPath('userData'),'Mouse-AI-НЕ-УДАЛЯТЬ','speech'),settings:voicePrefs,signal,onProgress:announce});own(e);return true;}catch(err){stopSpeech();throw err;}

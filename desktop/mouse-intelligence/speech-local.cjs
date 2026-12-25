@@ -3,7 +3,7 @@
 // only trusted Mouse code chooses binaries, flags, model files, and output paths.
 const fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path');
 const {execFile}=require('node:child_process'),{promisify}=require('node:util');
-const {download}=require('./runtime.cjs'),{runtime,linuxRuntime,asr,voices}=require('./speech-assets.cjs'),{pcmInfo}=require('./voice.cjs');
+const {download}=require('./runtime.cjs'),{runtime,linuxRuntime,asr,russianAsr,voices}=require('./speech-assets.cjs'),{pcmInfo}=require('./voice.cjs');
 const exec=promisify(execFile);
 const check=s=>{if(!s||s.aborted)throw Error('Голос остановлен');};
 function voiceSettings(settings={}){
@@ -24,14 +24,15 @@ function hasSpeech(wav){let sum=0,n=0,peak=0;for(let i=12;i+8<=wav.length;){cons
 async function createLocalSpeech({root,settings,signal,onProgress=()=>{},platform=process.platform,arch=process.arch}={}){
  check(signal);const isMac=platform==='darwin'&&arch==='arm64',isLinux=platform==='linux'&&arch==='x64';if(!isMac&&!isLinux)throw Error('Голосовой пакет пока для Apple Silicon');
  const p=voiceSettings(settings);await fs.mkdir(root,{recursive:true,mode:0o700});await inspect(root,true);
- const files=[isMac?runtime:linuxRuntime,asr,p.voice.asset],stats=await fs.statfs(root);if(stats.bavail*stats.bsize<3*1024**3)throw Error('Освободите 3 ГиБ на диске для голосового пакета');
+ const russian=p.language==='ru';const files=[isMac?runtime:linuxRuntime,russian?russianAsr:asr,p.voice.asset],stats=await fs.statfs(root);if(stats.bavail*stats.bsize<3*1024**3)throw Error('Освободите 3 ГиБ на диске для голосового пакета');
  onProgress({phase:'voice-prepare'});const archives=[];for(const f of files)archives.push(await download(root,f,signal,onProgress));
  const area=await fs.mkdtemp(path.join(root,'speech-'));let stopped=false,busy=false;
  const close=async()=>{stopped=true;await fs.rm(area,{recursive:true,force:true});};
  try{
   for(let i=0;i<archives.length;i++)await unpack(archives[i],path.join(area,String(i)),signal);
   const engine=path.join(area,'0'),asrDir=path.join(area,'1'),ttsDir=path.join(area,'2');
-  const recognizer=await requireAsset(engine,'sherpa-onnx-offline'),synth=await requireAsset(engine,'sherpa-onnx-offline-tts'),encoder=await requireAsset(asrDir,'small-encoder.int8.onnx'),decoder=await requireAsset(asrDir,'small-decoder.int8.onnx'),tokens=await requireAsset(asrDir,'small-tokens.txt');
+  const recognizer=await requireAsset(engine,'sherpa-onnx-offline'),synth=await requireAsset(engine,'sherpa-onnx-offline-tts');
+  const asrArgs=russian?['--nemo-ctc='+await requireAsset(asrDir,'model.int8.onnx'),'--tokens='+await requireAsset(asrDir,'tokens.txt')]:['--whisper-encoder='+await requireAsset(asrDir,'small-encoder.int8.onnx'),'--whisper-decoder='+await requireAsset(asrDir,'small-decoder.int8.onnx'),'--tokens='+await requireAsset(asrDir,'small-tokens.txt'),'--whisper-language='+(p.language==='auto'?'':p.language),'--whisper-task=transcribe'];
   const model=await requireAsset(ttsDir,p.voice.base+'.onnx'),vitsTokens=await requireAsset(ttsDir,'tokens.txt'),data=await requireAsset(ttsDir,'espeak-ng-data',true);
   const lib=path.join(path.dirname(recognizer),'..','lib');
   const env={HOME:os.homedir(),PATH:'/usr/bin:/bin',TMPDIR:os.tmpdir(),...(isMac?{DYLD_LIBRARY_PATH:lib}:{LD_LIBRARY_PATH:lib}),OMP_NUM_THREADS:'2'};
@@ -39,9 +40,9 @@ async function createLocalSpeech({root,settings,signal,onProgress=()=>{},platfor
   async function run(exe,args,s){check(s);try{return await exec(exe,args,{signal:s,timeout:120000,maxBuffer:1024**2,cwd:path.dirname(exe),env});}catch(e){check(s);throw Error('Локальный голосовой движок не завершил обработку');}}
   async function transcribe(wav,{settings={},signal:s}={}){
    const info=pcmInfo(wav,{input:true});if(info.seconds>30||!hasSpeech(wav))throw Error('Речь не обнаружена. Повторите запись.');
-   const next=voiceSettings({...settings,voice:p.voice.id});
+   const next=voiceSettings({...settings,voice:p.voice.id});if(next.language!==p.language)throw Error('Сначала загрузите пакет для выбранного языка');
    return one(s,async dir=>{const src=path.join(dir,'speech.wav');await fs.writeFile(src,wav,{mode:0o600,flag:'wx'});
-    const r=await run(recognizer,['--num-threads=2','--provider=cpu','--whisper-encoder='+encoder,'--whisper-decoder='+decoder,'--tokens='+tokens,'--whisper-language='+(next.language==='auto'?'':next.language),'--whisper-task=transcribe',src],s);
+    const r=await run(recognizer,['--num-threads=2','--provider=cpu',...asrArgs,src],s);
     check(s);return parseASR(r.stdout+'\n'+r.stderr);
    });
   }
@@ -50,7 +51,7 @@ async function createLocalSpeech({root,settings,signal,onProgress=()=>{},platfor
    return one(s,async dir=>{const file=path.join(dir,'reply.wav');await run(synth,['--num-threads=2','--provider=cpu','--vits-model='+model,'--vits-tokens='+vitsTokens,'--vits-data-dir='+data,'--output-filename='+file,' '+text],s);check(s);
     const st=await fs.lstat(file);if(!st.isFile()||st.isSymbolicLink()||st.size>32*1024**2)throw Error('Некорректная озвучка');const wav=await fs.readFile(file);pcmInfo(wav);return wav;});
   }
-  return Object.freeze({voice:p.voice.id,transcribe,speak,preview:s=>speak(p.voice.sample,{signal:s}),close});
+  return Object.freeze({voice:p.voice.id,language:p.language,transcribe,speak,preview:s=>speak(p.voice.sample,{signal:s}),close});
  }catch(e){await close();throw e;}
 }
 module.exports={createLocalSpeech,voiceSettings,parseASR,hasSpeech,voices};

@@ -42,6 +42,8 @@ const files=Object.freeze({
 const runtime=files['sherpa-onnx-v1.13.8-osx-universal2-shared.tar.bz2'];
 // Linux runtime is for the reproducible speech gate, not a Linux Mouse release.
 const linuxRuntime=Object.freeze({file:'sherpa-onnx-v1.13.8-linux-x64-shared.tar.bz2',url:'https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.13.8/sherpa-onnx-v1.13.8-linux-x64-shared.tar.bz2',maxBytes:28156791,sha256:'c0bdb7907d3a74bba1d55d22bf4d9fa75586cf1530614ebe88a27b9118e015c4'});
+// GigaAM v3 original model is MIT (ai-sage/GigaAM-v3); official sherpa ONNX release digest.
+const russianAsr=Object.freeze({file:'sherpa-onnx-nemo-ctc-giga-am-v3-russian-2025-12-16.tar.bz2',url:'https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-ctc-giga-am-v3-russian-2025-12-16.tar.bz2',maxBytes:163286197,sha256:'e1291d704460cab4a01716081170c86c12f6b15338a1534f71cc5956922adb52'});
 const asr=files['sherpa-onnx-whisper-small.tar.bz2'];
 const voices=Object.freeze([
  {id:'dmitri',label:'Дмитрий · русский',language:'ru',base:'ru_RU-dmitri-medium',sample:'Привет! Я Маус. Чем могу помочь тебе сегодня?'},
@@ -49,4 +51,4 @@ const voices=Object.freeze([
  {id:'lessac',label:'Lessac · English',language:'en',base:'en_US-lessac-medium',sample:"Hi! I'm Mouse. What can I help you with today?"},
  {id:'hfc-male',label:'HFC · English',language:'en',base:'en_US-hfc_male-medium',sample:"Hi! I'm Mouse. What can I help you with today?"}
 ].map(v=>Object.freeze({...v,asset:files['vits-piper-'+v.base+'.tar.bz2']})));
-module.exports={runtime,linuxRuntime,asr,voices};
+module.exports={runtime,linuxRuntime,asr,russianAsr,voices};
