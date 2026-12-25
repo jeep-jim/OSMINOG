@@ -1,7 +1,7 @@
 name: Mouse 6.0.166 macOS package and 164 upgrade
 on:
   push:
-    branches: [mouse/controls166-mac]
+    branches: [mouse/verified-input166]
 permissions:
   contents: read
 jobs:
