@@ -1,11 +1,19 @@
 'use strict';
 const path=require('node:path'),{pathToFileURL}=require('node:url'),{randomBytes}=require('node:crypto');
-const {runNativeTask}=require('./native.cjs'),{startRuntime}=require('./runtime.cjs'),{assets,G}=require('./models.cjs');
+const os=require('node:os');
+const {runNativeTask}=require('./native.cjs'),{startRuntime,availableMemory}=require('./runtime.cjs'),{assets,G}=require('./models.cjs');
 const {createLocalSpeech,voiceSettings,voices}=require('./speech-local.cjs');
 function install({electron,win,browser,trusted,available}){
  const {app,BrowserWindow,ipcMain,dialog,powerMonitor,systemPreferences}=electron;
  const url=pathToFileURL(path.join(__dirname,'panel.html')).href;
  let panel=null,sessionAbort=null,taskAbort=null,runtime=null,busy=false,disposed=false,speech=null,speechAbort=null,voicePrefs={voice:"dmitri",language:"ru",spokenReplies:true},mic=null,micTimer=null;
+ let hardwareCache=null;
+ async function hardware(){
+  if(hardwareCache&&Date.now()-hardwareCache.at<8000)return hardwareCache;
+  const total=os.totalmem(),available=await availableMemory(AbortSignal.timeout(3500));
+  const fits=id=>available>=assets[id].memory&&total>=assets[id].memory+G;
+  return hardwareCache={at:Date.now(),totalGiB:Math.round(total/G),availableGiB:Math.floor(available/G),suggested:fits('qwen')?'qwen':fits('tiny')?'tiny':null,fit:Object.fromEntries(Object.keys(assets).map(id=>[id,fits(id)]))};
+ }
  const usable=()=>!disposed&&available()===true&&!win.isDestroyed()&&panel&&!panel.isDestroyed()&&panel.isVisible()&&panel.webContents.getURL()===url;
  const announce=data=>{if(panel&&!panel.isDestroyed()&&panel.webContents.getURL()===url)panel.webContents.send('mouse:intelligence-progress',data);};
  const stopMic=()=>{clearTimeout(micTimer);micTimer=null;mic=null;announce({phase:"mic-stop"});};
@@ -27,7 +35,7 @@ function install({electron,win,browser,trusted,available}){
  }
  function own(e){if(!usable()||e.sender!==panel.webContents||e.senderFrame!==panel.webContents.mainFrame||e.senderFrame.url!==url)throw Error('Нет разрешения Mouse');}
  async function op(e,action,value){own(e);
-  if(action==='state')return {running:runtime?.isAlive()===true,busy,voiceReady:!!speech,voicePrefs,voices:voices.map(v=>({id:v.id,label:v.label,language:v.language})),models:Object.entries(assets).map(([id,m])=>({id,label:m.label,minMemory:Math.ceil(m.memory/G),downloadGiB:Math.ceil(m.files.reduce((n,f)=>n+f.maxBytes,0)/G)}))};
+  if(action==='state')return {hardware:await hardware(),running:runtime?.isAlive()===true,busy,voiceReady:!!speech,voicePrefs,voices:voices.map(v=>({id:v.id,label:v.label,language:v.language})),models:Object.entries(assets).map(([id,m])=>({id,label:m.label,minMemory:Math.ceil(m.memory/G),downloadGiB:Math.ceil(m.files.reduce((n,f)=>n+f.maxBytes,0)/G)}))};
   if(action==='stop'){stop();return true;}if(action==='cancel'){stopTask();return true;}
   if(action==='mic-cancel'){stopMic();return true;}
   if(action==='voice-settings'){if(busy||mic)throw Error('Сначала завершите текущую операцию');const v=voiceSettings(value);if(speech&&(speech.voice!==v.voice.id||speech.language!==v.language))stopSpeech();voicePrefs={voice:v.voice.id,language:v.language,spokenReplies:v.spokenReplies};return true;}

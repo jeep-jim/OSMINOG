@@ -5,8 +5,36 @@ on:
     paths: ['.github/workflows/candidate168-mouse-intelligence.yml']
 permissions:
   contents: read
+concurrency:
+  group: mouse-168-intelligence-candidate
+  cancel-in-progress: true
 jobs:
+  linux-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      MOUSE_TEST_MODEL: qwen
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Create known visual fixture
+        run: |
+          python3 - <<'PY'
+          import os,struct,zlib
+          p=os.path.join(os.environ['RUNNER_TEMP'],'mouse-red.png')
+          def chunk(t,d):
+              return struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d)&0xffffffff)
+          with open(p,'wb') as f:
+              f.write(b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',128,128,8,2,0,0,0))+chunk(b'IDAT',zlib.compress((b'\x00'+b'\xff\x00\x00'*128)*128))+chunk(b'IEND',b''))
+          PY
+      - name: Real local 4B tool use and vision (CPU)
+        run: node desktop/mouse-intelligence/mac-runtime-smoke.cjs "$RUNNER_TEMP/mouse-red.png"
+      - name: Real offline bilingual recognition and synthesis
+        run: node desktop/mouse-intelligence/speech-smoke.cjs
   mac:
+    needs: linux-gate
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       CSC_FOR_PULL_REQUEST: 'true'

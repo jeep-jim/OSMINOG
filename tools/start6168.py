@@ -69,9 +69,13 @@ with isolated_profile() as root:
                             page.locator('#flash-button svg[data-mingcute=flash]').first.wait_for(state='attached',timeout=15000)
                             # Installed application must expose the native panel, not a browser mock.
                             page.locator('#mouse-intelligence-button').wait_for(state='attached',timeout=15000)
-                            with page.context.expect_page(timeout=15000) as intelligence:
-                                page.evaluate("MouseNative.openIntelligence()")
-                            local_panel=intelligence.value
+                            assert page.evaluate("MouseNative.openIntelligence()")
+                            local_panel=None
+                            for _ in range(100):
+                                local_panel=next((q for ctx in browser.contexts for q in ctx.pages if q.url.endswith('/mouse-intelligence/panel.html')),None)
+                                if local_panel:break
+                                page.wait_for_timeout(150)
+                            assert local_panel, 'Installed native intelligence window not found'
                             local_panel.wait_for_selector('#model option',state='attached',timeout=15000)
                             assert local_panel.evaluate("Array.from(document.querySelectorAll('#model option'),o=>o.value).join(',')==='tiny,qwen,nemotron'")
                             assert local_panel.evaluate("document.querySelectorAll('#voice option').length===4")
