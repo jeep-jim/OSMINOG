@@ -1,7 +1,7 @@
 name: Mouse 167 chat and controlled UI
 on:
   push:
-    branches: [mouse/vision167-mac-draft]
+    branches: [mouse/vision167-mac-social]
 permissions:
   contents: read
 jobs:

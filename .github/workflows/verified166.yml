@@ -1,7 +1,7 @@
 name: Mouse 167 verified controls, Electron and panels
 on:
   push:
-    branches: [mouse/vision167-mac-draft]
+    branches: [mouse/vision167-mac-social]
 permissions:
   contents: read
 jobs:
@@ -72,4 +72,4 @@ jobs:
       - if: always() && runner.os == 'Linux'
         run: |
           export NODE_PATH="$RUNNER_TEMP/probe/node_modules" PLAYWRIGHT_MODULE=playwright-core PLAYWRIGHT_EXECUTABLE="$(which google-chrome)"
-          node --test vision-live166.test.cjs vision166.test.cjs mouse-home-{capture,controls,mcp,voice-pair,transport,indicator}.test.cjs mouse-local-*.test.cjs
+          node --test messenger167.test.cjs vision-live166.test.cjs vision166.test.cjs mouse-home-{capture,controls,mcp,voice-pair,transport,indicator}.test.cjs mouse-local-*.test.cjs
