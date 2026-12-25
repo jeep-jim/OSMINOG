@@ -90,9 +90,9 @@ app.whenReady().then(async()=>{
  await wc.executeJavaScript("document.body.innerHTML='<input type=search placeholder=Search style=width:90px>';document.querySelector('input').focus()");
  await wait();await run({kind:'key',key:'k'});
  assert.equal(await wc.executeJavaScript("document.querySelector('input').value"),'k');
- const steps=await run({kind:'keys',keys:['Home','End']});
+ const steps=await run({kind:'keys',keys:['ArrowLeft','ArrowRight']});
  assert.equal(steps.outcome,'verified');
- const stopped=await run({kind:'keys',keys:['End','Home']});
+ const stopped=await run({kind:'keys',keys:['ArrowRight','ArrowLeft']});
  assert.equal(stopped.outcome,'unconfirmed');assert.equal(stopped.observed.length,1);
  const selected=await run({kind:'keys',keys:['ArrowLeft'],modifiers:['shift']});
  assert.equal(selected.outcome,'verified');assert.equal(await wc.executeJavaScript("document.activeElement.selectionStart"),0);
