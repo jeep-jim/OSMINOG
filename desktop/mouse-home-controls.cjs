@@ -185,7 +185,7 @@ function pageControls(op,makeComposer) {
     if ([...box.querySelectorAll('input[type=file]')].some(n=>n.files?.length)) return false;
     let value='', count=0;
     function walk(n) {
-      if (++count>512 || value.length>800) return false;
+      if (++count>4096 || value.length>4096) return false;
       if (n.nodeType===Node.TEXT_NODE) value+=n.data;
       else if (n.nodeName==='IMG') {
         if (!n.matches('.emoji[alt]') || !n.alt) return false;
@@ -194,6 +194,18 @@ function pageControls(op,makeComposer) {
         if (n.nextSibling) return false;
       } else for (const child of n.childNodes) if (!walk(child)) return false;
       return true;
+    }
+    if(text.includes('\n')){
+      if(input.querySelector('img,[contenteditable=false],style,script'))return false;
+      // Chromium and Tiptap represent hard breaks differently. Require exact
+      // line boundaries and reject ambiguous rich markup.
+      const lines=[...input.childNodes];
+      if(lines.length&&lines.every(p=>p.nodeName==='P'&&[...p.childNodes].every(n=>n.nodeType===3||n.nodeName==='BR'))){
+        const actual=lines.map(p=>[...p.childNodes].map(n=>n.nodeType===3?n.data:n.matches('.ProseMirror-trailingBreak')||p.childNodes.length===1?'':'\n').join('')).join('\n');
+        return actual.replace(/\u00a0/g,' ')===text;
+      }
+      if(input.querySelector(':not(div,br,span)'))return false;
+      return input.innerText.replace(/\u00a0/g,' ')===text;
     }
     return walk(input) && value.replace(/\u00a0/g,' ')===text;
   }
@@ -718,6 +730,13 @@ function pageControls(op,makeComposer) {
       // Keep the composer reachable after a long transcript or chat list.
       // This changes ordering only; every element still passes describe().
       const priority=[...candidates].filter(n=>n.matches(contacts+','+searches)||n.matches('textarea,[contenteditable],[role=menuitem i],[role=menuitemcheckbox i],[role=menuitemradio i],.btn-menu-item,.row-clickable,.chatlist-chat,.ListItem.chat-item-clickable')||telegram&&n.matches(mainButton));
+      // The bound composer and its validated send control must survive even
+      // when a long contact list exhausted the first 100 visible controls.
+      // Never add a node excluded by a modal or lock.
+      if(telegram&&state.pin){
+        const rank=n=>n===state.pin.input?0:state.pin.box.contains(n)&&n.matches(mainButton)?1:2;
+        priority.sort((a,b)=>rank(a)-rank(b));
+      }
       const preferred=new Set(priority);
       candidates=[...priority,...Array.prototype.slice.call(candidates,0,3999).filter(n=>!preferred.has(n))];
     }
@@ -1645,7 +1664,7 @@ function createControls({resolve,approve,extras,roomCapture}) {
         const figmaCopy=!!extras&&kind==='click'&&['www.figma.com','figma.com'].includes(row.site)&&
           /^(?:copy as png|с?копировать как png)(?:\s|$)/iu.test(label);
         if(item.role==='photoSend'&&!photos.has(wc)||item.composerPicture&&!photos.get(wc)?.composer)continue;
-        session.targets.set(name,{index,kind,description,role:item.role,nativeClick:item.nativeClick===true,composer:item.composer===true,composerPicture:item.composerPicture===true,figmaCopy,
+        session.targets.set(name,{index,kind,description,role:item.role,telegramEditor:item.telegramEditor===true,nativeClick:item.nativeClick===true,composer:item.composer===true,composerPicture:item.composerPicture===true,figmaCopy,
           ...(item.role==='canvasPaste'?{clipId:clip?.id}:{}),photoId:photos.get(wc)?.id});
         (['elementHover','elementMenu','elementDouble','elementKey'].includes(item.role)?optional:lines)
           .push(name+' · '+kind+' · '+description);
@@ -1702,12 +1721,14 @@ function createControls({resolve,approve,extras,roomCapture}) {
       if (action==='click'||action==='type') {
         if (!item || item.kind!==action) reject(UNAVAILABLE);
         const multiline=item.composer&&item.role==='composer-input'||item.extra&&item.textPolicy==='note';
-        const max=multiline?20000:800;
+        const telegramText=row.site==='web.telegram.org'&&(item.telegramSend||item.telegramEditor);
+        if(telegramText)value=value.replace(/\r\n?/g,'\n');
+        const max=multiline?20000:telegramText?4096:800;
         if(action==='type'&&!multiline&&!item.extra&&!item.role&&row.site==='chatgpt.com'&&
            (value.length>max||/[\r\n\t]/.test(value)))
           reject('Mouse видит обычное поле, но не подтвердил редактор чата. Текст не вставлен. Проверьте открытый чат и обновите список элементов.');
         if (action==='click' && value || action==='type' && (!value.trim() || value.length>max ||
-            UNSAFE.test(multiline?value.replace(/[\r\n\t]/g,''):value) || !multiline&&PROTECTED.test(value) || SECRET.test(secretInput(item,value)))) reject(DENIED);
+            UNSAFE.test(telegramText?value.replace(/\n/g,''):multiline?value.replace(/[\r\n\t]/g,''):value) || !multiline&&PROTECTED.test(value) || SECRET.test(secretInput(item,value)))) reject(DENIED);
       } else if (action==='scroll') {
         if (target && value) reject(DENIED);
         value=value||target;
