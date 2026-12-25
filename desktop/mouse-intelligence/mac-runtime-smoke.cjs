@@ -11,8 +11,9 @@ const {startRuntime}=require('./runtime.cjs'),{localModel}=require('./loopback.c
  assert.match(String(JSON.parse(visual).color),/^red$/i);console.log('LOCAL_IMAGE_INFERENCE_OK');
  // The real model must select the existing Home tool sequence; no real messages/files.
  const calls=[];let clicked=false;const llm=localModel(runtime);const model={complete:async(...args)=>{const raw=await llm.complete(...args);console.log('FIXTURE_PROPOSAL',raw.slice(0,350));return raw;}};
- const result=await runAgent({task:'In window w1, click the button named Test. Use window_controls w1 first, then click the returned control ID, then read_window w1. Confirm the changed text in your answer.',model,valid:()=>true,signal:ac.signal,maxSteps:7,
+ const result=await runAgent({task:'In window w1, click the button named Test. Use window_controls w1 first, then click the returned control ID, then read_window w1. Confirm the changed text in your answer.',model,valid:()=>true,signal:ac.signal,maxSteps:9,vision:true,
   invoke:async(name,args)=>{calls.push(name);if(name==='list_windows')return {failed:false,text:'w1: Test window'};
+   if(name==='visual_context')return {failed:false,text:'Shared window w1. The current frame is red; semantic controls are available via window_controls for w1.',preview:{mimeType:'image/png',data:png.toString('base64')}};
    if(name==='window_controls'&&args.window==='w1')return {failed:false,text:'Window w1 controls: c1 button "Test".'};
    if(name==='act_on_window'&&args.window==='w1'&&args.target==='c1'&&args.action==='click'&&!clicked){clicked=true;return {failed:false,text:'Click delivered.'};}
    if(name==='read_window'&&args.window==='w1')return {failed:false,text:clicked?'Success: state changed to READY.':'State: not ready.'};
