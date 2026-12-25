@@ -1,7 +1,7 @@
-name: Mouse 6.0.166 macOS package and 164 upgrade
+name: Mouse 6.0.167 macOS package and 166 upgrade
 on:
   push:
-    branches: [mouse/verified166-mac-v2]
+    branches: [mouse/vision167-mac]
 permissions:
   contents: read
 jobs:
@@ -65,7 +65,7 @@ jobs:
           grep -q "const editRights=clearerAccess" mouse/home-access.js
           git grep -l -E '6\.0\.94|MOUSE_694' -- '*.cjs' 'mouse/*.js' | head -100 || true
           node --check mouse/mac-visual.cjs
-      - name: Package verified local modules 6.0.166 (base 6.0.164) for macOS arm64
+      - name: Package verified local modules 6.0.167 (base 6.0.166) for macOS arm64
         run: |
           npm run prepare:runtime
           python3 -B mouse-voice-prepare.py
@@ -75,7 +75,7 @@ jobs:
           npx --no-install electron-builder --config mouse-local-preview-build.cjs --mac dmg zip --arm64 --publish never
       - name: Verify mounted Mac package
         run: |
-          build="dist-mouse/Mouse-Browser-6.0.166-mac-arm64.dmg"
+          build="dist-mouse/Mouse-Browser-6.0.167-mac-arm64.dmg"
           mount="$RUNNER_TEMP/mouse95-volume"
           mkdir -p "$mount"
           hdiutil attach "$build" -readonly -nobrowse -mountpoint "$mount"
@@ -90,7 +90,7 @@ jobs:
           for js in reader encoder; do
             test -f "$app/Contents/Resources/app/mouse/flash/$js.js" || grep -aq "\"$js.js\"" "$app/Contents/Resources/app.asar"
           done
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" = '6.0.166'
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" = '6.0.167'
           /usr/libexec/PlistBuddy -c 'Print :NSCameraUsageDescription' "$app/Contents/Info.plist"
           /usr/libexec/PlistBuddy -c 'Print :NSMicrophoneUsageDescription' "$app/Contents/Info.plist"
           codesign -d --entitlements - --xml "$app" > "$RUNNER_TEMP/rights.plist"
@@ -102,7 +102,7 @@ jobs:
 
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
-      - run: cp dist-mouse/Mouse-Browser-6.0.166-mac-arm64.dmg ../
+      - run: cp dist-mouse/Mouse-Browser-6.0.167-mac-arm64.dmg ../
       - run: python -m pip install playwright==1.56.0
       - run: python tools/flash146.py
         working-directory: .
@@ -113,13 +113,13 @@ jobs:
         run: |
           set -euo pipefail
           mkdir "$RUNNER_TEMP/mount"
-          hdiutil attach Mouse-Browser-6.0.166-mac-arm64.dmg -readonly -nobrowse -mountpoint "$RUNNER_TEMP/mount"
+          hdiutil attach Mouse-Browser-6.0.167-mac-arm64.dmg -readonly -nobrowse -mountpoint "$RUNNER_TEMP/mount"
           trap 'hdiutil detach "$RUNNER_TEMP/mount"' EXIT
           ditto "$RUNNER_TEMP/mount/Mouse Browser.app" "$RUNNER_TEMP/Mouse Browser.app"
           app="$RUNNER_TEMP/Mouse Browser.app"
           codesign --verify --strict --deep "$app"
           "$app/Contents/Resources/mouse-web/cloudflared" --version
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" = '6.0.166'
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" = '6.0.167'
           for bundle in "$app" "$app"/Contents/Frameworks/*Helper*.app; do
             test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconFile' "$bundle/Contents/Info.plist")" = MouseSystem-v141.icns
             echo "Checking app and helper icons: $bundle"
@@ -141,18 +141,18 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           python tools/start6159.py "$app/Contents/MacOS/Mouse Browser"
 
-      - name: Verify actual published 6.0.164 Update button and preserved profile
+      - name: Verify actual published 6.0.166 Update button and preserved profile
         working-directory: .
         run: |
           set -euo pipefail
           python3 -B tools/check159-upgrade.py
-          python3 -B -m unittest discover -s tools -p test_mouse699_from164_upgrade.py -v
-          dmg="$PWD/Mouse-Browser-6.0.166-mac-arm64.dmg"
+          python3 -B -m unittest discover -s tools -p test_mouse699_from166_upgrade.py -v
+          dmg="$PWD/Mouse-Browser-6.0.167-mac-arm64.dmg"
           mkdir "$RUNNER_TEMP/proof158"
           cd "$RUNNER_TEMP/proof158"
-          python3 "$GITHUB_WORKSPACE/tools/mouse699-from164-update-button.py" "$dmg" --from-version 6.0.164
-          python3 "$GITHUB_WORKSPACE/tools/mouse699-from164-upgrade.py" "$dmg" --from-version 6.0.164
-          python3 "$GITHUB_WORKSPACE/tools/mouse699-from164-upgrade-evidence.py" --directory "$PWD" --platform darwin --previous 6.0.164 --package "$dmg" --output "$PWD/upgrade-acceptance.json"
+          python3 "$GITHUB_WORKSPACE/tools/mouse699-from166-update-button.py" "$dmg" --from-version 6.0.166
+          python3 "$GITHUB_WORKSPACE/tools/mouse699-from166-upgrade.py" "$dmg" --from-version 6.0.166
+          python3 "$GITHUB_WORKSPACE/tools/mouse699-from166-upgrade-evidence.py" --directory "$PWD" --platform darwin --previous 6.0.166 --package "$dmg" --output "$PWD/upgrade-acceptance.json"
 
       - name: Verify Home scope, fallback, document tickets and notebook persistence
         run: node --test --test-name-pattern="whole Home document|unavailable DOM|94 the existing control|notebook target is pinned" mouse-home-shell.test.cjs mouse-home-controls.test.cjs mouse-home-access-ui.test.cjs
@@ -160,8 +160,8 @@ jobs:
         run: node --test mouse-gesture.test.cjs mouse-html-fullscreen.test.cjs
       - uses: actions/upload-artifact@v4
         with:
-          name: mouse166-mac-arm64
+          name: mouse167-mac-arm64
           if-no-files-found: error
           path: |
-            desktop/dist-mouse/Mouse-Browser-6.0.166-mac-arm64.dmg
-            desktop/dist-mouse/Mouse-Browser-6.0.166-mac-arm64.zip
+            desktop/dist-mouse/Mouse-Browser-6.0.167-mac-arm64.dmg
+            desktop/dist-mouse/Mouse-Browser-6.0.167-mac-arm64.zip

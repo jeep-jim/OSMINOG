@@ -1,7 +1,7 @@
-name: Mouse 166 verified controls, Electron and panels
+name: Mouse 167 verified controls, Electron and panels
 on:
   push:
-    branches: [mouse/checked166-ci]
+    branches: [mouse/vision167-mac]
 permissions:
   contents: read
 jobs:

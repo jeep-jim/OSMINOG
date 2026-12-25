@@ -1,4 +1,4 @@
-"""Generate only the exact 164 -> 166 Mac acceptance drivers.
+"""Generate only the exact 166 -> 167 Mac acceptance drivers.
 
 Reuse the tracked 66 templates and 148 generator; do not edit historical
 drivers, use mutable latest links, or weaken the Update-button/profile gates.
@@ -12,35 +12,35 @@ spec = importlib.util.spec_from_file_location('mouse148_generator', ROOT / 'tool
 legacy = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(legacy)
 
-PREVIOUS = 'ccb4b67bdd4b0c4078d73b2dfae5d9aeeb6c45db'
-DMG_SHA = '48856c3dc821313dbae0785fb7d8ee310871a12dcb7a161e699512e0c01b4006'
-DMG_SIZE = '208603177'
+PREVIOUS = 'd3ca8cd1da81a7f6dd7afc89020f81509f98c457'
+DMG_SHA = '4dc4f81aa54c36018ebe6db2fa62b2bb5bbdfae5d393d394bc4b2315d43ebba3'
+DMG_SIZE = '207132420'
 
 def pins(previous):
-    if previous != '164':
+    if previous != '166':
         raise ValueError('Unexpected predecessor')
     # 114 example carries these same semantic tokens, and already retains
     # the old fixture schema and independent source/digest/size checks.
     p = legacy._original_supplemental_pins('114')
-    p = {k: v.replace('148', '166').replace('114', '164') for k, v in p.items()}
+    p = {k: v.replace('148', '167').replace('114', '166') for k, v in p.items()}
     p.update({
         '765d3559bb87c34a2361830540ea8ae70b2fb8f1': PREVIOUS,
         '794c79a5598dd57498999b792a2a481df50eef53640aaf52e27831d25abb3366': DMG_SHA,
         '135941254': DMG_SIZE,
     })
-    assert p['6.0.65'] == '6.0.164' and p['6.0.66'] == '6.0.166'
+    assert p['6.0.65'] == '6.0.166' and p['6.0.66'] == '6.0.167'
     return p
 
 legacy._original_supplemental_pins = legacy.supplemental_pins
 legacy.supplemental_pins = pins
 
 def render(source, original):
-    data = legacy.render(source, original, supplemental='164')
+    data = legacy.render(source, original, supplemental='166')
     if source in ('tools/mouse666-fixture.py', 'tools/test_mouse666_upgrade.py'):
-        old = b"(699, '6.0.166')"
+        old = b"(699, '6.0.167')"
         if data.count(old) != 1:
             raise ValueError('Unexpected legacy welcome sentinel alias')
-        data = data.replace(old, b"(6166, '6.0.166')")
+        data = data.replace(old, b"(6167, '6.0.167')")
     return data
 
 def prepare():
@@ -48,7 +48,7 @@ def prepare():
         ['git', '--no-replace-objects', 'ls-tree', '-r', '--name-only', 'HEAD', '--', 'tools'],
         cwd=ROOT, text=True).splitlines())
     for source in legacy.SUPPLEMENTAL:
-        name = source.replace('mouse666','mouse699_from164' if Path(source).name.startswith('test_') else 'mouse699-from164')
+        name = source.replace('mouse666','mouse699_from166' if Path(source).name.startswith('test_') else 'mouse699-from166')
         target = ROOT / name
         if source not in tracked or name in tracked or target.is_symlink():
             raise ValueError('Unexpected generated tool path: ' + name)
@@ -58,7 +58,7 @@ def prepare():
                 stream.write(expected)
         if not target.is_file() or target.read_bytes() != expected:
             raise ValueError('Altered generated tool: ' + name)
-    print('MOUSE_166_FROM_164_UPGRADE_DRIVERS_OK', len(legacy.SUPPLEMENTAL))
+    print('MOUSE_167_FROM_166_UPGRADE_DRIVERS_OK', len(legacy.SUPPLEMENTAL))
 
 if __name__ == '__main__':
     prepare()

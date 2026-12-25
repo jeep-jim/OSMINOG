@@ -413,9 +413,12 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
         if(!row)return failure('Нет видимого разрешённого окна в активной комнате.');
         for(const r of only?[row]:visible)requested.add(r);
         notify(row);
-        const shot=await controls.vision(row,only,null,caller);
+        let shot;
+        try{shot=await controls.vision(row,only,null,caller);}
+        catch(e){console.info('Mouse167 capture unavailable');throw e;}
         const preview=safePreview(shot.preview);
-        if(!permitted()||!preview||!shot.eligible())return failure();
+        if(!permitted()||!preview||!shot.eligible()){console.info('Mouse167 response rejected');return failure();}
+        console.info('Mouse167 response image');
         imageEligible=shot.eligible;
         return {...ok(shot.text),preview,eligible};
       }

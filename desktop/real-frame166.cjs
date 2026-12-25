@@ -85,7 +85,17 @@ app.whenReady().then(async()=>{
  }
  const wait=()=>new Promise(r=>setTimeout(r,400));
  win.focus();wc.focus();await wait();
- await run({kind:'click',x:50,y:50});
+ const stale=await client.call('visual_context',{window:'w1'});
+ const old=JSON.parse(stale.content[0].text.split('\n')[1]).windows[0].input;
+ assert.match(old,/^v[a-f0-9]{18}$/);
+ const fresh=await client.call('visual_context',{window:'w1'});
+ assert(fresh.content.some(c=>c.type==='image'));
+ const request={window:'w1',action:'type',target:old,value:'{"kind":"click","x":65,"y":67}'};
+ assert((await client.call('act_on_window',request)).isError);
+ assert.equal(await wc.executeJavaScript("document.querySelector('button').innerText"),'0');
+ request.target=JSON.parse(fresh.content[0].text.split('\n')[1]).windows[0].input;
+ assert(!(await client.call('act_on_window',request)).isError);
+ assert((await client.call('act_on_window',request)).isError);
  assert.equal(await wc.executeJavaScript("document.querySelector('button').innerText"),'1');
  await wc.executeJavaScript("document.body.innerHTML='<input type=search placeholder=Search style=width:90px>';document.querySelector('input').focus()");
  await wait();await run({kind:'key',key:'k'});
