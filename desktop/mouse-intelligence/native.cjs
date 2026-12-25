@@ -3,7 +3,7 @@
 // No pairing server or external AI connector; same permission checks and
 // native tools as the existing Mouse Home grant.
 const {runAgent}=require('./agent.cjs');
-const {localModel}=require('./loopback.cjs');
+
 async function runNativeTask({browser,win,electron,policy,ownerValid,approve,signal,task,runtime,visualTask,onProgress}={}){
  if(typeof ownerValid!=='function'||ownerValid()!==true||typeof approve!=='function'||!signal||signal.aborted||!browser||!win||!electron||
   !policy||!['home','room','selected'].includes(policy.scope)||policy.control!==true||typeof policy.shell!=='boolean'||!Number.isSafeInteger(policy.minutes)||policy.minutes<1||policy.minutes>60)throw Error('Native consent required');
@@ -17,7 +17,8 @@ async function runNativeTask({browser,win,electron,policy,ownerValid,approve,sig
  const end=Date.now()+minutes*60000;
  const valid=()=>{try{return !jobSignal.aborted&&Date.now()<end&&ownerValid()===true&&browser.privateMode===false&&!browser.disposed&&!win.isDestroyed()&&browser.session===session&&browser.project===project&&browser.mouseDesktops?.bank===bank&&!browser.mouseDesktops?.previews?.locked&&(scope!=='room'||bank.active===room)&&pins.every(p=>browser.tabs.get(p.id)===p.tab&&p.tab.view?.webContents===p.wc);}catch{return false;}};
  const permission=(details,cancel)=>valid()&&(!['open_panel','apply_setting','write_note','open_capture','native_clipboard','native_file','mac_visual'].includes(details.action)||shell)&&!cancel?.aborted;
- const model=localModel(runtime);
+ const model=runtime?.provider==='apple-system'&&runtime.isAlive()&&runtime.modelAdapter;
+ if(typeof model?.complete!=='function')throw Error('Apple system model is not available');
  let grant;
  const events=[[electron.powerMonitor,'lock-screen'],[electron.powerMonitor,'suspend'],[win,'closed'],[win.webContents,'render-process-gone'],[win.webContents,'did-start-navigation']];
  const revoke=()=>stopper.abort();
@@ -29,7 +30,7 @@ async function runNativeTask({browser,win,electron,policy,ownerValid,approve,sig
   const indicate=require('../mouse-home-indicator.cjs').createIndicator({electron,win,browser,signal:jobSignal});
   grant=require('../mouse-home-mcp.cjs').grant({browser,options:{scope,ids,aiId:'@native-intelligence',control:true,shell,pinRoom:true},valid,live:true,direct:true,emit:()=>{},extras,indicate,
    approve:async(details,cancel)=>permission(details,cancel)&&await approve(details,cancel)===true&&permission(details,cancel)});
-  return await runAgent({task,model,invoke:grant.invoke,valid,signal:jobSignal,vision:runtime.vision===true,visualTask,onProgress});
+  return await runAgent({task,model,invoke:grant.invoke,valid,signal:jobSignal,vision:runtime.vision===true,ocrOnly:runtime.ocrOnly===true,visualTask,onProgress});
  }finally{
   stopper.abort();grant?.stop();for(const [target,event] of events)target?.removeListener?.(event,revoke);
  }

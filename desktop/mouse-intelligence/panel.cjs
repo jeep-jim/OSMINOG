@@ -1,18 +1,29 @@
 'use strict';
 const path=require('node:path'),{pathToFileURL}=require('node:url'),{randomBytes}=require('node:crypto');
-const os=require('node:os');
-const {runNativeTask}=require('./native.cjs'),{startRuntime,availableMemory}=require('./runtime.cjs'),{assets,G}=require('./models.cjs');
-const {createLocalSpeech,voiceSettings,voices}=require('./speech-local.cjs');
+const {runNativeTask}=require('./native.cjs');
+const {probe,statusText,startSystem,listVoices,voiceSettings,createSystemSpeech}=require('./apple-system.cjs');
 function install({electron,win,browser,trusted,available}){
  const {app,BrowserWindow,ipcMain,dialog,powerMonitor,systemPreferences}=electron;
  const url=pathToFileURL(path.join(__dirname,'panel.html')).href;
- let panel=null,sessionAbort=null,taskAbort=null,runtime=null,busy=false,disposed=false,speech=null,speechAbort=null,voicePrefs={voice:"dmitri",language:"ru",spokenReplies:true},mic=null,micTimer=null;
- let hardwareCache=null;
- async function hardware(){
-  if(hardwareCache&&Date.now()-hardwareCache.at<8000)return hardwareCache;
-  const total=os.totalmem(),available=await availableMemory(AbortSignal.timeout(3500));
-  const fits=id=>available>=assets[id].memory&&total>=assets[id].memory+G;
-  return hardwareCache={at:Date.now(),totalGiB:Math.round(total/G),availableGiB:Math.floor(available/G),suggested:fits('qwen')?'qwen':fits('tiny')?'tiny':null,fit:Object.fromEntries(Object.keys(assets).map(id=>[id,fits(id)]))};
+ let panel=null,sessionAbort=null,taskAbort=null,runtime=null,busy=false,disposed=false,speech=null,speechAbort=null,voicePrefs={voice:"",language:"ru",spokenReplies:true},mic=null,micTimer=null;
+ let cache=null, probePending=null, voices=[];
+ async function systemState(force=false){
+  if(!force&&cache&&Date.now()-cache.at<30000)return cache;
+  if(probePending)return probePending;
+  probePending=(async()=>{const signal=AbortSignal.timeout(20000);
+   const [cap,availableVoices]=await Promise.all([probe(signal),listVoices(signal)]);
+   voices=availableVoices;
+   if(!voices.some(v=>v.id===voicePrefs.voice&&v.language===voicePrefs.language)){
+    const first=voices.find(v=>v.language==='ru')||voices.find(v=>v.language==='en');if(first)voicePrefs={...voicePrefs,voice:first.id,language:first.language};
+   }
+   return cache={...cap,at:Date.now()};
+  })().finally(()=>{probePending=null;});
+  return probePending;
+ }
+ async function prepareVoice(){
+  if(!voicePrefs.voice)return false;
+  stopSpeech();speechAbort=new AbortController();
+  speech=await createSystemSpeech({settings:voicePrefs,voices,capabilities:await systemState(),signal:speechAbort.signal});return true;
  }
  const usable=()=>!disposed&&available()===true&&!win.isDestroyed()&&panel&&!panel.isDestroyed()&&panel.isVisible()&&panel.webContents.getURL()===url;
  const announce=data=>{if(panel&&!panel.isDestroyed()&&panel.webContents.getURL()===url)panel.webContents.send('mouse:intelligence-progress',data);};
@@ -35,12 +46,12 @@ function install({electron,win,browser,trusted,available}){
  }
  function own(e){if(!usable()||e.sender!==panel.webContents||e.senderFrame!==panel.webContents.mainFrame||e.senderFrame.url!==url)throw Error('Нет разрешения Mouse');}
  async function op(e,action,value){own(e);
-  if(action==='state')return {hardware:await hardware(),running:runtime?.isAlive()===true,busy,voiceReady:!!speech,voicePrefs,voices:voices.map(v=>({id:v.id,label:v.label,language:v.language})),models:Object.entries(assets).map(([id,m])=>({id,label:m.label,minMemory:Math.ceil(m.memory/G),downloadGiB:Math.ceil(m.files.reduce((n,f)=>n+f.maxBytes,0)/G)}))};
+  if(action==='state'){const cap=await systemState();own(e);return {capabilities:cap,statusText:cap.status==='available'?'Системная модель готова.':statusText(cap.status),running:runtime?.isAlive()===true,busy,voiceReady:!!speech,micReady:speech?.canRecognize===true,voicePrefs,voices};}
   if(action==='stop'){stop();return true;}if(action==='cancel'){stopTask();return true;}
   if(action==='mic-cancel'){stopMic();return true;}
-  if(action==='voice-settings'){if(busy||mic)throw Error('Сначала завершите текущую операцию');const v=voiceSettings(value);if(speech&&(speech.voice!==v.voice.id||speech.language!==v.language))stopSpeech();voicePrefs={voice:v.voice.id,language:v.language,spokenReplies:v.spokenReplies};return true;}
+  if(action==='voice-settings'){if(busy||mic)throw Error('Сначала завершите текущую операцию');await systemState();const v=await voiceSettings(value,voices);own(e);voicePrefs=v;if(runtime?.isAlive())await prepareVoice();return true;}
   if(action==='mic-start'){
-   if(busy||mic||!speech||!runtime?.isAlive()||!panel.isFocused())throw Error('Сначала запустите модель и голос');
+   if(busy||mic||!speech?.canRecognize||!runtime?.isAlive()||!panel.isFocused())throw Error('Локальное распознавание речи этого языка недоступно');
    if(systemPreferences.getMediaAccessStatus('microphone')!=='granted'&&!await systemPreferences.askForMediaAccess('microphone'))throw Error('Разрешите микрофон в настройках macOS');
    own(e);if(busy||mic||!speech||!runtime?.isAlive())throw Error('Голос остановлен');
    mic={token:randomBytes(24).toString('hex'),until:Date.now()+36000};micTimer=setTimeout(stopMic,36000);return mic.token;
@@ -56,25 +67,18 @@ function install({electron,win,browser,trusted,available}){
   if(busy||mic)throw Error('Mouse выполняет задачу');
   busy=true;
   try{
-   if(action==='voice-prepare'){
-    const v=voiceSettings(value);voicePrefs={voice:v.voice.id,language:v.language,spokenReplies:v.spokenReplies};
-    if(speech?.voice===v.voice.id&&speech.language===v.language)return true;
-    const consent=await dialog.showMessageBox(panel,{type:'question',buttons:['Загрузить голос','Отмена'],defaultId:1,cancelId:1,title:'Локальный голос Mouse',message:v.voice.label,detail:'Распознавание и нейронная озвучка работают только на этом Mac. Первый запуск потребует до 750 МБ загрузки. Микрофон будет включён только по кнопке записи.'});
-    own(e);if(consent.response!==0)return false;
-    stopSpeech();speechAbort=new AbortController();const signal=speechAbort.signal;
-    try{speech=await createLocalSpeech({root:path.join(app.getPath('userData'),'Mouse-AI-НЕ-УДАЛЯТЬ','speech'),settings:voicePrefs,signal,onProgress:announce});own(e);return true;}catch(err){stopSpeech();throw err;}
-   }
    if(action==='voice-preview'){
-    if(!speech)throw Error('Сначала загрузите голосовой пакет');
+    if(!speech)throw Error('Нет выбранного установленного голоса');
     taskAbort=new AbortController();return await speech.preview(taskAbort.signal);
    }
    if(action==='start'){
-    if(typeof value!=='string'||!Object.hasOwn(assets,value))throw Error('Выберите модель');
-    if(runtime?.isAlive())throw Error('Сначала остановите текущую модель');
-    const model=assets[value],choice=await dialog.showMessageBox(panel,{type:'question',buttons:['Загрузить и запустить','Отмена'],defaultId:1,cancelId:1,title:'Локальный ИИ Mouse',message:model.label,detail:'Модель и движок будут загружены на ваш компьютер из официальных источников. Используются память, диск и вычисления этого Mac. Рабочие данные не отправляются в облако.'});
-    own(e);if(choice.response!==0)return false;
-    stopTask();sessionAbort?.abort();runtime?.stop();runtime=null;sessionAbort=new AbortController();const signal=sessionAbort.signal;
-    try{runtime=await startRuntime({root:path.join(app.getPath('userData'),'Mouse-AI-НЕ-УДАЛЯТЬ'),modelId:value,signal,onProgress:announce});own(e);return true;}catch(err){stop();throw err;}
+    if(runtime?.isAlive())return true;
+    const cap=await systemState(true);own(e);
+    if(cap.status!=='available')throw Error(statusText(cap.status));
+    stopTask();sessionAbort?.abort();runtime?.stop();runtime=null;sessionAbort=new AbortController();
+    try{runtime=await startSystem({signal:sessionAbort.signal,capabilities:cap});own(e);
+     if(voicePrefs.voice)try{await prepareVoice();}catch{stopSpeech();}return true;
+    }catch(err){stop();throw err;}
    }
    if(action==='task'){
     if(typeof value!=='string'||!value.trim()||value.length>12000||runtime?.isAlive()!==true)throw Error('Сначала запустите модель и введите задачу');
@@ -91,7 +95,7 @@ function install({electron,win,browser,trusted,available}){
      if(answer.response!==0||!ownerValid()||cancel?.aborted)return false;win.focus();return ownerValid()&&!cancel?.aborted;
     };
     win.focus();
-    const result=await runNativeTask({browser,win,electron,policy:{scope:'home',shell:true,control:true,minutes:15},ownerValid,approve,signal,task:value,runtime:session,visualTask:true,onProgress:announce});
+    const result=await runNativeTask({browser,win,electron,policy:{scope:'home',shell:true,control:true,minutes:15},ownerValid,approve,signal,task:value,runtime:session,visualTask:/экран|слепок|скриншот|картинк|что.*видишь|screen|image|picture|visual/i.test(value),onProgress:announce});
     if(speech&&voicePrefs.spokenReplies&&ownerValid()&&result?.text){
      try{announce({phase:'voice-speak'});const audio=await speech.speak(result.text.slice(0,1600),{signal});if(ownerValid())return {...result,audio};}catch{if(ownerValid())return {...result,speechUnavailable:true};}
     }

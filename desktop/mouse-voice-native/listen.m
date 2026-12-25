@@ -79,9 +79,7 @@ static BOOL acceptsTarget(NSString *text) {
     return NO;
 }
 
-static void createDecoder(NSArray *commands, NSDictionary *targets) {
-    if (![commands isKindOfClass:NSArray.class] || !commands.count || commands.count > 2048)
-        fail(@"grammar");
+static void loadModel(void) {
     if (!model) {
         char binary[PATH_MAX], resolved[PATH_MAX];
         uint32_t capacity = sizeof(binary);
@@ -91,6 +89,12 @@ static void createDecoder(NSArray *commands, NSDictionary *targets) {
         model = vosk_model_new([dir stringByAppendingPathComponent:@"model"].fileSystemRepresentation);
         if (!model) fail(@"model");
     }
+}
+
+static void createDecoder(NSArray *commands, NSDictionary *targets) {
+    if (![commands isKindOfClass:NSArray.class] || !commands.count || commands.count > 2048)
+        fail(@"grammar");
+    loadModel();
     // Vosk otherwise drops just the unknown word, turning a multi-word
     // command into a different phrase. Ignore the entire phrase instead.
     NSMutableOrderedSet *phrases = [NSMutableOrderedSet orderedSet];
@@ -283,10 +287,45 @@ static int checkPCM(const char *name) {
     return 0;
 }
 
+// Recorded Russian speech for Mouse AI, using the existing packaged Vosk
+// model. Separate from the wake-word recognizer; never captures the mic.
+static void appendDictation(NSMutableArray<NSString *> *parts, const char *json) {
+    if (!json) return;
+    NSData *bytes = [NSData dataWithBytes:json length:strlen(json)];
+    NSDictionary *doc = [NSJSONSerialization JSONObjectWithData:bytes options:0 error:nil];
+    if (![doc isKindOfClass:NSDictionary.class]) return;
+    NSString *text = doc[@"text"];
+    if ([text isKindOfClass:NSString.class] && text.length) [parts addObject:text];
+}
+static int transcribePCM(const char *name) {
+    loadModel();
+    VoskRecognizer *r = vosk_recognizer_new(model, (float)RATE);
+    if (!r) fail(@"decoder");
+    FILE *fp = fopen(name, "rb");
+    if (!fp) fail(@"fixture");
+    NSMutableArray<NSString *> *parts = [NSMutableArray array];
+    short samples[1600];
+    size_t total = 0, n;
+    while ((n = fread(samples, sizeof(short), 1600, fp))) {
+        total += n;
+        if (total > 16000 * 31) fail(@"length");
+        if (vosk_recognizer_accept_waveform_s(r, samples, (int)n) > 0) appendDictation(parts, vosk_recognizer_result(r));
+    }
+    if (!total || ferror(fp)) fail(@"fixture");
+    fclose(fp);
+    appendDictation(parts, vosk_recognizer_final_result(r));
+    vosk_recognizer_free(r);
+    vosk_model_free(model);
+    NSString *text = [parts componentsJoinedByString:@" "];
+    emit(@{@"event":@"transcript", @"text":text});
+    return 0;
+}
+
 int main(int argc, char **argv) {
     @autoreleasepool {
         vosk_set_log_level(-1);
         if (argc == 3 && !strcmp(argv[1], "--test-pcm")) return checkPCM(argv[2]);
+        if (argc == 3 && !strcmp(argv[1], "--transcribe-pcm")) return transcribePCM(argv[2]);
         if (argc != 1) fail(@"arguments");
         dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
             for (;;) {
@@ -301,3 +340,4 @@ int main(int argc, char **argv) {
         dispatch_main();
     }
 }
+

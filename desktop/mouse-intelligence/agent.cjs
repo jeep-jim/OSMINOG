@@ -33,7 +33,7 @@ function resultMessage(name,result,vision){
  }
  return {role:'user',content};
 }
-async function runAgent({task,model,invoke,valid,signal,vision=false,visualTask=false,maxSteps=20,timeoutMs=300000,onProgress=()=>{}}){
+async function runAgent({task,model,invoke,valid,signal,vision=false,ocrOnly=false,visualTask=false,maxSteps=20,timeoutMs=300000,onProgress=()=>{}}){
  if(typeof task!=='string'||!task.trim()||task.length>12000||typeof model?.complete!=='function'||typeof invoke!=='function'||typeof valid!=='function'||!Number.isSafeInteger(maxSteps)||maxSteps<1||maxSteps>40||!Number.isSafeInteger(timeoutMs)||timeoutMs<1000||timeoutMs>300000)throw Error('Invalid agent job');
  const deadline=AbortSignal.any([AbortSignal.timeout(timeoutMs),...(signal?[signal]:[])]);
  const live=()=>!deadline.aborted&&valid()===true;
@@ -54,9 +54,9 @@ async function runAgent({task,model,invoke,valid,signal,vision=false,visualTask=
   return r;
  };
  if(visualTask){
-  if(!vision)return {status:'unavailable',text:'Выбранная модель не поддерживает изображения.'};
+  if(!vision&&!ocrOnly)return {status:'unavailable',text:'Выбранная модель не поддерживает изображения.'};
   const first=await observe('visual_context',{});
-  if(first.failed||!frame)return {status:'unavailable',text:'Mouse не получил актуальный кадр.'};
+  if(first.failed||(!frame&&!ocrOnly))return {status:'unavailable',text:'Mouse не получил актуальный кадр.'};
  }
  while(steps++<maxSteps){
   check();
@@ -71,6 +71,7 @@ async function runAgent({task,model,invoke,valid,signal,vision=false,visualTask=
   }
   messages.push({role:'assistant',content:JSON.stringify(proposal)});
   if(proposal.name==='act_on_window'){
+   if(typeof proposal.args.target==='string'&&proposal.args.target.startsWith('v')&&(!vision||!frame||frameWindow!==proposal.args.window))return {status:'unavailable',text:'Клик по визуальным координатам недоступен без проверенного изображения.'};
    if(pendingAction)return {status:'unverified',text:'Предыдущее действие не проверено; повтор не выполнен.'};
    if(!(controls===proposal.args.window&&Date.now()-controlsTime<15000)&&!(frame&&frameWindow===proposal.args.window&&Date.now()-frameTime<15000)){
     messages.push({role:'user',content:'Mouse: obtain fresh window_controls for this exact window or visual_context before acting.'});

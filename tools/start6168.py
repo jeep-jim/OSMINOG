@@ -76,9 +76,10 @@ with isolated_profile() as root:
                                 if local_panel:break
                                 page.wait_for_timeout(150)
                             assert local_panel, 'Installed native intelligence window not found'
-                            local_panel.wait_for_selector('#model option',state='attached',timeout=15000)
-                            assert local_panel.evaluate("Array.from(document.querySelectorAll('#model option'),o=>o.value).join(',')==='tiny,qwen,nemotron'")
-                            assert local_panel.evaluate("document.querySelectorAll('#voice option').length===4")
+                            local_panel.wait_for_selector('#modelInfo',state='attached',timeout=15000)
+                            local_panel.wait_for_function("document.getElementById('modelInfo').textContent!=='Apple Intelligence · на устройстве · без загрузок Mouse'",timeout=30000)
+                            assert local_panel.evaluate("!document.querySelector('#model,#voice-prepare') && document.querySelector('#start').textContent==='Включить мышку'")
+                            assert local_panel.evaluate("!document.body.textContent.includes('Загрузить голос')")
                             assert local_panel.locator('#mic').is_disabled() and local_panel.locator('#send').is_disabled()
                             local_panel.close()
                             print('INSTALLED_NATIVE_INTELLIGENCE_PANEL_OK')
@@ -519,3 +520,4 @@ precondition(peak>32)
                 p.terminate()
                 try: p.wait(timeout=10)
                 except subprocess.TimeoutExpired: p.kill();p.wait()
+

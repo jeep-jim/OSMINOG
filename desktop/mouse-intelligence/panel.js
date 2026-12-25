@@ -1,19 +1,22 @@
 'use strict';
-const $=id=>document.getElementById(id),api=window.mouseAI;let hardware=null,models=[],running=false,busy=false,task=false,voiceReady=false,recording=null,starting=false,playback=null;
-function update(){ $('start').disabled=busy||running||!!recording||starting;$('model').disabled=busy||running||!!recording||starting;$('stop').disabled=!busy&&!running&&!recording&&!voiceReady&&!starting;$('send').disabled=busy||!running||!!recording||starting;$('cancel').disabled=!task;$('state').textContent=running?'Модель работает':busy?'Подготовка…':'Остановлен';$('dot').classList.toggle('active',running);$('voice').disabled=busy||!!recording||starting;$('speech-language').disabled=$('voice').disabled;$('spoken').disabled=$('voice').disabled;$('voice-prepare').disabled=busy||!!recording||starting||voiceReady;$('voice-preview').disabled=busy||!!recording||starting||!voiceReady;$('mic').disabled=busy||starting||(!recording&&(!running||!voiceReady));$('mic').textContent=recording?'Остановить запись':'Записать поручение';$('mic').classList.toggle('recording',!!recording);}
-function info(){const m=models.find(m=>m.id===$('model').value);$('modelInfo').textContent=m?'Веса до '+m.downloadGiB+' ГиБ · нужно свободных '+m.minMemory+' ГиБ.'+(hardware?' На Mac: '+hardware.totalGiB+' ГиБ всего, '+hardware.availableGiB+' ГиБ доступно. '+(hardware.fit[m.id]?'Подходит по памяти.':'Недостаточно доступной памяти.'):''):'';}
+const $=id=>document.getElementById(id),api=window.mouseAI;let capabilities=null,voices=[],running=false,busy=false,task=false,voiceReady=false,micReady=false,recording=null,starting=false,playback=null;
+function update(){const blocked=busy||!!recording||starting;$('start').disabled=blocked||running||capabilities?.status!=='available';$('stop').disabled=!busy&&!running&&!recording&&!starting;$('send').disabled=blocked||!running;$('cancel').disabled=!task;$('state').textContent=running?'Мышка включена':busy?'Подготовка…':'Остановлена';$('dot').classList.toggle('active',running);$('voice').disabled=blocked||!voices.length;$('spoken').disabled=blocked||!voices.length;$('voice-preview').disabled=blocked||!voiceReady;$('mic').disabled=busy||starting||(!recording&&(!running||!micReady));$('mic').textContent=recording?'Остановить запись':'Записать поручение';$('mic').classList.toggle('recording',!!recording);}
 function error(e){$('answer').textContent=String(e?.message||e).replace(/^Error invoking remote method '[^']+': Error: /,'');}
-function settings(){return {voice:$('voice').value,language:$('speech-language').value,spokenReplies:$('spoken').checked};}
-async function refresh(){const s=await api.state();hardware=s.hardware;running=s.running;voiceReady=s.voiceReady;if(!models.length){models=s.models;for(const m of models){const o=document.createElement('option');o.value=m.id;o.textContent=m.label;$('model').append(o);}for(const v of s.voices){const o=document.createElement('option');o.value=v.id;o.dataset.language=v.language;o.textContent=v.label;$('voice').append(o);}if(hardware?.suggested)$('model').value=hardware.suggested;$('voice').value=s.voicePrefs.voice;$('speech-language').value=s.voicePrefs.language;$('spoken').checked=s.voicePrefs.spokenReplies;}info();update();}
+function settings(){return {voice:$('voice').value,language:$('voice').selectedOptions[0]?.dataset.language||'ru',spokenReplies:$('spoken').checked};}
+async function refresh(){const s=await api.state();running=s.running;voiceReady=s.voiceReady;micReady=s.micReady;capabilities=s.capabilities;
+ if(JSON.stringify(s.voices)!==JSON.stringify(voices)){voices=s.voices;$('voice').replaceChildren();for(const v of voices){const o=document.createElement('option');o.value=v.id;o.dataset.language=v.language;o.textContent=v.label+(v.language==='ru'?' · русский':' · English');$('voice').append(o);}}
+ $('voice').value=s.voicePrefs.voice;$('spoken').checked=s.voicePrefs.spokenReplies;$('modelInfo').textContent=s.statusText;
+ const ru=capabilities.russianModel?'Русская модель доступна.':capabilities.russianTranslation?'Русский через установленный локальный перевод.':'Русский: простые команды; общая модель может требовать английский.';
+ $('capability').textContent='Доступ к Дому: текст, OCR и штатные элементы. Распознавание изображений не подтверждено. '+ru;
+ if(!micReady&&!recording&&!busy)$('mic-status').textContent=capabilities.russianSpeech?'Микрофон доступен после включения.':'Локальное распознавание русского недоступно на этом Mac.';
+ update();}
 function stopAudio(){if(playback){playback.audio.pause();URL.revokeObjectURL(playback.url);playback=null;}}
 async function play(data){stopAudio();const bytes=data instanceof ArrayBuffer?new Uint8Array(data):data instanceof Uint8Array?data:Array.isArray(data?.data)?new Uint8Array(data.data):null;if(!bytes?.length)throw Error('Нет звукового ответа');const url=URL.createObjectURL(new Blob([bytes],{type:'audio/wav'})),audio=new Audio(url);playback={audio,url};audio.onended=audio.onerror=()=>{if(playback?.audio===audio)stopAudio();};try{await audio.play();}catch(e){stopAudio();throw e;}}
 async function changeVoice(){stopAudio();await api.voiceSettings(settings());await refresh();}
-$('model').onchange=info;
-$('voice').onchange=()=>{$('speech-language').value=$('voice').selectedOptions[0]?.dataset.language||'ru';void changeVoice().catch(error);};
-$('speech-language').onchange=$('spoken').onchange=()=>void changeVoice().catch(error);
+$('voice').onchange=()=>void changeVoice().catch(error);
+$('spoken').onchange=()=>void changeVoice().catch(error);
 async function work(fn){busy=true;update();try{await fn();}catch(e){error(e);}finally{busy=false;task=false;$('progress').textContent='';await refresh().catch(error);}}
-$('start').onclick=()=>work(()=>api.start($('model').value));
-$('voice-prepare').onclick=()=>work(()=>api.voicePrepare(settings()));
+$('start').onclick=()=>work(()=>api.start('apple-system'));
 $('voice-preview').onclick=()=>work(async()=>play(await api.voicePreview()));
 $('stop').onclick=async()=>{await cancelRecord();stopAudio();await api.stop().catch(error);running=false;voiceReady=false;update();};
 $('cancel').onclick=()=>{stopAudio();void api.cancel().catch(error);};
@@ -28,6 +31,6 @@ async function startRecord(){
  }catch(e){if(stream)for(const t of stream.getTracks())t.stop();if(context)void context.close().catch(()=>{});await cancelRecord();error(e);}finally{starting=false;update();}
 }
 $('mic').onclick=()=>recording?finishRecord():startRecord();
-api.progress(p=>{if(p.phase==='download')$('progress').textContent='Загрузка '+p.file+' — '+(p.bytes/1024**3).toFixed(2)+' ГиБ'+(p.total?' / '+(p.total/1024**3).toFixed(2):'');else if(p.phase==='verify')$('progress').textContent='Проверяю контрольные суммы…';else if(p.phase==='start')$('progress').textContent='Запускаю локальную модель…';else if(p.phase==='voice-prepare')$('progress').textContent='Подготавливаю локальные голоса…';else if(p.phase==='voice-speak')$('progress').textContent='Озвучиваю ответ…';else if(p.phase==='mic-stop')void cancelRecord(false);else if(p.phase==='audio-stop')stopAudio();else if(p.name)$('progress').textContent=p.failed?'Инструмент не подтвердил результат':'Проверяю Дом…';});
+api.progress(p=>{if(p.phase==='voice-speak')$('progress').textContent='Озвучиваю ответ…';else if(p.phase==='mic-stop')void cancelRecord(false);else if(p.phase==='audio-stop')stopAudio();else if(p.name)$('progress').textContent=p.failed?'Инструмент не подтвердил результат':'Проверяю Дом…';});
 window.addEventListener('pagehide',()=>{void cancelRecord();stopAudio();});
 refresh().catch(error);setInterval(()=>{if(!busy&&!starting&&!recording)refresh().catch(error);},3000);
