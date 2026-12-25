@@ -53,4 +53,4 @@ Mac ad-hoc без Developer ID/notarization/Touch ID entitlement. Защита �
 
 [Выпуск 167](docs/desktop/167.md)
 
-25.12 site167–169: CI SHA PASS; curl6; журнал сайта.
+26.12 site167–170: CI SHA PASS; curl6; журнал сайта.
