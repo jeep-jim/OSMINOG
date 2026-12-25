@@ -145,7 +145,7 @@ function composerAdapter({visible,blocked,protectedField,telegram}) {
       (picture.image.currentSrc||picture.image.src)===picture.src&&a.roots.length<=1&&a.removers.length<=1;
   }
   function ready(p,d){
-    if(!d||draft(p)!==d||p.box.querySelector(busySelector))return false;
+    if(!d||d.partial||draft(p)!==d||p.box.querySelector(busySelector))return false;
     const a=attachments(p);
     return (d.picture?pictureCurrent(p,d.picture):!occupied(a))&&!!sendButton(p);
   }
@@ -194,6 +194,7 @@ function composerAdapter({visible,blocked,protectedField,telegram}) {
       ...(action==='send'?{composerPicture:!!extra.draft?.picture}:{})},
       target:{composer:true,operation:action,pin,snapshot,...extra}});
     if(!telegram)add('input',label(pin.input)||'Сообщение','type');
+    if(d?.partial&&out.length)out[0].row.caption+=' · MouseDraft '+d.partial.next+'/'+d.partial.total+' · '+d.text.length+' UTF-16';
     if(snapshot.value)add('clear-text','Очистить неотправленный текст');
     a.removers.forEach((node,i)=>add('remove','Удалить неотправленное вложение №'+(i+1),'click',{node}));
     if(snapshot.value||a.removers.length)add('clear-all','Очистить весь неотправленный черновик');
@@ -260,6 +261,7 @@ function composerAdapter({visible,blocked,protectedField,telegram}) {
   async function run(entry,op){
     if(!matches(entry)||Date.now()>=op.until)return false;
     const p=entry.pin,prior=draft(p),before=text(p.input);
+    if(prior?.owner&&prior.owner!==op.draftOwner)return false;
     if(entry.operation==='input'){
       if(!select(p)||!matches(entry))return false;
       if(op.png){
@@ -277,8 +279,19 @@ function composerAdapter({visible,blocked,protectedField,telegram}) {
         return verified?'composer-staged':'composer-offered';
       }
       if(typeof op.value!=='string'||!op.value.length)return false;
-      const picture=prior?.picture;invalidate();
-      const value=op.value.replace(/\r\n?/g,'\n');
+      const picture=prior?.picture;
+      const raw=op.value.replace(/\r\n?/g,'\n');
+      const part=/^\[\[MouseDraft ([1-9]\d?)\/([1-9]\d?)\]\]\n/.exec(raw);
+      if(!part&&(prior?.owner||prior?.partial||raw.startsWith('[[MouseDraft ')))return false;
+      const value=part?raw.slice(part[0].length):raw;
+      const index=Number(part?.[1]),total=Number(part?.[2]);
+      if(part){
+        if(!op.draftOwner||!value||index>total||total<2||total>20||picture||occupied(attachments(p))||
+           (index===1?before!=='':!prior?.partial||prior.partial.next!==index||prior.partial.total!==total))return false;
+        // Fail closed on sensitive sequences spanning a segment boundary.
+        if(/(?:^|\D)(?:\d[ -]?){13,19}(?!\d)|(?:bearer|api[-_ ]?key|access[-_ ]?token|secret|пароль|authorization|password|token)\s*[:= ]\s*\S/i.test(before+value))return false;
+      }
+      invalidate();
       if(p.input.matches('.ProseMirror')&&value.includes('\n')){
         const data=new DataTransfer();data.setData('text/plain',value);
         // A handled paste is final, even if the editor commits asynchronously.
@@ -288,7 +301,12 @@ function composerAdapter({visible,blocked,protectedField,telegram}) {
       await sleep(0);
       const expected=before+(p.input.localName==='textarea'?value:value.replace(/\u00a0/g,' '));
       if(!same(p)||text(p.input)!==expected)return false;
-      if((!before&&!occupied(attachments(p))||prior)&&(!picture||pictureCurrent(p,picture)))remember(p,expected,picture);
+      if((!before&&!occupied(attachments(p))||prior)&&(!picture||pictureCurrent(p,picture))){
+        const d=remember(p,expected,picture);
+        if(part)d.owner=op.draftOwner;
+        if(part&&index<total)d.partial={next:index+1,total};
+      }
+      if(part)return {stage:'draft-segment',index,total,length:expected.length};
       return 'composer-typed';
     }
     if(entry.operation==='clear-text'||entry.operation==='clear-all'||entry.operation==='remove'){

@@ -1300,6 +1300,11 @@ function createControls({resolve,approve,extras,roomCapture}) {
   }
   // Fresh visible guest pixels only. No DOM enumeration, clipboard or hidden panes.
   const frameKeys=new Map();
+  const draftOwners=new Map();
+  function draftOwner(caller){
+    if(!draftOwners.has(caller))draftOwners.set(caller,randomBytes(18).toString('hex'));
+    return draftOwners.get(caller);
+  }
   extras?.signal?.addEventListener?.('abort',()=>frameKeys.clear(),{once:true});
   function issueFrame(image,selected,at,caller){
     frameKeys.clear();
@@ -1757,9 +1762,13 @@ function createControls({resolve,approve,extras,roomCapture}) {
       if(item?.composer){
         try{
           const receiptId=randomBytes(20).toString('hex');
-          const result=await invoke(wc,{...op,command:'run',value:clip?.text||value,
+          const result=await invoke(wc,{...op,command:'run',draftOwner:draftOwner(caller),value:clip?.text||value,
             ...(item.paste&&clip.png?{png:clip.png.toString('base64')}:{}),receiptId});
           current(row,session);
+          if(result?.stage==='draft-segment'&&Number.isSafeInteger(result.length)&&Number.isInteger(result.index)&&Number.isInteger(result.total)){
+            extras.record();
+            return 'MouseDraft '+result.index+'/'+result.total+' · '+result.length+' UTF-16. Поле сверено. Ничего не отправлено. '+(result.index<result.total?'Обновите элементы для следующей части.':'Проверьте чат перед отдельной отправкой.');
+          }
           if(result==='composer-typed'){extras.record();return 'Текст вставлен. Содержимое поля проверено; сообщение не отправлялось.';}
           if(result==='composer-staged'){
             if(held()!==clip)reject(UNAVAILABLE);

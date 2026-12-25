@@ -1,7 +1,7 @@
 name: Mouse 6.0.167 linux package checks
 on:
   push:
-    branches: [mouse/vision167-linux]
+    branches: [mouse/vision167-linux-draft]
 permissions:
   contents: read
 jobs:
@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
-      - run: node --test outside165.test.cjs vision166.test.cjs mouse-home-capture.test.cjs mouse-home-mcp.test.cjs
+      - run: node --test transfer167.test.cjs outside165.test.cjs vision166.test.cjs mouse-home-capture.test.cjs mouse-home-mcp.test.cjs
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
       - uses: actions/setup-python@v5
