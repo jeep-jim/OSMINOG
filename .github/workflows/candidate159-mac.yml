@@ -1,7 +1,7 @@
 name: Mouse 6.0.166 macOS package and 164 upgrade
 on:
   push:
-    branches: [mouse/verified166-mac-v2]
+    branches: [mouse/input166-mac-check]
 permissions:
   contents: read
 jobs:
@@ -158,6 +158,8 @@ jobs:
         run: node --test --test-name-pattern="whole Home document|unavailable DOM|94 the existing control|notebook target is pinned" mouse-home-shell.test.cjs mouse-home-controls.test.cjs mouse-home-access-ui.test.cjs
       - name: Validate fullscreen ownership, room isolation and video gestures
         run: node --test mouse-gesture.test.cjs mouse-html-fullscreen.test.cjs
+      - name: Verify actual macOS Electron gestures and selection
+        run: node node_modules/electron/cli.js real-frame166.cjs
       - uses: actions/upload-artifact@v4
         with:
           name: mouse166-mac-arm64
