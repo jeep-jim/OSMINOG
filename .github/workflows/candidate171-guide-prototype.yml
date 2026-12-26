@@ -1,7 +1,7 @@
-name: Mouse Guide integration (no release)
+name: Mouse 171 regression (no release)
 on:
   push:
-    branches: [mouse/171-windows-f]
+    branches: [mouse/171-windows-regression]
     paths:
       - 'desktop/mouse-home-controls.cjs'
       - 'desktop/mouse-home-guide.test.cjs'
@@ -37,4 +37,4 @@ jobs:
           node -e "if (!require('node:fs').existsSync(process.env.PLAYWRIGHT_EXECUTABLE)) process.exit(1)"
           ln -s "$deps/node_modules" node_modules || cp -r "$deps/node_modules/pdfjs-dist" node_modules/
           export NODE_PATH="$deps/node_modules"
-          node --test --test-reporter=tap pdf171.test.cjs mouse-input-correction.test.cjs mouse-home-guide.test.cjs mouse-home-controls.test.cjs vision166.test.cjs mouse-home-chat-adapter.test.cjs
+          node --test --test-reporter=tap messenger167.test.cjs vision-live166.test.cjs mouse-home-capture.test.cjs mouse-home-mcp.test.cjs mouse-home-voice-pair.test.cjs mouse-home-transport.test.cjs mouse-home-indicator.test.cjs pdf171.test.cjs mouse-input-correction.test.cjs mouse-home-guide.test.cjs mouse-home-controls.test.cjs vision166.test.cjs mouse-home-chat-adapter.test.cjs
