@@ -46,10 +46,10 @@ with sync_playwright() as pw:
  p.wait_for_function("ed.getDraft().pdf.pictures.length===2")
  p.locator('nav [data-pdf-tool=edit]').click();p.wait_for_timeout(400)
  p.locator('[data-source-id]').last.click()
- p.locator('.inlineBox>input').wait_for();p.keyboard.press('Home');p.keyboard.press('ArrowRight');p.keyboard.press('Control+Enter')
+ p.locator('.inlineBox>textarea').wait_for();p.keyboard.press('Home');p.keyboard.press('ArrowRight');p.keyboard.press('Control+Enter')
  box.wait_for();assert box.input_value();p.keyboard.press('Escape')
  p.locator('[data-source-id]').last.click()
- p.locator('.inlineBox>input').wait_for();p.keyboard.press('End');p.keyboard.press('Control+Enter')
+ p.locator('.inlineBox>textarea').wait_for();p.keyboard.press('End');p.keyboard.press('Control+Enter')
  box.wait_for();p.keyboard.insert_text('Next');p.keyboard.press('Enter');p.keyboard.insert_text('Text')
  p.evaluate("ed.flushText()")
  assert p.evaluate("ed.getDraft().pdf.edits.at(-1).text")=='Next\nText'

@@ -1,7 +1,7 @@
 name: Document regressions
 on:
   push:
-    branches: [mouse/access-162-linux]
+    branches: [mouse/171-linux-pull-proof]
 permissions:
   contents: read
 jobs:
