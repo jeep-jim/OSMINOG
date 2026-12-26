@@ -10,7 +10,7 @@ app.whenReady().then(async()=>{
  fs.writeFileSync('guest114.cjs',I.bundlePagePreload(`
  const {ipcRenderer}=require('electron');
  window.addEventListener('DOMContentLoaded',()=>{
- const ctl=MouseInputCorrection.listen({document,window,anchored:true,onSuggestion:v=>ipcRenderer.send('mouse:input-correction-proposal',v),onGeometry:v=>ipcRenderer.send('mouse:input-correction-geometry',v)});
+ const ctl=MouseInputCorrection.listen({document,window,anchored:false,onSuggestion:v=>ipcRenderer.send('mouse:input-correction-proposal',v),onGeometry:v=>ipcRenderer.send('mouse:input-correction-geometry',v)});
  ipcRenderer.on('mouse:input-correction-command',(_,v)=>{if(v.action==='invalidate')return ctl.invalidate();const result=ctl[v.action](v.token);ipcRenderer.send('mouse:input-correction-result',{token:v.token,requestId:v.requestId,result})})
  })`));
  fs.writeFileSync('layout114.html','<!doctype html><meta charset="utf-8"><button id="input-language-button"></button><button id="input-language-more"></button><script src="mouse/input-language-ui.js"></script>');
@@ -21,26 +21,22 @@ app.whenReady().then(async()=>{
  const service=I.install({win,ipcMain,trusted:e=>assert.equal(e.sender,shell),getBrowser:()=>browser,adapter:{state:()=>({available:false,layouts:[]})}});
  await win.loadFile('layout114.html');
  await shell.executeJavaScript("window.ui=createMouseInputLanguageUI({N:api,model:{locale:'ru',desktopId:'a'},layout(){},status:console.log});true");
- win.contentView.addChildView(view);view.setBounds({x:20,y:50,width:740,height:520});
- await wc.loadURL('http://127.0.0.1:'+server.address().port);win.show();win.focus();wc.focus();
+ win.contentView.addChildView(view);view.setBounds({x:20,y:270,width:740,height:300});
+ await wc.loadURL('http://127.0.0.1:'+server.address().port);win.show();await wait(400);win.focus();await until(()=>win.isFocused());wc.focus();await until(()=>wc.isFocused());
  await wc.executeJavaScript("document.querySelector('div').focus()");await wait(300);
  const line='djn ;t [etnf nj rfrfz yfxfkfcm.';
  await wc.executeJavaScript(`document.addEventListener('input',e=>{if(e.isTrusted)e.target.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertText'}))});true`);
- for(const ch of line){await wc.insertText(ch);await wait(35)}
+ for(const ch of line){await wc.insertText(ch);await wait(65)}
  await wait(400);
- const top=()=>win.contentView.children.at(-1);
- await until(()=>top()!==view&&top().getVisible());
- const panel=top(),run=s=>panel.webContents.executeJavaScript(s);
- assert.equal(await run("document.querySelector('p').textContent"),C.convert(line,'en','ru'));
- for(const ch of ' '){
-  assert(wc.isFocused());await wc.insertText(ch);await wait(140);assert.equal(top(),panel);assert(panel.getVisible())
- }
- await wc.executeJavaScript("document.activeElement.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertText'}))");
- win.contentView.addChildView(view);
- await wait(1800);assert(wc.isFocused());assert.equal(top(),panel);assert(panel.getVisible());
- const {x,y}=await run("(()=>{const r=document.querySelector('#yes').getBoundingClientRect();return {x:Math.round(r.x+15),y:Math.round(r.y+10)}})()");
- for(const type of ['mouseDown','mouseUp'])panel.webContents.sendInputEvent({type,x,y,button:'left',clickCount:1});
- await until(()=>top()===view);
+ const run=s=>shell.executeJavaScript(s)
+ const visible=()=>run("!document.querySelector('#input-correction-bubble').hidden")
+ await until(visible)
+ assert.equal(await run("document.querySelector('#input-correction-bubble blockquote').textContent"),C.convert(line,'en','ru'))
+ assert(wc.isFocused());await wc.insertText(' ');await wait(140);assert(await visible())
+ await wait(1800);assert(wc.isFocused());assert(await visible())
+ const {x,y}=await run("(()=>{const r=document.querySelector('[data-input-correction=accept]').getBoundingClientRect();return {x:Math.round(r.x+6),y:Math.round(r.y+6)}})()")
+ for(const type of ['mouseDown','mouseUp'])shell.sendInputEvent({type,x,y,button:'left',clickCount:1})
+ await until(async()=>!(await visible()))
  await until(async()=> (await wc.executeJavaScript("document.querySelector('div').innerText")).includes('вот же'));
  console.log('Native layout preview, focus, live typing and apply verified');service.dispose();app.exit()
 }).catch(e=>{console.error(e);app.exit(1)})
