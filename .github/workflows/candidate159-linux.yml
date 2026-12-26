@@ -1,7 +1,7 @@
 name: Mouse 6.0.171 linux package checks
 on:
   push:
-    branches: [mouse/171-linux-package-a]
+    branches: [mouse/171-linux-package-b]
 permissions:
   contents: read
 jobs:
