@@ -1,7 +1,7 @@
 name: Mouse Office 6.0.171 windows package checks
 on:
   push:
-    branches: [mouse/171-windows-package-a]
+    branches: [mouse/171-windows-package-b]
 permissions:
   contents: read
 jobs:
