@@ -492,7 +492,7 @@ function grant({browser, options, valid, emit, progress, now=Date.now, live=fals
         if(!permitted()||handles.get(row.id)!==h||!reader.isCurrent(row))return failure();
         requested.add(page);
         if(!page.text)return {...failure(label(page)+'\nMouse не нашёл доступного текста на странице. '+
-          'Проверьте, что нужное сообщение отображается в окне, и повторите чтение.'),eligible};
+          (row.site==='chatgpt.com'?'Это результат чтения. Для проверки нужного диалога используйте visual_context и window_controls. Команды ввода и отправки этим чтением не выполнялись.':'Проверьте, что нужное сообщение отображается в окне, и повторите чтение.')),eligible};
         return {...section(h,page,args.window),eligible};
       }
       if(typeof args.query!=='string'||args.query.length>100||!args.query.trim())return failure();

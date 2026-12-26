@@ -359,3 +359,14 @@ test('ChatGPT development briefs: one complete echo per request',browserTest,asy
   await page.close();
  }
 });
+
+test('12 concurrent isolated chat editors do not cross-post or retry',browserTest,async t=>{
+ const host=await openBrowser(t);
+ const targets=await Promise.all(Array.from({length:12},(_,i)=>fixture(host,i%2?'deep':'gpt','normal')));
+ await Promise.all(targets.map(async({page,request},i)=>{
+  const text='Test brief '+i+' — окно '+i;
+  assert.equal(await exchange({...request,prompt:text,snapshot:true,signal:AbortSignal.timeout(18000)}),true);
+  assert.equal(await page.evaluate(()=>window.count),1);
+  assert.equal(await page.locator('main article').nth(2).textContent(),text);
+ }));
+});

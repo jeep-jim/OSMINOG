@@ -1165,7 +1165,9 @@ function destination(wc,action,value) {
 function createControls({resolve,approve,extras,roomCapture}) {
   if (typeof resolve!=='function' || typeof approve!=='function') reject(DENIED);
   const sessions=new WeakMap(), drafts=new WeakMap();
-  let sequence=0,busy=false;
+  let sequence=0;
+  const windowsInUse=new WeakSet();
+  let shared=false,localCount=0;
   function current(row,expected) {
     const wc=resolve(row);
     if (!wc || wc.isDestroyed() || wc.isLoadingMainFrame() || !safeURL(wc.getURL())) reject(UNAVAILABLE);
@@ -1530,7 +1532,7 @@ function createControls({resolve,approve,extras,roomCapture}) {
     const keyCode=keyboard?key.replace(/^Arrow/,''):'';
     const keyArgs={keyCode,modifiers:mods};
     try{
-      check();wc.focus?.();await guard(start);
+      check();if(!media)wc.focus?.();await guard(start);
       attempted=true;
       let observed=null,verified=false;
       if(media){
@@ -1717,15 +1719,19 @@ function createControls({resolve,approve,extras,roomCapture}) {
       current(row,session);
     }
   }
-  async function exclusive(task) {
-    if (busy) reject(BUSY);
-    busy=true;
+  async function exclusive(row,local,task) {
+    // Only independent composer operations and snapshots of controls can
+    // overlap. Transfers, panel commands and native input remain exclusive.
+    const wc=current(row);
+    if(shared||windowsInUse.has(wc)||(!local&&localCount))reject(BUSY);
+    if(local)localCount++;else shared=true;
+    windowsInUse.add(wc);
     try {return await task();}
     catch (error) { if (error instanceof ControlError) throw error; reject(FAILED); }
-    finally {busy=false;}
+    finally {windowsInUse.delete(wc);if(local)localCount--;else shared=false;}
   }
   async function list(row) {
-    return exclusive(async()=>{
+    return exclusive(row,true,async()=>{
       const wc=current(row);
       const session={row,wc,token:randomBytes(24).toString('hex'),url:wc.getURL(),
         process:wc.mainFrame.processId,route:wc.mainFrame.routingId,targets:new Map()};
@@ -1778,6 +1784,9 @@ function createControls({resolve,approve,extras,roomCapture}) {
         const label=clean(caption,96);
         if (!label) continue;
         const name='c'+(++sequence);
+        if(item.composer&&item.role==='composer-input'&&row.site==='chatgpt.com'){
+          priority.push('Mouse · Целевой редактор ChatGPT найден. Ввод ещё не выполнен. Для порученной передачи сверьте окно и диалог, используйте type '+name+' (до 20000 UTF-16), затем обновите элементы и нажмите «Отправить проверенный черновик» один раз. Дождитесь подтверждения истории. При неопределённом результате не повторяйте отправку.');
+        }
         const description=(item.role?'Mouse · ':'')+label+(href?' → '+new URL(href).hostname:'');
         const figmaCopy=!!extras&&kind==='click'&&['www.figma.com','figma.com'].includes(row.site)&&
           /^(?:copy as png|с?копировать как png)(?:\s|$)/iu.test(label);
@@ -1828,7 +1837,8 @@ function createControls({resolve,approve,extras,roomCapture}) {
     });
   }
   async function perform(row,{action,target='',value=''}={},caller=null) {
-    return exclusive(async()=>{
+    const bound=sessions.get(current(row))?.targets.get(target);
+    return exclusive(row,!!bound?.composer&&!bound.paste&&!bound.composerPicture,async()=>{
       stopGuide();
       if(action==='type'&&/^v[a-f0-9]{18}$/.test(target))return frameAction(row,target,value,caller);
       const wc=current(row), session=sessions.get(wc);
@@ -1909,6 +1919,10 @@ function createControls({resolve,approve,extras,roomCapture}) {
             extras.record();
             return 'MouseDraft '+result.index+'/'+result.total+' · '+result.length+' UTF-16. Поле сверено. Ничего не отправлено. '+(result.index<result.total?'Обновите элементы для следующей части.':'Проверьте чат перед отдельной отправкой.');
           }
+          if(result==='composer-owner')reject('Черновик принадлежит другому подключению. Ввод и отправка отменены.');
+          if(result==='composer-existing')reject('В целевом чате есть пользовательский черновик. Текст оставлен без изменений.');
+          if(result==='composer-focus')reject('Редактор обнаружен, но позиция ввода не подтверждена. Текст не вставлен.');
+          if(result==='composer-mismatch')reject('После ввода содержимое редактора не совпало с заданием. Проверьте черновик. Отправки не было.');
           if(result==='composer-typed'){extras.record();return 'Текст вставлен. Содержимое поля проверено; сообщение не отправлялось.';}
           if(result==='composer-staged'){
             if(held()!==clip)reject(UNAVAILABLE);

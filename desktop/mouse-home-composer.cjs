@@ -266,9 +266,11 @@ function composerAdapter({visible,blocked,protectedField,telegram}) {
   async function run(entry,op){
     if(!matches(entry)||Date.now()>=op.until)return false;
     const p=entry.pin,prior=draft(p),before=text(p.input);
-    if(prior?.owner&&prior.owner!==op.draftOwner)return false;
+    if(prior?.owner&&prior.owner!==op.draftOwner)return 'composer-owner';
+    const gpt=location.hostname==='chatgpt.com'||location.hostname==='chat.openai.com';
+    if(gpt&&entry.operation==='input'&&before&&!prior)return 'composer-existing';
     if(entry.operation==='input'){
-      if(!select(p)||!matches(entry))return false;
+      if(!select(p)||!matches(entry))return 'composer-focus';
       if(op.png){
         if(occupied(attachments(p)))return false;
         const bytes=Uint8Array.from(atob(op.png),c=>c.charCodeAt(0)),data=new DataTransfer();
@@ -305,10 +307,10 @@ function composerAdapter({visible,blocked,protectedField,telegram}) {
       }else if(!document.execCommand('insertText',false,value))return false;
       await sleep(0);
       const expected=before+(p.input.localName==='textarea'?value:value.replace(/\u00a0/g,' '));
-      if(!same(p)||text(p.input)!==expected)return false;
+      if(!same(p)||text(p.input)!==expected)return 'composer-mismatch';
       if((!before&&!occupied(attachments(p))||prior)&&(!picture||pictureCurrent(p,picture))){
         const d=remember(p,expected,picture);
-        if(part)d.owner=op.draftOwner;
+        if(part||gpt)d.owner=op.draftOwner;
         if(part&&index<total)d.partial={next:index+1,total};
       }
       if(part)return {stage:'draft-segment',index,total,length:expected.length};
