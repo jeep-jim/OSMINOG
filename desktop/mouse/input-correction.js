@@ -109,7 +109,7 @@ function createMouseInputCorrectionTools(){
   if(!target||target.total<4||!target.strong||target.ratio<.62||target.unknownSingles||target.count*2<target.words)return null;
   return value.proposal;
  }
- function listen({document:doc,window:win,onSuggestion=()=>{},anchored=false,onGeometry=()=>{},suspended=()=>false}){
+ function listen({document:doc,window:win,onSuggestion=()=>{},anchored=false,liveLine=anchored,onGeometry=()=>{},suspended=()=>false}){
   if(!doc||!win)throw new TypeError('A live document and window are required');
   let pending=null,disposed=false,active=true,applying=false,composing=false,compositionBlocked=false,observer=null;
   const listeners=[],dismissed=anchored?new WeakMap():new WeakSet();let geometryFrame=null,inputFrame=null,inputRevision=0,lastGeometry='';
@@ -296,8 +296,8 @@ function createMouseInputCorrectionTools(){
    const choices=alternatives(line);let proposal=choices.length===1?choices[0]:detect(line);
    // Preserve the exact input range. Score separated runs individually only
    // when every alphabetic run independently looks like the same layout.
-   if(anchored&&!proposal)proposal=segmented(line);
-   if(anchored&&!proposal){
+   if(liveLine&&!proposal)proposal=segmented(line);
+   if(liveLine&&!proposal){
     // Long consonant runs across several words are a layout warning even
     // outside the short vocabulary. Never apply a guess automatically.
     const run=line.match(/[a-z][a-z\[\];',. \u00a0—–-]+$/i)?.[0];
@@ -310,7 +310,7 @@ function createMouseInputCorrectionTools(){
      }
     }
    }
-   if(anchored&&!proposal){
+   if(liveLine&&!proposal){
     // Only the final run in a different layout is eligible. Preserve the prefix.
     const suffix=line.match(/(?:^|[а-яё][\s:!?.,—–-]+)([a-z][a-z\[\];',.\/\x60 \u00a0-]*)$/i);
     if(suffix&&suffix[1].length<line.length){
@@ -380,7 +380,7 @@ function createMouseInputCorrectionTools(){
    try{
     const {target,snapshot,start,proposal}=item;
     // Preserve the editor's own trailing spaces, including Blink's final NBSP.
-    const tail=anchored&&snapshot.kind==='editable'?(proposal.original.match(/[ \u00a0]+$/)?.[0].length||0):0;
+    const tail=liveLine&&snapshot.kind==='editable'?(proposal.original.match(/[ \u00a0]+$/)?.[0].length||0):0;
     const end=item.end-tail,insert=proposal.replacement.slice(0,proposal.replacement.length-tail);
     const before=eventInput('beforeinput',insert,true);
     if(!target.dispatchEvent(before)){return{ok:false,reason:'cancelled'};}
@@ -431,7 +431,7 @@ function createMouseInputCorrectionTools(){
   // An echo cannot create consent or extend it to different text.
   let queued=null;
   function unchangedEcho(event){
-   if(!anchored||event.isTrusted===true||event.isComposing||composing||compositionBlocked)return false;
+   if(!liveLine||event.isTrusted===true||event.isComposing||composing||compositionBlocked)return false;
    const target=elementFor(event.composedPath?.()[0]||event.target);
    if(!target||!liveTarget(target))return false;
    if(inputFrame!=null&&queued?.revision===inputRevision&&queued.target===target)
@@ -453,7 +453,7 @@ function createMouseInputCorrectionTools(){
    if(target){
     // React/plain chat editors finish their own input handlers after this
     // capture listener. Take consent from the settled, still-focused field.
-    if(anchored&&typeof win.requestAnimationFrame==='function'){
+    if(liveLine&&typeof win.requestAnimationFrame==='function'){
      const previous=pending;queued={target,snapshot:read(target),revision};cancelFrame(inputFrame);inputFrame=win.requestAnimationFrame(()=>{queued=null;inputFrame=null;if(!disposed&&revision===inputRevision){propose(target,previous);if(pending?.invalidated)clear();}});
     }else propose(target);
    }

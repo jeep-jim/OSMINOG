@@ -196,7 +196,7 @@ if(typeof document?.elementFromPoint==='function'&&location.protocol==='https:')
  }
  if(typeof MouseInputCorrection!=='undefined'&&typeof window!=='undefined'&&/^https?:$/.test(location.protocol)){
   let correction=null;
-  const startCorrection=()=>{if(!correction)correction=MouseInputCorrection.listen({document,window,anchored:['darwin','win32'].includes(process.platform),onSuggestion:value=>ipcRenderer.send('mouse:input-correction-proposal',value),onGeometry:value=>ipcRenderer.send('mouse:input-correction-geometry',value)});};
+  const startCorrection=()=>{if(!correction)correction=MouseInputCorrection.listen({document,window,liveLine:true,anchored:['darwin','win32'].includes(process.platform),onSuggestion:value=>ipcRenderer.send('mouse:input-correction-proposal',value),onGeometry:value=>ipcRenderer.send('mouse:input-correction-geometry',value)});};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',startCorrection,{once:true});else startCorrection();
   window.addEventListener('pageshow',startCorrection);window.addEventListener('pagehide',()=>{correction?.dispose();correction=null;});
   document.addEventListener('focusin',event=>{
