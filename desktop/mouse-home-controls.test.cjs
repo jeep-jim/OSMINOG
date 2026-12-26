@@ -653,3 +653,56 @@ test('unavailable DOM still permits a fresh scoped internal ticket and revocatio
  await assert.rejects(f.act({action:'type',target:next,value:'0'}));
 });
 
+
+test('social controls: nested visible icon labels, exact like, comment draft and explicit send; hidden secrets excluded',
+  {skip:!process.env.PLAYWRIGHT_EXECUTABLE},async t=>{
+    const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+    const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_EXECUTABLE,headless:true});
+    t.after(()=>browser.close());
+    const page=await browser.newPage({viewport:{width:850,height:700}});
+    await page.route('**/*',r=>r.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html><body></body></html>'}));
+    await page.goto(URL_PAGE);
+    await page.setContent(`<!doctype html><style>[role=button]{display:inline-flex;align-items:center;justify-content:center;width:64px;height:48px;cursor:pointer}svg{display:block}textarea{display:block}#comment[hidden]{display:none}</style>
+      <article><div id="like" role="button" tabindex="0"><svg aria-label="Like" role="img" width="24" height="24"><rect width="24" height="24" fill="red"/></svg></div>
+      <div id="comment" role="button" tabindex="0"><svg aria-label="Comment" role="img" width="24" height="24"><rect width="24" height="24" fill="blue"/></svg></div>
+      <div id="ambiguous" role="button"><svg aria-label="First" width="20" height="20"><rect width="20" height="20"/></svg><svg aria-label="Second" width="20" height="20"><rect width="20" height="20"/></svg></div>
+      <div id="protected" role="button"><svg aria-label="Password" width="24" height="24"><rect width="24" height="24"/></svg></div>
+      <div id="hiddenicon" role="button"><svg aria-label="Hidden label" style="display:none" width="24" height="24"></svg></div>
+      <form id="composer" hidden><textarea aria-label="Write a comment"></textarea><input type="file" hidden><button type="submit">Post comment</button></form><div id="published"></div></article>
+      <form><textarea aria-label="Unsafe message"></textarea><input type="password"><button>Unsafe submit</button></form>
+      <script>window.likeCount=0;window.commentCount=0;window.sentCount=0;like.onclick=e=>{if(!e.isTrusted)return;likeCount++;like.querySelector('svg').setAttribute('aria-label','Unlike')};comment.onclick=e=>{if(!e.isTrusted)return;commentCount++;composer.hidden=false};composer.onsubmit=e=>{e.preventDefault();if(!e.isTrusted)return;sentCount++;published.textContent=composer.querySelector('textarea').value;composer.querySelector('textarea').value=''}</script>`);
+    const cdp=await page.context().newCDPSession(page);
+    const {frameTree}=await cdp.send('Page.getFrameTree');
+    const {executionContextId}=await cdp.send('Page.createIsolatedWorld',{frameId:frameTree.frame.id,worldName:'social-controls'});
+    const {wc,list,act}=fixture();
+    wc.getZoomFactor=()=>1;
+    wc.executeJavaScriptInIsolatedWorld=async (_,[{code}])=>{
+      const r=await cdp.send('Runtime.evaluate',{expression:code,contextId:executionContextId,returnByValue:true});
+      assert.equal(r.exceptionDetails,undefined);return r.result.value;
+    };
+    wc.sendInputEvent=async e=>{
+      const type={mouseMove:'mouseMoved',mouseDown:'mousePressed',mouseUp:'mouseReleased'}[e.type];
+      assert.ok(type,e.type);
+      await cdp.send('Input.dispatchMouseEvent',{type,x:e.x,y:e.y,button:e.button||'none',clickCount:e.clickCount||0,buttons:e.type==='mouseDown'?1:0});
+    };
+    const target=(listing,kind,label)=>{const line=listing.split('\n').find(line=>line.endsWith(' · '+kind+' · '+label));assert.ok(line,'Missing '+kind+' '+label+' in '+listing);return line.split(' ')[0]};
+    let listing=await list();
+    assert.doesNotMatch(listing,/Password|Hidden label|First|Second|Unsafe message|Unsafe submit/);
+    await act({action:'click',target:target(listing,'click','Like')});
+    assert.equal(await page.evaluate(()=>window.likeCount),1);
+    listing=await list();assert.match(listing,/· click · Unlike/);
+    await act({action:'click',target:target(listing,'click','Comment')});
+    assert.equal(await page.evaluate(()=>window.commentCount),1);
+    listing=await list();
+    const draft='Отличная работа! Wonderful!';
+    await act({action:'type',target:target(listing,'type','Write a comment'),value:draft});
+    assert.equal(await page.locator('#composer textarea').inputValue(),draft);
+    assert.equal(await page.evaluate(()=>window.sentCount),0);
+    listing=await list();
+    await act({action:'click',target:target(listing,'click','Post comment')});
+    assert.equal(await page.locator('#published').textContent(),draft);
+    assert.equal(await page.evaluate(()=>window.sentCount),1);
+    assert.equal(await page.locator('#composer textarea').inputValue(),'');
+    await page.locator('#composer input').setInputFiles({name:'file.txt',mimeType:'text/plain',buffer:Buffer.from('fixture')});
+    assert.doesNotMatch(await list(),/Write a comment|Post comment/);
+  });

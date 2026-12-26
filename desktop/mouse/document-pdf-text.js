@@ -387,9 +387,33 @@
      }
      patches.push({start:image.start,end:image.end,text:body});continue;
     }
-    const run=info.runs.find(r=>r.sourceId===e.sourceId);if(!run||run.before!==e.before)fail('Исходный фрагмент PDF изменился. Откройте документ заново: замена не сохранена');if(typeof e.text!=='string'||e.text.length>4000||/[\r\n\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(e.text))fail('Замена PDF должна быть одной строкой до 4000 символов');
+    const run=info.runs.find(r=>r.sourceId===e.sourceId);if(!run||run.before!==e.before)fail('Исходный фрагмент PDF изменился. Откройте документ заново: замена не сохранена');if(typeof e.text!=='string'||e.text.length>4000||/[\r\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(e.text))fail('Допустимо до 4000 символов PDF');
     const size=e.size??run.state.size;
     if(!Number.isFinite(size)||size<=0||size>10000)fail('Неверный размер текста');
+    if(e.text.includes('\n')){
+     // Keep the current graphics state and font resource. Restore the line
+     // matrix and advance separately, so T* and subsequent Tj both work.
+     const {tm:t,line:l,hscale:h,size:original,leading,ctm:m}=run.state;
+     const den=l[0]**2+l[1]**2,det=m[0]*m[3]-m[1]*m[2];
+     if(den<1e-10||Math.abs(det)<1e-8||!(h>0))fail('Не удалось восстановить позицию текста');
+     const dx=e.dx??0,dy=e.dy??0;
+     if(!Number.isFinite(dx)||!Number.isFinite(dy))fail('Неверное смещение текста');
+     const origin=t.slice();origin[4]+=(m[3]*dx-m[2]*dy)/det;origin[5]+=(m[0]*dy-m[1]*dx)/det;
+     const face=e.fontKey&&e.fontKey!==run.state.font?info.runs.find(r=>r.state.font===e.fontKey):run;
+     if(!face)fail('Для переноса нужен доступный исходный шрифт PDF');
+     const pitch=leading>0?leading:size*1.25;
+     let body=run.prefix+name(face.state.font)+' '+numeric(size)+' Tf ';
+     for(const [i,line] of e.text.split('\n').entries()){
+      if(!line)continue;
+      const part=face.font.encode(line);
+      if(!part)fail('В шрифте '+face.sourceFont+' нет нужных символов. Перенос оставлен в черновике.');
+      const matrix=multiply(origin,[1,0,0,1,0,-pitch*i]);
+      body+=matrix.map(numeric).join(' ')+' Tm <'+part.hex+'> Tj ';
+     }
+     const prior=((t[4]-l[4])*l[0]+(t[5]-l[5])*l[1])/den;
+     body+=name(run.state.font)+' '+numeric(original)+' Tf '+l.map(numeric).join(' ')+' Tm ['+numeric(-(prior/h+run.advance)*1000/original)+'] TJ';
+     patches.push({start:run.start,end:run.end,text:body});continue;
+    }
     const {chosen,encoded,spans}=encodingFor(info,run,e);
     let advance=0,body='',usedFallback=false;
     for(const span of spans||[{face:encoded?chosen:null,text:e.text}]){

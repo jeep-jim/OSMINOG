@@ -6,7 +6,7 @@ const {homeShellGuard}=require('./mouse-home-native-guard.cjs');
 const CONTROL='mouse:input-language',STATE='mouse:input-language-state',SUGGESTION='mouse:input-suggestion';
 const PROPOSAL='mouse:input-correction-proposal',GEOMETRY='mouse:input-correction-geometry',COMMAND='mouse:input-correction-command',RESULT='mouse:input-correction-result',FOCUS='mouse:input-focus';
 const TOKEN=/^[a-f\d]{8}-[a-f\d]{4}-4[a-f\d]{3}-[89ab][a-f\d]{3}-[a-f\d]{12}$/i;
-const MAX_WORD=240,RESULT_MS=3000;
+const MAX_WORD=4096,RESULT_MS=3000;
 const plain=value=>!!value&&typeof value==='object'&&!Array.isArray(value);
 const webURL=value=>{try{return['http:','https:'].includes(new URL(value).protocol);}catch{return false;}};
 const unavailable=(platform,reason)=>({available:false,platform,currentId:'',layouts:[],reason});
@@ -69,14 +69,15 @@ function projectAnchor(anchor,{view,parent=null,viewport,zoom=1,shellZoom=1}){
  return{field:css({x:left,y:top,width:right-left,height:bottom-top}),viewport:css(visible)};
 }
 function proposal(value,convert,{anchored=false}={}){
- if(!plain(value)||Object.keys(value).some(key=>!['token','original','replacement','from','to',...(anchored?['anchor']:[])].includes(key))||!TOKEN.test(value.token||'')||!['en','ru'].includes(value.from)||!['en','ru'].includes(value.to)||value.from===value.to)return null;
+ if(!plain(value)||Object.keys(value).some(key=>!['token','original','replacement','from','to',...(anchored?['anchor']:[])].includes(key))||!TOKEN.test(value.token||'')||![value.from,value.to].every(x=>['en','ru','de','fr','he','el'].includes(x))||value.from===value.to)return null;
  if(typeof value.original!=='string'||typeof value.replacement!=='string'||!value.original||value.original.length>MAX_WORD||!value.replacement||value.replacement.length>MAX_WORD||/[\r\n\x00]/.test(value.original+value.replacement)||value.original===value.replacement)return null;
- try{if(convert(value.original,value.from,value.to)!==value.replacement)return null;}catch{return null;}
+ try{if(convert(value.original,value.from,value.to)!==value.replacement){
+  const split=anchored&&require('./mouse/input-correction.js').segmented(value.original);
+  if(!split||split.from!==value.from||split.to!==value.to||split.replacement!==value.replacement)return null;
+ }}catch{return null;}
  const anchor=anchored?cleanAnchor(value.anchor):null;if(anchored&&!anchor)return null;
  return{token:value.token,original:value.original,replacement:value.replacement,from:value.from,to:value.to,...(anchored?{anchor}:{})};
 }
-// A page is a native child above the shell. Keep the correction in its own
-// sandboxed sibling, without moving or resizing the focused page.
 function correctionPanel(win,choose){
  const {WebContentsView}=require('electron');
  const view=new WebContentsView({webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false,partition:'mouse-layout-preview'}});
@@ -105,7 +106,7 @@ function correctionPanel(win,choose){
   await wc.executeJavaScript(`(()=>{
    const [text,en,to]=${payload};
    window.endChoice?.(null);
-   document.querySelector('strong').textContent=en?'Wrong keyboard layout?':to==='ru'?'Заменить на русский текст?':'Заменить на английский текст?';
+   document.querySelector('strong').textContent=en?'Wrong keyboard layout?':!['en','ru'].includes(to)?'Применить раскладку '+to.toUpperCase()+'?':to==='ru'?'Заменить на русский текст?':'Заменить на английский текст?';
    document.querySelector('p').textContent=text;
    const yes=document.querySelector('#yes'),no=document.querySelector('#no');
    yes.textContent=en?'Apply':'Применить';no.textContent=en?'Cancel':'Отменить';

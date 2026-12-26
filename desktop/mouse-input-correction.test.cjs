@@ -116,7 +116,7 @@ test('both directions offer explicit choices and never change normal source word
 
 test('factory serializes into an isolated preload without imports or ambient state',()=>{
  const isolated=vm.runInNewContext('('+tools.createMouseInputCorrectionTools.toString()+')()');
- assert.equal(isolated.detect(example).replacement,converted);assert.equal(isolated.MAX_PHRASE,240);
+ assert.equal(isolated.detect(example).replacement,converted);assert.equal(isolated.MAX_PHRASE,4096);
 });
 
 test('trusted input offers a bounded suggestion without changing text or focus',()=>{
@@ -562,4 +562,117 @@ test('synthetic input cannot reuse a chat suggestion after the text changed',()=
  const {f,host,current,first}=anchoredParagraph();
  current.childNodes[0].data='different';f.fire(host,'input',{isTrusted:false,inputType:'insertText'});f.frame();
  assert.equal(f.notices.at(-1),null);assert.equal(f.controller.accept(first.token).ok,false);f.controller.dispose()
+});
+
+test('Mac caret moves between equivalent paragraph and text boundaries without dismissing the proposal',()=>{
+ const {f,current,first}=anchoredParagraph();
+ f.caret(current,1);f.frame();f.frame();
+ const fresh=f.notices.at(-1);assert.ok(fresh);assert.notEqual(first.token,fresh.token);
+ assert.equal(f.notices.includes(null),false);
+ assert.equal(f.controller.accept(first.token).ok,false);
+ f.caret(current.childNodes[0],6);f.frame();f.frame();
+ assert.equal(f.notices.at(-1)?.replacement,'привет');
+ f.controller.dispose();
+});
+test('Mac keeps both sides of the dash in a chat correction',()=>{
+ for(const space of [' ','\u00a0']){
+  const line='ghbdtn vbh - yt vtyztn rjnjhsq hfp'+space;
+  const f=fixture({anchored:true}),host=f.editable(''),p=f.paragraph(line);
+  f.append(host,p);f.typeSegment(host,p.childNodes[0]);f.frame();
+  const offer=f.notices.at(-1);
+  assert.equal(offer?.original,line);
+  assert.equal(offer.replacement,'привет мир - не меняет который раз'+space);
+  assert.ok(f.controller.accept(offer.token).ok);
+  assert.equal(p.childNodes[0].data,offer.replacement);
+  f.controller.dispose();
+ }
+});
+
+test('Mac ProseMirror focus class round trip during Apply keeps the exact field and text',()=>{
+ const f=fixture({anchored:true}),host=f.editable(''),p=f.paragraph("z yt gjybvf. gjxtve yt hf,jnftn? ");
+ host.setAttribute('class','tiptap ProseMirror ProseMirror-focused');
+ f.append(host,p);
+ f.typeSegment(host,p.childNodes[0]);f.frame();const proposal=f.notices.at(-1);
+ for(const value of ['tiptap ProseMirror','tiptap ProseMirror ProseMirror-focused']){
+  host.setAttribute('class',value);
+  f.mutation(host,[{type:'attributes',target:host,attributeName:'class'}]);
+ }
+ assert.equal(f.controller.accept(proposal.token).ok,true);
+ assert.equal(p.textContent.trim(),'я не понимаю почему не работает,');
+});
+
+test('Mac first Apply keeps native trailing spaces and caret in the chat paragraph',()=>{
+ for(const suffix of ['', ' ', '\u00a0', ' \u00a0']){
+  const text='rjhjxt z yt gjybvf.'+suffix;
+  const f=fixture({anchored:true,replaceEditedNode:true}),host=f.editable(''),p=f.paragraph(text);
+  f.append(host,p);f.typeSegment(host,p.childNodes[0]);f.frame();
+  const offer=f.notices.at(-1);
+  assert.equal(offer.replacement,'короче я не понимаю'+suffix);
+  assert.ok(f.controller.accept(f.controller.prepareChoice(offer.token)).ok);
+  assert.equal(p.textContent,'короче я не понимаю'+suffix);
+  assert.equal(f.selection.anchorOffset,p.textContent.length);assert.equal(f.commands,1);
+  f.undo();assert.equal(p.textContent,text);
+ }
+});
+test('Mac click during equivalent redraw binds once to the new node and never to edited text',()=>{
+ for(const changed of [false,true]){
+  const {f,current,first}=anchoredParagraph();
+  replaceCurrentText(f,current,changed?'ghbdtn v':'ghbdtn');
+  const token=f.controller.prepareChoice(first.token);
+  if(changed){assert.equal(token,null);assert.equal(f.commands,0);continue}
+  assert.ok(token&&token!==first.token);assert.equal(f.controller.accept(first.token).ok,false);
+  assert.equal(f.controller.accept(token).ok,true);assert.equal(current.textContent,'привет');assert.equal(f.commands,1);
+ }
+});
+
+test('Mac Apply survives one equivalent redraw after pointer release, once only',()=>{
+ for(const changed of [true,false]){
+  const {f,current,first}=anchoredParagraph();
+  const token=f.controller.prepareChoice(first.token);
+  replaceCurrentText(f,current,changed?'ghbdta':'ghbdtn');
+  const result=f.controller.accept(token);
+  assert.equal(result.ok,!changed);
+  assert.equal(current.textContent,changed?'ghbdta':'привет');
+  assert.equal(f.controller.accept(token).ok,false);
+  assert.equal(f.commands,changed?0:1);
+ }
+});
+test('Capture type filters apply before pagination and select-all',()=>{
+ const archive=Object.create(require('./mouse-capture-archive.cjs').CaptureArchive.prototype);
+ archive.items=Array.from({length:240},(_,i)=>({id:crypto.randomUUID(),type:i%2?'image':'text',title:'Sample',snippet:''}));
+ for(const types of [[],['image'],['text'],['text','image']]){
+  const result=archive.list('sample',100,types),ids=archive.selected({all:true,types,query:'sample'});
+  assert.equal(result.total,120*types.length);assert.equal(ids.length,result.total);
+  assert.deepEqual(result.items.map(r=>r.id),ids.slice(100,200));
+  assert.ok(ids.every(id=>types.includes(archive.items.find(r=>r.id===id).type)));
+ }
+});
+
+test('Indentation and symbols preserve both layout runs and undo in one step',()=>{
+ for(const gap of ['\t','  ',' \u00a0 ',' 😀 ','? 😀 ','\u202f',' | ']){
+  const text='  ghbdtn'+gap+'rjhjxt z yt gjybvf.';
+  const f=fixture({anchored:true,replaceEditedNode:true}),host=f.editable(''),p=f.paragraph(text);
+  f.append(host,p);f.typeSegment(host,p.childNodes[0]);f.frame();
+  const offer=f.notices.at(-1);assert.ok(offer,gap);
+  const ipc=require('./mouse-input-language.cjs'),convert=require('./mouse/input-correction.js').convert;
+  const payload={...offer,token:require('node:crypto').randomUUID()};
+  assert.ok(ipc.proposal(payload,convert,{anchored:true}));
+  assert.equal(ipc.proposal({...payload,replacement:'bad'},convert,{anchored:true}),null);
+  assert.ok(f.controller.accept(f.controller.prepareChoice(offer.token)).ok);
+  assert.equal(p.textContent,'  привет'+gap+'короче я не понимаю');
+  f.undo();assert.equal(p.textContent,text);
+ }
+});
+
+test('171: complete long line including indentation, undo and international suggestions',()=>{
+ const text='  '+'ghbdtn  vbh '.repeat(60);
+ const f=fixture({anchored:true,replaceEditedNode:true}),host=f.editable(''),p=f.paragraph(text);
+ f.append(host,p);f.typeSegment(host,p.childNodes[0]);f.frame();
+ const offer=f.notices.at(-1);assert.equal(offer.original,text.slice(2));
+ assert.ok(f.controller.accept(f.controller.prepareChoice(offer.token)).ok);
+ assert.equal(p.textContent,'  '+'привет  мир '.repeat(60));f.undo();assert.equal(p.textContent,text);
+ for(const [src,dest] of [['akuo guko','שלום עולם'],['sqlut sqlut','salut salut'],['yeit yeit','zeit zeit']]){
+   assert.equal(tools.alternatives(src)[0]?.replacement,dest);
+ }
+ for(const s of ['hello world','שלום עולם','hello@example.org','const x=1','Привет world'])assert.deepEqual(tools.alternatives(s),[]);
 });

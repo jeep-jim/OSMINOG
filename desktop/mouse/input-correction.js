@@ -4,7 +4,7 @@
 // preload. Text stays in that document; only a bounded, explicitly actionable
 // proposal leaves the controller. Nothing here changes the system input source.
 function createMouseInputCorrectionTools(){
- const MAX_PHRASE=240,MAX_FIELD=16384,MAX_NODES=512,MAX_DEPTH=16;
+ const MAX_PHRASE=4096,MAX_FIELD=16384,MAX_NODES=512,MAX_DEPTH=16;
  const english="qwertyuiop[]asdfghjkl;'zxcvbnm,./`QWERTYUIOP{}ASDFGHJKL:\"ZXCVBNM<>?~";
  const russian='йцукенгшщзхъфывапролджэячсмитьбю.ёЙЦУКЕНГШЩЗХЪФЫВАПРОЛДЖЭЯЧСМИТЬБЮ,Ё';
  const maps={en:new Map(),ru:new Map()};
@@ -15,11 +15,58 @@ function createMouseInputCorrectionTools(){
   en:new Set(('a about after again all also am an and any are as at back be because been before better between both browser but by can change check click code color come consent control could day did different do does doing done down each easy end english even every example file find first for form from get give go good got great had has have he hello help her here him his home how i if in input into is it its just keep keyboard know language last layout left let like link list little local long look made make many may me mean message might more most move much my name need never new next no normal not now of off ok old on once one only open or other our out over own page part people please point quick really right russian said same save say screen search second see select send set she should show site so some something state still stop such system take test text than that the their them then there these they thing think this those through time to today too try two type typed under until up use used user using value very want was way we well were what when where which while who why will window with word work world would write wrong yes yet you your').split(/\s+/)),
   ru:new Set(('список списка списке списки моих мои моего пароль пароля пароли паролей сохранённых входы входов перевод перевода переводит перевести переводчик переводится автоперевод автозамена раскладка раскладки исправляет исправляется работает срабатывает перестал перестала почему пропали пропал показать показывает хранится хранятся логины логинов заметки блокнот приложение браузере пароль забыли импорт импортировать а без более больше браузер будет будем будете будут будь быть в вам вами вас ваш ваша ваши ваше ввести ввода ввод время все всего всех вся вы где да даже два две день для до добрый его если есть ещё ее её же за зачем здесь здравствуйте знать и из или имя им их как какой какая какие когда конечно кто куда ладно ли лишь лучше любой люди меня мир мне много можно мой моя мы на надо назад нам нас наш наша наши не него нет них но новая новые новый нужно ну о об один одна окно он она они оно опять от очень первый перед по под пожалуйста пока полное полный после потом потому почему привет при пример примера примере примеры просто пусть раз работы работать работает раскладка раскладки раскладке русский русского с сам самый сейчас себе сегодня свой сделать слово слова снова со сообщение сообщения спасибо строка строку там такая такие такой также так теперь тебе тебя текст текста тексте тексты текстом текста то того тоже только том тот три тут ты у уже узнать управления хорошо хочу чем через что чтобы эта эти это этого этой этот я язык языка языки явный верной верный неверной неверный демонстрация демонстрации пользователь пользователя пользователю пользователей проверка проверки проверить приветствие попробуйте правка исправить исправление интерфейс интерфейса настройки настройка кнопку кнопка нажатие открыть закрыть сохранить страница страницы светлая светлый тёмная тёмный темная темный температура темы тему тема').split(/\s+/))
  };
- for(const word of 'самом деле понял поняла когда уже напиши сделай смотри сейчас сегодня нужно надо хочу хотел просто почему написал пишу клавиатуре опять помоги работает раскладка раскладку переключить включить включи отключи исправь давай бро жду проверь отправь покажи где открыто открой сколько стоит машину приветствую пожалуйста приветик здравствуй завтра хорошо'.split(' '))words.ru.add(word);
+ for(const word of 'короче понимаю самом деле понял поняла когда уже напиши сделай смотри сейчас сегодня нужно надо хочу хотел просто почему написал пишу клавиатуре опять помоги работает раскладка раскладку переключить включить включи отключи исправь давай бро жду проверь отправь покажи где открыто открой сколько стоит машину приветствую пожалуйста приветик здравствуй завтра хорошо'.split(' '))words.ru.add(word);
  for(const word of 'это что за по к тому же свит свитч работает работать ещё предлагает перевод переключатель подсказка почему середине хочу могу всё текст меня раскладка кнопка опять снова'.split(' '))words.ru.add(word);
  for(const word of 'вот какая началась чате любом исчезает применить форма тест пишу тебе бро огонь появляется авто исправление автоисправление мигает позади видно вижу работает переключатель подсказка раскладка исправить текст переводить копируется вставляется'.split(' '))words.ru.add(word);
  const letters={en:/[a-z]+/g,ru:/[а-яё]+/g};
+ function segmented(line){
+   if(line.length<=MAX_PHRASE&&!/(?:https?:|www\.|@|:\/\/|[={}<>_]|\x60)/i.test(line)){
+    const parts=line.split(/([\t\u2000-\u200b\u202f\ufeff]+|[^\x00-\x7fа-яё\u00a0]+|[!?():|#*]+|[ ]{2,})/iu);
+    const runs=parts.map(part=>/[a-zа-яё]/i.test(part)?detect(part):null);
+    const first=runs.find(Boolean);
+    if(first&&runs.filter(Boolean).length>1&&parts.every((part,k)=>!/[a-zа-яё]/i.test(part)||runs[k]?.from===first.from)){
+     return {...first,original:line,replacement:parts.map((part,k)=>runs[k]?.replacement??part).join('')};
+    }
+   }
+   return null;
+ }
+ // Physical rows, independent of the display language. Only offer an
+ // international match with positive lexical evidence for the entire line.
+ const layouts=[
+  ['en','qwertyuiopasdfghjklzxcvbnm','hello world good morning thank you welcome home'],
+  ['de','qwertzuiopasdfghjklyxcvbnm','hallo welt guten morgen danke herzlich willkommen zeit'],
+  ['fr','azertyuiopqsdfghjklwxcvbn,','bonjour monde merci bienvenue maison salut'],
+  ['el',';ςερτυθιοπασδφγηκλζχψωβνμ','γειά σου καλημέρα κόσμε ευχαριστώ'],
+  ['he',"/'קראטוןםפשדגכעיחלךזסבהנמצ",'שלום עולם בוקר טוב תודה']
+ ].map(([id,keys,lex])=>({id,keys,lex:new Set(lex.split(' '))}));
+ function physical(text,a,b){
+  if(a.keys.length!==b.keys.length)return null;
+  let out='';
+  for(const c of text){
+   if(/\s/u.test(c)){out+=c;continue}
+   const i=a.keys.indexOf(c.toLowerCase());if(i<0)return null;
+   out+=c===c.toLowerCase()?b.keys[i]:b.keys[i].toUpperCase();
+  }
+  return out;
+ }
+ function alternatives(text){
+  if(typeof text!=='string'||text.length<4||text.length>MAX_PHRASE||/[\r\n]/.test(text))return [];
+  const tokens=text.toLowerCase().trim().split(/\s+/);
+  if(tokens.length<2||layouts.some(l=>tokens.some(t=>l.lex.has(t))))return [];
+  const out=[];
+  for(const a of layouts)for(const b of layouts){
+   if(a===b)continue;
+   const replacement=physical(text,a,b);
+   if(replacement&&replacement!==text&&replacement.toLowerCase().trim().split(/\s+/).every(t=>b.lex.has(t))&&!out.some(x=>x.replacement===replacement))
+    out.push({original:text,replacement,from:a.id,to:b.id});
+  }
+  return out;
+ }
  function convert(text,from,to){
+  if(typeof text==='string'&&(!maps[from]||!maps[to])){
+   const a=layouts.find(l=>l.id===from),b=layouts.find(l=>l.id===to);
+   return a&&b?(alternatives(text).find(x=>x.from===from&&x.to===to)?.replacement??null):null;
+  }
   if(typeof text!=='string'||!maps[from]||!maps[to])return null;
   if(from===to)return text;
   const caps=from==='en'&&!/[a-z]/.test(text)&&/[A-Z].*[A-Z]/.test(text);
@@ -68,7 +115,7 @@ function createMouseInputCorrectionTools(){
   const listeners=[],dismissed=anchored?new WeakMap():new WeakSet();let geometryFrame=null,inputFrame=null,inputRevision=0,lastGeometry='';
   function notify(value){try{onSuggestion(value);}catch{/* A presentation failure must not interfere with typing. */}}
   function cancelFrame(name){if(name!=null&&typeof win.cancelAnimationFrame==='function')win.cancelAnimationFrame(name);}
-  function clear(){if(anchored){queued=null;inputRevision++;cancelFrame(inputFrame);inputFrame=null;}cancelFrame(geometryFrame);geometryFrame=null;lastGeometry='';if(observer){observer.disconnect();observer=null;}if(pending){pending=null;notify(null);}}
+  function clear(){if(anchored){queued=null;inputRevision++;cancelFrame(inputFrame);inputFrame=null;}if(typeof win.clearTimeout==='function')win.clearTimeout(geometryFrame);else cancelFrame(geometryFrame);geometryFrame=null;lastGeometry='';if(observer){observer.disconnect();observer=null;}if(pending){pending=null;notify(null);}}
   // Losing an edit snapshot invalidates its authority, not the user's visible
   // choice. A later trusted keystroke can replace it without a hide/show cycle.
   function stale(){if(pending)pending.invalidated=true;}
@@ -118,7 +165,8 @@ function createMouseInputCorrectionTools(){
   }
   function trackGeometry(){
    if(!anchored||!pending||geometryFrame!=null||typeof win.requestAnimationFrame!=='function')return;
-   geometryFrame=win.requestAnimationFrame(()=>{geometryFrame=null;refreshGeometry();trackGeometry();});
+   const check=()=>{geometryFrame=null;refreshGeometry();trackGeometry();};
+   geometryFrame=typeof win.setTimeout==='function'?win.setTimeout(check,150):win.requestAnimationFrame(check);
   }
   function plainTree(target){
    const entries=[];let length=0;
@@ -134,7 +182,11 @@ function createMouseInputCorrectionTools(){
     if(node!==target&&node.closest?.('pre,code,kbd,samp,.monaco-editor,.CodeMirror,.cm-editor,.ace_editor,.xterm,.terminal,[role="code"]'))return false;
     const attributes=node.attributes||[];if(attributes.length>65)return false;
     const authored=Array.from(attributes).filter(item=>item.namespaceURI||item.name!=='data-mouse-reading-tone');if(authored.length>64)return false;
-    const attrs=JSON.stringify(authored.map(item=>[item.namespaceURI||'',item.name,item.value]).sort((a,b)=>(a[0]+'\0'+a[1]).localeCompare(b[0]+'\0'+b[1])));if(attrs.length>4096)return false;
+    // ProseMirror toggles its focus marker as the macOS panel receives a click.
+    // Keep every other author class and all node, range and text checks.
+    const attrValue=item=>anchored&&node===target&&!item.namespaceURI&&item.name==='class'&&item.value.split(/\s+/).includes('ProseMirror')
+     ?item.value.split(/\s+/).filter(c=>c&&c!=='ProseMirror-focused').join(' '):item.value;
+    const attrs=JSON.stringify(authored.map(item=>[item.namespaceURI||'',item.name,attrValue(item)]).sort((a,b)=>(a[0]+'\0'+a[1]).localeCompare(b[0]+'\0'+b[1])));if(attrs.length>4096)return false;
     const children=node.childNodes||[];if(children.length>MAX_NODES-entries.length-1||node.tagName==='BR'&&children.length)return false;
     entries.push({node,parent,text:null,tag:node.tagName,attrs});for(const child of children)if(!walk(child,node,depth+1))return false;return true;
    }
@@ -200,12 +252,21 @@ function createMouseInputCorrectionTools(){
   }
   function reconciled(item,snapshot){
    const before=item.snapshot;
-   return before.kind==='editable'&&snapshot?.kind==='editable'&&before.segment!==snapshot.segment&&before.text===snapshot.text&&before.start===before.end&&snapshot.start===before.start&&snapshot.end===before.end&&sameEditSlot(before,snapshot);
+   if(before.kind==='editable'&&snapshot?.kind==='editable'&&before.text===snapshot.text&&before.start===before.end&&before.start===snapshot.start&&before.end===snapshot.end&&before.before===snapshot.before&&before.after===snapshot.after&&before.tree.length===snapshot.tree.length){
+    // Reissue with a fresh token after a framework redraw of the same plain paragraph.
+    const slot=before.tree.findIndex(e=>e.node===before.segment);
+    if(slot>=0&&snapshot.tree[slot].node===snapshot.segment&&before.tree.every((e,i)=>{
+     const n=snapshot.tree[i];
+     return e.tag===n.tag&&e.attrs===n.attrs&&e.text===n.text&&before.tree.findIndex(x=>x.node===e.parent)===snapshot.tree.findIndex(x=>x.node===n.parent);
+    })&&before.tree.some((e,i)=>e.node!==snapshot.tree[i].node&&e.tag))return true;
+   }
+   return before.kind==='editable'&&snapshot?.kind==='editable'&&(before.segment!==snapshot.segment||before.anchorNode!==snapshot.anchorNode||before.focusNode!==snapshot.focusNode)&&before.text===snapshot.text&&before.start===before.end&&snapshot.start===before.start&&snapshot.end===before.end&&sameEditSlot(before,snapshot);
   }
   function reconcile(item){
    if(!anchored||inputFrame!=null||typeof win.requestAnimationFrame!=='function'||!reconciled(item,read(item.target)))return false;
    // Frameworks can replace this single Text slot after the input frame. Keep
    // its presentation, but never revive the old token or relax accept().
+   if(item.choiceRevision===inputRevision)return true;
    item.invalidated=true;const revision=inputRevision;
    inputFrame=win.requestAnimationFrame(()=>{
     inputFrame=null;if(pending!==item||revision!==inputRevision)return;
@@ -223,17 +284,20 @@ function createMouseInputCorrectionTools(){
   function propose(target,previous=null){
    if(disposed||!active||composing||compositionBlocked||currentElement()!==target)return;
    const snapshot=read(target);if(snapshot&&!snapshot.text.trim())dismissed.delete(target);if(!anchored&&dismissed.has(target)||!snapshot||snapshot.start!==snapshot.end||/[a-zа-яё]/i.test(snapshot.text[snapshot.end]||(snapshot.end===snapshot.text.length?snapshot.after:'')||''))return;
-   const caret=snapshot.start,lineStart=Math.max(snapshot.text.lastIndexOf('\n',caret-1),snapshot.text.lastIndexOf('\r',caret-1),snapshot.text.lastIndexOf('\t',caret-1))+1;
-   let start=Math.max(lineStart,caret-MAX_PHRASE);
-   if(start>lineStart){const gap=snapshot.text.slice(start,caret).search(/\s/);if(gap<0)return;start+=gap+1;}
+   const caret=snapshot.start,lineStart=Math.max(snapshot.text.lastIndexOf('\n',caret-1),snapshot.text.lastIndexOf('\r',caret-1),anchored?-1:snapshot.text.lastIndexOf('\t',caret-1))+1;
+   let start=lineStart;if(caret-start>MAX_PHRASE)return;
+   
    while(start<caret&&/\s/.test(snapshot.text[start]))start++;
    if(start===0&&/[a-zа-яё]/i.test(snapshot.before||''))return;
    const line=snapshot.text.slice(start,caret);
-   let proposal=detect(line);
+   const choices=alternatives(line);let proposal=choices.length===1?choices[0]:detect(line);
+   // Preserve the exact input range. Score separated runs individually only
+   // when every alphabetic run independently looks like the same layout.
+   if(anchored&&!proposal)proposal=segmented(line);
    if(anchored&&!proposal){
     // Long consonant runs across several words are a layout warning even
     // outside the short vocabulary. Never apply a guess automatically.
-    const run=line.match(/[a-z][a-z\[\];',. \u00a0]+$/i)?.[0];
+    const run=line.match(/[a-z][a-z\[\];',. \u00a0—–-]+$/i)?.[0];
     if(run&&run.length>=17&&/^[a-z]/i.test(run)&&!/(?:https?:|www\.|@|:\/\/|[={}<>_])/i.test(line)){
      const parts=run.toLowerCase().split(/\s+/).filter(Boolean);
      if(parts.length>=3&&!parts.some(w=>words.en.has(w))&&(parts.filter(w=>/[bcdfghjklmnpqrstvwxyz]{5}/.test(w)).length>=2||
@@ -297,40 +361,63 @@ function createMouseInputCorrectionTools(){
   function restore(item){
    if(item.target.isConnected!==false&&currentElement()===item.target&&unchangedTree(item.target,item.snapshot)&&valueOf(item.target,item.snapshot)===item.snapshot.text)select(item.target,item.snapshot,item.snapshot.start,item.snapshot.end,item.snapshot.direction);
   }
+  // A trusted Apply can overlap an editor redraw during the main-process round trip.
+  // Consume the original choice once, only for an equivalent tree in the same field.
   function accept(id){
    const item=pending;if(!item||typeof id!=='string'||item.token!==id)return{ok:false,reason:'stale'};
+   if(anchored&&item.choiceRevision===inputRevision&&!queued&&!valid(item)&&liveTarget(item.target)){
+    const fresh=read(item.target);
+    if(reconciled(item,fresh)){
+     cancelFrame(inputFrame);inputFrame=null;item.snapshot=fresh;item.invalidated=false;
+    }
+   }
    if(!valid(item)||anchored&&!anchorFor(item.target)){clear();return{ok:false,reason:'stale'};}
    clear();applying=true;
    try{
-    const {target,snapshot,start,end,proposal}=item;
-    const before=eventInput('beforeinput',proposal.replacement,true);
+    const {target,snapshot,start,proposal}=item;
+    // Preserve the editor's own trailing spaces, including Blink's final NBSP.
+    const tail=anchored&&snapshot.kind==='editable'?(proposal.original.match(/[ \u00a0]+$/)?.[0].length||0):0;
+    const end=item.end-tail,insert=proposal.replacement.slice(0,proposal.replacement.length-tail);
+    const before=eventInput('beforeinput',insert,true);
     if(!target.dispatchEvent(before)){return{ok:false,reason:'cancelled'};}
     // Site handlers may cancel or change the editor during beforeinput. Their
     // newer text/focus/selection wins; no fallback is allowed over those edits.
     if(!valid(item))return{ok:false,reason:'stale'};
-    const expected=snapshot.text.slice(0,start)+proposal.replacement+snapshot.text.slice(end);
+    const expected=snapshot.text.slice(0,start)+insert+snapshot.text.slice(end);
     select(target,snapshot,start,end);
     let inputSeen=false,commandResult=false;const commandBefore=[];
     const input=()=>{inputSeen=true;},observeBefore=event=>{commandBefore.push(event);};
     target.addEventListener('input',input,true);target.addEventListener('beforeinput',observeBefore,true);
-    try{if(typeof doc.execCommand==='function')commandResult=doc.execCommand('insertText',false,proposal.replacement)===true;}catch{/* Some plain controls do not implement the editing command. */}
+    try{if(typeof doc.execCommand==='function')commandResult=doc.execCommand('insertText',false,insert)===true;}catch{/* Some plain controls do not implement the editing command. */}
     finally{target.removeEventListener('input',input,true);target.removeEventListener('beforeinput',observeBefore,true);}
     if(commandBefore.some(event=>event.defaultPrevented)){restore(item);return{ok:false,reason:'cancelled'};}
     let edited=editedSnapshot(target,snapshot,expected,true),undoPreserved=commandResult&&!!edited;
     if(!edited){
      const selected=read(target);
      if(target.isConnected===false||currentElement()!==target||!selected||selected.text!==snapshot.text||selected.start!==start||selected.end!==end||snapshot.kind==='editable'&&selected.segment!==snapshot.segment||!unchangedTree(target,snapshot)){return{ok:false,reason:'editor-changed'};}
-     if(snapshot.kind==='control')target.setRangeText(proposal.replacement,start,end,'end');
-     else snapshot.segment.replaceData(start,end-start,proposal.replacement);
+     if(snapshot.kind==='control')target.setRangeText(insert,start,end,'end');
+     else snapshot.segment.replaceData(start,end-start,insert);
      edited=editedSnapshot(target,snapshot,expected,false);undoPreserved=false;
     }
     if(!edited){restore(item);return{ok:false,reason:'editor-changed'};}
     if(target.isConnected===false||currentElement()!==target||win.document!==doc||!eligible(target))return{ok:false,reason:'editor-changed'};
-    if(!inputSeen)select(target,edited,start+proposal.replacement.length,start+proposal.replacement.length);
-    if(!inputSeen)target.dispatchEvent(eventInput('input',proposal.replacement,false));
+    if(tail||!inputSeen)select(target,edited,start+insert.length+tail,start+insert.length+tail);
+    if(!inputSeen)target.dispatchEvent(eventInput('input',insert,false));
     return{ok:true,from:proposal.from,to:proposal.to,undoPreserved};
    }catch{try{restore(item);}catch{}return{ok:false,reason:'unsupported-editor'};}
    finally{applying=false;}
+  }
+  // Only a trusted in-page gesture can request a new ticket. Never revive
+  // an old ticket or transfer a press to a different field or a changed range.
+  function prepareChoice(id){
+   const item=pending;
+   if(!anchored||!item||item.token!==id||!liveTarget(item.target)||queued)return null;
+   if(valid(item)){item.choiceRevision=inputRevision;return id;}
+   const fresh=read(item.target);
+   if(!reconciled(item,fresh))return null;
+   cancelFrame(inputFrame);inputFrame=null;
+   if(!offer(item.target,fresh,item.start,item.end,item.proposal))return null;
+   pending.choiceRevision=inputRevision;return pending.token;
   }
   function dismiss(){if(!pending)return;if(anchored)dismissed.set(pending.target,pending.proposal.original.trim().replace(/\s+/g,' '));else dismissed.add(pending.target);}
   function reject(id){if(!pending||pending.token!==id)return{ok:false,reason:'stale'};dismiss();clear();return{ok:true};}
@@ -352,6 +439,12 @@ function createMouseInputCorrectionTools(){
    const path=event.composedPath?.(),target=elementFor(path?.[0]||event.target);
    if(target&&dismissed.has(target)){const snapshot=read(target);if(snapshot&&!snapshot.text.trim())dismissed.delete(target);}
    if(event.isTrusted!==true||event.isComposing||composing||compositionBlocked||event.defaultPrevented||!/^insert(?:Text|ReplacementText|FromPaste)$/.test(event.inputType||'')){if(anchored)clear();return;}
+   // No correction can exist below four characters. Do not inspect a fresh
+   // selection or schedule a correction frame for a single typed letter.
+   if(anchored&&target&&!pending&&inputFrame==null&&!dismissed.has(target)){
+    const short=/^(INPUT|TEXTAREA)$/.test(target.tagName)?target.value:target.textContent;
+    if(typeof short==='string'&&short.length<4)return;
+   }
    if(target){
     // React/plain chat editors finish their own input handlers after this
     // capture listener. Take consent from the settled, still-focused field.
@@ -375,10 +468,9 @@ function createMouseInputCorrectionTools(){
   on(win,'beforeunload',()=>{active=false;clear();});
   if(anchored){on(doc,'scroll',refreshGeometry);on(win,'resize',refreshGeometry);if(win.visualViewport){on(win.visualViewport,'resize',refreshGeometry);on(win.visualViewport,'scroll',refreshGeometry);}}
   const invalidate=()=>{inputRevision++;cancelFrame(inputFrame);inputFrame=null;clear();};
-  return{accept,reject,refreshGeometry,invalidate,cancel(id){if(!pending||pending.token!==id)return{ok:false,reason:'stale'};invalidate();return{ok:true};},dispose(){if(disposed)return;disposed=true;invalidate();for(const off of listeners)off();}};
+  return{accept,reject,prepareChoice,refreshGeometry,invalidate,cancel(id){if(!pending||pending.token!==id)return{ok:false,reason:'stale'};invalidate();return{ok:true};},dispose(){if(disposed)return;disposed=true;invalidate();for(const off of listeners)off();}};
  }
- return{MAX_PHRASE,convert,detect,listen};
+ return{MAX_PHRASE,alternatives,convert,detect,segmented,listen};
 }
 if(typeof module==='object'&&module.exports)module.exports={createMouseInputCorrectionTools,...createMouseInputCorrectionTools()};
 else globalThis.MouseInputCorrection=createMouseInputCorrectionTools();
-

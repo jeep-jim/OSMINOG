@@ -346,3 +346,27 @@ test('Google never writes to ordinary search and sends only from a unique labell
   await page.close();
  }));
 });
+
+test('ChatGPT development briefs: one complete echo per request',browserTest,async t=>{
+ const host=await openBrowser(t);
+ for(const n of [5000,10000,20000,23000]){
+  const {page,request}=await fixture(host,'gpt','voice');
+  const line='# Mouse · Пример 中文 — مرحبا https://example.org/abc\n```js\nconst x = 42;\n```\n';
+  const text=line.repeat(Math.ceil(n/line.length)).slice(0,n-1)+'!';
+  assert.equal(await exchange({...request,prompt:text,snapshot:true,signal:AbortSignal.timeout(15000)}),true);
+  assert.equal(await page.evaluate(()=>window.count),1);
+  assert.equal((await page.locator('[data-message-author-role=user]').last().textContent()).replace(/\n+/g,'\n'),text);
+  await page.close();
+ }
+});
+
+test('12 concurrent isolated chat editors do not cross-post or retry',browserTest,async t=>{
+ const host=await openBrowser(t);
+ const targets=await Promise.all(Array.from({length:12},(_,i)=>fixture(host,i%2?'deep':'gpt','normal')));
+ await Promise.all(targets.map(async({page,request},i)=>{
+  const text='Test brief '+i+' — окно '+i;
+  assert.equal(await exchange({...request,prompt:text,snapshot:true,signal:AbortSignal.timeout(18000)}),true);
+  assert.equal(await page.evaluate(()=>window.count),1);
+  assert.equal(await page.locator('main article').nth(2).textContent(),text);
+ }));
+});

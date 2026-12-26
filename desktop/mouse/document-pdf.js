@@ -596,7 +596,7 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
   }
   if(runLayer.querySelector('.inlineBox'))return;
   clearPick();const group=layoutLine(run,rect);rect=group.rect;run=group.parts[0];imageChoice=null;selectRun(run.sourceId);
-  const box=document.createElement('section'),input=document.createElement('input'),menu=document.createElement('div'),size=document.createElement('input'),fonts=document.createElement('select');
+  const box=document.createElement('section'),input=document.createElement('textarea'),menu=document.createElement('div'),size=document.createElement('input'),fonts=document.createElement('select');
   box.className='inlineBox';box.style.left=rect.left+'px';box.style.top=rect.top+'px';menu.style[rect.top<42?'top':'bottom']='100%';
   const prev=pendingText.get(run.sourceId)||edits.findLast(e=>e.sourceId===run.sourceId),initial=group.value;
   const unit=rect.height*.8/(prev?.size||run.state.size),real=unit*(prev?.size||run.state.size)/scale;
@@ -608,6 +608,7 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
   }
   fonts.add(new Option('DejaVu Sans','@standard'));fonts.value=prev?.fontKey||run.state.font;
   const originalKey=fonts.value,priorPending=new Map(pendingText);
+  input.wrap='off';input.rows=1;input.style.cssText='box-sizing:border-box;flex:none;resize:none;background:white!important;color:black!important;border:none!important;padding:0!important;outline:none;border-radius:0;overflow:auto';
   input.value=initial;input.maxLength=4000;size.type='number';size.min=.1;size.max=512;size.step='any';size.value=+real.toFixed(2);const originalSize=size.value;
   size.title='Размер в пунктах';fonts.title='Шрифт строки';menu.append(fonts);
   function resize(){
@@ -618,7 +619,11 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
    const ctx=base.getContext('2d');ctx.font=input.style.font;
    if(!input.dataset.fit)input.dataset.fit=String(Math.max(.6,Math.min(1.6,rect.width/(ctx.measureText(initial).width||rect.width))));
    const fit=+input.dataset.fit;input.style.transformOrigin='left center';input.style.transform='scaleX('+fit+')';
-   input.style.width=Math.max(rect.width/fit,(ctx.measureText(input.value).width+4))+'px';box.style.width=parseFloat(input.style.width)*fit+'px';box.style.height=rect.height+'px';
+   input.style.width=Math.max(rect.width/fit,(ctx.measureText(input.value).width+4))+'px';box.style.width=parseFloat(input.style.width)*fit+'px';const lines=input.value.split('\n'),pitch=run.state.leading>0?run.state.leading*unit:rect.height;
+   input.style.lineHeight=pitch+'px';
+   input.style.width=Math.max(rect.width/fit,...lines.map(line=>ctx.measureText(line).width+4))+'px';
+   box.style.width=parseFloat(input.style.width)*fit+'px';
+   input.style.height=box.style.height=Math.max(rect.height,lines.length*pitch)+'px';
   }
   function update(){
    if(!size.value||!size.validity.valid)return;resize();
@@ -672,6 +677,12 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
   input.setSelectionRange(i,i);
   input.oninput=size.oninput=fonts.onchange=update;
   box.onkeydown=e=>{if(e.target===input)e.stopPropagation();if(e.isComposing)return;
+   if(e.target===input&&e.key==='Enter'&&e.shiftKey&&!e.ctrlKey&&!e.metaKey){
+    if(group.parts.length>1&&group.parts.some(r=>r.state.font!==run.state.font||r.state.size!==run.state.size)){
+     e.preventDefault();status('В строке несколько стилей. Перенос без потери оформления пока недоступен.');
+    }
+    return;
+   }
    if(e.target===input&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)){
     e.preventDefault();e.stopPropagation();
     const y=rect.top+Math.max(rect.height,+size.value*scale*1.2),n=page,pt=+size.value;
