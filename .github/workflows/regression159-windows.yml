@@ -1,7 +1,7 @@
 name: Document regressions
 on:
   push:
-    branches: [mouse/access-162-windows]
+    branches: [mouse/prepublish171-pull-windows]
 permissions:
   contents: read
 jobs:
@@ -13,7 +13,7 @@ jobs:
         working-directory: desktop
     steps:
       - uses: actions/checkout@v4
-        with: {persist-credentials: false}
+        with: {persist-credentials: false, ref: 716890c9d29cf1f0588ad2ccf01d48001802703e}
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
       - uses: actions/setup-python@v5
