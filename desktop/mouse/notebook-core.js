@@ -22,7 +22,8 @@
   }flush();return html;
  }
  function markdown(value){
-  const source=String(value),truncated=source.length>200000,lines=source.slice(0,200000).replace(/\r\n?/g,'\n').split('\n'),out=[];let list='',quote=false,paragraph=[];
+  const images=[];
+  const source=String(value).replace(/!\[Image\]\((data:image\/webp;base64,[A-Za-z0-9+/]+=*)\)/g,(_,src)=>'\uE000'+(images.push(src)-1)+'\uE001'),truncated=source.length>200000,lines=source.slice(0,200000).replace(/\r\n?/g,'\n').split('\n'),out=[];let list='',quote=false,paragraph=[];
   const flush=()=>{if(paragraph.length){out.push('<p>'+paragraph.map(x=>inline(x)).join('<br>')+'</p>');paragraph=[];}};
   const close=()=>{flush();if(list){out.push('</'+list+'>');list='';}if(quote){out.push('</blockquote>');quote=false;}};
   for(let i=0;i<lines.length;i++){
@@ -41,7 +42,7 @@
     while(i+1<lines.length&&lines[i+1].includes('|')&&lines[i+1].trim()){out.push('<tr>'+cells(lines[++i]).map(c=>'<td>'+inline(c.trim())+'</td>').join('')+'</tr>');}out.push('</tbody></table></div>');continue;
    }
    paragraph.push(line);
-  }close();return{html:out.join(''),truncated};
+  }close();return{html:out.join('').replace(/\uE000(\d+)\uE001/g,(token,i)=>images[i]?'<img alt="Image" src="'+images[i]+'">':token),truncated};
  }
  function format(text,start,end,kind){
   const picked=text.slice(start,end),wrap={bold:['**','**'],italic:['*','*'],strike:['~~','~~'],code:['`','`'],link:['[','](https://)']}[kind];
