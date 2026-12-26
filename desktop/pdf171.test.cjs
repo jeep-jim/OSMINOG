@@ -51,3 +51,28 @@ test('Chromium: inline PDF key handler supports Shift+Enter and native undo',asy
  await field.press(process.platform==='darwin'?'Meta+Shift+z':'Control+y');
  assert.equal(await field.inputValue(),'AB\n\nQCD');
 });
+
+test('native screenshot editor applies shared marks, rejects stale revisions and restores pixels',async t=>{
+ const {chromium}=require(process.env.PLAYWRIGHT_MODULE),host=await chromium.launch({headless:true});
+ t.after(()=>host.close());
+ const page=await host.newPage();
+ await page.route('**/*',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><body></body>'}));
+ await page.goto('https://test.invalid');
+ await page.evaluate(()=>{window.createMouseCaptureFeedback=()=>({clear(){}})});
+ for(const name of ['capture-core','capture','home-shell'])await page.addScriptTag({path:'mouse/'+name+'.js'});
+ const result=await page.evaluate(async platform=>{
+  const C=createMouseCapture({N:{test:true,platform},show:d=>d.showModal(),restore:()=>{},locale:()=>'ru'});
+  const a=document.createElement('canvas');a.width=400;a.height=200;
+  await C.openImage({id:'fixture',src:a.toDataURL()});
+  const pixel=()=>{C.test.render(false);return C.test.getCanvas().toDataURL()};
+  const original=pixel(),old=C.homeTarget();
+  const command=(id,value='')=>MouseHomeShell.apply({id:'capture:'+id,value},{capture:(op,val)=>C.homeAction(op,val)});
+  await command('draw',JSON.stringify({tool:'arrow',points:[[10,10],[90,90]],color:'#ff0000',width:5}));
+  const marked=pixel();
+  let stale=false;try{await C.homeAction('clear','',{target:old})}catch{stale=true}
+  document.querySelector('#capture-clear').click();const cleared=pixel();
+  await command('undo');const restored=pixel();await command('redo');
+  return [stale,original!==marked,cleared===original,restored===marked,pixel()===original,C.homeTarget().revision>old.revision];
+ },process.platform);
+ assert.deepEqual(result,Array(6).fill(true));
+});

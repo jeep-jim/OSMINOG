@@ -60,7 +60,7 @@
  add('capture:tool','Скриншотер · инструмент move/select/arrow/line/text/ellipse/rect/pencil/marker','apply_setting','type');
  add('capture:region','Скриншотер · область исходного снимка [x,y,ширина,высота] в %','apply_setting','type');
  add('capture:draw','Скриншотер · JSON {tool,points:[[x,y],...],color:#RRGGBB,width:1..16,font:12..96,text} в %','apply_setting','type');
- for(const [id,label]of Object.entries({all:'Весь исходный снимок',undo:'Отменить правку снимка',redo:'Повторить правку снимка'}))add('capture:'+id,'Скриншотер · '+label,'apply_setting');
+ for(const [id,label]of Object.entries({all:'Весь исходный снимок',clear:'Очистить разметку без смены области',undo:'Отменить правку снимка',redo:'Повторить правку снимка'}))add('capture:'+id,'Скриншотер · '+label,'apply_setting');
  add('capture:copy','Скриншотер · Скопировать PNG','native_clipboard');
  add('capture:save','Скриншотер · Сохранить PNG…','native_file');
  const byId=new Map(rows.map(row=>[row.id,row]));
@@ -68,6 +68,14 @@
  const integer=(value,min,max)=>Number.isInteger(value)&&value>=min&&value<=max;
  const point=value=>Array.isArray(value)&&value.length===2&&value.every(n=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=100);
  function parameters(id,value){
+  if(id==='document:inspect'||id==='document:edit'){
+   const q=JSON.parse(value);
+   if(!plain(q)||Object.keys(q).some(k=>!['id','op','index','before','text','page','sheet','cell','offset'].includes(k)))throw Error('Проверьте параметры документа');
+   if(id==='document:edit'&&(!q.id||typeof q.id!=='string'||!['replace','page','sheet','cell','undo','copy'].includes(q.op)))throw Error('Нужны документ и команда');
+   if(id==='document:inspect'&&q.op!==undefined)throw Error('Только чтение');
+   if(['replace','cell'].includes(q.op)&&(typeof q.before!=='string'||typeof q.text!=='string'||q.before===q.text))throw Error('Нужен исходный и новый текст');
+   if(q.offset!==undefined&&(!Number.isSafeInteger(q.offset)||q.offset<0))throw Error('Неверная позиция');
+  }
   if(id==='panel:scroll'||id==='notebook:insert'){
    const q=JSON.parse(value);
    if(!Array.isArray(q)||q.length!==2||(id==='panel:scroll'?(!['notebook','downloads','settings','tools'].includes(q[0])||!Number.isInteger(q[1])||!q[1]||Math.abs(q[1])>5000):(!q[0]||!q.every(v=>typeof v==='string')||q[0]===q[1])))throw Error('Проверьте параметры');
