@@ -1,0 +1,30 @@
+name: Mouse 171 SDK audio loopback and social checks
+on:
+  push:
+    branches: [mouse/171-connector-probe]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/sdk" --ignore-scripts --no-audit --no-fund @modelcontextprotocol/sdk@1.32.3
+          NODE_PATH="$RUNNER_TEMP/sdk/node_modules" node probe.cjs
+      - name: Required Chromium regression - visual PNG, click, like, comment, Telegram and draft
+        working-directory: desktop
+        run: |
+          deps="$RUNNER_TEMP/mouse-social-tests"
+          npm install --prefix "$deps" --no-audit --no-fund --no-save playwright@1.56.0 pngjs@7.0.0
+          node "$deps/node_modules/playwright/cli.js" install chromium
+          export PLAYWRIGHT_MODULE="$deps/node_modules/playwright"
+          export PNGJS_MODULE="$deps/node_modules/pngjs"
+          export PLAYWRIGHT_EXECUTABLE="$(node -p "require(process.env.PLAYWRIGHT_MODULE).chromium.executablePath()")"
+          test -x "$PLAYWRIGHT_EXECUTABLE"
+          node --test mouse-home-controls.test.cjs vision166.test.cjs mouse-home-chat-adapter.test.cjs
+          echo MOUSE_170_CONNECTED_CONTROLS_OK

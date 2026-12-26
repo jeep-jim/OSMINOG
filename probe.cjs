@@ -1,0 +1,26 @@
+const {Client}=require('@modelcontextprotocol/sdk/client/index.js')
+const {Server}=require('@modelcontextprotocol/sdk/server/index.js')
+const {InMemoryTransport}=require('@modelcontextprotocol/sdk/inMemory.js')
+const {CallToolRequestSchema,ListToolsRequestSchema}=require('@modelcontextprotocol/sdk/types.js')
+const assert=require('node:assert/strict')
+async function probe(){
+ const server=new Server({name:'offline-check',version:'1'},{capabilities:{tools:{}}})
+ const client=new Client({name:'loopback',version:'1'})
+ const bytes=Buffer.alloc(32044)
+ bytes.write('RIFF');bytes.writeUInt32LE(bytes.length-8,4);bytes.write('WAVEfmt ',8)
+ for(const [i,n] of [[16,16],[24,16000],[28,32000],[40,32000]])bytes.writeUInt32LE(n,i)
+ for(const [i,n] of [[20,1],[22,1],[32,2],[34,16]])bytes.writeUInt16LE(n,i)
+ bytes.write('data',36)
+ for(let i=0;i<16000;i++)bytes.writeInt16LE(Math.round(1200*Math.sin(i*Math.PI/20)),44+i*2)
+ server.setRequestHandler(ListToolsRequestSchema,()=>({tools:[{name:'probe',inputSchema:{type:'object'}}]}))
+ server.setRequestHandler(CallToolRequestSchema,()=>({content:[{type:'audio',mimeType:'audio/wav',data:bytes.toString('base64')}]}))
+ const [a,b]=InMemoryTransport.createLinkedPair()
+ await server.connect(a);await client.connect(b)
+ try{
+  const out=await client.callTool({name:'probe',arguments:{}})
+  assert.equal(out.content[0].type,'audio');assert.equal(out.content[0].mimeType,'audio/wav')
+  assert.deepEqual(Buffer.from(out.content[0].data,'base64'),bytes)
+  console.log('SDK_AUDIO_LOOPBACK_32044_PASS')
+ }finally{await client.close();await server.close()}
+}
+probe().catch(e=>{console.error(e);process.exitCode=1})
