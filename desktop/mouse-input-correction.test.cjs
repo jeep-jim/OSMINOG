@@ -116,7 +116,7 @@ test('both directions offer explicit choices and never change normal source word
 
 test('factory serializes into an isolated preload without imports or ambient state',()=>{
  const isolated=vm.runInNewContext('('+tools.createMouseInputCorrectionTools.toString()+')()');
- assert.equal(isolated.detect(example).replacement,converted);assert.equal(isolated.MAX_PHRASE,240);
+ assert.equal(isolated.detect(example).replacement,converted);assert.equal(isolated.MAX_PHRASE,4096);
 });
 
 test('trusted input offers a bounded suggestion without changing text or focus',()=>{
@@ -662,4 +662,17 @@ test('Indentation and symbols preserve both layout runs and undo in one step',()
   assert.equal(p.textContent,'  привет'+gap+'короче я не понимаю');
   f.undo();assert.equal(p.textContent,text);
  }
+});
+
+test('171: complete long line including indentation, undo and international suggestions',()=>{
+ const text='  '+'ghbdtn  vbh '.repeat(60);
+ const f=fixture({anchored:true,replaceEditedNode:true}),host=f.editable(''),p=f.paragraph(text);
+ f.append(host,p);f.typeSegment(host,p.childNodes[0]);f.frame();
+ const offer=f.notices.at(-1);assert.equal(offer.original,text.slice(2));
+ assert.ok(f.controller.accept(f.controller.prepareChoice(offer.token)).ok);
+ assert.equal(p.textContent,'  '+'привет  мир '.repeat(60));f.undo();assert.equal(p.textContent,text);
+ for(const [src,dest] of [['akuo guko','שלום עולם'],['sqlut sqlut','salut salut'],['yeit yeit','zeit zeit']]){
+   assert.equal(tools.alternatives(src)[0]?.replacement,dest);
+ }
+ for(const s of ['hello world','שלום עולם','hello@example.org','const x=1','Привет world'])assert.deepEqual(tools.alternatives(s),[]);
 });

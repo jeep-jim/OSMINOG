@@ -4,7 +4,7 @@
 // preload. Text stays in that document; only a bounded, explicitly actionable
 // proposal leaves the controller. Nothing here changes the system input source.
 function createMouseInputCorrectionTools(){
- const MAX_PHRASE=240,MAX_FIELD=16384,MAX_NODES=512,MAX_DEPTH=16;
+ const MAX_PHRASE=4096,MAX_FIELD=16384,MAX_NODES=512,MAX_DEPTH=16;
  const english="qwertyuiop[]asdfghjkl;'zxcvbnm,./`QWERTYUIOP{}ASDFGHJKL:\"ZXCVBNM<>?~";
  const russian='йцукенгшщзхъфывапролджэячсмитьбю.ёЙЦУКЕНГШЩЗХЪФЫВАПРОЛДЖЭЯЧСМИТЬБЮ,Ё';
  const maps={en:new Map(),ru:new Map()};
@@ -30,7 +30,43 @@ function createMouseInputCorrectionTools(){
    }
    return null;
  }
+ // Physical rows, independent of the display language. Only offer an
+ // international match with positive lexical evidence for the entire line.
+ const layouts=[
+  ['en','qwertyuiopasdfghjklzxcvbnm','hello world good morning thank you welcome home'],
+  ['de','qwertzuiopasdfghjklyxcvbnm','hallo welt guten morgen danke herzlich willkommen zeit'],
+  ['fr','azertyuiopqsdfghjklwxcvbn,','bonjour monde merci bienvenue maison salut'],
+  ['el',';ςερτυθιοπασδφγηκλζχψωβνμ','γειά σου καλημέρα κόσμε ευχαριστώ'],
+  ['he',"/'קראטוןםפשדגכעיחלךזסבהנמצ",'שלום עולם בוקר טוב תודה']
+ ].map(([id,keys,lex])=>({id,keys,lex:new Set(lex.split(' '))}));
+ function physical(text,a,b){
+  if(a.keys.length!==b.keys.length)return null;
+  let out='';
+  for(const c of text){
+   if(/\s/u.test(c)){out+=c;continue}
+   const i=a.keys.indexOf(c.toLowerCase());if(i<0)return null;
+   out+=c===c.toLowerCase()?b.keys[i]:b.keys[i].toUpperCase();
+  }
+  return out;
+ }
+ function alternatives(text){
+  if(typeof text!=='string'||text.length<4||text.length>MAX_PHRASE||/[\r\n]/.test(text))return [];
+  const tokens=text.toLowerCase().trim().split(/\s+/);
+  if(tokens.length<2||layouts.some(l=>tokens.some(t=>l.lex.has(t))))return [];
+  const out=[];
+  for(const a of layouts)for(const b of layouts){
+   if(a===b)continue;
+   const replacement=physical(text,a,b);
+   if(replacement&&replacement!==text&&replacement.toLowerCase().trim().split(/\s+/).every(t=>b.lex.has(t))&&!out.some(x=>x.replacement===replacement))
+    out.push({original:text,replacement,from:a.id,to:b.id});
+  }
+  return out;
+ }
  function convert(text,from,to){
+  if(typeof text==='string'&&(!maps[from]||!maps[to])){
+   const a=layouts.find(l=>l.id===from),b=layouts.find(l=>l.id===to);
+   return a&&b?(alternatives(text).find(x=>x.from===from&&x.to===to)?.replacement??null):null;
+  }
   if(typeof text!=='string'||!maps[from]||!maps[to])return null;
   if(from===to)return text;
   const caps=from==='en'&&!/[a-z]/.test(text)&&/[A-Z].*[A-Z]/.test(text);
@@ -249,12 +285,12 @@ function createMouseInputCorrectionTools(){
    if(disposed||!active||composing||compositionBlocked||currentElement()!==target)return;
    const snapshot=read(target);if(snapshot&&!snapshot.text.trim())dismissed.delete(target);if(!anchored&&dismissed.has(target)||!snapshot||snapshot.start!==snapshot.end||/[a-zа-яё]/i.test(snapshot.text[snapshot.end]||(snapshot.end===snapshot.text.length?snapshot.after:'')||''))return;
    const caret=snapshot.start,lineStart=Math.max(snapshot.text.lastIndexOf('\n',caret-1),snapshot.text.lastIndexOf('\r',caret-1),anchored?-1:snapshot.text.lastIndexOf('\t',caret-1))+1;
-   let start=Math.max(lineStart,caret-MAX_PHRASE);
-   if(start>lineStart){const gap=snapshot.text.slice(start,caret).search(/\s/);if(gap<0)return;start+=gap+1;}
+   let start=lineStart;if(caret-start>MAX_PHRASE)return;
+   
    while(start<caret&&/\s/.test(snapshot.text[start]))start++;
    if(start===0&&/[a-zа-яё]/i.test(snapshot.before||''))return;
    const line=snapshot.text.slice(start,caret);
-   let proposal=detect(line);
+   const choices=alternatives(line);let proposal=choices.length===1?choices[0]:detect(line);
    // Preserve the exact input range. Score separated runs individually only
    // when every alphabetic run independently looks like the same layout.
    if(anchored&&!proposal)proposal=segmented(line);
@@ -434,7 +470,7 @@ function createMouseInputCorrectionTools(){
   const invalidate=()=>{inputRevision++;cancelFrame(inputFrame);inputFrame=null;clear();};
   return{accept,reject,prepareChoice,refreshGeometry,invalidate,cancel(id){if(!pending||pending.token!==id)return{ok:false,reason:'stale'};invalidate();return{ok:true};},dispose(){if(disposed)return;disposed=true;invalidate();for(const off of listeners)off();}};
  }
- return{MAX_PHRASE,convert,detect,segmented,listen};
+ return{MAX_PHRASE,alternatives,convert,detect,segmented,listen};
 }
 if(typeof module==='object'&&module.exports)module.exports={createMouseInputCorrectionTools,...createMouseInputCorrectionTools()};
 else globalThis.MouseInputCorrection=createMouseInputCorrectionTools();

@@ -102,7 +102,7 @@ globalThis.createMouseInputLanguageUI=({N,model:m,layout,status,beforeOpen})=>{
   }
   presented=null;
   bubble.hidden=!proposal;if(!proposal){layout();return;}
-  bubble.setAttribute('aria-label',en()?'Keyboard layout correction':'Исправление раскладки');bubble.querySelector('strong').textContent=en()?'Looks like the wrong layout':'Похоже, выбрана другая раскладка';bubble.querySelector('p').textContent=en()?(proposal.to==='ru'?'Replace with Russian text?':'Replace with English text?'):(proposal.to==='ru'?'Заменить на русский текст?':'Заменить на английский текст?');
+  bubble.setAttribute('aria-label',en()?'Keyboard layout correction':'Исправление раскладки');bubble.querySelector('strong').textContent=en()?'Looks like the wrong layout':'Похоже, выбрана другая раскладка';bubble.querySelector('p').textContent=!['en','ru'].includes(proposal.to)?(en()?'Apply layout ':'Применить раскладку ')+proposal.to.toUpperCase()+'?':en()?(proposal.to==='ru'?'Replace with Russian text?':'Replace with English text?'):(proposal.to==='ru'?'Заменить на русский текст?':'Заменить на английский текст?');
   bubble.querySelector('blockquote').textContent=proposal.replacement.length>180?proposal.replacement.slice(0,179)+'…':proposal.replacement;bubble.querySelector('[data-input-correction=accept]').textContent=anchored?(en()?'Apply':'Применить'):(en()?'OK':'ОК');bubble.querySelector('[data-input-correction=reject]').textContent=anchored?(en()?'Cancel':'Отменить'):(en()?'Keep it':'Оставить');position();layout();
  }
  const shellAnchor=raw=>raw?{field:{x:(raw.x-raw.offsetX)*raw.scale,y:(raw.y-raw.offsetY)*raw.scale,width:raw.width*raw.scale,height:raw.height*raw.scale},viewport:{x:0,y:0,width:innerWidth,height:innerHeight}}:null;

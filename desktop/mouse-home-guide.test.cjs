@@ -92,3 +92,8 @@ test('Chromium isolated-world marker never intercepts a user click or moves focu
   await page.waitForFunction(()=>!document.documentElement.querySelector(':scope > div[aria-hidden="true"]'));
  }finally{await browser.close();}
 });
+
+test('numbered frame is cleared without focus or click',()=>{
+ const f=fixture();assert.equal(f.show({step:2,label:'Настройки',shape:'frame'}),true);
+ f.events.get('scroll')();assert.equal(f.host.isConnected,false);assert.equal(f.focused+f.clicked,0);
+});
