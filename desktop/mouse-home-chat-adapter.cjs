@@ -16,7 +16,8 @@ const BLOCKED='Проверьте адрес чата и уберите из з�
 const BUSY='В этом чате уже есть задание.';
 const DRAFT='В поле уже есть текст или вложение. Черновик сохранён.';
 const NO_SEND='Не удалось нажать кнопку отправки. Проверьте поле ввода.';
-const codes=new Map([[STOP,'STOP'],[EDITOR,'NO_INPUT'],[UNKNOWN,'NO_ECHO'],[REPLY,'NO_REPLY'],
+const TIMEOUT='Нет подтверждения вставки. Проверьте черновик. Отправка не вызывалась.';
+const codes=new Map([[TIMEOUT,'PREPARE_TIMEOUT'],[STOP,'STOP'],[EDITOR,'NO_INPUT'],[UNKNOWN,'NO_ECHO'],[REPLY,'NO_REPLY'],
   [BLOCKED,'BLOCKED'],[BUSY,'BUSY'],[DRAFT,'DRAFT'],[NO_SEND,'NO_SEND']]);
 class ChatError extends Error {
   constructor(message){super(message);this.code=codes.get(message);}
@@ -235,15 +236,18 @@ async function exchange({wc,url,prompt,token,signal,valid,snapshot=false,readabl
     owners.set(wc,owner);owner.running=true;entered=true;
     owner.tokens.add(token);
     if(owner.tokens.size>512)owner.tokens.delete(owner.tokens.values().next().value);
+    // Large rich-text insertions can take longer than an ordinary status
+    // probe. Only budget extra time for draft construction, never dispatch.
+    const budget=op=>op==='prepare'&&prompt.length>=5000?6000:1200;
     const codeFor=op=>'('+turn.toString()+')('+JSON.stringify({
-      op,url,token,google,snapshot,readable,until:Math.min(end,Date.now()+1200),prompt:op==='prepare'||op==='send'?prompt:undefined
+      op,url,token,google,snapshot,readable,until:Math.min(end,Date.now()+budget(op)),prompt:op==='prepare'||op==='send'?prompt:undefined
     }).replace(/</g,'\\u003c')+')';
     const step=async op=>{
       if(!alive())fail(STOP);
       let timer,abort;
       try{
         const interrupted=new Promise(resolve=>{
-          timer=setTimeout(()=>resolve(null),1600);
+          timer=setTimeout(()=>resolve(null),budget(op)+400);
           abort=()=>resolve(null);signal?.addEventListener('abort',abort,{once:true});
         });
         const call=wc.executeJavaScriptInIsolatedWorld(WORLD,[{code:codeFor(op)}],false);
@@ -257,6 +261,7 @@ async function exchange({wc,url,prompt,token,signal,valid,snapshot=false,readabl
     try{
       const ready=await step('prepare');
       if(ready?.draft)fail(DRAFT);
+      if(ready==null)fail(TIMEOUT);
       if(ready!==true)fail(EDITOR);
       // Alice and ChatGPT replace a voice control with a send button on
       // input. Retry readiness only, never a click or an uncertain result.

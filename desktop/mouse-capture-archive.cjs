@@ -105,9 +105,9 @@ class CaptureArchive{
   });
  }
  publicRow(x){return{id:x.id,at:x.at,type:x.type,title:x.title,filename:x.file,snippet:x.snippet,size:x.size,state:'completed',source:x.source};}
- matching(query=''){const q=String(query).slice(0,2000).toLocaleLowerCase();return this.items.filter(x=>!q||(x.title+' '+x.snippet).toLocaleLowerCase().includes(q));}
- list(query='',offset=0){const rows=this.matching(query);offset=Math.max(0,Math.min(rows.length,Number(offset)||0));return{total:rows.length,removableTotal:rows.length,items:rows.slice(offset,offset+100).map(x=>this.publicRow(x)),offset};}
- selected({query='',all=false,ids=[],exclude=[]}={}){if(typeof all!=='boolean'||![ids,exclude].every(a=>Array.isArray(a)&&a.length<=MAX_ITEMS&&a.every(x=>typeof x==='string'&&ID.test(x))))throw Error('Invalid archive selection');const s=new Set(ids),e=new Set(exclude);return this.matching(query).filter(x=>all?!e.has(x.id):s.has(x.id)).map(x=>x.id);}
+ matching(query='',types=['text','image']){if(!Array.isArray(types)||types.some(t=>t!=='text'&&t!=='image'))throw Error('Invalid capture types');const q=String(query).slice(0,2000).toLocaleLowerCase();return this.items.filter(x=>types.includes(x.type)&&(!q||(x.title+' '+x.snippet).toLocaleLowerCase().includes(q)));}
+ list(query='',offset=0,types){const rows=this.matching(query,types);offset=Math.max(0,Math.min(rows.length,Number(offset)||0));return{total:rows.length,removableTotal:rows.length,items:rows.slice(offset,offset+100).map(x=>this.publicRow(x)),offset};}
+ selected({query='',types,all=false,ids=[],exclude=[]}={}){if(typeof all!=='boolean'||![ids,exclude].every(a=>Array.isArray(a)&&a.length<=MAX_ITEMS&&a.every(x=>typeof x==='string'&&ID.test(x))))throw Error('Invalid archive selection');const s=new Set(ids),e=new Set(exclude);return this.matching(query,types).filter(x=>all?!e.has(x.id):s.has(x.id)).map(x=>x.id);}
  async preview(id,{original=false}={}){
   if(this.paused()||this.closed)throw Error('Архив недоступен в инкогнито или при блокировке устройства');
   const epoch=this.epoch,row=this.items.find(x=>x.id===id);if(!row)throw Error('Копия не найдена');
