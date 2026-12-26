@@ -1271,7 +1271,7 @@ function createControls({resolve,approve,extras,roomCapture}) {
     const button=item.role==='canvasMenu'?'right':'left';
     let down=false,last=path[0];
     try{
-      wc.focus?.();
+      // Dispatch to the bound WebContents without moving the owner focus.
       if(JSON.stringify(await check())!==stamp)reject(UNAVAILABLE);
       await wc.sendInputEvent({type:'mouseMove',...last});
       if(JSON.stringify(await check())!==stamp)reject(UNAVAILABLE);
@@ -1312,7 +1312,7 @@ function createControls({resolve,approve,extras,roomCapture}) {
     let down=false,button='left';
     try{
       const initial=await point(),stamp=JSON.stringify(initial);
-      wc.focus?.();
+      // Dispatch to the bound WebContents without moving the owner focus.
       if(JSON.stringify(await point())!==stamp)reject(UNAVAILABLE);
       if(['elementKey','selectOption'].includes(item.role)){
         const focused=await run('native-focus'),selecting=item.role==='selectOption';
@@ -1532,7 +1532,7 @@ function createControls({resolve,approve,extras,roomCapture}) {
     const keyCode=keyboard?key.replace(/^Arrow/,''):'';
     const keyArgs={keyCode,modifiers:mods};
     try{
-      check();if(!media)wc.focus?.();await guard(start);
+      check();await guard(start);
       attempted=true;
       let observed=null,verified=false;
       if(media){

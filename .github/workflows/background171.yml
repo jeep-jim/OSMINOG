@@ -1,0 +1,31 @@
+name: Mouse 171 native focus and real frames
+on:
+  push:
+    branches: [mouse/171-windows-background]
+permissions:
+  contents: read
+jobs:
+  inputs:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci --no-audit --no-fund
+      - if: runner.os == 'Linux'
+        run: xvfb-run -a node node_modules/electron/cli.js real-frame166.cjs
+      - if: runner.os != 'Linux'
+        run: node node_modules/electron/cli.js real-frame166.cjs
+      - if: always() && runner.os == 'Linux'
+        run: xvfb-run -a node node_modules/electron/cli.js background171.cjs
+      - if: always() && runner.os != 'Linux'
+        run: node node_modules/electron/cli.js background171.cjs
