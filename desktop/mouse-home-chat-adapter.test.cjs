@@ -100,6 +100,7 @@ async function fixture(host,kind='custom',mode='normal'){
       append('user',mode==='wrong-echo'?'Earlier':text);
       if(mode==='second-user'){append('user',json);return;}
       if(mode==='missing')return;
+      if(mode==='long-reply'){append('assistant','Ответ. '.repeat(3000)+'Конец');return;}
       if(mode==='runner'){
         const mouse=text.match(/Маус ([a-f0-9]{32}) /)?.[1];
         append('assistant',window.count===1?'Маус '+mouse+' показать 2 5':
@@ -391,4 +392,9 @@ test('MCP composer keeps existing drafts and isolates ChatGPT callers and URLs',
   return {old,saved,typed,cross,moved,count:window.count};
  });
  assert.deepEqual(results,{old:'composer-existing',saved:'My unsent draft',typed:'composer-typed',cross:'composer-owner',moved:'absent',count:0});
+});
+
+test('ChatGPT: complete long readable reply including last line',browserTest,async t=>{
+ const host=await openBrowser(t),{request}=await fixture(host,'gpt','long-reply');
+ assert.equal(await exchange({...request,readable:true,signal:AbortSignal.timeout(15000)}),'Ответ. '.repeat(3000)+'Конец');
 });

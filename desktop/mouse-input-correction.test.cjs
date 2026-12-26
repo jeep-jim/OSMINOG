@@ -676,3 +676,14 @@ test('171: complete long line including indentation, undo and international sugg
  }
  for(const s of ['hello world','שלום עולם','hello@example.org','const x=1','Привет world'])assert.deepEqual(tools.alternatives(s),[]);
 });
+
+test('171: typing in middle corrects a complete line and restores the caret',()=>{
+ const f=fixture({anchored:true}),field=f.control('ghbdtn vbh');
+ field.focus();field.setSelectionRange(3,3);
+ f.fire(field,'keydown',{key:'b'});f.fire(field,'beforeinput',{inputType:'insertText',data:'b'});
+ f.fire(field,'input',{inputType:'insertText',data:'b'});f.frame();
+ const o=f.notices.at(-1);assert.equal(o.original,'ghbdtn vbh');
+ assert.ok(f.controller.accept(f.controller.prepareChoice(o.token)).ok);
+ assert.equal(field.value,'привет мир');assert.equal(field.selectionStart,3);
+ assert.equal(tools.alternatives('ηελλο ςορλδ')[0].replacement,'hello world');
+});

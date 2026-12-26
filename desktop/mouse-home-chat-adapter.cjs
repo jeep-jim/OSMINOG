@@ -127,9 +127,9 @@ function turn({op,url,token,prompt,until,google,readable,snapshot}){
     if(alice&&(answer.matches('[data-response-error-type]')||answer.querySelector('[data-response-error-type]')))return false;
     state.answer=true;
     if(!input||!enabled(input)||streaming||answer.closest('[aria-busy=true]')||answer.querySelector('[aria-busy=true]'))return {echo:true};
-    const raw=body(answer,4500);
+    const raw=body(answer,readable?24000:4500);
     if(!raw)return {echo:true};
-    if(readable)return raw.length<=4000?{echo:true,reply:raw}:false;
+    if(readable)return raw.length<=24000?{echo:true,reply:raw}:false;
     // DeepSeek may show a language line above a single fenced object.
     // Only accept the entire body, never a JSON fragment from surrounding prose.
     const json=raw.replace(/^json\s*\n\s*(?=\{)/i,deep?'':'$&').replace(/^\x60{3}(?:json)?\s*([\s\S]*?)\s*\x60{3}$/i,'$1');
@@ -296,7 +296,7 @@ async function exchange({wc,url,prompt,token,signal,valid,snapshot=false,readabl
         if(!item[field]||item[field]!==last){last=item[field]||'';stable=0;continue;}
         if(++stable<(readable?6:4))continue;
         const final=await step('poll');
-        if(!final?.echo||final[field]!==last||typeof last!=='string'||last.length>4000||sensitive(last.replaceAll(token,'')))fail(REPLY);
+        if(!final?.echo||final[field]!==last||typeof last!=='string'||last.length>(readable?24000:4000)||sensitive(last.replaceAll(token,'')))fail(REPLY);
         if(readable)return last;
         const data=JSON.parse(last);
         if(data?.mouse!==token||typeof data.action!=='string'||!data.action)fail(REPLY);
