@@ -1,7 +1,7 @@
 name: Mouse Guide integration (no release)
 on:
   push:
-    branches: [mouse/171-mac-d]
+    branches: [mouse/171-mac-e]
     paths:
       - 'desktop/mouse-home-controls.cjs'
       - 'desktop/mouse-home-guide.test.cjs'
@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15]
+        os: [macos-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     defaults:

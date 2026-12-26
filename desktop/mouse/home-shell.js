@@ -60,7 +60,7 @@
  add('capture:tool','Скриншотер · инструмент move/select/arrow/line/text/ellipse/rect/pencil/marker','apply_setting','type');
  add('capture:region','Скриншотер · область исходного снимка [x,y,ширина,высота] в %','apply_setting','type');
  add('capture:draw','Скриншотер · JSON {tool,points:[[x,y],...],color:#RRGGBB,width:1..16,font:12..96,text} в %','apply_setting','type');
- for(const [id,label]of Object.entries({all:'Весь исходный снимок',undo:'Отменить правку снимка',redo:'Повторить правку снимка'}))add('capture:'+id,'Скриншотер · '+label,'apply_setting');
+ for(const [id,label]of Object.entries({all:'Весь исходный снимок',clear:'Очистить разметку без смены области',undo:'Отменить правку снимка',redo:'Повторить правку снимка'}))add('capture:'+id,'Скриншотер · '+label,'apply_setting');
  add('capture:copy','Скриншотер · Скопировать PNG','native_clipboard');
  add('capture:save','Скриншотер · Сохранить PNG…','native_file');
  const byId=new Map(rows.map(row=>[row.id,row]));
