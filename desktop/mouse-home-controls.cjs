@@ -1748,7 +1748,7 @@ function createControls({resolve,approve,extras,roomCapture}) {
        if(!extras?.internal?.().length)reject(UNAVAILABLE);
        rows=[];
       }
-      const lines=[],optional=[];
+      const lines=[],optional=[],priority=[];
       const capture=visibleRoom(row);
       if(capture){
         const visual='c'+(++sequence);
@@ -1810,7 +1810,7 @@ function createControls({resolve,approve,extras,roomCapture}) {
           lines.push(route+' · type · '+label);
         }
       }
-      const priority=[];
+
       const available=shellOnly?extras.internal():extras?.list(row,wc)||[];
       if(rows.some(r=>r.kind==='type')&&extras?.messenger){
         const offered=await extras.messenger(row,wc,clip?.png?clip:null);
