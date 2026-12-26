@@ -630,6 +630,15 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
    const next=new Map(priorPending);
    if(input.value!==initial||size.value!==originalSize||fonts.value!==originalKey){
     
+    if(group.parts.length>1&&input.value.includes('\n')){
+     try{
+      if(group.parts.some(r=>priorPending.has(r.sourceId)||edits.some(e=>e.sourceId===r.sourceId))||size.value!==originalSize||fonts.value!==originalKey)
+       throw Error('Сохраните предыдущие правки и снова откройте PDF перед переносом смешанной строки.');
+      for(const e of MousePDFText.splitStyled(group.parts,group.offsets,initial,input.value))next.set(e.sourceId,e);
+     }catch(err){
+      status(err.message);input.value=input.dataset.accepted??initial;resize();return;
+     }
+    }else{
     // Preserve separately drawn fonts and coordinates when inserting spaces.
     const count=input.value.length-initial.length;
     let at=0;
@@ -660,6 +669,8 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
      next.set(r.sourceId,{type:'replace',page,sourceId:r.sourceId,before:r.before,text:txt,size:(old?.size||r.state.size)*ratio,fontKey:key,dx:old?.dx||0,dy:old?.dy||0});
     }
    }
+    }
+   input.dataset.accepted=input.value;
    try{new MousePDFEdits({edits:[...edits,...next.values()],rotations});pendingText.clear();for(const pair of next)pendingText.set(...pair);changed(true)}catch(err){status(err.message)}
   }
   for(const d of [-1,1]){const b=document.createElement('button');b.textContent=d<0?'−':'+';b.onmousedown=e=>e.preventDefault();b.onclick=()=>{size.value=Math.max(.1,Math.min(512,+size.value+d));update()};if(d===1)menu.append(size);menu.append(b)}
@@ -678,9 +689,6 @@ globalThis.createMousePDFEditor=async({host,document:doc,onChange,status,readOnl
   input.oninput=size.oninput=fonts.onchange=update;
   box.onkeydown=e=>{if(e.target===input)e.stopPropagation();if(e.isComposing)return;
    if(e.target===input&&e.key==='Enter'&&e.shiftKey&&!e.ctrlKey&&!e.metaKey){
-    if(group.parts.length>1&&group.parts.some(r=>r.state.font!==run.state.font||r.state.size!==run.state.size)){
-     e.preventDefault();status('В строке несколько стилей. Перенос без потери оформления пока недоступен.');
-    }
     return;
    }
    if(e.target===input&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)){
