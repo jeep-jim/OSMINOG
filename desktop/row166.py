@@ -34,7 +34,7 @@ with sync_playwright() as pw:
 
  q=p.locator('[data-source-id]')
  q.nth(1).click()
- field=p.locator('.inlineBox>input')
+ field=p.locator('.inlineBox>textarea')
  assert field.input_value()=='First Second Third',field.input_value()
  p.keyboard.press('Home')
  for i in range(4):p.keyboard.press('Space')
