@@ -15,7 +15,7 @@ test('existing bold italic font survives blank lines and roundtrip',async()=>{
 
 test('independent PDF.js reader verifies original font identity, origin and leading',async()=>{
  const {getDocument}=await import('pdfjs-dist/legacy/build/pdf.mjs');
- const d=await P.PDFDocument.create(),p=d.addPage(),font=await d.embedFont(P.StandardFonts.TimesBoldItalic);
+ const d=await P.PDFDocument.create(),p=d.addPage(),font=await d.embedFont('Times-BoldItalic');
  p.drawText('ABCD',{x:60,y:510,font,size:15,lineHeight:24});
  const doc=await P.PDFDocument.load(await d.save()),r=(await pdf.inspect(P,doc,1)).runs[0];
  const edit={type:'replace',page:1,before:r.before,sourceId:r.sourceId,text:'AB\nCD'};
@@ -29,4 +29,25 @@ test('independent PDF.js reader verifies original font identity, origin and lead
   assert.equal(lines[0].fontName,lines[1].fontName);
   assert.equal(lines[1].transform[0],15);
  }finally{await task.destroy()}
+});
+
+test('Chromium: inline PDF key handler supports Shift+Enter and native undo',async t=>{
+ const {chromium}=require(process.env.PLAYWRIGHT_MODULE),host=await chromium.launch({headless:true});
+ t.after(()=>host.close());
+ const page=await host.newPage();
+ const js=require('node:fs').readFileSync('./mouse/document-pdf.js','utf8');
+ const a=js.indexOf('box.onkeydown=',js.indexOf('function inline(run')),b=js.indexOf('const finish=',a);
+ assert.ok(a>0&&b>a);
+ await page.setContent('<section><textarea>ABCD</textarea></section>');
+ await page.addScriptTag({content:"const box=document.querySelector('section'),input=box.firstChild,group={parts:[{}]};"+js.slice(a,b)});
+ const field=page.locator('textarea');
+ await field.focus();await field.evaluate(f=>f.setSelectionRange(2,2));
+ await field.press('Shift+Enter');
+ assert.deepEqual(await field.evaluate(f=>[f.value,f.selectionStart,f===document.activeElement]),['AB\nCD',3,true]);
+ await field.press('Shift+Enter');await page.keyboard.type('Q');
+ assert.equal(await field.inputValue(),'AB\n\nQCD');
+ await field.press('ControlOrMeta+z');
+ assert.notEqual(await field.inputValue(),'AB\n\nQCD');
+ await field.press(process.platform==='darwin'?'Meta+Shift+z':'Control+y');
+ assert.equal(await field.inputValue(),'AB\n\nQCD');
 });

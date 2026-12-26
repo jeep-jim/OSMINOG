@@ -137,7 +137,7 @@ function correctionPanel(win,choose,source){
   const rects=await wc.executeJavaScript(`(()=>{
    const [text,en,to]=${payload};
    document.body.dataset.ticket=String(${ticket});
-   document.querySelector('strong').textContent=en?'Wrong keyboard layout?':to==='ru'?'Заменить на русский текст?':'Заменить на английский текст?';
+   document.querySelector('strong').textContent=en?'Wrong keyboard layout?':!['en','ru'].includes(to)?'Применить раскладку '+to.toUpperCase()+'?':to==='ru'?'Заменить на русский текст?':'Заменить на английский текст?';
    document.querySelector('p').textContent=text;
    const yes=document.querySelector('#yes'),no=document.querySelector('#no');
    yes.textContent=en?'Apply':'Применить';no.textContent=en?'Cancel':'Отменить';
