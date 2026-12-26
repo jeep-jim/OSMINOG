@@ -50,7 +50,6 @@ Mac/Android59, TV1.0.1. [Проверки](docs/desktop/evidence/mouse659-final-
 Flash: encrypted signaling/STUN/direct RTC без TURN/file relay; 100000000000B/передача, не облачная квота. NAT/firewall не универсальны; скорость по замерам. Mouse ID необязателен; пароль аккаунта не сохранять; vault локальный. Sync≤2MiB: layout/комнаты/обычные URL/закладки/вид, без файлов/captures/history/downloads/cookies/паролей/auth callbacks. Раздельные профили; logout — чистый гость; формы сохранять. Capture opt-in/default off, private/lock guards.
 
 Mac ad-hoc без Developer ID/notarization/Touch ID entitlement. Защита ОС/sandbox обязательна. VIDAA-сайт/Store/CSP не возвращать. TV APK Android/Google TV; DLNA поддерживаемые прямые media URL. Hisense физ. не проверен. История/FAILURE в Git/задачах.
-
-[Выпуск 167](docs/desktop/167.md)
-
-26.12 site167–170: CI SHA PASS; curl6; журнал сайта.
+[167](docs/desktop/167.md)
+26.12 site167–170 CI SHA PASS; curl6; журнал.
+#250 Guide WIP; CI51893302812.
