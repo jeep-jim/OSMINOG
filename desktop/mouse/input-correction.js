@@ -36,7 +36,7 @@ function createMouseInputCorrectionTools(){
   ['en','qwertyuiopasdfghjklzxcvbnm','hello world good morning thank you welcome home'],
   ['de','qwertzuiopasdfghjklyxcvbnm','hallo welt guten morgen danke herzlich willkommen zeit'],
   ['fr','azertyuiopqsdfghjklwxcvbn,','bonjour monde merci bienvenue maison salut'],
-  ['el',';ςερτυθιοπασδφγηκλζχψωβνμ','γειά σου καλημέρα κόσμε ευχαριστώ'],
+  ['el',';ςερτυθιοπασδφγηξκλζχψωβνμ','γειά σου καλημέρα κόσμε ευχαριστώ'],
   ['he',"/'קראטוןםפשדגכעיחלךזסבהנמצ",'שלום עולם בוקר טוב תודה']
  ].map(([id,keys,lex])=>({id,keys,lex:new Set(lex.split(' '))}));
  function physical(text,a,b){
@@ -283,8 +283,11 @@ function createMouseInputCorrectionTools(){
   }
   function propose(target,previous=null){
    if(disposed||!active||composing||compositionBlocked||currentElement()!==target)return;
-   const snapshot=read(target);if(snapshot&&!snapshot.text.trim())dismissed.delete(target);if(!anchored&&dismissed.has(target)||!snapshot||snapshot.start!==snapshot.end||/[a-zа-яё]/i.test(snapshot.text[snapshot.end]||(snapshot.end===snapshot.text.length?snapshot.after:'')||''))return;
-   const caret=snapshot.start,lineStart=Math.max(snapshot.text.lastIndexOf('\n',caret-1),snapshot.text.lastIndexOf('\r',caret-1),anchored?-1:snapshot.text.lastIndexOf('\t',caret-1))+1;
+   const snapshot=read(target);if(snapshot&&!snapshot.text.trim())dismissed.delete(target);if(!anchored&&dismissed.has(target)||!snapshot||snapshot.start!==snapshot.end)return;
+   const nl=snapshot.text.slice(snapshot.start).search(/[\r\n]/);
+   const caret=nl<0?snapshot.text.length:snapshot.start+nl;
+   if(caret===snapshot.text.length&&/[a-zа-яё]/i.test(snapshot.after||''))return;
+   const lineStart=Math.max(snapshot.text.lastIndexOf('\n',caret-1),snapshot.text.lastIndexOf('\r',caret-1),anchored?-1:snapshot.text.lastIndexOf('\t',caret-1))+1;
    let start=lineStart;if(caret-start>MAX_PHRASE)return;
    
    while(start<caret&&/\s/.test(snapshot.text[start]))start++;
@@ -322,6 +325,7 @@ function createMouseInputCorrectionTools(){
    }
    if(!proposal)return;
    if(anchored&&dismissed.get(target)===proposal.original.trim().replace(/\s+/g,' '))return;
+   if(snapshot.start<start)return;
    offer(target,snapshot,start,caret,proposal);
   }
   function offer(target,snapshot,start,caret,proposal){
@@ -401,7 +405,8 @@ function createMouseInputCorrectionTools(){
     }
     if(!edited){restore(item);return{ok:false,reason:'editor-changed'};}
     if(target.isConnected===false||currentElement()!==target||win.document!==doc||!eligible(target))return{ok:false,reason:'editor-changed'};
-    if(tail||!inputSeen)select(target,edited,start+insert.length+tail,start+insert.length+tail);
+    if(snapshot.start<item.end&&insert.length===end-start)select(target,edited,snapshot.start,snapshot.start);
+    else if(tail||!inputSeen)select(target,edited,start+insert.length+tail,start+insert.length+tail);
     if(!inputSeen)target.dispatchEvent(eventInput('input',insert,false));
     return{ok:true,from:proposal.from,to:proposal.to,undoPreserved};
    }catch{try{restore(item);}catch{}return{ok:false,reason:'unsupported-editor'};}

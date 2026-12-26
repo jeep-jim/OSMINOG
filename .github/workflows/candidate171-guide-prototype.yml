@@ -1,7 +1,7 @@
 name: Mouse Guide integration (no release)
 on:
   push:
-    branches: [mouse/171-windows-e]
+    branches: [mouse/171-windows-f]
     paths:
       - 'desktop/mouse-home-controls.cjs'
       - 'desktop/mouse-home-guide.test.cjs'
