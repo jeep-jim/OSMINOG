@@ -370,3 +370,25 @@ test('12 concurrent isolated chat editors do not cross-post or retry',browserTes
   assert.equal(await page.locator('main article').nth(2).textContent(),text);
  }));
 });
+
+test('MCP composer keeps existing drafts and isolates ChatGPT callers and URLs',browserTest,async t=>{
+ const host=await openBrowser(t),{page}=await fixture(host,'gpt','normal');
+ const source=require('./mouse-home-composer.cjs').composerAdapter.toString();
+ await page.addScriptTag({content:'window.createAdapter='+source});
+ const results=await page.evaluate(async()=>{
+  const input=document.querySelector('#prompt-textarea'),run=async(operation,draftOwner,value)=>{
+   const bridge=createAdapter({visible:n=>n.checkVisibility(),blocked:'[inert]',protectedField:/password/i,telegram:false});
+   const entry=bridge.entries().find(x=>x.target.operation===operation);
+   return entry?bridge.run(entry.target,{draftOwner,value,until:Date.now()+2500,receiptId:'fixture'}):'absent';
+  };
+  input.textContent='My unsent draft';
+  const old=await run('input','a','one'),saved=input.textContent;
+  input.textContent='';
+  const typed=await run('input','a','New brief');
+  const cross=await run('send','b');
+  history.pushState({},'', '/c/elsewhere');
+  const moved=await run('send','a');
+  return {old,saved,typed,cross,moved,count:window.count};
+ });
+ assert.deepEqual(results,{old:'composer-existing',saved:'My unsent draft',typed:'composer-typed',cross:'composer-owner',moved:'absent',count:0});
+});
