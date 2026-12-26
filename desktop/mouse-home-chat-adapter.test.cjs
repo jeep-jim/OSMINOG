@@ -74,7 +74,7 @@ async function fixture(host,kind='custom',mode='normal'){
   const address=deep?'https://chat.deepseek.com/a/chat/s/sample':gpt?'https://chatgpt.com/c/sample':url;
   const input=gpt?'<div id="prompt-textarea" contenteditable="true"><p><br></p></div>':'<textarea id="'+(deep?'chat-input':'ask')+'"></textarea>';
   const send=deep?'':'<button data-testid="send-button" aria-label="Отправить">→</button>';
-  await page.route('**/*',route=>route.fulfill({contentType:'text/html',body:
+  await page.route('**/*',route=>route.fulfill({contentType:'text/html; charset=utf-8',body:
     '<style>textarea,#prompt-textarea {height:72px;width:420px}</style><main></main><section>'+input+send+'</section>'}));
   await page.goto(address);
   await page.evaluate(({deep,gpt,mode,json})=>{
