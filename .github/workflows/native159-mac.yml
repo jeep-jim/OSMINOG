@@ -1,0 +1,22 @@
+name: Native clipboard
+on:
+  push:
+    branches: [mouse/prepublish171-pull-b-mac]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ${{ endsWith(github.ref, '-mac') && 'macos-26' || 'windows-2025' }}
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci --no-audit --no-fund
+      - run: node node_modules/electron/cli.js native114.cjs
+      - run: node node_modules/electron/cli.js chat115.cjs
+      - run: node --test mouse-home-access-ui.test.cjs mouse-home-chat-adapter.test.cjs
