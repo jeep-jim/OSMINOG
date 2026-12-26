@@ -16,7 +16,7 @@ with sync_playwright() as pw:
  p.evaluate('()=>{Map.prototype.getOrInsertComputed??=function(k,f){if(!this.has(k))this.set(k,f(k));return this.get(k)}}')
  for f in ['document-vendor/pdf-lib.min.js','document-pdf-model.js','document-pdf-text.js','document-pdf.js']:p.add_script_tag(url=url+f)
  p.evaluate("""async()=>{let d=await PDFLib.PDFDocument.create(),page=d.addPage([420,480]);page.drawText('Before',{size:18,x:35,y:385});d.addPage();let g=d.addPage([420,480]);for(const [i,c] of [...'HELLO'].entries())g.drawText(c,{size:14,x:30+11*i,y:360});g.drawLine({start:{x:30,y:320},end:{x:220,y:320},thickness:1});window.ed=await createMousePDFEditor({host:document.querySelector('.document-editor-host'),document:{bytes:await d.save()},status:console.log,onChange:()=>{}})}""")
- p.locator('nav [data-pdf-tool=edit]').click();p.wait_for_timeout(300);p.locator('[data-source-id]').first.click();p.locator('.inlineBox input').first.fill('After');p.locator('.inlineBox button').last.click();p.keyboard.press('Enter');p.wait_for_timeout(450)
+ p.locator('nav [data-pdf-tool=edit]').click();p.wait_for_timeout(300);p.locator('[data-source-id]').first.click();p.locator('.inlineBox > textarea').first.fill('After');p.locator('.inlineBox button').last.click();p.keyboard.press('Enter');p.wait_for_timeout(450)
  assert p.evaluate("""async()=>{let d=await PDFLib.PDFDocument.load((await ed.exportChanges()).bytes);return (await MousePDFText.inspect(PDFLib,d,1)).runs.map(r=>[r.before,r.state.size])}""")==[['After',19]]
  for redo,expected in [(False,'Before'),(True,'After')]:
   p.evaluate("redo=>ed.navigateHistory(redo)",redo)
@@ -51,9 +51,13 @@ with sync_playwright() as pw:
  p.locator('nav [data-pdf-tool=edit]').click()
  p.wait_for_timeout(400)
  p.locator('[data-source-id]').nth(2).click()
- field=p.locator('.inlineBox > input')
+ field=p.locator('.inlineBox > textarea')
  print('field',field.input_value())
  assert field.input_value()=='HELLO'
+ field.focus()
+ field.evaluate('(el)=>el.setSelectionRange(2,2)')
+ field.press('Shift+Enter')
+ assert field.input_value()=='HE\nLLO' and field.evaluate('(el)=>el.selectionStart===3 && document.activeElement===el')
  field.fill('HELLO!')
  field.press('Enter')
  p.wait_for_timeout(400)
@@ -102,7 +106,7 @@ with sync_playwright() as pw:
  }""")
  p.locator('nav [data-pdf-tool=edit]').click()
  p.locator('[data-source-id]').nth(1).click()
- field=p.locator('.inlineBox > input').first
+ field=p.locator('.inlineBox > textarea').first
  assert field.input_value()=='ИВАНОВ СЕРГЕЙ ПЕТРОВИЧ',field.input_value()
  field.fill('ИВАНОВ ОЛЕГ ПЕТРОВИЧ')
  assert p.evaluate("""async()=>{const d=await PDFLib.PDFDocument.load((await ed.exportChanges()).bytes);return (await MousePDFText.inspect(PDFLib,d,1)).runs.map(r=>r.before).join('')}""")=='ИВАНОВ ОЛЕГ ПЕТРОВИЧ'
