@@ -1,12 +1,12 @@
 name: Native clipboard
 on:
   push:
-    branches: [mouse/access-162-linux]
+    branches: [mouse/check171-native-c-linux]
 permissions:
   contents: read
 jobs:
   native:
-    runs-on: ${{ endsWith(github.ref, '-mac') && 'macos-26' || 'windows-2025' }}
+    runs-on: ubuntu-22.04
     timeout-minutes: 12
     defaults:
       run:
@@ -16,8 +16,9 @@ jobs:
         with: {persist-credentials: false}
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
+      - run: sudo apt-get update -qq && sudo apt-get install -y openbox
       - run: npm ci --no-audit --no-fund
-      - run: node node_modules/electron/cli.js native114.cjs
-      - run: node node_modules/electron/cli.js chat115.cjs
+      - run: xvfb-run -a sh -c 'openbox >/tmp/wm.log 2>&1 & sleep 1; node node_modules/electron/cli.js native114.cjs'
+      - run: xvfb-run -a sh -c 'openbox >/tmp/wm.log 2>&1 & sleep 1; node node_modules/electron/cli.js chat115.cjs'
       - run: node --test chat-login.test.cjs
-      - run: node node_modules/electron/cli.js chat-login-native.cjs
+      - run: xvfb-run -a sh -c 'openbox >/tmp/wm.log 2>&1 & sleep 1; node node_modules/electron/cli.js chat-login-native.cjs'

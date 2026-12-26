@@ -22,14 +22,14 @@ app.whenReady().then(async()=>{
  await win.loadFile('layout114.html');
  await shell.executeJavaScript("window.ui=createMouseInputLanguageUI({N:api,model:{locale:'ru',desktopId:'a'},layout(){},status:console.log});true");
  win.contentView.addChildView(view);view.setBounds({x:20,y:50,width:740,height:520});
- await wc.loadURL('http://127.0.0.1:'+server.address().port);win.show();win.focus();wc.focus();
+ await wc.loadURL('http://127.0.0.1:'+server.address().port);win.show();await wait(400);win.focus();await until(()=>win.isFocused());wc.focus();await until(()=>wc.isFocused());
  await wc.executeJavaScript("document.querySelector('div').focus()");await wait(300);
  const line='djn ;t [etnf nj rfrfz yfxfkfcm.';
  await wc.executeJavaScript(`document.addEventListener('input',e=>{if(e.isTrusted)e.target.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertText'}))});true`);
- for(const ch of line){await wc.insertText(ch);await wait(35)}
+ for(const ch of line){await wc.insertText(ch);await wait(65)}
  await wait(400);
  const top=()=>win.contentView.children.at(-1);
- await until(()=>top()!==view&&top().getVisible());
+ console.log('editor status',win.isFocused(),wc.isFocused(),await wc.executeJavaScript("[document.hasFocus(),document.activeElement.tagName,document.body.innerText]"));await until(()=>top()!==view&&top().getVisible());
  const panel=top(),run=s=>panel.webContents.executeJavaScript(s);
  assert.equal(await run("document.querySelector('p').textContent"),C.convert(line,'en','ru'));
  for(const ch of ' '){
