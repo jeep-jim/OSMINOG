@@ -105,3 +105,68 @@ test('Vision First: selected guest pixels, focus, change, isolation, expiry and 
  bank.active='one';wc.capturePage=capture;assert.equal((await get()).failed,false);
  live=false;assert.equal((await get()).failed,true);g.stop();
 });
+
+test('Vision First uses actual rendered Chromium pixels and applies a one-use coordinate click to the correct icon',
+ {skip:!process.env.PLAYWRIGHT_EXECUTABLE},async t=>{
+ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright'),{PNG}=require(process.env.PNGJS_MODULE||'pngjs');
+ const host=await chromium.launch({executablePath:process.env.PLAYWRIGHT_EXECUTABLE,headless:true});
+ t.after(()=>host.close());
+ const page=await host.newPage({viewport:{width:120,height:100},deviceScaleFactor:2});
+ await page.route('**/*',r=>r.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><body></body>'}));
+ await page.goto('https://example.org/a');
+ await page.setContent(`<!doctype html><style>body{margin:0;background:#fff}#like{position:absolute;left:38px;top:28px;width:44px;height:44px;display:grid;place-items:center;cursor:pointer}</style><div id="like" role="button" tabindex="0"><svg width="24" height="24" role="img" aria-label="Like"><rect width="24" height="24" fill="#ff0000"/></svg></div><script>window.taps=0;like.onclick=e=>{if(e.isTrusted){taps++;const icon=like.querySelector('svg');icon.setAttribute('aria-label','Unlike');icon.querySelector('rect').setAttribute('fill','#00aa00')}};</script>`);
+ const cdp=await page.context().newCDPSession(page);
+ const {frameTree}=await cdp.send('Page.getFrameTree');
+ const {executionContextId}=await cdp.send('Page.createIsolatedWorld',{frameId:frameTree.frame.id,worldName:'visual-controls-fixture'});
+ const f=fixture(t),{browser,bank}=f;
+ bank.items[0].layout.active='p1';
+ const wc=f.a.view.webContents;
+ let pending=Promise.resolve();
+ wc.getZoomFactor=()=>1;
+ wc.focus=()=>{};
+ wc.executeJavaScriptInIsolatedWorld=async (_,[{code}])=>{
+  await pending;
+  const r=await cdp.send('Runtime.evaluate',{expression:code,contextId:executionContextId,returnByValue:true});
+  assert.equal(r.exceptionDetails,undefined);return r.result.value;
+ };
+ wc.sendInputEvent=e=>{
+  const type={mouseMove:'mouseMoved',mouseDown:'mousePressed',mouseUp:'mouseReleased'}[e.type];
+  assert.ok(type,e.type);
+  pending=pending.then(()=>cdp.send('Input.dispatchMouseEvent',{type,x:e.x,y:e.y,button:e.button||'none',clickCount:e.clickCount||0,buttons:e.type==='mouseDown'?1:0}));
+ };
+ const swap=data=>{const b=Buffer.from(data);for(let i=0;i<b.length;i+=4){const r=b[i];b[i]=b[i+2];b[i+2]=r}return b};
+ wc.capturePage=async rect=>{
+  await pending;
+  const im=PNG.sync.read(await page.screenshot({clip:rect,animations:'disabled'}));
+  return {isEmpty:()=>false,getSize:()=>({width:im.width,height:im.height}),getScaleFactors:()=>[2],toBitmap:()=>swap(im.data)};
+ };
+ const mod=require('node:module'),original=mod._load;
+ mod._load=function(id,...args){
+  if(id==='electron')return {nativeImage:{createFromBitmap(data,{width,height}){
+   return {toPNG:()=>PNG.sync.write({width,height,data:swap(data)})};
+  }}};
+  if(id==='./mouse-native-menu.node')return {readText134:async()=>'[]'};
+  if(id==='./ocr141.cjs')return {read:async()=>[]};
+  return original.call(this,id,...args);
+ };
+ t.after(()=>{mod._load=original});
+ const {grant}=require('./mouse-home-mcp.cjs');
+ const g=grant({browser,options:{aiId:'assistant',scope:'selected',ids:['a'],control:true},live:true,direct:true,
+  valid:()=>true,emit:()=>{},approve:async d=>['copy','click'].includes(d.action),extras:{record(){},deadline:()=>Infinity,signal:f.control.signal}});
+ t.after(()=>g.stop());
+ const first=await g.invoke('visual_context',{window:'w1'});
+ assert.equal(first.failed,false,first.text);
+ const info=JSON.parse(first.text.split('\n')[1]),win=info.windows[0];
+ assert.match(win.input,/^v[a-f0-9]{18}$/);
+ const pixel=shot=>{const im=PNG.sync.read(Buffer.from(shot.preview.data,'base64'));return [...im.data.subarray((50*im.width+40)*4,(50*im.width+40)*4+4)]};
+ assert.deepEqual(pixel(first),[255,0,0,255]);
+ const input={window:win.window,action:'type',target:win.input,value:JSON.stringify({kind:'click',x:40,y:50})};
+ const hit=await g.invoke('act_on_window',input);assert.equal(hit.failed,false,hit.text);
+ assert.equal(JSON.parse(hit.text).screenChanged,true);
+ assert.equal(await page.evaluate(()=>window.taps),1);
+ const second=await g.invoke('visual_context',{window:'w1'});
+ assert.equal(second.failed,false,second.text);
+ assert.deepEqual(pixel(second),[0,170,0,255]);
+ assert.equal((await g.invoke('act_on_window',input)).failed,true);
+ assert.equal(await page.evaluate(()=>window.taps),1);
+});

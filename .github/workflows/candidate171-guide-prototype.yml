@@ -1,0 +1,40 @@
+name: Mouse Guide integration (no release)
+on:
+  push:
+    branches: [mouse/171-windows-c]
+    paths:
+      - 'desktop/mouse-home-controls.cjs'
+      - 'desktop/mouse-home-guide.test.cjs'
+      - '.github/workflows/candidate171-guide-prototype.yml'
+permissions:
+  contents: read
+jobs:
+  guide:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: node --check mouse-home-controls.cjs
+      - name: Run Guide, visual controls and existing Chromium regression tests
+        run: |
+          deps="$RUNNER_TEMP/mouse-guide-tests"
+          npm install --prefix "$deps" --no-audit --no-fund --no-save playwright@1.56.0 pngjs@7.0.0 pdf-lib@1.17.1 pdfjs-dist@5.4.449
+          node "$deps/node_modules/playwright/cli.js" install chromium
+          export PLAYWRIGHT_MODULE="$deps/node_modules/playwright"
+          export PNGJS_MODULE="$deps/node_modules/pngjs"
+          export PLAYWRIGHT_EXECUTABLE="$(node -p "require(process.env.PLAYWRIGHT_MODULE).chromium.executablePath()")"
+          node -e "if (!require('node:fs').existsSync(process.env.PLAYWRIGHT_EXECUTABLE)) process.exit(1)"
+          ln -s "$deps/node_modules" node_modules || cp -r "$deps/node_modules/pdfjs-dist" node_modules/
+          export NODE_PATH="$deps/node_modules"
+          node --test --test-reporter=tap pdf171.test.cjs mouse-input-correction.test.cjs mouse-home-guide.test.cjs mouse-home-controls.test.cjs vision166.test.cjs mouse-home-chat-adapter.test.cjs
