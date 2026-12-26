@@ -1,0 +1,58 @@
+name: Mouse desktop server inventory172
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/mouse-installer-inventory172.yml]
+permissions:
+  contents: read
+concurrency:
+  group: mouse-website-deploy
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: osminog-reg
+    timeout-minutes: 25
+    steps:
+      - name: Mouse installers inventory172
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.OSMINOG_REG_SSH_KEY }}
+          SSH_USER: ${{ vars.OSMINOG_REG_SSH_USER }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test "${SSH_USER:-osminog}" = osminog
+          test -n "$SSH_PRIVATE_KEY"
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
+          key=$(mktemp); hosts=$(mktemp)
+          trap 'rm -f "$key" "$hosts"' EXIT
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$key"
+          unset SSH_PRIVATE_KEY
+          ssh-keygen -y -f "$key" >/dev/null
+          printf '%s\n' '151.248.113.177 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAwiP6mOUcqHc5+Xvih7YY0Ikc7TyNsIoLoFTVx1JcSV' > "$hosts"
+          ssh_args=(-i "$key" -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=12 -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$hosts" -o ServerAliveInterval=15 -o ServerAliveCountMax=2)
+          ssh "${ssh_args[@]}" osminog@151.248.113.177 "python3 -" <<'PY'
+          import os, pwd, fcntl, json, re, shutil, stat, hashlib
+          from pathlib import Path
+          if os.getuid()==0 or pwd.getpwuid(os.getuid()).pw_name!='osminog':raise RuntimeError('Wrong account')
+          roots=[Path('/opt/osminog/website/downloads'),Path('/var/www/mouse.black/downloads')]
+          for d in roots:
+           if d.resolve()!=d or not d.is_dir():raise RuntimeError('Invalid download root')
+          lock=os.open(roots[0].parent/'.deploy.lock',os.O_RDWR|os.O_NOFOLLOW)
+          fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+          catalog=''
+          for path in [roots[0]/'manifest.json',roots[1].parent/'downloads.json']:
+           if not path.is_file() or path.is_symlink():raise RuntimeError('Missing catalog')
+           data=json.loads(path.read_text())
+           catalog+=json.dumps(data)
+          print('LIVE',sorted(set(re.findall(r'Mouse-Browser-[a-zA-Z0-9.-]+',catalog))))
+          rx=re.compile(r'Mouse-Browser-6\.0\.(\d+)-(mac-arm64\.dmg|Windows-x64\.exe|Linux-x64\.AppImage)')
+          def inventory():
+           for d in roots:
+            files=[f for f in d.iterdir() if rx.fullmatch(f.name) and stat.S_ISREG(f.lstat().st_mode)]
+            print('DESKTOP',d,len(files),sum(f.stat().st_size for f in files),'free',shutil.disk_usage(d).free,'links',sorted(set(f.stat().st_nlink for f in files)))
+            print('OTHER VERSIONS', [x.name for x in d.iterdir() if x.name.startswith('Mouse-Browser') and not rx.fullmatch(x.name) and not x.name.endswith('.apk')][:6])
+          inventory()
+          PY
