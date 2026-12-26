@@ -14,7 +14,7 @@ for(const name of files){
  const expected=fs.readFileSync(path.join(__dirname,name));
  assert.deepEqual(actual,expected,'Packaged source differs: '+name);
 }
-assert.equal(JSON.parse(asar.extractFile(bundle,'package.json').toString('utf8')).version,'6.0.171');
+assert.equal(JSON.parse(asar.extractFile(bundle,'package.json').toString('utf8')).version,'6.0.172');
 assert.ok(!asar.listPackage(bundle).some(name=>/mouse-local-[^/]+\.test\.cjs$/.test(name)), 'Fixture shipped in preview');
 assert.ok(!asar.listPackage(bundle).some(name=>/mouse-intelligence|intelligence-open\.js|mouse-system-ai/.test(name)), 'Experimental AI must not ship');
 assert.ok(!asar.extractFile(bundle,'mouse/index.html').toString('utf8').includes('mouse-intelligence-button'),'Experimental AI button leaked');
