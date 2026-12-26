@@ -76,3 +76,28 @@ test('native screenshot editor applies shared marks, rejects stale revisions and
  },process.platform);
  assert.deepEqual(result,Array(6).fill(true));
 });
+
+test('mixed embedded subset and italic PDF survive Shift+Enter without replacement fonts',async()=>{
+ const kit=require('@pdf-lib/fontkit'),fs=require('node:fs'),path=require('node:path');
+ const d=await P.PDFDocument.create();d.registerFontkit(kit);
+ const p=d.addPage(),sans=await d.embedFont(fs.readFileSync(path.join(path.dirname(require.resolve('pdfjs-dist/package.json')),'standard_fonts/LiberationSans-Regular.ttf')),{subset:true});
+ const italic=await d.embedFont('Times-BoldItalic');
+ p.drawText('ABCD',{font:sans,size:14,x:72,y:510,lineHeight:24,color:P.rgb(0,0,1)});
+ p.drawText('EFGH',{font:italic,size:15,x:112,y:510,lineHeight:24,color:P.rgb(1,0,0)});
+ const doc=await P.PDFDocument.load(await d.save()),r=(await pdf.inspect(P,doc,1)).runs;
+ assert.equal(r.length,2);
+ assert.throws(()=>pdf.splitStyled(r,[0,4],'ABCDEFGH','A字\nBCDEFGH'));
+ const edits=pdf.splitStyled(r,[0,4],'ABCDEFGH','AB\nCDEFGH');
+ await pdf.apply({document:doc,PDFLib:P,edits});
+ const bytes=await doc.save(),saved=await P.PDFDocument.load(bytes.slice()),after=(await pdf.inspect(P,saved,1)).runs;
+ assert.deepEqual(after.map(x=>x.before),['AB','CD','EFGH']);
+ assert.deepEqual(after.map(x=>x.sourceFont),[r[0].sourceFont,r[0].sourceFont,r[1].sourceFont]);
+ assert.equal(after[1].state.tm[4],72);assert.equal(after[2].state.tm[5],486);
+ const task=(await import('pdfjs-dist/legacy/build/pdf.mjs')).getDocument({data:bytes,isEvalSupported:false});
+ try{
+ const runs=(await (await (await task.promise).getPage(1)).getTextContent()).items.filter(x=>x.str?.trim());
+ assert.equal(runs.map(x=>x.str).join(''),'ABCDEFGH');
+ assert.equal(runs.at(-1).transform[5],486);
+ assert.notEqual(runs.at(-1).fontName,runs[0].fontName);
+ }finally{await task.destroy()}
+});

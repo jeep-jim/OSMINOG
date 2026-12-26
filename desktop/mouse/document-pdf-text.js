@@ -323,6 +323,30 @@
   }
   return {chosen,encoded:null,spans};
  }
+ // Retain source operators (including their graphics states) per span.
+ function splitStyled(parts,offsets,original,value){
+  let a=0,b=0;
+  while(a<original.length&&original[a]===value[a])a++;
+  while(b<original.length-a&&b<value.length-a&&original.at(-1-b)===value.at(-1-b))b++;
+  const anchor=Math.max(0,offsets.findLastIndex(x=>x<=a));
+  const cuts=offsets.map((x,i)=>i===0?0:i<=anchor?Math.min(x,a):Math.max(value.length-b,x+value.length-original.length));
+  const segments=cuts.map((x,i)=>value.slice(x,cuts[i+1]??value.length));
+  const bases=parts.map(r=>multiply(r.state.ctm,r.state.tm));
+  if(bases.some(m=>Math.abs(m[1])+Math.abs(m[2])>1e-6||m[0]<=0||m[3]<=0))fail('Перенос смешанного текста с поворотом недоступен');
+  const x=bases[0][4],pitch=Math.max(...parts.map((r,i)=>(r.state.leading>0?r.state.leading:r.state.size*1.25)*bases[i][3]));
+  let pen=x,row=0;
+  return parts.map((r,i)=>{
+   const m=bases[i],st=r.state,text=segments[i],dx=pen-m[4],dy=-row*pitch;
+   for(const [j,line] of text.split('\n').entries()){
+    if(j){row++;pen=x}
+    if(!line)continue;
+    const part=r.font.encode(line);
+    if(!part)fail('В исходном шрифте '+r.sourceFont+' нет нужного символа');
+    for(const g of part.glyphs)pen+=(g.width*st.size/1000+st.char+(g.space?st.word:0))*st.hscale*m[0];
+   }
+   return {type:'replace',sourceId:r.sourceId,page:r.page,before:r.before,fontKey:st.font,size:st.size,text,dx,dy,flow:{pitch:pitch/m[3],reset:(x-m[4]-dx)/m[0]}};
+  });
+ }
  function editedCorners(info,run,e){
   if(!e||!e.text)return run.corners;
   const {state:s}=run,size=e.size??s.size,m=multiply(s.ctm,s.tm);
@@ -390,7 +414,7 @@
     const run=info.runs.find(r=>r.sourceId===e.sourceId);if(!run||run.before!==e.before)fail('Исходный фрагмент PDF изменился. Откройте документ заново: замена не сохранена');if(typeof e.text!=='string'||e.text.length>4000||/[\r\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(e.text))fail('Допустимо до 4000 символов PDF');
     const size=e.size??run.state.size;
     if(!Number.isFinite(size)||size<=0||size>10000)fail('Неверный размер текста');
-    if(e.text.includes('\n')){
+    if(e.flow||e.text.includes('\n')){
      // Keep the current graphics state and font resource. Restore the line
      // matrix and advance separately, so T* and subsequent Tj both work.
      const {tm:t,line:l,hscale:h,size:original,leading,ctm:m}=run.state;
@@ -401,13 +425,14 @@
      const origin=t.slice();origin[4]+=(m[3]*dx-m[2]*dy)/det;origin[5]+=(m[0]*dy-m[1]*dx)/det;
      const face=e.fontKey&&e.fontKey!==run.state.font?info.runs.find(r=>r.state.font===e.fontKey):run;
      if(!face)fail('Для переноса нужен доступный исходный шрифт PDF');
-     const pitch=leading>0?leading:size*1.25;
+     const pitch=e.flow?.pitch??(leading>0?leading:size*1.25),reset=e.flow?.reset??0;
+     if(!Number.isFinite(pitch)||pitch<=0||pitch>10000||!Number.isFinite(reset)||Math.abs(reset)>100000)fail('Неверный интервал строки');
      let body=run.prefix+name(face.state.font)+' '+numeric(size)+' Tf ';
      for(const [i,line] of e.text.split('\n').entries()){
       if(!line)continue;
       const part=face.font.encode(line);
       if(!part)fail('В шрифте '+face.sourceFont+' нет нужных символов. Перенос оставлен в черновике.');
-      const matrix=multiply(origin,[1,0,0,1,0,-pitch*i]);
+      const matrix=multiply(origin,[1,0,0,1,i?reset:0,-pitch*i]);
       body+=matrix.map(numeric).join(' ')+' Tm <'+part.hex+'> Tj ';
      }
      const prior=((t[4]-l[4])*l[0]+(t[5]-l[5])*l[1])/den;
@@ -459,6 +484,6 @@
   }
   return{replacements:selected.size,fallbacks};
  }
- const api={editedCorners,open,apply,inspect,tokenize,parseCMap,MAX_CONTENT,MAX_RUNS};root.MousePDFText=api;if(typeof module==='object'&&module.exports)module.exports=api;
+ const api={splitStyled,editedCorners,open,apply,inspect,tokenize,parseCMap,MAX_CONTENT,MAX_RUNS};root.MousePDFText=api;if(typeof module==='object'&&module.exports)module.exports=api;
 })(globalThis);
 

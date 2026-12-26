@@ -1,7 +1,7 @@
 name: Mouse 171 regression (no release)
 on:
   push:
-    branches: [mouse/171-linux-chat-guard]
+    branches: [mouse/171-linux-mixed-a]
     paths:
       - 'desktop/mouse-home-controls.cjs'
       - 'desktop/mouse-home-guide.test.cjs'
@@ -29,7 +29,7 @@ jobs:
       - name: Run Guide, visual controls and existing Chromium regression tests
         run: |
           deps="$RUNNER_TEMP/mouse-guide-tests"
-          npm install --prefix "$deps" --no-audit --no-fund --no-save playwright@1.56.0 pngjs@7.0.0 pdf-lib@1.17.1 pdfjs-dist@5.4.449
+          npm install --prefix "$deps" --no-audit --no-fund --no-save playwright@1.56.0 pngjs@7.0.0 pdf-lib@1.17.1 @pdf-lib/fontkit@1.1.1 pdfjs-dist@5.4.449
           node "$deps/node_modules/playwright/cli.js" install chromium
           export PLAYWRIGHT_MODULE="$deps/node_modules/playwright"
           export PNGJS_MODULE="$deps/node_modules/pngjs"
