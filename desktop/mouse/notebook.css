@@ -73,3 +73,5 @@ html[data-platform=darwin] .notebook-find input{flex:1;min-width:0;height:29px;f
 #mouse-notebook .notebook-traffic button:nth-child(3){background:#28c840}
 #mouse-notebook .notebook-traffic svg{width:10px;height:10px}
 #mouse-notebook .notebook-traffic:is(:hover,:focus-within) button{color:#212121ba}
+
+#mouse-notebook .notebook-editor img{max-width:100%;height:auto;vertical-align:middle;border-radius:7px}#mouse-notebook .note-url{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px}#mouse-notebook .note-url input{min-width:80px;flex:1;background:var(--panel);color:inherit;border:0;border-radius:7px;padding:6px}#mouse-notebook .note-url[hidden]{display:none}#mouse-notebook .notebook-tools{min-height:28px;height:auto;flex-wrap:wrap}#mouse-notebook .notebook-header{touch-action:none}
