@@ -1,7 +1,7 @@
 name: Mouse 6.0.171 macOS package and 170 upgrade
 on:
   push:
-    branches: [mouse/171-mac-package-a]
+    branches: [mouse/171-mac-package-b]
 permissions:
   contents: read
 jobs:
