@@ -22,6 +22,87 @@ if(typeof location!=='undefined'&&/^https?:$/.test(location.protocol)&&typeof we
  webFrame.insertCSS(MouseScrollbarCSS,{cssOrigin:'user'});
 }
 if(process.isMainFrame){
+// Trackpad pull-to-refresh. Observe only; never cancel Chromium scrolling.
+function installMousePullRefresh(){
+ const threshold=128;
+ let active=null,last=-Infinity,refreshing=false;
+ function atTop(){
+  return !document.hidden&&!document.fullscreenElement&&window.scrollY<=0&&
+   (document.scrollingElement?.scrollTop||0)<=0&&(window.visualViewport?.scale||1)===1;
+ }
+ function eligible(event){
+  if(!atTop()||event.defaultPrevented||event.deltaMode!==0||event.buttons||event.ctrlKey||event.altKey||event.metaKey||event.shiftKey)return false;
+  for(const node of event.composedPath()){
+   if(node===document.scrollingElement||node===document.documentElement)break;
+   if(node.nodeType!==1)continue;
+   if(node.isContentEditable||node.matches('input,textarea,select,video,canvas,iframe,object,embed,[role="textbox"],[role="dialog"],[role="listbox"]'))return false;
+   if(node.scrollHeight>node.clientHeight+1&&/^(auto|scroll|overlay)$/.test(getComputedStyle(node).overflowY))return false;
+  }
+  return true;
+ }
+ function draw(p){
+  if(p.distance<10&&!p.node)return;
+  if(!p.node){
+   const host=document.createElement('div');
+   host.setAttribute('aria-hidden','true');
+   host.style.cssText='all:initial!important;position:fixed!important;top:0!important;left:50%!important;width:0!important;height:0!important;pointer-events:none!important;z-index:2147483647!important';
+   const root=host.attachShadow({mode:'closed'}),disc=document.createElement('div');
+   disc.style.cssText='display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:'+(matchMedia('(prefers-color-scheme:dark)').matches?'#283446':'#fff')+';box-shadow:0 4px 18px #09162b35;transform:translate(-50%,-46px);opacity:0;color:#5498ef';
+   const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
+   svg.setAttribute('viewBox','0 0 24 24');svg.style.cssText='width:22px;height:22px';
+   for(const [k,v] of Object.entries({d:'M20 10a8 8 0 1 0-1 6M20 4v6h-6',fill:'none',stroke:'currentColor','stroke-width':'2','stroke-linecap':'round','stroke-linejoin':'round'}))path.setAttribute(k,v);
+   svg.append(path);disc.append(svg);root.append(disc);document.documentElement.append(host);
+   Object.assign(p,{node:host,disc,svg,reduced:matchMedia('(prefers-reduced-motion:reduce)').matches});
+  }
+  if(!p.reduced){p.disc.style.transition='transform 85ms ease-out,opacity 90ms,color 120ms';p.svg.style.transition='transform 85ms ease-out';}
+  const ratio=p.distance/threshold;
+  p.disc.style.opacity=String(Math.min(1,ratio*2));
+  p.disc.style.color=ratio>=1?'#28bc91':'#5498ef';
+  p.disc.style.transform='translate(-50%,'+(p.reduced?14:-43+85*(1-Math.exp(-ratio*1.65)))+'px)';
+  p.svg.style.transform='rotate('+(p.reduced?0:Math.min(1,ratio)*300-300)+'deg)';
+ }
+ function finish(commit=false){
+  const p=active;if(!p)return;
+  active=null;clearTimeout(p.timer);
+  if(p.node){
+   const duration=p.reduced?0:220;
+   if(commit&&!p.reduced)p.svg.animate([{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],{duration:580,iterations:Infinity});
+   p.disc.animate([{opacity:1,transform:p.disc.style.transform},{opacity:0,transform:'translate(-50%,-46px)'}],{duration,delay:commit?200:0,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'});
+   setTimeout(()=>p.node.remove(),commit?450:duration);
+  }
+  if(commit&&p.url===location.href&&atTop()){
+   refreshing=true;setTimeout(()=>{refreshing=false;},1500);location.reload();
+  }
+ }
+
+ // No macOS native release phase here. Require a sustained, fine-grained
+ // pixel sequence starting at the edge, then wait for wheel silence.
+ window.addEventListener('wheel',event=>{
+  if(!event.isTrusted||refreshing)return;
+  const now=performance.now(),gap=now-last;last=now;
+  const dy=-event.deltaY,dx=Math.abs(event.deltaX);
+  if(!dy&&!dx)return;
+  if(!eligible(event)||dx>Math.abs(dy)*.75||Math.abs(dy)>=80)return finish();
+  if(active&&(gap>=185||now-active.start>4000||location.href!==active.url))return finish();
+  if(!active){
+   if(gap<280||dy<=0||dy>32)return;
+   active={url:location.href,start:now,count:0,distance:0,fine:0};
+  }
+  const p=active;
+  if(dy<0)return finish();
+  p.distance=Math.min(178,p.distance+Math.min(26,dy));
+  if(dy<=24)p.fine++;
+  p.count++;
+  p.armed=p.distance>=threshold&&p.count>=7&&p.fine>=4&&now-p.start>=110;
+  draw(p);
+  clearTimeout(p.timer);
+  p.timer=setTimeout(()=>{if(active===p)finish(p.armed&&document.hasFocus()&&atTop()&&location.href===p.url)},185);
+ },{passive:true});
+ for(const type of ['blur','pagehide','pointerdown','keydown','visibilitychange','popstate','hashchange'])window.addEventListener(type,()=>finish(),true);
+ document.addEventListener('visibilitychange',()=>finish());
+}
+if(['win32','linux'].includes(process.platform)&&typeof window!=='undefined'&&typeof location!=='undefined'&&/^https?:$/.test(location.protocol))installMousePullRefresh();
+
 // Mouse password visibility: never read, copy or transmit field contents.
 function installMousePasswordEye(){
  let remove=()=>{};
