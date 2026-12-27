@@ -1,0 +1,38 @@
+name: Verify Android package inputs
+on:
+  push:
+    branches: [mouse/native74-hashes]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  hashes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -u - <<'PY'
+          import json,subprocess,hashlib,zipfile,io
+          def get(path):return subprocess.check_output(['gh','api','repos/jeep-jim/OSMINOG/actions/'+path])
+          def sha(b):return hashlib.sha256(b).hexdigest()
+          run=52110391421
+          source='bc481dabc4192c4a3ff0cc7ae52bfb79b2c251fd'
+          names=set(["mouse-gecko161-rgba-abi-armeabi-v7a-52110391421-1","mouse-gecko161-rgba-abi-arm64-v8a-52110391421-1","mouse-gecko161-rgba-abi-x86_64-52110391421-1"])
+          for a in json.loads(get(f'runs/{run}/artifacts?per_page=100'))['artifacts']:
+              name=a['name']
+              if name not in names:continue
+              assert a['workflow_run']['head_sha']==source and not a['expired']
+              b=get('artifacts/'+str(a['id'])+'/zip')
+              assert 'sha256:'+sha(b)==a['digest']
+              z=zipfile.ZipFile(io.BytesIO(b))
+              files={}
+              for n in z.namelist():
+                  if n.endswith('/') or not (n.endswith('.aar') or n in ('abi-manifest.json','target.maven.zip')):continue
+                  data=z.read(n)
+                  files[n]=[len(data),sha(data)]
+              print('INPUT',json.dumps([name,a['id'],len(b),sha(b),files]))
+              names.remove(name)
+          assert not names,names
+          PY
