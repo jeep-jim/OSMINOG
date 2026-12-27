@@ -10,33 +10,33 @@ import shutil
 import sys
 
 sys.dont_write_bytecode = True
-BRANCH = 'refs/heads/mouse/android63-fat-bootstrap-check'
+BRANCH = 'refs/heads/mouse/android74-fat-package'
 WORKFLOW = '.github/workflows/mouse-android63-fat-bootstrap-check.yml'
-SOURCE_COMMIT = '5b872215fd2d606ec667114785db36781dffe0b8'
-SOURCE_RUN, SOURCE_ATTEMPT = 48199628181, 1
-BUILD_ID = '20261209005154'
+SOURCE_COMMIT = 'bc481dabc4192c4a3ff0cc7ae52bfb79b2c251fd'
+SOURCE_RUN, SOURCE_ATTEMPT = 52110391421, 1
+BUILD_ID = '20261227124412'
 CANDIDATE_COMMIT = '9ed5706e12a5cc38dba1219ab842bad39b4e5f2c'
 ORIGINAL_PATCH_SHA = '104474c318a89fcab57f6bdb0eb5e23b96dfac8b168b2b33f9eb3cede318acc5'
 ORIGINAL_COMMON_SHA = 'c4dfc70f8df1c4caf2fc10f75ee0c062f0be86ed54668c1380ad572426d5a756'
 CANDIDATE_RECIPE = {'build-checkpoint.py': 'c705f9bfbab65c368e8b6002955bf1f1309444b362262293afd10e441e9dc1be', 'common.mozconfig': 'f297396aaecd68a7c1f89860d01b4824519e5eac9509c9c103b25764f73e9806', 'fat.mozconfig': 'd31a6d845942454f9f30929f525b70a855b25c763de4164a6ac0641f50dd1a05', 'helpers-skia-rgba-android-licenses.patch': 'b8f6b1beb16b78923b3718018c28015f59b5409cfdc376f412c14316d46696a6', 'helpers-skia-rgba.patch': '104474c318a89fcab57f6bdb0eb5e23b96dfac8b168b2b33f9eb3cede318acc5', 'kotlin-marker.init.gradle': 'effc441b19f8a45ab712755ca62f958a504c44cb9f74e11ca7f093d45533d273', 'native.mozconfig': '9367086116f3d532dcd2ab6d6ec5c614a84a6a2d985937c94cadee04b09dd40e', 'produce.py': '152c490d89cbffe1c592e2484941bf61db0d3ea7ac692fa4dc1c7cdde88ef727', 'production.init.gradle': 'd0040a46a63992bf77c3db61636c1a4e835157a1a8c0e07153f932fe51fbf87c', 'reference-inspector.py': '8943dfb7f35e2fc62803cfa75cd66bcabe9f933cdd50aad1e311decf28d9a564', 'reference-public-baseline.json': '1f5f54296210328b28f80ab7dfeb677a1edc4c81c9771dc8de781d893bf8d30e'}
 INPUTS = {
     'armeabi-v7a': {
-        'artifactId': 16250416647,
-        'artifactSha256': '1ad78b41752ffb7a57d722050f86749292b85bb0a2c45bcab4b6ad954f050567',
-        'manifestSha256': 'abb14a71bd9dee5bc4ea89d824d618d327a89cd14d18d008369a19cd79306c6f',
-        'targetSha256': '98f77c74d0e3d64260dbda3183d10c070892808c26b2c4f5d927458323244e40',
+        'artifactId': 17988065232,
+        'artifactSha256': 'd09eb84c6d76c81f514bf5cffcc5c7051fff7d32e622ff5329042620bcf083eb',
+        'manifestSha256': '138205216c6cff75282c4a311ffc098af37a00011f9f822e888a742a34f6785d',
+        'targetSha256': 'c60d6c8c709f7989008597ea8a98e97f2d6a59d314faff2d7f826feb50d684f4',
     },
     'arm64-v8a': {
-        'artifactId': 16246683817,
-        'artifactSha256': '0118e0bff16fb338a213999f57feecf56c76b73d29d68745c0adc553c59d1a2a',
-        'manifestSha256': '84d656879b8da78558153ba708fef2bb01d9fad9fcc0500ee70f3013b1bec382',
-        'targetSha256': '7661844a6a8a9a1d01eadb2965d1b1c99c07260eab7513211c6d6e6d6cac94ff',
+        'artifactId': 17988755922,
+        'artifactSha256': '85160e49295d1ef8623c68b4a0e785bacc6a2ca7ea8223840b1f253b5be944aa',
+        'manifestSha256': 'f32ede63591c5fb489c98c41f2a810a6e1f7387a5d13ad6c4a2f1956bb401656',
+        'targetSha256': 'd5fbb330c9deb0d0ecefc2e9576653598bbbb5dfb2461ff7df071141d62a86f7',
     },
     'x86_64': {
-        'artifactId': 16251288052,
-        'artifactSha256': '5c65aaf3d6981db014f2bf9e2727015bf3365c544392bc6f7fa6f15bc13e75cc',
-        'manifestSha256': '606efd4bea3954034837538ad6b5d173a9d97fe913fe3043f74cfeba2c67a077',
-        'targetSha256': '74abbecc4d8de6b46e9e3f242705546f5644c848b9e1979f6bc5975063c853c5',
+        'artifactId': 17984881977,
+        'artifactSha256': 'd842629b27e017f3032fc28d8ab4e6c356cc47227fdbd29463fcf7ac0defeab6',
+        'manifestSha256': '57c32b32d2bcc93fd7e9ffacfaed3821184062d2f5dc19b259b4ca49a5eeecd7',
+        'targetSha256': '8b59c1efa3f1dbde375c61c51eaec31adf032b202c300c3ccfbcadc18aa6cc06',
     },
 }
 

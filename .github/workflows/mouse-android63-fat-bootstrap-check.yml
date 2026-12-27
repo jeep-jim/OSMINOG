@@ -1,7 +1,7 @@
 name: Android63 native license and fat packaging diagnostic (not production)
 on:
   push:
-    branches: [mouse/android63-fat-bootstrap-check]
+    branches: [mouse/android74-fat-package]
     paths: [.github/workflows/mouse-android63-fat-bootstrap-check.yml, tools/gecko-fat-package-diagnostic.py, tools/gecko-fat-license-fixture.py, tools/gecko-native-license-check.py, desktop/home-android/gecko-production/**]
 permissions:
   contents: read
@@ -14,7 +14,7 @@ jobs:
       PYTHONUNBUFFERED: '1'
       GIT_TERMINAL_PROMPT: '0'
       MOUSE_GECKO_ABI: fat
-      MOUSE_GECKO_BUILD_ID: '20261209005154'
+      MOUSE_GECKO_BUILD_ID: '20261227124412'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -25,24 +25,24 @@ jobs:
       - name: Download original armeabi-v7a diagnostic input
         uses: actions/download-artifact@v4
         with:
-          artifact-ids: '16250416647'
-          run-id: '48199628181'
+          artifact-ids: '17988065232'
+          run-id: '52110391421'
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/mouse-gecko-fat-original-inputs/armeabi-v7a
           merge-multiple: true
       - name: Download original arm64-v8a diagnostic input
         uses: actions/download-artifact@v4
         with:
-          artifact-ids: '16246683817'
-          run-id: '48199628181'
+          artifact-ids: '17988755922'
+          run-id: '52110391421'
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/mouse-gecko-fat-original-inputs/arm64-v8a
           merge-multiple: true
       - name: Download original x86_64 diagnostic input
         uses: actions/download-artifact@v4
         with:
-          artifact-ids: '16251288052'
-          run-id: '48199628181'
+          artifact-ids: '17984881977'
+          run-id: '52110391421'
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/mouse-gecko-fat-original-inputs/x86_64
           merge-multiple: true
@@ -61,7 +61,7 @@ jobs:
           path: ${{ runner.temp }}/mouse-gecko-fat-diagnostic-maven
           if-no-files-found: error
           compression-level: 0
-          retention-days: 14
+          retention-days: 60
       - name: Retain diagnostic logs
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -69,4 +69,4 @@ jobs:
           name: mouse63-fat-package-diagnostic-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/mouse-gecko-production-evidence
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 60
