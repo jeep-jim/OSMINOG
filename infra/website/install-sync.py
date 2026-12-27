@@ -45,6 +45,7 @@ def decode_bundle(data, checksum, source):
                 name.startswith('infra/website/') and name.removeprefix('infra/website/') in RUNTIME_FILES)
             allowed = allowed or (name.startswith('website/') and path.suffix.lower() in
                                   {'.html', '.css', '.js', '.json', '.svg', '.png', '.jpg', '.jpeg', '.webp', '.woff2', '.ttf'})
+            allowed = allowed or name == 'website/Mouse-iPhone-Xcode.zip'
             if not allowed or not member.isfile() or member.mode & 0o111 or name in files:
                 raise ValueError('Unexpected archive member: ' + name)
             if not 0 <= member.size <= 10 * 1024 * 1024 or len(files) >= 100:
@@ -55,6 +56,8 @@ def decode_bundle(data, checksum, source):
             content = archive.extractfile(member).read(member.size + 1)
             if len(content) != member.size:
                 raise ValueError('Truncated archive member')
+            if name == 'website/Mouse-iPhone-Xcode.zip' and hashlib.sha256(content).hexdigest() != '81b96ac5d1bec6e0e0b8131808c7ebb8e7ebdead59a2fa6f2181d650779321e5':
+                raise ValueError('Mouse iPhone project digest mismatch')
             files[name] = content
     metadata = json.loads(files['SOURCE.json'])
     if metadata.get('schema') != 1 or metadata.get('source') != source or set(metadata) != {'schema', 'source', 'files'}:

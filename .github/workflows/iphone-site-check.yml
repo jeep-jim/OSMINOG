@@ -1,0 +1,17 @@
+name: Check public iPhone ZIP and languages
+on:
+  push:
+    branches: [mouse/iphone176-static]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: |
+          python3 -m unittest discover -s infra/website -p 'test_*.py'
+          python3 infra/website/build-site.py --output "$RUNNER_TEMP/web"
+          python3 infra/website/verify-seo.py "$RUNNER_TEMP/web"
+          cmp website/Mouse-iPhone-Xcode.zip "$RUNNER_TEMP/web/Mouse-iPhone-Xcode.zip"
