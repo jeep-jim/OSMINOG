@@ -77,23 +77,34 @@ function installVideoSpace(){
  const installed=Symbol.for('mouse.videoSpace');
  if(window[installed])return;
  window[installed]=true;
- let last=null;
+ let last=null,held=false;
+ const space=e=>e.isTrusted&&!e.isComposing&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&(e.key===' '||e.code==='Space');
+ window.addEventListener('blur',()=>{held=false});
+ window.addEventListener('keyup',e=>{
+  if(!held||!e.isTrusted||(e.key!==' '&&e.code!=='Space'))return;
+  held=false;e.preventDefault();e.stopImmediatePropagation();
+ },true);
  window.addEventListener('play',e=>{if(e.target instanceof HTMLVideoElement){last=e.target}},true);
 
  window.addEventListener('keydown',e=>{
-  if(!e.isTrusted||e.defaultPrevented||e.isComposing||e.altKey||e.metaKey||e.ctrlKey||e.shiftKey||e.key!==' '||document.hidden)return;
-  if(e.composedPath().some(n=>n instanceof Element&&(n.isContentEditable||n.matches('input,textarea,select,button,a[href],summary,[role="textbox"],[role="searchbox"],[role="combobox"],[role="slider"],[role="spinbutton"],[role="button"],[role="slider"],[role="combobox"],[role="checkbox"],[role="menuitem"],[role="switch"]'))))return;
+  if(!space(e)||e.defaultPrevented||document.hidden)return;
+  const path=e.composedPath().filter(n=>n instanceof Element);
+  if(path.some(n=>n.isContentEditable||n.matches('input,textarea,select,a[href],summary,[role="textbox"],[role="searchbox"],[role="combobox"],[role="slider"],[role="spinbutton"],[role="checkbox"],[role="menuitem"],[role="switch"]')))return;
+  const button=path.find(n=>n.matches('button,[role="button"]'));
+  const player=button?.closest('.html5-video-player,.video-js,.plyr,[data-player],[data-video-player],[class*="video-player"],[id="movie_player"]');
+  if(button&&!player)return;
   const full=document.fullscreenElement;
   let best=null,score=0;
   for(const v of document.querySelectorAll('video')){
-   if((full&&!full.contains(v))||v.error||!v.readyState||!v.videoWidth||!v.checkVisibility({opacityProperty:true,visibilityProperty:true}))continue;
+   if((player&&!player.contains(v))||(full&&!full.contains(v))||v.error||!v.readyState||!v.videoWidth||!v.checkVisibility({opacityProperty:true,visibilityProperty:true}))continue;
    const r=v.getBoundingClientRect(),w=Math.min(innerWidth,r.right)-Math.max(0,r.left),h=Math.min(innerHeight,r.bottom)-Math.max(0,r.top);
-   if(!full&&v!==document.activeElement&&(w<200||h<110||(v.muted&&v.loop&&!v.controls)))continue;
+   if(w<=0||h<=0)continue;
+   if(!full&&v!==document.activeElement&&v!==last&&(w<120||h<68||(v.muted&&v.loop&&!v.controls)))continue;
    const rank=w*h*(v===last?1.3:1)*(v.paused?1:2);
    if(rank>score){score=rank;best=v}
   }
   if(!best)return;
-  e.preventDefault();
+  e.preventDefault();e.stopImmediatePropagation();held=true;
   if(e.repeat)return;
   // Playback events are queued. A late pause event from the preceding
   // keystroke must not invalidate this key. Observe the selected player itself.
@@ -103,7 +114,7 @@ function installVideoSpace(){
     if(paused)best.play().catch(()=>{});else best.pause()
    }
   },0)
- });
+ },true);
 }
 class BrowserWorkspace{
  constructor(win,store,options={}){
@@ -170,6 +181,9 @@ class BrowserWorkspace{
  make(url,project,ai=false,{background=false,restoredPage=false,lane,previewOf='',[OPEN_MANAGED_EXTENSION]:managedExtension}={}){
   const view=new WebContentsView({webPreferences:{session:this.session,...(restoredPage?{autoplayPolicy:'document-user-activation-required'}:{}),additionalArguments:[...(this.privateMode?['--mouse-private-page']:[]),...(restoredPage?['--mouse-restored-page']:[])],backgroundThrottling:!background,sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true,allowRunningInsecureContent:false,webviewTag:false,...(this.mouseHtmlFullscreen?{disableHtmlFullscreenWindowResize:true}:{}),...(managedExtension?{}:{preload:path.join(__dirname,'page-pointer-preload.cjs')})}}),wc=view.webContents;
   const t={id:randomUUID(),project,url,title:url,view,loading:true,error:'',visible:false,siteColorEpoch:0,siteColorPending:true,siteColorDocument:'',siteThemeColor:'',siteFaviconOrigin:'',...(managedExtension?{managedExtension}:{}),...(lane==='side'?{lane:'side'}:{}),...(previewOf?{previewOf}:{})};
+  if(!managedExtension)wc.on('dom-ready',()=>{
+   try{if(/^https?:/.test(wc.getURL()))void wc.mainFrame.executeJavaScript('('+installVideoSpace.toString()+')()').catch(()=>{})}catch{}
+  });
   if(!managedExtension)wc.on('did-frame-finish-load',(_event,main,pid,rid)=>{
    try{
     const frame=main?wc.mainFrame:require('electron').webFrameMain.fromId(pid,rid);
