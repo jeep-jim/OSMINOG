@@ -1,7 +1,7 @@
 name: Mouse iPhone simulator
 on:
   push:
-    branches: [mouse/iphone176-languages]
+    branches: [mouse/iphone176-errors]
 permissions:
   contents: read
 jobs:
@@ -13,6 +13,12 @@ jobs:
         with: {persist-credentials: false, sparse-checkout: desktop/iphone}
       - run: |
           cd desktop/iphone
+          python3 - <<'PY'
+          import json
+          rows=json.load(open('Mouse/words.json'))
+          assert len(rows)==len({r['code'] for r in rows})==72
+          assert all(set(r)==set(rows[0]) and all(r.values()) and 'HTTPS' in r['invalid'] for r in rows)
+          PY
           brew install xcodegen
           xcodegen generate
           xcodebuild -project Mouse.xcodeproj -scheme Mouse -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/iphone" CODE_SIGNING_ALLOWED=NO build

@@ -1,6 +1,6 @@
 import SwiftUI
 struct Words: Decodable {
- let code,name,dir,languageLabel,languageSearch,languageNoResults,languageClose,room,window,search,addSite,add,cancel,shortcut:String
+ let code,name,dir,languageLabel,languageSearch,languageNoResults,languageClose,room,window,search,addSite,add,cancel,shortcut,invalid,full:String
  static let all:[Words] = {
   guard let url=Bundle.main.url(forResource:"words",withExtension:"json"), let data=try? Data(contentsOf:url), let words=try? JSONDecoder().decode([Words].self,from:data), words.count==72 else { preconditionFailure("words.json") }
   return words

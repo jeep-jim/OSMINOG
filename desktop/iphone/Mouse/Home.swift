@@ -91,20 +91,20 @@ struct Home: View {
         .background(LinearGradient(colors:[.pink.opacity(0.09),.indigo.opacity(0.19)],startPoint:.topLeading,endPoint:.bottomTrailing).ignoresSafeArea())
         .onAppear { if let saved=try? JSONDecoder().decode(Library.self,from:data),saved.rooms.count==5 {library=saved} }
         .onChange(of:library.rooms) { _ in save() }.onChange(of:library.apps) { _ in save() }
-        .fullScreenCover(item:$active) { item in Player(item:item,ru:language=="ru",pin:{add(item.address)}) }
+        .fullScreenCover(item:$active) { item in Player(item:item,pin:{add(item.address)}) }
         .alert(words.addSite,isPresented:$editing) {
             TextField("https://",text:$input).textInputAutocapitalization(.never)
-            Button(words.add){if let url=LinkItem.parse(input){add(url);input=""}else{problem="⚠︎ https://…"}}
+            Button(words.add){if let url=LinkItem.parse(input){add(url);input=""}else{problem=words.invalid}}
             Button(words.cancel,role:.cancel){}
         }
         .alert("Mouse",isPresented:Binding(get:{!problem.isEmpty},set:{if !$0{problem=""}})) { Button(words.languageClose){} } message:{Text(problem)}
     }
     func save(){if let d=try? JSONEncoder().encode(library){data=d}}
     func add(_ url:URL){if !library.apps.contains(where:{$0.address==url}){library.apps.append(LinkItem(address:url))}}
-    func submit(){guard let url=LinkItem.parse(input) else{problem="⚠︎ https://…";return};input="";launch(url)}
+    func submit(){guard let url=LinkItem.parse(input) else{problem=words.invalid;return};input="";launch(url)}
     func launch(_ url:URL){
         if let existing=library.rooms[room].first(where:{$0.address==url}){active=existing;return}
-        guard library.rooms[room].count<12 else{problem="12 / 12 · \(words.window) → \(words.languageClose)";return}
+        guard library.rooms[room].count<12 else{problem=words.full;return}
         let item=LinkItem(address:url);library.rooms[room].append(item);active=item
     }
     @ViewBuilder func slot(_ i:Int)->some View{
@@ -124,7 +124,6 @@ struct Home: View {
 }
 struct Player:View {
     let item:LinkItem
-    let ru:Bool
     let pin:()->Void
     @Environment(\.dismiss) var dismiss
     @State private var web=WKWebView()

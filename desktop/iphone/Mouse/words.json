@@ -14,7 +14,9 @@
     "addSite": "Добавить сайт",
     "add": "Добавить",
     "cancel": "Отмена",
-    "shortcut": "На экран Домой"
+    "shortcut": "На экран Домой",
+    "invalid": "Проверь адрес HTTPS",
+    "full": "Чтобы закрыть окно, удерживай его плитку."
   },
   {
     "code": "en",
@@ -31,7 +33,9 @@
     "addSite": "Add a site",
     "add": "Add",
     "cancel": "Cancel",
-    "shortcut": "Add to Home Screen"
+    "shortcut": "Add to Home Screen",
+    "invalid": "Check the HTTPS address",
+    "full": "Touch and hold a tile to close a window."
   },
   {
     "code": "sq",
@@ -48,7 +52,9 @@
     "addSite": "Shto faqe",
     "add": "Shto",
     "cancel": "Anulo",
-    "shortcut": "Shto në ekranin bazë"
+    "shortcut": "Shto në ekranin bazë",
+    "invalid": "Kontrollo adresën HTTPS",
+    "full": "Mbaje pllakën shtypur për të mbyllur dritaren."
   },
   {
     "code": "am",
@@ -65,7 +71,9 @@
     "addSite": "ድረ ገጽ ጨምር",
     "add": "ጨምር",
     "cancel": "ሰርዝ",
-    "shortcut": "ወደ መነሻ ማያ ገጽ ጨምር"
+    "shortcut": "ወደ መነሻ ማያ ገጽ ጨምር",
+    "invalid": "የHTTPS አድራሻውን ያረጋግጡ",
+    "full": "መስኮቱን ለመዝጋት ሰቅሉን ተጭነው ይቆዩ።"
   },
   {
     "code": "ar",
@@ -82,7 +90,9 @@
     "addSite": "إضافة موقع",
     "add": "إضافة",
     "cancel": "إلغاء",
-    "shortcut": "إضافة إلى الشاشة الرئيسية"
+    "shortcut": "إضافة إلى الشاشة الرئيسية",
+    "invalid": "تحقق من عنوان HTTPS",
+    "full": "اضغط مطولاً على المربع لإغلاق النافذة."
   },
   {
     "code": "hy",
@@ -99,7 +109,9 @@
     "addSite": "Ավելացնել կայք",
     "add": "Ավելացնել",
     "cancel": "Չեղարկել",
-    "shortcut": "Ավելացնել գլխավոր էկրանին"
+    "shortcut": "Ավելացնել գլխավոր էկրանին",
+    "invalid": "Ստուգեք HTTPS հասցեն",
+    "full": "Պատուհանը փակելու համար սեղմած պահեք սալիկը։"
   },
   {
     "code": "bn",
@@ -116,7 +128,9 @@
     "addSite": "সাইট যোগ করুন",
     "add": "যোগ করুন",
     "cancel": "বাতিল",
-    "shortcut": "হোম স্ক্রিনে যোগ করুন"
+    "shortcut": "হোম স্ক্রিনে যোগ করুন",
+    "invalid": "HTTPS ঠিকানা যাচাই করুন",
+    "full": "উইন্ডো বন্ধ করতে টাইল চেপে ধরে রাখুন।"
   },
   {
     "code": "bs",
@@ -133,7 +147,9 @@
     "addSite": "Dodaj stranicu",
     "add": "Dodaj",
     "cancel": "Otkaži",
-    "shortcut": "Dodaj na početni ekran"
+    "shortcut": "Dodaj na početni ekran",
+    "invalid": "Provjeri HTTPS adresu",
+    "full": "Za zatvaranje prozora pritisni i drži pločicu."
   },
   {
     "code": "bg",
@@ -150,7 +166,9 @@
     "addSite": "Добавяне на сайт",
     "add": "Добавяне",
     "cancel": "Отказ",
-    "shortcut": "Добавяне към началния екран"
+    "shortcut": "Добавяне към началния екран",
+    "invalid": "Провери HTTPS адреса",
+    "full": "Задръж плочката, за да затвориш прозореца."
   },
   {
     "code": "my",
@@ -167,7 +185,9 @@
     "addSite": "ဆိုက်ထည့်ရန်",
     "add": "ထည့်ရန်",
     "cancel": "ပယ်ဖျက်ရန်",
-    "shortcut": "ပင်မမျက်နှာပြင်သို့ ထည့်ရန်"
+    "shortcut": "ပင်မမျက်နှာပြင်သို့ ထည့်ရန်",
+    "invalid": "HTTPS လိပ်စာကို စစ်ဆေးပါ",
+    "full": "ဝင်းဒိုးကိုပိတ်ရန် အကွက်ကို ဖိထားပါ။"
   },
   {
     "code": "ca",
@@ -184,7 +204,9 @@
     "addSite": "Afegeix un lloc web",
     "add": "Afegeix",
     "cancel": "Cancel·la",
-    "shortcut": "Afegeix a la pantalla d’inici"
+    "shortcut": "Afegeix a la pantalla d’inici",
+    "invalid": "Comprova l’adreça HTTPS",
+    "full": "Mantén premuda la fitxa per tancar la finestra."
   },
   {
     "code": "zh-Hans",
@@ -201,7 +223,9 @@
     "addSite": "添加网站",
     "add": "添加",
     "cancel": "取消",
-    "shortcut": "添加到主屏幕"
+    "shortcut": "添加到主屏幕",
+    "invalid": "请检查 HTTPS 地址",
+    "full": "长按卡片以关闭窗口。"
   },
   {
     "code": "zh-Hant",
@@ -218,7 +242,9 @@
     "addSite": "加入網站",
     "add": "加入",
     "cancel": "取消",
-    "shortcut": "加入主畫面"
+    "shortcut": "加入主畫面",
+    "invalid": "請檢查 HTTPS 位址",
+    "full": "長按卡片以關閉視窗。"
   },
   {
     "code": "hr",
@@ -235,7 +261,9 @@
     "addSite": "Dodaj stranicu",
     "add": "Dodaj",
     "cancel": "Odustani",
-    "shortcut": "Dodaj na početni zaslon"
+    "shortcut": "Dodaj na početni zaslon",
+    "invalid": "Provjeri HTTPS adresu",
+    "full": "Za zatvaranje prozora pritisni i drži pločicu."
   },
   {
     "code": "cs",
@@ -252,7 +280,9 @@
     "addSite": "Přidat web",
     "add": "Přidat",
     "cancel": "Zrušit",
-    "shortcut": "Přidat na plochu"
+    "shortcut": "Přidat na plochu",
+    "invalid": "Zkontrolujte adresu HTTPS",
+    "full": "Okno zavřete podržením dlaždice."
   },
   {
     "code": "da",
@@ -269,7 +299,9 @@
     "addSite": "Tilføj websted",
     "add": "Tilføj",
     "cancel": "Annuller",
-    "shortcut": "Føj til hjemmeskærm"
+    "shortcut": "Føj til hjemmeskærm",
+    "invalid": "Tjek HTTPS-adressen",
+    "full": "Hold fingeren på feltet for at lukke vinduet."
   },
   {
     "code": "nl",
@@ -286,7 +318,9 @@
     "addSite": "Website toevoegen",
     "add": "Toevoegen",
     "cancel": "Annuleer",
-    "shortcut": "Zet op beginscherm"
+    "shortcut": "Zet op beginscherm",
+    "invalid": "Controleer het HTTPS-adres",
+    "full": "Houd de tegel ingedrukt om het venster te sluiten."
   },
   {
     "code": "et",
@@ -303,7 +337,9 @@
     "addSite": "Lisa sait",
     "add": "Lisa",
     "cancel": "Loobu",
-    "shortcut": "Lisa avakuvale"
+    "shortcut": "Lisa avakuvale",
+    "invalid": "Kontrolli HTTPS-aadressi",
+    "full": "Akna sulgemiseks hoia paani all."
   },
   {
     "code": "fi",
@@ -320,7 +356,9 @@
     "addSite": "Lisää sivusto",
     "add": "Lisää",
     "cancel": "Peruuta",
-    "shortcut": "Lisää Koti-valikkoon"
+    "shortcut": "Lisää Koti-valikkoon",
+    "invalid": "Tarkista HTTPS-osoite",
+    "full": "Sulje ikkuna pitämällä ruutua painettuna."
   },
   {
     "code": "fr",
@@ -337,7 +375,9 @@
     "addSite": "Ajouter un site",
     "add": "Ajouter",
     "cancel": "Annuler",
-    "shortcut": "Sur l’écran d’accueil"
+    "shortcut": "Sur l’écran d’accueil",
+    "invalid": "Vérifiez l’adresse HTTPS",
+    "full": "Maintenez la vignette enfoncée pour fermer la fenêtre."
   },
   {
     "code": "ka",
@@ -354,7 +394,9 @@
     "addSite": "საიტის დამატება",
     "add": "დამატება",
     "cancel": "გაუქმება",
-    "shortcut": "მთავარ ეკრანზე დამატება"
+    "shortcut": "მთავარ ეკრანზე დამატება",
+    "invalid": "შეამოწმეთ HTTPS მისამართი",
+    "full": "ფანჯრის დასახურად დიდხანს დააჭირეთ ფილას."
   },
   {
     "code": "de",
@@ -371,7 +413,9 @@
     "addSite": "Website hinzufügen",
     "add": "Hinzufügen",
     "cancel": "Abbrechen",
-    "shortcut": "Zum Home-Bildschirm"
+    "shortcut": "Zum Home-Bildschirm",
+    "invalid": "HTTPS-Adresse prüfen",
+    "full": "Halte die Kachel gedrückt, um das Fenster zu schließen."
   },
   {
     "code": "el",
@@ -388,7 +432,9 @@
     "addSite": "Προσθήκη ιστοτόπου",
     "add": "Προσθήκη",
     "cancel": "Ακύρωση",
-    "shortcut": "Προσθήκη στην οθόνη Αφετηρίας"
+    "shortcut": "Προσθήκη στην οθόνη Αφετηρίας",
+    "invalid": "Ελέγξτε τη διεύθυνση HTTPS",
+    "full": "Πατήστε παρατεταμένα το πλακίδιο για να κλείσετε το παράθυρο."
   },
   {
     "code": "gu",
@@ -405,7 +451,9 @@
     "addSite": "સાઇટ ઉમેરો",
     "add": "ઉમેરો",
     "cancel": "રદ કરો",
-    "shortcut": "હોમ સ્ક્રીન પર ઉમેરો"
+    "shortcut": "હોમ સ્ક્રીન પર ઉમેરો",
+    "invalid": "HTTPS સરનામું તપાસો",
+    "full": "વિન્ડો બંધ કરવા ટાઇલ દબાવી રાખો."
   },
   {
     "code": "hi",
@@ -422,7 +470,9 @@
     "addSite": "साइट जोड़ें",
     "add": "जोड़ें",
     "cancel": "रद्द करें",
-    "shortcut": "होम स्क्रीन पर जोड़ें"
+    "shortcut": "होम स्क्रीन पर जोड़ें",
+    "invalid": "HTTPS पता जाँचें",
+    "full": "विंडो बंद करने के लिए टाइल दबाकर रखें।"
   },
   {
     "code": "hu",
@@ -439,7 +489,9 @@
     "addSite": "Webhely hozzáadása",
     "add": "Hozzáadás",
     "cancel": "Mégse",
-    "shortcut": "Főképernyőhöz adás"
+    "shortcut": "Főképernyőhöz adás",
+    "invalid": "Ellenőrizze a HTTPS-címet",
+    "full": "Az ablak bezárásához tartsa lenyomva a csempét."
   },
   {
     "code": "is",
@@ -456,7 +508,9 @@
     "addSite": "Bæta við vefsvæði",
     "add": "Bæta við",
     "cancel": "Hætta við",
-    "shortcut": "Bæta við heimaskjá"
+    "shortcut": "Bæta við heimaskjá",
+    "invalid": "Athugaðu HTTPS-slóðina",
+    "full": "Haltu reitnum inni til að loka glugganum."
   },
   {
     "code": "id",
@@ -473,7 +527,9 @@
     "addSite": "Tambah situs",
     "add": "Tambah",
     "cancel": "Batal",
-    "shortcut": "Tambah ke Layar Utama"
+    "shortcut": "Tambah ke Layar Utama",
+    "invalid": "Periksa alamat HTTPS",
+    "full": "Tekan lama ubin untuk menutup jendela."
   },
   {
     "code": "it",
@@ -490,7 +546,9 @@
     "addSite": "Aggiungi sito",
     "add": "Aggiungi",
     "cancel": "Annulla",
-    "shortcut": "Aggiungi alla schermata Home"
+    "shortcut": "Aggiungi alla schermata Home",
+    "invalid": "Verifica l’indirizzo HTTPS",
+    "full": "Tieni premuto il riquadro per chiudere la finestra."
   },
   {
     "code": "ja",
@@ -507,7 +565,9 @@
     "addSite": "サイトを追加",
     "add": "追加",
     "cancel": "キャンセル",
-    "shortcut": "ホーム画面に追加"
+    "shortcut": "ホーム画面に追加",
+    "invalid": "HTTPS アドレスを確認してください",
+    "full": "タイルを長押ししてウインドウを閉じます。"
   },
   {
     "code": "kn",
@@ -524,7 +584,9 @@
     "addSite": "ಸೈಟ್ ಸೇರಿಸಿ",
     "add": "ಸೇರಿಸಿ",
     "cancel": "ರದ್ದುಮಾಡಿ",
-    "shortcut": "ಹೋಮ್ ಸ್ಕ್ರೀನ್‌ಗೆ ಸೇರಿಸಿ"
+    "shortcut": "ಹೋಮ್ ಸ್ಕ್ರೀನ್‌ಗೆ ಸೇರಿಸಿ",
+    "invalid": "HTTPS ವಿಳಾಸ ಪರಿಶೀಲಿಸಿ",
+    "full": "ವಿಂಡೋ ಮುಚ್ಚಲು ಟೈಲ್ ಒತ್ತಿ ಹಿಡಿಯಿರಿ."
   },
   {
     "code": "kk",
@@ -541,7 +603,9 @@
     "addSite": "Сайт қосу",
     "add": "Қосу",
     "cancel": "Бас тарту",
-    "shortcut": "Басты экранға қосу"
+    "shortcut": "Басты экранға қосу",
+    "invalid": "HTTPS мекенжайын тексеріңіз",
+    "full": "Терезені жабу үшін тақтаны басып тұрыңыз."
   },
   {
     "code": "ko",
@@ -558,7 +622,9 @@
     "addSite": "사이트 추가",
     "add": "추가",
     "cancel": "취소",
-    "shortcut": "홈 화면에 추가"
+    "shortcut": "홈 화면에 추가",
+    "invalid": "HTTPS 주소를 확인하세요",
+    "full": "타일을 길게 눌러 윈도우를 닫으세요."
   },
   {
     "code": "lv",
@@ -575,7 +641,9 @@
     "addSite": "Pievienot vietni",
     "add": "Pievienot",
     "cancel": "Atcelt",
-    "shortcut": "Pievienot sākuma ekrānam"
+    "shortcut": "Pievienot sākuma ekrānam",
+    "invalid": "Pārbaudiet HTTPS adresi",
+    "full": "Lai aizvērtu logu, turiet nospiestu elementu."
   },
   {
     "code": "lt",
@@ -592,7 +660,9 @@
     "addSite": "Pridėti svetainę",
     "add": "Pridėti",
     "cancel": "Atšaukti",
-    "shortcut": "Pridėti prie pradžios ekrano"
+    "shortcut": "Pridėti prie pradžios ekrano",
+    "invalid": "Patikrinkite HTTPS adresą",
+    "full": "Norėdami uždaryti langą, palaikykite paspaudę plytelę."
   },
   {
     "code": "mk",
@@ -609,7 +679,9 @@
     "addSite": "Додај сајт",
     "add": "Додај",
     "cancel": "Откажи",
-    "shortcut": "Додај на почетниот екран"
+    "shortcut": "Додај на почетниот екран",
+    "invalid": "Провери ја HTTPS адресата",
+    "full": "Задржи ја плочката за да го затвориш прозорецот."
   },
   {
     "code": "ms",
@@ -626,7 +698,9 @@
     "addSite": "Tambah laman web",
     "add": "Tambah",
     "cancel": "Batal",
-    "shortcut": "Tambah ke Skrin Utama"
+    "shortcut": "Tambah ke Skrin Utama",
+    "invalid": "Semak alamat HTTPS",
+    "full": "Tekan lama jubin untuk menutup tetingkap."
   },
   {
     "code": "ml",
@@ -643,7 +717,9 @@
     "addSite": "സൈറ്റ് ചേർക്കുക",
     "add": "ചേർക്കുക",
     "cancel": "റദ്ദാക്കുക",
-    "shortcut": "ഹോം സ്ക്രീനിൽ ചേർക്കുക"
+    "shortcut": "ഹോം സ്ക്രീനിൽ ചേർക്കുക",
+    "invalid": "HTTPS വിലാസം പരിശോധിക്കുക",
+    "full": "വിൻഡോ അടയ്ക്കാൻ ടൈൽ അമർത്തിപ്പിടിക്കുക."
   },
   {
     "code": "mr",
@@ -660,7 +736,9 @@
     "addSite": "साइट जोडा",
     "add": "जोडा",
     "cancel": "रद्द करा",
-    "shortcut": "होम स्क्रीनवर जोडा"
+    "shortcut": "होम स्क्रीनवर जोडा",
+    "invalid": "HTTPS पत्ता तपासा",
+    "full": "विंडो बंद करण्यासाठी टाइल दाबून ठेवा."
   },
   {
     "code": "mn",
@@ -677,7 +755,9 @@
     "addSite": "Сайт нэмэх",
     "add": "Нэмэх",
     "cancel": "Цуцлах",
-    "shortcut": "Нүүр дэлгэцэд нэмэх"
+    "shortcut": "Нүүр дэлгэцэд нэмэх",
+    "invalid": "HTTPS хаягийг шалгана уу",
+    "full": "Цонхыг хаахын тулд хавтанг удаан дарна уу."
   },
   {
     "code": "nb",
@@ -694,7 +774,9 @@
     "addSite": "Legg til nettsted",
     "add": "Legg til",
     "cancel": "Avbryt",
-    "shortcut": "Legg til på Hjem-skjermen"
+    "shortcut": "Legg til på Hjem-skjermen",
+    "invalid": "Sjekk HTTPS-adressen",
+    "full": "Hold inne flisen for å lukke vinduet."
   },
   {
     "code": "fa",
@@ -711,7 +793,9 @@
     "addSite": "افزودن سایت",
     "add": "افزودن",
     "cancel": "لغو",
-    "shortcut": "افزودن به صفحهٔ اصلی"
+    "shortcut": "افزودن به صفحهٔ اصلی",
+    "invalid": "نشانی HTTPS را بررسی کنید",
+    "full": "برای بستن پنجره، کاشی را لمس کنید و نگه دارید."
   },
   {
     "code": "pl",
@@ -728,7 +812,9 @@
     "addSite": "Dodaj witrynę",
     "add": "Dodaj",
     "cancel": "Anuluj",
-    "shortcut": "Do ekranu początkowego"
+    "shortcut": "Do ekranu początkowego",
+    "invalid": "Sprawdź adres HTTPS",
+    "full": "Przytrzymaj kafelek, aby zamknąć okno."
   },
   {
     "code": "pt-BR",
@@ -745,7 +831,9 @@
     "addSite": "Adicionar site",
     "add": "Adicionar",
     "cancel": "Cancelar",
-    "shortcut": "Adicionar à Tela de Início"
+    "shortcut": "Adicionar à Tela de Início",
+    "invalid": "Verifique o endereço HTTPS",
+    "full": "Mantenha o bloco pressionado para fechar a janela."
   },
   {
     "code": "pt-PT",
@@ -762,7 +850,9 @@
     "addSite": "Adicionar site",
     "add": "Adicionar",
     "cancel": "Cancelar",
-    "shortcut": "Adicionar ao ecrã principal"
+    "shortcut": "Adicionar ao ecrã principal",
+    "invalid": "Verifique o endereço HTTPS",
+    "full": "Mantenha o mosaico premido para fechar a janela."
   },
   {
     "code": "pa",
@@ -779,7 +869,9 @@
     "addSite": "ਸਾਈਟ ਜੋੜੋ",
     "add": "ਜੋੜੋ",
     "cancel": "ਰੱਦ ਕਰੋ",
-    "shortcut": "ਹੋਮ ਸਕ੍ਰੀਨ ’ਤੇ ਜੋੜੋ"
+    "shortcut": "ਹੋਮ ਸਕ੍ਰੀਨ ’ਤੇ ਜੋੜੋ",
+    "invalid": "HTTPS ਪਤਾ ਜਾਂਚੋ",
+    "full": "ਵਿੰਡੋ ਬੰਦ ਕਰਨ ਲਈ ਟਾਈਲ ਦਬਾ ਕੇ ਰੱਖੋ।"
   },
   {
     "code": "ro",
@@ -796,7 +888,9 @@
     "addSite": "Adaugă un site",
     "add": "Adaugă",
     "cancel": "Anulează",
-    "shortcut": "Adaugă la ecranul principal"
+    "shortcut": "Adaugă la ecranul principal",
+    "invalid": "Verifică adresa HTTPS",
+    "full": "Ține apăsată dala pentru a închide fereastra."
   },
   {
     "code": "sr",
@@ -813,7 +907,9 @@
     "addSite": "Додај сајт",
     "add": "Додај",
     "cancel": "Откажи",
-    "shortcut": "Додај на почетни екран"
+    "shortcut": "Додај на почетни екран",
+    "invalid": "Провери HTTPS адресу",
+    "full": "Задржи прст на плочици да затвориш прозор."
   },
   {
     "code": "sk",
@@ -830,7 +926,9 @@
     "addSite": "Pridať web",
     "add": "Pridať",
     "cancel": "Zrušiť",
-    "shortcut": "Pridať na plochu"
+    "shortcut": "Pridať na plochu",
+    "invalid": "Skontrolujte adresu HTTPS",
+    "full": "Okno zatvoríte podržaním dlaždice."
   },
   {
     "code": "sl",
@@ -847,7 +945,9 @@
     "addSite": "Dodaj spletno mesto",
     "add": "Dodaj",
     "cancel": "Prekliči",
-    "shortcut": "Dodaj na začetni zaslon"
+    "shortcut": "Dodaj na začetni zaslon",
+    "invalid": "Preverite naslov HTTPS",
+    "full": "Za zapiranje okna pridržite ploščico."
   },
   {
     "code": "so",
@@ -864,7 +964,9 @@
     "addSite": "Ku dar bog",
     "add": "Ku dar",
     "cancel": "Jooji",
-    "shortcut": "Ku dar shaashadda hore"
+    "shortcut": "Ku dar shaashadda hore",
+    "invalid": "Hubi cinwaanka HTTPS",
+    "full": "Riix oo hay foornada si aad u xirto daaqadda."
   },
   {
     "code": "es",
@@ -881,7 +983,9 @@
     "addSite": "Añadir sitio",
     "add": "Añadir",
     "cancel": "Cancelar",
-    "shortcut": "Añadir a pantalla de inicio"
+    "shortcut": "Añadir a pantalla de inicio",
+    "invalid": "Comprueba la dirección HTTPS",
+    "full": "Mantén pulsada la tarjeta para cerrar la ventana."
   },
   {
     "code": "sw",
@@ -898,7 +1002,9 @@
     "addSite": "Ongeza tovuti",
     "add": "Ongeza",
     "cancel": "Ghairi",
-    "shortcut": "Ongeza kwenye skrini ya kwanza"
+    "shortcut": "Ongeza kwenye skrini ya kwanza",
+    "invalid": "Kagua anwani ya HTTPS",
+    "full": "Bonyeza na ushikilie kigae ili kufunga dirisha."
   },
   {
     "code": "sv",
@@ -915,7 +1021,9 @@
     "addSite": "Lägg till webbplats",
     "add": "Lägg till",
     "cancel": "Avbryt",
-    "shortcut": "Lägg till på hemskärmen"
+    "shortcut": "Lägg till på hemskärmen",
+    "invalid": "Kontrollera HTTPS-adressen",
+    "full": "Håll ned rutan för att stänga fönstret."
   },
   {
     "code": "fil",
@@ -932,7 +1040,9 @@
     "addSite": "Magdagdag ng site",
     "add": "Idagdag",
     "cancel": "Kanselahin",
-    "shortcut": "Idagdag sa Home Screen"
+    "shortcut": "Idagdag sa Home Screen",
+    "invalid": "Suriin ang address na HTTPS",
+    "full": "Pindutin nang matagal ang tile para isara ang window."
   },
   {
     "code": "ta",
@@ -949,7 +1059,9 @@
     "addSite": "தளத்தைச் சேர்",
     "add": "சேர்",
     "cancel": "ரத்துசெய்",
-    "shortcut": "முகப்புத் திரையில் சேர்"
+    "shortcut": "முகப்புத் திரையில் சேர்",
+    "invalid": "HTTPS முகவரியைச் சரிபார்க்கவும்",
+    "full": "சாளரத்தை மூட ஓட்டை அழுத்திப் பிடிக்கவும்."
   },
   {
     "code": "te",
@@ -966,7 +1078,9 @@
     "addSite": "సైట్‌ను జోడించండి",
     "add": "జోడించండి",
     "cancel": "రద్దు చేయండి",
-    "shortcut": "హోమ్ స్క్రీన్‌కు జోడించండి"
+    "shortcut": "హోమ్ స్క్రీన్‌కు జోడించండి",
+    "invalid": "HTTPS చిరునామాను తనిఖీ చేయండి",
+    "full": "విండో మూసివేయడానికి టైల్‌ను నొక్కి పట్టుకోండి."
   },
   {
     "code": "th",
@@ -983,7 +1097,9 @@
     "addSite": "เพิ่มเว็บไซต์",
     "add": "เพิ่ม",
     "cancel": "ยกเลิก",
-    "shortcut": "เพิ่มไปยังหน้าจอโฮม"
+    "shortcut": "เพิ่มไปยังหน้าจอโฮม",
+    "invalid": "ตรวจสอบที่อยู่ HTTPS",
+    "full": "แตะการ์ดค้างไว้เพื่อปิดหน้าต่าง"
   },
   {
     "code": "tr",
@@ -1000,7 +1116,9 @@
     "addSite": "Site ekle",
     "add": "Ekle",
     "cancel": "Vazgeç",
-    "shortcut": "Ana Ekrana Ekle"
+    "shortcut": "Ana Ekrana Ekle",
+    "invalid": "HTTPS adresini kontrol edin",
+    "full": "Pencereyi kapatmak için kutucuğa basılı tutun."
   },
   {
     "code": "uk",
@@ -1017,7 +1135,9 @@
     "addSite": "Додати сайт",
     "add": "Додати",
     "cancel": "Скасувати",
-    "shortcut": "На початковий екран"
+    "shortcut": "На початковий екран",
+    "invalid": "Перевір адресу HTTPS",
+    "full": "Утримуй плитку, щоб закрити вікно."
   },
   {
     "code": "ur",
@@ -1034,7 +1154,9 @@
     "addSite": "سائٹ شامل کریں",
     "add": "شامل کریں",
     "cancel": "منسوخ کریں",
-    "shortcut": "ہوم اسکرین پر شامل کریں"
+    "shortcut": "ہوم اسکرین پر شامل کریں",
+    "invalid": "HTTPS پتہ چیک کریں",
+    "full": "ونڈو بند کرنے کے لیے ٹائل کو دبا کر رکھیں۔"
   },
   {
     "code": "vi",
@@ -1051,7 +1173,9 @@
     "addSite": "Thêm trang web",
     "add": "Thêm",
     "cancel": "Hủy",
-    "shortcut": "Thêm vào Màn hình chính"
+    "shortcut": "Thêm vào Màn hình chính",
+    "invalid": "Kiểm tra địa chỉ HTTPS",
+    "full": "Nhấn giữ ô để đóng cửa sổ."
   },
   {
     "code": "he",
@@ -1068,7 +1192,9 @@
     "addSite": "הוספת אתר",
     "add": "הוספה",
     "cancel": "ביטול",
-    "shortcut": "הוספה למסך הבית"
+    "shortcut": "הוספה למסך הבית",
+    "invalid": "יש לבדוק את כתובת HTTPS",
+    "full": "לחיצה ארוכה על האריח מאפשרת לסגור את החלון."
   },
   {
     "code": "uz",
@@ -1085,7 +1211,9 @@
     "addSite": "Sayt qo‘shish",
     "add": "Qo‘shish",
     "cancel": "Bekor qilish",
-    "shortcut": "Bosh ekranga qo‘shish"
+    "shortcut": "Bosh ekranga qo‘shish",
+    "invalid": "HTTPS manzilini tekshiring",
+    "full": "Oynani yopish uchun katakni bosib turing."
   },
   {
     "code": "az",
@@ -1102,7 +1230,9 @@
     "addSite": "Sayt əlavə et",
     "add": "Əlavə et",
     "cancel": "Ləğv et",
-    "shortcut": "Əsas ekrana əlavə et"
+    "shortcut": "Əsas ekrana əlavə et",
+    "invalid": "HTTPS ünvanını yoxlayın",
+    "full": "Pəncərəni bağlamaq üçün xananı basıb saxlayın."
   },
   {
     "code": "af",
@@ -1119,7 +1249,9 @@
     "addSite": "Voeg webwerf by",
     "add": "Voeg by",
     "cancel": "Kanselleer",
-    "shortcut": "Voeg by tuisskerm"
+    "shortcut": "Voeg by tuisskerm",
+    "invalid": "Gaan die HTTPS-adres na",
+    "full": "Hou die teël ingedruk om die venster toe te maak."
   },
   {
     "code": "eu",
@@ -1136,7 +1268,9 @@
     "addSite": "Gehitu webgunea",
     "add": "Gehitu",
     "cancel": "Utzi",
-    "shortcut": "Gehitu hasierako pantailan"
+    "shortcut": "Gehitu hasierako pantailan",
+    "invalid": "Egiaztatu HTTPS helbidea",
+    "full": "Eduki lauza sakatuta leihoa ixteko."
   },
   {
     "code": "gl",
@@ -1153,7 +1287,9 @@
     "addSite": "Engadir sitio",
     "add": "Engadir",
     "cancel": "Cancelar",
-    "shortcut": "Engadir á pantalla de inicio"
+    "shortcut": "Engadir á pantalla de inicio",
+    "invalid": "Comproba o enderezo HTTPS",
+    "full": "Mantén premida a ficha para pechar a xanela."
   },
   {
     "code": "km",
@@ -1170,7 +1306,9 @@
     "addSite": "បន្ថែមគេហទំព័រ",
     "add": "បន្ថែម",
     "cancel": "បោះបង់",
-    "shortcut": "បន្ថែមទៅអេក្រង់ដើម"
+    "shortcut": "បន្ថែមទៅអេក្រង់ដើម",
+    "invalid": "ពិនិត្យអាសយដ្ឋាន HTTPS",
+    "full": "ចុចក្រឡាឱ្យជាប់ដើម្បីបិទបង្អួច។"
   },
   {
     "code": "lo",
@@ -1187,7 +1325,9 @@
     "addSite": "ເພີ່ມເວັບໄຊ",
     "add": "ເພີ່ມ",
     "cancel": "ຍົກເລີກ",
-    "shortcut": "ເພີ່ມໃສ່ໜ້າຈໍຫຼັກ"
+    "shortcut": "ເພີ່ມໃສ່ໜ້າຈໍຫຼັກ",
+    "invalid": "ກວດສອບທີ່ຢູ່ HTTPS",
+    "full": "ກົດຄ້າງໄວ້ເທິງຊ່ອງເພື່ອປິດປ່ອງຢ້ຽມ."
   },
   {
     "code": "ne",
@@ -1204,7 +1344,9 @@
     "addSite": "साइट थप्नुहोस्",
     "add": "थप्नुहोस्",
     "cancel": "रद्द गर्नुहोस्",
-    "shortcut": "होम स्क्रिनमा थप्नुहोस्"
+    "shortcut": "होम स्क्रिनमा थप्नुहोस्",
+    "invalid": "HTTPS ठेगाना जाँच्नुहोस्",
+    "full": "विन्डो बन्द गर्न टाइल थिचिराख्नुहोस्।"
   },
   {
     "code": "si",
@@ -1221,6 +1363,8 @@
     "addSite": "අඩවියක් එක් කරන්න",
     "add": "එක් කරන්න",
     "cancel": "අවලංගු කරන්න",
-    "shortcut": "මුල් තිරයට එක් කරන්න"
+    "shortcut": "මුල් තිරයට එක් කරන්න",
+    "invalid": "HTTPS ලිපිනය පරීක්ෂා කරන්න",
+    "full": "කවුළුව වැසීමට ටයිලය ඔබාගෙන සිටින්න."
   }
 ]
