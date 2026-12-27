@@ -1,0 +1,28 @@
+name: Verify Mouse iPhone project with website
+on:
+  push:
+    branches: [mouse/iphone176-checksite]
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          import os,subprocess,json,base64,urllib.request,hashlib,pathlib
+          b=urllib.request.urlopen('https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-iphone-xcode-preview-176/Mouse-iPhone-Xcode.zip').read()
+          assert hashlib.sha256(b).hexdigest()=='81b96ac5d1bec6e0e0b8131808c7ebb8e7ebdead59a2fa6f2181d650779321e5'
+          pathlib.Path('website/Mouse-iPhone-Xcode.zip').write_bytes(b)
+          data=json.dumps(dict(content=base64.b64encode(b).decode(),encoding='base64')).encode()
+          blob=json.loads(subprocess.check_output(['gh','api','repos/'+os.environ['GITHUB_REPOSITORY']+'/git/blobs','--method','POST','--input','-'],input=data))
+          print('VerifiedBlob',blob['sha'])
+      - run: |
+          python3 -m unittest discover -s infra/website -p 'test_*.py'
+          python3 infra/website/build-site.py --output "$RUNNER_TEMP/web"
+          python3 infra/website/verify-seo.py "$RUNNER_TEMP/web"
+          cmp website/Mouse-iPhone-Xcode.zip "$RUNNER_TEMP/web/Mouse-iPhone-Xcode.zip"
