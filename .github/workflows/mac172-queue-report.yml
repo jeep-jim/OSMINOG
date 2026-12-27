@@ -1,0 +1,20 @@
+name: mac queue report
+on:
+  push:
+    branches: [mouse/mac172-queue-report]
+permissions:
+  actions: read
+  checks: read
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for run in 51981417926 51981694028 52043995664; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs?filter=all" --jq '.jobs[]|[.id,.status,.labels,.runner_name,.started_at,.completed_at]'
+            for id in $(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs?filter=all" --jq '.jobs[].id'); do
+              gh api "repos/$GITHUB_REPOSITORY/check-runs/$id/annotations" --jq '.[].message' || true
+            done
+          done
