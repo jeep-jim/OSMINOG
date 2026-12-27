@@ -20,7 +20,7 @@ def see(names,tap=True):
     x,y,r,b=map(int,re.findall(r'\d+',e.get('bounds')))
     if tap:adb('shell','input','tap',(x+r)//2,(y+b)//2)
     print('PASS',title);return
-  print(labels[:16])
+  print(labels[-20:])
  raise AssertionError(names)
 see(['Continue without an account','Продолжить без аккаунта'])
 time.sleep(12)

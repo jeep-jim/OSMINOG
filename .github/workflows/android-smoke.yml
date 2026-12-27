@@ -1,7 +1,7 @@
 name: Store debug Android launch
 on:
   push:
-    branches: [mouse/android74-phone-recheck]
+    branches: [mouse/android74-phone-mesa]
 permissions:
   actions: read
   contents: read
@@ -22,12 +22,18 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - run: |
+          Xvfb :99 -screen 0 1280x1024x24 -nolisten tcp >/tmp/display.log 2>&1 &
+          echo DISPLAY=:99 >> "$GITHUB_ENV"
+          echo LIBGL_ALWAYS_SOFTWARE=1 >> "$GITHUB_ENV"
+          echo GALLIUM_DRIVER=llvmpipe >> "$GITHUB_ENV"
       - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
         with:
           api-level: 36
           arch: x86_64
           profile: pixel_6
           ram-size: 3072M
-          cores: 2
+          cores: 4
+          emulator-options: -no-window -gpu host -noaudio -wipe-data -no-snapshot -no-boot-anim -camera-back none -camera-front none
           disable-animations: true
-          script: python3 -u tools/store-smoke/phone.py
+          script: timeout 240 python3 -u tools/store-smoke/phone.py
