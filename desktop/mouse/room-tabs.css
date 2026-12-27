@@ -98,6 +98,8 @@
 #room-tabs-panel.moving-tab,#room-tabs-panel.moving-tab *{pointer-events:none!important;opacity:0!important}
 #stage .pane.desk-drop-target,#desktop-tray .desk-cell.desk-drop-target{outline:3px solid var(--accent,#649dfa)!important;outline-offset:-4px}
 
+@layer mouseActiveWindow {
+
 /* Retain the same 1px geometry as inactive outside tabs. */
 :root[data-platform] #tabstrip .tab-item.active[data-room-group="outside"],
 :root[data-platform] #room-tabs-panel .room-tab-row[data-active="true"] {
@@ -114,4 +116,6 @@
 }
 @media (forced-colors: active) {
   #tabstrip .tab-item.active[data-room-group="outside"] { outline: 2px solid Highlight !important; outline-offset:-3px }
+}
+
 }
