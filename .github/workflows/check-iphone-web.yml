@@ -1,0 +1,31 @@
+name: Verify live Mouse iPhone project
+on:
+  push:
+    branches: [mouse/check-iphone-web176]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - shell: python
+        run: |
+          import urllib.request as u, hashlib, time, json
+          def fetch(path):
+              req=u.Request('https://mouse.black/'+path,headers={'Cache-Control':'no-cache'})
+              with u.urlopen(req,timeout=30) as r:
+                  assert r.geturl().startswith('https://mouse.black/')
+                  return r.read()
+          for _ in range(52):
+              try:
+                  if b'/Mouse-iPhone-Xcode.zip' in fetch(''):
+                      data=fetch('Mouse-iPhone-Xcode.zip')
+                      assert hashlib.sha256(data).hexdigest()=='81b96ac5d1bec6e0e0b8131808c7ebb8e7ebdead59a2fa6f2181d650779321e5'
+                      print('Verified iPhone archive',len(data))
+                      catalog=json.loads(fetch('downloads.json'))
+                      print('Site catalog',[(e['platform'],e['version']) for e in catalog['files']],catalog.get('android',{}).get('version'),catalog.get('androidTv',{}).get('version'))
+                      break
+              except OSError as e: print(str(e)[:100])
+              time.sleep(20)
+          else: raise TimeoutError('Public project not available')
