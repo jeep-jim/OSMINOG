@@ -1,0 +1,104 @@
+name: Rooms browser checks
+on:
+  push:
+    branches: [mouse/rooms173-testb]
+permissions:
+  contents: read
+jobs:
+  rooms:
+    runs-on: ubuntu-latest
+    steps:
+      - run: pip install playwright
+      - uses: actions/checkout@v4
+        with:
+          ref: 780f99ada8d46df2ebbdb3e4c51b8805951fb321
+          persist-credentials: false
+          sparse-checkout: desktop/mouse
+      - shell: python
+        run: |
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as pw:
+           b=pw.chromium.launch(executable_path=__import__('shutil').which('google-chrome'),args=['--no-sandbox'])
+           p=b.new_page()
+           errors=[]
+           p.on('pageerror',lambda e:errors.append(str(e)))
+           p.on("pageerror",lambda e:print("ERROR",e))
+           p.set_content('<footer id="statusbar"></footer>')
+           p.add_script_tag(path='desktop/mouse/layout-history.js')
+           p.add_script_tag(path='desktop/mouse/desktops.js')
+           p.evaluate("""()=>{
+           window.MouseLayout={leaves:()=>[]};window.mouseFloatingBackdrop=()=>({hide:async()=>{}});window.MouseDesktopPreview={render(){},clearIcons(){}};window.MouseTabOrder={ordered:a=>a};window.createMouseBurrowMotion=()=>({sync(){},close:async()=>true,release(){}});
+           window.ui=createMouseDesktopUI({N:{platform:'darwin'},model:{state:{tabs:[]},slots:{}},layout(){},status:console.log});
+           let t=document.querySelector('#desktop-tray');t.hidden=false;t.show();t.querySelector('.desk-content').inert=false;
+           ui.render({items:Array.from({length:5},(_,j)=>({id:String(j),name:'Room '+j,tabs:[],active:j===0,count:0,unread:0})),active:'0'})
+           }""")
+           assert p.locator('.desktop-card').count()==5
+           assert p.locator('#desk-history-button').is_visible()
+           assert p.locator('.desk-actions,#desk-modes').count()==0
+           p.locator('.desk-content>header').evaluate('e=>e.click()')
+           p.wait_for_selector('#desktop-tray',state='hidden',timeout=1500)
+           p.wait_for_timeout(150)
+           assert not errors,errors
+           print('PASS','darwin')
+      - uses: actions/checkout@v4
+        with:
+          ref: 4781ee4437daca7ffd41d08162b2dd3754400464
+          persist-credentials: false
+          sparse-checkout: desktop/mouse
+      - shell: python
+        run: |
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as pw:
+           b=pw.chromium.launch(executable_path=__import__('shutil').which('google-chrome'),args=['--no-sandbox'])
+           p=b.new_page()
+           errors=[]
+           p.on('pageerror',lambda e:errors.append(str(e)))
+           p.on("pageerror",lambda e:print("ERROR",e))
+           p.set_content('<footer id="statusbar"></footer>')
+           p.add_script_tag(path='desktop/mouse/layout-history.js')
+           p.add_script_tag(path='desktop/mouse/desktops.js')
+           p.evaluate("""()=>{
+           window.MouseLayout={leaves:()=>[]};window.mouseFloatingBackdrop=()=>({hide:async()=>{}});window.MouseDesktopPreview={render(){},clearIcons(){}};window.MouseTabOrder={ordered:a=>a};window.createMouseBurrowMotion=()=>({sync(){},close:async()=>true,release(){}});
+           window.ui=createMouseDesktopUI({N:{platform:'win32'},model:{state:{tabs:[]},slots:{}},layout(){},status:console.log});
+           let t=document.querySelector('#desktop-tray');t.hidden=false;t.show();t.querySelector('.desk-content').inert=false;
+           ui.render({items:Array.from({length:5},(_,j)=>({id:String(j),name:'Room '+j,tabs:[],active:j===0,count:0,unread:0})),active:'0'})
+           }""")
+           assert p.locator('.desktop-card').count()==5
+           assert p.locator('#desk-history-button').is_visible()
+           assert p.locator('.desk-actions,#desk-modes').count()==0
+           p.locator('.desk-content>header').evaluate('e=>e.click()')
+           p.wait_for_selector('#desktop-tray',state='hidden',timeout=1500)
+           p.wait_for_timeout(150)
+           assert not errors,errors
+           print('PASS','win32')
+      - uses: actions/checkout@v4
+        with:
+          ref: cc5e859e57c4a95d8bf2171a16bfedd690fe11e6
+          persist-credentials: false
+          sparse-checkout: desktop/mouse
+      - shell: python
+        run: |
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as pw:
+           b=pw.chromium.launch(executable_path=__import__('shutil').which('google-chrome'),args=['--no-sandbox'])
+           p=b.new_page()
+           errors=[]
+           p.on('pageerror',lambda e:errors.append(str(e)))
+           p.on("pageerror",lambda e:print("ERROR",e))
+           p.set_content('<footer id="statusbar"></footer>')
+           p.add_script_tag(path='desktop/mouse/layout-history.js')
+           p.add_script_tag(path='desktop/mouse/desktops.js')
+           p.evaluate("""()=>{
+           window.MouseLayout={leaves:()=>[]};window.mouseFloatingBackdrop=()=>({hide:async()=>{}});window.MouseDesktopPreview={render(){},clearIcons(){}};window.MouseTabOrder={ordered:a=>a};window.createMouseBurrowMotion=()=>({sync(){},close:async()=>true,release(){}});
+           window.ui=createMouseDesktopUI({N:{platform:'linux'},model:{state:{tabs:[]},slots:{}},layout(){},status:console.log});
+           let t=document.querySelector('#desktop-tray');t.hidden=false;t.show();t.querySelector('.desk-content').inert=false;
+           ui.render({items:Array.from({length:5},(_,j)=>({id:String(j),name:'Room '+j,tabs:[],active:j===0,count:0,unread:0})),active:'0'})
+           }""")
+           assert p.locator('.desktop-card').count()==5
+           assert p.locator('#desk-history-button').is_visible()
+           assert p.locator('.desk-actions,#desk-modes').count()==0
+           p.locator('.desk-content>header').evaluate('e=>e.click()')
+           p.wait_for_selector('#desktop-tray',state='hidden',timeout=1500)
+           p.wait_for_timeout(150)
+           assert not errors,errors
+           print('PASS','linux')
