@@ -25,3 +25,20 @@ html[data-theme="dark"] .onboarding-brand img{filter:invert(1)}
 @media(max-width:800px){.onboarding-shell{grid-template-columns:220px minmax(0,1fr)}.onboarding-aside{padding:30px 22px}.onboarding-main{padding:48px 28px 22px}.onboarding-main h1{font-size:25px}.onboarding-aside-copy strong{font-size:17px}.onboarding-art{margin-top:60px}}
 @media(max-width:620px){.mouse-welcome #mouse-welcome-root{padding:14px}.mouse-onboarding{width:calc(100vw - 28px);max-height:calc(100vh - 28px);border-radius:19px}.onboarding-shell{grid-template-columns:1fr;min-height:0}.onboarding-aside{padding:21px 24px 17px;flex-direction:row;align-items:center;justify-content:space-between;border-radius:18px 18px 0 0}.onboarding-art,.onboarding-aside-copy{display:none}.onboarding-steps{margin:0 35px 0 0}.onboarding-main{padding:31px 25px 22px}.onboarding-close{top:-49px!important}.onboarding-description{margin-bottom:19px}.onboarding-languages{margin-top:22px}.onboarding-footer{padding-top:24px}.onboarding-main h1{font-size:26px}.mouse-welcome{min-width:360px}}
 @media(prefers-reduced-motion:reduce){.mouse-onboarding button{transition:none}}
+
+.mouse-onboarding:has([data-page=language]:not([hidden])){width:min(520px,calc(100vw - 32px));border-radius:28px}
+.onboarding-shell:has([data-page=language]:not([hidden])){display:block;min-height:0}
+.onboarding-shell:has([data-page=language]:not([hidden])) .onboarding-aside{display:none}
+.onboarding-shell:has([data-page=language]:not([hidden])) .onboarding-main{padding:clamp(24px,5vw,44px);text-align:center}
+.onboarding-shell:has([data-page=language]:not([hidden])) .onboarding-close{top:14px!important}
+.mouse-onboarding [data-page=language] .onboarding-eyebrow{font-size:22px;letter-spacing:-.6px;text-transform:none;color:var(--ob-text)}
+.mouse-onboarding [data-page=language] .onboarding-eyebrow:before{content:"";display:block;margin:0 auto 9px;width:58px;height:58px;background:center/contain no-repeat url("mouse-head.svg")}
+.mouse-onboarding [data-page=language] h1{margin:22px 0 6px;font-size:26px}
+.mouse-onboarding [data-page=language] .onboarding-description{font-size:14px;margin:0 auto}
+.mouse-onboarding .onboarding-languages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:24px 0 18px}
+.mouse-onboarding .onboarding-languages button{position:relative;justify-content:center;text-align:center;min-height:94px;padding:14px 5px;border-radius:16px}
+.mouse-onboarding .onboarding-languages button[aria-pressed=true]{background:color-mix(in srgb,var(--ob-accent) 12%,var(--ob-panel));border-color:var(--ob-accent)}
+.mouse-onboarding .onboarding-languages i{position:absolute;right:7px;top:7px;width:15px;height:15px;font-size:10px;line-height:15px}
+.mouse-onboarding .onboarding-language-symbol{display:none}
+.mouse-onboarding .onboarding-languages strong{font-size:17px}
+.mouse-onboarding [data-ob=language-next]{min-height:46px;border-radius:14px}
