@@ -1,0 +1,29 @@
+name: Mouse Store personal tools
+on:
+  push:
+    branches: ['mouse/store-lab-*']
+permissions:
+  contents: read
+jobs:
+  personal:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: |
+          python3 lab/store/test_model.py
+          node tools/store-state.cjs
+          node --check desktop/mouse-main.cjs
+          node --check desktop/mouse/extensions.js
+          node --check desktop/mouse/desktops.js
+          node --check desktop/mouse/browser.js
+          npm install --prefix "$RUNNER_TEMP/test" electron@44.5.0 playwright@1.56.0
+          export NODE_PATH="$RUNNER_TEMP/test/node_modules"
+          node tools/store-ui.cjs
+          node -p 'require("electron")'
+          xvfb-run -a "$RUNNER_TEMP/test/node_modules/.bin/electron" tools/store-electron.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pocket-player
+          path: examples/pocket-player/

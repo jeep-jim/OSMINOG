@@ -520,12 +520,48 @@ browser.mouseAdBlockExceptions=adBlockExceptions;browser.mouseAdBlockEnabled=()=
   });
  }
  require('./mouse-adblock-exceptions.cjs').install({service:adBlockExceptions,ipcMain,trusted,getBrowser:()=>privateMode?.current?.browser||browser,getEnabled:()=>adBlock.enabled,isAvailable:()=>!privateMode?.busy&&!exitController?.isClosing()});
+ let shelfQueue=Promise.resolve();
+ function shelf(action,args){
+  const task=shelfQueue.then(async()=>{
+   if(!extensionsAvailable()||accountProfileLocked||accountTransitionId!=null)throw Error('Профиль недоступен');
+   const key='mouseToolShelf1_'+require('node:crypto').createHash('sha256').update(String(profileContext?.namespace||'device')).digest('hex').slice(0,24),saved=(await store.get([key]))[key];
+   const items=Array.isArray(saved)?saved.slice(0,250):[];
+   if(!extensionsAvailable()||accountProfileLocked||accountTransitionId!=null)throw Error('Профиль недоступен');
+   const find=id=>items.find(x=>x.id===id);
+   if(action==='shelf-list')return items;
+   if(action==='shelf-add'){
+    const u=new URL(args.url);
+    if(u.protocol!=='https:'||u.username||u.password||u.href.length>2048)throw Error('Нужен адрес HTTPS без логина и пароля');
+    if(!items.some(x=>x.url===u.href))items.push({id:'web-'+require('node:crypto').randomUUID(),name:String(args.name||'').trim().slice(0,70)||u.hostname,url:u.href,favorite:true});
+   }else if(action==='shelf-launch'){
+    const item=find(args.id);
+    if(!item?.url||!item.id.startsWith('web-')||new URL(item.url).protocol!=='https:'||!extensionsAvailable())throw Error('Сайт недоступен');
+    const desk=browser.state().desktopId;
+    return {...browser.open({url:item.url,lane:'main'}),desk};
+   }else if(action==='shelf-delete'){
+    const item=find(args.id);if(item)items.splice(items.indexOf(item),1);
+   }else if(action==='shelf-flag'){
+    if(!['favorite','nora','left'].includes(args.flag)||typeof args.value!=='boolean')throw Error('Неверная настройка');
+    let item=find(args.id);
+    if(!item){
+     if(!extensions.state().some(x=>x.id===args.id&&x.actionPopup))throw Error('Расширение недоступно');
+     items.push(item={id:args.id});
+    }
+    item[args.flag]=args.value;
+    if(!item.url&&!item.favorite&&!item.nora&&!item.left)items.splice(items.indexOf(item),1);
+   }else throw Error('Неизвестное действие');
+   if(items.length>250||!extensionsAvailable()||accountProfileLocked||accountTransitionId!=null)throw Error('Не удалось сохранить библиотеку');
+   await store.set({[key]:items});return items;
+  });
+  shelfQueue=task.catch(()=>{});return task;
+ }
  ipcMain.handle('mouse:extensions',async(e,action,args={})=>{
   trusted(e);
   if(!extensionsAvailable())throw Error('Расширения недоступны в приватном режиме');
   await extensionRestore;
   if(!extensionsAvailable())throw Error('Расширения недоступны в приватном режиме');
   if(!extensions)throw Error('Модуль расширений недоступен');
+  if(typeof action==='string'&&action.startsWith('shelf-'))return shelf(action,args);
   if(action==='state')return extensions.state();
   if(action==='install')return extensions.install();
   if(action==='store-page')return webStore.currentPage(args?.tabId);

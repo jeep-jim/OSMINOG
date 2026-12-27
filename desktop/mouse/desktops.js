@@ -190,6 +190,7 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGr
  function showPeek(id){history.hide();peekId=id;drawPeek();}
  async function refreshPreviews(ticket=epoch){try{const next=await N.desktops('previews',{preferences:preferences()});if(ticket!==epoch||tray.hidden)return;previewState=next;render(next);}catch(error){if(ticket===epoch&&!tray.hidden)status(error.message)}}
  async function open(){
+  globalThis.dispatchEvent(new Event("mouse-room-shelf"));
   if(!tray.hidden||opening){
    if(tray.open&&motion.goal===0){
     const ticket=++epoch;opening=true;button.setAttribute('aria-expanded','true');
