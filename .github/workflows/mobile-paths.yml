@@ -1,0 +1,15 @@
+name: Store mobile paths
+on:
+  push:
+    branches: [mouse/175-mobile-paths]
+permissions:
+  contents: read
+jobs:
+  paths:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: |
+          git ls-files | grep -Ei 'home-android/app/src/main/.*/ui/.*kt$|mouse673|mouse-home73|\.xcodeproj/project|ios/.+swift$' | head -100
+          git grep -nE 'fun (AppsPanel|HomeOverview|HomeAddressBar)' desktop/home-android/app/src/main
