@@ -1,0 +1,15 @@
+name: Verify download URLs
+on:
+  push:
+    branches: [mouse/download-check176]
+permissions: {}
+jobs:
+  curl:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for p in '' 'ru/' 'en/' 'Mouse-iPhone-Xcode.zip' 'downloads.json' 'downloads/Mouse-TV-1.0.2-Android.apk'; do
+            curl --max-time 40 -LsS "https://mouse.black/$p" -o result -w "%{url_effective} %{http_code} %{size_download}\n"
+            sha256sum result
+            if [[ "$p" == *'/' || "$p" == '' ]]; then grep -oE '.{0,28}iPhone.{0,45}' result | head; fi
+          done
