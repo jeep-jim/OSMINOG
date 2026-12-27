@@ -40,7 +40,7 @@ def main():
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     package = 'black.mouse.tv' + ('' if args.release else '.debug')
-    apk = args.apks / ('Mouse-TV-1.0.1-Android.apk' if args.release else 'app-debug.apk')
+    apk = args.apks / ('Mouse-TV-1.0.2-Android.apk' if args.release else 'app-debug.apk')
     test = args.apks / ('app-release-androidTest.apk' if args.release else 'app-debug-androidTest.apk')
     receipt = {'schema': 'mouse-tv-native/v1', 'source': os.environ.get('MOUSE_TV_SOURCE', os.environ.get('GITHUB_SHA')),
                'run': os.environ.get('GITHUB_RUN_ID'), 'attempt': os.environ.get('GITHUB_RUN_ATTEMPT'),

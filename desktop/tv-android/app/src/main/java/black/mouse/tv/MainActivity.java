@@ -145,26 +145,26 @@ public final class MainActivity extends Activity {
         toolbar = new LinearLayout(this);
         toolbar.setId(R.id.tv_toolbar);
         toolbar.setGravity(Gravity.CENTER_VERTICAL);
-        toolbar.setPadding(dp(24), dp(12), dp(24), dp(8));
+        toolbar.setPadding(dp(20), dp(8), dp(20), dp(6));
         toolbar.setBackgroundColor(bg);
         Button homeButton = button(say("Дом", "Home"), R.id.tv_home, v -> showHome());
-        toolbar.addView(homeButton, cell(dp(78), dp(52)));
+        toolbar.addView(homeButton, cell(dp(78), dp(44)));
         address = button(say("Поиск или адрес сайта", "Search or website address"), R.id.tv_address,
                 v -> openKeyboard(homeVisible ? "" : documentUrl));
         address.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
         address.setPadding(dp(18), 0, dp(18), 0);
         address.setEllipsize(TextUtils.TruncateAt.MIDDLE);
-        LinearLayout.LayoutParams field = cell(0, dp(52)); field.weight = 1;
+        LinearLayout.LayoutParams field = cell(0, dp(44)); field.weight = 1;
         toolbar.addView(address, field);
         pointerButton = button(say("↖ Курсор", "↖ Cursor"), R.id.tv_pointer, v -> {
             if (pointerMode) leaveBrowserForToolbar(); else enterPointerMode();
         });
-        pointerButton.setTextSize(18);
-        toolbar.addView(pointerButton, cell(dp(124), dp(52)));
+        pointerButton.setTextSize(16);
+        toolbar.addView(pointerButton, cell(dp(124), dp(44)));
         settingsButton = button("⋯", R.id.tv_settings, v -> openSettings());
         settingsButton.setContentDescription(say("Настройки", "Settings"));
-        settingsButton.setTextSize(29);
-        toolbar.addView(settingsButton, cell(dp(60), dp(52)));
+        settingsButton.setTextSize(24);
+        toolbar.addView(settingsButton, cell(dp(60), dp(44)));
         shell.addView(toolbar, new LinearLayout.LayoutParams(-1, dp(76)));
 
         progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
@@ -193,13 +193,13 @@ public final class MainActivity extends Activity {
         MouseMark mark = new MouseMark(this);
         mark.setContentDescription("Mouse");
         home.addView(mark, new LinearLayout.LayoutParams(dp(84), dp(75)));
-        TextView title = label("Mouse TV", 38, text);
+        TextView title = label("Mouse TV", 31, text);
         title.setId(R.id.home_title);
         title.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(-2, -2);
         titleParams.topMargin = dp(13);
         home.addView(title, titleParams);
-        TextView subtitle = label(say("Большой экран. Твои правила.", "Big screen. Your rules."), 21, secondary);
+        TextView subtitle = label(say("Большой экран. Твои правила.", "Big screen. Your rules."), 17, secondary);
         subtitle.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams subtitleParams = new LinearLayout.LayoutParams(-2, -2);
         subtitleParams.topMargin = dp(5); subtitleParams.bottomMargin = dp(20);
@@ -207,9 +207,9 @@ public final class MainActivity extends Activity {
         homeSearch = button(say("Найти фильм или открыть сайт", "Search or open a website"), R.id.home_search,
                 v -> openKeyboard(""));
         homeSearch.setNextFocusUpId(R.id.tv_address);
-        home.addView(homeSearch, new LinearLayout.LayoutParams(dp(440), dp(60)));
+        home.addView(homeSearch, new LinearLayout.LayoutParams(dp(400), dp(50)));
         Button connect=button(say("Подключить телефон", "Connect phone"),R.id.home_connect,v->{if(portController!=null)portController.show();});
-        LinearLayout.LayoutParams connectParams=new LinearLayout.LayoutParams(dp(440),dp(52));connectParams.topMargin=dp(8);home.addView(connect,connectParams);
+        LinearLayout.LayoutParams connectParams=new LinearLayout.LayoutParams(dp(400),dp(44));connectParams.topMargin=dp(8);home.addView(connect,connectParams);
         homeStatus = label("", 15, secondary);
         homeStatus.setId(R.id.home_status);
         homeStatus.setGravity(Gravity.CENTER);
@@ -693,15 +693,15 @@ public final class MainActivity extends Activity {
         LinearLayout sheet = new LinearLayout(this);
         sheet.setId(R.id.keyboard_panel);
         sheet.setOrientation(LinearLayout.VERTICAL);
-        sheet.setPadding(dp(26), dp(12), dp(26), dp(14));
+        sheet.setPadding(dp(22), dp(8), dp(22), dp(10));
         sheet.setBackgroundColor(panel);
-        TextView title = label(say("Что ищем?", "What are you looking for?"), 23, text);
+        TextView title = label(say("Что ищем?", "What are you looking for?"), 18, text);
         sheet.addView(title, new LinearLayout.LayoutParams(-1, -2));
         keyboardInput = new EditText(this);
         keyboardInput.setId(R.id.keyboard_input);
         keyboardInput.setSingleLine(true);
         keyboardInput.setTextColor(text); keyboardInput.setHintTextColor(secondary);
-        keyboardInput.setTextSize(22); keyboardInput.setPadding(dp(12), 0, dp(12), 0);
+        keyboardInput.setTextSize(18); keyboardInput.setPadding(dp(12), 0, dp(12), 0);
         keyboardInput.setHint(say("Название фильма или адрес сайта", "Movie title or website address"));
         keyboardInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         keyboardInput.setShowSoftInputOnFocus(false);
@@ -709,8 +709,8 @@ public final class MainActivity extends Activity {
         keyboardInput.setBackground(buttonBackground());
         keyboardInput.setSelectAllOnFocus(false);
         keyboardInput.setContentDescription(say("Поисковый запрос или адрес", "Search query or address"));
-        LinearLayout.LayoutParams inputParams = new LinearLayout.LayoutParams(-1, dp(52));
-        inputParams.topMargin = dp(10); inputParams.bottomMargin = dp(8);
+        LinearLayout.LayoutParams inputParams = new LinearLayout.LayoutParams(-1, dp(44));
+        inputParams.topMargin = dp(6); inputParams.bottomMargin = dp(5);
         sheet.addView(keyboardInput, inputParams);
         keyboardRows = new LinearLayout(this); keyboardRows.setOrientation(LinearLayout.VERTICAL);
         sheet.addView(keyboardRows, new LinearLayout.LayoutParams(-1, -2));
@@ -737,11 +737,11 @@ public final class MainActivity extends Activity {
                 Button key = button(character, View.generateViewId(), v -> insertText(character));
                 key.setTag("key:" + character);
                 key.setContentDescription("key " + character);
-                key.setTextSize(21);
-                LinearLayout.LayoutParams kp = cell(0, dp(42)); kp.weight = 1;
+                key.setTextSize(17);
+                LinearLayout.LayoutParams kp = cell(0, dp(35)); kp.weight = 1;
                 row.addView(key, kp); keys.add(key);
             }
-            keyboardRows.addView(row, new LinearLayout.LayoutParams(-1, dp(47)));
+            keyboardRows.addView(row, new LinearLayout.LayoutParams(-1, dp(39)));
             rows.add(keys);
         }
         LinearLayout symbols = new LinearLayout(this);
@@ -749,11 +749,11 @@ public final class MainActivity extends Activity {
         String[] values = {".", "/", ":", "-", "_", "?", "&", "=", ".com", ".ru"};
         for (String character : values) {
             Button key = button(character, View.generateViewId(), v -> insertText(character));
-            key.setContentDescription("key " + character); key.setTextSize(18);
-            LinearLayout.LayoutParams kp = cell(0, dp(42)); kp.weight = 1;
+            key.setContentDescription("key " + character); key.setTextSize(16);
+            LinearLayout.LayoutParams kp = cell(0, dp(35)); kp.weight = 1;
             symbols.addView(key, kp); symbolKeys.add(key);
         }
-        keyboardRows.addView(symbols, new LinearLayout.LayoutParams(-1, dp(47)));
+        keyboardRows.addView(symbols, new LinearLayout.LayoutParams(-1, dp(39)));
         rows.add(symbolKeys);
         LinearLayout actions = new LinearLayout(this);
         List<Button> actionKeys = new ArrayList<>();
@@ -769,11 +769,11 @@ public final class MainActivity extends Activity {
         Button submit = button(say("Найти", "Go"), R.id.keyboard_submit, v -> submitSearch());
         Button close = button(say("Закрыть", "Close"), R.id.keyboard_close, v -> closeKeyboard());
         for (Button action : new Button[]{language, space, delete, clear, submit, close}) {
-            action.setTextSize(18);
-            LinearLayout.LayoutParams kp = cell(0, dp(49)); kp.weight = action == space ? 1.5f : 1;
+            action.setTextSize(16);
+            LinearLayout.LayoutParams kp = cell(0, dp(41)); kp.weight = action == space ? 1.5f : 1;
             actions.addView(action, kp); actionKeys.add(action);
         }
-        keyboardRows.addView(actions, new LinearLayout.LayoutParams(-1, dp(55)));
+        keyboardRows.addView(actions, new LinearLayout.LayoutParams(-1, dp(46)));
         rows.add(actionKeys);
         // Explicit neighbours keep focus inside this modal keyboard on every TV.
         for (int y = 0; y < rows.size(); y++) {
@@ -847,7 +847,7 @@ public final class MainActivity extends Activity {
         sheet.setId(R.id.settings_panel);
         sheet.setOrientation(LinearLayout.VERTICAL);
         sheet.setPadding(dp(22), dp(20), dp(22), dp(20)); sheet.setBackgroundColor(panel);
-        TextView title = label(say("Настройки", "Settings"), 26, text);
+        TextView title = label(say("Настройки", "Settings"), 22, text);
         sheet.addView(title, new LinearLayout.LayoutParams(-1, dp(42)));
         Button theme = button(dark ? say("Тема: тёмная → светлая", "Theme: dark → light")
                 : say("Тема: светлая → тёмная", "Theme: light → dark"), R.id.theme_toggle, v -> toggleTheme());
@@ -891,9 +891,9 @@ public final class MainActivity extends Activity {
     }
 
     private void addSetting(LinearLayout parent, Button button) {
-        button.setTextSize(19); button.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+        button.setTextSize(16); button.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
         button.setPadding(dp(16), 0, dp(16), 0);
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, dp(49));
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, dp(41));
         params.topMargin = dp(7); parent.addView(button, params);
     }
 
@@ -1086,7 +1086,7 @@ public final class MainActivity extends Activity {
     private Button button(String title, int id, View.OnClickListener listener) {
         Button button = new Button(this);
         button.setId(id); button.setText(title); button.setAllCaps(false);
-        button.setTextSize(19); button.setTextColor(text); button.setSingleLine(true);
+        button.setTextSize(16); button.setTextColor(text); button.setSingleLine(true);
         button.setEllipsize(TextUtils.TruncateAt.END);
         button.setGravity(Gravity.CENTER);
         button.setPadding(dp(8), 0, dp(8), 0);
