@@ -1,0 +1,56 @@
+name: New tab chips
+on:
+  push:
+    branches: [mouse/173-ui-b]
+permissions:
+  contents: read
+jobs:
+  chrome:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: desktop/mouse
+          persist-credentials: false
+      - run: pip install playwright
+      - shell: python
+        run: |
+          import shutil
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as pw:
+           b=pw.chromium.launch(executable_path=shutil.which('google-chrome'))
+           for os in ['darwin','win32','linux']:
+            p=b.new_page()
+            p.set_default_timeout(3500)
+            p.set_content('<main></main>')
+            p.add_style_tag(path='desktop/mouse/start.css')
+            p.add_script_tag(path='desktop/mouse/start.js')
+            p.evaluate("""platform=>{
+             window.MouseStartIcons={create:()=>({site(){},provider(){},refresh(){}})};window.MouseIcons={};window.MouseSearchSuggestions={attach:()=>({sync(){}})};
+             const preferences={showRecent:false,showOpen:false},item={id:'1',url:'https://example.org',title:'Example'};
+             window.errors=[];
+             const N={platform,onStart(){},onLibrary(){},async start(action,args){if(action==='preferences')Object.assign(preferences,args);return {preferences,bookmarks:{items:[],total:0},recent:preferences.showRecent?[item]:[]}}};
+             window.app=createMouseStart({N,locale:()=>'ru',status:e=>errors.push(e),currentTabs:()=>[item],overlays:{show:d=>d.showModal()}});
+             app.mount(document.querySelector('main'),'a',true)
+            }""",os)
+            p.evaluate('app.refresh()')
+            visible=p.is_visible
+            assert not visible('.start-chips') and not visible('.home-recent') and not visible('.home-open-tabs')
+            p.evaluate('app.customize()')
+            for key in ['open','recent']:
+             sel='#start-'+key+'-visible'
+             assert not p.is_checked(sel)
+             p.check(sel)
+            p.keyboard.press('Escape')
+            for key in ['open','recent','open']:
+             p.click('[data-list='+key+']')
+             p.evaluate('app.syncTabs()')
+             assert visible('.home-open-tabs')==(key=='open') and visible('.home-recent')==(key=='recent')
+            p.click('[data-list=open]')
+            assert not visible('.home-open-tabs')
+            p.evaluate('app.customize()')
+            p.uncheck('#start-open-visible')
+            p.keyboard.press('Escape')
+            assert not visible('[data-list=open]') and visible('[data-list=recent]')
+            assert not p.evaluate('errors')
+            print('PASS',os)
