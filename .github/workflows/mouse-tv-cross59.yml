@@ -1,7 +1,7 @@
-name: Mouse59 and TV1.0.1 — two installed apps and phone screen off
+name: Mouse59 and TV1.0.2 — two installed apps and phone screen off
 on:
   push:
-    branches: [mouse/tv59-remote-desktop-off, mouse/home-avatar-collection]
+    branches: [mouse/tv102-release]
     paths:
       - shared/mouse-avatars/**
       - desktop/**
@@ -20,7 +20,7 @@ on:
         required: true
         type: string
       tv_run:
-        description: Mouse TV1.0.1 workflow run with successful source build
+        description: Mouse TV1.0.2 workflow run with successful source build
         required: true
         type: string
 permissions:

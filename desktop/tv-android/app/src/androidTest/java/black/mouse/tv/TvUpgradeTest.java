@@ -33,7 +33,7 @@ public final class TvUpgradeTest {
     private static final String COOKIE = "mouse_tv_upgrade=published_one_fixture";
 
     @Test public void seedPublishedOneState() throws Exception {
-        Context target = target("1.0.0", 1);
+        Context target = target("1.0.1", 2);
         assertTrue(target.getSharedPreferences("mouse-tv", Context.MODE_PRIVATE).edit()
                 .putBoolean("dark", false).putBoolean("keyboard-russian", true)
                 .putString("upgrade-fixture-id", FIXTURE).commit());
@@ -58,13 +58,13 @@ public final class TvUpgradeTest {
         assertTrue("Owned fixture cookie completed", saved.await(20, TimeUnit.SECONDS));
         assertEquals(Boolean.TRUE, accepted.get());
         verifyData(target);
-        receipt(target, "before", "1.0.0", 1);
+        receipt(target, "before", "1.0.1", 2);
     }
 
     @Test public void verifyPublishedOneStateAfterUpgrade() throws Exception {
-        Context target = target("1.0.1", 2);
+        Context target = target("1.0.2", 3);
         verifyData(target);
-        receipt(target, "after", "1.0.1", 2);
+        receipt(target, "after", "1.0.2", 3);
     }
 
     private static Instrumentation instrumentation() {

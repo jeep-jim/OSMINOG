@@ -1,7 +1,7 @@
 name: Mouse TV1.0.2 — authenticated phone controls and playback
 on:
   push:
-    branches: [mouse/tv102-compact]
+    branches: [mouse/tv102-release]
     paths: ['shared/mouse-avatars/**', 'desktop/**', 'tools/**', 'infra/mouse-services/**', 'services/mouse-identity/**', '.github/workflows/mouse-*59.yml']
   workflow_dispatch:
 permissions:

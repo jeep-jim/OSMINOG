@@ -12,7 +12,7 @@ import time
 import zipfile
 
 REPOSITORY = "jeep-jim/OSMINOG"
-SOURCE_BRANCHES = {"mouse/tv59-remote-desktop-off", "mouse/home-avatar-collection"}
+SOURCE_BRANCHES = {"mouse/tv59-remote-desktop-off", "mouse/home-avatar-collection", "mouse/tv102-release"}
 CONFIG = {
     "phone": {"workflow": ".github/workflows/mouse-android-home59.yml", "job": "Android Mouse source, filters, vault and APK", "artifact": "mouse-home59-test-apks", "metadata": "update-fixture.json"},
     "tv": {"workflow": ".github/workflows/mouse-tv-port59.yml", "job": "Mouse TV source, filters and APK", "artifact": "mouse-tv101-candidate", "metadata": "build.json"},
@@ -111,7 +111,7 @@ def fetch(kind, run_id, source, root, *, allow_dispatch=False):
         assert metadata["baseline"]["sha256"] == digest(output / "app-debug.apk")
     else:
         assert metadata["schema"] == "mouse-tv-build/v1" and metadata["applicationId"] == "black.mouse.tv"
-        assert metadata["version"] == "1.0.1" and metadata["versionCode"] == 2 and metadata["run"] == run_id and metadata["attempt"] == attempt
+        assert metadata["version"] == "1.0.2" and metadata["versionCode"] == 3 and metadata["run"] == run_id and metadata["attempt"] == attempt
         for name in ("app-debug.apk", "app-debug-androidTest.apk"):
             assert metadata["files"][name]["sha256"] == digest(output / name)
     return {"run": run_id, "attempt": attempt, "jobId": job["id"], "workflow": contract["workflow"], "artifactId": artifact["id"],

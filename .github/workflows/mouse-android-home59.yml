@@ -1,7 +1,7 @@
 name: Mouse59 Android TV controls and retained Home
 on:
   push:
-    branches: ['mouse/tv59-remote-desktop-off', 'mouse/home-avatar-collection']
+    branches: [mouse/tv102-release]
     paths: ['shared/mouse-avatars/**', 'desktop/**', 'tools/**', 'infra/mouse-services/**', 'services/mouse-identity/**', '.github/workflows/mouse-*59.yml']
   workflow_dispatch:
 permissions:
