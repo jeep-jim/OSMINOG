@@ -1,0 +1,58 @@
+name: Mouse desktop server model inventory 172
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/mouse-model-inventory172.yml]
+permissions:
+  contents: read
+concurrency:
+  group: mouse-website-deploy
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: osminog-reg
+    timeout-minutes: 25
+    steps:
+      - name: Mouse installers model inventory 172
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.OSMINOG_REG_SSH_KEY }}
+          SSH_USER: ${{ vars.OSMINOG_REG_SSH_USER }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test "${SSH_USER:-osminog}" = osminog
+          test -n "$SSH_PRIVATE_KEY"
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
+          key=$(mktemp); hosts=$(mktemp)
+          trap 'rm -f "$key" "$hosts"' EXIT
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$key"
+          unset SSH_PRIVATE_KEY
+          ssh-keygen -y -f "$key" >/dev/null
+          printf '%s\n' '151.248.113.177 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAwiP6mOUcqHc5+Xvih7YY0Ikc7TyNsIoLoFTVx1JcSV' > "$hosts"
+          ssh_args=(-i "$key" -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=12 -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$hosts" -o ServerAliveInterval=15 -o ServerAliveCountMax=2)
+          ssh "${ssh_args[@]}" osminog@151.248.113.177 "python3 -" <<'PY'
+          import os, pwd, fcntl, json, re, shutil, stat, hashlib
+          from pathlib import Path
+          if os.getuid()==0 or pwd.getpwuid(os.getuid()).pw_name!='osminog':raise RuntimeError('Wrong account')
+          roots=[Path('/opt/osminog/website/downloads'),Path('/var/www/mouse.black/downloads')]
+          for d in roots:
+           if d.resolve()!=d or not d.is_dir():raise RuntimeError('Invalid download root')
+          lock=os.open(roots[0].parent/'.deploy.lock',os.O_RDWR|os.O_NOFOLLOW)
+          fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+          errors=[]
+          for base in [Path('/opt/osminog'), Path('/var/www/mouse.black'),Path.home(),Path('/var/cache/osminog'),Path('/srv/osminog')]:
+           if not base.is_dir() or base.is_symlink():continue
+           print('CHECK',base)
+           for root,dirs,files in os.walk(base,onerror=lambda e:errors.append(e.errno)):
+            dirs[:]=[x for x in dirs if x not in ['.git','.ssh']]
+            for name in files:
+             p=Path(root)/name
+             try:s=p.lstat()
+             except OSError:continue
+             if stat.S_ISREG(s.st_mode) and (re.search(r'(?i)nvidia|parakeet|nemotron|canary|\.nemo$|\.gguf$|\.safetensors$',str(p)) or s.st_size>100000000 and re.search('(?i)models|huggingface|onnx|torch',str(p))):
+              print('MODEL_CANDIDATE',str(p)[:240],s.st_size)
+          print('SCAN_ERRORS',len(errors))
+          PY
