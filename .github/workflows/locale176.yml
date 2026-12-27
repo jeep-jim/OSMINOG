@@ -1,0 +1,43 @@
+name: Mouse 176 localization inventory
+on:
+  push:
+    branches: [mouse/inventory176]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - os: mac
+            revision: ac3380bad0a15ff81d3e0e44413efd588983f99a
+          - os: win
+            revision: 848749f38a2df0ebff0321b7dc82b0266fa072bc
+          - os: linux
+            revision: d760659ace8b6f1e97b2ca69fa760247ed22f13c
+          - os: android
+            revision: c4a99fea4392764c4dbd26ce06714632bbeac1fe
+          - os: iphone
+            revision: 423ecb11677e201a6ea3bbbc263a24cf499a8683
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            tools/locale175
+            localization
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: source
+          ref: ${{ matrix.revision }}
+          sparse-checkout: |
+            desktop/mouse
+            desktop/home-android/app/src/main
+            desktop/iphone
+      - run: python3 tools/locale175/audit.py review source ${{ matrix.os }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: review-${{ matrix.os }}
+          path: review/

@@ -1,13 +1,16 @@
 """Generate a translation queue from product-owned source. Never runs app code."""
 import json, re, pathlib, hashlib, sys
-root=pathlib.Path(__file__).resolve().parents[2]
-langs=json.loads((root/'localization/languages.json').read_text())
+root=pathlib.Path(sys.argv[2])
+base=pathlib.Path(__file__).resolve().parents[2]
+langs=json.loads((base/'localization/languages.json').read_text())
 assert len({x['code'] for x in langs})==len(langs)==72
 assert all(all(x.get(k) for k in ('name','dir','languageLabel','languageSearch','languageClose','languageNoResults')) for x in langs)
 queue={}
 for folder,os,ext in [('desktop/mouse','desktop',{'.js','.html'}),('desktop','native',{'.cjs'}),('desktop/home-android/app/src/main','android',{'.kt','.xml'}),('desktop/iphone','ios',{'.swift'})]:
+    target=sys.argv[3]
+    if os not in (['desktop','native'] if target in ('mac','win','linux') else ['ios' if target=='iphone' else 'android']):continue
     path=root/folder
-    if not path.exists():continue
+    assert path.exists(),path
     files=path.glob('*') if os=='native' else path.rglob('*')
     for file in sorted(files):
         if not file.is_file() or file.suffix not in ext or re.search(r'(\.test\.|smoke|fixture|node_modules|/vendor/)',str(file)):continue
@@ -24,3 +27,17 @@ out=pathlib.Path(sys.argv[1]);out.mkdir(exist_ok=True,parents=True)
 for platform in ['desktop','native','android','ios']:
     print(platform,sum(item['platform']==platform for item in queue.values()),'candidates')
 print(len(langs),'picker translations verified. Candidate matches require review and are not coverage.')
+
+packs=json.loads((base/'localization/room-store.json').read_text())
+assert set(packs)=={l['code'] for l in langs}
+for locale,pack in packs.items():
+    assert set(pack)==set(packs['ru']) and all(v.strip() for v in pack.values())
+import csv
+with (out/'review.tsv').open('w',encoding='utf8',newline='') as fp:
+    w=csv.writer(fp,delimiter='\t')
+    w.writerow(['id','platform','kind','source','location','translated'])
+    for key,item in queue.items():
+        source=item['source']
+        w.writerow([key,item['platform'],item['kind'],json.dumps(source,ensure_ascii=False),item['locations'][0],sum(source in pack for pack in packs.values())])
+print("Shared UI values checked",sum(len(pack) for pack in packs.values()))
+print("Unreviewed candidates outside shared catalog",sum(item['source'] not in packs['ru'] for item in queue.values()))
