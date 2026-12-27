@@ -64,7 +64,31 @@
     guide = document.getElementById('install-guide');
     manifesto = document.getElementById('manifest-dialog');
     if (!guide || !manifesto) return;
-    for (const dialog of [guide, manifesto]) {
+    const phone = document.getElementById('iphone-guide');
+    document.getElementById('iphone-help')?.addEventListener('click', event => {
+      const list = phone.querySelector('#iphone-steps');
+      const ru = root.lang === 'ru';
+      const lines = ru ? [
+        'На Mac установи Xcode. Скачай и распакуй Mouse-iPhone-Xcode.zip. Открой Mouse.xcodeproj. Установить ZIP прямо на iPhone нельзя.',
+        'В Xcode → Settings → Accounts добавь свой Apple Account.',
+        'Выбери проект Mouse → Targets → Mouse → Signing & Capabilities. Включи Automatically manage signing. В Team выбери свою команду или Personal Team. Задай уникальный Bundle Identifier, например com.ivan123.mousepreview.',
+        'Подключи iPhone к Mac кабелем, разблокируй телефон и подтверди доверие к компьютеру. Выбери iPhone как устройство запуска в Xcode.',
+        'Если потребуется, на iPhone открой Настройки → Конфиденциальность и безопасность → Режим разработчика. Перезапусти телефон и подтверди включение.',
+        'В Xcode нажми Product → Run. Когда срок личной подписи истечёт, повтори запуск с тем же аккаунтом и Bundle Identifier.'
+      ] : [
+        'Install Xcode on your Mac. Download and unzip Mouse-iPhone-Xcode.zip, then open Mouse.xcodeproj. The ZIP cannot be installed directly on iPhone.',
+        'Add your Apple Account in Xcode → Settings → Accounts.',
+        'Select Mouse → Targets → Mouse → Signing & Capabilities. Enable Automatically manage signing. Select your Team or Personal Team and enter a unique Bundle Identifier such as com.ivan123.mousepreview.',
+        'Connect your unlocked iPhone to your Mac by cable, trust the computer and select your phone as the run destination.',
+        'If prompted, open Settings → Privacy & Security → Developer Mode on iPhone. Restart and confirm.',
+        'Choose Product → Run in Xcode. When signing expires, run again with the same account and Bundle Identifier.'
+      ];
+      list.lang = ru ? 'ru' : 'en';
+      list.replaceChildren(...lines.map(line => { const li = document.createElement('li'); li.textContent = line; return li; }));
+      show(phone, event.currentTarget);
+    });
+    document.getElementById('iphone-retry')?.addEventListener('click', () => document.querySelector('.mouse-iphone-project a[download]').click());
+    for (const dialog of [guide, manifesto, phone].filter(Boolean)) {
       dialog.querySelectorAll('[data-modal-close]').forEach(button => button.addEventListener('click', () => dialog.close()));
       dialog.addEventListener('click', event => {
         if (event.target !== dialog) return;
