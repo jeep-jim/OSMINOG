@@ -1,5 +1,5 @@
 'use strict';
-globalThis.createMouseExtensionsUI=({N,showDialog,placeTab,currentTab=()=>undefined})=>{
+globalThis.createMouseExtensionsUI=({N,closeRooms,showDialog,placeTab,currentTab=()=>undefined})=>{
  const fullLayout=['darwin','win32','linux'].includes(N.platform);
  const $=id=>document.getElementById(id);
  const tray=$('mouse-extensions-tray'),toggle=$('mouse-extensions-button'),pins=$('mouse-extensions-pins');
@@ -116,6 +116,112 @@ globalThis.createMouseExtensionsUI=({N,showDialog,placeTab,currentTab=()=>undefi
   }catch(e){if(!privateMode()){if(action==='state'){stateError=true;if(!available)render();}else{status.textContent=copy().error;if(action==='install-store-page'){status.dataset.result='ipc_error';status.dataset.detail=String(e?.message||e).slice(0,1000);}}}}
   finally{busy=false;install.disabled=false;store.disabled=false;renderStorePage();if(statePending){statePending=false;if(!privateMode())void run('state');}}
  }
+ const shop=el('section','ms-shop'),nav=el('nav','ms-nav'),body=el('div','ms-body'),host=modal.querySelector('.mouse-extensions-content');
+ host.prepend(shop);shop.append(nav,body);
+ let page='store',shelf=[],query='',category='Все',revision=0;
+ const btn=(name,fn,active=false)=>{const b=el('button','ms-btn',name);b.type='button';b.onclick=fn;b.setAttribute('aria-pressed',String(active));return b};
+ const flag=(item,key)=>shelf.find(row=>row.id===item.id)?.[key]===true;
+ const products=()=>[...shelf.filter(x=>x.url),...entries.filter(x=>x.actionPopup)];
+ const label=item=>item.url?item.name:extensionName(item);
+ function badge(item){
+  if(!item.url&&item.icon)return extensionIcon(item);
+  return el('span','ms-badge',label(item).slice(0,1).toUpperCase());
+ }
+ async function library(action='shelf-list',args={}){
+  if(privateMode())return;
+  const seq=++revision;
+  try{
+   const next=await N.extensions(action,args);
+   if(seq!==revision||privateMode())return;
+   shelf=next;drawStore();
+  }catch(e){if(!privateMode())status.textContent=e.message;}
+ }
+ async function launch(item){
+  if(privateMode()||busy)return;
+  try{
+   if($('desktop-tray')?.open)await closeRooms?.();
+   if(privateMode())return;
+   if(!item.url)return run('open-page',{id:item.id});
+   const result=await N.extensions('shelf-launch',{id:item.id});
+   if(privateMode())return;
+   if(modal.open)modal.close();
+   await placeTab(result);
+  }catch(e){status.textContent=e.message;}
+ }
+ function shortcuts(){
+  const grid=document.querySelector('#desktop-tray .desktop-list');
+  if(!grid)return;
+  let bar=$('ms-nora');
+  if(!bar){bar=el('div','ms-nora');bar.id='ms-nora';grid.before(bar);}
+  bar.replaceChildren();
+  if(!privateMode())for(const item of products().filter(x=>flag(x,'nora')&&(x.url||x.enabled))){
+   const b=btn('',()=>launch(item));b.append(badge(item),el('span','',label(item)));b.title=label(item);bar.append(b);
+  }
+  bar.hidden=!bar.children.length;
+ }
+ globalThis.addEventListener('mouse-room-shelf',shortcuts);
+ function drawStore(){
+  shortcuts();
+  pins.querySelectorAll('[data-web-pin]').forEach(x=>x.remove());
+  if(privateMode())return;
+  for(const item of shelf.filter(x=>x.url&&x.left)){
+   const pin=btn('',()=>launch(item));pin.className='mouse-extension-pin';pin.dataset.webPin=item.id;pin.title=label(item);pin.setAttribute('aria-label',label(item));pin.append(badge(item));pins.append(pin);
+  }
+  const installed=page==='installed';
+  modal.dataset.storePage=page;
+  $('mouse-extensions-title').textContent='Mouse Store';
+  nav.replaceChildren();
+  for(const [id,name] of [['store','Витрина'],['favorites','Избранное'],['installed','Установленные'],['developer','Разработчикам']]){
+   nav.append(btn(name,()=>{page=id;query='';category='Все';drawStore()},id===page));
+  }
+  nav.append(btn('Chrome Web Store ↗',()=>run('open-store')));
+  for(const node of [list,install,store,$('mouse-extensions-note')])node.hidden=!installed;
+  body.replaceChildren();
+  if(page==='developer'){
+   const title=el('h2','','Свои инструменты'),intro=el('p','','Лично — бесплатно. Выбери папку Manifest V3 с action.default_popup или добавь HTTPS-сайт. Файлы остаются на устройстве.');
+   const add=btn('Выбрать папку',async()=>{await run('install');if(!status.textContent){page='installed';drawStore()}});
+   const form=el('form','ms-form'),name=el('input'),url=el('input');
+   name.placeholder='Название';name.maxLength=70;url.type='url';url.placeholder='https://example.org';url.required=true;
+   for(const input of [name,url])input.setAttribute('aria-label',input.placeholder);
+   const submit=btn('Добавить сайт');submit.type='submit';form.append(name,url,submit);
+   form.onsubmit=e=>{e.preventDefault();void library('shelf-add',{name:name.value,url:url.value}).then(()=>{if(shelf.some(x=>x.url===new URL(url.value).href)){page='favorites';drawStore()}})};
+   body.append(title,intro,add,form,el('h3','','Публичное размещение · план'),el('p','','После модерации. Оплата за год, без комиссии с продаж. До 10 участников команды. Приём платежей пока отключён.'));
+   const plans=el('div','ms-grid');
+   for(const [price,limit] of [['$300','5'],['$900','10'],['$2 000','30']]){
+    const card=el('article','ms-card');card.append(el('strong','',price+' в год'),el('span','','До '+limit+' продуктов'));plans.append(card)
+   }
+   body.append(plans,el('p','','Больше 30 — индивидуально. В тарифе планируется 18 комнат и 20 окон в каждой.'));return;
+  }
+  if(installed){body.append(el('h2','','Мои сайты'))}
+  const grid=el('div','ms-grid'),filters=el('div','ms-filters');
+  function results(){
+   grid.replaceChildren();
+   for(const item of products()){
+    const kind=item.url?'Сайты':'Расширения';
+    if(installed&&!item.url||page==='favorites'&&!flag(item,'favorite')||category!=='Все'&&category!==kind)continue;
+    const desc=item.url?new URL(item.url).hostname:kind+' · '+item.version;
+    if(!(label(item)+' '+desc).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))continue;
+    const card=el('article','ms-card'),row=el('div','ms-row'),fav=flag(item,'favorite');
+    const set=key=>library('shelf-flag',{id:item.id,flag:key,value:!flag(item,key)});
+    const star=btn(fav?'★':'☆',()=>set('favorite'),fav);star.title='Избранное';star.setAttribute('aria-label',star.title);
+    row.append(badge(item),star);
+    const start=btn(item.url||item.enabled?'Открыть':'Выключено',()=>launch(item));start.disabled=!item.url&&!item.enabled;
+    card.append(row,el('strong','',label(item)),el('small','',desc),start);
+    const left=item.url?item.left:item.pinned;
+    card.append(btn('Слева',()=>item.url?set('left'):run('set-pinned',{id:item.id,value:!left}),left),btn('В норке',()=>set('nora'),flag(item,'nora')));
+    if(item.url&&installed)card.append(btn('Убрать сайт',()=>library('shelf-delete',{id:item.id})));
+    grid.append(card);
+   }
+   if(!grid.children.length)grid.append(el('p','',query?'Ничего не найдено':page==='favorites'?'Нажми ☆ на карточке инструмента.':'Добавь сайт или папку в разделе «Разработчикам».'));
+  }
+  if(!installed){
+   const search=el('input','ms-search');search.type='search';search.placeholder='Поиск по названию или сайту';search.value=query;search.setAttribute('aria-label',search.placeholder);search.oninput=()=>{query=search.value;results()};
+   for(const kind of ['Все','Сайты','Расширения'])filters.append(btn(kind,()=>{category=kind;drawStore()},kind===category));
+   body.append(el('h2','',page==='store'?'Личная витрина':'Избранное'),search,filters);
+  }
+  body.append(grid);results();
+ }
+
  function render(){
   dismissMenu();
   const c=copy();toggle.title=c.title;toggle.setAttribute('aria-label',c.title);pins.setAttribute('aria-label',c.pins);
@@ -157,8 +263,10 @@ globalThis.createMouseExtensionsUI=({N,showDialog,placeTab,currentTab=()=>undefi
    if(row.dataset.state==='restore-error'){const message=el('p','mouse-extension-restore-error',entry.source==='chrome-web-store'?c.storeError:c.restoreError);message.setAttribute('role','status');row.append(message);}
    list.append(row);
   }
+  drawStore();
  }
  async function open(from,id){
+  if(id)page="installed";
   if(privateMode()||modal.open)return;opener=from;clearStorePage();status.textContent='';status.dataset.result='';status.dataset.detail='';render();toggle.setAttribute('aria-expanded','true');
   try{await showDialog(modal);if(privateMode()||!modal.open)return;if(!available)await run('state');await refreshStorePage();if(id)list.querySelectorAll('.mouse-extension-row').forEach(row=>{if(row.dataset.id===id)row.focus()});}
   catch{toggle.setAttribute('aria-expanded','false');}
@@ -173,7 +281,7 @@ globalThis.createMouseExtensionsUI=({N,showDialog,placeTab,currentTab=()=>undefi
   const language=document.documentElement.lang,privateState=privateMode(),wasPrivate=observedPrivate;
   if(language===observedLanguage&&privateState===observedPrivate)return;
   observedLanguage=language;observedPrivate=privateState;
-  if(privateMode()){tray.hidden=true;statePending=false;clearStorePage();if(modal.open)modal.close();}else{render();if(wasPrivate||!available)void run('state');}
+  if(privateMode()){++revision;shelf=[];body.replaceChildren();shortcuts();tray.hidden=true;statePending=false;clearStorePage();if(modal.open)modal.close();}else{if(wasPrivate)void library();render();if(wasPrivate||!available)void run('state');}
  }).observe(document.documentElement,{attributes:true,attributeFilter:['data-private','lang']});
- render();void run('state');
+ render();void run('state');void library();
 };
