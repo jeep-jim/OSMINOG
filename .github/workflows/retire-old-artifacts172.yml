@@ -1,0 +1,34 @@
+name: retire-old-artifacts172
+on:
+  push:
+    branches: [mouse/retire-old-artifacts172]
+    paths: [.github/workflows/retire-old-artifacts172.yml]
+permissions:
+  actions: write
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        shell: python
+        run: |
+          import subprocess,json,re,time
+          root='repos/jeep-jim/OSMINOG/'
+          def inventory():
+            pages=json.loads(subprocess.check_output(['gh','api','--paginate','--slurp',root+'actions/artifacts?per_page=100']))
+            for page in pages:
+              for a in page['artifacts']:
+                n=a['name']
+                if re.search('nvidia|nemotron|parakeet|canary|safetensors',n,re.I):print('MODEL?',n)
+                m=re.fullmatch(r'mouse([0-9]+)-(?:mac-arm64|windows-x64|linux-x64)',n)
+                if m and 0<int(m[1])<171 and not a.get('expired'):yield a
+          items=list(inventory())
+          print('OLD',len(items),flush=True)
+          total=count=0
+          for a in items:
+            if subprocess.call(['gh','api','-X','DELETE',root+'actions/artifacts/'+str(a['id'])])==0:
+              count+=1
+              total+=a['size_in_bytes']
+            time.sleep(.45)
+          print('REMOVED',count,total,'LEFT',len(list(inventory())))
