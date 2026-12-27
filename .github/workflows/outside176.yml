@@ -1,0 +1,37 @@
+name: Active outside window
+on:
+  push:
+    branches: [mouse/outside176-*]
+permissions:
+  contents: read
+jobs:
+  themes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: desktop/mouse
+      - run: |
+          cd desktop/mouse
+          node --check browser.js
+          python3 -m venv /tmp/test
+          /tmp/test/bin/pip install playwright
+          /tmp/test/bin/python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          import pathlib,re,shutil
+          src=pathlib.Path('index.html').read_text()
+          css='\n'.join(pathlib.Path(f).read_text() for f in re.findall('href="([^"]+css)"',src))
+          with sync_playwright() as pw:
+            b=pw.chromium.launch(executable_path=shutil.which('google-chrome'))
+            p=b.new_page()
+            p.set_content('<style>'+css+'</style><section class="toolbar"><nav id="tabstrip">'+('<div class="tab-item" data-room-group="outside"><button class="tab-title">Player</button></div>'*2)+'</nav></section>')
+            for os in ['darwin','win32','linux']:
+              for theme in ['dark','light','system']:
+                for active in [0,1]:
+                  p.evaluate("""([os,theme,i])=>{Object.assign(document.documentElement.dataset,{platform:os,theme});document.querySelectorAll('.tab-item').forEach((e,j)=>e.classList.toggle('active',j===i))}""",[os,theme,active])
+                  p.wait_for_timeout(310)
+                  result=p.evaluate("""()=>[...document.querySelectorAll('.tab-item')].map(e=>[getComputedStyle(e).borderTopStyle,getComputedStyle(e).backgroundColor,getComputedStyle(e.firstChild).color])""")
+                  print(os,theme,result)
+                  assert result[active]==['solid','rgb(218, 234, 255)','rgb(16, 41, 71)'] and result[1-active][0]=='dashed'
+          PY
