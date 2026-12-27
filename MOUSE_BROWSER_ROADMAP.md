@@ -51,6 +51,6 @@ Flash: encrypted signaling/STUN/direct RTC без TURN/file relay; 100000000000B
 
 Mac ad-hoc без Developer ID/notarization/Touch ID entitlement. Защита ОС/sandbox обязательна. VIDAA-сайт/Store/CSP не возвращать. TV APK Android/Google TV; DLNA поддерживаемые прямые media URL. Hisense физ. не проверен. История в Git.
 [167](docs/desktop/167.md)
-175 SHA PASS 52066574112/52067402927.
+176 52075060892/52075112135 TV102 52075787001
 #250 Guide WIP; CI51893302812.
-174/175 curl6. 176 WIP: mouse/inventory176.
+iOS ZIP 52076076184. i18n WIP.
