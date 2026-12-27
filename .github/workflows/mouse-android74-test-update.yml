@@ -278,3 +278,5 @@ jobs:
 # Check the exact HTTPS-only visibility script as well as the existing site scripts.
 
 # Keep package and emulator evidence in the same workflow attempt after QEMU interruption.
+
+# Include Android 74 in system media regression checks.
