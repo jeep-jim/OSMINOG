@@ -8,7 +8,7 @@ import org.gradle.api.artifacts.repositories.MavenArtifactRepository
 // No endpoint, order, version, project dependency, or failure policy changes.
 if (System.getenv('CI') != 'true' || System.getenv('GITHUB_ACTIONS') != 'true' ||
     System.getenv('GITHUB_REPOSITORY') != 'jeep-jim/OSMINOG' ||
-    System.getenv('GITHUB_REF') != 'refs/heads/mouse/android63-gecko-production') {
+    System.getenv('GITHUB_REF') != 'refs/heads/mouse/android74-gecko-verified') {
     throw new GradleException('Owned production candidate workflow required')
 }
 def sourcePath = System.getenv('MOUSE_GECKO_SOURCE')

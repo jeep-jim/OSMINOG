@@ -3,7 +3,7 @@ name: Mouse Android63 whole Gecko production candidate
 'on':
   push:
     branches:
-    - mouse/android63-gecko-production
+    - mouse/android74-gecko-verified
     paths:
     - .github/workflows/mouse-android63-gecko-production.yml
     - desktop/home-android/gecko-production/**
@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   identity:
-    if: github.repository == 'jeep-jim/OSMINOG' && github.ref == 'refs/heads/mouse/android63-gecko-production'
+    if: github.repository == 'jeep-jim/OSMINOG' && github.ref == 'refs/heads/mouse/android74-gecko-verified'
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     outputs:
@@ -105,7 +105,7 @@ jobs:
 
         require(os.environ.get('CI') == 'true' and os.environ.get('GITHUB_ACTIONS') == 'true'
                 and os.environ.get('GITHUB_REPOSITORY') == 'jeep-jim/OSMINOG'
-                and os.environ.get('GITHUB_REF') == 'refs/heads/mouse/android63-gecko-production'
+                and os.environ.get('GITHUB_REF') == 'refs/heads/mouse/android74-gecko-verified'
                 and os.environ.get('GITHUB_JOB') in ('native_armv7', 'native_arm64', 'native_x86_64'),
                 'Owned native GitHub job required for swap setup')
         raw_root = Path(os.environ['RUNNER_TEMP'])
@@ -162,7 +162,7 @@ jobs:
       timeout-minutes: 5
       run: python3 desktop/home-android/gecko-production/produce.py preflight
     - name: Fetch exact Gecko source and apply the three-line patch
-      timeout-minutes: 25
+      timeout-minutes: 40
       run: python3 desktop/home-android/gecko-production/produce.py checkout
     - name: Bootstrap the pinned toolchain
       timeout-minutes: 35
@@ -182,6 +182,8 @@ jobs:
         path: ${{ runner.temp }}/mouse-gecko-production-evidence
         if-no-files-found: error
         retention-days: 14
+    - name: Verify producer before compilation
+      run: python3 -B -c "import runpy; runpy.run_path('desktop/home-android/gecko-production/build-checkpoint.py')['load_producer']()"
     - name: Compile the whole native GeckoView with j1 and memory observations
       id: native_build
       background: true
@@ -665,7 +667,7 @@ jobs:
 
         require(os.environ.get('CI') == 'true' and os.environ.get('GITHUB_ACTIONS') == 'true'
                 and os.environ.get('GITHUB_REPOSITORY') == 'jeep-jim/OSMINOG'
-                and os.environ.get('GITHUB_REF') == 'refs/heads/mouse/android63-gecko-production'
+                and os.environ.get('GITHUB_REF') == 'refs/heads/mouse/android74-gecko-verified'
                 and os.environ.get('GITHUB_JOB') in ('native_armv7', 'native_arm64', 'native_x86_64'),
                 'Owned native GitHub job required for swap setup')
         raw_root = Path(os.environ['RUNNER_TEMP'])
@@ -722,7 +724,7 @@ jobs:
       timeout-minutes: 5
       run: python3 desktop/home-android/gecko-production/produce.py preflight
     - name: Fetch exact Gecko source and apply the three-line patch
-      timeout-minutes: 25
+      timeout-minutes: 40
       run: python3 desktop/home-android/gecko-production/produce.py checkout
     - name: Bootstrap the pinned toolchain
       timeout-minutes: 35
@@ -742,6 +744,8 @@ jobs:
         path: ${{ runner.temp }}/mouse-gecko-production-evidence
         if-no-files-found: error
         retention-days: 14
+    - name: Verify producer before compilation
+      run: python3 -B -c "import runpy; runpy.run_path('desktop/home-android/gecko-production/build-checkpoint.py')['load_producer']()"
     - name: Compile the whole native GeckoView with j1 and memory observations
       id: native_build
       background: true
@@ -1225,7 +1229,7 @@ jobs:
 
         require(os.environ.get('CI') == 'true' and os.environ.get('GITHUB_ACTIONS') == 'true'
                 and os.environ.get('GITHUB_REPOSITORY') == 'jeep-jim/OSMINOG'
-                and os.environ.get('GITHUB_REF') == 'refs/heads/mouse/android63-gecko-production'
+                and os.environ.get('GITHUB_REF') == 'refs/heads/mouse/android74-gecko-verified'
                 and os.environ.get('GITHUB_JOB') in ('native_armv7', 'native_arm64', 'native_x86_64'),
                 'Owned native GitHub job required for swap setup')
         raw_root = Path(os.environ['RUNNER_TEMP'])
@@ -1282,7 +1286,7 @@ jobs:
       timeout-minutes: 5
       run: python3 desktop/home-android/gecko-production/produce.py preflight
     - name: Fetch exact Gecko source and apply the three-line patch
-      timeout-minutes: 25
+      timeout-minutes: 40
       run: python3 desktop/home-android/gecko-production/produce.py checkout
     - name: Bootstrap the pinned toolchain
       timeout-minutes: 35
@@ -1302,6 +1306,8 @@ jobs:
         path: ${{ runner.temp }}/mouse-gecko-production-evidence
         if-no-files-found: error
         retention-days: 14
+    - name: Verify producer before compilation
+      run: python3 -B -c "import runpy; runpy.run_path('desktop/home-android/gecko-production/build-checkpoint.py')['load_producer']()"
     - name: Compile the whole native GeckoView with j1 and memory observations
       id: native_build
       background: true
@@ -1784,7 +1790,7 @@ jobs:
       timeout-minutes: 5
       run: python3 desktop/home-android/gecko-production/produce.py preflight
     - name: Fetch exact Gecko source and apply the three-line patch
-      timeout-minutes: 25
+      timeout-minutes: 40
       run: python3 desktop/home-android/gecko-production/produce.py checkout
     - name: Bootstrap the pinned toolchain
       timeout-minutes: 35
