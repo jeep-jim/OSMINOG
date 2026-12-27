@@ -1,7 +1,7 @@
 name: Mouse 6.0.175 macOS package and 174 upgrade
 on:
   push:
-    branches: [mouse/175-0-package]
+    branches: [mouse/175-0-package-focus]
 permissions:
   contents: read
 jobs:

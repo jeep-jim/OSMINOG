@@ -170,6 +170,8 @@ with isolated_profile() as root:
                                 assert guest,'Guest not found'
                                 guest.wait_for_timeout(950)
                                 guest.locator('p').first.click(timeout=5000)
+                                guest.locator('[contenteditable=true]').first.focus()
+                                guest.wait_for_function('document.hasFocus() && document.activeElement.isContentEditable',timeout=5000)
                                 guest.keyboard.type('ghbdtn vbh ',delay=120)
                                 guest.wait_for_timeout(400)
                                 print("Editor state",guest.evaluate("({html:document.body.innerHTML,focused:document.hasFocus(),width:innerWidth,height:innerHeight})"))
