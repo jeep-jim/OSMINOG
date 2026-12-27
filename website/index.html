@@ -109,7 +109,7 @@
             <svg class="platform-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="6" y="1.5" width="12" height="21" rx="3"/><path d="M10 4h4m-4 16h4"/></svg>
             <span class="download-copy"><span class="download-name">iPhone · β</span><span class="download-meta">Mac + Xcode · ZIP</span></span>
           </a>
-          <div class="download-fineprint" dir="ltr">iOS 17+</div>
+          <div class="download-fineprint"><button type="button" class="manifest-text-button" id="iphone-help" title="Как установить Mouse" data-i18n-title="installGuide" aria-haspopup="dialog" aria-controls="iphone-guide" aria-label="Как установить Mouse" data-i18n-aria="installGuide">iOS 17+ ⓘ</button></div>
         </div>
         <!-- HOME_ANDROID_DOWNLOAD -->
         <!-- MOUSE_TV_DOWNLOAD -->
@@ -477,5 +477,18 @@
 <a href="/terms.html">Условия использования</a>
 <a href="/support.html">Поддержка Mouse</a></nav>
   </footer>
+  <dialog class="mouse-modal" id="iphone-guide" aria-labelledby="iphone-title">
+    <div class="mouse-modal-header">
+      <span class="mouse-modal-eyebrow" data-i18n="installGuide">Как установить Mouse</span>
+      <button class="mouse-modal-close" type="button" data-modal-close aria-label="Закрыть" data-i18n-aria="installClose">×</button>
+    </div>
+    <div class="mouse-modal-body">
+      <h2 id="iphone-title">Mouse · iPhone · iOS 17+</h2>
+      <ol class="install-steps" id="iphone-steps" dir="ltr"></ol>
+      <div class="install-file"><code class="install-filename">Mouse-iPhone-Xcode.zip</code>
+        <button class="install-retry" type="button" id="iphone-retry" data-i18n="installRetry">Скачать файл</button>
+      </div>
+    </div>
+  </dialog>
 </body>
 </html>

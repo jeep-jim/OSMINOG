@@ -1,0 +1,37 @@
+name: Mouse iPhone help test
+on:
+  push:
+    branches: [mouse/ios-guide74-*]
+permissions:
+  contents: read
+jobs:
+  guide:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: |
+          node --check website/manifest.js
+          python3 infra/website/build-site.py --output /tmp/guide
+          python3 infra/website/verify-seo.py /tmp/guide
+          python3 -m pip install playwright
+          python3 - <<'PY'
+          from playwright.sync_api import sync_playwright
+          import http.server,threading,os
+          os.chdir('/tmp/guide')
+          h=http.server.ThreadingHTTPServer(('127.0.0.1',0),http.server.SimpleHTTPRequestHandler)
+          threading.Thread(target=h.serve_forever,daemon=True).start()
+          with sync_playwright() as p:
+              b=p.chromium.launch(executable_path='/usr/bin/google-chrome')
+              for lang,w in [('ru',375),('en',1200)]:
+                  page=b.new_page(viewport={'width':w,'height':820})
+                  page.goto(f'http://127.0.0.1:{h.server_port}/{lang}/')
+                  page.click('#iphone-help',timeout=6000)
+                  assert page.locator('#iphone-guide').is_visible()
+                  assert page.locator('#iphone-steps li').count()==6
+                  assert page.locator('#iphone-steps').get_attribute('lang')==lang
+                  with page.expect_download(timeout=6000) as d:page.click('#iphone-retry')
+                  assert d.value.suggested_filename=='Mouse-iPhone-Xcode.zip'
+                  page.keyboard.press('Escape')
+                  page.wait_for_selector('#iphone-guide',state='hidden')
+          PY
