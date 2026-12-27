@@ -1,0 +1,16 @@
+name: Mouse live links after TV publication
+on:
+  push:
+    branches: [mouse/public-check176]
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -fLsS --retry 3 https://mouse.black/ru/ -o home
+          for name in Mouse-TV-1.0.2-Android.apk Mouse-iPhone-Xcode.zip; do grep -q "$name" home; done
+          curl -fLsS --retry 3 https://mouse.black/downloads/Mouse-TV-1.0.2-Android.apk -o tv
+          curl -fLsS --retry 3 https://mouse.black/Mouse-iPhone-Xcode.zip -o ios
+          echo '61653bcabdff6b1c1c8fa320a27dd3a23d0ac34d848a5e094ae52c2c2c13f275  tv' | sha256sum -c -
+          echo '81b96ac5d1bec6e0e0b8131808c7ebb8e7ebdead59a2fa6f2181d650779321e5  ios' | sha256sum -c -
