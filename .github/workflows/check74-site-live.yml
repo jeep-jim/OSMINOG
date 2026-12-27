@@ -1,0 +1,16 @@
+name: Verify public Mouse downloads
+on:
+  push:
+    branches: [mouse/check74-site-live]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -fsSL https://mouse.black/downloads.json > /tmp/d
+          grep -iE 'android|iphone' /tmp/d | cut -c1-155 | head -20
+          grep -q '6.0.74' /tmp/d
+          curl -fsSL https://mouse.black/downloads/Mouse-Home-6.0.74-Android.apk > /tmp/apk
+          echo 'b8c1cf2cd0a6b52fbd7f32225549715b5aebc8adda4998360818edc470c52fdc  /tmp/apk' | sha256sum -c -
