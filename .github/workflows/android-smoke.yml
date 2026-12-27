@@ -1,7 +1,7 @@
 name: Store debug Android launch
 on:
   push:
-    branches: [mouse/android74-phone-smoke]
+    branches: [mouse/android74-phone-recheck]
 permissions:
   actions: read
   contents: read
@@ -27,5 +27,7 @@ jobs:
           api-level: 36
           arch: x86_64
           profile: pixel_6
+          ram-size: 3072M
+          cores: 2
           disable-animations: true
-          script: python3 tools/store-smoke/phone.py
+          script: python3 -u tools/store-smoke/phone.py

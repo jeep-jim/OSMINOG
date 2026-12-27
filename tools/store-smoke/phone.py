@@ -5,7 +5,11 @@ print(adb('shell','monkey','-p','black.mouse.home.debug','-c','android.intent.ca
 def see(names,tap=True):
  for n in range(16):
   time.sleep(2)
-  adb('shell','uiautomator','dump','/sdcard/dump.xml')
+  try:
+   sp.run(['adb','wait-for-device'],timeout=40,check=True)
+   adb('shell','uiautomator','dump','/sdcard/dump.xml')
+  except (sp.CalledProcessError,sp.TimeoutExpired):
+   time.sleep(4);continue
   try: nodes=ET.fromstring(adb('shell','cat','/sdcard/dump.xml'))
   except ET.ParseError:continue
   labels=[]
@@ -19,5 +23,6 @@ def see(names,tap=True):
   print(labels[:16])
  raise AssertionError(names)
 see(['Continue without an account','Продолжить без аккаунта'])
+time.sleep(12)
 see(['Mouse Store'])
 see(['Web app address','Адрес веб-приложения','Open the website to install','Открыть сайт для установки'],False)
