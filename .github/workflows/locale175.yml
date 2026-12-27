@@ -1,0 +1,26 @@
+name: Mouse language inventory
+on:
+  push:
+    branches: [mouse/locales175]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/checkout@v4
+        with:
+          ref: c4a99fea4392764c4dbd26ce06714632bbeac1fe
+          path: mobile
+          sparse-checkout: desktop/home-android/app/src/main
+          persist-credentials: false
+      - run: |
+          mkdir -p desktop/home-android/app/src
+          cp -r mobile/desktop/home-android/app/src/main/. desktop/home-android/app/src/main/
+          python tools/locale175/audit.py "$RUNNER_TEMP/translation-queue"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mouse-translation-review
+          path: ${{ runner.temp }}/translation-queue

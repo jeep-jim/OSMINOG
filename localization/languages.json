@@ -1,0 +1,722 @@
+[
+  {
+    "code": "ru",
+    "name": "русский",
+    "dir": "ltr",
+    "languageLabel": "Язык",
+    "languageSearch": "Поиск языка",
+    "languageNoResults": "Язык не найден",
+    "languageClose": "Закрыть",
+    "homeLabel": "Mouse — Главная"
+  },
+  {
+    "code": "en",
+    "name": "English",
+    "dir": "ltr",
+    "languageLabel": "Language",
+    "languageSearch": "Search languages",
+    "languageNoResults": "No language found",
+    "languageClose": "Close",
+    "homeLabel": "Mouse — Home"
+  },
+  {
+    "code": "sq",
+    "name": "shqip",
+    "dir": "ltr",
+    "languageLabel": "Gjuha",
+    "languageSearch": "Kërko gjuhë",
+    "languageNoResults": "Nuk u gjet asnjë gjuhë",
+    "languageClose": "Mbyll",
+    "homeLabel": "Mouse — Kryefaqja"
+  },
+  {
+    "code": "am",
+    "name": "አማርኛ",
+    "dir": "ltr",
+    "languageLabel": "ቋንቋ",
+    "languageSearch": "ቋንቋ ፈልግ",
+    "languageNoResults": "ቋንቋ አልተገኘም",
+    "languageClose": "ዝጋ",
+    "homeLabel": "Mouse — መነሻ"
+  },
+  {
+    "code": "ar",
+    "name": "العربية",
+    "dir": "rtl",
+    "languageLabel": "اللغة",
+    "languageSearch": "البحث عن لغة",
+    "languageNoResults": "لم يتم العثور على لغة",
+    "languageClose": "إغلاق",
+    "homeLabel": "Mouse — الرئيسية"
+  },
+  {
+    "code": "hy",
+    "name": "հայերեն",
+    "dir": "ltr",
+    "languageLabel": "Լեզու",
+    "languageSearch": "Որոնել լեզու",
+    "languageNoResults": "Լեզու չի գտնվել",
+    "languageClose": "Փակել",
+    "homeLabel": "Mouse — Գլխավոր"
+  },
+  {
+    "code": "bn",
+    "name": "বাংলা",
+    "dir": "ltr",
+    "languageLabel": "ভাষা",
+    "languageSearch": "ভাষা খুঁজুন",
+    "languageNoResults": "কোনো ভাষা পাওয়া যায়নি",
+    "languageClose": "বন্ধ করুন",
+    "homeLabel": "Mouse — প্রথম পাতা"
+  },
+  {
+    "code": "bs",
+    "name": "bosanski",
+    "dir": "ltr",
+    "languageLabel": "Jezik",
+    "languageSearch": "Pretraži jezike",
+    "languageNoResults": "Jezik nije pronađen",
+    "languageClose": "Zatvori",
+    "homeLabel": "Mouse — Početna"
+  },
+  {
+    "code": "bg",
+    "name": "български",
+    "dir": "ltr",
+    "languageLabel": "Език",
+    "languageSearch": "Търсене на език",
+    "languageNoResults": "Не е намерен език",
+    "languageClose": "Затвори",
+    "homeLabel": "Mouse — Начало"
+  },
+  {
+    "code": "my",
+    "name": "မြန်မာ",
+    "dir": "ltr",
+    "languageLabel": "ဘာသာစကား",
+    "languageSearch": "ဘာသာစကား ရှာဖွေရန်",
+    "languageNoResults": "ဘာသာစကား မတွေ့ပါ",
+    "languageClose": "ပိတ်ရန်",
+    "homeLabel": "Mouse — ပင်မစာမျက်နှာ"
+  },
+  {
+    "code": "ca",
+    "name": "català",
+    "dir": "ltr",
+    "languageLabel": "Llengua",
+    "languageSearch": "Cerca una llengua",
+    "languageNoResults": "No s’ha trobat cap llengua",
+    "languageClose": "Tanca",
+    "homeLabel": "Mouse — Inici"
+  },
+  {
+    "code": "zh-Hans",
+    "name": "简体中文",
+    "dir": "ltr",
+    "languageLabel": "语言",
+    "languageSearch": "搜索语言",
+    "languageNoResults": "未找到语言",
+    "languageClose": "关闭",
+    "homeLabel": "Mouse — 首页"
+  },
+  {
+    "code": "zh-Hant",
+    "name": "繁體中文",
+    "dir": "ltr",
+    "languageLabel": "語言",
+    "languageSearch": "搜尋語言",
+    "languageNoResults": "找不到語言",
+    "languageClose": "關閉",
+    "homeLabel": "Mouse — 首頁"
+  },
+  {
+    "code": "hr",
+    "name": "hrvatski",
+    "dir": "ltr",
+    "languageLabel": "Jezik",
+    "languageSearch": "Pretraži jezike",
+    "languageNoResults": "Jezik nije pronađen",
+    "languageClose": "Zatvori",
+    "homeLabel": "Mouse — Početna"
+  },
+  {
+    "code": "cs",
+    "name": "čeština",
+    "dir": "ltr",
+    "languageLabel": "Jazyk",
+    "languageSearch": "Hledat jazyk",
+    "languageNoResults": "Žádný jazyk nenalezen",
+    "languageClose": "Zavřít",
+    "homeLabel": "Mouse — Úvod"
+  },
+  {
+    "code": "da",
+    "name": "dansk",
+    "dir": "ltr",
+    "languageLabel": "Sprog",
+    "languageSearch": "Søg efter sprog",
+    "languageNoResults": "Intet sprog fundet",
+    "languageClose": "Luk",
+    "homeLabel": "Mouse — Forside"
+  },
+  {
+    "code": "nl",
+    "name": "Nederlands",
+    "dir": "ltr",
+    "languageLabel": "Taal",
+    "languageSearch": "Taal zoeken",
+    "languageNoResults": "Geen taal gevonden",
+    "languageClose": "Sluiten",
+    "homeLabel": "Mouse — Home"
+  },
+  {
+    "code": "et",
+    "name": "eesti",
+    "dir": "ltr",
+    "languageLabel": "Keel",
+    "languageSearch": "Otsi keelt",
+    "languageNoResults": "Keelt ei leitud",
+    "languageClose": "Sulge",
+    "homeLabel": "Mouse — Avaleht"
+  },
+  {
+    "code": "fi",
+    "name": "suomi",
+    "dir": "ltr",
+    "languageLabel": "Kieli",
+    "languageSearch": "Hae kieltä",
+    "languageNoResults": "Kieltä ei löytynyt",
+    "languageClose": "Sulje",
+    "homeLabel": "Mouse — Etusivu"
+  },
+  {
+    "code": "fr",
+    "name": "français",
+    "dir": "ltr",
+    "languageLabel": "Langue",
+    "languageSearch": "Rechercher une langue",
+    "languageNoResults": "Aucune langue trouvée",
+    "languageClose": "Fermer",
+    "homeLabel": "Mouse — Accueil"
+  },
+  {
+    "code": "ka",
+    "name": "ქართული",
+    "dir": "ltr",
+    "languageLabel": "ენა",
+    "languageSearch": "ენის ძებნა",
+    "languageNoResults": "ენა ვერ მოიძებნა",
+    "languageClose": "დახურვა",
+    "homeLabel": "Mouse — მთავარი"
+  },
+  {
+    "code": "de",
+    "name": "Deutsch",
+    "dir": "ltr",
+    "languageLabel": "Sprache",
+    "languageSearch": "Sprache suchen",
+    "languageNoResults": "Keine Sprache gefunden",
+    "languageClose": "Schließen",
+    "homeLabel": "Mouse — Startseite"
+  },
+  {
+    "code": "el",
+    "name": "Ελληνικά",
+    "dir": "ltr",
+    "languageLabel": "Γλώσσα",
+    "languageSearch": "Αναζήτηση γλώσσας",
+    "languageNoResults": "Δεν βρέθηκε γλώσσα",
+    "languageClose": "Κλείσιμο",
+    "homeLabel": "Mouse — Αρχική"
+  },
+  {
+    "code": "gu",
+    "name": "ગુજરાતી",
+    "dir": "ltr",
+    "languageLabel": "ભાષા",
+    "languageSearch": "ભાષા શોધો",
+    "languageNoResults": "કોઈ ભાષા મળી નથી",
+    "languageClose": "બંધ કરો",
+    "homeLabel": "Mouse — મુખ્ય પૃષ્ઠ"
+  },
+  {
+    "code": "hi",
+    "name": "हिन्दी",
+    "dir": "ltr",
+    "languageLabel": "भाषा",
+    "languageSearch": "भाषा खोजें",
+    "languageNoResults": "कोई भाषा नहीं मिली",
+    "languageClose": "बंद करें",
+    "homeLabel": "Mouse — मुख्य पृष्ठ"
+  },
+  {
+    "code": "hu",
+    "name": "magyar",
+    "dir": "ltr",
+    "languageLabel": "Nyelv",
+    "languageSearch": "Nyelv keresése",
+    "languageNoResults": "Nem található nyelv",
+    "languageClose": "Bezárás",
+    "homeLabel": "Mouse — Kezdőlap"
+  },
+  {
+    "code": "is",
+    "name": "íslenska",
+    "dir": "ltr",
+    "languageLabel": "Tungumál",
+    "languageSearch": "Leita að tungumáli",
+    "languageNoResults": "Ekkert tungumál fannst",
+    "languageClose": "Loka",
+    "homeLabel": "Mouse — Forsíða"
+  },
+  {
+    "code": "id",
+    "name": "Indonesia",
+    "dir": "ltr",
+    "languageLabel": "Bahasa",
+    "languageSearch": "Cari bahasa",
+    "languageNoResults": "Bahasa tidak ditemukan",
+    "languageClose": "Tutup",
+    "homeLabel": "Mouse — Beranda"
+  },
+  {
+    "code": "it",
+    "name": "italiano",
+    "dir": "ltr",
+    "languageLabel": "Lingua",
+    "languageSearch": "Cerca una lingua",
+    "languageNoResults": "Nessuna lingua trovata",
+    "languageClose": "Chiudi",
+    "homeLabel": "Mouse — Home"
+  },
+  {
+    "code": "ja",
+    "name": "日本語",
+    "dir": "ltr",
+    "languageLabel": "言語",
+    "languageSearch": "言語を検索",
+    "languageNoResults": "言語が見つかりません",
+    "languageClose": "閉じる",
+    "homeLabel": "Mouse — ホーム"
+  },
+  {
+    "code": "kn",
+    "name": "ಕನ್ನಡ",
+    "dir": "ltr",
+    "languageLabel": "ಭಾಷೆ",
+    "languageSearch": "ಭಾಷೆಯನ್ನು ಹುಡುಕಿ",
+    "languageNoResults": "ಯಾವುದೇ ಭಾಷೆ ಕಂಡುಬಂದಿಲ್ಲ",
+    "languageClose": "ಮುಚ್ಚಿ",
+    "homeLabel": "Mouse — ಮುಖಪುಟ"
+  },
+  {
+    "code": "kk",
+    "name": "қазақ тілі",
+    "dir": "ltr",
+    "languageLabel": "Тіл",
+    "languageSearch": "Тілді іздеу",
+    "languageNoResults": "Тіл табылмады",
+    "languageClose": "Жабу",
+    "homeLabel": "Mouse — Басты бет"
+  },
+  {
+    "code": "ko",
+    "name": "한국어",
+    "dir": "ltr",
+    "languageLabel": "언어",
+    "languageSearch": "언어 검색",
+    "languageNoResults": "언어를 찾을 수 없습니다",
+    "languageClose": "닫기",
+    "homeLabel": "Mouse — 홈"
+  },
+  {
+    "code": "lv",
+    "name": "latviešu",
+    "dir": "ltr",
+    "languageLabel": "Valoda",
+    "languageSearch": "Meklēt valodu",
+    "languageNoResults": "Valoda nav atrasta",
+    "languageClose": "Aizvērt",
+    "homeLabel": "Mouse — Sākumlapa"
+  },
+  {
+    "code": "lt",
+    "name": "lietuvių",
+    "dir": "ltr",
+    "languageLabel": "Kalba",
+    "languageSearch": "Ieškoti kalbos",
+    "languageNoResults": "Kalba nerasta",
+    "languageClose": "Uždaryti",
+    "homeLabel": "Mouse — Pradžia"
+  },
+  {
+    "code": "mk",
+    "name": "македонски",
+    "dir": "ltr",
+    "languageLabel": "Јазик",
+    "languageSearch": "Пребарај јазик",
+    "languageNoResults": "Не е пронајден јазик",
+    "languageClose": "Затвори",
+    "homeLabel": "Mouse — Почетна"
+  },
+  {
+    "code": "ms",
+    "name": "Melayu",
+    "dir": "ltr",
+    "languageLabel": "Bahasa",
+    "languageSearch": "Cari bahasa",
+    "languageNoResults": "Bahasa tidak ditemui",
+    "languageClose": "Tutup",
+    "homeLabel": "Mouse — Laman utama"
+  },
+  {
+    "code": "ml",
+    "name": "മലയാളം",
+    "dir": "ltr",
+    "languageLabel": "ഭാഷ",
+    "languageSearch": "ഭാഷ തിരയുക",
+    "languageNoResults": "ഭാഷ കണ്ടെത്തിയില്ല",
+    "languageClose": "അടയ്ക്കുക",
+    "homeLabel": "Mouse — മുഖപ്പേജ്"
+  },
+  {
+    "code": "mr",
+    "name": "मराठी",
+    "dir": "ltr",
+    "languageLabel": "भाषा",
+    "languageSearch": "भाषा शोधा",
+    "languageNoResults": "कोणतीही भाषा सापडली नाही",
+    "languageClose": "बंद करा",
+    "homeLabel": "Mouse — मुख्यपृष्ठ"
+  },
+  {
+    "code": "mn",
+    "name": "монгол",
+    "dir": "ltr",
+    "languageLabel": "Хэл",
+    "languageSearch": "Хэл хайх",
+    "languageNoResults": "Хэл олдсонгүй",
+    "languageClose": "Хаах",
+    "homeLabel": "Mouse — Нүүр"
+  },
+  {
+    "code": "nb",
+    "name": "norsk bokmål",
+    "dir": "ltr",
+    "languageLabel": "Språk",
+    "languageSearch": "Søk etter språk",
+    "languageNoResults": "Fant ingen språk",
+    "languageClose": "Lukk",
+    "homeLabel": "Mouse — Hjem"
+  },
+  {
+    "code": "fa",
+    "name": "فارسی",
+    "dir": "rtl",
+    "languageLabel": "زبان",
+    "languageSearch": "جستجوی زبان",
+    "languageNoResults": "زبانی پیدا نشد",
+    "languageClose": "بستن",
+    "homeLabel": "Mouse — خانه"
+  },
+  {
+    "code": "pl",
+    "name": "polski",
+    "dir": "ltr",
+    "languageLabel": "Język",
+    "languageSearch": "Szukaj języka",
+    "languageNoResults": "Nie znaleziono języka",
+    "languageClose": "Zamknij",
+    "homeLabel": "Mouse — Strona główna"
+  },
+  {
+    "code": "pt-BR",
+    "name": "Português (Brasil)",
+    "dir": "ltr",
+    "languageLabel": "Idioma",
+    "languageSearch": "Buscar idioma",
+    "languageNoResults": "Nenhum idioma encontrado",
+    "languageClose": "Fechar",
+    "homeLabel": "Mouse — Início"
+  },
+  {
+    "code": "pt-PT",
+    "name": "Português (Portugal)",
+    "dir": "ltr",
+    "languageLabel": "Idioma",
+    "languageSearch": "Pesquisar idioma",
+    "languageNoResults": "Nenhum idioma encontrado",
+    "languageClose": "Fechar",
+    "homeLabel": "Mouse — Início"
+  },
+  {
+    "code": "pa",
+    "name": "ਪੰਜਾਬੀ",
+    "dir": "ltr",
+    "languageLabel": "ਭਾਸ਼ਾ",
+    "languageSearch": "ਭਾਸ਼ਾ ਲੱਭੋ",
+    "languageNoResults": "ਕੋਈ ਭਾਸ਼ਾ ਨਹੀਂ ਮਿਲੀ",
+    "languageClose": "ਬੰਦ ਕਰੋ",
+    "homeLabel": "Mouse — ਮੁੱਖ ਪੰਨਾ"
+  },
+  {
+    "code": "ro",
+    "name": "română",
+    "dir": "ltr",
+    "languageLabel": "Limbă",
+    "languageSearch": "Caută o limbă",
+    "languageNoResults": "Nicio limbă găsită",
+    "languageClose": "Închide",
+    "homeLabel": "Mouse — Acasă"
+  },
+  {
+    "code": "sr",
+    "name": "српски",
+    "dir": "ltr",
+    "languageLabel": "Језик",
+    "languageSearch": "Претражи језике",
+    "languageNoResults": "Језик није пронађен",
+    "languageClose": "Затвори",
+    "homeLabel": "Mouse — Почетна"
+  },
+  {
+    "code": "sk",
+    "name": "slovenčina",
+    "dir": "ltr",
+    "languageLabel": "Jazyk",
+    "languageSearch": "Hľadať jazyk",
+    "languageNoResults": "Nenašiel sa žiadny jazyk",
+    "languageClose": "Zavrieť",
+    "homeLabel": "Mouse — Domov"
+  },
+  {
+    "code": "sl",
+    "name": "slovenščina",
+    "dir": "ltr",
+    "languageLabel": "Jezik",
+    "languageSearch": "Poišči jezik",
+    "languageNoResults": "Jezika ni mogoče najti",
+    "languageClose": "Zapri",
+    "homeLabel": "Mouse — Domov"
+  },
+  {
+    "code": "so",
+    "name": "Soomaali",
+    "dir": "ltr",
+    "languageLabel": "Luuqadda",
+    "languageSearch": "Raadi luuqad",
+    "languageNoResults": "Luuqad lama helin",
+    "languageClose": "Xir",
+    "homeLabel": "Mouse — Bogga hore"
+  },
+  {
+    "code": "es",
+    "name": "español",
+    "dir": "ltr",
+    "languageLabel": "Idioma",
+    "languageSearch": "Buscar idioma",
+    "languageNoResults": "No se ha encontrado ningún idioma",
+    "languageClose": "Cerrar",
+    "homeLabel": "Mouse — Inicio"
+  },
+  {
+    "code": "sw",
+    "name": "Kiswahili",
+    "dir": "ltr",
+    "languageLabel": "Lugha",
+    "languageSearch": "Tafuta lugha",
+    "languageNoResults": "Hakuna lugha iliyopatikana",
+    "languageClose": "Funga",
+    "homeLabel": "Mouse — Mwanzo"
+  },
+  {
+    "code": "sv",
+    "name": "svenska",
+    "dir": "ltr",
+    "languageLabel": "Språk",
+    "languageSearch": "Sök språk",
+    "languageNoResults": "Inget språk hittades",
+    "languageClose": "Stäng",
+    "homeLabel": "Mouse — Hem"
+  },
+  {
+    "code": "fil",
+    "name": "Filipino / Tagalog",
+    "dir": "ltr",
+    "languageLabel": "Wika",
+    "languageSearch": "Maghanap ng wika",
+    "languageNoResults": "Walang wikang nahanap",
+    "languageClose": "Isara",
+    "homeLabel": "Mouse — Home"
+  },
+  {
+    "code": "ta",
+    "name": "தமிழ்",
+    "dir": "ltr",
+    "languageLabel": "மொழி",
+    "languageSearch": "மொழியைத் தேடவும்",
+    "languageNoResults": "மொழி எதுவும் கிடைக்கவில்லை",
+    "languageClose": "மூடவும்",
+    "homeLabel": "Mouse — முகப்பு"
+  },
+  {
+    "code": "te",
+    "name": "తెలుగు",
+    "dir": "ltr",
+    "languageLabel": "భాష",
+    "languageSearch": "భాషను వెతకండి",
+    "languageNoResults": "భాష ఏదీ కనుగొనబడలేదు",
+    "languageClose": "మూసివేయండి",
+    "homeLabel": "Mouse — హోమ్"
+  },
+  {
+    "code": "th",
+    "name": "ไทย",
+    "dir": "ltr",
+    "languageLabel": "ภาษา",
+    "languageSearch": "ค้นหาภาษา",
+    "languageNoResults": "ไม่พบภาษา",
+    "languageClose": "ปิด",
+    "homeLabel": "Mouse — หน้าแรก"
+  },
+  {
+    "code": "tr",
+    "name": "Türkçe",
+    "dir": "ltr",
+    "languageLabel": "Dil",
+    "languageSearch": "Dil ara",
+    "languageNoResults": "Dil bulunamadı",
+    "languageClose": "Kapat",
+    "homeLabel": "Mouse — Ana sayfa"
+  },
+  {
+    "code": "uk",
+    "name": "українська",
+    "dir": "ltr",
+    "languageLabel": "Мова",
+    "languageSearch": "Пошук мови",
+    "languageNoResults": "Мову не знайдено",
+    "languageClose": "Закрити",
+    "homeLabel": "Mouse — Головна"
+  },
+  {
+    "code": "ur",
+    "name": "اردو",
+    "dir": "rtl",
+    "languageLabel": "زبان",
+    "languageSearch": "زبان تلاش کریں",
+    "languageNoResults": "کوئی زبان نہیں ملی",
+    "languageClose": "بند کریں",
+    "homeLabel": "Mouse — صفحۂ اول"
+  },
+  {
+    "code": "vi",
+    "name": "Tiếng Việt",
+    "dir": "ltr",
+    "languageLabel": "Ngôn ngữ",
+    "languageSearch": "Tìm ngôn ngữ",
+    "languageNoResults": "Không tìm thấy ngôn ngữ",
+    "languageClose": "Đóng",
+    "homeLabel": "Mouse — Trang chủ"
+  },
+  {
+    "code": "he",
+    "name": "עברית",
+    "dir": "rtl",
+    "languageLabel": "שפה",
+    "languageSearch": "חיפוש שפה",
+    "languageNoResults": "לא נמצאה שפה",
+    "languageClose": "סגירה",
+    "homeLabel": "Mouse — דף הבית"
+  },
+  {
+    "code": "uz",
+    "name": "o‘zbek",
+    "dir": "ltr",
+    "languageLabel": "Til",
+    "languageSearch": "Tilni qidirish",
+    "languageNoResults": "Til topilmadi",
+    "languageClose": "Yopish",
+    "homeLabel": "Mouse — Bosh sahifa"
+  },
+  {
+    "code": "az",
+    "name": "azərbaycan",
+    "dir": "ltr",
+    "languageLabel": "Dil",
+    "languageSearch": "Dil axtar",
+    "languageNoResults": "Dil tapılmadı",
+    "languageClose": "Bağla",
+    "homeLabel": "Mouse — Ana səhifə"
+  },
+  {
+    "code": "af",
+    "name": "Afrikaans",
+    "dir": "ltr",
+    "languageLabel": "Taal",
+    "languageSearch": "Soek ’n taal",
+    "languageNoResults": "Geen taal gevind nie",
+    "languageClose": "Sluit",
+    "homeLabel": "Mouse — Tuis"
+  },
+  {
+    "code": "eu",
+    "name": "euskara",
+    "dir": "ltr",
+    "languageLabel": "Hizkuntza",
+    "languageSearch": "Bilatu hizkuntza",
+    "languageNoResults": "Ez da hizkuntzarik aurkitu",
+    "languageClose": "Itxi",
+    "homeLabel": "Mouse — Hasiera"
+  },
+  {
+    "code": "gl",
+    "name": "galego",
+    "dir": "ltr",
+    "languageLabel": "Idioma",
+    "languageSearch": "Buscar idioma",
+    "languageNoResults": "Non se atopou ningún idioma",
+    "languageClose": "Pechar",
+    "homeLabel": "Mouse — Inicio"
+  },
+  {
+    "code": "km",
+    "name": "ខ្មែរ",
+    "dir": "ltr",
+    "languageLabel": "ភាសា",
+    "languageSearch": "ស្វែងរកភាសា",
+    "languageNoResults": "រកមិនឃើញភាសា",
+    "languageClose": "បិទ",
+    "homeLabel": "Mouse — ទំព័រដើម"
+  },
+  {
+    "code": "lo",
+    "name": "ລາວ",
+    "dir": "ltr",
+    "languageLabel": "ພາສາ",
+    "languageSearch": "ຄົ້ນຫາພາສາ",
+    "languageNoResults": "ບໍ່ພົບພາສາ",
+    "languageClose": "ປິດ",
+    "homeLabel": "Mouse — ໜ້າຫຼັກ"
+  },
+  {
+    "code": "ne",
+    "name": "नेपाली",
+    "dir": "ltr",
+    "languageLabel": "भाषा",
+    "languageSearch": "भाषा खोज्नुहोस्",
+    "languageNoResults": "कुनै भाषा फेला परेन",
+    "languageClose": "बन्द गर्नुहोस्",
+    "homeLabel": "Mouse — गृहपृष्ठ"
+  },
+  {
+    "code": "si",
+    "name": "සිංහල",
+    "dir": "ltr",
+    "languageLabel": "භාෂාව",
+    "languageSearch": "භාෂාවක් සොයන්න",
+    "languageNoResults": "භාෂාවක් හමු නොවීය",
+    "languageClose": "වසන්න",
+    "homeLabel": "Mouse — මුල් පිටුව"
+  }
+]
