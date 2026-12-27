@@ -18,9 +18,12 @@
 
 [История 65–87](https://github.com/jeep-jim/OSMINOG/blob/efc6f765c461babe87c251e68bc90d82b73e82f5/MOUSE_BROWSER_ROADMAP.md)
 
-## Android68 TEST
+## Android74 TEST
+674 Update✓ 52151273959 site✓52152348359; iOS guide52084304646
 
-**6.0.68 через «Обновить».** [Цвет настроек](docs/desktop/2026-12-11-android68-settings.md), [проверки](docs/desktop/evidence/mouse668-test-update-publication.json). Код 457342092a8aedd74d0f924004e9976ca800dcc2, выпуск 48719596818. API36: обе темы/upgrade 6.0.67 PASS; физ. телефон не проверен.
+68 TEST
+
+[Цвет настроек](docs/desktop/2026-12-11-android68-settings.md), [проверки](docs/desktop/evidence/mouse668-test-update-publication.json). 48719596818. API36: обе темы/upgrade 6.0.67 PASS; физ. телефон не проверен.
 
 ## Релиз60
 
