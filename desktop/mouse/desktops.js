@@ -103,7 +103,7 @@ function mouseFloatingBackdrop(N,m,restore){
   ...(trace?{note:phase=>record(phase),diagnostics:()=>({owner,epoch,heldToken:!!heldToken,images:images.length,events:trace.map(event=>({...event,...(event.requestedIds?{requestedIds:[...event.requestedIds]}:{}),...(event.returnedIds?{returnedIds:[...event.returnedIds]}:{})}))})}:{})
  };
 }
-globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGrid,applyMode,restoreLayout,moveTab,closeTab,activateTab,createRoomWindow=null,dropRoomTab,layout,restoreNative=async()=>layout(),showLive=null,beforeOpen=null,status})=>{
+globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGrid,restoreLayout,moveTab,closeTab,activateTab,createRoomWindow=null,dropRoomTab,layout,restoreNative=async()=>layout(),showLive=null,beforeOpen=null,status})=>{
  const wordsForMac=text=>globalThis.MouseLocale?.canonical(text,N.platform)??text;
  const localized=text=>globalThis.MouseLocale?.label(text,{platform:N.platform,locale:m.locale})??text;
  const roomName=room=>globalThis.MouseLocale?.roomName(room,{platform:N.platform,locale:m.locale})??room?.name??'';
@@ -114,19 +114,18 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGr
  const button=make('button','');button.id='desktops-button';button.type='button';button.title=wordsForMac('Рабочие столы');button.setAttribute('aria-label',wordsForMac('Рабочие столы'));button.setAttribute('aria-expanded','false');button.innerHTML='<span class="burrow-entry" aria-hidden="true"></span><span class="desktop-total-badge" hidden></span>';
  document.querySelector('#statusbar').append(button);
  const tray=document.createElement('dialog');tray.id='desktop-tray';tray.hidden=true;tray.setAttribute('aria-label','Рабочие столы');tray.tabIndex=-1;
- tray.innerHTML=`<svg class="desk-burrow-shape" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="mouse-desktop-burrow" clipPathUnits="userSpaceOnUse"><path d="M0 400C25 400 36 385 36 362V72C36 28 68 0 112 0H888C932 0 964 28 964 72V362C964 385 975 400 1000 400Z"/></clipPath></defs><path d="M0 400C25 400 36 385 36 362V72C36 28 68 0 112 0H888C932 0 964 28 964 72V362C964 385 975 400 1000 400" vector-effect="non-scaling-stroke"/></svg><div class="desk-glass" aria-hidden="true"></div><div class="desk-content"><section id="desktop-preview-popover" hidden aria-label="Предпросмотр стола"><div class="desk-peek-heading"><strong></strong><span></span><button class="desk-preview-go" type="button">Перейти ↗</button><button class="desk-preview-close" type="button" aria-label="Закрыть предпросмотр">×</button></div><div class="desk-peek-image"></div><div class="desk-peek-tabs"></div></section><header><div class="desk-title"><strong>Рабочие столы</strong><span class="desk-description">Пять пространств. Всё на своих местах.</span></div><div class="desk-actions"><button id="desk-modes-button" type="button" aria-expanded="false" aria-controls="desk-modes">Режимы <span aria-hidden="true">⌃</span></button><button id="desk-add" type="button" title="Перейти на свободный стол" aria-label="Перейти на свободный стол">+</button><button id="desks-close" type="button" aria-label="Закрыть рабочие столы">×</button></div></header><section id="desk-modes" aria-label="Режимы рабочего стола" inert><div class="desk-modes-inner"><p>Раскладка для текущего стола <strong class="desk-current-name"></strong></p><div class="desk-mode-list"></div><small>Готовые сайты открываются в выбранной сетке. Ваши окна сохраняются.</small></div></section><div class="desktop-list"></div><p class="desk-help">Нажмите миниатюру, чтобы посмотреть. «Перейти» откроет стол.</p></div>`;
- document.body.append(tray);let state={items:[],active:''},opening=false,closing=0,closeReady=true,epoch=0,peekId='',modesOpen=false,previewState=null,chipDrag=null,suppressChipClick=0,creatingRoomWindow=false;
- const peek=tray.querySelector('#desktop-preview-popover'),modeButton=tray.querySelector('#desk-modes-button'),modes=tray.querySelector('#desk-modes');
+ tray.innerHTML=`<svg class="desk-burrow-shape" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="mouse-desktop-burrow" clipPathUnits="userSpaceOnUse"><path d="M0 400C25 400 36 385 36 362V72C36 28 68 0 112 0H888C932 0 964 28 964 72V362C964 385 975 400 1000 400Z"/></clipPath></defs><path d="M0 400C25 400 36 385 36 362V72C36 28 68 0 112 0H888C932 0 964 28 964 72V362C964 385 975 400 1000 400" vector-effect="non-scaling-stroke"/></svg><div class="desk-glass" aria-hidden="true"></div><div class="desk-content"><section id="desktop-preview-popover" hidden aria-label="Предпросмотр стола"><div class="desk-peek-heading"><strong></strong><span></span><button class="desk-preview-go" type="button">Перейти ↗</button><button class="desk-preview-close" type="button" aria-label="Закрыть предпросмотр">×</button></div><div class="desk-peek-image"></div><div class="desk-peek-tabs"></div></section><header><div class="desk-title"><strong>Рабочие столы</strong><span class="desk-description">Пять пространств. Всё на своих местах.</span></div></header><div class="desktop-list"></div><p class="desk-help">Нажмите миниатюру, чтобы посмотреть. «Перейти» откроет стол.</p></div>`;
+ document.body.append(tray);let state={items:[],active:''},opening=false,closing=0,closeReady=true,epoch=0,peekId='',previewState=null,chipDrag=null,suppressChipClick=0,creatingRoomWindow=false;
+ const peek=tray.querySelector('#desktop-preview-popover');
  const content=tray.querySelector('.desk-content');content.inert=true;let motion=null;
  function shapeBurrow(){motion?.sync();}
- const history=createMouseLayoutHistory({N,model:m,header:content.querySelector(':scope>header'),before:modes,restore:restoreLayout,status,show:()=>{closePeek();showModes(false);},changed:()=>{shapeBurrow();layout();}});
+ const history=createMouseLayoutHistory({N,model:m,header:content.querySelector(':scope>header'),before:content.querySelector('.desktop-list'),restore:restoreLayout,status,show:()=>{closePeek();},changed:()=>{shapeBurrow();layout();}});
  const livePresentation=typeof showLive==='function'&&['darwin','win32'].includes(N.platform);
- motion=createMouseBurrowMotion({tray,content,footer:document.querySelector('#statusbar'),button,trace:N.test===true,livePresentation,preparePaint:()=>livePresentation?true:backdrop.present('desktops'),fitContent:availableHeight=>{if(!peek.hidden)MouseDesktopPreview.fitRoomGrid(peek.querySelector('.desk-preview-room-grid'),content,availableHeight);},settled:opened=>{if(opened&&document.activeElement===tray)modeButton.focus({preventScroll:true});}});
+ motion=createMouseBurrowMotion({tray,content,footer:document.querySelector('#statusbar'),button,trace:N.test===true,livePresentation,preparePaint:()=>livePresentation?true:backdrop.present('desktops'),fitContent:availableHeight=>{if(!peek.hidden)MouseDesktopPreview.fitRoomGrid(peek.querySelector('.desk-preview-room-grid'),content,availableHeight);},settled:opened=>{if(opened&&document.activeElement===tray)content.querySelector('#desk-history-button').focus({preventScroll:true});}});
  const gesture=globalThis.createMouseDesktopGesture?.({N,tray,content,model:m,returnToGrid,disabled:()=>opening||!motion.isSettled,switchClosed:async id=>{if(opening||!tray.hidden||tray.open)return false;await switchDesktop(id);render(m.state.desktops);return m.desktopId===id;},switchBehind:async id=>{if(tray.hidden||!tray.open||motion.goal!==1)return false;await switchDesktop(id,false,{keepNora:true});render(m.state.desktops);return m.desktopId===id;},changed:()=>{shapeBurrow();layout();},status});
  const rename=document.createElement('dialog');rename.id='desktop-rename';rename.innerHTML='<form><header><strong>Название рабочего стола</strong><button type="button" aria-label="Закрыть">×</button></header><label>Название<input maxlength="60" required></label><footer><button type="submit">Сохранить</button></footer></form>';document.body.append(rename);let renameId='';
  rename.querySelector('header button').onclick=()=>rename.close();rename.addEventListener('close',layout);
  rename.querySelector('form').onsubmit=async e=>{e.preventDefault();try{const r=await N.desktops('rename',{id:renameId,name:rename.querySelector('input').value});rename.close();render(r.state.desktops);}catch(error){status(error.message)}};
- function showModes(value){modesOpen=value;modeButton.setAttribute('aria-expanded',String(value));modes.inert=!value;tray.classList.toggle('modes-open',value);if(value){history.hide();closePeek();}layout();}
  function closePeek(){clearChipDrag();peekId='';peek.hidden=true;tray.classList.remove('preview-open');if(N.platform==='darwin'){const grid=peek.querySelector('.desk-preview-room-grid');if(grid?.style.maxHeight)grid.style.maxHeight='';}layout();}
  function enriched(d){
   const previous=previewState?.items?.find(x=>x.id===d.id),snapshot=previous?.preview||d.preview||{},current=d.tabs||snapshot.tabs;
@@ -188,7 +187,7 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGr
   }
   for(const [id,node]of existing)if(!wanted.has(id)){if(chipDrag?.id===id)clearChipDrag();node.remove();}shapeBurrow();layout();
  }
- function showPeek(id){history.hide();showModes(false);peekId=id;drawPeek();}
+ function showPeek(id){history.hide();peekId=id;drawPeek();}
  async function refreshPreviews(ticket=epoch){try{const next=await N.desktops('previews',{preferences:preferences()});if(ticket!==epoch||tray.hidden)return;previewState=next;render(next);}catch(error){if(ticket===epoch&&!tray.hidden)status(error.message)}}
  async function open(){
   if(!tray.hidden||opening){
@@ -258,7 +257,7 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGr
  async function finishClose(){
   const ticket=epoch;closing++;closeReady=false;
   try{
-   motion.release();history.hide();closePeek();showModes(false);
+   motion.release();history.hide();closePeek();
    if(tray.open)tray.close();tray.hidden=true;button.setAttribute('aria-expanded','false');clearPreviewDOM();
    if(livePresentation){tray.removeAttribute('data-native-page-overlay');await restoreNative();}else await backdrop.hide('desktops');layout();
    if(ticket===epoch)closeReady=true;
@@ -268,17 +267,17 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGr
   // Ordinary desktop switches also close Nora. A fully closed live tray owns
   // no native overlay to restore. Pending/failed cleanup, opening and motion
   // still take the original path, even after that path has hidden the dialog.
-  if(livePresentation&&closeReady&&!closing&&tray.hidden&&!tray.open&&!opening&&!motion.active&&motion.isSettled&&motion.goal===0&&!chipDrag&&!peekId&&!modesOpen&&!tray.hasAttribute('data-native-page-overlay'))return Promise.resolve(true);
+  if(livePresentation&&closeReady&&!closing&&tray.hidden&&!tray.open&&!opening&&!motion.active&&motion.isSettled&&motion.goal===0&&!chipDrag&&!peekId&&!tray.hasAttribute('data-native-page-overlay'))return Promise.resolve(true);
   const ticket=++epoch;opening=false;button.setAttribute('aria-expanded','false');clearChipDrag();
   if(immediate||tray.hidden||!tray.open)return finishClose().then(()=>true);
   return motion.close().then(async done=>{if(!done||ticket!==epoch)return false;const focus=tray.contains(document.activeElement)||document.activeElement===tray;await finishClose();if(focus)button.focus({preventScroll:true});return true;});
  }
+ tray.addEventListener('click',e=>{if(!peekId&&e.target.matches('#desktop-tray,.desk-content,.desk-glass,.desk-content>header,.desktop-list'))void close();});
  tray.addEventListener('cancel',e=>{e.preventDefault();if(peekId)closePeek();else void close();});
  tray.addEventListener('close',()=>{if(tray.open||opening)return;epoch++;finishClose();});
  async function choose(id,add=false){try{if(!await close({immediate:true}))return;await switchDesktop(id,add);render(m.state.desktops);}catch(error){status(error.message)}}
  function render(next,{nativeLayout=true,reuseCards=false}={}){
   if(!next)return;state={...next,items:next.items.map(d=>{if(!d.active)return d;const tabs=MouseTabOrder.ordered(m.state.tabs||[],m.tabOrder),placed=new Set([...Object.values(m.slots).filter(id=>tabs.some(t=>t.id===id&&t.lane!=='side')),...(m.aiOpen?[m.aiId,m.aiPreviewId].filter(id=>tabs.some(t=>t.id===id)):[])]);return{...d,tree:m.tree,slots:m.slots,aiOpen:m.aiOpen,aiId:m.aiId,count:tabs.length,paneCount:placed.size,hiddenCount:tabs.length-placed.size,tabs:tabs.map(t=>({...t,placed:placed.has(t.id)}))};})};const unseen=state.items.filter(d=>!d.active).reduce((sum,d)=>sum+d.unread,0),badge=button.querySelector('.desktop-total-badge');badge.hidden=N.platform==='darwin'||!unseen;setText(badge,unseen>99?'99+':String(unseen));button.title=wordsForMac('Рабочие столы')+(N.platform!=='darwin'&&unseen?' · Непрочитано по счётчикам сайтов: '+unseen:'');history.render(state);if(tray.hidden)return;
-  nameText(tray.querySelector('.desk-current-name'),state.items.find(d=>d.active));
   // History, headings and geometry always reconcile after the native ACK.
   // Only cards with a complete unchanged preparation witness can be reused.
   if(!reuseCards){const list=tray.querySelector('.desktop-list'),existing=new Map([...list.children].map(e=>[e.dataset.desk,e])),wanted=new Set();
@@ -290,10 +289,9 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGr
    if(list.children[index]!==tile)list.insertBefore(tile,list.children[index]||null);
   }
   for(const [id,node]of existing)if(!wanted.has(id))node.remove();}
-  tray.querySelector('#desk-add').disabled=!state.items.some(d=>d.count===0);for(const el of tray.querySelectorAll('[data-mode]')){el.setAttribute('aria-pressed',String(el.dataset.mode===m.mode));}if(peekId)drawPeek();shapeBurrow();if(nativeLayout)layout();
+  if(peekId)drawPeek();shapeBurrow();if(nativeLayout)layout();
  }
- for(const mode of MouseModes.modes){const b=make('button','desk-mode');b.type='button';b.dataset.mode=mode.id;b.title=mode.hint;b.setAttribute('aria-pressed','false');b.append(MouseDesktopPreview.icon(mode),make('strong','',mode.name));const diagram=make('span','desk-preview');MouseDesktopPreview.render(diagram,{tree:mode.tree,count:mode.sites.length},{tree:mode.tree});b.append(diagram);b.onclick=async()=>{b.disabled=true;try{await applyMode(mode.id);previewState=null;render(m.state.desktops);await refreshPreviews();}catch(error){status(error.message)}finally{b.disabled=false}};tray.querySelector('.desk-mode-list').append(b);}
- button.onclick=open;tray.querySelector('#desks-close').onclick=close;tray.querySelector('#desk-add').onclick=()=>choose('',true);modeButton.onclick=()=>showModes(!modesOpen);peek.querySelector('.desk-preview-close').onclick=closePeek;peek.querySelector('.desk-preview-go').onclick=()=>choose(peekId);
+ button.onclick=open;peek.querySelector('.desk-preview-close').onclick=closePeek;peek.querySelector('.desk-preview-go').onclick=()=>choose(peekId);
  N.onPreviewsCleared?.(()=>{if(N.test===true)backdrop.note('previews-cleared');MouseDesktopPreview.clearIcons();close({immediate:true});});
  if(N.platform==='darwin')globalThis.MouseLocale?.onChange(()=>render(m.state.desktops||state));
  document.addEventListener('pointerdown',e=>{if(tray.hidden)return;const r=tray.getBoundingClientRect(),outside=e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom;if(outside&&!button.contains(e.target)){const b=button.getBoundingClientRect();if(motion.goal===0&&e.clientX>=b.left&&e.clientX<=b.right&&e.clientY>=b.top&&e.clientY<=b.bottom)void open();else void close();}});
