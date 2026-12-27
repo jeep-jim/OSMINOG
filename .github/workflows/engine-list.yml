@@ -1,0 +1,16 @@
+name: Android retained engine inventory
+on:
+  push:
+    branches: [mouse/android74-engine-list]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  lookup:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq '.artifacts[] | select(.expired==false and (.name | test("gecko|fat-package|maven|rgba";"i"))) | [.name,.size_in_bytes,.id]|@tsv'
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/caches?per_page=100" --jq '.actions_caches[]|select(.key|test("gecko|rgba";"i"))|[.key,.size_in_bytes]|@tsv'
