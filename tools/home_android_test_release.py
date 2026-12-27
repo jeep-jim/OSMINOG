@@ -42,7 +42,7 @@ ANDROID71 = Release(71, 'mouse/android71-home', 'Mouse71 home test update source
 ANDROID72 = Release(72, 'mouse/android72-home', 'Mouse72 home test update source and gestures')
 ANDROID73 = Release(73, 'mouse/android73-home', 'Mouse73 home test update source and gestures')
 
-ANDROID74 = Release(74, 'mouse/android74-home', 'Mouse74 home test update source and gestures')
+ANDROID74 = Release(74, 'mouse/android74-home-rebuilt', 'Mouse74 home test update source and gestures')
 
 def owned_release(environment):
     if (environment.get('CI') == 'true' and environment.get('GITHUB_ACTIONS') == 'true'

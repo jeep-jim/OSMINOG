@@ -59,7 +59,7 @@ if (intake.schema != "mouse-home${releaseNumber}-test-engine-intake/v1" || intak
         intake.fullAcceptance != false || intake.engine.kind != 'diagnostic-custom-rgba') fail('explicit diagnostic test scope required')
 def engine = intake.engine
 String notation = engine.coordinate
-if (notation != 'black.mouse.geckoview:geckoview-rgba:161.0.20261209005154-mouse-rgba1') fail('chosen test coordinate required')
+if (notation != 'black.mouse.geckoview:geckoview-rgba:161.0.20261227124412-mouse-rgba1') fail('chosen test coordinate required')
 def parts = notation.split(':')
 String targetGroup = parts[0], targetArtifact = parts[1], targetVersion = parts[2]
 Path mavenRoot = new File(intake.mavenRoot).toPath()

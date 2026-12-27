@@ -20,7 +20,7 @@ SPEC = importlib.util.spec_from_file_location(
 ENGINE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(ENGINE)
 U, need, REPO = ENGINE.U, ENGINE.need, ENGINE.REPO
-PIN_SHA256 = 'ba5116f73c2a8b4fcb4b91ce5b0580af733365b338a174b93555ebe65572df3f'
+PIN_SHA256 = '3bb04c2860b6bb796db217abf096b736cf9ef4437b68e981ff87d4966cbeb5eb'
 
 
 def validate_reviewed_pin(raw, digest):

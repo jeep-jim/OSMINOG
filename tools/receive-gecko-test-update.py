@@ -25,19 +25,19 @@ def load_utilities():
 U = load_utilities()
 REPO = 'jeep-jim/OSMINOG'
 WORKFLOW = '.github/workflows/mouse-android63-fat-bootstrap-check.yml'
-BRANCH = 'mouse/android63-fat-bootstrap-check'
-SOURCE = '5b872215fd2d606ec667114785db36781dffe0b8'
-NATIVE_RUN = 48199628181
-BUILD_ID = '20261209005154'
+BRANCH = 'mouse/android74-fat-package'
+SOURCE = 'bc481dabc4192c4a3ff0cc7ae52bfb79b2c251fd'
+NATIVE_RUN = 52110391421
+BUILD_ID = '20261227124412'
 COORDINATE = 'black.mouse.geckoview:geckoview-rgba:161.0.' + BUILD_ID + '-mouse-rgba1'
 AAR_MEMBER = ('black/mouse/geckoview/geckoview-rgba/161.0.' + BUILD_ID + '-mouse-rgba1/'
               'geckoview-rgba-161.0.' + BUILD_ID + '-mouse-rgba1.aar')
 LICENSE = {'path': U.LICENSE_PAGE, 'bytes': 303455,
            'sha256': 'fd93b9201bf88b85a5b978348111ea864fd4016a492a579ac5f6db3c843849a5'}
 ORIGINAL_MANIFESTS = {
-    'armeabi-v7a': 'abb14a71bd9dee5bc4ea89d824d618d327a89cd14d18d008369a19cd79306c6f',
-    'arm64-v8a': '84d656879b8da78558153ba708fef2bb01d9fad9fcc0500ee70f3013b1bec382',
-    'x86_64': '606efd4bea3954034837538ad6b5d173a9d97fe913fe3043f74cfeba2c67a077',
+    'armeabi-v7a': '138205216c6cff75282c4a311ffc098af37a00011f9f822e888a742a34f6785d',
+    'arm64-v8a': 'f32ede63591c5fb489c98c41f2a810a6e1f7387a5d13ad6c4a2f1956bb401656',
+    'x86_64': '57c32b32d2bcc93fd7e9ffacfaed3821184062d2f5dc19b259b4ca49a5eeecd7',
 }
 
 
