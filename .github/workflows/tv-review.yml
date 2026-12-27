@@ -1,0 +1,42 @@
+name: TV review artifact checksums
+on:
+  push:
+    branches: [mouse/tv102-review]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  hashes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 42
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -u - <<'PY'
+          import json,subprocess,hashlib,zipfile,io,time,base64
+          def get(path):return subprocess.check_output(['gh','api','repos/jeep-jim/OSMINOG/'+path])
+          def sha(b):return hashlib.sha256(b).hexdigest()
+          source='1b71c9f853fff49615efd3913d0c980f28456ce8'
+          for file in ['mouse-tv-port59','mouse-tv-cross59']:
+              print('HASH',file,sha(base64.b64decode(json.loads(get('contents/.github/workflows/'+file+'.yml?ref='+source))['content'])))
+          pending={'mouse-tv101-candidate':52074249827,'mouse-tv101-native-1':52074249827,'mouse659-tv101-cross-1':52074250135,'mouse-home59-test-apks':52074249995}
+          for _ in range(75):
+              for run in set(pending.values()):
+                  for a in json.loads(get(f'actions/runs/{run}/artifacts'))['artifacts']:
+                      name=a['name']
+                      if pending.get(name)!=run:continue
+                      assert a['workflow_run']['head_sha']==source
+                      b=get('actions/artifacts/'+str(a['id'])+'/zip')
+                      assert 'sha256:'+sha(b)==a['digest']
+                      z=zipfile.ZipFile(io.BytesIO(b))
+                      for n in z.namelist():
+                          if n.endswith('/') or ('home59' in name and n!='app-debug.apk'):continue
+                          data=z.read(n)
+                          print('MEMBER',json.dumps([name,n,len(data),sha(data)]))
+                      print('META',json.dumps([name,a['id'],len(b),sha(b)]))
+                      del pending[name]
+              if not pending:break
+              time.sleep(28)
+          assert not pending,pending
+          PY
