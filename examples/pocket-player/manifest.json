@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "Плеер из папки",
+  "version": "1.0.0",
+  "description": "Только выбранные файлы на устройстве",
+  "action": {
+    "default_popup": "player.html"
+  }
+}
