@@ -22,11 +22,16 @@ import black.mouse.home.model.InstalledWebApp
 /** Installed web applications remain ordinary origins in the user's existing profile. */
 @Composable fun AppsPanel(activity: MainActivity, close: () -> Unit) {
     val state = activity.home
+    if (state.privateMode) return
+    var query by remember(state.profileKey) { mutableStateOf("") }
     var address by remember { mutableStateOf("") }
     var removing by remember { mutableStateOf<InstalledWebApp?>(null) }
     val canInstall = !state.privateMode && activity.controller.manifests.containsKey(state.activeWindowId)
     LazyColumn(Modifier.fillMaxWidth().testTag("home_apps_panel"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
+            Text("Mouse Store", style = MaterialTheme.typography.headlineSmall)
+            if (state.webApps.isNotEmpty()) OutlinedTextField(query, { query = it.take(100) }, Modifier.fillMaxWidth(),
+                singleLine = true, label = { Text(state.text("Поиск в приложениях", "Search apps")) })
             Text(state.text("Сайты, которые всегда под рукой", "Your everyday web apps"), style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(16.dp))
@@ -53,7 +58,7 @@ import black.mouse.home.model.InstalledWebApp
                 leadingContent = { Icon(Icons.Outlined.Apps, null) },
                 colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent))
         }
-        items(state.webApps.toList(), key = { it.id }) { app ->
+        items(state.webApps.filter { it.name.contains(query.trim(), true) || HomeUrls.host(it.startUrl).contains(query.trim(), true) }, key = { it.id }) { app ->
             ListItem(headlineContent = { Text(app.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 supportingContent = { Text(HomeUrls.host(app.startUrl), maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant) },
                 leadingContent = { IconButton({ activity.controller.open(app.startUrl, true, false); close() }, Modifier.testTag("app_open_${app.id}")) {

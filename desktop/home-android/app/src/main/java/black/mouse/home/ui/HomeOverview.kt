@@ -450,6 +450,34 @@ private fun Modifier.windowCard(radius: Dp, dark: Boolean, occupied: Boolean, ac
                     }
                 }
             }
+            if (!s.privateMode) {
+                item(key = "mouse_store", span = { GridItemSpan(3) }) {
+                    Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("Mouse Store", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                        TextButton({ open(HomePanel.APPS) }, enabled = currentPage) {
+                            Text(s.text("Все приложения", "All apps"))
+                        }
+                    }
+                }
+                items(s.webApps.toList(), key = { "tool_" + it.id }) { tool ->
+                    FilledTonalButton(onClick = {
+                        if (currentPage && !s.privateMode) activity.controller.open(tool.startUrl, true, false)
+                    }, enabled = currentPage, modifier = Modifier.fillMaxWidth().height(92.dp),
+                        shape = RoundedCornerShape(18.dp), contentPadding = PaddingValues(5.dp)) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            SiteIcon(activity, tool.startUrl, Modifier.size(25.dp), tint = addInk)
+                            Spacer(Modifier.height(6.dp))
+                            Text(tool.name, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        }
+                    }
+                }
+                item(key = "store_add") {
+                    OutlinedButton({ open(HomePanel.APPS) }, enabled = currentPage,
+                        modifier = Modifier.fillMaxWidth().height(92.dp), shape = RoundedCornerShape(18.dp)) {
+                        Icon(Icons.Outlined.Add, s.text("Добавить приложение", "Add app"))
+                    }
+                }
+            }
             if (layout.overflow.isNotEmpty()) {
                 item(key = "overflow_hint", span = { GridItemSpan(3) }) {
                     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag("home_overflow"),
@@ -664,6 +692,12 @@ private fun selectHomeRoom(activity: MainActivity, index: Int): Boolean {
         }
         val returning = returnPage != null && !focused
         val backLabel = s.text("Вернуться на страницу", "Return to page")
+        if (overview && !focused && !s.privateMode) {
+            IconButton({ open(HomePanel.APPS) }, Modifier.size(48.dp).clip(CircleShape)
+                .homeBarMaterial(true, backdrop, 24.dp).testTag("mouse_store")) {
+                Icon(Icons.Outlined.Extension, "Mouse Store", Modifier.size(24.dp), tint = Color(0xFF478AE6))
+            }
+        }
         if (returning) {
             IconButton({ returnToPage() }, Modifier.size(48.dp).clip(CircleShape)
                 .homeBarMaterial(true, backdrop, 24.dp).testTag("home_return_to_page")) {
