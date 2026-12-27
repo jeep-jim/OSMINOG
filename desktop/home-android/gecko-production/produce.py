@@ -73,7 +73,7 @@ def build_id():
 def identity():
     require(os.environ.get("CI") == "true" and os.environ.get("GITHUB_ACTIONS") == "true"
             and os.environ.get("GITHUB_REPOSITORY") == "jeep-jim/OSMINOG"
-            and os.environ.get("GITHUB_REF") == "refs/heads/mouse/android63-gecko-production"
+            and os.environ.get("GITHUB_REF") == "refs/heads/mouse/android74-gecko-source"
             and os.environ.get("GITHUB_WORKFLOW_REF", "").startswith(
                 "jeep-jim/OSMINOG/.github/workflows/mouse-android63-gecko-production.yml@"), "Owned producer only")
     sha, run, attempt = (os.environ.get(k, "") for k in ("GITHUB_SHA", "GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT"))

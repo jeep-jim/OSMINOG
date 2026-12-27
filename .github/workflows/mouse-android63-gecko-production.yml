@@ -3,7 +3,7 @@ name: Mouse Android63 whole Gecko production candidate
 'on':
   push:
     branches:
-    - mouse/android63-gecko-production
+    - mouse/android74-gecko-source
     paths:
     - .github/workflows/mouse-android63-gecko-production.yml
     - desktop/home-android/gecko-production/**
@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   identity:
-    if: github.repository == 'jeep-jim/OSMINOG' && github.ref == 'refs/heads/mouse/android63-gecko-production'
+    if: github.repository == 'jeep-jim/OSMINOG' && github.ref == 'refs/heads/mouse/android74-gecko-source'
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     outputs:
@@ -105,7 +105,7 @@ jobs:
 
         require(os.environ.get('CI') == 'true' and os.environ.get('GITHUB_ACTIONS') == 'true'
                 and os.environ.get('GITHUB_REPOSITORY') == 'jeep-jim/OSMINOG'
-                and os.environ.get('GITHUB_REF') == 'refs/heads/mouse/android63-gecko-production'
+                and os.environ.get('GITHUB_REF') == 'refs/heads/mouse/android74-gecko-source'
                 and os.environ.get('GITHUB_JOB') in ('native_armv7', 'native_arm64', 'native_x86_64'),
                 'Owned native GitHub job required for swap setup')
         raw_root = Path(os.environ['RUNNER_TEMP'])
@@ -665,7 +665,7 @@ jobs:
 
         require(os.environ.get('CI') == 'true' and os.environ.get('GITHUB_ACTIONS') == 'true'
                 and os.environ.get('GITHUB_REPOSITORY') == 'jeep-jim/OSMINOG'
-                and os.environ.get('GITHUB_REF') == 'refs/heads/mouse/android63-gecko-production'
+                and os.environ.get('GITHUB_REF') == 'refs/heads/mouse/android74-gecko-source'
                 and os.environ.get('GITHUB_JOB') in ('native_armv7', 'native_arm64', 'native_x86_64'),
                 'Owned native GitHub job required for swap setup')
         raw_root = Path(os.environ['RUNNER_TEMP'])
@@ -1225,7 +1225,7 @@ jobs:
 
         require(os.environ.get('CI') == 'true' and os.environ.get('GITHUB_ACTIONS') == 'true'
                 and os.environ.get('GITHUB_REPOSITORY') == 'jeep-jim/OSMINOG'
-                and os.environ.get('GITHUB_REF') == 'refs/heads/mouse/android63-gecko-production'
+                and os.environ.get('GITHUB_REF') == 'refs/heads/mouse/android74-gecko-source'
                 and os.environ.get('GITHUB_JOB') in ('native_armv7', 'native_arm64', 'native_x86_64'),
                 'Owned native GitHub job required for swap setup')
         raw_root = Path(os.environ['RUNNER_TEMP'])
