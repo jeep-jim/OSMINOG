@@ -1,0 +1,38 @@
+name: Check Mouse download grid
+on:
+  push:
+    branches: [mouse/grid176-*]
+permissions:
+  contents: read
+jobs:
+  layout:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: |
+          python -m pip install playwright
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          import textwrap
+          from html import escape
+          code='ru'
+          home=dict(version='6.0.73',url='/a',filename='a')
+          public={'androidTv':dict(home,version='1.0.2')}
+          catalog={'messages':{'ru':{'macLabel':'Mac'}}}
+          result=open('website/index.html').read()
+          exec(textwrap.dedent("\n    if home:\n        label = 'Mouse · Android'\n        aria = ('Скачать ' if code == 'ru' else 'Download ') + label + ' ' + home['version']\n        home_html = ('<div class=\"download-option home-android-download\"><a class=\"download\" data-home-download=\"android\" href=\"' +\n                     home['url'] + '\" download=\"' + home['filename'] + '\" aria-label=\"' + escape(aria, quote=True) +\n                     '\"><svg class=\"platform-icon android-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"m7 2 1.8 3M17 2l-1.8 3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><path d=\"M5 10a7 7 0 0 1 14 0H5Z\" fill=\"currentColor\"/><circle class=\"platform-cutout\" cx=\"9\" cy=\"7.5\" r=\".75\"/><circle class=\"platform-cutout\" cx=\"15\" cy=\"7.5\" r=\".75\"/><rect x=\"5\" y=\"11\" width=\"14\" height=\"8\" rx=\"1.5\" fill=\"currentColor\"/><path d=\"M2 12.5v5M22 12.5v5M8 19v2.5M16 19v2.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>' +\n                     '<span class=\"download-copy\"><span class=\"download-name\">' + label +\n                     '</span><span class=\"download-meta\">APK · Android 8+</span></span></a><div class=\"download-fineprint\"><span data-home-version dir=\"ltr\">v' +\n                     home['version'] + '</span></div></div>')\n    result = result.replace('<!-- HOME_ANDROID_DOWNLOAD -->', home_html)\n    television = public.get('androidTv')\n    television_html = ''\n    if television:\n        aria_template = catalog['messages'][code]['macLabel'].replace('Mac', 'Android TV / Google TV') + ' · Mouse TV {version}'\n        aria = aria_template.replace('{version}', television['version'])\n        television_html = ('<div class=\"download-option mouse-tv-download\"><a class=\"download\" data-tv-download=\"androidTv\" href=\"' +\n                           television['url'] + '\" download=\"' + television['filename'] + '\" aria-label=\"' + escape(aria, quote=True) +\n                           '\" data-tv-aria-template=\"' + escape(aria_template, quote=True) +\n                           '\"><svg class=\"platform-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><rect x=\"2\" y=\"3\" width=\"20\" height=\"15\" rx=\"2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"/><path d=\"M8 22h8M12 18v4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"/></svg>' +\n                           '<span class=\"download-copy\"><span class=\"download-name\">Mouse TV</span><span class=\"download-meta\">Android TV / Google TV · APK</span></span></a>' +\n                           '<div class=\"download-fineprint\"><span data-tv-version dir=\"ltr\">v' + television['version'] + '</span></div></div>')\n    result = result.replace('<!-- MOUSE_TV_DOWNLOAD -->', television_html)\n"))
+          with sync_playwright() as p:
+           b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+           page=b.new_page()
+           page.set_content(result)
+           page.add_style_tag(content=open('website/site.css').read())
+           for w in [1440,961,761,561,560,375,320]:
+            page.set_viewport_size({'width':w,'height':900})
+            sizes=(page.locator('#downloads .download').evaluate_all('els=>els.map(e=>[e.offsetLeft,e.offsetTop,e.offsetWidth,e.offsetHeight,e.scrollWidth-e.clientWidth])'))
+            print(w,sizes)
+            assert len(sizes)==6 and not any(s[-1] for s in sizes)
+            assert len(set(s[1] for s in sizes))==(2 if w>560 else 6)
+            assert len(set(s[3] for s in sizes))==1
+            assert max(s[2] for s in sizes)-min(s[2] for s in sizes)<=1
+          PY
