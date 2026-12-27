@@ -1,0 +1,53 @@
+name: Space video controls
+on:
+  push:
+    branches: [mouse/174-video-test]
+permissions:
+  contents: read
+jobs:
+  chrome:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: desktop
+          persist-credentials: false
+      - run: pip install playwright
+      - shell: python
+        run: |
+          import shutil
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          src=Path('desktop/browser.cjs').read_text().split('function installVideoSpace()')[1].split('class BrowserWorkspace')[0]
+          with sync_playwright() as pw:
+           b=pw.chromium.launch(executable_path=shutil.which('google-chrome'))
+           p=b.new_page()
+           p.set_default_timeout(5000)
+           p.set_content('<div class="html5-video-player"><video width="180" height="100" muted></video><button id="ctrl">Player</button></div><input><button id="other">Other</button>')
+           p.evaluate("""async()=>{
+            window.v=document.querySelector('video');let c=document.createElement('canvas');c.width=180;c.height=100;let ctx=c.getContext('2d');setInterval(()=>ctx.fillRect(0,0,180,100),40);
+            v.srcObject=c.captureStream(20);await v.play();
+            document.addEventListener('keydown',e=>e.stopPropagation());
+            window.clicks=0;document.querySelector('#other').onclick=()=>clicks++;
+           }""")
+           p.wait_for_function('v.videoWidth>0')
+           for _ in range(2):p.evaluate('(function installVideoSpace()'+src+')()')
+           p.keyboard.press('Space')
+           p.wait_for_function('v.paused')
+           p.focus('#ctrl')
+           p.keyboard.down('Space')
+           p.keyboard.down('Space')
+           p.keyboard.up('Space')
+           p.wait_for_function('!v.paused')
+           p.wait_for_timeout(200)
+           assert not p.evaluate('v.paused')
+           p.focus('input')
+           p.keyboard.press('Space')
+           assert p.input_value('input')==' '
+           p.keyboard.press('Tab')
+           p.keyboard.press('Space')
+           assert p.evaluate('clicks===1 && !v.paused')
+           p.focus('#ctrl')
+           p.keyboard.press('Space')
+           p.wait_for_function('v.paused')
+           print('PASS Space, player focus, repeat, input, Tab, button')
