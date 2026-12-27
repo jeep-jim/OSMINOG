@@ -1,0 +1,38 @@
+name: Android Store compatibility with Gradle default Gecko
+on:
+  push:
+    branches: [mouse/android74-store-debug]
+permissions:
+  contents: read
+jobs:
+  compile:
+    name: Compile Android Store debug
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '9.6.0', cache-read-only: false}
+      - name: Install the app's pinned Android build tools
+        run: |
+          "${ANDROID_HOME:?}/cmdline-tools/latest/bin/sdkmanager" "cmdline-tools;23.0"
+          "$ANDROID_HOME/cmdline-tools/23.0/bin/sdkmanager" "platforms;android-37.2" "build-tools;36.0.0"
+      - name: Compile source and instrumentation, run JVM tests and lint
+        working-directory: desktop/home-android
+        run: >-
+          gradle --no-daemon --stacktrace --max-workers=2
+          '-Dorg.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8'
+          -Pkotlin.compiler.execution.strategy=in-process
+          --no-configuration-cache
+          --init-script "$GITHUB_WORKSPACE/tools/mouse650-ci-repositories.init.gradle"
+          :app:testDebugUnitTest :app:compileDebugAndroidTestKotlin :app:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mouse-Android-Store-debug
+          path: desktop/home-android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
