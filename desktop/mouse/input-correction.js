@@ -18,6 +18,8 @@ function createMouseInputCorrectionTools(){
  for(const word of 'короче понимаю самом деле понял поняла когда уже напиши сделай смотри сейчас сегодня нужно надо хочу хотел просто почему написал пишу клавиатуре опять помоги работает раскладка раскладку переключить включить включи отключи исправь давай бро жду проверь отправь покажи где открыто открой сколько стоит машину приветствую пожалуйста приветик здравствуй завтра хорошо'.split(' '))words.ru.add(word);
  for(const word of 'это что за по к тому же свит свитч работает работать ещё предлагает перевод переключатель подсказка почему середине хочу могу всё текст меня раскладка кнопка опять снова'.split(' '))words.ru.add(word);
  for(const word of 'вот какая началась чате любом исчезает применить форма тест пишу тебе бро огонь появляется авто исправление автоисправление мигает позади видно вижу работает переключатель подсказка раскладка исправить текст переводить копируется вставляется'.split(' '))words.ru.add(word);
+ for(const w of 'правильно неправильной выбранной раскладке раскладку марки модели марок моделей середины текста английском вводе город города самое тоже'.split(' '))words.ru.add(w);
+ for(const w of 'hello world keyboard layout'.split(' '))words.en.add(w);
  const letters={en:/[a-z]+/g,ru:/[а-яё]+/g};
  function segmented(line){
    if(line.length<=MAX_PHRASE&&!/(?:https?:|www\.|@|:\/\/|[={}<>_]|\x60)/i.test(line)){
@@ -108,6 +110,23 @@ function createMouseInputCorrectionTools(){
   if(value?.proposal.from==='en'&&!/[a-z]/.test(text)&&target.strong&&target.count>=4&&target.ratio>=.42&&target.count*2>=target.words)return value.proposal;
   if(!target||target.total<4||!target.strong||target.ratio<.62||target.unknownSingles||target.count*2<target.words)return null;
   return value.proposal;
+ }
+ function nearCaret(text,pos){
+  const left=text.slice(Math.max(0,pos-MAX_PHRASE),pos);
+  const right=text.slice(pos,pos+MAX_PHRASE);
+  const latin=/[a-z][a-z\[\];',. \u00a0-]*$/i;
+  const russian=/[а-яё][а-яё \u00a0-]*$/i;
+  for(const re of [latin,russian]){
+   const run=left.match(re)?.[0]?.trimEnd();if(!run)continue;
+   const start=pos-left.length+left.lastIndexOf(run);
+   const tail=start+run.length===pos?(right.match(re===latin?/^[a-z]+/i:/^[а-яё]+/i)?.[0]||''):'';
+   const end=start+run.length+tail.length;
+   if(start&&/[\p{L}\d@/_.=]/u.test(text[start-1])||/[@/_=]/.test(text[end]||''))continue;
+   const part=text.slice(start,end);
+   if(!part||part.length>MAX_PHRASE||start===0&&end===text.length)continue;
+   const proposal=detect(part)||segmented(part);
+   if(proposal)return{start,end,proposal};
+  }
  }
  function listen({document:doc,window:win,onSuggestion=()=>{},anchored=false,onGeometry=()=>{},suspended=()=>false}){
   if(!doc||!win)throw new TypeError('A live document and window are required');
@@ -284,6 +303,11 @@ function createMouseInputCorrectionTools(){
   function propose(target,previous=null){
    if(disposed||!active||composing||compositionBlocked||currentElement()!==target)return;
    const snapshot=read(target);if(snapshot&&!snapshot.text.trim())dismissed.delete(target);if(!anchored&&dismissed.has(target)||!snapshot||snapshot.start!==snapshot.end)return;
+   const local=nearCaret(snapshot.text,snapshot.start);
+   if(local&&!(local.start===0&&/[a-zа-яё]/i.test(snapshot.before||''))&&!(local.end===snapshot.text.length&&/[a-zа-яё]/i.test(snapshot.after||''))){
+    if(dismissed.get(target)===local.proposal.original.trim().replace(/\s+/g,' '))return;
+    return offer(target,snapshot,local.start,local.end,local.proposal);
+   }
    const nl=snapshot.text.slice(snapshot.start).search(/[\r\n]/);
    const caret=nl<0?snapshot.text.length:snapshot.start+nl;
    if(caret===snapshot.text.length&&/[a-zа-яё]/i.test(snapshot.after||''))return;
@@ -475,7 +499,7 @@ function createMouseInputCorrectionTools(){
   const invalidate=()=>{inputRevision++;cancelFrame(inputFrame);inputFrame=null;clear();};
   return{accept,reject,prepareChoice,refreshGeometry,invalidate,cancel(id){if(!pending||pending.token!==id)return{ok:false,reason:'stale'};invalidate();return{ok:true};},dispose(){if(disposed)return;disposed=true;invalidate();for(const off of listeners)off();}};
  }
- return{MAX_PHRASE,alternatives,convert,detect,segmented,listen};
+ return{MAX_PHRASE,alternatives,convert,detect,segmented,nearCaret,listen};
 }
 if(typeof module==='object'&&module.exports)module.exports={createMouseInputCorrectionTools,...createMouseInputCorrectionTools()};
 else globalThis.MouseInputCorrection=createMouseInputCorrectionTools();
