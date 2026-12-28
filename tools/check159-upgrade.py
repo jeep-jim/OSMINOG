@@ -12,9 +12,9 @@ spec = importlib.util.spec_from_file_location('mouse148_generator', ROOT / 'tool
 legacy = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(legacy)
 
-PREVIOUS = '8a4ae9af01bf212707b4208eaf69b8c4dd629ca9'
-DMG_SHA = 'b000527700df2b944ef3a5c683028897bf9faddf9130135f46f60608af57d842'
-DMG_SIZE = '207154401'
+PREVIOUS = 'e36d489649ec10462137078eab041462d30ad69b'
+DMG_SHA = '5697d028245cf7c5f3f01691307a94cd0b1d9a6dc4f429a2539bd6a56ab9c47c'
+DMG_SIZE = '207154901'
 
 def pins(previous):
     if previous != '176':
