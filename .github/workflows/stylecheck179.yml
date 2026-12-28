@@ -1,0 +1,17 @@
+name: Mouse style inventory
+on:
+  push:
+    branches: [mouse/stylecheck179]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          cd desktop
+          git grep -lE 'mouse-select|tab-close|mouse-active-tab-surface|tab-item.active' -- '*.cjs' 'mouse/*.js' | grep -v test | head -70
+          git grep -nE 'mouse-select|tab-close|mouse-active-tab-surface' -- '*.test.cjs' | cut -c1-145 | tail -30
