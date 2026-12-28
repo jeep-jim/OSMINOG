@@ -18,10 +18,7 @@ jobs:
           for f in extensions browser desktops overlays; do node --check "$f.js"; done
           python3 -m venv /tmp/check
           /tmp/check/bin/pip -q install playwright
+          PLATFORM=darwin
+          case "$GITHUB_REF_NAME" in *windows) PLATFORM=win32;; *linux) PLATFORM=linux;; esac
+          export PLATFORM
           /tmp/check/bin/python -u ../test_nora.py
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: nora-layout
-          path: desktop/mouse/a.png
-          retention-days: 2

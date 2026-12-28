@@ -146,3 +146,8 @@ html[data-private="true"] #mouse-extensions-tray{display:none!important}
 #desktop-tray.preview-open .desk-preview-close{display:none!important}
 #desktop-tray .desk-content>.nora-tools{position:relative;z-index:3}
 #desktop-tray.nora-wide .desk-content>header{margin-top:auto!important;padding-top:10px}
+
+#desktop-tray .desk-content>.nora-tools{position:sticky;top:0;background:var(--panel);border-radius:18px}
+#desktop-tray .desk-content>.nora-tools button svg{pointer-events:none}
+#desktop-tray #desktop-preview-popover:not([hidden]){min-height:0;flex:0 1 auto;overflow-y:auto}
+#desktop-tray.nora-wide .desk-content>#desktop-preview-popover:not([hidden]){flex:1 1 auto}
