@@ -1,7 +1,7 @@
 name: Active outside window
 on:
   push:
-    branches: [mouse/outside176-*]
+    branches: [mouse/outside177-*]
 permissions:
   contents: read
 jobs:
@@ -25,13 +25,26 @@ jobs:
           with sync_playwright() as pw:
             b=pw.chromium.launch(executable_path=shutil.which('google-chrome'))
             p=b.new_page()
-            p.set_content('<style>'+css+'</style><section class="toolbar"><nav id="tabstrip">'+('<div class="tab-item" data-room-group="outside"><button class="tab-title">Player</button></div>'*2)+'</nav></section>')
+            p.set_content('<style>'+css+'</style><section class="toolbar"><nav id="tabstrip">'+('<div class="tab-item" data-room-group="outside"><button class="tab-title">Player</button><button class="tab-close">×</button></div>'*2+'<div class="tab-item active"><button class="tab-title">Room</button><button class="tab-close">×</button></div>')+'</nav></section>')
             for os in ['darwin','win32','linux']:
               for theme in ['dark','light','system']:
                 for active in [0,1,0]:
-                  p.evaluate("""([os,theme,i])=>{Object.assign(document.documentElement.dataset,{platform:os,theme,glassTop:String(i===1),paneMode:'square',viewMode:'grid'});document.querySelectorAll('.tab-item').forEach((e,j)=>e.classList.toggle('active',j===i))}""",[os,theme,active])
+                  p.evaluate("""([os,theme,i])=>{Object.assign(document.documentElement.dataset,{platform:os,theme,glassTop:String(i===1),paneMode:'square',viewMode:'grid'});document.querySelectorAll('.tab-item').forEach((e,j)=>e.classList.toggle('active',j===i||j===2))}""",[os,theme,active])
                   p.wait_for_timeout(310)
                   result=p.evaluate("""()=>[...document.querySelectorAll('.tab-item')].map(e=>[getComputedStyle(e).borderTopStyle,getComputedStyle(e).backgroundColor,getComputedStyle(e.firstChild).color])""")
                   print(os,theme,result)
-                  assert result[active]==['solid','rgb(218, 234, 255)','rgb(16, 41, 71)'] and result[1-active][0]=='dashed'
+                  assert result[active]==result[2] and result[1-active][0]=='dashed'
+                  samples=[]
+                  for idx in (active,2):
+                      tab=p.locator('.tab-item').nth(idx)
+                      tab.hover()
+                      btn=tab.locator('.tab-close')
+                      btn.hover(timeout=2500)
+                      p.wait_for_timeout(220)
+                      sample=btn.evaluate("""el=>{let s=getComputedStyle(el);return [s.color,s.backgroundColor,s.opacity,s.visibility]}""")
+                      print(idx,sample,flush=True)
+                      assert float(sample[2])>0.5 and sample[3]=='visible'
+                      samples.append(sample)
+                      if idx==active: assert tab.evaluate("e=>getComputedStyle(e).boxShadow")=='none'
+                  assert samples[0]==samples[1]
           PY
