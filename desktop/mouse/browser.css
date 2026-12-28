@@ -1,3 +1,28 @@
+@layer crowdedTabs {
+ #tabstrip .tab-item {position:relative!important;container-type:inline-size;box-sizing:border-box!important}
+ #tabstrip .tab-item:is(:hover,:focus-within) {
+  --close-size:clamp(14px,32cqi,21px);
+ }
+ #tabstrip .tab-item:is(:hover,:focus-within) > .tab-close {
+  position:absolute!important;inset:0 0 0 auto!important;display:grid!important;place-items:center!important;
+  width:var(--close-size)!important;min-width:0!important;height:100%!important;min-height:0!important;
+  box-sizing:border-box!important;margin:0!important;padding:0!important;opacity:1!important;visibility:visible!important;
+  pointer-events:auto!important;z-index:20!important;line-height:1!important;font-size:16px!important;
+  -webkit-app-region:no-drag!important;transition:none!important
+ }
+ #tabstrip .tab-item:is(:hover,:focus-within) > .tab-title {min-width:0!important;margin-right:var(--close-size)!important;overflow:hidden!important}
+ #tabstrip .tab-item:is(:hover,:focus-within) > .tab-mute:not([hidden]) {
+  position:absolute!important;inset:0 var(--close-size) 0 auto!important;width:min(19px,30cqi)!important;
+  height:100%!important;min-width:0!important;padding:0!important;margin:0!important;display:grid!important;place-items:center!important;
+  transform:none!important;z-index:19!important
+ }
+ #tabstrip .tab-item:is(:hover,:focus-within):has(>.tab-mute:not([hidden])) > .tab-title {margin-right:calc(var(--close-size) + min(19px,30cqi))!important}
+ @container (max-width: 47px) {
+  #tabstrip .tab-item:is(:hover,:focus-within)>.tab-title {color:transparent!important;text-shadow:none!important}
+  #tabstrip .tab-item:is(:hover,:focus-within)>.tab-mute svg {width:100%!important;max-width:13px!important}
+  #tabstrip .tab-item:is(:hover,:focus-within)>.favicon {width:min(11px,calc(70cqi - 15px))!important}
+ }
+}
 @layer store181 {
  #mouse-extensions-dialog .ms-nav{gap:8px!important}
  #mouse-extensions-dialog .ms-nav button.ms-btn,#desktop-tray .nora-editor button[type=submit],#desktop-tray .nora-filters button{
