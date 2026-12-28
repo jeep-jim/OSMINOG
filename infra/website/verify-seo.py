@@ -31,10 +31,7 @@ EXPECTED_CODES = (
     "el gu hi hu is id it ja kn kk ko lv lt mk ms ml mr mn nb fa pl pt-BR pt-PT "
     "pa ro sr sk sl so es sw sv fil ta te th tr uk ur vi he uz az af eu gl km lo ne si"
 ).split()
-SEO_FIELDS = {
-    "aboutTitle", "splitTitle", "splitText", "privateTitle", "privateText",
-    "desktopTitle", "desktopText",
-}
+SEO_FIELDS = {"aboutTitle"}
 VOID_TAGS = {
     "area", "base", "br", "col", "embed", "hr", "img", "input", "link",
     "meta", "param", "source", "track", "wbr",
@@ -391,9 +388,9 @@ class Verifier:
         self.check(len(descriptions) == 1 and normalized(descriptions[0].attrs.get("content") or "") == normalized(expected["metaDescription"]), f"{source}: description does not match locale")
         h1 = document.tags("h1")
         self.check(len(h1) == 1 and bool(normalized(h1[0].text())), f"{source}: expected one nonempty server-rendered h1")
-        demo_heading = [node for node in document.tags("h2") if node.attrs.get("id") == "workspace-demo-heading"]
-        self.check(len(demo_heading) == 1 and normalized(demo_heading[0].text()) == normalized(expected["demoTitle"]),
-                   f"{source}: workspace demo heading must be localized before JavaScript")
+        self.check(not any(node.attrs.get("id") in {"workspace-demo-heading", "mouse-showcase", "features", "pricing"} or
+                           "about-grid" in (node.attrs.get("class") or "").split() or node.tag == "footer" and node.attrs.get("lang") == "ru"
+                           for node in document.elements), f"{source}: retired landing sections present")
         self.check(not any("data-browser-choice" in node.attrs or "data-browser-reference" in node.attrs or
                            node.attrs.get("id") in {"browser-comparison", "comparison-evidence"} for node in document.elements),
                    f"{source}: retired browser comparison controls remain")
