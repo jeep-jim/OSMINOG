@@ -114,8 +114,7 @@ jobs:
               for folder,sub,files in os.walk(base):
                   sub[:]=[s for s in sub if s not in {'.git','node_modules'}]
                   for name in files:
-                      if not re.search(r'(?i)(mouse|osminog).*\.(exe|dmg|apk|appimage|zip|deb|tar\.gz|blockmap|msi)
-,name): continue
+                      if not re.search(r'(?i)(mouse|osminog).*\.(exe|dmg|apk|appimage|zip|deb|tar\.gz|blockmap|msi)$',name): continue
                       p=Path(folder)/name
                       if p.is_symlink() or name in live:continue
                       st=p.stat()
