@@ -46,7 +46,7 @@ globalThis.createMouseOverlays=({N,restore,error,prepare,preservePages})=>{
     await nativeReady;
    }else await publish(true);
    if(!current()){if(owns())await reconcile(release(d));return false;}
-   if(!d.open)d.showModal();d.querySelector('input,button,[tabindex]')?.focus();opening.delete(d);return true;
+   if(!d.open){if(d.id==='desktop-tray')d.show();else d.showModal();}d.querySelector('input,button,[tabindex]')?.focus();opening.delete(d);return true;
   }
   catch(e){if(owns()){release(d);if(d.open)d.close();await publish(true).catch(()=>{});restore();}throw e;}
  }
