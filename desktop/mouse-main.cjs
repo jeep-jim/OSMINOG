@@ -527,10 +527,16 @@ browser.mouseAdBlockExceptions=adBlockExceptions;browser.mouseAdBlockEnabled=()=
    if(!extensionsAvailable()||accountProfileLocked||accountTransitionId!=null)throw Error('Профиль недоступен');
    const find=id=>items.find(x=>x.id===id);
    if(action==='shelf-list')return items;
-   if(action==='shelf-add'){
+   if(action==='shelf-add'||action==='shelf-edit'){
     const u=new URL(args.url);
     if(u.protocol!=='https:'||u.username||u.password||u.href.length>2048)throw Error('Нужен адрес HTTPS без логина и пароля');
-    if(!items.some(x=>x.url===u.href))items.push({id:'web-'+require('node:crypto').randomUUID(),name:String(args.name||'').trim().slice(0,70)||u.hostname,url:u.href,favorite:true});
+    const old=action==='shelf-edit'?find(args.id):null;
+    if(action==='shelf-edit'&&!old?.url)throw Error('Приложение недоступно');
+    if(items.some(x=>x!==old&&x.url===u.href))throw Error('Этот сайт уже добавлен');
+    const image=String(args.image||'');
+    if(image&&(image.length>64000||!/^data:image\/png;base64,[a-z0-9+/=]+$/i.test(image)))throw Error('Неверный значок');
+    const data={name:String(args.name||'').trim().slice(0,70)||u.hostname,url:u.href,group:String(args.group||'').trim().slice(0,36),image};
+    if(old)Object.assign(old,data);else items.push({...data,id:'web-'+require('node:crypto').randomUUID(),favorite:true,nora:true});
    }else if(action==='shelf-launch'){
     const item=find(args.id);
     if(!item?.url||!item.id.startsWith('web-')||new URL(item.url).protocol!=='https:'||!extensionsAvailable())throw Error('Сайт недоступен');
