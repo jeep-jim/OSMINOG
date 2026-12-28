@@ -107,8 +107,8 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGr
  const wordsForMac=text=>globalThis.MouseLocale?.canonical(text,N.platform)??text;
  const localized=text=>globalThis.MouseLocale?.label(text,{platform:N.platform,locale:m.locale})??text;
  const roomName=room=>globalThis.MouseLocale?.roomName(room,{platform:N.platform,locale:m.locale})??room?.name??'';
- const nameText=(node,room)=>{const value=roomName(room);if(['darwin','win32','linux'].includes(N.platform)&&globalThis.MouseLocale?.literalText)MouseLocale.literalText(node,value);else node.textContent=value;};
- const nameAttribute=(node,key,value)=>{if(['darwin','win32','linux'].includes(N.platform)&&globalThis.MouseLocale?.literalAttribute)MouseLocale.literalAttribute(node,key,value);else node.setAttribute(key,value);};
+ const nameText=(node,room)=>{const value=roomName(room);if(N.platform==='darwin'&&globalThis.MouseLocale?.literalText)MouseLocale.literalText(node,value);else node.textContent=value;};
+ const nameAttribute=(node,key,value)=>{if(N.platform==='darwin'&&globalThis.MouseLocale?.literalAttribute)MouseLocale.literalAttribute(node,key,value);else node.setAttribute(key,value);};
  const backdrop=mouseFloatingBackdrop(N,m,restoreNative);globalThis.MouseFloatingBackdrop=backdrop;
  const make=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;if(text!==undefined)e.textContent=text;return e;};
  const button=make('button','');button.id='desktops-button';button.type='button';button.title=wordsForMac('Рабочие столы');button.setAttribute('aria-label',wordsForMac('Рабочие столы'));button.setAttribute('aria-expanded','false');button.innerHTML='<span class="burrow-entry" aria-hidden="true"></span><span class="desktop-total-badge" hidden></span>';
@@ -120,13 +120,13 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGr
  const content=tray.querySelector('.desk-content');content.inert=true;let motion=null;
  function shapeBurrow(){motion?.sync();}
  const history=createMouseLayoutHistory({N,model:m,header:content.querySelector(':scope>header'),before:content.querySelector('.desktop-list'),restore:restoreLayout,status,show:()=>{closePeek();},changed:()=>{shapeBurrow();layout();}});
- const livePresentation=typeof showLive==='function'&&['darwin','win32','linux'].includes(N.platform);
- motion=createMouseBurrowMotion({tray,content,footer:document.querySelector('#statusbar'),button,trace:N.test===true,livePresentation,preparePaint:()=>livePresentation?true:backdrop.present('desktops'),fitContent:availableHeight=>{if(!peek.hidden)MouseDesktopPreview.fitRoomGrid(peek.querySelector('.desk-preview-room-grid'),content,availableHeight);},settled:opened=>{if(opened&&document.activeElement===tray)content.querySelector('#desk-history-button').focus({preventScroll:true});}});
+ const livePresentation=typeof showLive==='function'&&['darwin','win32'].includes(N.platform);
+ motion=createMouseBurrowMotion({tray,content,footer:document.querySelector('#statusbar'),button,trace:N.test===true,livePresentation,preparePaint:()=>livePresentation?true:backdrop.present('desktops'),fitContent:availableHeight=>{content.style.setProperty('--nora-limit',availableHeight+'px');if(!peek.hidden)MouseDesktopPreview.fitRoomGrid(peek.querySelector('.desk-preview-room-grid'),content,availableHeight);},settled:opened=>{if(opened&&document.activeElement===tray)content.querySelector('#desk-history-button').focus({preventScroll:true});}});
  const gesture=globalThis.createMouseDesktopGesture?.({N,tray,content,model:m,returnToGrid,disabled:()=>opening||!motion.isSettled,switchClosed:async id=>{if(opening||!tray.hidden||tray.open)return false;await switchDesktop(id);render(m.state.desktops);return m.desktopId===id;},switchBehind:async id=>{if(tray.hidden||!tray.open||motion.goal!==1)return false;await switchDesktop(id,false,{keepNora:true});render(m.state.desktops);return m.desktopId===id;},changed:()=>{shapeBurrow();layout();},status});
  const rename=document.createElement('dialog');rename.id='desktop-rename';rename.innerHTML='<form><header><strong>Название рабочего стола</strong><button type="button" aria-label="Закрыть">×</button></header><label>Название<input maxlength="60" required></label><footer><button type="submit">Сохранить</button></footer></form>';document.body.append(rename);let renameId='';
  rename.querySelector('header button').onclick=()=>rename.close();rename.addEventListener('close',layout);
  rename.querySelector('form').onsubmit=async e=>{e.preventDefault();try{const r=await N.desktops('rename',{id:renameId,name:rename.querySelector('input').value});rename.close();render(r.state.desktops);}catch(error){status(error.message)}};
- function closePeek(){clearChipDrag();peekId='';peek.hidden=true;tray.classList.remove('preview-open');if(['darwin','win32','linux'].includes(N.platform)){const grid=peek.querySelector('.desk-preview-room-grid');if(grid?.style.maxHeight)grid.style.maxHeight='';}layout();}
+ function closePeek(){clearChipDrag();peekId='';peek.hidden=true;tray.classList.remove('preview-open');if(N.platform==='darwin'){const grid=peek.querySelector('.desk-preview-room-grid');if(grid?.style.maxHeight)grid.style.maxHeight='';}layout();}
  function enriched(d){
   const previous=previewState?.items?.find(x=>x.id===d.id),snapshot=previous?.preview||d.preview||{},current=d.tabs||snapshot.tabs;
   if(!current)return previous?{...previous,...d,preview:snapshot}:d;
@@ -136,8 +136,8 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGr
   return{...previous,...d,preview:{...snapshot,panes,tabs:current,extraTabs:current.filter(t=>!t.placed),capturedAt:Math.max(0,...panes.map(p=>p.capturedAt||0))}};
  }
  const words=(n,a,b,c)=>n%10===1&&n%100!==11?a:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?b:c;
- const outsideCaption=count=>count?' · '+count+' '+(['darwin','win32','linux'].includes(N.platform)?(m.locale==='en'?'outside room':'за комнатой'):'в фоне'):'';
- const caption=d=>{const n=d.paneCount??d.count;if(['darwin','win32','linux'].includes(N.platform)&&m.locale==='en')return n+' '+(n===1?'window':'windows')+outsideCaption(d.hiddenCount);return n+' '+words(n,'окно','окна','окон')+outsideCaption(d.hiddenCount);};
+ const outsideCaption=count=>count?' · '+count+' '+(N.platform==='darwin'?(m.locale==='en'?'outside room':'за комнатой'):'в фоне'):'';
+ const caption=d=>{const n=d.paneCount??d.count;if(N.platform==='darwin'&&m.locale==='en')return n+' '+(n===1?'window':'windows')+outsideCaption(d.hiddenCount);return n+' '+words(n,'окно','окна','окон')+outsideCaption(d.hiddenCount);};
  const setText=(e,text)=>{if(e.textContent!==text)e.textContent=text;};
  async function changeTabs(kind,args){try{const result=await(kind==='move'?moveTab(args):closeTab(args));if(result?.previews)previewState=result.previews;if(result?.state?.desktops)render(result.state.desktops);}catch(error){status(error.message);}}
  function clearChipDrag(){const d=chipDrag;chipDrag=null;if(!d)return;d.ghost?.remove();d.node.classList.remove('desk-chip-dragging');d.targetElement?.classList.remove('desk-drop-target','desk-drop-before');if(d.node.hasPointerCapture?.(d.pointer))d.node.releasePointerCapture(d.pointer);}
@@ -245,7 +245,7 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGr
     releasePreparation?.(true);
    }else{
     if(!await backdrop.show('desktops')||ticket!==epoch)return;
-    tray.hidden=false;content.inert=true;tray.showModal();
+    tray.hidden=false;content.inert=true;tray.show();
    }
    tray.focus({preventScroll:true});button.setAttribute('aria-expanded','true');
    // The live ACK has already laid out and masked the unchanged native pages.
@@ -274,11 +274,11 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGr
   return motion.close().then(async done=>{if(!done||ticket!==epoch)return false;const focus=tray.contains(document.activeElement)||document.activeElement===tray;await finishClose();if(focus)button.focus({preventScroll:true});return true;});
  }
  tray.addEventListener('click',e=>{if(!peekId&&e.target.matches('#desktop-tray,.desk-content,.desk-glass,.desk-content>header,.desktop-list'))void close();});
- tray.addEventListener('cancel',e=>{e.preventDefault();if(peekId)closePeek();else void close();});
+ tray.addEventListener('cancel',e=>{e.preventDefault();backNora();});
  tray.addEventListener('close',()=>{if(tray.open||opening)return;epoch++;finishClose();});
- async function choose(id,add=false){try{if(!await close({immediate:true}))return;await switchDesktop(id,add);render(m.state.desktops);}catch(error){status(error.message)}}
+ async function choose(id,add=false){try{await switchDesktop(id,add,{keepNora:true});render(m.state.desktops);}catch(error){status(error.message)}}
  function render(next,{nativeLayout=true,reuseCards=false}={}){
-  if(!next)return;state={...next,items:next.items.map(d=>{if(!d.active)return d;const tabs=MouseTabOrder.ordered(m.state.tabs||[],m.tabOrder),placed=new Set([...Object.values(m.slots).filter(id=>tabs.some(t=>t.id===id&&t.lane!=='side')),...(m.aiOpen?[m.aiId,m.aiPreviewId].filter(id=>tabs.some(t=>t.id===id)):[])]);return{...d,tree:m.tree,slots:m.slots,aiOpen:m.aiOpen,aiId:m.aiId,count:tabs.length,paneCount:placed.size,hiddenCount:tabs.length-placed.size,tabs:tabs.map(t=>({...t,placed:placed.has(t.id)}))};})};const unseen=state.items.filter(d=>!d.active).reduce((sum,d)=>sum+d.unread,0),badge=button.querySelector('.desktop-total-badge');badge.hidden=['darwin','win32','linux'].includes(N.platform)||!unseen;setText(badge,unseen>99?'99+':String(unseen));button.title=wordsForMac('Рабочие столы')+(!['darwin','win32','linux'].includes(N.platform)&&unseen?' · Непрочитано по счётчикам сайтов: '+unseen:'');history.render(state);if(tray.hidden)return;
+  if(!next)return;state={...next,items:next.items.map(d=>{if(!d.active)return d;const tabs=MouseTabOrder.ordered(m.state.tabs||[],m.tabOrder),placed=new Set([...Object.values(m.slots).filter(id=>tabs.some(t=>t.id===id&&t.lane!=='side')),...(m.aiOpen?[m.aiId,m.aiPreviewId].filter(id=>tabs.some(t=>t.id===id)):[])]);return{...d,tree:m.tree,slots:m.slots,aiOpen:m.aiOpen,aiId:m.aiId,count:tabs.length,paneCount:placed.size,hiddenCount:tabs.length-placed.size,tabs:tabs.map(t=>({...t,placed:placed.has(t.id)}))};})};const unseen=state.items.filter(d=>!d.active).reduce((sum,d)=>sum+d.unread,0),badge=button.querySelector('.desktop-total-badge');badge.hidden=N.platform==='darwin'||!unseen;setText(badge,unseen>99?'99+':String(unseen));button.title=wordsForMac('Рабочие столы')+(N.platform!=='darwin'&&unseen?' · Непрочитано по счётчикам сайтов: '+unseen:'');history.render(state);if(tray.hidden)return;
   // History, headings and geometry always reconcile after the native ACK.
   // Only cards with a complete unchanged preparation witness can be reused.
   if(!reuseCards){const list=tray.querySelector('.desktop-list'),existing=new Map([...list.children].map(e=>[e.dataset.desk,e])),wanted=new Set();
@@ -292,10 +292,43 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGr
   for(const [id,node]of existing)if(!wanted.has(id))node.remove();}
   if(peekId)drawPeek();shapeBurrow();if(nativeLayout)layout();
  }
+ function backNora(){
+  if(tray.classList.contains("nora-store")){tray.dispatchEvent(new Event("nora-reset",{cancelable:true}));return}
+  if(peekId)closePeek();
+  else if(!history.panel.hidden)history.hide();
+  else if(tray.dispatchEvent(new Event('nora-reset',{cancelable:true}))){
+   if(tray.classList.contains('nora-wide'))sizeNora();else void close();
+  }
+ }
+ function sizeNora(){tray.classList.toggle('nora-wide');tray.dispatchEvent(new Event('nora-sized'));shapeBurrow();layout()}
+ // Vertical trackpad gesture. Preserve scrolling until the edge, one resize per stroke.
+ let lastWheel=0,stroke=0,latched=false;
+ tray.addEventListener('wheel',e=>{
+  if(!tray.open||e.ctrlKey||e.metaKey||e.deltaMode!==0||Math.abs(e.deltaY)<=Math.abs(e.deltaX)||e.target.closest('input,select,textarea,.desk-chip-row'))return;
+  const now=performance.now();
+  if(now-lastWheel>230){latched=false;stroke=0}
+  lastWheel=now;
+  if(latched)return;
+  const up=e.deltaY>0;
+  if(up===tray.classList.contains('nora-wide')){stroke=0;return}
+  for(let node=e.target;node&&node!==tray;node=node.parentElement){
+   if(/auto|scroll/.test(getComputedStyle(node).overflowY)&&node.scrollHeight>node.clientHeight+1&&
+    (!up?node.scrollTop>1:node.scrollTop+node.clientHeight<node.scrollHeight-1)){latched=true;return}
+  }
+  if(Math.sign(stroke)!==Math.sign(e.deltaY))stroke=0;
+  stroke+=e.deltaY;
+  if(Math.abs(stroke)>=55){e.preventDefault();latched=true;sizeNora()}
+ },{passive:false});
+ tray.addEventListener('nora-action',e=>{
+  if(e.detail==='back')backNora();
+  if(e.detail==='close')void close();
+  if(e.detail==='size')sizeNora();
+  if(e.detail==='sync'){shapeBurrow();layout()}
+ });
  button.onclick=open;peek.querySelector('.desk-preview-close').onclick=closePeek;peek.querySelector('.desk-preview-go').onclick=()=>choose(peekId);
  N.onPreviewsCleared?.(()=>{if(N.test===true)backdrop.note('previews-cleared');MouseDesktopPreview.clearIcons();close({immediate:true});});
- if(['darwin','win32','linux'].includes(N.platform))globalThis.MouseLocale?.onChange(()=>render(m.state.desktops||state));
- document.addEventListener('pointerdown',e=>{if(tray.hidden)return;const r=tray.getBoundingClientRect(),outside=e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom;if(outside&&!button.contains(e.target)){const b=button.getBoundingClientRect();if(motion.goal===0&&e.clientX>=b.left&&e.clientX<=b.right&&e.clientY>=b.top&&e.clientY<=b.bottom)void open();else void close();}});
+ if(N.platform==='darwin')globalThis.MouseLocale?.onChange(()=>render(m.state.desktops||state));
+ document.addEventListener('pointerdown',e=>{if(tray.hidden||e.target.closest?.('#statusbar'))return;const r=tray.getBoundingClientRect(),outside=e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom;if(outside&&!button.contains(e.target)){const b=button.getBoundingClientRect();if(motion.goal===0&&e.clientX>=b.left&&e.clientX<=b.right&&e.clientY>=b.top&&e.clientY<=b.bottom)void open();else void close();}});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!tray.hidden){e.preventDefault();e.stopImmediatePropagation();if(peekId)closePeek();else void close();}},true);
  return{button,render,open,close,showPeek,history,motion,gesture,presentation:livePresentation?'live-overlay':'snapshot',get usesLivePages(){return livePresentation;},get isOpen(){return tray.open&&!tray.hidden&&motion.goal===1;},get isPreparing(){return opening;},get holdsNative(){return tray.open&&!tray.hidden&&backdrop.held('desktops');},transitionLease:()=>backdrop.lease('desktops',()=>close({immediate:true})),add:()=>choose('',true),bounds:()=>tray.hidden?null:tray.getBoundingClientRect(),...(N.test===true?{diagnostics:()=>({...backdrop.diagnostics(),presentation:livePresentation?'live-overlay':'snapshot'})}:{})};
 };
