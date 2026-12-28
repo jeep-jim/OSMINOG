@@ -155,7 +155,9 @@ class BrowserWorkspace{
   const view=new WebContentsView({webPreferences:{session:this.session,...(restoredPage?{autoplayPolicy:'document-user-activation-required'}:{}),additionalArguments:[...(this.privateMode?['--mouse-private-page']:[]),...(restoredPage?['--mouse-restored-page']:[])],backgroundThrottling:!background,sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true,allowRunningInsecureContent:false,webviewTag:false,...(this.mouseHtmlFullscreen?{disableHtmlFullscreenWindowResize:true}:{}),...(managedExtension?{}:{preload:path.join(__dirname,'page-pointer-preload.cjs')})}}),wc=view.webContents;
   const t={id:randomUUID(),project,url,title:url,view,loading:true,error:'',visible:false,siteColorEpoch:0,siteColorPending:true,siteColorDocument:'',siteThemeColor:'',siteFaviconOrigin:'',...(managedExtension?{managedExtension}:{}),...(lane==='side'?{lane:'side'}:{}),...(previewOf?{previewOf}:{})};
   if(restoredPage){try{t.restoreDownloadCandidate=new URL(url).href.split('#')[0]}catch{}}
-  wc.on('before-input-event',()=>{t.restoreDownloadCandidate=null});
+  const clearRestoreCandidate=()=>{t.restoreDownloadCandidate=null};
+  wc.on('before-input-event',clearRestoreCandidate);
+  wc.once('destroyed',()=>wc.removeListener('before-input-event',clearRestoreCandidate));
   if(!managedExtension)wc.on('dom-ready',()=>{
    try{if(/^https?:/.test(wc.getURL()))void wc.mainFrame.executeJavaScript('('+installVideoSpace.toString()+')()').catch(()=>{})}catch{}
   });
