@@ -82,18 +82,16 @@ with isolated_profile() as root:
                             if avatar.count():
                                 avatar.locator('.avatar-picker-close').evaluate('(button)=>button.click()')
                                 avatar.wait_for(state='hidden',timeout=12000)
-                            for _ in range(3):
+                            previous=page.evaluate("document.documentElement.dataset.theme")
+                            for _ in range(4):
                                 page.evaluate("document.getElementById('theme-button').click()")
                                 page.wait_for_timeout(700)
                                 state=page.evaluate("({...document.documentElement.dataset})")
-                                if state.get('reducedTransparency')=='true' and state.get('glassRequestedTop')=='true' and state.get('glassRequestedBottom')=='true':
-                                    if state.get('glassTop')!='false' or state.get('glassBottom')!='false': raise RuntimeError('Accessibility setting ignored')
-                                    print('MOUSE99_GLASS_ACCESSIBILITY_FLASH_PASS',state.get('platform'))
-                                    break
-                                if state.get('glassTop')=='true' and state.get('glassBottom')=='true':
-                                    print('MOUSE99_GLASS_FLASH_PASS',state.get('platform'),state.get('nativeGlass'),state.get('softwareGlass'))
-                                    break
-                            else: raise RuntimeError('Glass did not activate '+str(state))
+                                expected='dark' if previous=='light' else 'light'
+                                if state.get('theme')!=expected or state.get('themeChoice')!=expected or any(state.get(k)=='true' for k in ('glassRequestedTop','glassRequestedBottom','glassTop','glassBottom')):
+                                    raise RuntimeError('Footer must toggle only light and dark '+str(state))
+                                previous=expected
+                            print('MOUSE_FOOTER_TWO_THEMES_PASS',state.get('platform'))
                             page.evaluate("""()=>{
                               const m=MouseTest.model;
                               window.room98=()=>JSON.stringify([m.desktopId,m.tree,m.slots,m.active,m.pinnedPanes]);
