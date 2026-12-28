@@ -12,7 +12,7 @@ with sync_playwright() as pw:
  p.evaluate("""()=>{
  Object.assign(document.documentElement.dataset,{theme:'dark',platform:'%PLATFORM%',private:'false',viewMode:'grid'})
  const shelf=['АвтоЦена','Telegram','Google Translate','Mouse'].map((name,i)=>({id:'web-'+i,name,url:'https://example.org/'+i,nora:true,group:i?'Работа':'Авто'}))
- const N={platform:'%PLATFORM%',extensions:async(a,v)=>{if(a==='site-icon')return 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aF9sAAAAASUVORK5CYII=';if(a==='state')return [];if(a==='shelf-flag')shelf.find(x=>x.id===v.id)[v.flag]=v.value;if(a==='shelf-add')shelf.push({...v,nora:true,id:'web-6'});return shelf},desktops:async()=>null}
+ const N={platform:'%PLATFORM%',extensions:async(a,v)=>{if(a==='site-icon')return window.live||'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aF9sAAAAASUVORK5CYII=';if(a==='state')return [];if(a==='shelf-flag')shelf.find(x=>x.id===v.id)[v.flag]=v.value;if(a==='shelf-add')shelf.push({...v,nora:true,id:'web-6'});return shelf},desktops:async()=>null}
  window.MouseDesktopPreview={render:(e,d)=>e.textContent=d.name,roomSlots:()=>null,fitRoomGrid:()=>{}}
  window.MouseLayout={leaves:()=>[]};window.MouseTabOrder={ordered:x=>x}
  window.data={items:Array.from({length:5},(_,i)=>({name:'Комната '+(i+1),id:String(i),count:i+1,paneCount:i+1,tabs:[],preview:{tabs:[]}})),active:'1'}
@@ -21,6 +21,7 @@ with sync_playwright() as pw:
  desk.render(data)
  return desk.open()
  }""".replace("%PLATFORM%",os.environ["PLATFORM"]))
+ p.evaluate("v=>window.live=v",Path("/tmp/icon").read_text())
  p.wait_for_timeout(500)
  def info():
   print(p.evaluate("""()=>['#desktop-tray','.nora-tools','#ms-nora','.desk-content>header','.desktop-list','#statusbar'].map(x=>{let e=document.querySelector(x);if(!e)return x;let r=e.getBoundingClientRect();return [x,...[r.x,r.y,r.width,r.height].map(Math.round)]})"""))
@@ -84,15 +85,30 @@ with sync_playwright() as pw:
  assert style(lights)==expected
  p.locator('.ms-intro button').first.click()
  shot('form')
+ pos=p.locator('.ms-choice').bounding_box()
+ p.locator('.ms-choice').click();p.wait_for_timeout(250)
+ shot('list')
+ assert p.locator('.ms-choice').bounding_box()==pos
+ find=p.locator('.ms-category-menu input')
+ y=find.bounding_box()['y']
+ assert y>=p.locator('#desktop-tray').bounding_box()['y']
+ p.locator('.ms-options').evaluate('e=>e.scrollTop=400')
+ assert y==find.bounding_box()['y']
+ find.fill('автом');p.keyboard.press('Enter')
+ assert p.locator('.ms-choice').inner_text()=='Автомобили'
+ assert p.locator('.ms-pencil').evaluate('e=>e.offsetWidth===e.offsetHeight')
+
  for width,height in [(2048,1280),(1280,800),(920,650),(700,600)]:
   p.set_viewport_size({'width':width,'height':height});p.wait_for_timeout(200)
   assert p.locator('.nora-editor select').count()==1
   assert p.locator('.nora-editor input[type=url]').bounding_box()['height']==36
   assert p.evaluate("()=>document.querySelector('.nora-editor').scrollWidth<=document.querySelector('.nora-editor').clientWidth+1")
  p.set_viewport_size({'width':1360,'height':850})
- p.locator('.nora-editor input[type=url]').first.fill('test.local')
+ p.locator('.nora-editor input[type=url]').first.fill('avtocena.com')
  p.wait_for_timeout(550)
  assert p.locator('.ms-icon-edit img').count()==1
+ shot('live')
+ assert p.locator('.ms-icon-edit .ms-badge').evaluate("e=>getComputedStyle(e).backgroundColor==='rgba(0, 0, 0, 0)' && !e.querySelector('img').src.includes('mouse-head')")
  assert p.locator('.ms-actions button').count()==1
  p.evaluate("""async()=>{const c=document.createElement('canvas');c.width=c.height=256;const blob=await new Promise(r=>c.toBlob(r));const f=new File([blob,new Uint8Array(50*1024*1024)],'image.png',{type:'image/png'});const dt=new DataTransfer();dt.items.add(f);const input=document.querySelector('.nora-editor input[type=file]');input.files=dt.files;await input.onchange()}""")
  p.wait_for_function("document.querySelector('.ms-icon-edit img')?.naturalWidth===96")
