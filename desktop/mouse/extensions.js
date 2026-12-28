@@ -167,7 +167,17 @@ globalThis.createMouseExtensionsUI=({N,siteIcon=async()=>"",closeRooms,showDialo
   upload.className='ms-pencil';upload.title=tr('Выбрать иконку','Choose icon');upload.setAttribute('aria-label',upload.title);
   upload.innerHTML='<svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" fill="none" stroke-width="2"><path d="M4 20l5-1L21 7l-4-4L5 15zM14 6l4 4"/></svg>';
   const holder=el('span','ms-icon-edit');holder.append(preview,upload);
-  const lookupIcon=async origin=>(await siteIcon(origin).catch(()=>''))||(!privateMode()?await N.extensions('site-icon',{origin}):'');
+  const raster=async src=>{
+   if(!src||typeof src!=='string')return '';
+   if(src.startsWith('data:image/png;base64,')&&src.length<=64000)return src;
+   if(!/^data:image\/(svg\+xml|x-icon|png|jpeg|webp);base64,/i.test(src))return '';
+   const im=new Image();im.src=src;await im.decode();
+   const c=document.createElement('canvas');c.width=c.height=96;
+   const scale=96/Math.max(im.naturalWidth,im.naturalHeight),w=im.naturalWidth*scale,h=im.naturalHeight*scale;
+   c.getContext('2d').drawImage(im,(96-w)/2,(96-h)/2,w,h);
+   return c.toDataURL('image/png');
+  };
+  const lookupIcon=async origin=>(await siteIcon(origin).catch(()=>''))||(!privateMode()?await raster(await N.extensions('site-icon',{origin})):'');
   const address=()=>new URL(url.value.trim().replace(/^(?![a-z][a-z\d+.-]*:)/i,'https://'));
   form.noValidate=true;let timer,epoch=0,custom=!!item?.image;
 
@@ -189,6 +199,7 @@ globalThis.createMouseExtensionsUI=({N,siteIcon=async()=>"",closeRooms,showDialo
     }catch{}
    },450);
   };
+  if(item&&!icon)url.oninput();
   file.onchange=async()=>{
    const f=file.files[0];if(!f)return;save.disabled=true;note.textContent='';++epoch;clearTimeout(timer);
    try{
@@ -203,7 +214,39 @@ globalThis.createMouseExtensionsUI=({N,siteIcon=async()=>"",closeRooms,showDialo
   actions.append(save);
   name.placeholder=tr('Название приложения','App name');
   const field=(title,input)=>{const part=el('label','ms-field');part.append(el('span','',title),input);return part};
-  form.append(holder,field(tr('Адрес сайта или PWA','Site or PWA URL'),url),field(tr('Название','Name'),name),field(tr('Категория','Category'),group),actions,file,note);
+  const choose=btn(group.value,()=>{}),menu=el('div','ms-category-menu'),find=el('input'),options=el('div','ms-options');
+  choose.className='ms-choice';choose.setAttribute('aria-haspopup','dialog');choose.setAttribute('aria-expanded','false');
+  menu.popover='auto';menu.setAttribute('role','dialog');menu.setAttribute('aria-label',group.getAttribute('aria-label'));
+  find.type='search';find.placeholder=tr('Поиск категории','Search categories');find.setAttribute('aria-label',find.placeholder);
+  menu.append(find,options);
+  function list(){
+   options.replaceChildren();
+   for(const value of categories.filter(v=>v.toLowerCase().includes(find.value.trim().toLowerCase()))){
+    const option=btn(value,()=>{group.value=value;choose.textContent=value;menu.hidePopover();choose.focus({preventScroll:true})},value===group.value);
+    options.append(option);
+   }
+   if(!options.childElementCount)options.append(el('small','',tr('Ничего не найдено','No matches')));
+   options.scrollTop=0;
+  }
+  find.oninput=list;
+  menu.onkeydown=e=>{
+   e.stopPropagation();
+   if(e.key==='Escape'){e.preventDefault();menu.hidePopover();choose.focus({preventScroll:true})}
+   if(e.key==='Enter'&&e.target===find){e.preventDefault();options.querySelector('button')?.click()}
+   if(['ArrowUp','ArrowDown'].includes(e.key)){
+    e.preventDefault();const rows=[find,...options.querySelectorAll('button')];
+    rows[(rows.indexOf(e.target)+(e.key==='ArrowDown'?1:rows.length-1))%rows.length].focus();
+   }
+  };
+  const place=()=>{
+   const r=choose.getBoundingClientRect(),up=r.top>innerHeight-r.bottom;
+   Object.assign(menu.style,{width:r.width+'px',left:r.left+'px',top:up?'auto':r.bottom+5+'px',bottom:up?innerHeight-r.top+5+'px':'auto',maxHeight:Math.max(80,Math.min(318,(up?r.top:innerHeight-r.bottom)-14))+'px'});
+  };
+  choose.onclick=()=>{if(menu.matches(':popover-open'))return menu.hidePopover();find.value='';list();place();menu.showPopover();find.focus({preventScroll:true})};
+  menu.ontoggle=()=>choose.setAttribute('aria-expanded',String(menu.matches(':popover-open')));
+
+  group.hidden=true;group.tabIndex=-1;group.style.setProperty('display','none','important');
+  form.append(holder,field(tr('Адрес сайта или PWA','Site or PWA URL'),url),field(tr('Название','Name'),name),field(tr('Категория','Category'),choose),actions,file,note,group,menu);
   form.onsubmit=async e=>{
    e.preventDefault();if(save.disabled||privateMode())return;save.disabled=true;
    try{

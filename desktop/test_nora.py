@@ -84,6 +84,17 @@ with sync_playwright() as pw:
  assert style(lights)==expected
  p.locator('.ms-intro button').first.click()
  shot('form')
+ p.locator('.ms-choice').click()
+ p.wait_for_timeout(200)
+ shot('list')
+ p.locator('.ms-category-menu input').fill('автом')
+ assert p.locator('.ms-options button').count()==1
+ p.locator('.ms-options button').first.click()
+ assert p.locator('.ms-choice').inner_text()=='Автомобили'
+ for selector in ['.ms-pencil','.ms-actions button','.ms-field input','.ms-choice','.ms-nav button']:
+  print('bounds',selector,p.locator(selector).first.bounding_box())
+ assert p.locator('.ms-pencil').evaluate('e=>e.offsetWidth===e.offsetHeight')
+
  for width,height in [(2048,1280),(1280,800),(920,650),(700,600)]:
   p.set_viewport_size({'width':width,'height':height});p.wait_for_timeout(200)
   assert p.locator('.nora-editor select').count()==1
