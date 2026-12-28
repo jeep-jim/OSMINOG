@@ -1,4 +1,4 @@
-name: Mouse installer retention 20261222
+name: Mouse installer retention 20261228
 on:
   push:
     branches: [main]
@@ -63,6 +63,13 @@ jobs:
               st=p.lstat()
               check(stat.S_ISREG(st.st_mode) and st.st_uid==os.getuid())
               return st.st_dev,st.st_ino,st.st_size,st.st_mtime_ns
+          referenced=set()
+          for root in roots:
+              active=(root/'current').resolve(strict=True)
+              check(active.parent==root/'releases')
+              for p in active.rglob('*'):
+                  if p.suffix in {'.json','.html','.yml','.yaml','.js'} and p.is_file() and not p.is_symlink():
+                      referenced.update(re.findall(rb'Mouse-[A-Za-z0-9.\-]+\.(?:exe|dmg|AppImage|apk)',p.read_bytes()))
           for root in roots:
               check(root.resolve()==root and (root/'downloads').resolve()==root/'downloads')
               current=(root/'current').resolve(strict=True)
@@ -79,7 +86,7 @@ jobs:
                   check(folder.resolve()==folder)
                   for p in folder.iterdir():
                       identity=parse(p.name)
-                      if not identity or p.name in live:continue
+                      if not identity or p.name in live or p.name.encode() in referenced:continue
                       platform,version=identity
                       if platform not in versions or version>=versions[platform]:
                           print('Preserving unconfirmed',p.name)
@@ -88,13 +95,18 @@ jobs:
                       deletes.append((p,snapshot(p)))
           public()
           print('Verified before removal',len(deletes),flush=True)
+          groups={}
+          for p,s in deletes:
+              groups.setdefault(s[:2],[]).append(p)
+          print('Obsolete builds',sorted(set(p.name for p,s in deletes)))
+          print('Reclaimable bytes',sum(ps[0].stat().st_blocks*512 for ps in groups.values() if len(ps)==ps[0].stat().st_nlink))
           before=shutil.disk_usage(roots[0]).free
           check(items(json.loads(manifest.read_bytes()))==live)
           for p,identity in deletes:
               check(snapshot(p)==identity and parse(p.name)[1]<versions[parse(p.name)[0]])
               p.unlink()
           os.sync()
-          print('Removed links',len(deletes),'free delta',shutil.disk_usage(roots[0]).free,flush=True)
+          print('Removed links',len(deletes),'free delta',shutil.disk_usage(roots[0]).free-before,flush=True)
           public()
           print('Current links verified, free bytes',shutil.disk_usage(roots[0]).free)
           PY
