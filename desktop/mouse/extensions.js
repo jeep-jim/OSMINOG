@@ -15,7 +15,7 @@ globalThis.createMouseExtensionsUI=({N,siteIcon=async()=>"",closeRooms,showDialo
  const copy=()=>document.documentElement.lang==='en'?{title:'Extensions',pins:'Pinned extensions',note:'Open an extension page in Chrome Web Store, return to this menu and choose “Install in Mouse”. Mouse will show its requested access before installing. Compatibility depends on the extension APIs.',store:'Open Chrome Web Store',storeInstall:'Install in Mouse',installed:'Installed in Mouse',cancelled:'Installation cancelled.',install:'Developer: load unpacked folder',empty:'No extensions installed',loading:'Loading extensions…',loadError:'Could not load extensions. Reopen this menu to try again.',on:'Enable',off:'Disable',pin:'Pin',unpin:'Unpin',remove:'Remove from Mouse',error:'Could not complete the extension action.',restoreError:'Could not restore this extension. Remove it from Mouse and reinstall it from the original unpacked folder.',storeError:'Could not restore this extension. Reinstall it from Chrome Web Store.',open:'Open extension',update:'Open store page',overflow:'More extensions'}:{title:'Расширения',pins:'Закреплённые расширения',note:'Откройте страницу расширения в Chrome Web Store, вернитесь в это меню и нажмите «Установить в Mouse». Mouse покажет запрашиваемый доступ перед установкой. Совместимость зависит от API расширения.',store:'Открыть Chrome Web Store',storeInstall:'Установить в Mouse',installed:'Установлено в Mouse',cancelled:'Установка отменена.',install:'Для разработчиков: из папки',empty:'Расширений пока нет',loading:'Загрузка расширений…',loadError:'Не удалось загрузить расширения. Откройте это меню ещё раз, чтобы повторить.',on:'Включить',off:'Выключить',pin:'Закрепить',unpin:'Открепить',remove:'Убрать из Mouse',error:'Не удалось выполнить действие с расширением.',restoreError:'Не удалось восстановить расширение. Уберите его из Mouse и установите заново из исходной распакованной папки.',storeError:'Не удалось восстановить расширение. Установите его заново из Chrome Web Store.',open:'Открыть расширение',update:'Страница в магазине',overflow:'Другие расширения'};
  const el=(tag,cls,label)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(label)x.textContent=label;return x};
  const button=(text,fn,action)=>{const b=el('button','',text);b.type='button';b.onclick=fn;if(action)b.dataset.action=action;return b};
- const extensionName=entry=>typeof entry.name==='string'&&entry.name.trim()?entry.name.trim():(document.documentElement.lang==='en'?'Extension':'Расширение');
+ const extensionName=entry=>typeof entry.name==='string'&&entry.name.trim()?entry.name.trim().replace(/\s+из папки$/iu,""):(document.documentElement.lang==='en'?'Extension':'Расширение');
  // A manual popover stays in the modal's focus tree, above the clipped list.
  // The original dialog continues to own the native page overlay.
  let activeMenu=null,menuNumber=0;
@@ -249,7 +249,15 @@ globalThis.createMouseExtensionsUI=({N,siteIcon=async()=>"",closeRooms,showDialo
   const expand=icon(tr('Развернуть','Expand'),'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',()=>event('size'));
   const close=icon(tr('Закрыть','Close'),'M6 6l12 12M6 18 18 6',()=>event('close'));
   expand.innerHTML=MouseChromeIcons.svg('expand');
-  tools.append(back,search,add,expand,close);
+  const sources=el('div','home-sources');
+  sources.setAttribute('role','group');
+  sources.setAttribute('aria-label',tr('Источник приложения','App source'));
+  let originFilter='';
+  for(const [key,title] of [['',tr('Все','All')],['local',tr('Локальные','Local')],['chrome-web-store','Chrome Web Store']]){
+   const chip=btn(title,()=>{originFilter=key;selected='';paint();event('sync')});
+   chip.dataset.source=key;sources.append(chip);
+  }
+  tools.append(back,search,sources,add,expand,close);
   if(N.platform==='darwin'){
    const light=(title,fn)=>{const b=btn('',fn);b.title=title;b.setAttribute('aria-label',title);return b};
    const controls=mousePluginLights([light('Закрыть Store',leaveStore),light('Свернуть Store',()=>event('close')),light('Развернуть / восстановить',()=>event('size'))],'Mouse Store');
@@ -258,9 +266,10 @@ globalThis.createMouseExtensionsUI=({N,siteIcon=async()=>"",closeRooms,showDialo
   main.prepend(tools);grid.before(bar,head);bar.append(edit,filters,apps);
   function paint(){
    const off=privateMode();bar.hidden=off;search.hidden=add.hidden=off;
-   if(off){selected='';search.value='';editing=false;edit.replaceChildren();filters.replaceChildren();apps.replaceChildren();return}
+   sources.hidden=off||editing;for(const b of sources.children)b.setAttribute('aria-pressed',String(b.dataset.source===originFilter));
+   if(off){originFilter=selected='';search.value='';editing=false;edit.replaceChildren();filters.replaceChildren();apps.replaceChildren();return}
    filters.hidden=apps.hidden=editing;add.disabled=editing;search.disabled=editing;if(editing)return;
-   const all=products().filter(x=>flag(x,'nora')&&(x.url||x.enabled));
+   const all=products().filter(x=>flag(x,'nora')&&(x.url||x.enabled)&&(!originFilter||originFilter===(x.source==='chrome-web-store'?x.source:'local')));
    const kind=x=>x.url?(categories.includes(x.group)?x.group:'Другая'):tr('Расширения','Extensions');
    const cats=[...new Set(all.map(kind))];if(!cats.includes(selected))selected='';
    filters.replaceChildren();filters.hidden=cats.length<2;
@@ -273,10 +282,10 @@ globalThis.createMouseExtensionsUI=({N,siteIcon=async()=>"",closeRooms,showDialo
     if(item.url){const more=icon(tr('Изменить','Edit')+' · '+label(item),'M4 20l4-1L20 7l-3-3L5 16z',()=>change(item));more.className='nora-pencil';tile.append(more)}
     apps.append(tile);
    }
-   if(!apps.children.length)apps.append(el('small','',q?tr('Ничего не найдено','No matches'):tr('Открой Mouse Store через пазл рядом с поиском','Open Mouse Store using the puzzle icon')));
+   if(!apps.children.length)apps.append(el('small','',q||originFilter?tr('Ничего не найдено','No matches'):tr('Открой Mouse Store через пазл рядом с поиском','Open Mouse Store using the puzzle icon')));
   }
   search.oninput=()=>{paint();event('sync')};
-  dock.addEventListener('nora-reset',e=>{if(editing){e.preventDefault();finish()}else if(search.value||selected){e.preventDefault();search.value=selected='';paint();event('sync')}});
+  dock.addEventListener('nora-reset',e=>{if(editing){e.preventDefault();finish()}else if(search.value||selected||originFilter){e.preventDefault();search.value=originFilter=selected='';paint();event('sync')}});
   dock.addEventListener('nora-sized',()=>{const wide=dock.classList.contains('nora-wide');expand.title=wide?tr('Свернуть','Collapse'):tr('Развернуть','Expand');expand.setAttribute('aria-label',expand.title);expand.setAttribute('aria-pressed',String(wide));expand.innerHTML=MouseChromeIcons.svg(wide?'restore':'expand')});
   refreshNora=paint;paint();
  }
@@ -380,11 +389,11 @@ globalThis.createMouseExtensionsUI=({N,siteIcon=async()=>"",closeRooms,showDialo
    const row=el('div','mouse-extension-row');row.dataset.id=entry.id;row.dataset.state=entry.error==='load_failed'?'restore-error':entry.enabled?'enabled':'disabled';row.tabIndex=-1;
    if(fullLayout){
     const header=el('div','mouse-extension-heading'),meta=el('div','mouse-extension-meta'),name=el('strong','mouse-extension-name',extensionName(entry));name.title=extensionName(entry);
-    const en=document.documentElement.lang==='en',source=entry.source==='chrome-web-store'?(en?'Extension':'Расширение'):en?'Unpacked extension':'Из папки';
+    const en=document.documentElement.lang==='en',source=entry.source==='chrome-web-store'?(en?'Extension':'Расширение'):en?'Local extension':'Локальное расширение';
     const state=entry.error?en?'Could not load':'Не загрузилось':entry.enabled?en?'Enabled':'Включено':en?'Disabled':'Выключено';
     meta.append(name,el('span','mouse-extension-detail',[entry.version,source,state].filter(Boolean).join(' · ')));header.append(extensionIcon(entry),meta);row.append(header);
     cardMenu(header,entry,c);
-   }else row.append(el('strong','',entry.name+(entry.version?' · '+entry.version:'')));
+   }else row.append(el('strong','',extensionName(entry)+(entry.version?' · '+entry.version:'')));
    const actions=el('div','mouse-extension-actions');
    if(entry.enabled&&entry.browserAction){const action=button(c.open,()=>void activate(entry,action),'activate');actions.append(action);}
    else if(entry.enabled&&entry.actionPopup)actions.append(button(document.documentElement.lang==='en'?'Open page':'Открыть страницу',()=>void run('open-page',{id:entry.id})));

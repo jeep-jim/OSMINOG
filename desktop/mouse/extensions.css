@@ -232,3 +232,14 @@ html[data-private="true"] #mouse-extensions-tray{display:none!important}
 #mouse-extensions-dialog .ms-placement button:first-child:not(:only-child){flex:1.45}
 
 #desktop-tray #mouse-extensions-dialog .nora-editor .ms-icon-edit button.ms-pencil{background:#192538!important;color:#ffe064!important;border:1.5px solid currentColor!important;padding:0!important;opacity:1;right:-6px;bottom:-6px}
+
+#desktop-tray .home-sources{display:flex;gap:6px;align-items:center}
+#desktop-tray.nora-store .home-sources,#desktop-tray .desk-content:has(#desktop-preview-popover:not([hidden]),#desk-history-panel:not([hidden])) .home-sources{display:none!important}
+#desktop-tray .nora-tools .home-sources button{height:35px!important;box-sizing:border-box;white-space:nowrap;padding:0 12px!important;margin:0!important;border:0;border-radius:9px;background:color-mix(in srgb,currentColor 7%,transparent);color:inherit;font:500 13px system-ui;cursor:pointer}
+#desktop-tray .home-sources button:hover{background:color-mix(in srgb,currentColor 14%,transparent)}
+#desktop-tray .nora-tools .home-sources button[aria-pressed=true]{background:#15765c;color:white}
+@media(max-width:760px){
+ #desktop-tray:not(.nora-store) .nora-tools{flex-wrap:wrap}
+ #desktop-tray .home-sources{order:8;width:100%;justify-content:center}
+ #desktop-tray .nora-tools .home-sources button{padding:0 7px!important;font-size:12px}
+}
