@@ -57,4 +57,4 @@ Mac ad-hoc без Developer ID/notarization/Touch ID entitlement. Защита �
 176 52075060892/52075112135 site✓/curl6;TV102 52075787001
 #250 Guide WIP;CI51893302812
 iOS ZIP52076076184;i18n WIP
-Mac179 52247162041 SHA✓/dns
+Mac180 52264402897 SHA✓/dns
