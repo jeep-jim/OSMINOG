@@ -117,7 +117,7 @@ function createMouseInputCorrectionTools(){
   const latin=/[a-z][a-z\[\];',. \u00a0-]*$/i;
   const russian=/[а-яё][а-яё \u00a0-]*$/i;
   for(const re of [latin,russian]){
-   const run=left.match(re)?.[0]?.trimEnd();if(!run)continue;
+   const run=left.match(re)?.[0];if(!run)continue;
    const start=pos-left.length+left.lastIndexOf(run);
    const tail=start+run.length===pos?(right.match(re===latin?/^[a-z]+/i:/^[а-яё]+/i)?.[0]||''):'';
    const end=start+run.length+tail.length;
