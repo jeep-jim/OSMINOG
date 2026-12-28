@@ -88,7 +88,7 @@
 @keyframes mouse-room-tabs-enter{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){:root[data-platform] #room-tabs-panel[open]{animation:none}}
 
-#tabstrip [data-room-group=outside],#desktop-tray .desk-peek-tabs .desk-tab-chip,#room-tabs-panel .room-tab-row{
+#tabstrip [data-room-group=outside]:not(.active),#desktop-tray .desk-peek-tabs .desk-tab-chip,#room-tabs-panel .room-tab-row{
  border:1px dashed color-mix(in srgb,currentColor 50%,transparent)!important;
  background-color:color-mix(in srgb,#639cef 15%,transparent)!important;box-sizing:border-box;
 }
@@ -100,8 +100,10 @@
 
 @layer mouseActiveWindow {
 
-/* Retain the same 1px geometry as inactive outside tabs. */
-:root[data-platform] #tabstrip .tab-item.active[data-room-group="outside"],
+/* Active header tabs inherit the room palette, including close hover. */
+:root[data-platform] #tabstrip .tab-item.active[data-room-group="outside"] {
+  box-shadow: none !important;
+}
 :root[data-platform] #room-tabs-panel .room-tab-row[data-active="true"] {
   border: 1px solid #749ddb !important;
   background: #daeaff !important;
@@ -109,7 +111,6 @@
   opacity: 1 !important;
   box-shadow: inset 0 -3px #3267be !important;
 }
-:root[data-platform] #tabstrip .tab-item.active[data-room-group="outside"] :is(.tab-title,.tab-title span,.tab-close,.tab-mute),
 :root[data-platform] #room-tabs-panel .room-tab-row[data-active="true"] :is(.room-tab-open,.room-tab-close,.room-tab-title) {
   color: #102947 !important;
   text-shadow: none !important;
