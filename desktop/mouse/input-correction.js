@@ -117,7 +117,7 @@ function createMouseInputCorrectionTools(){
   const latin=/[a-z][a-z\[\];',. \u00a0-]*$/i;
   const russian=/[а-яё][а-яё \u00a0-]*$/i;
   for(const re of [latin,russian]){
-   const run=left.match(re)?.[0]?.trimEnd();if(!run)continue;
+   const run=left.match(re)?.[0];if(!run)continue;
    const start=pos-left.length+left.lastIndexOf(run);
    const tail=start+run.length===pos?(right.match(re===latin?/^[a-z]+/i:/^[а-яё]+/i)?.[0]||''):'';
    const end=start+run.length+tail.length;
@@ -303,11 +303,6 @@ function createMouseInputCorrectionTools(){
   function propose(target,previous=null){
    if(disposed||!active||composing||compositionBlocked||currentElement()!==target)return;
    const snapshot=read(target);if(snapshot&&!snapshot.text.trim())dismissed.delete(target);if(!anchored&&dismissed.has(target)||!snapshot||snapshot.start!==snapshot.end)return;
-   const local=nearCaret(snapshot.text,snapshot.start);
-   if(local&&!(local.start===0&&/[a-zа-яё]/i.test(snapshot.before||''))&&!(local.end===snapshot.text.length&&/[a-zа-яё]/i.test(snapshot.after||''))){
-    if(dismissed.get(target)===local.proposal.original.trim().replace(/\s+/g,' '))return;
-    return offer(target,snapshot,local.start,local.end,local.proposal);
-   }
    const nl=snapshot.text.slice(snapshot.start).search(/[\r\n]/);
    const caret=nl<0?snapshot.text.length:snapshot.start+nl;
    if(caret===snapshot.text.length&&/[a-zа-яё]/i.test(snapshot.after||''))return;
@@ -346,6 +341,13 @@ function createMouseInputCorrectionTools(){
      proposal=continuation(previous,snapshot,previous.start,caret);
      if(proposal)start=previous.start;
     }
+   }
+   if(anchored&&!proposal){
+   const local=nearCaret(snapshot.text,snapshot.start);
+   if(local&&!(local.start===0&&/[a-zа-яё]/i.test(snapshot.before||''))&&!(local.end===snapshot.text.length&&/[a-zа-яё]/i.test(snapshot.after||''))){
+    if(dismissed.get(target)===local.proposal.original.trim().replace(/\s+/g,' '))return;
+    return offer(target,snapshot,local.start,local.end,local.proposal);
+   }
    }
    if(!proposal)return;
    if(anchored&&dismissed.get(target)===proposal.original.trim().replace(/\s+/g,' '))return;
