@@ -121,7 +121,7 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGr
  function shapeBurrow(){motion?.sync();}
  const history=createMouseLayoutHistory({N,model:m,header:content.querySelector(':scope>header'),before:content.querySelector('.desktop-list'),restore:restoreLayout,status,show:()=>{closePeek();},changed:()=>{shapeBurrow();layout();}});
  const livePresentation=typeof showLive==='function'&&['darwin','win32'].includes(N.platform);
- motion=createMouseBurrowMotion({tray,content,footer:document.querySelector('#statusbar'),button,trace:N.test===true,livePresentation,preparePaint:()=>livePresentation?true:backdrop.present('desktops'),fitContent:availableHeight=>{if(!peek.hidden)MouseDesktopPreview.fitRoomGrid(peek.querySelector('.desk-preview-room-grid'),content,availableHeight);},settled:opened=>{if(opened&&document.activeElement===tray)content.querySelector('#desk-history-button').focus({preventScroll:true});}});
+ motion=createMouseBurrowMotion({tray,content,footer:document.querySelector('#statusbar'),button,trace:N.test===true,livePresentation,preparePaint:()=>livePresentation?true:backdrop.present('desktops'),fitContent:availableHeight=>{content.style.setProperty('--nora-limit',availableHeight+'px');if(!peek.hidden)MouseDesktopPreview.fitRoomGrid(peek.querySelector('.desk-preview-room-grid'),content,availableHeight);},settled:opened=>{if(opened&&document.activeElement===tray)content.querySelector('#desk-history-button').focus({preventScroll:true});}});
  const gesture=globalThis.createMouseDesktopGesture?.({N,tray,content,model:m,returnToGrid,disabled:()=>opening||!motion.isSettled,switchClosed:async id=>{if(opening||!tray.hidden||tray.open)return false;await switchDesktop(id);render(m.state.desktops);return m.desktopId===id;},switchBehind:async id=>{if(tray.hidden||!tray.open||motion.goal!==1)return false;await switchDesktop(id,false,{keepNora:true});render(m.state.desktops);return m.desktopId===id;},changed:()=>{shapeBurrow();layout();},status});
  const rename=document.createElement('dialog');rename.id='desktop-rename';rename.innerHTML='<form><header><strong>Название рабочего стола</strong><button type="button" aria-label="Закрыть">×</button></header><label>Название<input maxlength="60" required></label><footer><button type="submit">Сохранить</button></footer></form>';document.body.append(rename);let renameId='';
  rename.querySelector('header button').onclick=()=>rename.close();rename.addEventListener('close',layout);
@@ -245,7 +245,7 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGr
     releasePreparation?.(true);
    }else{
     if(!await backdrop.show('desktops')||ticket!==epoch)return;
-    tray.hidden=false;content.inert=true;tray.showModal();
+    tray.hidden=false;content.inert=true;tray.show();
    }
    tray.focus({preventScroll:true});button.setAttribute('aria-expanded','true');
    // The live ACK has already laid out and masked the unchanged native pages.
@@ -274,7 +274,7 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGr
   return motion.close().then(async done=>{if(!done||ticket!==epoch)return false;const focus=tray.contains(document.activeElement)||document.activeElement===tray;await finishClose();if(focus)button.focus({preventScroll:true});return true;});
  }
  tray.addEventListener('click',e=>{if(!peekId&&e.target.matches('#desktop-tray,.desk-content,.desk-glass,.desk-content>header,.desktop-list'))void close();});
- tray.addEventListener('cancel',e=>{e.preventDefault();if(peekId)closePeek();else void close();});
+ tray.addEventListener('cancel',e=>{e.preventDefault();backNora();});
  tray.addEventListener('close',()=>{if(tray.open||opening)return;epoch++;finishClose();});
  async function choose(id,add=false){try{if(!await close({immediate:true}))return;await switchDesktop(id,add);render(m.state.desktops);}catch(error){status(error.message)}}
  function render(next,{nativeLayout=true,reuseCards=false}={}){
@@ -292,10 +292,24 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGr
   for(const [id,node]of existing)if(!wanted.has(id))node.remove();}
   if(peekId)drawPeek();shapeBurrow();if(nativeLayout)layout();
  }
+ function backNora(){
+  if(peekId)closePeek();
+  else if(!history.panel.hidden)history.hide();
+  else if(tray.dispatchEvent(new Event('nora-reset',{cancelable:true}))){
+   if(tray.classList.contains('nora-wide'))sizeNora();else void close();
+  }
+ }
+ function sizeNora(){tray.classList.toggle('nora-wide');tray.dispatchEvent(new Event('nora-sized'));shapeBurrow();layout()}
+ tray.addEventListener('nora-action',e=>{
+  if(e.detail==='back')backNora();
+  if(e.detail==='close')void close();
+  if(e.detail==='size')sizeNora();
+  if(e.detail==='sync'){shapeBurrow();layout()}
+ });
  button.onclick=open;peek.querySelector('.desk-preview-close').onclick=closePeek;peek.querySelector('.desk-preview-go').onclick=()=>choose(peekId);
  N.onPreviewsCleared?.(()=>{if(N.test===true)backdrop.note('previews-cleared');MouseDesktopPreview.clearIcons();close({immediate:true});});
  if(N.platform==='darwin')globalThis.MouseLocale?.onChange(()=>render(m.state.desktops||state));
- document.addEventListener('pointerdown',e=>{if(tray.hidden)return;const r=tray.getBoundingClientRect(),outside=e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom;if(outside&&!button.contains(e.target)){const b=button.getBoundingClientRect();if(motion.goal===0&&e.clientX>=b.left&&e.clientX<=b.right&&e.clientY>=b.top&&e.clientY<=b.bottom)void open();else void close();}});
+ document.addEventListener('pointerdown',e=>{if(tray.hidden||e.target.closest?.('#statusbar'))return;const r=tray.getBoundingClientRect(),outside=e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom;if(outside&&!button.contains(e.target)){const b=button.getBoundingClientRect();if(motion.goal===0&&e.clientX>=b.left&&e.clientX<=b.right&&e.clientY>=b.top&&e.clientY<=b.bottom)void open();else void close();}});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!tray.hidden){e.preventDefault();e.stopImmediatePropagation();if(peekId)closePeek();else void close();}},true);
  return{button,render,open,close,showPeek,history,motion,gesture,presentation:livePresentation?'live-overlay':'snapshot',get usesLivePages(){return livePresentation;},get isOpen(){return tray.open&&!tray.hidden&&motion.goal===1;},get isPreparing(){return opening;},get holdsNative(){return tray.open&&!tray.hidden&&backdrop.held('desktops');},transitionLease:()=>backdrop.lease('desktops',()=>close({immediate:true})),add:()=>choose('',true),bounds:()=>tray.hidden?null:tray.getBoundingClientRect(),...(N.test===true?{diagnostics:()=>({...backdrop.diagnostics(),presentation:livePresentation?'live-overlay':'snapshot'})}:{})};
 };

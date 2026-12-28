@@ -148,7 +148,12 @@
  document.querySelectorAll('[data-window]').forEach(b=>b.onclick=()=>safe(()=>N.window(b.dataset.window)));
  let chromeKey='';const chrome=state=>{const inset=Math.ceil(Math.max(0,Number(state.inset)||0)),key=JSON.stringify([!!state.fullscreen,inset,!!state.htmlFullscreen]);if(key===chromeKey)return;chromeKey=key;nativeFullscreen=!!state.fullscreen;htmlFullscreen=!!state.htmlFullscreen;document.body.classList.toggle('html-fullscreen',htmlFullscreen);chromeControls?.fullscreen(nativeFullscreen);document.body.style.setProperty('--chrome-inset',inset+'px');requestLayout()};N.onChrome(chrome);N.chrome().then(chrome).catch(()=>{});
  const overlays=createMouseOverlays({N,restore:requestLayout,error:setStatus,prepare:()=>flashUI?.layout({visible:false}),preservePages:settingsOverlay.enabled?()=>layoutNow():null});
- createMouseExtensionsUI({N,closeRooms:()=>desktopUI?.close({immediate:true}),currentTab:()=>selected()?.id,showDialog:d=>overlays.show(d),placeTab:async ({id,desk})=>{
+ createMouseExtensionsUI({N,siteIcon:async origin=>{
+  const matches=t=>{try{return !t.internal&&new URL(t.url).origin===origin}catch{return false}};
+  const t=m.state.tabs.find(matches);if(!t||m.privateMode)return '';
+  const src=await N.favicon(t.id);
+  return !m.privateMode&&matches(tab(t.id))&&typeof src==='string'&&src.length<=64000&&/^data:image\/png;base64,[a-z0-9+/=]+$/i.test(src)?src:'';
+ },closeRooms:()=>desktopUI?.close({immediate:true}),currentTab:()=>selected()?.id,showDialog:d=>overlays.show(d),placeTab:async ({id,desk})=>{
   if(!m.ready||m.privateMode||m.switching||desk!==m.desktopId)return;
   const next=await N.browser('state');
   if(m.privateMode||m.switching||next.desktopId!==desk||m.desktopId!==desk)return;

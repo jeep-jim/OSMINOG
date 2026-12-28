@@ -1,0 +1,27 @@
+name: Mouse Nora desktop interaction
+on:
+  push:
+    branches: ['mouse/nora177-*']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          node --check desktop/mouse-main.cjs
+          cd desktop/mouse
+          for f in extensions browser desktops overlays; do node --check "$f.js"; done
+          python3 -m venv /tmp/check
+          /tmp/check/bin/pip -q install playwright
+          /tmp/check/bin/python -u ../test_nora.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nora-layout
+          path: desktop/mouse/a.png
+          retention-days: 2
