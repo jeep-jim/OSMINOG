@@ -1,3 +1,65 @@
+@layer store181 {
+ #mouse-extensions-dialog .ms-nav{gap:8px!important}
+ #mouse-extensions-dialog .ms-nav button.ms-btn,#desktop-tray .nora-editor button[type=submit],#desktop-tray .nora-filters button{
+ height:36px!important;border-radius:9px!important;padding:0 14px!important;margin:0!important;box-sizing:border-box!important}
+ #mouse-extensions-dialog .ms-nav button.ms-btn:not([aria-pressed=true]),#desktop-tray .nora-filters button:not([aria-pressed=true]){background:color-mix(in srgb,currentColor 8%,transparent)!important}
+ #mouse-extensions-dialog .ms-nav button.ms-btn[aria-pressed=true],#desktop-tray .nora-filters button[aria-pressed=true]{background:#15765c!important;color:white!important}
+ #mouse-extensions-dialog .ms-body:has(.nora-editor){max-width:none!important;width:100%!important;margin:12px 0!important}
+ .nora-editor,.nora-editor .ms-field,.nora-editor .ms-field>input,.nora-editor .ms-actions{width:100%!important;max-width:none!important;margin:0!important;box-sizing:border-box!important;padding:0!important}
+ .nora-editor .ms-field{grid-template-columns:minmax(0,1fr)!important}
+ .nora-editor .ms-field>input{padding:0 12px!important}
+ .nora-editor button.ms-choice{height:36px!important;display:flex!important;align-items:center!important;justify-content:space-between;width:100%!important;max-width:none!important;margin:0!important;padding:0 12px!important;border-radius:10px!important;background:color-mix(in srgb,currentColor 7%,transparent)!important;color:inherit!important;font:13px system-ui!important;border:0!important}
+ .ms-choice::after{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+ .ms-category-menu:popover-open{position:fixed!important;display:flex!important;flex-direction:column;box-sizing:border-box;margin:0!important;padding:7px!important;background:var(--panel,#222c3c)!important;color:var(--text)!important;box-shadow:0 6px 24px #0003!important;border:1px solid color-mix(in srgb,currentColor 15%,transparent)!important;border-radius:12px!important;overflow:hidden!important;transition:none!important;animation:none!important}
+ .ms-category-menu::backdrop{background:transparent!important;backdrop-filter:none!important}
+ .ms-category-menu input{flex:none!important;margin:0 0 5px!important}
+ .ms-options{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+ .ms-options button{display:flex!important;justify-content:space-between;align-items:center;width:100%!important;max-width:none!important;min-width:0!important;min-height:32px!important;background:transparent!important;border:none!important;box-shadow:none!important;border-radius:6px!important;padding:5px 9px!important;margin:0!important;text-align:left!important;color:inherit!important}
+ .ms-options button[aria-pressed=true]::after{content:'✓'}
+ .ms-options button:is(:hover,:focus-visible,[aria-pressed=true]){background:color-mix(in srgb,currentColor 11%,transparent)!important}
+ #desktop-tray button:is(.ms-pencil,.nora-pencil),#mouse-extensions-dialog button.ms-pencil{width:24px!important;height:24px!important;min-width:24px!important;max-width:24px!important;min-height:24px!important;max-height:24px!important;aspect-ratio:1!important;border-radius:50%!important;box-sizing:border-box!important;padding:0!important;display:grid!important;place-items:center!important}
+ .ms-badge:has(img),.ms-badge img,.nora-sample:has(img),.ms-icon-edit:has(img){background:transparent!important;padding:0!important;box-shadow:none!important;border:0!important;border-radius:0!important}
+}
+/* Common Mouse shell controls. Never affects pages in WebContentsView. */
+@layer mouse179 {
+@media (forced-colors:none) {
+ :root {--field-edge:color-mix(in srgb,var(--text) 56%,transparent)}
+ body :is(input:not([type]),input:is([type=text],[type=url],[type=search],[type=email],[type=number],[type=tel],[type=password]),textarea,select):focus {
+  outline:1px solid var(--field-edge)!important;outline-offset:-.5px!important;
+  border-color:transparent!important;box-shadow:none!important;
+ }
+ body :is(.pane-address,#address-form,.settings-search):focus-within {outline:none!important;box-shadow:none!important;border-color:transparent!important}
+ @supports (appearance:base-select) {
+  body select:not(#ai-select):not([multiple]):is(:not([size]),[size="0"],[size="1"]),
+  body select:not(#ai-select):not([multiple])::picker(select){appearance:base-select!important}
+  body select::picker-icon{display:none!important}
+  body select::picker(select){background:var(--panel)!important;color:var(--text)!important;border:1px solid color-mix(in srgb,var(--text) 14%,transparent)!important;border-radius:12px!important;padding:5px!important;box-shadow:0 8px 25px #0003!important;max-height:min(42vh,348px);overflow:auto;scrollbar-width:thin}
+  body select:not(#ai-select):not([multiple]) option{display:flex!important;align-items:center;gap:8px;min-height:32px;padding:7px 10px!important;border-radius:6px!important;background:transparent!important;border:none!important;box-shadow:none!important;color:inherit!important;font:inherit!important;white-space:normal;overflow-wrap:anywhere}
+  body select option[hidden]{display:none!important}
+  body select option:checked{background:color-mix(in srgb,var(--text) 9%,transparent)!important}
+  body select option:is(:hover,:focus-visible):not(:disabled){background:color-mix(in srgb,var(--text) 16%,transparent)!important;outline:none!important}
+  body select option:disabled{opacity:.6}
+ }
+ #mouse-extensions-dialog .ms-intro button.ms-btn{border-radius:9px!important;min-height:36px;padding:8px 15px!important;margin:5px 14px 0 0!important}
+ #tabstrip .tab-item.active[data-room-group=placed]{
+  background:linear-gradient(180deg,var(--mouse-active-tab-surface,var(--panel)) 22%,transparent 78%)!important;
+  border-color:transparent!important;box-shadow:none!important;opacity:1!important
+ }
+ :root[data-glass-top=true] #tabstrip .tab-item{
+  background:color-mix(in srgb,var(--panel) 74%,transparent)!important;color:var(--text)!important;opacity:1!important
+ }
+ :root[data-glass-top=true] #tabstrip .tab-item.active{
+  background:linear-gradient(180deg,color-mix(in srgb,var(--panel) 74%,var(--text)) 28%,color-mix(in srgb,var(--panel) 90%,transparent) 76%,transparent 96%)!important;
+  box-shadow:inset 0 2px var(--text)!important;font-weight:600
+ }
+ #tabstrip .tab-item .tab-close{order:10!important;left:auto!important;right:0!important;transform:none!important;color:inherit!important;box-shadow:none!important}
+ #tabstrip[data-density=compact] .tab-item:is(:hover,:focus-within) .tab-close{position:static!important;display:grid!important;place-items:center;width:19px!important;min-width:19px!important;min-height:0!important;height:auto!important;padding:0!important;background:transparent!important}
+ #tabstrip:is([data-density=icons],[data-density=micro]) .tab-item:is(:hover,:focus-within) .tab-close{position:absolute!important;inset:0 0 0 auto!important;display:grid!important;place-items:center;min-height:0!important;height:100%!important;width:14px!important;min-width:0!important;z-index:3;padding:0!important;background:transparent!important}
+ #tabstrip:is([data-density=icons],[data-density=micro]) .tab-item:is(:hover,:focus-within)>.favicon{position:absolute!important;left:1px!important;top:50%!important;transform:translateY(-50%)!important;width:min(11px,calc(100% - 16px))!important;height:auto!important;margin:0!important}
+ #tabstrip .tab-item .tab-close:hover{background:color-mix(in srgb,currentColor 16%,transparent)!important}
+ #tabstrip .tab-item .tab-close svg{width:12px;height:12px}
+}
+}
 :root{color-scheme:light;--bg:#f3f5f9;--panel:#ffffff;--button:#e9edf5;--hover:#dce4f2;--line:#c7cfdf;--text-primary:#D4D4D4;--text:#172033;--muted:#4d5d75;--accent:#2854ca;--accent-text:#ffffff;--selected:#e5edff;font:13px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
 html[data-theme=dark]{color-scheme:dark;--bg:#10151e;--panel:#19212e;--button:#263348;--hover:#34455e;--line:#43536b;--text:var(--text-primary);--muted:#b2bfd3;--accent:#adc6ff;--accent-text:#12223f;--selected:#2b3b58}
 *{box-sizing:border-box}[hidden]{display:none!important}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--text)}body{display:grid;grid-template-rows:46px minmax(0,1fr) 28px}button,input,select{font:inherit;color:var(--text)}button,select{border:1px solid var(--line);border-radius:7px;background:var(--button);min-height:29px;padding:4px 9px;cursor:pointer}button:hover,select:hover{background:var(--hover)}button:focus-visible,select:focus-visible,input:focus-visible,.divider:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}button:disabled{cursor:default;opacity:.55}button.primary{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}input{min-width:0;border:1px solid var(--line);border-radius:7px;padding:7px 9px;background:var(--panel);outline:none}input::placeholder{color:var(--muted)}.spacer{flex:1}
@@ -23,3 +85,10 @@ dialog{padding:0;border:1px solid var(--line);border-radius:13px;background:var(
 /* Retain every room/tab rect for exit; the native fullscreen page covers the
    whole content area while every Mouse control is also hidden in the DOM. */
 body.html-fullscreen,body.html-fullscreen *{visibility:hidden!important;pointer-events:none!important}
+
+#statusbar #footer-left .control-group>#version-button[hidden]{display:none!important}
+#statusbar #footer-left .control-group>#version-button:not([hidden]){
+ display:inline-flex!important;align-items:center;justify-content:center;
+ width:max-content!important;min-width:max-content!important;max-width:none!important;flex:0 0 auto;
+ padding:0 6px!important;margin:0;white-space:nowrap;-webkit-app-region:no-drag;
+}

@@ -5,12 +5,12 @@
  const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n));
  const mix=(a,b,t)=>a+(b-a)*t;
  const n=x=>Math.round(x*1000)/1000;
- function contour({width,height}){
+ function contour({width,height,expanded=false}){
   const w=Math.max(1,Number(width)||1),h=Math.max(0,Number(height)||0),cx=w/2;
-  const base=w,body=w*.928;
+  const base=w,body=w-2*Math.min(36,w*.065,h*.35);
   const left=cx-body/2,right=cx+body/2,start=cx-base/2,end=cx+base/2;
-  const rx=Math.min(w*.076,body*.4,h*.8),ry=Math.min(64,h*.55),foot=Math.min(40,h*.35),k=.55228475;
-  const d=`M${n(start)} ${n(h)}C${n(mix(start,left,.65))} ${n(h)} ${n(left)} ${n(h-foot*.39)} ${n(left)} ${n(h-foot)}V${n(ry)}C${n(left)} ${n(ry*(1-k))} ${n(left+rx*(1-k))} 0 ${n(left+rx)} 0H${n(right-rx)}C${n(right-rx*(1-k))} 0 ${n(right)} ${n(ry*(1-k))} ${n(right)} ${n(ry)}V${n(h-foot)}C${n(right)} ${n(h-foot*.39)} ${n(mix(end,right,.65))} ${n(h)} ${n(end)} ${n(h)}`;
+  const foot=left-start,rx=foot,ry=foot,k=.55228475;
+  const d=`M${n(start)} ${n(h)}C${n(mix(start,left,k))} ${n(h)} ${n(left)} ${n(h-foot*(1-k))} ${n(left)} ${n(h-foot)}V${n(ry)}C${n(left)} ${n(ry*(1-k))} ${n(left+rx*(1-k))} 0 ${n(left+rx)} 0H${n(right-rx)}C${n(right-rx*(1-k))} 0 ${n(right)} ${n(ry*(1-k))} ${n(right)} ${n(ry)}V${n(h-foot)}C${n(right)} ${n(h-foot*(1-k))} ${n(mix(end,right,k))} ${n(h)} ${n(end)} ${n(h)}`;
   return{d,closed:d+'Z',width:w,height:h,start,end,left,right,rx,ry,foot,center:cx};
  }
  const api={contour};
@@ -66,8 +66,9 @@
   function sync(){
    if((!active&&!layerPreparation)||tray.hidden||!geometryDirty)return;
    geometryDirty=false;const next=measure();
-   if(geometry&&['width','height','baseline','left','bottom','line'].every(key=>Math.abs(geometry[key]-next[key])<.01)){geometry={...geometry,...next};return;}
-   const shape=contour({width:next.width,height:next.height});
+   next.expanded=tray.classList.contains("nora-wide")||tray.classList.contains("preview-open")||!!content.querySelector("#desk-history-panel:not([hidden])")||next.height>innerHeight*.65;
+   if(geometry&&geometry.expanded===next.expanded&&['width','height','baseline','left','bottom','line'].every(key=>Math.abs(geometry[key]-next[key])<.01)){geometry={...geometry,...next};return;}
+   const shape=contour(next);
    geometry={...next,shape,paths:{outline:shape.d,fill:shape.closed}};geometryWrites++;
    tray.style.bottom=next.bottom+'px';tray.style.height=next.height+'px';
    local.setAttribute('viewBox',`0 0 ${next.width} ${next.height}`);fill.setAttribute('d',shape.closed);outline.setAttribute('d',shape.d);clip.setAttribute('d',shape.closed);
@@ -218,6 +219,9 @@
    let changed=false;for(const entry of entries){const size={width:entry.contentRect.width,height:entry.target===tray?0:entry.contentRect.height},old=observed.get(entry.target);observed.set(entry.target,size);if(!old||Math.abs(old.width-size.width)>.01||Math.abs(old.height-size.height)>.01)changed=true;}
    if(changed){geometryDirty=true;sync();}
   });
+  const modeObserver=new MutationObserver(()=>{geometryDirty=true;sync()});
+  modeObserver.observe(tray,{attributes:true,attributeFilter:['class']});
+  const timeline=content.querySelector('#desk-history-panel');if(timeline)modeObserver.observe(timeline,{attributes:true,attributeFilter:['hidden']});
   observer.observe(content);observer.observe(footer);observer.observe(tray);if(toolbar)observer.observe(toolbar);
   window.addEventListener('resize',()=>{geometryDirty=true;sync();});
   reduced.addEventListener('change',()=>{if(active&&reduced.matches){generation++;complete(goal);}});

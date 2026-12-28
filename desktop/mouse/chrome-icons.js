@@ -52,3 +52,16 @@
  function svg(name,extra=''){if(!Object.hasOwn(paths,name))throw Error('Unknown chrome icon');return '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" stroke="none" aria-hidden="true" focusable="false" data-mingcute="'+name+'" '+extra+'>'+paths[name]+'</svg>';}
  const api=Object.freeze({paths,svg});if(typeof module==='object'&&module.exports)module.exports=api;else root.MouseChromeIcons=api;
 })(globalThis);
+
+/* Reuse the shell glyphs without its native window actions. */
+globalThis.mousePluginLights=function(buttons,title){
+ const bar=document.createElement('div'),source=document.querySelector('.toolbar .traffic-space');
+ bar.className='plugin-lights';bar.setAttribute('role','group');bar.setAttribute('aria-label',title);
+ for(const [i,key] of ['quit','minimize','zoom'].entries()){
+  const b=buttons[i],model=source.querySelector('[data-window="'+key+'"]');
+  b.dataset.light=key;b.type='button';
+  const paint=()=>b.replaceChildren(...Array.from(model.childNodes,x=>x.cloneNode(true)));
+  paint();bar.append(b);
+ }
+ return bar;
+};
