@@ -63,11 +63,11 @@ with sync_playwright() as pw:
  assert p.locator('.nora-tools > button:visible').count()==1
  def style(sel):
   return p.locator(sel).evaluate_all("els=>els.map(e=>{let s=getComputedStyle(e);return [s.width,s.height,s.opacity,s.backgroundColor,s.color,s.borderRadius,s.borderColor]})")
- p.mouse.move(0,0);p.wait_for_timeout(250)
+ p.evaluate("document.activeElement.blur()");p.mouse.move(660,410);p.wait_for_timeout(300)
  main='.toolbar .traffic-space button'
  lights='.store-lights button'
  print('lights',style(main),style(lights))
- assert style(main)==style(lights)
+ assert style(main)==style(lights) and style(main)[0][2]=='0.55'
  p.locator(main).first.hover();p.wait_for_timeout(200);expected=style(main)
  p.locator(lights).first.hover();p.wait_for_timeout(200)
  assert style(lights)==expected
