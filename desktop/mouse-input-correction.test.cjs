@@ -381,3 +381,22 @@ test('closing a suggestion suppresses the current draft until it is cleared',()=
  const f=fixture(),field=f.control(),first=f.type(field);f.controller.reject(first.token);const count=f.notices.length;f.type(field,'ghbdtn vbh');assert.equal(f.notices.length,count);
  f.type(field,'');f.type(field,'ghbdtn');assert.equal(f.notices.at(-1).replacement,'привет');
 });
+
+test('offer only the wrong-layout fragment in a mixed draft and preserve both sides',()=>{
+ for(const [before,typed,after,expected] of [
+  ['Привет, ','ghbdtn',' дальше','привет'],
+  ['Hello there ','руддщ цщкдв',' end','hello world'],
+  ['чтобы его написать ','yf yt ghfdbkmyjq ds,hfyyjq hfcrkflrt b nj;t cfvjt lkz vfhjr b vjltktq',' — дальше','на не правильной выбранной раскладке и тоже самое для марок и моделей']
+ ]){
+  const f=fixture(),field=f.control(before+typed+after),pos=before.length+typed.length;
+  field.focus();field.setSelectionRange(pos,pos);
+  f.fire(field,'input',{inputType:'insertText',data:typed.slice(-1)});
+  const proposal=f.notices.at(-1);
+  assert.equal(proposal?.original,typed);
+  assert.equal(proposal.replacement,expected);
+  assert.equal(field.value,before+typed+after);
+  assert.equal(f.controller.accept(proposal.token).ok,true);
+  assert.equal(field.value,before+expected+after);
+  f.undo();assert.equal(field.value,before+typed+after);
+ }
+});

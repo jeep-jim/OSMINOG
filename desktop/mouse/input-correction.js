@@ -13,7 +13,7 @@ function createMouseInputCorrectionTools(){
  // evidence for offering a choice, never a spelling or transliteration model.
  const words={
   en:new Set(('a about after again all also am an and any are as at back be because been before better between both browser but by can change check click code color come consent control could day did different do does doing done down each easy end english even every example file find first for form from get give go good got great had has have he hello help her here him his home how i if in input into is it its just keep keyboard know language last layout left let like link list little local long look made make many may me mean message might more most move much my name need never new next no normal not now of off ok old on once one only open or other our out over own page part people please point quick really right russian said same save say screen search second see select send set she should show site so some something state still stop such system take test text than that the their them then there these they thing think this those through time to today too try two type typed under until up use used user using value very want was way we well were what when where which while who why will window with word work world would write wrong yes yet you your').split(/\s+/)),
-  ru:new Set(('а без более больше браузер будет будем будете будут будь быть в вам вами вас ваш ваша ваши ваше ввести ввода ввод время все всего всех вся вы где да даже два две день для до добрый его если есть ещё ее её же за зачем здесь здравствуйте знать и из или имя им их как какой какая какие когда конечно кто куда ладно ли лишь лучше любой люди меня мир мне много можно мой моя мы на надо назад нам нас наш наша наши не него нет них но новая новые новый нужно ну о об один одна окно он она они оно опять от очень первый перед по под пожалуйста пока полное полный после потом потому почему привет при пример примера примере примеры просто пусть раз работы работать работает раскладка раскладки раскладке русский русского с сам самый сейчас себе сегодня свой сделать слово слова снова со сообщение сообщения спасибо строка строку там такая такие такой также так теперь тебе тебя текст текста тексте тексты текстом текста то того тоже только том тот три тут ты у уже узнать управления хорошо хочу чем через что чтобы эта эти это этого этой этот я язык языка языки явный верной верный неверной неверный демонстрация демонстрации пользователь пользователя пользователю пользователей проверка проверки проверить приветствие попробуйте правка исправить исправление интерфейс интерфейса настройки настройка кнопку кнопка нажатие открыть закрыть сохранить страница страницы светлая светлый тёмная тёмный темная темный температура темы тему тема').split(/\s+/))
+  ru:new Set(('правильной выбранной раскладке раскладку раскладка тоже самое марок моделей города город английском вводе середины текста пишу давай поиска а без более больше браузер будет будем будете будут будь быть в вам вами вас ваш ваша ваши ваше ввести ввода ввод время все всего всех вся вы где да даже два две день для до добрый его если есть ещё ее её же за зачем здесь здравствуйте знать и из или имя им их как какой какая какие когда конечно кто куда ладно ли лишь лучше любой люди меня мир мне много можно мой моя мы на надо назад нам нас наш наша наши не него нет них но новая новые новый нужно ну о об один одна окно он она они оно опять от очень первый перед по под пожалуйста пока полное полный после потом потому почему привет при пример примера примере примеры просто пусть раз работы работать работает раскладка раскладки раскладке русский русского с сам самый сейчас себе сегодня свой сделать слово слова снова со сообщение сообщения спасибо строка строку там такая такие такой также так теперь тебе тебя текст текста тексте тексты текстом текста то того тоже только том тот три тут ты у уже узнать управления хорошо хочу чем через что чтобы эта эти это этого этой этот я язык языка языки явный верной верный неверной неверный демонстрация демонстрации пользователь пользователя пользователю пользователей проверка проверки проверить приветствие попробуйте правка исправить исправление интерфейс интерфейса настройки настройка кнопку кнопка нажатие открыть закрыть сохранить страница страницы светлая светлый тёмная тёмный темная темный температура темы тему тема').split(/\s+/))
  };
  const letters={en:/[a-z]+/g,ru:/[а-яё]+/g};
  function convert(text,from,to){
@@ -139,7 +139,25 @@ function createMouseInputCorrectionTools(){
    if(start>lineStart){const gap=snapshot.text.slice(start,caret).search(/\s/);if(gap<0)return;start+=gap+1;}
    while(start<caret&&/\s/.test(snapshot.text[start]))start++;
    if(start===0&&/[a-zа-яё]/i.test(snapshot.before||''))return;
-   const proposal=detect(snapshot.text.slice(start,caret));if(!proposal)return;
+   // Only propose the erroneous span ending at the caret. Never send the
+   // surrounding draft to the suggestion UI or cross a word boundary.
+   const line=snapshot.text.slice(start,caret);
+   let proposal=detect(line);
+   if(!proposal){
+    if(/https?:\/\/|www\.|@|=>|[{}<>]|\b(?:const|let|var|function|return|import|export|class|def)\b/i.test(line))return;
+    const last=line.match(/([a-zа-яё])[^a-zа-яё]*$/i);
+    if(!last)return;
+    const opposite=/[a-z]/i.test(last[1])?/[а-яё]/i:/[a-z]/i;
+    const words=Array.from(line.matchAll(/\S+/g));
+    for(let i=words.length-1;i>=0;i--){
+     const word=words[i];
+     if(opposite.test(word[0]))break;
+     if(!word.index)continue;
+     const candidate=detect(line.slice(word.index));
+     if(candidate){proposal=candidate;start=caret-line.length+word.index;}
+    }
+    if(!proposal)return;
+   }
    const id=token();if(!id)return;
    if(observer){observer.disconnect();observer=null;}
    pending={target,snapshot,start,end:caret,proposal,token:id,invalidated:false};
