@@ -59,6 +59,8 @@ with sync_playwright() as pw:
  p.locator('.nora-tools input').fill('')
  p.locator('.nora-tools > button').nth(1).click()
  shot('store')
+ assert p.locator('.ms-intro button').first.evaluate("b=>getComputedStyle(b).borderRadius==='9px'")
+
  assert p.locator('.ms-art img').evaluate('e=>e.naturalWidth>0')
  assert p.locator('.ms-nav').inner_text().find('Chrome')<0
  assert p.locator('.ms-card').first.locator('.ms-row .ms-launch').count()==1
@@ -84,6 +86,13 @@ with sync_playwright() as pw:
  assert style(lights)==expected
  p.locator('.ms-intro button').first.click()
  shot('form')
+ assert p.locator('.nora-editor input[type=url]').evaluate("e=>{e.focus();return getComputedStyle(e).outlineWidth==='1px'}")
+ sel=p.locator('.nora-editor select')
+ sel.click();p.wait_for_timeout(220)
+ print('picker',sel.evaluate("e=>[getComputedStyle(e).appearance,getComputedStyle(e.options[1]).boxShadow,getComputedStyle(e.options[1]).borderTopWidth]"))
+ assert sel.evaluate("e=>getComputedStyle(e).appearance==='base-select'&&getComputedStyle(e.options[1]).boxShadow==='none'")
+ p.keyboard.press('Escape')
+
  for width,height in [(2048,1280),(1280,800),(920,650),(700,600)]:
   p.set_viewport_size({'width':width,'height':height});p.wait_for_timeout(200)
   assert p.locator('.nora-editor select').count()==1
@@ -116,3 +125,15 @@ with sync_playwright() as pw:
  p.locator('#theme-button').click()
  assert p.locator('#desktop-tray').is_visible()
  assert not errors,errors
+
+ p.evaluate("""()=>{
+ let strip=document.querySelector('#tabstrip');strip.replaceChildren();
+ strip.innerHTML='<div class="tab-item active" data-room-group="placed"><span class="favicon" style="width:16px;height:16px"></span><button class="tab-title">Mouse</button><button class="tab-close">×</button></div>';
+ strip.style.cssText='position:fixed;top:3px;left:160px;z-index:99999;display:flex;width:250px';}""")
+ for mode,width in [('regular',175),('compact',70),('icons',28)]:
+  p.evaluate("([m,w])=>{const s=document.getElementById('tabstrip');s.dataset.density=m;s.firstChild.style.cssText='flex:none!important;min-width:0!important;width:'+w+'px!important'}",[mode,width])
+  el=p.locator('#tabstrip .tab-item').first
+  el.hover();p.wait_for_timeout(200)
+  assert el.evaluate("e=>{let a=e.querySelector('.favicon').getBoundingClientRect(),b=e.querySelector('.tab-close').getBoundingClientRect();return a.right<=b.left+0.1&&b.width>0&&b.right<=e.getBoundingClientRect().right+1}")
+ p.evaluate("document.documentElement.dataset.glassTop='true'")
+ assert el.evaluate("e=>getComputedStyle(e).backgroundImage.includes('gradient')&&getComputedStyle(e).boxShadow!=='none'")
