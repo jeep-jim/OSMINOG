@@ -1,7 +1,7 @@
 name: Mouse 6.0.182 macOS package and 181 upgrade
 on:
   push:
-    branches: [mouse/182-mac-two-themes]
+    branches: [mouse/182-mac-two-themes-themes]
 permissions:
   contents: read
 jobs:
