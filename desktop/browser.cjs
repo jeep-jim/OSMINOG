@@ -108,7 +108,22 @@ class BrowserWorkspace{
     const r=await dialog.showMessageBox(win,{type:'question',buttons:['Запретить','Разрешить один раз'],defaultId:0,cancelId:0,message:`${origin} запрашивает разрешение: ${permission}`,detail:'Разрешение относится к этой странице на вашем устройстве.'});callback(r.response===1);
    }catch{callback(false)}
   });
-  this.session.on('will-download',(_event,item)=>{
+  this.session.on('will-download',(_event,item,wc)=>{
+   // A download-only popup has no committed document. Never replay its URL as a page.
+   const tab=wc&&[...this.tabs.values(),...this.providers.values()].find(t=>t.view.webContents===wc);
+   if(tab&&!wc.isDestroyed()&&!wc.getURL()){
+    const chain=[item.getURL(),...(item.getURLChain?.()||[])];
+    const key=u=>{try{const url=new URL(u);url.hash='';return url.href}catch{return null}};
+    const initial=key(tab.url);
+    if(initial&&chain.some(u=>key(u)===initial)){
+     const replay=tab.restoreDownloadCandidate===initial;
+     tab.downloadOnly=true;
+     tab.restoreDownloadCandidate=null;
+     if(replay)_event.preventDefault();
+     this.save();
+     if(replay)return;
+    }
+   }
    // Electron's native save dialog chooses the destination; never a server upload.
    item.setSaveDialogOptions({title:'Сохранить файл на устройстве'});
   });
@@ -117,7 +132,7 @@ class BrowserWorkspace{
   win.webContents.on('did-start-navigation',(_event,_url,inPlace,isMainFrame)=>{if(isMainFrame&&!inPlace)this.layout([])});
   win.on('closed',()=>this.dispose());
  }
- save(){if(!this.store)return;for(const id of this.restored)this.snapshots[id]=[...this.tabs.values(),...this.providers.values()].filter(t=>t.project===id&&!t.ephemeral&&!t.managedExtension).map(t=>({id:t.id,url:t.view.webContents.getURL()||t.url,lane:t.lane||'main',provider:t.provider,thread:t.thread,...(t.previewOf?{previewOf:t.previewOf}:{})}));const snapshot=JSON.parse(JSON.stringify(this.snapshots));this.saveQueue=this.saveQueue.catch(()=>{}).then(()=>this.store.set({browserSessions:snapshot}));this.saveQueue.catch(e=>{if(!this.disposed)this.win.webContents.send('browser:error',e.message)});return this.saveQueue}
+ save(){if(!this.store)return;for(const id of this.restored)this.snapshots[id]=[...this.tabs.values(),...this.providers.values()].filter(t=>t.project===id&&!t.ephemeral&&!t.managedExtension&&!t.downloadOnly).map(t=>({id:t.id,url:t.view.webContents.getURL()||t.url,lane:t.lane||'main',provider:t.provider,thread:t.thread,...(t.previewOf?{previewOf:t.previewOf}:{})}));const snapshot=JSON.parse(JSON.stringify(this.snapshots));this.saveQueue=this.saveQueue.catch(()=>{}).then(()=>this.store.set({browserSessions:snapshot}));this.saveQueue.catch(e=>{if(!this.disposed)this.win.webContents.send('browser:error',e.message)});return this.saveQueue}
  async initNetwork(){if(this.store){const saved=(await this.store.get('browserNetwork')).browserNetwork;if(saved)await this.setNetwork(saved,false)}}
  async setNetwork(input,persist=true){const config=proxyConfig(input);await this.session.setProxy(config.mode==='fixed_servers'?{mode:config.mode,proxyRules:config.server,proxyBypassRules:'<local>'}:{mode:config.mode});await this.session.closeAllConnections();this.network=config;if(persist&&this.store)await this.store.set({browserNetwork:config});return config}
  async restore(id){if(this.restored.has(id)||!this.store)return;if(!Object.keys(this.snapshots).length)this.snapshots=(await this.store.get('browserSessions')).browserSessions||{};this.restored.add(id);for(const item of this.snapshots[id]||[]){try{const t=this.make(address(item.url),id,!!item.provider,{restoredPage:true,lane:item.lane,previewOf:typeof item.previewOf==='string'&&item.previewOf.length<=100?item.previewOf:''});if(typeof item.id==='string'&&/^[a-f0-9-]{36}$/.test(item.id)){if(!item.provider){this.tabs.delete(t.id);this.tabs.set(item.id,t)}t.id=item.id}if(item.provider&&Object.hasOwn(PROVIDERS,item.provider)){t.provider=item.provider;t.thread=item.thread||'main';this.providers.set(JSON.stringify([id,t.provider,t.thread]),t)}else{t.lane=item.lane==='side'?'side':'main'}}catch{}}}
@@ -139,6 +154,8 @@ class BrowserWorkspace{
  make(url,project,ai=false,{background=false,restoredPage=false,lane,previewOf='',[REF]:httpReferrer,[OPEN_MANAGED_EXTENSION]:managedExtension}={}){
   const view=new WebContentsView({webPreferences:{session:this.session,...(restoredPage?{autoplayPolicy:'document-user-activation-required'}:{}),additionalArguments:[...(this.privateMode?['--mouse-private-page']:[]),...(restoredPage?['--mouse-restored-page']:[])],backgroundThrottling:!background,sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true,allowRunningInsecureContent:false,webviewTag:false,...(this.mouseHtmlFullscreen?{disableHtmlFullscreenWindowResize:true}:{}),...(managedExtension?{}:{preload:path.join(__dirname,'page-pointer-preload.cjs')})}}),wc=view.webContents;
   const t={id:randomUUID(),project,url,title:url,view,loading:true,error:'',visible:false,siteColorEpoch:0,siteColorPending:true,siteColorDocument:'',siteThemeColor:'',siteFaviconOrigin:'',...(managedExtension?{managedExtension}:{}),...(lane==='side'?{lane:'side'}:{}),...(previewOf?{previewOf}:{})};
+  if(restoredPage){try{t.restoreDownloadCandidate=new URL(url).href.split('#')[0]}catch{}}
+  wc.on('before-input-event',()=>{t.restoreDownloadCandidate=null});
   if(!managedExtension)wc.on('dom-ready',()=>{
    try{if(/^https?:/.test(wc.getURL()))void wc.mainFrame.executeJavaScript('('+installVideoSpace.toString()+')()').catch(()=>{})}catch{}
   });
@@ -192,7 +209,7 @@ class BrowserWorkspace{
   wc.on('did-stop-loading',()=>{wc.send('osminog.pointer.mode',!!this.pointerEnabled&&!providerFor(wc.getURL()));const changed=t.loading;t.loading=false;if(changed)this.pageStateChanged(t)});
   // Electron retains the last favicon URL set across navigations and suppresses
   // identical updates. Only page-favicon-updated, including [], replaces it.
-  wc.on('did-navigate',()=>{if(colorOwner()){t.siteColorDocument=wc.getURL();t.siteColorPending=false;}this.pageStateChanged(t);this.save()});wc.on('did-navigate-in-page',(_e,_url,main)=>{if(main===false)return;if(colorOwner()&&!t.siteColorPending)t.siteColorDocument=wc.getURL();this.pageStateChanged(t);this.save()});
+  wc.on('did-navigate',()=>{t.downloadOnly=false;t.restoreDownloadCandidate=null;if(colorOwner()){t.siteColorDocument=wc.getURL();t.siteColorPending=false;}this.pageStateChanged(t);this.save()});wc.on('did-navigate-in-page',(_e,_url,main)=>{if(main===false)return;if(colorOwner()&&!t.siteColorPending)t.siteColorDocument=wc.getURL();this.pageStateChanged(t);this.save()});
   wc.on('did-fail-load',(_e,code,description,_url,main)=>{if(main&&code!==-3){t.error=description;t.loading=false;this.pageStateChanged(t)}});
   wc.on('preload-error',(_e,_path,error)=>{t.error='Не удалось загрузить коннектор: '+error.message;this.pageStateChanged(t)});
   wc.on('render-process-gone',()=>{t.siteColorEpoch++;t.siteColorPending=true;t.siteColorDocument='';t.siteThemeColor='';t.error='Окно остановлено. Нажмите обновить.';this.pageStateChanged(t)});
@@ -273,7 +290,7 @@ class BrowserWorkspace{
    case 'close-provider':{const entry=[...this.providers.entries()].find(([,t])=>t.id===args.id&&t.project===this.project);if(!entry)throw Error('Диалог не принадлежит проекту');this.providers.delete(entry[0]);if(this.ai===entry[1]){this.ai=null;this.provider=''}this.destroy(entry[1]);this.save();this.emit();return this.state()}
    case 'open':return this.open(args);
    case 'close':{const t=this.get(args.id);for(const child of [...this.tabs.values()])if(child.project===t.project&&child.previewOf===t.id){this.tabs.delete(child.id);this.destroy(child);}this.tabs.delete(t.id);this.destroy(t);this.save();this.emit();return this.state()}
-   case 'navigate':{const t=this.get(args.id);if(t.managedExtension)throw Error('Адрес окна расширения изменить нельзя');t.url=address(args.url);await t.view.webContents.loadURL(t.url);return this.state()}
+   case 'navigate':{const t=this.get(args.id);t.restoreDownloadCandidate=null;if(t.managedExtension)throw Error('Адрес окна расширения изменить нельзя');t.url=address(args.url);await t.view.webContents.loadURL(t.url);return this.state()}
    case 'stop':{
     const page=this.get(args.id),wc=page.view.webContents;
     if(!wc.isDestroyed()&&wc.isLoading())wc.stop();

@@ -32,6 +32,7 @@ async function install({app,win,browser,store,ipcMain,trusted,shell,dialog,test=
   return command(action,args);
  };
  browser.session.on('will-download',(_event,item,wc)=>{
+  if(_event.defaultPrevented)return;
   const owned=[...browser.tabs.values(),...browser.providers.values()].find(t=>t.view.webContents===wc);
   const requested=retryURLs.get(item.getURL())||0;if(requested>1)retryURLs.set(item.getURL(),requested-1);else retryURLs.delete(item.getURL());if(!owned&&!requested)return;
   const filename=path.basename(item.getFilename()||'download').replace(/[\x00-\x1f]/g,'_');
