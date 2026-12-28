@@ -104,23 +104,24 @@ class RendererTests(unittest.TestCase):
             self.assertTrue(any('download' in error for error in verifier.errors))
             self.assertTrue(any('only the public JSON assignment' in error for error in verifier.errors))
 
-    def test_workspace_demo_is_localized_and_retired_comparison_is_absent(self):
+    def test_removed_sections_stay_absent_in_every_locale(self):
         manifest = self.candidate(['6.0.40'] * 3)
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary) / 'site'
             self.render(output, manifest)
-            self.assertEqual(self.catalog['messages']['ru']['demoTitle'], 'Визуальный пример работы комнат и сетки окон')
             self.assertFalse((output / 'browser-logos').exists())
             self.assertFalse((output / 'browser-comparison.js').exists())
             self.assertFalse((output / 'browser-comparison.css').exists())
             for code in self.catalog['messages']:
                 document = seo.Document((output / code.lower() / 'index.html').read_text())
-                heading = next(node for node in document.tags('h2') if node.attrs.get('id') == 'workspace-demo-heading')
-                self.assertEqual(heading.text(), self.catalog['messages'][code]['demoTitle'])
+                ids = {node.attrs.get('id') for node in document.elements}
+                self.assertTrue({'about', 'downloads', 'iphone-guide'} <= ids)
+                self.assertFalse({'workspace-demo-heading', 'mouse-showcase', 'pricing', 'features'} & ids)
+                self.assertEqual(len(list(document.tags('footer'))), 1)
+                self.assertFalse(any('about-grid' in (node.attrs.get('class') or '').split() for node in document.elements))
+                self.assertFalse(any((node.attrs.get('src') or '').startswith('/showcase') for node in document.tags('script')))
                 self.assertFalse(any('data-browser-choice' in node.attrs or 'data-browser-reference' in node.attrs for node in document.elements))
                 self.assertFalse(any(key.startswith('compare') for key in self.catalog['messages'][code]))
-            css = (output / 'showcase.css').read_text()
-            self.assertIn('var(--display-font)', css.split('.workspace-demo-heading', 1)[1].split('}', 1)[0])
 
     def test_retired_comparison_links_and_controls_are_rejected(self):
         manifest = self.candidate(['6.0.40'] * 3)
