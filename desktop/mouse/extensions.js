@@ -161,10 +161,12 @@ globalThis.createMouseExtensionsUI=({N,siteIcon=async()=>"",closeRooms,showDialo
   group.value=categories.includes(item?.group)?item.group:'Другая';group.setAttribute('aria-label',tr('Категория','Category'));
   for(const input of [name,url])input.setAttribute('aria-label',input.placeholder);
   file.type='file';file.accept='image/png,image/jpeg,image/webp';file.hidden=true;
-  const upload=btn(tr('Своя иконка','Choose icon'),()=>file.click()),save=btn(tr('Сохранить','Save'));save.type='submit';
-  const auto=btn(tr('Авто','Auto'),()=>{icon='';file.value='';preview.replaceChildren(initials({url:true,name:name.value||'+'}))});
+  const upload=btn(tr('Иконка','Icon'),()=>file.click()),save=btn(tr('Сохранить','Save'));save.type='submit';
+  const auto=btn(tr('Авто','Auto'),()=>{icon='';file.value='';sample()});
   let icon=item?.image||'';
-  preview.append(item?badge(item):initials({url:true,name:'+'}));
+  const sample=()=>{if(icon)return;let title=name.value.trim();if(!title)try{title=new URL(url.value).hostname}catch{}
+   const mark=initials({url:true,name:title||' '});if(!title){const img=el('img');img.src='mouse-head-dark.svg';img.alt='';mark.replaceChildren(img)}preview.replaceChildren(mark)};
+  if(icon)preview.append(badge(item));else sample();url.oninput=name.oninput=sample;
   file.onchange=async()=>{
    const f=file.files[0];if(!f)return;save.disabled=true;note.textContent='';
    try{
@@ -175,10 +177,11 @@ globalThis.createMouseExtensionsUI=({N,siteIcon=async()=>"",closeRooms,showDialo
    }catch{note.textContent=tr('Выбери PNG, JPEG или WebP до 5 МБ','Choose PNG, JPEG or WebP up to 5 MB')}finally{save.disabled=false}
   };
   const actions=el('div','ms-actions');
-  save.textContent=item?tr('Сохранить','Save'):tr('Добавить в норку','Add to Nora');
+  save.textContent=item?tr('Сохранить','Save'):tr('В норку','Add to Nora');
   actions.append(upload,auto,btn(tr('Отмена','Cancel'),done),save);
   name.placeholder=tr('Название приложения','App name');
-  form.append(preview,url,name,group,actions,file,note);
+  const field=(title,input)=>{const part=el('label','ms-field');part.append(el('span','',title),input);return part};
+  form.append(preview,field(tr('Адрес сайта или PWA','Site or PWA URL'),url),field(tr('Название','Name'),name),field(tr('Категория','Category'),group),actions,file,note);
   form.onsubmit=async e=>{
    e.preventDefault();if(save.disabled||privateMode())return;save.disabled=true;
    try{
@@ -230,7 +233,7 @@ globalThis.createMouseExtensionsUI=({N,siteIcon=async()=>"",closeRooms,showDialo
    if(off){selected='';search.value='';editing=false;edit.replaceChildren();filters.replaceChildren();apps.replaceChildren();return}
    filters.hidden=apps.hidden=editing;add.disabled=editing;search.disabled=editing;if(editing)return;
    const all=products().filter(x=>flag(x,'nora')&&(x.url||x.enabled));
-   const kind=x=>x.url?(categories.includes(x.group)?x.group:'Другая'):(x.url?tr('Сайты','Sites'):tr('Расширения','Extensions'));
+   const kind=x=>x.url?(categories.includes(x.group)?x.group:'Другая'):tr('Расширения','Extensions');
    const cats=[...new Set(all.map(kind))];if(!cats.includes(selected))selected='';
    filters.replaceChildren();filters.hidden=cats.length<2;
    for(const group of ['',...cats])filters.append(btn(group||tr('Все','All'),()=>{selected=group;paint();event('sync')},selected===group));
@@ -283,7 +286,9 @@ globalThis.createMouseExtensionsUI=({N,siteIcon=async()=>"",closeRooms,showDialo
   }
   if(page==='add'||page==='edit'){
    const item=page==='edit'?shelf.find(x=>x.id===editingId):null;
-   body.append(el('h2','',item?tr('Изменить приложение','Edit app'):tr('Добавить сайт или PWA','Add a site or PWA')),el('p','',tr('Вставь ссылку HTTPS. Mouse добавит иконку в норку и сохранит приложение в личном каталоге на этом Mac.','Enter an HTTPS URL to save the shortcut on this Mac and launch it from Nora.')),editor(item,()=>{page='store';drawStore()}));return;
+   body.append(el('h2','',item?tr('Изменить приложение','Edit app'):tr('Добавить сайт или PWA','Add a site or PWA')),el('p','',tr('Вставь ссылку HTTPS. Mouse добавит иконку в норку и сохранит приложение в личном каталоге на этом Mac.','Enter an HTTPS URL to save the shortcut on this Mac and launch it from Nora.')),editor(item,()=>{page='store';drawStore()}));
+   const hint=el('aside','ms-hint'),logo=el('img');logo.src='mouse-head-dark.svg';logo.alt='';
+   const explanation=el('div');explanation.append(el('strong','',tr('Только в твоём Доме','Only in your Home')),el('p','',tr('Без публикации в общем каталоге. Изменить иконку или убрать приложение можно в разделе «Установленные».','This shortcut stays private. Edit or remove it under Installed.')));hint.append(logo,explanation);body.append(hint);return;
   }
   if(page==='store'){
    const copy=feature(false);

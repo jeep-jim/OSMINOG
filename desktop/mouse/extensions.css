@@ -195,3 +195,17 @@ html[data-private="true"] #mouse-extensions-tray{display:none!important}
 #mouse-extensions-dialog .ms-actions [type=submit]{background:#2465cb!important;color:white!important}
 @media(max-width:890px){#desktop-tray .nora-editor .ms-actions{grid-column:2/-1}.ms-intro>div:first-child{width:100%}.ms-art{display:none}.ms-intro{padding:18px}}
 @media(max-width:630px){#desktop-tray .nora-editor{grid-template-columns:46px minmax(0,1fr)}.nora-editor .nora-sample{grid-row:1/4}#desktop-tray .desk-content>header{grid-template-columns:auto 1fr!important}}
+
+#mouse-extensions-dialog:is([data-store-page=add],[data-store-page=edit]) .ms-body{max-width:880px;margin:clamp(16px,5vh,60px) auto 20px}
+#desktop-tray .ms-field,#mouse-extensions-dialog .ms-field{display:grid!important;gap:5px;min-width:0;font:500 12px system-ui}
+.ms-field>span{opacity:.84;padding-left:4px}
+.nora-editor .ms-actions{align-self:end;padding-bottom:3px}
+#desktop-tray .nora-editor .nora-sample{margin-top:20px}
+.nora-sample .ms-badge:has(img){background:#4c54a2;padding:7px;box-sizing:border-box}
+.ms-hint{margin-top:18px;border-radius:16px;display:flex;align-items:center;gap:14px;background:linear-gradient(115deg,#334383,#136764);padding:17px 21px;color:white}
+.ms-hint img{width:40px;transform:rotate(-9deg)}
+.ms-hint p{margin:3px 0 0;font-size:13px}
+.ms-art img{background:linear-gradient(135deg,#846efa,#312c77)}
+#desktop-tray .desk-content{margin-inline:min(36px,6.5vw)!important}
+#desktop-tray.nora-store .desk-content{min-height:min(430px,var(--nora-limit))}
+#desktop-tray .nora-editor .ms-actions button{min-width:0;padding:7px 10px;max-width:none}

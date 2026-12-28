@@ -27,6 +27,7 @@ with sync_playwright() as pw:
  info()
  import base64
  def shot(name):
+  p.evaluate("(src)=>document.querySelectorAll('img[src=\\\"mouse-head-dark.svg\\\"]').forEach(im=>im.src=src)", "data:image/svg+xml;base64,"+base64.b64encode(Path("mouse-head-dark.svg").read_bytes()).decode())
   p.wait_for_timeout(250)
   data=base64.b64encode(p.locator('#desktop-tray').screenshot(type="jpeg",quality=72)).decode()
   for i in range(0,len(data),5000): print("SHOT"+name+" "+data[i:i+5000])
@@ -51,11 +52,14 @@ with sync_playwright() as pw:
  assert p.locator('#ms-nora').is_hidden()
  p.locator('.nora-tools button').first.click()
  assert p.locator('#ms-nora').is_visible()
+ p.locator('.nora-tools button').nth(2).click()
+ p.wait_for_timeout(300)
  p.locator('.nora-tools input').fill('auto')
  assert p.locator('.nora-tile').count()==0
  p.locator('.nora-tools input').fill('')
  p.locator('.nora-tools button').nth(1).click()
  shot('store')
+ assert p.locator('.ms-art img').evaluate('e=>e.naturalWidth>0')
  p.locator('.ms-intro button').first.click()
  shot('form')
  for width,height in [(2048,1280),(1280,800),(920,650),(700,600)]:
@@ -68,6 +72,7 @@ with sync_playwright() as pw:
  p.locator('.nora-editor button[type=submit]').first.click()
  p.wait_for_timeout(240)
  p.locator('.nora-tools button').first.click()
+ p.locator('.nora-tools button').nth(2).click()
  p.wait_for_timeout(200)
  assert p.locator('.nora-tile').count()==5
  for width in [1360,2048,1000]:
