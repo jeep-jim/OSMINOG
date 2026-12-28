@@ -76,7 +76,7 @@ html[data-private="true"] #mouse-extensions-tray{display:none!important}
 #mouse-extensions-dialog[data-store-page] [hidden],#ms-nora[hidden],:root:not([data-private=false]) #ms-nora{display:none!important}
 .ms-nav,.ms-row,.ms-filters,.ms-form{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .ms-nav{padding-bottom:15px;border-bottom:1px solid color-mix(in srgb,currentColor 14%,transparent)}
-.ms-nav button:last-child{margin-left:auto}
+
 .ms-shop .ms-btn{padding:9px 13px;font:inherit;cursor:pointer;color:inherit}
 #mouse-extensions-dialog .ms-shop button.ms-btn[aria-pressed=true]{background:#167555!important;color:white!important}
 .ms-body h2{font-size:23px;margin:23px 0 14px}
@@ -170,7 +170,7 @@ html[data-private="true"] #mouse-extensions-tray{display:none!important}
 #mouse-extensions-dialog .ms-nav button.ms-btn[aria-pressed=true]{background:color-mix(in srgb,currentColor 13%,transparent)!important;color:inherit!important}
 .ms-intro{isolation:isolate;position:relative;display:flex;align-items:center;overflow:hidden;border-radius:23px;padding:24px 28px;color:white;background:radial-gradient(circle at 85% 105%,#0e9c9c,transparent 48%),linear-gradient(110deg,#17255b,#44318e)}
 .ms-intro>div:first-child{width:72%;z-index:1}
-.ms-intro small{font:700 10px system-ui;letter-spacing:2px;color:#a2e6f4}
+.ms-intro small{font:650 14px system-ui;color:#ffe064}
 .ms-intro h2{font:700 clamp(22px,2vw,32px)/1.1 system-ui;letter-spacing:-.7px;margin:8px 0}
 .ms-intro p{opacity:1;color:#e1e7ff;font:14px/1.45 system-ui;max-width:490px;margin:0 0 15px}
 #mouse-extensions-dialog .ms-intro button.ms-btn{border-radius:20px;padding:9px 15px;margin:3px 6px 0 0;font:600 13px system-ui;background:#ffffff23!important;color:white!important}
@@ -213,3 +213,22 @@ html[data-private="true"] #mouse-extensions-tray{display:none!important}
 #desktop-tray:not(.nora-store) .store-lights{display:none!important}
 #desktop-tray.nora-store .nora-tools:has(.store-lights)>button:not(:first-of-type){display:none!important}
 #desktop-tray.nora-store .nora-tools:has(.store-lights)::before{margin-left:4px}
+
+#desktop-tray #mouse-extensions-dialog[data-store-page][open],#desktop-tray #mouse-extensions-dialog :is(.mouse-extensions-content,.ms-shop,.ms-body,.ms-nav){
+ background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;filter:none!important}
+#desktop-tray #mouse-extensions-dialog[data-store-page]::before,#desktop-tray #mouse-extensions-dialog[data-store-page]::after{content:none!important}
+.ms-icon-edit{position:relative;display:block;grid-row:1/3;align-self:start;margin-top:20px;width:42px}
+#desktop-tray .nora-editor .ms-icon-edit .nora-sample{display:block;margin:0}
+#desktop-tray .nora-editor .ms-icon-edit button.ms-pencil{position:absolute;right:-5px;bottom:-5px;display:grid;place-items:center;min-width:22px;width:22px;height:22px;padding:0;border-radius:50%;background:var(--panel);color:var(--text);border:1px solid currentColor}
+#mouse-extensions-dialog .ms-card .ms-row{flex-wrap:nowrap}
+#mouse-extensions-dialog .ms-card button.ms-launch{margin-left:auto;font-size:13px!important}
+.ms-placement{display:flex;gap:7px;align-self:end;margin-top:6px}
+.ms-placement button{flex:1}
+.ms-chrome{margin:12px 0}
+.ms-chrome summary{cursor:pointer;width:fit-content;padding:8px 14px;background:color-mix(in srgb,currentColor 8%,transparent);border-radius:16px}
+.ms-chrome[open] summary{margin-bottom:10px}
+
+#mouse-extensions-dialog .ms-placement button.ms-btn{font-size:12px;padding:7px 5px;min-width:0}
+#mouse-extensions-dialog .ms-placement button:first-child:not(:only-child){flex:1.45}
+
+#desktop-tray #mouse-extensions-dialog .nora-editor .ms-icon-edit button.ms-pencil{background:#192538!important;color:#ffe064!important;border:1.5px solid currentColor!important;padding:0!important;opacity:1;right:-6px;bottom:-6px}

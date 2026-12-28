@@ -301,6 +301,24 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGr
   }
  }
  function sizeNora(){tray.classList.toggle('nora-wide');tray.dispatchEvent(new Event('nora-sized'));shapeBurrow();layout()}
+ // Vertical trackpad gesture. Preserve scrolling until the edge, one resize per stroke.
+ let lastWheel=0,stroke=0,latched=false;
+ tray.addEventListener('wheel',e=>{
+  if(!tray.open||e.ctrlKey||e.metaKey||e.deltaMode!==0||Math.abs(e.deltaY)<=Math.abs(e.deltaX)||e.target.closest('input,select,textarea,.desk-chip-row'))return;
+  const now=performance.now();
+  if(now-lastWheel>230){latched=false;stroke=0}
+  lastWheel=now;
+  if(latched)return;
+  const up=e.deltaY>0;
+  if(up===tray.classList.contains('nora-wide')){stroke=0;return}
+  for(let node=e.target;node&&node!==tray;node=node.parentElement){
+   if(/auto|scroll/.test(getComputedStyle(node).overflowY)&&node.scrollHeight>node.clientHeight+1&&
+    (!up?node.scrollTop>1:node.scrollTop+node.clientHeight<node.scrollHeight-1)){latched=true;return}
+  }
+  if(Math.sign(stroke)!==Math.sign(e.deltaY))stroke=0;
+  stroke+=e.deltaY;
+  if(Math.abs(stroke)>=55){e.preventDefault();latched=true;sizeNora()}
+ },{passive:false});
  tray.addEventListener('nora-action',e=>{
   if(e.detail==='back')backNora();
   if(e.detail==='close')void close();

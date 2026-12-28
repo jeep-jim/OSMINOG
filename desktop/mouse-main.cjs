@@ -582,6 +582,38 @@ browser.mouseAdBlockExceptions=adBlockExceptions;browser.mouseAdBlockEnabled=()=
   await extensionRestore;
   if(!extensionsAvailable())throw Error('Расширения недоступны в приватном режиме');
   if(!extensions)throw Error('Модуль расширений недоступен');
+  if(action==='site-icon'){
+   const origin=new URL(args.origin);
+   if(origin.origin!==args.origin||origin.protocol!=='https:'||origin.port||!origin.hostname.includes('.')||origin.hostname.endsWith('.local')||require('node:net').isIP(origin.hostname))return '';
+   const signal=AbortSignal.timeout(4000);
+   async function read(path,max){
+    const u=new URL(path,origin);
+    if(u.origin!==origin.origin||u.username||u.password||!extensionsAvailable())return null;
+    const r=await fetch(u,{signal,redirect:'error',credentials:'omit'});
+    if(!r.ok||!r.body)return null;
+    const chunks=[];let size=0;
+    for await(const part of r.body){size+=part.length;if(size>max)return null;chunks.push(part)}
+    return Buffer.concat(chunks);
+   }
+   const icon=async path=>{
+    const bytes=await read(path,524288);
+    if(!bytes||!extensionsAvailable())return '';
+    const pic=require('electron').nativeImage.createFromBuffer(bytes);
+    if(pic.isEmpty())return '';
+    const result=pic.resize({width:96,height:96}).toDataURL();
+    return result.length<=64000&&result.startsWith('data:image/png;base64,')?result:'';
+   };
+   try{
+    const basic=await icon('/favicon.ico').catch(()=>'');if(basic)return basic;
+    const html=(await read('/',524288))?.toString('utf8')||'';
+    const links=(html.match(/<link\b[^>]{1,2048}>/gi)||[]).filter(x=>/\brel\s*=\s*["'][^"']*\bicon\b/i.test(x));
+    for(const link of links.slice(0,6)){
+     const path=link.match(/\bhref\s*=\s*["']([^"']+)["']/i)?.[1];
+     if(path&&!/\.svg(?:[?#]|$)/i.test(path)){const result=await icon(path).catch(()=>'');if(result)return result}
+    }
+   }catch{}
+   return '';
+  }
   if(typeof action==='string'&&action.startsWith('shelf-'))return shelf(action,args);
   if(action==='state')return extensions.state();
   if(action==='install')return extensions.install();
