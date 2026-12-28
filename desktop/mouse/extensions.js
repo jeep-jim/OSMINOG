@@ -227,7 +227,13 @@ globalThis.createMouseExtensionsUI=({N,siteIcon=async()=>"",closeRooms,showDialo
   const expand=icon(tr('Развернуть','Expand'),'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',()=>event('size'));
   const close=icon(tr('Закрыть','Close'),'M6 6l12 12M6 18 18 6',()=>event('close'));
   expand.innerHTML=MouseChromeIcons.svg('expand');
-  tools.append(back,search,add,expand,close);main.prepend(tools);grid.before(bar,head);bar.append(edit,filters,apps);
+  tools.append(back,search,add,expand,close);
+  if(N.platform==='darwin'){
+   const light=(title,fn)=>{const b=btn('',fn);b.title=title;b.setAttribute('aria-label',title);return b};
+   const controls=mousePluginLights([light('Закрыть Store',leaveStore),light('Свернуть Store',()=>event('close')),light('Развернуть / восстановить',()=>event('size'))],'Mouse Store');
+   controls.classList.add('store-lights');tools.prepend(controls)
+  }
+  main.prepend(tools);grid.before(bar,head);bar.append(edit,filters,apps);
   function paint(){
    const off=privateMode();bar.hidden=off;search.hidden=add.hidden=off;
    if(off){selected='';search.value='';editing=false;edit.replaceChildren();filters.replaceChildren();apps.replaceChildren();return}

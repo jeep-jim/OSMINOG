@@ -81,14 +81,8 @@ globalThis.createMouseNotebook=({N,locale=()=> 'ru',layout=()=>{},status=()=>{},
  const head=$('.notebook-header');
  const controls=document.querySelector('.traffic-space');
  if(controls&&N.platform==='darwin'){
-  const group=document.createElement('div');group.className='notebook-traffic';
-  for(const [cmd,id] of [['close','quit'],['minimize','minimize'],['maximize','zoom']]){
-   const b=head.querySelector('[data-note-command='+cmd+']'),source=controls.querySelector('[data-window='+id+']');
-   if(!source)continue;
-   b.replaceChildren(...Array.from(source.childNodes,n=>n.cloneNode(true)));
-   group.append(b);
-  }
-  head.prepend(group);
+  const group=mousePluginLights(['close','minimize','maximize'].map(cmd=>head.querySelector('[data-note-command='+cmd+']')),'Блокнот');
+  group.classList.add('notebook-traffic');head.prepend(group);
  }
  $('.notebook-views').style.display='none';
  editor.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.55 system-ui;user-select:text';

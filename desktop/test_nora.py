@@ -41,24 +41,36 @@ with sync_playwright() as pw:
  p.wait_for_timeout(250)
  curve(True)
  assert p.locator('#ms-nora').is_hidden()
- p.locator('.nora-tools button').first.click()
+ p.locator('.nora-tools > button').first.click()
  p.wait_for_timeout(250)
  curve(False)
  p.set_default_timeout(1400)
- p.locator('.nora-tools button').nth(2).click()
+ p.locator('.nora-tools > button').nth(2).click()
  p.wait_for_timeout(350);info();curve(True)
  p.locator('.desk-preview-button').first.click()
  p.wait_for_timeout(350);info()
  assert p.locator('#ms-nora').is_hidden()
- p.locator('.nora-tools button').first.click()
+ p.locator('.nora-tools > button').first.click()
  assert p.locator('#ms-nora').is_visible()
- p.locator('.nora-tools button').nth(2).click()
+ p.locator('.nora-tools > button').nth(2).click()
  p.wait_for_timeout(300)
  p.locator('.nora-tools input').fill('auto')
  assert p.locator('.nora-tile').count()==0
  p.locator('.nora-tools input').fill('')
- p.locator('.nora-tools button').nth(1).click()
+ p.locator('.nora-tools > button').nth(1).click()
  shot('store')
+ assert p.locator('.store-lights button:visible').count()==3
+ assert p.locator('.nora-tools > button:visible').count()==1
+ def style(sel):
+  return p.locator(sel).evaluate_all("els=>els.map(e=>{let s=getComputedStyle(e);return [s.width,s.height,s.opacity,s.backgroundColor,s.color,s.borderRadius,s.borderColor]})")
+ p.mouse.move(0,0);p.wait_for_timeout(250)
+ main='.toolbar .traffic-space button'
+ lights='.store-lights button'
+ print('lights',style(main),style(lights))
+ assert style(main)==style(lights)
+ p.locator(main).first.hover();p.wait_for_timeout(200);expected=style(main)
+ p.locator(lights).first.hover();p.wait_for_timeout(200)
+ assert style(lights)==expected
  assert p.locator('.ms-art img').evaluate('e=>e.naturalWidth>0')
  p.locator('.ms-intro button').first.click()
  shot('form')
@@ -71,8 +83,8 @@ with sync_playwright() as pw:
  p.locator('.nora-editor input[type=url]').first.fill('https://test.local')
  p.locator('.nora-editor button[type=submit]').first.click()
  p.wait_for_timeout(240)
- p.locator('.nora-tools button').first.click()
- p.locator('.nora-tools button').nth(2).click()
+ p.locator('.nora-tools > button').first.click()
+ p.locator('.nora-tools > button').nth(2).click()
  p.wait_for_timeout(200)
  assert p.locator('.nora-tile').count()==5
  for width in [1360,2048,1000]:

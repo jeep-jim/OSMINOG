@@ -41,19 +41,19 @@
 :root[data-platform=win32][data-surface-bottom=custom] #statusbar :is(button,select):not(#desktops-button):hover{
  background:var(--hover)!important;
 }
-:root:is([data-platform=darwin],[data-platform=win32]) .toolbar .traffic-space button{box-shadow:none}
+:root:is([data-platform=darwin],[data-platform=win32]) :is(.toolbar .traffic-space,body .plugin-lights) button{box-shadow:none}
 /* Keep all three macOS colors quietly visible; reveal full color and action
    glyphs on pointer hover or keyboard focus within the control group. */
-:root[data-platform=darwin] .toolbar .traffic-space button{width:12px;height:12px;min-height:12px;border-width:1px!important;border-style:solid!important;box-shadow:none;background-image:none;color:transparent;opacity:.55;transition:opacity 120ms ease}
-:root[data-platform=darwin] .toolbar .traffic-space:is(:hover,:focus-within) button{opacity:1}
-:root[data-platform=darwin] .toolbar .traffic-space [data-window=quit]{background:#ff5f57;border-color:#e0443e!important}
-:root[data-platform=darwin] .toolbar .traffic-space [data-window=minimize]{background:#febc2e;border-color:#dea123!important}
-:root[data-platform=darwin] .toolbar .traffic-space [data-window=zoom]{background:#28c840;border-color:#1aab29!important}
-:root[data-platform=darwin] .toolbar .traffic-space:is(:hover,:focus-within) [data-window=quit]{color:#760c08}
-:root[data-platform=darwin] .toolbar .traffic-space:is(:hover,:focus-within) [data-window=minimize]{color:#985700}
-:root[data-platform=darwin] .toolbar .traffic-space:is(:hover,:focus-within) [data-window=zoom]{color:#006500}
-:root[data-platform=darwin] .toolbar .traffic-space button svg{display:block;width:9px;height:9px;flex:none;pointer-events:none}
-:root[data-platform=darwin] .toolbar .traffic-space [data-window=zoom] svg{width:10px;height:10px}
+:root[data-platform=darwin] :is(.toolbar .traffic-space,body .plugin-lights) button{width:12px;height:12px;min-height:12px;border-width:1px!important;border-style:solid!important;box-shadow:none;background-image:none;color:transparent;opacity:.55;transition:opacity 120ms ease}
+:root[data-platform=darwin] :is(.toolbar .traffic-space,body .plugin-lights):is(:hover,:focus-within) button{opacity:1}
+:root[data-platform=darwin] :is(.toolbar .traffic-space,body .plugin-lights) :is([data-window=quit],[data-light=quit]){background:#ff5f57;border-color:#e0443e!important}
+:root[data-platform=darwin] :is(.toolbar .traffic-space,body .plugin-lights) :is([data-window=minimize],[data-light=minimize]){background:#febc2e;border-color:#dea123!important}
+:root[data-platform=darwin] :is(.toolbar .traffic-space,body .plugin-lights) :is([data-window=zoom],[data-light=zoom]){background:#28c840;border-color:#1aab29!important}
+:root[data-platform=darwin] :is(.toolbar .traffic-space,body .plugin-lights):is(:hover,:focus-within) :is([data-window=quit],[data-light=quit]){color:#760c08}
+:root[data-platform=darwin] :is(.toolbar .traffic-space,body .plugin-lights):is(:hover,:focus-within) :is([data-window=minimize],[data-light=minimize]){color:#985700}
+:root[data-platform=darwin] :is(.toolbar .traffic-space,body .plugin-lights):is(:hover,:focus-within) :is([data-window=zoom],[data-light=zoom]){color:#006500}
+:root[data-platform=darwin] :is(.toolbar .traffic-space,body .plugin-lights) button svg{display:block;width:9px;height:9px;flex:none;pointer-events:none}
+:root[data-platform=darwin] :is(.toolbar .traffic-space,body .plugin-lights) :is([data-window=zoom],[data-light=zoom]) svg{width:10px;height:10px}
 .mouse-fullscreen-glyph{display:block;margin:auto;flex:none;pointer-events:none}
 
 /* Mac header/footer tools share the bar's surface until hovered. Tab cards and
@@ -86,7 +86,7 @@
 :root[data-platform=darwin] #statusbar #footer-library>#global-zoom-button{display:inline-flex;align-items:center;justify-content:center;gap:0;width:25px;min-width:25px;padding:0}
 :root[data-platform=darwin] #statusbar #global-zoom-button>.mouse-text-plus{display:inline-flex;align-items:center;width:8px;height:8px;margin-left:-2px;align-self:flex-start;margin-top:3px;pointer-events:none}
 :root[data-platform=darwin] #statusbar #global-zoom-button>.mouse-text-plus>svg{display:block;width:8px;height:8px;flex:none}
-@media(prefers-reduced-motion:reduce){:root[data-platform=darwin] .toolbar .traffic-space button{transition:none}}
+@media(prefers-reduced-motion:reduce){:root[data-platform=darwin] :is(.toolbar .traffic-space,body .plugin-lights) button{transition:none}}
 
 /* Small pane actions are one quiet row. Address/menu/copy controls keep their
    own layout and focus rules, including the independent favicon drag target. */
@@ -203,3 +203,7 @@
 @media(max-height:740px){
  :root[data-platform] #desktop-tray:has(.desktop-gesture-hint details[open]) .desk-preview-room-grid{height:clamp(120px,calc(100vh - 490px),200px)}
 }
+
+:root[data-platform=darwin] body .plugin-lights{display:flex;align-items:center;justify-content:center;flex:none;gap:8px;margin:0 6px 0 7px;-webkit-app-region:no-drag}
+:root[data-platform=darwin] body .plugin-lights button[data-light]{display:flex;align-items:center;justify-content:center;box-sizing:border-box;flex:0 0 12px;min-width:12px;max-width:12px;max-height:12px;padding:0;margin:0;border-radius:50%!important;font:11px/1 system-ui;cursor:pointer;-webkit-app-region:no-drag}
+:root[data-platform=darwin] body .plugin-lights button[data-light] svg{pointer-events:none;flex:none}

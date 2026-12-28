@@ -12,7 +12,7 @@
   svg.style.fill='currentColor';svg.style.stroke='none';svg.innerHTML=icons.paths[name];
  }
  function decorate(button,name){
-  if(!button||!icons.paths[name]||button.closest('.traffic-space')||button.closest('#update-dialog[data-text-controls=true]'))return;
+  if(!button||!icons.paths[name]||button.closest('.traffic-space,.plugin-lights')||button.closest('#update-dialog[data-text-controls=true]'))return;
   // The download activity owns its animated glyph and all transfer states.
   if(button.id==='downloads-button'&&button.querySelector('.mouse-download-icon'))return;
   let svg=button.querySelector(':scope>svg')||button.querySelector(':scope>.library-glyph>svg');
@@ -34,7 +34,7 @@
   for(const [selector,name]of rules)for(const button of doc.querySelectorAll(selector))decorate(button,name);
   for(const node of doc.querySelectorAll('#settings-dialog .settings-icon[data-icon]')){const name=settings[node.dataset.icon],svg=node.querySelector('svg');if(name&&svg)replace(svg,name);}
   for(const [selector,name]of [['.update-details-info','info'],['.update-details-back','back']])for(const svg of doc.querySelectorAll(selector))replace(svg,name);
-  for(const svg of doc.querySelectorAll('svg[data-fullscreen-icon]'))if(!svg.closest('.traffic-space'))replace(svg,svg.dataset.fullscreenIcon==='restore'?'restore':'expand');
+  for(const svg of doc.querySelectorAll('svg[data-fullscreen-icon]'))if(!svg.closest('.traffic-space,.plugin-lights'))replace(svg,svg.dataset.fullscreenIcon==='restore'?'restore':'expand');
   // This complete synchronous pass already covers its own SVG mutations.
   // Drain their echo; later external microtasks still receive a fresh pass.
   observer.takeRecords();

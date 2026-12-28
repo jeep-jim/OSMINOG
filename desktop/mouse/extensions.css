@@ -112,16 +112,16 @@ html[data-private="true"] #mouse-extensions-tray{display:none!important}
 #desktop-tray .nora-tools{order:-2;display:flex;gap:7px;align-items:center;padding:0 6px 10px}
 #desktop-tray .nora-tools input,.nora-editor input:not([type=file]){flex:1;min-width:0;width:100%;box-sizing:border-box;border:1px solid color-mix(in srgb,currentColor 15%,transparent);background:color-mix(in srgb,currentColor 7%,transparent);color:inherit;height:35px;padding:0 14px;border-radius:18px;font:13px system-ui}
 #desktop-tray .nora-tools input::placeholder,.nora-editor input::placeholder{color:inherit;opacity:.7}
-#desktop-tray .nora-tools button,#desktop-tray .nora-pencil{display:grid;place-items:center;width:34px;min-width:34px;height:34px;padding:0;border-radius:50%;color:inherit;background:transparent;border:none;cursor:pointer}
-#desktop-tray .nora-tools button:hover,#desktop-tray .nora-tools button[aria-pressed=true],#desktop-tray .nora-pencil:hover{background:color-mix(in srgb,currentColor 13%,transparent)}
-#desktop-tray .nora-tools button:last-child:hover{background:#ba3545;color:white}
+#desktop-tray .nora-tools>button,#desktop-tray .nora-pencil{display:grid;place-items:center;width:34px;min-width:34px;height:34px;padding:0;border-radius:50%;color:inherit;background:transparent;border:none;cursor:pointer}
+#desktop-tray .nora-tools>button:hover,#desktop-tray .nora-tools>button[aria-pressed=true],#desktop-tray .nora-pencil:hover{background:color-mix(in srgb,currentColor 13%,transparent)}
+#desktop-tray .nora-tools>button:last-child:hover{background:#ba3545;color:white}
 #desktop-tray #ms-nora{display:flex;flex-direction:column;overflow:visible;gap:6px;padding:4px 0 10px;border-bottom:1px solid color-mix(in srgb,currentColor 13%,transparent)}
 #desktop-tray.nora-wide #ms-nora{flex:1 1 auto;min-height:105px;overflow:auto}
 #desktop-tray .desk-content:has(#desktop-preview-popover:not([hidden])) #ms-nora,
 #desktop-tray .desk-content:has(#desk-history-panel:not([hidden])) #ms-nora,
-#desktop-tray .desk-content:has(#desktop-preview-popover:not([hidden]),#desk-history-panel:not([hidden])) .nora-tools :is(input,button:nth-child(3)),
+#desktop-tray .desk-content:has(#desktop-preview-popover:not([hidden]),#desk-history-panel:not([hidden])) .nora-tools>:is(input,button:nth-of-type(2)),
 #desktop-tray .nora-tools [hidden],#desktop-tray #ms-nora [hidden],#desktop-tray #ms-nora[hidden]{display:none!important}
-#desktop-tray .nora-tools button:nth-last-child(2){margin-inline-start:auto}
+#desktop-tray .nora-tools>button:nth-last-child(2){margin-inline-start:auto}
 #desktop-tray #ms-nora .nora-apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));align-content:start;gap:8px;overflow:auto;max-height:clamp(92px,23vh,202px);scrollbar-width:thin}
 #desktop-tray.nora-wide #ms-nora .nora-apps{max-height:none;grid-template-columns:repeat(auto-fill,minmax(116px,1fr))}
 #desktop-tray #ms-nora small{grid-column:1/-1;padding:10px;opacity:.78}
@@ -148,7 +148,7 @@ html[data-private="true"] #mouse-extensions-tray{display:none!important}
 #desktop-tray.nora-wide .desk-content>header{margin-top:auto!important;padding-top:10px}
 
 #desktop-tray .desk-content>.nora-tools{position:relative;background:transparent;border-radius:0}
-#desktop-tray .desk-content>.nora-tools button svg{pointer-events:none}
+#desktop-tray .desk-content>.nora-tools>button svg{pointer-events:none}
 #desktop-tray #desktop-preview-popover:not([hidden]){min-height:0;flex:0 1 auto;overflow-y:auto}
 #desktop-tray.nora-wide .desk-content>#desktop-preview-popover:not([hidden]){flex:1 1 auto}
 
@@ -160,8 +160,8 @@ html[data-private="true"] #mouse-extensions-tray{display:none!important}
 #desktop-tray.nora-store .desk-content>:not(.nora-tools):not(#mouse-extensions-dialog),#desktop-tray.nora-store #ms-nora{display:none!important}
 #desktop-tray.nora-store .nora-tools input{display:none!important}
 #desktop-tray.nora-store .nora-tools::before{content:"Mouse Store";order:1;font:650 18px system-ui;margin-right:auto}
-#desktop-tray.nora-store .nora-tools button:not(:first-child){order:2;margin:0}
-#desktop-tray.nora-store .nora-tools button:nth-child(3){color:var(--accent)}
+#desktop-tray.nora-store .nora-tools>button:not(:first-of-type){order:2;margin:0}
+#desktop-tray.nora-store .nora-tools>button:nth-of-type(2){color:var(--accent)}
 #desktop-tray #mouse-extensions-dialog[data-store-page][open]{display:block!important;position:relative!important;inset:auto!important;transform:none!important;box-shadow:none!important;border:0!important;background:transparent!important;margin:0 auto!important;padding:0!important;width:100%!important;max-width:1190px!important;flex:1 1 auto;min-height:0;max-height:calc(var(--nora-limit) - 92px);color:inherit;overflow:auto;scrollbar-width:thin;border-radius:0}
 #desktop-tray #mouse-extensions-dialog>header{display:none!important}
 #desktop-tray #mouse-extensions-dialog .mouse-extensions-content{padding:0 6px 8px;display:block}
@@ -209,3 +209,7 @@ html[data-private="true"] #mouse-extensions-tray{display:none!important}
 #desktop-tray .desk-content{margin-inline:min(36px,6.5vw)!important}
 #desktop-tray.nora-store .desk-content{min-height:min(430px,var(--nora-limit))}
 #desktop-tray .nora-editor .ms-actions button{min-width:0;padding:7px 10px;max-width:none}
+
+#desktop-tray:not(.nora-store) .store-lights{display:none!important}
+#desktop-tray.nora-store .nora-tools:has(.store-lights)>button:not(:first-of-type){display:none!important}
+#desktop-tray.nora-store .nora-tools:has(.store-lights)::before{margin-left:4px}
