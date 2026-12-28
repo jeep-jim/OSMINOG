@@ -1,6 +1,7 @@
 @layer store181 {
  #mouse-extensions-dialog .ms-nav{gap:8px!important}
  #mouse-extensions-dialog .ms-nav button.ms-btn,#desktop-tray .nora-editor button[type=submit],#desktop-tray .nora-filters button{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;line-height:normal!important;
  height:36px!important;border-radius:9px!important;padding:0 14px!important;margin:0!important;box-sizing:border-box!important}
  #mouse-extensions-dialog .ms-nav button.ms-btn:not([aria-pressed=true]),#desktop-tray .nora-filters button:not([aria-pressed=true]){background:color-mix(in srgb,currentColor 8%,transparent)!important}
  #mouse-extensions-dialog .ms-nav button.ms-btn[aria-pressed=true],#desktop-tray .nora-filters button[aria-pressed=true]{background:#15765c!important;color:white!important}
