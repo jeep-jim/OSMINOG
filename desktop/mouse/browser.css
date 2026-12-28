@@ -1,3 +1,25 @@
+@layer store181 {
+ #mouse-extensions-dialog .ms-nav{gap:8px!important}
+ #mouse-extensions-dialog .ms-nav button.ms-btn,#desktop-tray .nora-editor button[type=submit],#desktop-tray .nora-filters button{
+ height:36px!important;border-radius:9px!important;padding:0 14px!important;margin:0!important;box-sizing:border-box!important}
+ #mouse-extensions-dialog .ms-nav button.ms-btn:not([aria-pressed=true]),#desktop-tray .nora-filters button:not([aria-pressed=true]){background:color-mix(in srgb,currentColor 8%,transparent)!important}
+ #mouse-extensions-dialog .ms-nav button.ms-btn[aria-pressed=true],#desktop-tray .nora-filters button[aria-pressed=true]{background:#15765c!important;color:white!important}
+ #mouse-extensions-dialog .ms-body:has(.nora-editor){max-width:none!important;width:100%!important;margin:12px 0!important}
+ .nora-editor,.nora-editor .ms-field,.nora-editor .ms-field>input,.nora-editor .ms-actions{width:100%!important;max-width:none!important;margin:0!important;box-sizing:border-box!important;padding:0!important}
+ .nora-editor .ms-field{grid-template-columns:minmax(0,1fr)!important}
+ .nora-editor .ms-field>input{padding:0 12px!important}
+ .nora-editor button.ms-choice{height:36px!important;display:flex!important;align-items:center!important;justify-content:space-between;width:100%!important;max-width:none!important;margin:0!important;padding:0 12px!important;border-radius:10px!important;background:color-mix(in srgb,currentColor 7%,transparent)!important;color:inherit!important;font:13px system-ui!important;border:0!important}
+ .ms-choice::after{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+ .ms-category-menu:popover-open{position:fixed!important;display:flex!important;flex-direction:column;box-sizing:border-box;margin:0!important;padding:7px!important;background:var(--panel,#222c3c)!important;color:var(--text)!important;box-shadow:0 6px 24px #0003!important;border:1px solid color-mix(in srgb,currentColor 15%,transparent)!important;border-radius:12px!important;overflow:hidden!important;transition:none!important;animation:none!important}
+ .ms-category-menu::backdrop{background:transparent!important;backdrop-filter:none!important}
+ .ms-category-menu input{flex:none!important;margin:0 0 5px!important}
+ .ms-options{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+ .ms-options button{display:flex!important;justify-content:space-between;align-items:center;width:100%!important;max-width:none!important;min-width:0!important;min-height:32px!important;background:transparent!important;border:none!important;box-shadow:none!important;border-radius:6px!important;padding:5px 9px!important;margin:0!important;text-align:left!important;color:inherit!important}
+ .ms-options button[aria-pressed=true]::after{content:'✓'}
+ .ms-options button:is(:hover,:focus-visible,[aria-pressed=true]){background:color-mix(in srgb,currentColor 11%,transparent)!important}
+ #desktop-tray button:is(.ms-pencil,.nora-pencil),#mouse-extensions-dialog button.ms-pencil{width:24px!important;height:24px!important;min-width:24px!important;max-width:24px!important;min-height:24px!important;max-height:24px!important;aspect-ratio:1!important;border-radius:50%!important;box-sizing:border-box!important;padding:0!important;display:grid!important;place-items:center!important}
+ .ms-badge:has(img),.ms-badge img,.nora-sample:has(img),.ms-icon-edit:has(img){background:transparent!important;padding:0!important;box-shadow:none!important;border:0!important;border-radius:0!important}
+}
 /* Common Mouse shell controls. Never affects pages in WebContentsView. */
 @layer mouse179 {
 @media (forced-colors:none) {
