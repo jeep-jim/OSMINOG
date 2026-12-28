@@ -11,8 +11,8 @@ with sync_playwright() as pw:
  for s in ['chrome-icons','extensions','layout-history','burrow-motion','desktops']:p.add_script_tag(path=s+'.js')
  p.evaluate("""()=>{
  Object.assign(document.documentElement.dataset,{theme:'dark',platform:'%PLATFORM%',private:'false',viewMode:'grid'})
- const shelf=['АвтоЦена','Telegram','Google Translate','Mouse'].map((name,i)=>({id:'web-'+i,name,url:'https://example.org/'+i,nora:true,group:i?'Работа':'Авто'}))
- const N={platform:'%PLATFORM%',extensions:async(a,v)=>{if(a==='site-icon')return 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aF9sAAAAASUVORK5CYII=';if(a==='state')return [];if(a==='shelf-flag')shelf.find(x=>x.id===v.id)[v.flag]=v.value;if(a==='shelf-add')shelf.push({...v,nora:true,id:'web-6'});return shelf},desktops:async()=>null}
+ const shelf=['АвтоЦена','Telegram','Google Translate','Mouse'].map((name,i)=>({id:'web-'+i,name,url:i<2?'https://example.org/'+i:null,nora:true,group:i?'Работа':'Авто'}))
+ const N={platform:'%PLATFORM%',extensions:async(a,v)=>{if(a==='site-icon')return 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aF9sAAAAASUVORK5CYII=';if(a==='state')return [{id:'web-2',enabled:true,name:'Google Translate',source:'chrome-web-store',actionPopup:'popup.html'},{id:'web-3',enabled:true,name:'Плеер из папки',source:'unpacked',actionPopup:'popup.html'}];if(a==='shelf-flag')shelf.find(x=>x.id===v.id)[v.flag]=v.value;if(a==='shelf-add')shelf.push({...v,nora:true,id:'web-6'});return shelf},desktops:async()=>null}
  window.MouseDesktopPreview={render:(e,d)=>e.textContent=d.name,roomSlots:()=>null,fitRoomGrid:()=>{}}
  window.MouseLayout={leaves:()=>[]};window.MouseTabOrder={ordered:x=>x}
  window.data={items:Array.from({length:5},(_,i)=>({name:'Комната '+(i+1),id:String(i),count:i+1,paneCount:i+1,tabs:[],preview:{tabs:[]}})),active:'1'}
@@ -32,6 +32,26 @@ with sync_playwright() as pw:
   data=base64.b64encode(p.locator('#desktop-tray').screenshot(type="jpeg",quality=72)).decode()
   for i in range(0,len(data),5000): print("SHOT"+name+" "+data[i:i+5000])
  shot('home')
+ chips=p.locator('.home-sources button')
+ assert chips.count()==3
+ for width in (1360,960,720,1360):
+  p.set_viewport_size({'width':width,'height':850});p.wait_for_timeout(200)
+  h=p.locator('.nora-tools input').bounding_box()['height']
+  print('dimensions',width,h,chips.first.bounding_box())
+  assert all(chips.nth(i).bounding_box()['height']==h for i in range(3))
+  assert p.locator('.nora-tools').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
+ labels=p.locator('.nora-label')
+ chips.nth(1).click()
+ print('local',labels.all_text_contents())
+ assert labels.count()==3 and 'Плеер' in labels.all_text_contents()
+ chips.nth(2).click()
+ assert labels.all_text_contents()==['Google Translate']
+ p.locator('.nora-tools input').fill('Telegram')
+ assert labels.count()==0
+ chips.first.click()
+ assert labels.all_text_contents()==['Telegram']
+ p.locator('.nora-tools input').fill('')
+
  p.locator('.desk-open').nth(1).click()
  assert p.evaluate('window.switched')=='1'
  def curve(wide):
