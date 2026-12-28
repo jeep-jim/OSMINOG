@@ -8,7 +8,7 @@ with sync_playwright() as pw:
  src=Path('index.html').read_text()
  p.set_content(re.sub('<script.*?</script>|<link [^>]+>|<meta http-equiv[^>]+>','',src))
  p.add_style_tag(content='\n'.join(Path(x).read_text() for x in re.findall('href="([^"]+css)"',src)))
- for s in ['extensions','layout-history','burrow-motion','desktops']:p.add_script_tag(path=s+'.js')
+ for s in ['chrome-icons','extensions','layout-history','burrow-motion','desktops']:p.add_script_tag(path=s+'.js')
  p.evaluate("""()=>{
  Object.assign(document.documentElement.dataset,{theme:'dark',platform:'%PLATFORM%',private:'false',viewMode:'grid'})
  const shelf=['АвтоЦена','Telegram','Google Translate','Mouse'].map((name,i)=>({id:'web-'+i,name,url:'https://example.org/'+i,nora:true,group:i?'Работа':'Авто'}))
@@ -16,7 +16,7 @@ with sync_playwright() as pw:
  window.MouseDesktopPreview={render:(e,d)=>e.textContent=d.name,roomSlots:()=>null,fitRoomGrid:()=>{}}
  window.MouseLayout={leaves:()=>[]};window.MouseTabOrder={ordered:x=>x}
  window.data={items:Array.from({length:5},(_,i)=>({name:'Комната '+(i+1),id:String(i),count:i+1,paneCount:i+1,tabs:[],preview:{tabs:[]}})),active:'1'}
- window.desk=createMouseDesktopUI({N,model:{state:{tabs:[],desktops:data},slots:{}},showLive:async t=>{t.show();return true},layout:()=>{},preferences:()=>({}),status:x=>{throw Error(x)}})
+ window.desk=createMouseDesktopUI({N,switchDesktop:async(id,add,opt)=>{if(!opt.keepNora)throw Error('closed');window.switched=id},model:{state:{tabs:[],desktops:data},slots:{}},showLive:async t=>{t.show();return true},layout:()=>{},preferences:()=>({}),status:x=>{throw Error(x)}})
  createMouseExtensionsUI({N})
  desk.render(data)
  return desk.open()
@@ -25,8 +25,16 @@ with sync_playwright() as pw:
  def info():
   print(p.evaluate("""()=>['#desktop-tray','.nora-tools','#ms-nora','.desk-content>header','.desktop-list','#statusbar'].map(x=>{let e=document.querySelector(x);if(!e)return x;let r=e.getBoundingClientRect();return [x,...[r.x,r.y,r.width,r.height].map(Math.round)]})"""))
  info()
+ import base64
+ def shot(name):
+  p.wait_for_timeout(250)
+  data=base64.b64encode(p.locator('#desktop-tray').screenshot(type="jpeg",quality=72)).decode()
+  for i in range(0,len(data),5000): print("SHOT"+name+" "+data[i:i+5000])
+ shot('home')
+ p.locator('.desk-open').nth(1).click()
+ assert p.evaluate('window.switched')=='1'
  def curve(wide):
-  assert p.evaluate("""wide=>{const dock=document.querySelector('#desktop-tray'),r=dock.getBoundingClientRect(),s=MouseBurrowGeometry.contour({width:r.width,height:r.height,expanded:wide});return (!wide||Math.abs(s.rx-r.width*.036)<.01&&s.ry===s.foot)&&document.querySelector('#mouse-dock-fill').getAttribute('d')===s.closed}""",wide)
+  assert p.evaluate("""wide=>{const dock=document.querySelector('#desktop-tray'),r=dock.getBoundingClientRect(),s=MouseBurrowGeometry.contour({width:r.width,height:r.height,expanded:wide});return (s.rx===s.ry&&s.ry===s.foot&&s.rx<=36.01)&&document.querySelector('#mouse-dock-fill').getAttribute('d')===s.closed}""",wide)
  curve(False)
  p.locator('.desk-preview-button').first.click()
  p.wait_for_timeout(250)
@@ -47,10 +55,25 @@ with sync_playwright() as pw:
  assert p.locator('.nora-tile').count()==0
  p.locator('.nora-tools input').fill('')
  p.locator('.nora-tools button').nth(1).click()
+ shot('store')
+ p.locator('.ms-intro button').first.click()
+ shot('form')
+ for width,height in [(2048,1280),(1280,800),(920,650),(700,600)]:
+  p.set_viewport_size({'width':width,'height':height});p.wait_for_timeout(200)
+  assert p.locator('.nora-editor select').count()==1
+  assert p.locator('.nora-editor input[type=url]').bounding_box()['height']==36
+  assert p.evaluate("()=>document.querySelector('.nora-editor').scrollWidth<=document.querySelector('.nora-editor').clientWidth+1")
+ p.set_viewport_size({'width':1360,'height':850})
  p.locator('.nora-editor input[type=url]').first.fill('https://test.local')
  p.locator('.nora-editor button[type=submit]').first.click()
  p.wait_for_timeout(240)
+ p.locator('.nora-tools button').first.click()
+ p.wait_for_timeout(200)
  assert p.locator('.nora-tile').count()==5
+ for width in [1360,2048,1000]:
+  p.set_viewport_size({'width':width,'height':850});p.wait_for_timeout(250)
+  assert p.evaluate("""()=>{let nodes=document.querySelectorAll('.desktop-card'),first=nodes[0].getBoundingClientRect(),last=nodes[4].getBoundingClientRect(),h=document.querySelector('.desk-history-controls').getBoundingClientRect();return Math.abs(first.left+last.right-innerWidth)<3&&Math.abs(h.x*2+h.width-innerWidth)<3}""")
+ p.set_viewport_size({'width':1360,'height':850})
  p.evaluate("()=>{data.items=Array.from({length:18},(_,i)=>({...data.items[0],id:String(i)}));desk.render(data)}")
  assert p.locator('.desktop-card').count()==18
  assert p.evaluate("()=>{const list=document.querySelector('.desktop-list');return list.scrollWidth>list.clientWidth&&document.querySelector('#ms-nora').getBoundingClientRect().bottom<=document.querySelector('.desk-content>header').getBoundingClientRect().top+1}")

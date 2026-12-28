@@ -7,10 +7,10 @@
  const n=x=>Math.round(x*1000)/1000;
  function contour({width,height,expanded=false}){
   const w=Math.max(1,Number(width)||1),h=Math.max(0,Number(height)||0),cx=w/2;
-  const base=w,body=w*.928;
+  const base=w,body=w-2*Math.min(36,w*.065,h*.35);
   const left=cx-body/2,right=cx+body/2,start=cx-base/2,end=cx+base/2;
-  const foot=Math.min(40,h*.35),rx=expanded?left-start:Math.min(w*.076,body*.4,h*.8),ry=expanded?foot:Math.min(64,h*.55),k=.55228475;
-  const d=`M${n(start)} ${n(h)}C${n(mix(start,left,.65))} ${n(h)} ${n(left)} ${n(h-foot*.39)} ${n(left)} ${n(h-foot)}V${n(ry)}C${n(left)} ${n(ry*(1-k))} ${n(left+rx*(1-k))} 0 ${n(left+rx)} 0H${n(right-rx)}C${n(right-rx*(1-k))} 0 ${n(right)} ${n(ry*(1-k))} ${n(right)} ${n(ry)}V${n(h-foot)}C${n(right)} ${n(h-foot*.39)} ${n(mix(end,right,.65))} ${n(h)} ${n(end)} ${n(h)}`;
+  const foot=left-start,rx=foot,ry=foot,k=.55228475;
+  const d=`M${n(start)} ${n(h)}C${n(mix(start,left,k))} ${n(h)} ${n(left)} ${n(h-foot*(1-k))} ${n(left)} ${n(h-foot)}V${n(ry)}C${n(left)} ${n(ry*(1-k))} ${n(left+rx*(1-k))} 0 ${n(left+rx)} 0H${n(right-rx)}C${n(right-rx*(1-k))} 0 ${n(right)} ${n(ry*(1-k))} ${n(right)} ${n(ry)}V${n(h-foot)}C${n(right)} ${n(h-foot*(1-k))} ${n(mix(end,right,k))} ${n(h)} ${n(end)} ${n(h)}`;
   return{d,closed:d+'Z',width:w,height:h,start,end,left,right,rx,ry,foot,center:cx};
  }
  const api={contour};

@@ -276,7 +276,7 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGr
  tray.addEventListener('click',e=>{if(!peekId&&e.target.matches('#desktop-tray,.desk-content,.desk-glass,.desk-content>header,.desktop-list'))void close();});
  tray.addEventListener('cancel',e=>{e.preventDefault();backNora();});
  tray.addEventListener('close',()=>{if(tray.open||opening)return;epoch++;finishClose();});
- async function choose(id,add=false){try{if(!await close({immediate:true}))return;await switchDesktop(id,add);render(m.state.desktops);}catch(error){status(error.message)}}
+ async function choose(id,add=false){try{await switchDesktop(id,add,{keepNora:true});render(m.state.desktops);}catch(error){status(error.message)}}
  function render(next,{nativeLayout=true,reuseCards=false}={}){
   if(!next)return;state={...next,items:next.items.map(d=>{if(!d.active)return d;const tabs=MouseTabOrder.ordered(m.state.tabs||[],m.tabOrder),placed=new Set([...Object.values(m.slots).filter(id=>tabs.some(t=>t.id===id&&t.lane!=='side')),...(m.aiOpen?[m.aiId,m.aiPreviewId].filter(id=>tabs.some(t=>t.id===id)):[])]);return{...d,tree:m.tree,slots:m.slots,aiOpen:m.aiOpen,aiId:m.aiId,count:tabs.length,paneCount:placed.size,hiddenCount:tabs.length-placed.size,tabs:tabs.map(t=>({...t,placed:placed.has(t.id)}))};})};const unseen=state.items.filter(d=>!d.active).reduce((sum,d)=>sum+d.unread,0),badge=button.querySelector('.desktop-total-badge');badge.hidden=N.platform==='darwin'||!unseen;setText(badge,unseen>99?'99+':String(unseen));button.title=wordsForMac('Рабочие столы')+(N.platform!=='darwin'&&unseen?' · Непрочитано по счётчикам сайтов: '+unseen:'');history.render(state);if(tray.hidden)return;
   // History, headings and geometry always reconcile after the native ACK.
@@ -293,6 +293,7 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGr
   if(peekId)drawPeek();shapeBurrow();if(nativeLayout)layout();
  }
  function backNora(){
+  if(tray.classList.contains("nora-store")){tray.dispatchEvent(new Event("nora-reset",{cancelable:true}));return}
   if(peekId)closePeek();
   else if(!history.panel.hidden)history.hide();
   else if(tray.dispatchEvent(new Event('nora-reset',{cancelable:true}))){

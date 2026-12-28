@@ -1,7 +1,7 @@
 name: Mouse Nora desktop interaction
 on:
   push:
-    branches: ['mouse/nora177-*']
+    branches: ['mouse/nora178-*']
 permissions:
   contents: read
 jobs:

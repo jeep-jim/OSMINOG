@@ -147,7 +147,51 @@ html[data-private="true"] #mouse-extensions-tray{display:none!important}
 #desktop-tray .desk-content>.nora-tools{position:relative;z-index:3}
 #desktop-tray.nora-wide .desk-content>header{margin-top:auto!important;padding-top:10px}
 
-#desktop-tray .desk-content>.nora-tools{position:sticky;top:0;background:var(--panel);border-radius:18px}
+#desktop-tray .desk-content>.nora-tools{position:relative;background:transparent;border-radius:0}
 #desktop-tray .desk-content>.nora-tools button svg{pointer-events:none}
 #desktop-tray #desktop-preview-popover:not([hidden]){min-height:0;flex:0 1 auto;overflow-y:auto}
 #desktop-tray.nora-wide .desk-content>#desktop-preview-popover:not([hidden]){flex:1 1 auto}
+
+#mouse-extensions-button{display:none!important}
+#desktop-tray .desk-content>header{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important}
+#desktop-tray .desk-history-controls{grid-column:2;justify-self:center}
+#desktop-tray .desktop-list{justify-content:safe center}
+#desktop-tray .desk-preview-room-grid{margin-inline:auto!important;justify-content:safe center}
+#desktop-tray.nora-store .desk-content>:not(.nora-tools):not(#mouse-extensions-dialog),#desktop-tray.nora-store #ms-nora{display:none!important}
+#desktop-tray.nora-store .nora-tools input{display:none!important}
+#desktop-tray.nora-store .nora-tools::before{content:"Mouse Store";order:1;font:650 18px system-ui;margin-right:auto}
+#desktop-tray.nora-store .nora-tools button:not(:first-child){order:2;margin:0}
+#desktop-tray.nora-store .nora-tools button:nth-child(3){color:var(--accent)}
+#desktop-tray #mouse-extensions-dialog[data-store-page][open]{display:block!important;position:relative!important;inset:auto!important;transform:none!important;box-shadow:none!important;border:0!important;background:transparent!important;margin:0 auto!important;padding:0!important;width:100%!important;max-width:1190px!important;flex:1 1 auto;min-height:0;max-height:calc(var(--nora-limit) - 92px);color:inherit;overflow:auto;scrollbar-width:thin;border-radius:0}
+#desktop-tray #mouse-extensions-dialog>header{display:none!important}
+#desktop-tray #mouse-extensions-dialog .mouse-extensions-content{padding:0 6px 8px;display:block}
+#mouse-extensions-dialog .ms-nav{gap:4px;padding:0 0 12px;border:0}
+#mouse-extensions-dialog .ms-nav button.ms-btn{font:500 13px system-ui;padding:7px 12px;border-radius:18px;background:transparent!important}
+#mouse-extensions-dialog .ms-nav button.ms-btn[aria-pressed=true]{background:color-mix(in srgb,currentColor 13%,transparent)!important;color:inherit!important}
+.ms-intro{isolation:isolate;position:relative;display:flex;align-items:center;overflow:hidden;border-radius:23px;padding:24px 28px;color:white;background:radial-gradient(circle at 85% 105%,#0e9c9c,transparent 48%),linear-gradient(110deg,#17255b,#44318e)}
+.ms-intro>div:first-child{width:72%;z-index:1}
+.ms-intro small{font:700 10px system-ui;letter-spacing:2px;color:#a2e6f4}
+.ms-intro h2{font:700 clamp(22px,2vw,32px)/1.1 system-ui;letter-spacing:-.7px;margin:8px 0}
+.ms-intro p{opacity:1;color:#e1e7ff;font:14px/1.45 system-ui;max-width:490px;margin:0 0 15px}
+#mouse-extensions-dialog .ms-intro button.ms-btn{border-radius:20px;padding:9px 15px;margin:3px 6px 0 0;font:600 13px system-ui;background:#ffffff23!important;color:white!important}
+#mouse-extensions-dialog .ms-intro button.ms-btn:first-of-type{background:white!important;color:#1b3264!important}
+.ms-art{display:grid;place-items:center;position:absolute;right:4%;top:50%;transform:translateY(-50%) rotate(-10deg);width:min(22%,194px);aspect-ratio:1;border:1px solid #ffffff36;border-radius:50%;box-shadow:0 0 0 24px #ffffff0a,0 0 0 52px #ffffff08}
+.ms-art img,.ms-art i{position:absolute;display:grid;place-items:center;width:54%;aspect-ratio:1;box-sizing:border-box;padding:9%;border-radius:26%;background:linear-gradient(130deg,#a7e7ff,#b69afa);box-shadow:0 12px 28px #11214155}
+.ms-art i{width:25%;padding:0;top:0;right:4%;background:#ffe3a5;color:#1e315b;font:700 18px system-ui;transform:rotate(24deg)}
+.ms-art i:last-child{inset:auto auto 7% 0;background:#77efd1}
+#mouse-extensions-dialog .ms-grid{grid-template-columns:repeat(auto-fill,minmax(min(245px,100%),1fr))}
+#mouse-extensions-dialog .ms-grid>p{grid-column:1/-1}
+#mouse-extensions-dialog .ms-card{padding:14px;gap:7px}
+#mouse-extensions-dialog .ms-card button.ms-btn{padding:6px 10px;font:500 13px system-ui}
+#mouse-extensions-dialog .ms-card button:nth-of-type(2),#mouse-extensions-dialog .ms-card button:nth-of-type(3){grid-column:auto}
+#desktop-tray .nora-editor,#mouse-extensions-dialog .nora-editor{display:grid!important;grid-template-columns:48px minmax(0,1fr) minmax(0,1fr);align-items:center;gap:10px 12px;margin:0 auto;max-width:880px;padding:12px 0}
+.nora-editor .nora-sample{grid-row:1/3;align-self:start}
+.nora-editor .ms-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:5px}
+.nora-editor small{grid-column:1/-1}
+.nora-editor small:empty{display:none}
+#desktop-tray .nora-editor :is(input:not([type=file]),select),#mouse-extensions-dialog .nora-editor :is(input:not([type=file]),select){box-sizing:border-box!important;width:100%!important;min-width:0!important;height:36px!important;min-height:36px!important;max-height:36px!important;border:1px solid color-mix(in srgb,currentColor 18%,transparent);padding:0 12px!important;border-radius:10px;font:13px system-ui;background:color-mix(in srgb,currentColor 7%,transparent);color:inherit}
+.nora-editor select option{background:var(--panel);color:var(--text)}
+#mouse-extensions-dialog .ms-actions .ms-btn{font:500 12px system-ui;padding:6px 10px;border-radius:15px}
+#mouse-extensions-dialog .ms-actions [type=submit]{background:#2465cb!important;color:white!important}
+@media(max-width:890px){#desktop-tray .nora-editor .ms-actions{grid-column:2/-1}.ms-intro>div:first-child{width:100%}.ms-art{display:none}.ms-intro{padding:18px}}
+@media(max-width:630px){#desktop-tray .nora-editor{grid-template-columns:46px minmax(0,1fr)}.nora-editor .nora-sample{grid-row:1/4}#desktop-tray .desk-content>header{grid-template-columns:auto 1fr!important}}

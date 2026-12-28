@@ -541,6 +541,8 @@ browser.mouseAdBlockExceptions=adBlockExceptions;browser.mouseAdBlockEnabled=()=
    const items=Array.isArray(saved)?saved.slice(0,250):[];
    if(!extensionsAvailable()||accountProfileLocked||accountTransitionId!=null)throw Error('Профиль недоступен');
    const find=id=>items.find(x=>x.id===id);
+   const categories=new Set(["Работа","Общение","Социальные сети","Инструменты","ИИ","Образование","Новости и погода","Музыка","Фото и видео","Дизайн","Игры","Развлечения","Книги","Спорт","Здоровье","Финансы","Покупки","Путешествия","Карты и транспорт","Автомобили","Еда и напитки","Дом","Разработка","Безопасность","Специальные возможности","Другая"]);
+   for(const item of items)if(item.url&&!categories.has(item.group))item.group='Другая';
    if(action==='shelf-list')return items;
    if(action==='shelf-add'||action==='shelf-edit'){
     const u=new URL(args.url);
@@ -550,7 +552,7 @@ browser.mouseAdBlockExceptions=adBlockExceptions;browser.mouseAdBlockEnabled=()=
     if(items.some(x=>x!==old&&x.url===u.href))throw Error('Этот сайт уже добавлен');
     const image=String(args.image||'');
     if(image&&(image.length>64000||!/^data:image\/png;base64,[a-z0-9+/=]+$/i.test(image)))throw Error('Неверный значок');
-    const data={name:String(args.name||'').trim().slice(0,70)||u.hostname,url:u.href,group:String(args.group||'').trim().slice(0,36),image};
+    const data={name:String(args.name||'').trim().slice(0,70)||u.hostname,url:u.href,group:categories.has(args.group)?args.group:"Другая",image};
     if(old)Object.assign(old,data);else items.push({...data,id:'web-'+require('node:crypto').randomUUID(),favorite:true,nora:true});
    }else if(action==='shelf-launch'){
     const item=find(args.id);
