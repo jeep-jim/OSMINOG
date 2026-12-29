@@ -11,9 +11,9 @@ globalThis.createMouseRecommendations = ({N,navigate,tr,locale,make,button,setti
       const group = make('div','home-recommendation-prefs');
       const show = make('input'), measure = make('input'), region = make('select');
       const check = (input, text) => {
-        input.type='checkbox';
+        input.type='checkbox';input.setAttribute('role','switch');
         const row=make('label','home-recent-check');
-        row.append(input,make('span','',text));
+        row.append(make('span','',text),input);
         return row;
       };
       const label = make('label','',tr('Страна рекомендаций','Recommendations region'));
@@ -32,7 +32,7 @@ globalThis.createMouseRecommendations = ({N,navigate,tr,locale,make,button,setti
       show.onchange=()=>action('show',{enabled:show.checked}).catch(report);
       measure.onchange=()=>action('analytics',{measure:measure.checked}).catch(report);
       group.append(check(show,tr('Рекомендованные сайты','Recommended sites')),label,note,
-        check(measure,tr('Разрешить подсчёт переходов по плиткам без Mouse ID','Allow click counts without a Mouse ID')),restore);
+        check(measure,tr('Статистика рекомендаций','Recommendation statistics')),make('p','hint',tr('При открытии рекомендованного сайта Mouse отправляет номер плитки, регион и версию подборки без Mouse ID. Это не касается избранного и обычных ссылок.','Opening a recommended site sends its tile ID, region and catalog version without your Mouse ID. Favorites and other links are excluded.')),restore);
       if (controls) controls.group.replaceWith(group);
       else settings.querySelector('.dialog-content').append(group);
       controls={show,measure,region,restore,group,locale:locale()};

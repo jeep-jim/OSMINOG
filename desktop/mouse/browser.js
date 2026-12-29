@@ -178,7 +178,7 @@ window.addEventListener('wheel',e=>{
  const browsing=createMouseBrowsing({N,openPage,selected,notebook:notebookUI,editCapture:value=>capture.openImage(value),show:d=>overlays.show(d),restore:requestLayout,status:setStatus,locale:()=>m.locale,onSidebar:open=>{if(open){roomTabsUI?.close();settingsUI?.close();flashUI?.close(false);}m.libraryOpen=open;applySide();save()}});
  addressTools=createMouseAddressTools({N,model:m,activateTab:activateDesktopTab,navigate:async(id,url)=>{if(id&&tab(id))await N.browser('navigate',{id,url});else await openPage(url);},layout:requestLayout,hideHints:()=>browsing.hideHints(),status:setStatus});
  createMouseLibraryGlass();
- const home=createMouseStart({N,overlays,navigate:navigateStart,locale:()=>m.locale,status:setStatus,currentTabs:mainTabs,chooseTab:placeHomeTab});
+ const home=createMouseStart({N,overlays,requestLayout,navigate:navigateStart,locale:()=>m.locale,status:setStatus,currentTabs:mainTabs,chooseTab:placeHomeTab});
  const voiceHome=globalThis.createMouseVoiceHome?.({N,model:m,show:(d,opts)=>overlays.show(d,opts),status:setStatus});
  globalThis.installMouseVoiceRoute?.({N,m,tab,selected,openAI,openPage,activateDesktopTab,switchDesktop,
   prepareCompanion:async()=>{roomTabsUI?.close();if(m.flashOpen)flashUI?.close(false);if(m.libraryOpen)browsing.close();},
@@ -425,7 +425,7 @@ window.addEventListener('wheel',e=>{
   // Keep their original viewport and let shell input dismiss a quick panel.
   // Platforms without this compositor retain their existing viewport reservation.
   notebookUI?.fitSide?.();
-  const quickPanels=[toolTray.bounds?.(),roomTabsUI?.bounds(),zoomUI?.bounds(),toneUI?.bounds(),inputLanguageUI?.bounds(),notebookUI?.bounds(),addressOverlay?addressBounds:null,addressOverlay?hint:null].filter(Boolean);
+  const startDrawer=document.querySelector("#start-settings-dialog[open]")?.getBoundingClientRect();const quickPanels=[startDrawer,toolTray.bounds?.(),roomTabsUI?.bounds(),zoomUI?.bounds(),toneUI?.bounds(),inputLanguageUI?.bounds(),notebookUI?.bounds(),addressOverlay?addressBounds:null,addressOverlay?hint:null].filter(Boolean);
   for(const zoom of settingsOverlay.enabled?[]:quickPanels){for(const p of panels){if(p.x<zoom.right&&p.x+p.width>zoom.left&&p.y+p.height>zoom.top&&p.y<zoom.bottom){
    p.height=Math.max(0,Math.min(p.y+p.height,zoom.top-2)-p.y);p.roundBottom=0;
    if(p.clip)p.clip.height=Math.max(0,Math.min(p.clip.y+p.clip.height,p.y+p.height)-p.clip.y);
@@ -434,7 +434,7 @@ window.addEventListener('wheel',e=>{
   if(m.flashOpen){globalThis.MouseDesktopSlide?.trace?.('layout.flash.begin');await flashUI?.layout({visible:!m.focusPane&&!m.focusAI,exclusions:[addressBounds,hint,feedback.bounds(),desktopUI?.bounds(),...(settingsOverlay.enabled?[]:quickPanels)]});globalThis.MouseDesktopSlide?.trace?.('layout.flash.end');}
   // A native layout ACK can arrive after the owner closes or switches a panel.
   // Read its current visibility here so an old rectangle cannot raise a stale shell.
-  await settingsOverlay.sync(panels,[toolTray.bounds?.(),roomTabsUI?.bounds(),zoomUI?.bounds(),toneUI?.bounds(),inputLanguageUI?.bounds(),notebookUI?.bounds(),addressOverlay?addressTools?.bounds():null,addressOverlay?browsing.bounds():null].find(Boolean)||null);
+  await settingsOverlay.sync(panels,[startDrawer,toolTray.bounds?.(),roomTabsUI?.bounds(),zoomUI?.bounds(),toneUI?.bounds(),inputLanguageUI?.bounds(),notebookUI?.bounds(),addressOverlay?addressTools?.bounds():null,addressOverlay?browsing.bounds():null].find(Boolean)||null);
   }finally{globalThis.MouseDesktopSlide?.trace?.('layout.end');}
  }
 
