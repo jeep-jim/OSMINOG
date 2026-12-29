@@ -1,0 +1,44 @@
+name: Mouse drawer geometry
+on:
+  push:
+    branches: [mouse/187-drawer-check]
+permissions:
+  contents: read
+jobs:
+  ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: python3 -m pip install playwright
+      - working-directory: desktop/mouse
+        run: |
+          python3 - <<'PY'
+          from playwright.sync_api import sync_playwright
+          from pathlib import Path
+          import re
+          with sync_playwright() as pw:
+            p=pw.chromium.launch(channel='chrome').new_page()
+            p.set_content('<html data-platform="darwin" data-theme="dark"><body><div id="workspace" style="position:absolute;inset:44px 0 32px"><div class="home-page" style="top:30px"><div id="mid" style="margin:auto;width:60%;height:60px"></div></div></div><footer id="statusbar" style="position:absolute;bottom:0;height:32px"></footer></body></html>')
+            for css in re.findall(r'href="([^"]+\.css)"',Path('index.html').read_text()):
+              p.add_style_tag(content=Path(css).read_text())
+            p.add_script_tag(content=Path('start.js').read_text())
+            p.evaluate("""()=>{window.MouseStartIcons={create:()=>({})};window.MouseIcons={};window.app=createMouseStart({N:{platform:'darwin',onStart(){},onLibrary(){},start:async()=>({preferences:{showRecent:true}})},locale:()=>'ru'})}""")
+            for w,h in [(2048,1284),(1024,650),(640,480)]:
+              p.set_viewport_size(dict(width=w,height=h))
+              pos=p.locator('#mid').bounding_box()
+              p.evaluate("app.customize()")
+              for t in [40,220]:
+                p.wait_for_timeout(t)
+                assert pos==p.locator('#mid').bounding_box()
+                d=p.locator('#start-settings-dialog').bounding_box()
+                print('drawer',d,flush=True)
+                assert d['y']>=74 and d['y']+d['height']<=h-32
+                assert p.locator('.start-shade').is_visible()
+              a=p.evaluate("""()=>[...document.querySelectorAll('#start-settings-dialog input[role=switch]')].map(e=>{let s=getComputedStyle(e,'::before');return [e.offsetWidth,e.offsetHeight,s.width,s.height,s.left,s.top,s.transform]})""")
+              print('switch',a,flush=True)
+              assert a[0][:6]==a[1][:6] and a[0][6]!=a[1][6]
+              p.keyboard.press('Escape')
+              p.wait_for_timeout(70)
+              assert not p.locator('.start-shade').is_visible()
+          PY
