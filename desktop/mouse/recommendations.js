@@ -61,7 +61,7 @@ globalThis.createMouseRecommendations = ({N,navigate,tr,locale,make,button,setti
     }
     const categories=[...new Set(tiles.map(t=>t.category).filter(Boolean))];
     const header=make('div','home-recommendation-heading');
-    header.append(make('h2','',tr('Рекомендуем','Recommended')));
+    header.append(make('small','',tr('Сервисы по категориям','Services by category')),make('h2','',tr('Рекомендуемые сайты','Recommended sites')));
     const grid=make('div','home-recommendation-grid');
     const filters=[];
     const rows=tiles.map(tile=>{
@@ -81,6 +81,7 @@ globalThis.createMouseRecommendations = ({N,navigate,tr,locale,make,button,setti
       const copy=make('span','recommendation-copy');
       const partner=tile.partner?tr('Партнёр','Partner'):'';
       copy.append(make('strong','',tile.label), make('small','',host.replace(/^www\./,'')));
+      if(tile.description)copy.append(make('small','',tile.description));
       if(partner) copy.append(make('span','recommendation-tag',partner));
       open.append(icon,copy);
       const hide=button('×',()=>action('hide',id),'recommendation-dismiss');
@@ -90,16 +91,27 @@ globalThis.createMouseRecommendations = ({N,navigate,tr,locale,make,button,setti
     });
     function choose(category) {
       info.recCategory=category;
-      for (const filter of filters) filter.element.setAttribute('aria-pressed',String(category===filter.category));
-      for (const row of rows) row.item.hidden=!!category && category!==row.category;
+      for(const f of filters)f.element.setAttribute('aria-pressed',String(category===f.category));
+      const order=[...new Set(rows.map(r=>r.category||''))];
+      const pivot=Math.max(0,order.indexOf(category));
+      grid.replaceChildren();
+      for(const name of order.slice(pivot).concat(order.slice(0,pivot))){
+        if(name)grid.append(make('h3','',name));
+        for(const row of rows)if((row.category||'')===name)grid.append(row.item);
+      }
     }
-    if (categories.length) {
+    if(categories.length){
       const list=make('div','recommendation-filters');
-      for (const category of ['',...categories]) {
+      for(const category of ['',...categories]){
         const element=button(category||tr('Все','All'),()=>choose(category),'recommendation-filter');
+        const icon=tiles.find(t=>t.category===category)?.icon;
+        if(icon?.startsWith('data:image/png;base64,')){const img=make('img');img.alt='';img.src=icon;element.prepend(img);}
+        else element.prepend(make('b','',category?[...category][0]:'▦'));
         filters.push({element,category});list.append(element);
       }
-      header.append(list);
+      const next=button('→',()=>list.scrollBy({left:list.clientWidth*.75,behavior:'smooth'}),'daily-next');
+      next.setAttribute('aria-label',tr('Дальше','Next'));
+      const rail=make('div','daily-rail');rail.append(list,next);header.append(rail);
     }
     choose(categories.includes(info.recCategory)?info.recCategory:'');
     section.replaceChildren(header,grid);

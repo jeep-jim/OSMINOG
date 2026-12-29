@@ -440,6 +440,14 @@ async function install({browser,store,ipcMain,trusted,win,powerMonitor,screen,pl
   }
   if(action==='thumbnail'){
    if(typeof args.id!=='string'||bank.members[args.id]!==bank.active)return{src:''};
+   if(typeof args.favoriteURL==='string'){
+    const id=args.id,url=args.favoriteURL;
+    const matches=()=>bank.members[id]===bank.active&&previews.live(id)?.wc.getURL()===url;
+    if(!/^https?:\/\//.test(url)||!matches())return{src:''};
+    const cached=previews.imageSource(id,previews.cache.get(id));
+    const result=cached?{src:cached}:await previews.thumbnail(id);
+    return matches()?result:{src:''};
+   }
    return previews.thumbnail(args.id);
   }
   if(action==='room-thumbnail'){

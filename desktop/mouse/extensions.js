@@ -337,7 +337,39 @@ globalThis.createMouseExtensionsUI=({N,siteIcon=async()=>"",closeRooms,showDialo
   refreshNora=paint;paint();
  }
  globalThis.addEventListener('mouse-room-shelf',shortcuts);
+ function paintDaily(root){
+  const anchor=root.querySelector('.home-favorites');if(!anchor)return;
+  let section=root.querySelector('.home-daily');
+  if(privateMode()){section?.remove();return;}
+  const items=entries.filter(x=>x.enabled&&(x.actionPopup||x.browserAction)).map(entry=>({
+   title:extensionName(entry),icon:()=>badge(entry),detail:entry.description||'',go:b=>entry.browserAction?activate(entry,b):run('open-page',{id:entry.id})
+  }));
+  for(const [id,mark,title,detail] of [
+   ['notebook-button','✎',tr('Блокнот','Notes'),tr('Записывайте идеи рядом с открытыми сайтами','Take notes alongside your sites')],
+   ['desktops-button','▦',tr('Комнаты','Rooms'),tr('Перейдите к другой группе окон','Switch between groups of windows')],
+   ['ai-toggle','✧',tr('ИИ','AI')],
+   ['input-language-button','Aa',tr('Язык ввода','Input language')],
+   ['theme-button','◐',tr('Оформление','Appearance')],
+   ['settings-button','⚙',tr('Настройки','Settings'),tr('Настройте свой Дом','Personalize your Home')]
+  ]){const target=$(id);if(target&&!target.disabled&&!target.hidden)items.push({title,detail,icon:()=>el('span','daily-mark',mark),go:()=>target.click()});}
+  const key=JSON.stringify([document.documentElement.lang,items.map(x=>x.title),entries.map(x=>x.id)]);
+  if(section?.dataset.key===key)return;
+  if(!section)section=el('section','home-daily');
+  section.dataset.key=key;
+  const head=el('div','daily-head'),all=btn(tr('Все плагины →','All plugins →'),()=>{page='store';query='';category=trShop('Все');void open(all)});
+  all.removeAttribute('aria-pressed');
+  head.append(el('h2','',tr('Инструменты на каждый день','Everyday tools')),all);
+  const grid=el('div','daily-grid');
+  if(items.length>=9)grid.classList.add('daily-full');
+  items.slice(0,9).forEach((item,i)=>{
+   const b=btn('',()=>item.go(b));b.removeAttribute('aria-pressed');b.title=item.title;b.setAttribute('aria-label',item.title);
+   b.append(item.icon(),el('strong','',item.title));if(item.detail)b.append(el('small','',item.detail));grid.append(b);
+  });
+  section.replaceChildren(el('small','',tr('Расширения и плагины','Extensions and plugins')),head,grid);anchor.after(section);
+ }
+ globalThis.paintMouseDaily=paintDaily;
  function drawStore(){
+  document.querySelectorAll?.('.home-page')?.forEach(paintDaily);
   shortcuts();
   pins.querySelectorAll('[data-web-pin]').forEach(x=>x.remove());
   if(privateMode())return;
