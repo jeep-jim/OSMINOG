@@ -57,4 +57,4 @@ Mac ad-hoc без Developer ID/notarization/Touch ID entitlement. Защита �
 TV102 52075787001
 #250 Guide WIP;CI51893302812
 iOS ZIP52076076184;i18n WIP
-Mac182; Linux184 SHA✓52484958336;Win184 pending52485402956;curl6
+184 Mac/Win/Linux site SHA✓52485460740/52485402956/52484958336;curl6
