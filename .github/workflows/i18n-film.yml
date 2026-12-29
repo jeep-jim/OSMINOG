@@ -1,0 +1,35 @@
+name: Record translations locally
+on:
+  push:
+    branches: ['film/i18n-*']
+permissions: {}
+jobs:
+  translate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: |
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q ctranslate2 transformers==4.49.0 sentencepiece opencc-python-reimplemented
+          ct2-transformers-converter --model facebook/m2m100_418M --output_dir model --quantization int8
+          python -u - <<'PY'
+          import ctranslate2,json,opencc
+          from transformers import M2M100Tokenizer
+          tok=M2M100Tokenizer.from_pretrained('facebook/m2m100_418M',src_lang='en')
+          model=ctranslate2.Translator('model',device='cpu',compute_type='int8',intra_threads=3)
+          src=["Where was I?","Keep your windows together. Switch rooms and pick up where you left off.","Watch the film","Find a feature","Show all","Choose a language","Download Mouse","Windows and rooms","Assistant and voice","Text and documents","Capture and sharing","Apps and settings","Watch again","Recorded on Linux with sample data. Features vary by platform.","No matches","Clear","Download","Learn more","Show up to 12 windows side by side","Open a link beside the current page","Pin a window in place","Expand one window and restore the grid","Move a window out of the room and bring it back","Switch rooms with a gesture","Restore a previous layout","Check unread messages","Search browsing history","Bookmark a page","Open the assistant in a separate panel","Choose which windows the assistant can see","Greet Mouse by voice","Launch an app with a voice command","Set a reminder","Correct the keyboard layout","Translate a web page","Write and search notes","Insert a link or image in a note","Edit and save a document","Calculate totals with formulas","Read a PDF beside another window","Edit and present slides","Translate a document","Mark up a screenshot","Pick a colour from the screen","Find copied text and images in the archive","Record the screen","Send a file to another device","Share the screen","Add a website to your home","Find a tool in the store","Install a compatible extension","Load your own extension from a folder","Import bookmarks and passwords","Manage saved passwords","Open a private window","Filter ads and allow exceptions","Change the theme and zoom level","Find downloaded files","Check for updates"]
+          items=[tok.convert_ids_to_tokens(tok.encode(x)) for x in src]
+          for code in ["en","de","fr","es","pt","it","nl","pl","uk","be","cs","sk","sl","hr","sr","bg","mk","ro","hu","el","tr","sv","da","no","fi","is","et","lv","lt","ka","hy","az","kk","ky","uz","tg","mn","zh-Hans","zh-Hant","ja","ko","vi","th","id","ms","fil","ar","he","fa","ur","hi","bn","ta","te","ml","mr","gu","pa","ne","si","sw","af","am","sq","bs","ca","eu","gl","cy","ga","mt"]:
+              target={'zh-Hans':'zh','zh-Hant':'zh','fil':'tl'}.get(code,code)
+              if target not in tok.lang_code_to_id:
+                  print('MISSING',code)
+                  continue
+              prefix=[[tok.get_lang_token(target)]]*len(items)
+              result=model.translate_batch(items,target_prefix=prefix,beam_size=2,max_decoding_length=44,no_repeat_ngram_size=3)
+              lines=[tok.decode(tok.convert_tokens_to_ids(r.hypotheses[0][1:]),skip_special_tokens=True) for r in result]
+              if code=='zh-Hant':lines=[opencc.OpenCC('s2t').convert(x) for x in lines]
+              print('LOCALE',code,json.dumps(lines,ensure_ascii=False))
+          PY
