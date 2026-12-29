@@ -414,7 +414,8 @@
   // Keep their original viewport and let shell input dismiss a quick panel.
   // Platforms without this compositor retain their existing viewport reservation.
   notebookUI?.fitSide?.();
-  const startDrawer=document.querySelector("#start-settings-dialog[open]")?.getBoundingClientRect();const quickPanels=[startDrawer,toolTray.bounds?.(),roomTabsUI?.bounds(),zoomUI?.bounds(),toneUI?.bounds(),inputLanguageUI?.bounds(),notebookUI?.bounds(),addressOverlay?addressBounds:null,addressOverlay?hint:null].filter(Boolean);
+  const drawerRect=document.querySelector("#start-settings-dialog[open]")?.getBoundingClientRect();
+  const startDrawer=drawerRect&&panels.some(p=>p.x<drawerRect.right&&p.x+p.width>drawerRect.left&&p.y<drawerRect.bottom&&p.y+p.height>drawerRect.top)?drawerRect:null;const quickPanels=[startDrawer,toolTray.bounds?.(),roomTabsUI?.bounds(),zoomUI?.bounds(),toneUI?.bounds(),inputLanguageUI?.bounds(),notebookUI?.bounds(),addressOverlay?addressBounds:null,addressOverlay?hint:null].filter(Boolean);
   for(const zoom of settingsOverlay.enabled?[]:quickPanels){for(const p of panels){if(p.x<zoom.right&&p.x+p.width>zoom.left&&p.y+p.height>zoom.top&&p.y<zoom.bottom){
    p.height=Math.max(0,Math.min(p.y+p.height,zoom.top-2)-p.y);p.roundBottom=0;
    if(p.clip)p.clip.height=Math.max(0,Math.min(p.clip.y+p.clip.height,p.y+p.height)-p.clip.y);
