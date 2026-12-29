@@ -1,0 +1,19 @@
+name: Diagnose macOS queue
+on:
+  push:
+    branches: [mouse/186-mac-queue-check]
+permissions:
+  actions: read
+  checks: read
+  contents: read
+jobs:
+  queue:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/$GITHUB_REPOSITORY/actions/runs/52548839461 --jq '[.run_attempt,.status,.conclusion,.check_suite_id]'
+          gh api repos/$GITHUB_REPOSITORY/check-runs/162643023931/annotations --jq '.[].message'
+          gh api repos/$GITHUB_REPOSITORY/check-runs/162643023931 --jq '.output.summary'
+          gh api 'repos/'$GITHUB_REPOSITORY'/actions/runs?status=in_progress&per_page=30' --jq '.workflow_runs[]|[.id,.name]'
