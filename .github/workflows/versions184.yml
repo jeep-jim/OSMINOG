@@ -1,0 +1,12 @@
+name: Check desktop version references
+on:
+  push:
+    branches: [check/versions184-mac]
+permissions: {contents: read}
+jobs:
+  versions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: git grep -lE '6[.]0[.]182|mouse182' -- desktop tools | head -100
