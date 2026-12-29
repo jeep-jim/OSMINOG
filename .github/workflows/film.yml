@@ -1,0 +1,46 @@
+name: Record Mouse product tour
+on:
+  push:
+    branches: ['film/take-*']
+permissions:
+  contents: read
+jobs:
+  shoot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - working-directory: desktop
+        run: |
+          sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 update -qq
+          sudo apt-get install -y -qq libx11-dev libxext-dev ffmpeg xvfb xdotool openbox
+      - working-directory: desktop
+        run: |
+          npm ci --no-audit --no-fund
+          npm run prepare:runtime
+          node mouse-native-build.cjs
+      - working-directory: desktop
+        run: |
+          cp film.cjs mouse-linux-smoke.cjs
+          cat >mouse-656-welcome-smoke.cjs <<'JS'
+          module.exports=async({gate})=>{
+            for(let selector of ['[data-language=ru]','[data-ob=language-next]','[data-ob=dismiss]']){
+              await new Promise(r=>setTimeout(r,900))
+              console.log('welcome',selector)
+              await gate.webContents.executeJavaScript("document.querySelector('"+selector+"')?.click()").catch(()=>{})
+            }
+          }
+          JS
+          export MOUSE_TEST_PROFILE=$(mktemp -d)
+          xvfb-run -a -s "-screen 0 1440x900x24" sh -c 'openbox >/tmp/wm 2>&1 & (sleep 14; xdotool getactivewindow getwindowname; ffmpeg -loglevel error -f x11grab -video_size 1440x900 -i $DISPLAY -frames:v 1 tour.png) & timeout -k 4 95 node_modules/.bin/electron --no-sandbox --disable-gpu mouse-main.cjs --mouse-linux-smoke-write'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: film
+          path: desktop/tour*
+          retention-days: 2
