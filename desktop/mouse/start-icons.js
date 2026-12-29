@@ -42,7 +42,7 @@
    Promise.resolve().then(()=>load(retry)).then(src=>{
     if(owners.get(box)!==owner)return;if(!src){failed();return;}
     const image=document.createElement('img');image.alt='';image.draggable=false;image.decoding='async';
-    image.addEventListener('load',()=>{if(owners.get(box)!==owner)return;owner.phase='ready';if(box.isConnected)box.replaceChildren(image);},{once:true});
+    image.addEventListener('load',()=>{if(owners.get(box)!==owner)return;owner.phase='ready';if(image.style&&image.naturalWidth&&image.naturalWidth<34&&src.startsWith('data:image/png'))image.style.maxWidth=image.naturalWidth+'px';if(box.isConnected)box.replaceChildren(image);},{once:true});
     // Keep the neutral icon if decoding fails; never show a broken image or
     // replace a newer provider with the result of an earlier async request.
     image.addEventListener('error',failed,{once:true});watch(image);image.src=src;
@@ -52,7 +52,7 @@
    let host='';try{host=new URL(item.url).hostname.replace(/^www\./,'');}catch{}
    if(platform==='darwin'&&host==='mouse.black')box.dataset.mouseSite='true';else delete box.dataset.mouseSite;
    const known=imageData(item.favicon)?item.favicon:'',key='site:'+item.url+'\0'+(item.favicon||'');
-   show(box,key,globe,retry=>known||cached(key,()=>request('icon',{url:item.url,...(retry?{retry:true}:{})})));
+   show(box,key,globe,retry=>known.startsWith('data:image/svg+xml')?known:cached(key,async()=>await request('icon',{url:item.url,...(retry?{retry:true}:{})}).catch(()=>'')||known));
   }
   function provider(id,box){
    id=typeof id==='string'&&id?id:'google';box.dataset.provider=id;
@@ -66,3 +66,4 @@
  }
  const api={create,imageData};if(typeof module==='object'&&module.exports)module.exports=api;else root.MouseStartIcons=api;
 })(globalThis);
+
