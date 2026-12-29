@@ -18,7 +18,7 @@ async function install({app,win,browser,store,libraryService,ipcMain,trusted,dia
  const dispose=browser.dispose?.bind(browser);if(dispose)browser.dispose=(...args)=>{suggestions.dispose();catalog?.dispose();shellContents.removeListener?.('did-start-navigation',cancelSuggestions);shellContents.removeListener?.('render-process-gone',cancelSuggestions);return dispose(...args);};
  const saved=await store.get(['quadroStartTabs','quadroStartPage']);
  const tabs=new Map((Array.isArray(saved.quadroStartTabs)?saved.quadroStartTabs:[]).filter(t=>t&&/^[a-f0-9-]{36}$/.test(t.id)).map(t=>[t.id,{id:t.id}]));
- let preferences={background:BACKGROUNDS.has(saved.quadroStartPage?.background)?saved.quadroStartPage.background:'dusk',showRecent:saved.quadroStartPage?.sectionsVersion===1&&saved.quadroStartPage.showRecent===true,showOpen:saved.quadroStartPage?.showOpen===true,sectionsVersion:1};
+ let preferences={view:saved.quadroStartPage?.view==="previews"?"previews":"icons",background:BACKGROUNDS.has(saved.quadroStartPage?.background)?saved.quadroStartPage.background:'dusk',showRecent:saved.quadroStartPage?.sectionsVersion===1&&saved.quadroStartPage.showRecent===true,showOpen:saved.quadroStartPage?.showOpen===true,sectionsVersion:1};
  const wallpaper=path.join(app.getPath('userData'),'quadro-start-background.jpg');let backgroundData='',queue=Promise.resolve(),lastPersisted='';
  if(preferences.background==='custom'){try{const stat=await fs.stat(wallpaper);if(stat.size<=8*1024*1024)backgroundData='data:image/jpeg;base64,'+(await fs.readFile(wallpaper)).toString('base64');}catch{}if(!backgroundData)preferences.background='dusk';}
  const notify=()=>{if(!win.isDestroyed())win.webContents.send('mouse:start-changed');};
@@ -43,7 +43,7 @@ async function install({app,win,browser,store,libraryService,ipcMain,trusted,dia
   }
   return command(action,args);
  };
- const icon=(url,retry)=>libraryService.icon(url,retry);
+ const icon=(url,retry)=>libraryService.icon(url,retry,96);
  async function setBackground(file){
   if(privateMode)throw Error('Собственный фон меняется только в обычном режиме');
   const stat=await fs.stat(file);if(!stat.isFile()||stat.size>20*1024*1024)throw Error('Изображение должно быть не больше 20 МБ');
@@ -78,7 +78,9 @@ async function install({app,win,browser,store,libraryService,ipcMain,trusted,dia
    if(args.background!==undefined)preferences.background=args.background;
    if(typeof args.showRecent==='boolean')preferences.showRecent=args.showRecent;
    if(typeof args.showOpen==='boolean')preferences.showOpen=args.showOpen;
-   if(typeof args.showOpen==='boolean'||args.background!==undefined||typeof args.showRecent==='boolean')await persist();notify();return true;
+   const changeView=args.view==='icons'||args.view==='previews';
+   if(changeView)preferences.view=args.view;
+   if(changeView||typeof args.showOpen==='boolean'||args.background!==undefined||typeof args.showRecent==='boolean')await persist();notify();return true;
   }
   if(action==='background'){
    if(privateMode)throw Error('Собственный фон меняется только в обычном режиме');

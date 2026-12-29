@@ -13,23 +13,44 @@ function createIcons({app,browser,library,nativeImage,platform=process.platform,
  function drain(){while(active<4&&waiting.length){active++;const {job,resolve}=waiting.shift();Promise.resolve().then(job).catch(()=> '').then(resolve).finally(()=>{active--;drain()});}}
  function queued(job){return new Promise(resolve=>{waiting.push({job,resolve});drain()});}
  function cached(key,job,retry=false){const old=cache.get(key);if(old&&(!old.settled||!retry&&Date.now()-old.at<300000))return old.promise;if(cache.size>=256)cache.delete(cache.keys().next().value);const promise=queued(job),entry={at:Date.now(),promise,settled:false};cache.set(key,entry);promise.then(()=>{entry.settled=true;});return promise;}
- async function fetchIcon(url){
+ async function fetchIcon(url,edge){
   const data=/^data:([^;]+);base64,(.+)$/.exec(url);
-  if(data)return faviconData(Buffer.from(data[2],'base64'),data[1],nativeImage);
+  if(data)return faviconData(Buffer.from(data[2],'base64'),data[1],nativeImage,edge);
   const response=await browser.session.fetch(url,{credentials:'omit',signal:AbortSignal.timeout(3500)});
   if(!response.ok||Number(response.headers.get('content-length'))>131072)return '';
   const reader=response.body.getReader(),chunks=[];let size=0;
   try{for(;;){const {value,done}=await reader.read();if(done)break;size+=value.length;if(size>131072)return '';chunks.push(Buffer.from(value));}}finally{await reader.cancel().catch(()=>{});}
-  return faviconData(Buffer.concat(chunks),response.headers.get('content-type'),nativeImage);
+  return faviconData(Buffer.concat(chunks),response.headers.get('content-type'),nativeImage,edge);
  }
- async function site(value,retry=false){
+ async function site(value,retry=false,edge=20){
   const url=webURL(value);if(!url)return '';
   const entries=[...(library.data.bookmarks||[]),...(library.data.history||[])];
   const row=entries.find(x=>x.url===url);if(!row)return '';
   const origin=new URL(url).origin;
   const known=iconURL(row.favicon)||iconURL(entries.find(x=>{try{return x.favicon&&new URL(x.url).origin===origin}catch{return false}})?.favicon);
   const fallback=new URL('/favicon.ico',url).href;
-  return cached('site:'+(known||fallback),async()=>{const value=known?await fetchIcon(known).catch(()=> ''):'';return value||(known!==fallback?await fetchIcon(fallback):'');},retry);
+  return cached('site:'+edge+':'+(known||fallback),async()=>{
+   let best=known?await fetchIcon(known,edge).catch(()=>''):'';
+   if(edge!==96)return best||(known!==fallback?await fetchIcon(fallback,edge):'');
+   const score=src=>{
+    if(!src)return 0;
+    if(src.startsWith('data:image/svg+xml;'))return 96;
+    const bytes=Buffer.from(src.split(',')[1]||'','base64');
+    if(src.startsWith('data:image/x-icon;')){
+     let max=0;
+     for(let i=6;i+16<=bytes.length&&i<6+16*bytes.readUInt16LE(4);i+=16)max=Math.max(max,bytes[i]||256);
+     return max;
+    }
+    return nativeImage.createFromBuffer(bytes).getSize().width;
+   };
+   for(const candidate of [origin+'/apple-touch-icon.png',fallback]){
+    if(score(best)>=68)break;
+    if(candidate===known||!url.startsWith('https:')&&best)continue;
+    const other=await fetchIcon(candidate,96).catch(()=>'');
+    if(score(other)>score(best))best=other;
+   }
+   return best;
+  },retry);
  }
  async function provider(id,retry=false){
   // The renderer selects a known provider ID, never a caller-supplied URL.
