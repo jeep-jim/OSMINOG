@@ -282,8 +282,25 @@ async function install({browser,store,ipcMain,trusted,win,powerMonitor,screen,pl
   if(platform==='darwin')bank.trayUnread=tab=>!previews.locked&&!tab.internal&&browser.mouseTrayNotifications?.enabled(tab.url)===true?unread(tab.title):0;
  }
  const previews=new DesktopPreviews({browser,bank,state:rawLiveState});
+ const watched=new Set(),remembered=new Map();
+ function retain(key,src){
+  if(!src||src.length>700000||previews.locked||browser.privateMode)return;
+  remembered.delete(key);remembered.set(key,src);
+  while(remembered.size>30)remembered.delete(remembered.keys().next().value);
+ }
+ const saveImage=previews.rememberImage.bind(previews);
+ previews.rememberImage=(id,image,pin)=>{
+  saveImage(id,image,pin);
+  const key=JSON.stringify([pin.desk,pin.url]);
+  if(watched.has(key)&&!browser.privateMode){
+   const entry=previews.cache.get(id);
+   if(entry?.url===pin.url&&!entry.src)setImmediate(()=>{
+    if(watched.has(key)&&entry===previews.cache.get(id)&&pin.desk===bank.active)retain(key,previews.imageSource(id,entry));
+   });
+  }
+ };
  const surfaces=new DesktopSurfaces({browser,bank,win,screen,onImage:(id,image,pin)=>previews.rememberImage(id,image,pin)}),clearPreviews=previews.clear.bind(previews);
- previews.clear=()=>{roomContext++;clearPreviews();surfaces.clear();};
+ previews.clear=()=>{roomContext++;watched.clear();remembered.clear();clearPreviews();surfaces.clear();};
  const lock=()=>{previews.lock();surfaces.lock();},unlock=()=>{previews.unlock();surfaces.unlock();};powerMonitor?.on('lock-screen',lock);powerMonitor?.on('unlock-screen',unlock);
  const navigation=(_event,_url,inPlace,mainFrame)=>{if(mainFrame&&!inPlace)roomContext++;};shellContents.on?.('did-start-navigation',navigation);
  function persist(){
@@ -439,15 +456,26 @@ async function install({browser,store,ipcMain,trusted,win,powerMonitor,screen,pl
    return serial(()=>args.phase==='begin'?surfaces.begin(args.token,args.purpose):surfaces.end(args.token));
   }
   if(action==='thumbnail'){
-   if(typeof args.id!=='string'||bank.members[args.id]!==bank.active)return{src:''};
    if(typeof args.favoriteURL==='string'){
-    const id=args.id,url=args.favoriteURL;
-    const matches=()=>bank.members[id]===bank.active&&previews.live(id)?.wc.getURL()===url;
-    if(!/^https?:\/\//.test(url)||!matches())return{src:''};
-    const cached=previews.imageSource(id,previews.cache.get(id));
-    const result=cached?{src:cached}:await previews.thumbnail(id);
-    return matches()?result:{src:''};
+    const url=args.favoriteURL,desk=bank.active,stamp=roomContext;
+    if(browser.privateMode||previews.locked||!/^https?:\/\//.test(url)||url.length>8192)return{src:''};
+    const key=JSON.stringify([desk,url]);
+    watched.add(key);while(watched.size>90)watched.delete(watched.values().next().value);
+    const matches=id=>bank.members[id]===desk&&previews.live(id)?.wc.getURL()===url;
+    const ids=[...browser.tabs.keys()].filter(matches);
+    for(const id of ids){
+     const src=previews.imageSource(id,previews.cache.get(id));
+     if(src){retain(key,src);return{src};}
+    }
+    const id=ids.find(k=>previews.live(k)?.t.visible);
+    if(id){
+     const result=await previews.thumbnail(id);
+     if(stamp!==roomContext||previews.locked||desk!==bank.active||!matches(id))return{src:''};
+     if(result.src)retain(key,result.src);
+    }
+    return{src:remembered.get(key)||''};
    }
+   if(typeof args.id!=='string'||bank.members[args.id]!==bank.active)return{src:''};
    return previews.thumbnail(args.id);
   }
   if(action==='room-thumbnail'){
