@@ -50,7 +50,7 @@
   }
   function site(item,box){
    let host='';try{host=new URL(item.url).hostname.replace(/^www\./,'');}catch{}
-   if(platform==='darwin'&&host==='mouse.black')box.dataset.mouseSite='true';else delete box.dataset.mouseSite;
+   if(host==='mouse.black'||host==='www.mouse.black')box.dataset.mouseSite='true';else delete box.dataset.mouseSite;
    const known=imageData(item.favicon)?item.favicon:'',key='site:'+item.url+'\0'+(item.favicon||'');
    show(box,key,globe,retry=>known.startsWith('data:image/svg+xml')?known:cached(key,async()=>await request('icon',{url:item.url,...(retry?{retry:true}:{})}).catch(()=>'')||known));
   }

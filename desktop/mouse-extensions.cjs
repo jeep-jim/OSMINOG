@@ -37,7 +37,7 @@ function inspectManifest(text) {
     throw Error('Не поддерживаются широкие разрешения или доступ к произвольным сайтам');
   return {name:m.name,version:m.version, permissions, sites:[...new Set([...hosts,...scripts.flatMap(s=>s.matches)])],
     popupRel: popupRel(m.action?.default_popup),
-    iconRel:['32','48','16','128','64','96','24'].flatMap(size=>[m.icons?.[size],m.action?.default_icon?.[size]]).concat(m.action?.default_icon).find(x=>typeof x==='string'&&x.length<180&&
+    iconRel:['256','192','144','128','96','72','64','48','32','24','16'].flatMap(size=>[m.icons?.[size],m.action?.default_icon?.[size]]).concat(m.action?.default_icon).find(x=>typeof x==='string'&&x.length<180&&
       /^[a-z\d_.-]+(?:\/[a-z\d_.-]+)*\.png$/i.test(x)&&!x.split('/').some(part=>part==='.'||part==='..'))};
 }
 
@@ -76,7 +76,7 @@ async function snapshot(root, destination) {
       } finally { await fd.close(); }
       bytes+=content.length;
       digest.update(JSON.stringify([rel.split(path.sep).join('/'),content.length])+'\n').update(content);
-      if (content.length>=33&&content.length<24000&&/\.png$/i.test(rel)&&
+      if (content.length>=33&&content.length<128*1024&&/\.png$/i.test(rel)&&
           content.subarray(0,8).equals(Buffer.from('89504e470d0a1a0a','hex'))&&
           content.toString('ascii',12,16)==='IHDR'&&
           content.readUInt32BE(16)>0&&content.readUInt32BE(16)<=256&&

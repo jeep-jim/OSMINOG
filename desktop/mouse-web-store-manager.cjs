@@ -25,17 +25,16 @@ function inspectStoreManifest(manifest,files=new Map(),{platform=process.platfor
  }
  const relative=value=>typeof value==='string'&&value.length<=512&&!/[\\?#:\x00-\x20]/.test(value)&&!value.startsWith('/')&&!value.split('/').some(x=>!x||x==='.'||x==='..')?value:null;
  const popupRel=relative(manifest.action?.default_popup),optionsRel=relative(manifest.options_ui?.page||manifest.options_page);
- const iconRel=['32','48','16','128'].map(size=>manifest.icons?.[size]).find(value=>relative(value)&&/\.png$/i.test(value));
  // The action may have its own icon, or the first declared icon may be absent
  // or too large. Read only resources from the already verified package and try
  // the remaining declared PNGs instead of silently returning an empty icon.
- const iconPaths=value=>typeof value==='string'?[value]:value&&typeof value==='object'&&!Array.isArray(value)?['32','48','16','64','128','256'].map(size=>value[size]):[];
- const candidates=platform==='darwin'?[...iconPaths(manifest.action?.default_icon),...iconPaths(manifest.icons)]:[iconRel];
- let icon;
+ const iconPaths=value=>typeof value==='string'?[value]:value&&typeof value==='object'&&!Array.isArray(value)?['256','192','144','128','96','72','64','48','32','24','16'].map(size=>value[size]):[];
+ const candidates=[...iconPaths(manifest.icons),...iconPaths(manifest.action?.default_icon)];
+ let icon,best=0;
  for(const candidate of [...new Set(candidates)]){
   if(!relative(candidate)||!/\.png$/i.test(candidate))continue;
-  const png=files.get(candidate),limit=platform==='darwin'?128*1024:24000;
-  if(png&&png.length>=33&&png.length<limit&&png.subarray(0,8).equals(Buffer.from('89504e470d0a1a0a','hex'))&&png.toString('ascii',12,16)==='IHDR'&&png.readUInt32BE(16)>0&&png.readUInt32BE(16)<=256&&png.readUInt32BE(20)>0&&png.readUInt32BE(20)<=256){icon='data:image/png;base64,'+png.toString('base64');break;}
+  const png=files.get(candidate),limit=128*1024;
+  if(png&&png.length>=33&&png.length<limit&&png.subarray(0,8).equals(Buffer.from('89504e470d0a1a0a','hex'))&&png.toString('ascii',12,16)==='IHDR'&&png.readUInt32BE(16)>0&&png.readUInt32BE(16)<=256&&png.readUInt32BE(20)>0&&png.readUInt32BE(20)<=256){const edge=Math.min(png.readUInt32BE(16),png.readUInt32BE(20));if(edge>best){best=edge;icon='data:image/png;base64,'+png.toString('base64');}}
  }
  return{name,version:manifest.version,permissions,optionalPermissions:optional,sites,optionalSites,action:!!manifest.action,popupRel:files.has(popupRel)?popupRel:null,optionsRel:files.has(optionsRel)?optionsRel:null,...(icon?{icon}:{})};
 }

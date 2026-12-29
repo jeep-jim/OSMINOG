@@ -25,7 +25,7 @@
 @layer mouse179 {
 @media (forced-colors:none) {
  :root {--field-edge:color-mix(in srgb,var(--text) 56%,transparent)}
- body :is(input:not([type]),input:is([type=text],[type=url],[type=search],[type=email],[type=number],[type=tel],[type=password]),textarea,select):focus {
+ body :is(input:not([type]),input:is([type=text],[type=url],[type=search],[type=email],[type=number],[type=tel],[type=password]),textarea,select):not(.home-query):focus {
   outline:1px solid var(--field-edge)!important;outline-offset:-.5px!important;
   border-color:transparent!important;box-shadow:none!important;
  }
