@@ -86,7 +86,7 @@ globalThis.createMouseExtensionsUI=({N,siteIcon=async()=>"",closeRooms,showDialo
   const frame=el('span','mouse-extension-icon');frame.setAttribute('aria-hidden','true');
   const fallback=()=>{const puzzle=toggle.querySelector('svg');frame.replaceChildren(puzzle?puzzle.cloneNode(true):el('span','',extensionName(entry).slice(0,1)));frame.dataset.fallback='true';};
   const safe=typeof entry.icon==='string'&&entry.icon.length<180000&&/^data:image\/png;base64,[a-z\d+/=]+$/i.test(entry.icon);
-  if(safe){const img=el('img');img.alt='';img.src=entry.icon;img.onerror=fallback;frame.append(img);}else fallback();
+  if(safe){const img=el('img');img.alt='';img.onload=()=>frame.style.setProperty('--natural-icon',Math.min(72,img.naturalWidth, img.naturalHeight)+'px');img.src=entry.icon;img.onerror=fallback;frame.append(img);}else fallback();
   return frame;
  }
  function renderStorePage(){

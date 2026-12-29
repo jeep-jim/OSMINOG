@@ -1,5 +1,5 @@
 'use strict';
-globalThis.createMouseStart=({N,overlays,navigate,locale,status,currentTabs=()=>[],chooseTab=()=>{}})=>{
+globalThis.createMouseStart=({N,overlays,requestLayout=()=>{},navigate,locale,status,currentTabs=()=>[],chooseTab=()=>{}})=>{
  const tr=(ru,en)=>locale()==='en'?en:ru;
  const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
  const roots=new Map();let data=null,generation=0,refreshTimer=0;
@@ -16,7 +16,13 @@ globalThis.createMouseStart=({N,overlays,navigate,locale,status,currentTabs=()=>
  edit.querySelector('#start-bookmark-delete').onclick=()=>run(async()=>{await N.start('remove',{id:editId});edit.close();await refresh();});
  const settings=make('dialog','home-dialog');settings.id='start-settings-dialog';
  settings.innerHTML='<header><strong>Новое окно</strong><button type="button" class="start-close" aria-label="Закрыть">×</button></header><div class="dialog-content"><fieldset class="favorite-modes"><legend></legend><div></div></fieldset><p>Фон страницы</p><div class="background-presets"></div><button id="start-background-file">Выбрать своё изображение…</button><p class="hint">PNG, JPEG или WebP. Копия хранится только '+(N.platform==='darwin'?'на этом Mac':'на этом компьютере')+'.</p><fieldset class="start-sections"><legend>Показывать на новой вкладке</legend><label>Открытые окна<input id="start-open-visible" type="checkbox" role="switch"></label><label>История<input id="start-recent-visible" type="checkbox" role="switch"></label></fieldset><p id="start-background-error" class="hint" role="status"></p></div>';
- document.body.append(settings);settings.querySelector('.start-close').onclick=()=>settings.close();
+ 
+ settings.dataset.nonmodal='true';
+ (document.querySelector('#workspace')||document.body).append(settings);
+ settings.addEventListener('close',()=>requestLayout());settings.addEventListener('animationend',()=>requestLayout());
+ document.addEventListener('pointerdown',e=>{if(settings.open&&!settings.contains(e.target)&&!e.target.closest('dialog,.home-customize'))settings.close();},true);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&settings.open&&!document.querySelector('dialog:modal')){e.preventDefault();e.stopPropagation();settings.close();}},true);
+ settings.querySelector('.start-close').onclick=()=>settings.close();
  const presets=[['dusk','Закат','Dusk'],['sea','Море','Sea'],['aurora','Сияние','Aurora'],['plain','Без фона','Plain']];
  for(const [key,ru,en] of presets){const b=button(ru,async()=>{await N.start('preferences',{background:key});await refresh();},'background-preset');b.dataset.background=key;b.title=en;settings.querySelector('.background-presets').append(b);}
  settings.querySelector('#start-background-file').onclick=()=>run(async()=>{try{await N.start('background');await refresh();settings.querySelector('#start-background-error').textContent='';}catch(e){settings.querySelector('#start-background-error').textContent=e.message;}});
@@ -39,7 +45,8 @@ globalThis.createMouseStart=({N,overlays,navigate,locale,status,currentTabs=()=>
    b.setAttribute('aria-pressed',String(b.dataset.view===(data.preferences.view||'icons')));
   }
  }
- async function customize(){await refresh();syncView();const group=settings.querySelector('.start-sections');group.querySelector('legend').textContent=tr('Показывать на новой вкладке','Show on new tab');group.querySelectorAll('label')[0].firstChild.nodeValue=tr('Открытые окна','Open windows');group.querySelectorAll('label')[1].firstChild.nodeValue=tr('История','History');recommendationView?.preferences(data.recommendations);settings.querySelector('#start-open-visible').checked=!!data.preferences.showOpen;settings.querySelector('#start-recent-visible').checked=data.preferences.showRecent;await overlays.show(settings);}
+ async function customize(){await refresh();syncView();const group=settings.querySelector('.start-sections');group.querySelector('legend').textContent=tr('Показывать на новой вкладке','Show on new tab');group.querySelectorAll('label')[0].firstChild.nodeValue=tr('Открытые окна','Open windows');group.querySelectorAll('label')[1].firstChild.nodeValue=tr('История','History');recommendationView?.preferences(data.recommendations);settings.querySelector('#start-open-visible').checked=!!data.preferences.showOpen;settings.querySelector('#start-recent-visible').checked=data.preferences.showRecent;settings.querySelector('header strong').textContent=tr('Настройки страницы','Page settings');
+ if(!settings.open)settings.show();requestLayout();settings.querySelector('.start-close').focus({preventScroll:true});}
  const searchPicker=make('dialog','choice-dialog home-search-engine-dialog');searchPicker.id='start-search-engine-dialog';searchPicker.setAttribute('aria-label',tr('Поисковик','Search engine'));document.body.append(searchPicker);
  let searchAnchor=null,searchOpening=false,searchChoosing=false;
  searchPicker.addEventListener('close',()=>{const anchor=searchAnchor;searchAnchor=null;anchor?.closest('form')?.classList.remove('choosing');anchor?.setAttribute('aria-expanded','false');if(anchor?.isConnected)anchor.focus();});
