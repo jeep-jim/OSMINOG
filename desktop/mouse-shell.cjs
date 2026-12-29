@@ -21,8 +21,7 @@ function pngBuffer(src){
 }
 function imageData(image){
  if(image.isEmpty())throw Error('Не удалось получить изображение');
- const data=image.toPNG();pngBuffer('data:image/png;base64,'+data.toString('base64'));
- return 'data:image/png;base64,'+data.toString('base64');
+ const src='data:image/png;base64,'+image.toPNG().toString('base64');pngBuffer(src);return src;
 }
 function captureScene(win,browser){
  const [width,height]=win.getContentSize(),pages=[...browser.tabs.values(),...browser.providers.values(),...(browser.mouseAdditionalCapturePages?.()||[])].filter(page=>page.visible&&!page.view.webContents.isDestroyed());
@@ -68,11 +67,17 @@ async function captureBrowser(win,browser){
   // neither focus nor visibility/layout is changed to obtain any of them.
   const options={stayHidden:true,stayAwake:false},base=imageData(await win.capturePage(undefined,options)),layers=[];check();
   let shellIndex=0,shellVisible=false;
-  for(const item of items){
-   if(item.kind==='shell'){shellIndex=layers.length;shellVisible=true;continue;}
-   const image=await item.wc.capturePage(undefined,options);check();
-   const {bounds,clip,roundBottom}=item.geometry;
-   layers.push({src:imageData(image),...bounds,clip:{...clip},...(item.geometry.roundTop!==undefined?{roundTop:item.geometry.roundTop}:{}),roundBottom});
+  for(let i=0;i<items.length;i+=3){
+   check();
+   const batch=items.slice(i,i+3);
+   const images=await Promise.all(batch.map(async item=>item.kind==='shell'?null:item.wc.capturePage(undefined,options)));
+   check();
+   for(const [j,item] of batch.entries()){
+    if(item.kind==='shell'){shellIndex=layers.length;shellVisible=true;continue;}
+    const {bounds,clip,roundBottom}=item.geometry;
+    layers.push({src:imageData(images[j]),...bounds,clip:{...clip},...(item.geometry.roundTop!==undefined?{roundTop:item.geometry.roundTop}:{}),roundBottom});
+    await new Promise(resolve=>setImmediate(resolve));check();
+   }
   }
   check();return{base,width,height,layers,kind:'browser',shellIndex,shellVisible};
  }finally{for(const off of listeners)off();}
