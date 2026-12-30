@@ -91,6 +91,7 @@ function headers(res) {
 async function dispatch(service, route, req, body, context) {
   switch (route) {
     case 'GET /health': return {ok: true, service: 'mouse-identity', schema: 1};
+    case 'GET /v1/accounts/developer/available': return {enabled:require('./developer.cjs').enabled()};
     case 'POST /v1/accounts/developer/web': {
       if(oneHeader(req,'origin')!=='https://mouse.black') fail('ORIGIN_DENIED',403);
       return require('./developer.cjs').web(service,body,context);

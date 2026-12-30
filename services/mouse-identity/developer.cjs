@@ -79,4 +79,4 @@ async function web(s,body,context){
  if(plan.productLimit || body.checkOnly===true) return {expires:plan.expires};
  return checkout(s,owner,{email:body.email});
 }
-module.exports={checkout,status,notify,web};
+module.exports={checkout,status,notify,web,enabled};

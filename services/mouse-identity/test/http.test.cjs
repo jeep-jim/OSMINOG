@@ -127,6 +127,7 @@ test('developer payment belongs only to authenticated Mouse ID and grants one ye
  t.after(()=>{for(const k of Object.keys(env))if(old[k]===undefined)delete process.env[k];else process.env[k]=old[k];});
  Object.assign(process.env,env);
  const email='developer@example.org';
+ assert.equal((await request(f,'GET',path+'/available')).json.enabled,true);
  const mock=t.mock.method(globalThis,'fetch',async(url,opts)=>{
   assert.equal(url,'https://gate.lava.top/api/v3/invoice');
   assert.deepEqual(JSON.parse(opts.body),{offerId:offer,email,currency:'USD'});

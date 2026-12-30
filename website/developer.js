@@ -1,7 +1,7 @@
 'use strict';
 const el=id=>document.getElementById(id);
 const form=document.querySelector('form');
-const ru={check:'Проверить доступ',cost:'300 USD в год',terms:'Размещайте до 5 продуктов. Доступ действует 12 месяцев с момента подтверждения оплаты. Без автопродления.',heading:'Доступ разработчика',pw:'Пароль Mouse ID',mail:'Электронная почта для Lava.top',info:'Для выставления счёта передадим почту в Lava.top. Доступ получит указанный Mouse ID. После оплаты вернитесь сюда и проверьте доступ.',pay:'Перейти к оплате · $300',lang:'EN'};
+const ru={offline:'Оплата на сайте пока недоступна.',check:'Проверить доступ',cost:'300 USD в год',terms:'Размещайте до 5 продуктов. Доступ действует 12 месяцев с момента подтверждения оплаты. Без автопродления.',heading:'Доступ разработчика',pw:'Пароль Mouse ID',mail:'Электронная почта для Lava.top',info:'Для выставления счёта передадим почту в Lava.top. Доступ получит указанный Mouse ID. После оплаты вернитесь сюда и проверьте доступ.',pay:'Перейти к оплате · $300',lang:'EN'};
 const en=Object.fromEntries(Object.keys(ru).map(k=>[k,el(k).textContent]));
 let russian=(new URLSearchParams(location.search).get('lang')||navigator.language).toLowerCase().startsWith('ru');
 function render(){
@@ -36,3 +36,11 @@ form.onsubmit=async e=>{
 };
 el('pay').disabled=false;
 el('check').disabled=false;
+fetch('/v1/accounts/developer/available',{credentials:'omit',cache:'no-store',redirect:'error'})
+ .then(res=>res.ok?res.json():null)
+ .then(plan=>{
+   if(plan?.enabled===true){
+     el('offline').hidden=true;
+     form.hidden=false;
+   }
+ }).catch(()=>{ /* Leave checkout hidden while offline. */ });
