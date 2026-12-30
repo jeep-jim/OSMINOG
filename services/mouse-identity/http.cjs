@@ -91,6 +91,7 @@ function headers(res) {
 async function dispatch(service, route, req, body, context) {
   switch (route) {
     case 'GET /health': return {ok: true, service: 'mouse-identity', schema: 1};
+    case 'POST /v1/accounts/lava/webhook': return require('./developer.cjs').notify(service,oneHeader(req,'x-api-key'),body);
     case 'GET /v1/accounts/info': return service.info();
     case 'POST /v1/accounts/challenge': return service.challenge(body, context);
     case 'POST /v1/accounts/register': return service.register(body, context);
@@ -104,6 +105,8 @@ async function dispatch(service, route, req, body, context) {
   if (typeof authorization !== 'string' || !/^Bearer [A-Za-z0-9_-]{43}$/.test(authorization)) fail('AUTH_REQUIRED', 401);
   const auth = service.authenticate(authorization.slice(7), context);
   switch (route) {
+    case 'GET /v1/accounts/developer': return require('./developer.cjs').status(service,auth.account.id);
+    case 'POST /v1/accounts/developer/checkout': return require('./developer.cjs').checkout(service,auth.account.id,body);
     case 'GET /v1/accounts/me': return service.me(auth);
     case 'PUT /v1/accounts/profile': return service.updateProfile(auth, body);
     case 'GET /v1/accounts/devices': return service.devices(auth);

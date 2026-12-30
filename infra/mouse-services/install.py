@@ -106,7 +106,9 @@ MemorySwapMax=0
 CPUQuota={cpu}
 TasksMax=64
 LimitNOFILE=1024
-''' + ''.join('Environment=' + variable + '\n' for variable in variables) + '''[Install]
+''' + ''.join('Environment=' + variable + '\n' for variable in variables) + (
+        f'EnvironmentFile=-{root}/lava.env\n' if name == 'mouse-identity' else ''
+    ) + '''[Install]
 WantedBy=default.target
 '''
     (unit_directory / (name + '.service')).write_text(text)

@@ -117,3 +117,41 @@ test('async password load leaves health responsive and excessive challenge traff
 });
 
 module.exports = {request};
+
+test('developer payment belongs only to authenticated Mouse ID and grants one year once',async t=>{
+ const f=await server(t), a=await register(f), b=await register(f);
+ const path='/v1/accounts/developer',hook='/v1/accounts/lava/webhook';
+ const id=require('node:crypto').randomUUID(),offer=require('node:crypto').randomUUID();
+ const env={MOUSE_LAVA_KEY:'mock',MOUSE_LAVA_OFFER:offer,MOUSE_LAVA_HOOK:randomBytes(32).toString('hex')};
+ const old={...process.env};
+ t.after(()=>{for(const k of Object.keys(env))if(old[k]===undefined)delete process.env[k];else process.env[k]=old[k];});
+ Object.assign(process.env,env);
+ const email='developer@example.org';
+ const mock=t.mock.method(globalThis,'fetch',async(url,opts)=>{
+  assert.equal(url,'https://gate.lava.top/api/v3/invoice');
+  assert.deepEqual(JSON.parse(opts.body),{offerId:offer,email,currency:'USD'});
+  return Response.json({id,paymentUrl:'https://app.lava.top/pay/mock'});
+ });
+ const buy=(body,headers)=>request(f,'POST',path+'/checkout',body,headers);
+ assert.equal((await buy({email})).status,401);
+ assert.equal((await buy({email,owner:b.account.id},bearer(a))).status,400);
+ for(let i=0;i<2;i++)assert.equal((await buy({email},bearer(a))).status,200);
+ assert.equal(mock.mock.callCount(),1);
+ const status=async who=>(await request(f,'GET',path,undefined,bearer(who))).json;
+ const post=(overrides={},key=env.MOUSE_LAVA_HOOK)=>request(f,'POST',hook,{
+  eventType:'payment.success',status:'completed',currency:'USD',amount:300,contractId:id,...overrides
+ },{'X-Api-Key':key});
+ assert.equal((await post({},'invalid')).status,403);
+ for(const data of [{currency:'EUR'},{amount:299},{status:'failed'}])assert.equal((await post(data)).status,400);
+ assert.equal((await post({contractId:offer})).json.ignored,true);
+ assert.equal((await status(a)).productLimit,0);
+ assert.equal((await post()).status,200);
+ const active=await status(a);
+ assert.equal(active.productLimit,5);
+ assert.equal((await post()).json.ignored,true);
+ assert.deepEqual(await status(a),active);
+ assert.equal((await status(b)).productLimit,0);
+ assert.equal((await buy({email},bearer(a))).status,409);
+ f.clock.value=active.expires;
+ assert.equal(require('../developer.cjs').status(f.service,a.account.id).productLimit,0);
+});
