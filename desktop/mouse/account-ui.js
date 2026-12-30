@@ -38,7 +38,18 @@ globalThis.createMouseAccountUI=({N,model:m,container,onProfile,status})=>{
    </form>
   </section>
   <section id="mouse-account-recovery" class="mouse-account-card" hidden><h3>Сохрани код восстановления</h3><p>Он нужен, если забудешь пароль. Скачай файл или скопируй код. Панель можно закрыть: код останется здесь до подтверждения.</p><p id="mouse-recovery-id"></p><code id="mouse-recovery-key" class="mouse-account-recovery-key"></code><div class="mouse-account-actions"><button type="button" id="mouse-recovery-copy">Скопировать</button><button type="button" id="mouse-recovery-download">Скачать .txt</button></div><p id="mouse-recovery-feedback" class="mouse-account-feedback" role="status" aria-live="polite" hidden></p><div class="mouse-account-actions"><button type="button" id="mouse-recovery-ack" data-primary>Я сохранил код</button></div><small>После подтверждения этот код больше не будет показан.</small></section>
-  <section id="mouse-account-details" class="mouse-account-card" hidden><h3 id="mouse-account-title">Mouse ID</h3><p id="mouse-account-device-label"></p><div class="mouse-account-actions"><button type="button" id="mouse-account-edit-profile" aria-controls="settings-profile-editor" aria-expanded="false">Имя и фото</button><button type="button" data-account-logout>Выйти из аккаунта</button></div><div id="mouse-account-profile-slot"></div><p id="mouse-account-signout-note">Выход откроет отдельный локальный профиль. Файлы останутся на диске.</p><p id="mouse-touch-unavailable" hidden></p><label id="mouse-touch-setting" class="mouse-account-check" hidden><input id="mouse-touch-enabled" type="checkbox"><span>Разблокировать этот аккаунт через Touch ID<small>Отпечаток обрабатывает macOS на этом устройстве.</small></span></label></section>
+  <section id="mouse-account-details" class="mouse-account-card" hidden><h3 id="mouse-account-title">Mouse ID</h3><p id="mouse-account-device-label"></p><div class="mouse-account-actions"><button type="button" id="mouse-account-edit-profile" aria-controls="settings-profile-editor" aria-expanded="false">Имя и фото</button><button type="button" data-account-logout>Выйти из аккаунта</button></div><div id="mouse-account-profile-slot"></div>
+   <section id="dev-plan" hidden>
+    <h3>Mouse Store · Разработчикам</h3>
+    <p>До 5 продуктов · 300 USD за год · без автопродления</p>
+    <form id="dev-checkout">
+     <label>Электронная почта для Lava.top<input id="dev-email" type="email" required maxlength="254" autocomplete="email"></label>
+     <p>Для выставления счёта передадим адрес в Lava.top. Доступ получит текущий Mouse ID.</p>
+     <div class="mouse-account-actions"><button type="submit" data-primary>Перейти к оплате · $300</button></div>
+    </form>
+    <p role="status" id="dev-status"></p>
+    <button type="button" id="dev-check">Проверить оплату</button>
+   </section><p id="mouse-account-signout-note">Выход откроет отдельный локальный профиль. Файлы останутся на диске.</p><p id="mouse-touch-unavailable" hidden></p><label id="mouse-touch-setting" class="mouse-account-check" hidden><input id="mouse-touch-enabled" type="checkbox"><span>Разблокировать этот аккаунт через Touch ID<small>Отпечаток обрабатывает macOS на этом устройстве.</small></span></label></section>
   <section class="mouse-account-card"><h3 id="mouse-sync-title">Только твои настройки</h3><p id="mouse-sync-description">С аккаунтом между устройствами сохраняются:</p><ul class="mouse-account-sync-list"><li id="mouse-sync-grids">Сетки окон и рабочие столы</li><li id="mouse-sync-bookmarks">Закладки</li><li id="mouse-sync-appearance">Тема и настройки Mouse</li></ul><p id="mouse-sync-exclusions">Файлы, снимки, тексты страниц, cookie и пароли сайтов не отправляются в синхронизацию.</p><p id="mouse-sync-status" role="status" aria-live="polite"></p><div class="mouse-account-actions"><button type="button" id="mouse-sync-now" hidden>Синхронизировать</button></div></section>
   <section id="mouse-account-devices-card" class="mouse-account-card" hidden><h3>Твои устройства</h3><div id="mouse-account-devices"></div><div class="mouse-account-actions"><button type="button" id="mouse-account-refresh-devices">Обновить список</button></div></section>`;
  const $=s=>container.querySelector(s);let opened=false,state=null,mode='guest',busy=false,serial=0,recoveryPending=false,pendingAction='';
@@ -60,8 +71,42 @@ globalThis.createMouseAccountUI=({N,model:m,container,onProfile,status})=>{
   if(!devices.length){const p=document.createElement('p');p.textContent=tr('Нажми «Обновить список», чтобы увидеть устройства.','Refresh the list to see your devices.');list.append(p);return;}
   for(const device of devices.slice(0,100)){if(!device||typeof device!=='object')continue;const row=document.createElement('div');row.className='mouse-account-device';const copy=document.createElement('div'),name=document.createElement('strong'),code=document.createElement('code'),detail=document.createElement('small');code.textContent=String(device.name||device.deviceName||tr('Устройство','Device')).slice(0,120);name.append(code);detail.textContent=device.current?tr('Это устройство','This device'):tr('Подключено к твоему Mouse ID','Connected to your Mouse ID');copy.append(name,detail);row.append(copy);if(!device.current&&typeof (device.id??device.deviceId)==='string'){const button=document.createElement('button');button.type='button';button.textContent=tr('Отключить','Disconnect');button.disabled=busy;button.onclick=()=>run('revoke-device',{deviceId:device.id??device.deviceId});row.append(button);}list.append(row);}
  }
+ let devOwner=null,devTimer,devBusy=false;
+ async function checkPlan(owner){
+  if(!owner||devOwner!==owner||!opened||m.privateMode)return;
+  try{
+   const plan=await N.account('developer-status',{accountId:owner});
+   if(owner!==devOwner||!opened||m.privateMode)return;
+   const active=plan.productLimit===5;
+   $('#dev-plan').hidden=!plan.enabled&&!active;
+   $('#dev-checkout').hidden=active||!plan.enabled;
+   if(active){
+    clearInterval(devTimer);
+    $('#dev-status').textContent='Доступ активен до '+new Date(plan.expires).toLocaleDateString();
+   }
+  }catch{if(owner===devOwner)$('#dev-status').textContent='Не удалось проверить доступ. Попробуйте ещё раз.';}
+ }
+ $('#dev-check').onclick=()=>checkPlan(devOwner);
+ $('#dev-checkout').onsubmit=async event=>{
+  event.preventDefault();
+  const owner=devOwner;
+  if(!owner||!opened||m.privateMode||devBusy)return;
+  devBusy=true;
+  try{
+   await N.account('developer-checkout',{accountId:owner,email:$('#dev-email').value.trim()});
+   if(owner!==devOwner)return;
+   $('#dev-status').textContent='Ожидаем подтверждения от Lava.top.';
+   clearInterval(devTimer);
+   let attempts=60;
+   devTimer=setInterval(()=>{
+    if(--attempts<=0||!opened||owner!==devOwner||m.privateMode)clearInterval(devTimer);
+    void checkPlan(owner);
+   },10000);
+  }catch{if(owner===devOwner)$('#dev-status').textContent='Не удалось открыть оплату. Проверьте статус доступа.';}
+  finally{devBusy=false;}
+ };
  function render(){
-  container.hidden=!opened||!!m.privateMode;if(container.hidden)return;
+  container.hidden=!opened||!!m.privateMode;if(container.hidden){clearInterval(devTimer);devOwner=null;return;}
   const available=!!state?.available,working=busy||state?.busy===true,authenticated=state?.phase==='authenticated',locked=state?.phase==='locked';
   $('#mouse-account-intro').hidden=authenticated||locked||recoveryPending||mode!=='guest';$('#mouse-account-form-card').hidden=recoveryPending||!['login','register','recover','locked'].includes(mode);
   for(const name of ['login','register','recover','unlock'])$('#mouse-account-'+name).hidden=mode!==(name==='unlock'?'locked':name);
@@ -73,6 +118,12 @@ globalThis.createMouseAccountUI=({N,model:m,container,onProfile,status})=>{
   for(const button of container.querySelectorAll('[data-account-mode="guest"],[data-account-mode="login"]'))if(button.closest('form'))button.disabled=false;
   for(const input of container.querySelectorAll('input'))if(!input.closest('[data-account-profile-editor]'))input.disabled=working||!available;
   $('#mouse-account-edit-profile').disabled=working;for(const id of ['ack','copy','download'])$('#mouse-recovery-'+id).disabled=working||!recoveryPending;
+  const owner=authenticated&&!recoveryPending?state.accountId:null;
+  if(owner!==devOwner){
+   clearInterval(devTimer);devOwner=owner;
+   $('#dev-plan').hidden=true;$('#dev-email').value='';$('#dev-status').textContent='';
+   if(owner)void checkPlan(owner);
+  }
   renderDevices();
  }
  function cancelPending(){if(busy&&state?.phase!=='authenticated'&&['register','login','recover','unlock'].includes(pendingAction)&&!recoveryPending)void N.account('cancel').catch(()=>{});pendingAction='';}

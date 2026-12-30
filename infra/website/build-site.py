@@ -252,6 +252,7 @@ def metadata(language, catalog, downloads):
 def render(source, language, catalog, downloads):
     code = language['code']
     result = translate_html(source, catalog['messages'][code])
+    result = result.replace("/developer.html?lang=ru", "/developer.html?lang=" + code.lower())
     result = re.sub(r'<html\b[^>]*>', '<html lang="' + code + '" dir="' + language['dir'] +
                     '" data-theme="dark" data-static-language="' + code + '">', result, count=1)
     result = result.replace('<!-- SEO_METADATA -->', metadata(language, catalog, downloads))

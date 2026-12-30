@@ -523,7 +523,7 @@ class Verifier:
         version = self.public_downloads["version"]
         expected_paths = {"index.html", *(code.lower() + "/index.html" for code in codes)}
         actual_paths = {path.relative_to(self.directory).as_posix() for path in self.directory.rglob("*.html")}
-        for info in ("privacy.html", "support.html", "terms.html", "mouse-chatgpt.html"):
+        for info in ("privacy.html", "support.html", "terms.html", "mouse-chatgpt.html", "developer.html"):
             self.check(info in actual_paths, f"Missing Mouse page: {info}")
             if info in actual_paths:
                 html = (self.directory / info).read_text(encoding="utf-8")

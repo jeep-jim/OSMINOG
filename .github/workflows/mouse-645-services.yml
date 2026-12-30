@@ -1,9 +1,14 @@
 name: Mouse 6.0.45 — isolated account and rendezvous services
 on:
   push:
-    branches: ['mouse/645-flash-identity']
+    branches: ['mouse/645-flash-identity', main]
     paths: ['services/mouse-identity/**','infra/mouse-services/**','desktop/mouse-account-proof.cjs','desktop/mouse-sync-schema.cjs','tools/mouse-flash-broker.cjs','tools/mouse-flash-stun-service.cjs','.github/workflows/mouse-645-services.yml']
   workflow_dispatch:
+    inputs:
+      configure_lava:
+        type: boolean
+        description: Install Mouse Store secrets after successful service deployment
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -11,6 +16,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   service-tests:
+    if: github.event_name == 'workflow_dispatch' || github.ref != 'refs/heads/main' || contains(github.event.head_commit.message, '[deploy-mouse-lava]')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -66,6 +72,60 @@ jobs:
           timeout 480 ssh "${ssh_args[@]}" osminog@151.248.113.177 "PYTHONDONTWRITEBYTECODE=1 python3 '$remote' --source '$GITHUB_SHA' --sha256 '$bundle_sha'" < "$RUNNER_TEMP/mouse-services.tar.gz" | tee "$RUNNER_TEMP/mouse-services-receipt.txt"
           grep -q '^MOUSE_645_SERVICES_READY ' "$RUNNER_TEMP/mouse-services-receipt.txt"
           curl --fail --silent --show-error --head --max-time 20 https://mouse.black/ > "$RUNNER_TEMP/mouse-services-website-head.txt"
+      - name: Configure Mouse Store on REG.RU
+        if: github.ref == 'refs/heads/main' && (inputs.configure_lava || (github.event_name == 'push' && contains(github.event.head_commit.message, '[deploy-mouse-lava]')))
+        env:
+          MOUSE_LAVA_KEY: ${{ secrets.MOUSE_LAVA_KEY }}
+          MOUSE_LAVA_HOOK: ${{ secrets.MOUSE_LAVA_HOOK }}
+          MOUSE_LAVA_OFFER: b7ab6151-644b-4ef3-a3dd-0781fd0159fb
+          SSH_PRIVATE_KEY: ${{ secrets.OSMINOG_REG_SSH_KEY }}
+          SSH_USER: ${{ vars.OSMINOG_REG_SSH_USER }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test "${SSH_USER:-osminog}" = osminog
+          test -n "$SSH_PRIVATE_KEY"
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
+          key=$(mktemp); hosts=$(mktemp)
+          trap 'rm -f "$key" "$hosts"' EXIT
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$key"
+          unset SSH_PRIVATE_KEY
+          ssh-keygen -y -f "$key" >/dev/null
+          printf '%s\n' '151.248.113.177 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAwiP6mOUcqHc5+Xvih7YY0Ikc7TyNsIoLoFTVx1JcSV' > "$hosts"
+          ssh_args=(-i "$key" -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=12 -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$hosts" -o ServerAliveInterval=15 -o ServerAliveCountMax=2)
+          python3 - <<'PY' | ssh "${ssh_args[@]}" osminog@151.248.113.177 '
+            set -eu
+            umask 077
+            cd /opt/osminog/mouse-services
+            test ! -L lava.env
+            test -f current/services/mouse-identity/developer.cjs
+            tmp=$(mktemp .lava.XXXXXXXX)
+            backup=$(mktemp .previous.XXXXXXXX)
+            trap "rm -f $tmp $backup" EXIT
+            cat > "$tmp"
+            test "$(wc -l < "$tmp")" = 3
+            if test -f lava.env; then cat lava.env > "$backup"; fi
+            mv -T "$tmp" lava.env
+            if systemctl --user restart mouse-identity.service; then
+              for i in {1..15}; do
+                sleep 1
+                if curl -fs --max-time 2 http://127.0.0.1:8788/health | grep -q mouse-identity; then exit 0; fi
+              done
+            fi
+            if test -s "$backup"; then mv -T "$backup" lava.env; else rm -f lava.env; fi
+            systemctl --user restart mouse-identity.service
+            exit 1'
+          import os, re, sys
+          key, hook, offer = (os.environ[name] for name in ('MOUSE_LAVA_KEY','MOUSE_LAVA_HOOK','MOUSE_LAVA_OFFER'))
+          if not (re.fullmatch(r'[A-Za-z0-9._+/=-]{12,512}',key)
+                  and re.fullmatch(r'[A-Za-z0-9_-]{32,80}',hook) and key != hook
+                  and re.fullmatch(r'[a-fA-F0-9]{8}(-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12}',offer)):
+              sys.exit('Invalid Lava configuration')
+          print('MOUSE_LAVA_KEY='+key)
+          print('MOUSE_LAVA_HOOK='+hook)
+          print('MOUSE_LAVA_OFFER='+offer)
+          PY
       - name: Record public HTTPS and direct UDP reachability without account mutations
         run: python3 infra/mouse-services/public-probe.py --output "$RUNNER_TEMP/mouse-services-public-probe.json"
       - uses: actions/upload-artifact@v4
