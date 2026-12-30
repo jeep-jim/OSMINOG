@@ -29,12 +29,14 @@ globalThis.createMouseStart=({N,overlays,requestLayout=()=>{},navigate,locale,st
   const bar=document.querySelector('#statusbar')?.getBoundingClientRect();
   const top=Math.max(0,page?.height?page.top-box.top:0);
   const bottom=Math.max(0,bar?.height?box.bottom-bar.top:0);
+  if(shade.style.getPropertyValue('--page-top')===top+'px'&&shade.style.getPropertyValue('--page-bottom')===bottom+'px')return false;
   for(const node of [shade,settings]){
-   node.style.setProperty('--page-top',Math.ceil(top+5)+'px');
-   node.style.setProperty('--page-bottom',Math.ceil(bottom+5)+'px');
+   node.style.setProperty('--page-top',top+'px');
+   node.style.setProperty('--page-bottom',bottom+'px');
   }
+  return true;
  }
- const observer=new ResizeObserver(()=>{if(settings.open){fitDrawer();requestLayout();}});
+ const observer=new ResizeObserver(()=>{if(settings.open&&fitDrawer())requestLayout();});
  settings.addEventListener('close',()=>{observer.disconnect();owner=null;});
  shade.onpointerdown=e=>{e.preventDefault();settings.close()};
  document.addEventListener('pointerdown',e=>{if(e.target!==shade&&settings.open&&!settings.contains(e.target)&&!e.target.closest('dialog,.home-customize'))settings.close();},true);
