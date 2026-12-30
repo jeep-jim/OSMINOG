@@ -687,3 +687,33 @@ test('171: typing in middle corrects a complete line and restores the caret',()=
  assert.equal(field.value,'привет мир');assert.equal(field.selectionStart,3);
  assert.equal(tools.alternatives('ηελλο ςορλδ')[0].replacement,'hello world');
 });
+
+test('Mac offers the whole input across a smile instead of the last word',()=>{
+ for(const text of ["rf;tncz dc\\ gjkexbkjcm lf? =)) lfdfq",'rf;tncz dc` gjkexbkjcm lf? =)) lfdfq','ghbdtn vbh =))) rfr ltkf','rf;tncz dc` gjkexbkjcm lf? lfdfq']){
+  const f=fixture({anchored:true}),field=f.control(text);
+  f.type(field);f.frame();
+  const offer=f.notices.at(-1);
+  assert.equal(offer?.original,text);
+  assert.equal(offer.replacement,tools.convert(text,'en','ru'));
+  assert.equal(field.value,text);
+  assert.equal(f.controller.accept(offer.token).ok,true);
+  assert.equal(field.value,offer.replacement);
+ }
+});
+test('Mac never widens across links, English or Russian prose',()=>{
+ for(const prefix of ['hello world','https://mouse.black/','Проверка','const x = 1']){
+  const text=prefix+' =)) lfdfq',f=fixture({anchored:true}),field=f.control(text);
+  f.type(field);f.frame();assert.notEqual(f.notices.at(-1)?.original,text);
+ }
+});
+
+test('Compose in a paragraph with punctuation and a smile, keeping earlier paragraphs',()=>{
+ const text="rf;tncz dc\\ gjkexbkjcm lf? =)) lfdfq";
+ const f=fixture({anchored:true}),host=f.editable(''),earlier=f.paragraph('Keep this paragraph'),current=f.paragraph(text[0]);
+ f.append(host,earlier,current);f.typeSegment(host,current.childNodes[0]);f.frame();
+ for(const ch of text.slice(1)){appendTrustedCharacter(f,host,ch);f.frame();}
+ const offer=f.notices.at(-1);assert.equal(offer?.original,text);
+ assert.equal(f.controller.accept(offer.token).ok,true);
+ assert.equal(current.textContent,tools.convert(text,'en','ru'));
+ assert.equal(earlier.textContent,'Keep this paragraph');
+});

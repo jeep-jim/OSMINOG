@@ -1,0 +1,24 @@
+name: Mouse verify public About and layout
+on:
+  push:
+    branches: [mouse/189-layout-phrases]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: node --test desktop/mouse-input-correction.test.cjs
+      - run: |
+          for attempt in {1..24}; do
+            if curl --fail -LsS --max-time 15 https://mouse.black/ | grep -F 'translate="no" dir="ltr">72cc</small>'; then
+              curl --fail -LsS https://mouse.black/en/ | grep -F 'translate="no" dir="ltr">72cc</small>'
+              exit 0
+            fi
+            sleep 15
+          done
+          exit 1

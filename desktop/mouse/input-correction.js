@@ -316,6 +316,17 @@ function createMouseInputCorrectionTools(){
    // Preserve the exact input range. Score separated runs individually only
    // when every alphabetic run independently looks like the same layout.
    if(anchored&&!proposal)proposal=segmented(line);
+   // Try the entire message before narrowing to the word after punctuation.
+   // Never widen across a known English word, URL, code, or mixed scripts.
+   if(anchored&&!proposal&&/[!?\u2026()—–\\]/.test(line)&&
+      !/[={}<>_@:\/]/.test(line.replace(/(^|\s)=[()]+(?=\s|$)/g,'$1'))){
+    const phrase=candidate(line);
+    if(phrase?.proposal.from==='en'&&phrase.source.count===0&&
+       phrase.target.strong>=1&&phrase.target.count>=2&&phrase.target.words>=4&&
+       line.split(/\s+/).filter(w=>/[bcdfghjklmnpqrstvwxyz]{4}/i.test(w)).length>=2){
+     proposal=phrase.proposal;
+    }
+   }
    if(anchored&&!proposal){
     // Long consonant runs across several words are a layout warning even
     // outside the short vocabulary. Never apply a guess automatically.
