@@ -58,4 +58,4 @@ Mac ad-hoc без Developer ID/notarization/Touch ID entitlement. Защита �
 TV102 52075787001
 #250 Guide WIP;CI51893302812
 iOS ZIP52076076184;i18n WIP
-Win/Linux190 site SHA✓52792365797/52791805603; Mac190 feed, CI52795555775 WIP; c6
+Win/Linux190 site SHA✓52792365797/52791805603; Mac190 site pending FAIL52795555775; c6; [журнал](docs/website/2026-11-22-mouse-black-launch.md)
