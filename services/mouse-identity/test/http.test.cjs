@@ -164,3 +164,22 @@ test('developer payment belongs only to authenticated Mouse ID and grants one ye
  f.clock.value=active.expires;
  assert.equal(require('../developer.cjs').status(f.service,a.account.id).productLimit,0);
 });
+
+test('only the authenticated technical owner grants Developer, independently of Lava',async t=>{
+ const f=await server(t),a=await register(f),owner=await register(f,device(),{owner:true});
+ const path='/v1/accounts/developer',target=a.account.id;
+ const grant=(who,body={target})=>request(f,'POST',path+'/grant',body,who?bearer(who):{});
+ assert.equal((await grant()).status,401);
+ assert.equal((await grant(a,{target,actor:1})).status,403);
+ assert.equal((await grant(owner,{target,expires:42})).status,400);
+ assert.equal((await grant(owner,{target:9123456})).status,404);
+ const first=await grant(owner);
+ assert.equal(first.status,200);
+ assert.equal(first.json.created,true);
+ assert.deepEqual((await grant(owner)).json,{...first.json,created:false});
+ const plan=(await request(f,'GET',path,undefined,bearer(a))).json;
+ assert.equal(plan.productLimit,5);
+ assert.equal(plan.expires,first.json.expires);
+ assert.equal(f.service.get('SELECT count(*) AS n FROM developer_orders').n,0);
+ assert.equal(f.service.get('SELECT count(*) AS n FROM developer_grants WHERE actor=1 AND owner=?',target).n,1);
+});

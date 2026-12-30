@@ -8,6 +8,10 @@ function setup(s){
  invoice TEXT PRIMARY KEY, owner INTEGER NOT NULL REFERENCES accounts(id),
  offer TEXT NOT NULL, email_hash TEXT NOT NULL, created INTEGER NOT NULL, paid INTEGER, expires INTEGER,
  checkout TEXT) STRICT;
+ CREATE TABLE IF NOT EXISTS developer_grants(
+ id INTEGER PRIMARY KEY, actor INTEGER NOT NULL CHECK(actor=1), owner INTEGER NOT NULL REFERENCES accounts(id),
+ created INTEGER NOT NULL, expires INTEGER NOT NULL) STRICT;
+ CREATE INDEX IF NOT EXISTS developer_grants_owner ON developer_grants(owner,expires);
  CREATE INDEX IF NOT EXISTS developer_owner ON developer_orders(owner,created);`);
 }
 function enabled(){
@@ -16,7 +20,7 @@ function enabled(){
 }
 function status(s,owner){
  setup(s);
- const expires=s.get('SELECT max(expires) AS until FROM developer_orders WHERE owner=?',owner).until;
+ const expires=s.get('SELECT max(expires) AS until FROM (SELECT expires FROM developer_orders WHERE owner=? UNION ALL SELECT expires FROM developer_grants WHERE owner=?)',owner,owner).until;
  return {enabled:enabled(),expires,productLimit:expires>s.now()?5:0};
 }
 async function checkout(s,owner,body){
@@ -79,4 +83,22 @@ async function web(s,body,context){
  if(plan.productLimit || body.checkOnly===true) return {expires:plan.expires};
  return checkout(s,owner,{email:body.email});
 }
-module.exports={checkout,status,notify,web,enabled};
+function grant(s,actor,body,context){
+ if(actor!==1)fail('FORBIDDEN',403);
+ record(body,['target']);
+ const owner=require('./errors.cjs').integer(body.target);
+ s.available();
+ s.rate(context,'auth',actor);
+ setup(s);
+ return s.transaction(()=>{
+  if(!s.account(owner))fail('NOT_FOUND',404);
+  const previous=status(s,owner);
+  if(previous.productLimit)return {owner,created:false,expires:previous.expires};
+  const now=s.now(),end=new Date(now),month=end.getUTCMonth();
+  end.setUTCFullYear(end.getUTCFullYear()+1);
+  if(end.getUTCMonth()!==month)end.setUTCDate(0);
+  s.run('INSERT INTO developer_grants(actor,owner,created,expires) VALUES(?,?,?,?)',actor,owner,now,end.getTime());
+  return {owner,created:true,expires:end.getTime()};
+ });
+}
+module.exports={grant,checkout,status,notify,web,enabled};

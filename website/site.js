@@ -321,6 +321,7 @@
       savePreference(themeKey, theme);
     });
 
+    if (document.getElementById("developer-plan")) return;
     // Keep open tabs current, and recheck immediately before a normal download.
     // Failure is bounded: the already verified direct anchor remains usable.
     const replaying = new WeakSet();

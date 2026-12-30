@@ -329,7 +329,12 @@ def build(output, downloads=None, catalog=None):
         relative = path.relative_to(SOURCE)
         target = output / relative
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(path, target)
+        if relative.as_posix() == 'developer.html':
+            start = source.index('<header class="site-header">')
+            header = source[start:source.index('</header>', start) + len('</header>')]
+            target.write_text(path.read_text().replace('<!-- SITE_HEADER -->', header))
+        else:
+            shutil.copyfile(path, target)
         files.append(relative.as_posix())
     data = json.dumps(catalog, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
     (output / 'i18n.js').write_text('/* Local translations. No network calls. */\nwindow.MOUSE_I18N = Object.freeze(' + data + ');\n')

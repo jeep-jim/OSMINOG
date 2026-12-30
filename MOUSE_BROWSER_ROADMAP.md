@@ -1,5 +1,6 @@
 # Mouse — рабочая сводка
 
+[Developer · PR 252 · ID 1, CSP, тесты](docs/desktop/developer252.md)
 [30.12 Admitad и раскладка](docs/desktop/layout189.md)
 
 [Флэш Mac147 Win/Linux142 Android71 TEST](docs/desktop/2026-12-21-flash71.md)
