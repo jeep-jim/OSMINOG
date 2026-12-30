@@ -12,15 +12,18 @@ function current(account, accountId, guard) {
   }
 }
 
-async function initializeAccountVault({account, accountId, password, directory, safeStorage, vault: liveVault, isAllowed = () => true, report = () => {}}) {
+async function initializeAccountVault({account, accountId, password, directory, safeStorage, vault: liveVault, acceptSession, isAllowed = () => true, report = () => {}}) {
   const guard = () => { if (!isAllowed()) throw Object.assign(Error('Действие отменено.'), {code: 'MOUSE_PASSWORD_CANCELLED'}); };
   current(account, accountId, guard);
+  let accepted=false;
   const vault = liveVault || new PasswordVault({file: path.join(directory, 'mouse-credentials.enc'), namespace: directory, accountId, safeStorage,
     isAllowed: () => isAllowed() && account.snapshot()?.accountId === accountId});
   try {
     if (liveVault) vault.adoptAccountId(accountId);
     await vault.init(); current(account, accountId, guard);
     await vault.configureAccount({accountId, password}); current(account, accountId, guard);
+    if(!liveVault && acceptSession)acceptSession(vault);
+    accepted=true;
     return {configured: true, accountBound: true};
   } catch (error) {
     // A legacy password or a reset account password must never replace data.
@@ -30,8 +33,8 @@ async function initializeAccountVault({account, accountId, password, directory, 
     report('MOUSE_PASSWORD_ACCOUNT_SETUP_DEFERRED ' + reason);
     return {configured: false, accountBound: false, reason};
   } finally {
-    // Signing in enables saving; it does not reveal the password manager.
-    if (liveVault) vault.lock('account-ready'); else vault.dispose();
+    // Retain only a successfully authenticated, scoped login session.
+    if (!accepted || (!liveVault && !acceptSession)) {if (liveVault) vault.lock('account-ready'); else vault.dispose();}
     await vault.flush();
   }
 }
