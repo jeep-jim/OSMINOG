@@ -73,7 +73,7 @@ with isolated_profile() as root:
                               return order.every((id,i)=>$(id)&&(!i||($(order[i-1]).compareDocumentPosition($(id))&4))) &&
                                $('settings-button').querySelector('.profile-avatar') && $('split-target') &&
                                getComputedStyle($('layout-control-title')).display==='none' &&
-                               / - [0-9]+$/.test($('layout-current-label').textContent);
+                               /^(?:Окна|Windows) • [0-9]+$/.test($('layout-current-label').textContent);
                             }""",timeout=15000)
                             print('MOUSE130_TOOLBAR_PASS')
                             assert page.evaluate("""()=>typeof createMouseHomeAccess==='function' && !/start-telegram|home-access-telegram|Messenger auto-replies|Автоответы в мессенджере/.test(createMouseHomeAccess.toString()) && !document.querySelector('[id^="home-access-telegram"]')"""),'Legacy reply panel returned'
