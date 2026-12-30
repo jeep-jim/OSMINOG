@@ -39,6 +39,26 @@ globalThis.createMouseAccountUI=({N,model:m,container,onProfile,status})=>{
   </section>
   <section id="mouse-account-recovery" class="mouse-account-card" hidden><h3>Сохрани код восстановления</h3><p>Он нужен, если забудешь пароль. Скачай файл или скопируй код. Панель можно закрыть: код останется здесь до подтверждения.</p><p id="mouse-recovery-id"></p><code id="mouse-recovery-key" class="mouse-account-recovery-key"></code><div class="mouse-account-actions"><button type="button" id="mouse-recovery-copy">Скопировать</button><button type="button" id="mouse-recovery-download">Скачать .txt</button></div><p id="mouse-recovery-feedback" class="mouse-account-feedback" role="status" aria-live="polite" hidden></p><div class="mouse-account-actions"><button type="button" id="mouse-recovery-ack" data-primary>Я сохранил код</button></div><small>После подтверждения этот код больше не будет показан.</small></section>
   <section id="mouse-account-details" class="mouse-account-card" hidden><h3 id="mouse-account-title">Mouse ID</h3><p id="mouse-account-device-label"></p><div class="mouse-account-actions"><button type="button" id="mouse-account-edit-profile" aria-controls="settings-profile-editor" aria-expanded="false">Имя и фото</button><button type="button" id="mouse-account-another" hidden>Войти с другим ID</button><button type="button" id="mouse-account-reconnect" hidden>Восстановить подключение</button><button type="button" data-account-logout>Выйти из аккаунта</button></div><div id="mouse-account-profile-slot"></div><p id="mouse-account-signout-note">Выход откроет отдельный локальный профиль. Файлы останутся на диске.</p><p id="mouse-touch-unavailable" hidden></p><label id="mouse-touch-setting" class="mouse-account-check" hidden><input id="mouse-touch-enabled" type="checkbox"><span>Разблокировать этот аккаунт через Touch ID<small>Отпечаток обрабатывает macOS на этом устройстве.</small></span></label></section>
+   <section class="mouse-account-card" id="dev-admin" hidden>
+    <h3>Mouse Store · ${tr('Администрирование','Administration')}</h3>
+    <form id="manual-access">
+     <label>${tr('Mouse ID разработчика','Developer Mouse ID')}<input id="grant-target" inputmode="numeric" pattern="[1-9][0-9]{0,14}" required autocomplete="off"></label>
+     <p>${tr('Developer на 12 месяцев без оплаты. До 5 продуктов. Действующий доступ не продлевается.','Grant 12 months of Developer access for up to 5 products at no charge. Active plans are not extended.')}</p>
+     <div class="mouse-account-actions"><button type="submit" data-primary id="grant-button">${tr('Выдать доступ','Grant access')}</button></div>
+     <output id="grant-result" role="status"></output>
+    </form>
+   </section>
+   <section class="mouse-account-card" id="dev-plan" hidden>
+    <h3>${tr('Mouse Store · Разработчикам','Mouse Store · Developers')}</h3>
+    <p>${tr('До 5 продуктов · 300 USD за год · без автопродления','Up to 5 products · USD 300 per year · no automatic renewal')}</p>
+    <form id="dev-checkout">
+     <label>${tr('Электронная почта для Lava.top','Email for Lava.top')}<input id="dev-email" type="email" required maxlength="254" autocomplete="email"></label>
+     <p>${tr('Для выставления счёта передадим адрес в Lava.top. Доступ получит текущий Mouse ID.','Your email goes to Lava.top for invoicing. Access is linked to this Mouse ID.')}</p>
+     <div class="mouse-account-actions"><button type="submit" data-primary>${tr('Перейти к оплате · $300','Continue to payment · $300')}</button></div>
+    </form>
+    <p role="status" id="dev-status"></p>
+    <button type="button" id="dev-check">${tr('Проверить оплату','Check payment')}</button>
+   </section>
   <section id="mouse-account-benefits" class="mouse-account-card" hidden></section>
   <section id="mouse-account-sync" class="mouse-account-card"><h3 id="mouse-sync-title">Только твои настройки</h3><p id="mouse-sync-description">С аккаунтом между устройствами сохраняются:</p><ul class="mouse-account-sync-list"><li id="mouse-sync-grids">Сетки окон и рабочие столы</li><li id="mouse-sync-bookmarks">Закладки</li><li id="mouse-sync-appearance">Тема и настройки Mouse</li></ul><p id="mouse-sync-exclusions">Файлы, снимки, тексты страниц, cookie и пароли сайтов не отправляются в синхронизацию.</p><p id="mouse-sync-status" role="status" aria-live="polite"></p><div class="mouse-account-actions"><button type="button" id="mouse-sync-now" hidden>Синхронизировать</button></div></section>
   <section id="mouse-workspace-restore" class="mouse-account-card" hidden><h3 id="mouse-workspace-title"></h3><p id="mouse-workspace-description"></p><div id="mouse-workspace-choices"></div><p id="mouse-workspace-error" role="status" aria-live="polite" hidden></p><div class="mouse-account-actions"><button type="button" id="mouse-workspace-later"></button><button type="button" id="mouse-workspace-refresh" hidden></button></div></section>
@@ -117,7 +137,7 @@ globalThis.createMouseAccountUI=({N,model:m,container,onProfile,status})=>{
    if(!plans.has(data.plan))return;
    const locale=m.locale==='en'?'en':'ru',date=new Intl.DateTimeFormat(locale,{dateStyle:'short',timeStyle:'short'});
    const title=document.createElement('h3'),messages=document.createElement('h4');
-   title.textContent=tr('Сыр · ','Cheese · ')+new Intl.NumberFormat(locale).format(data.cheese)+tr('    Статус · ','    Plan · ')+plans.get(data.plan);
+   title.textContent=tr('Баланс сыра · ','Cheese balance · ')+new Intl.NumberFormat(locale).format(data.cheese)+tr('    Статус · ','    Plan · ')+plans.get(data.plan);
    messages.textContent=tr('Сообщения от Мауса','Messages from Mouse');
     benefits.append(title);
     if(data.canViewControl===true){
@@ -303,7 +323,7 @@ globalThis.createMouseAccountUI=({N,model:m,container,onProfile,status})=>{
     '</section>'+
     '<section class="mouse-account-card"><h3>'+tr('Журнал доступа','Access log')+'</h3><ol id="mouse-control-audit"></ol></section>'+
    '</section><section id="mouse-control-people" hidden></section><section id="mouse-control-tiles" hidden></section>';
-   for(const id of ['mouse-account-intro','mouse-account-login','mouse-account-form-card','mouse-account-sync','mouse-account-details','mouse-account-devices-card','mouse-account-benefits','mouse-workspace-restore'])$('#'+id).hidden=true;
+   for(const id of ['dev-plan','dev-admin','mouse-account-intro','mouse-account-login','mouse-account-form-card','mouse-account-sync','mouse-account-details','mouse-account-devices-card','mouse-account-benefits','mouse-workspace-restore'])$('#'+id).hidden=true;
   panel.hidden=false;session.active=true;loginId.value='';removeLoginKey();
   for(const section of ['overview','people','tiles'])$('#mouse-control-tab-'+section).onclick=()=>openSection(session,section);
   $('#mouse-control-exit').onclick=()=>{if(control===session)leaveControl();};
@@ -388,8 +408,80 @@ globalThis.createMouseAccountUI=({N,model:m,container,onProfile,status})=>{
   });
  }
 
+ let pendingTarget=null,grantBusy=false;
+ const resetGrant=()=>{
+  pendingTarget=null;
+  $('#grant-button').textContent=tr('Выдать доступ','Grant access');
+  $('#grant-result').textContent='';
+ };
+ $('#grant-target').oninput=resetGrant;
+ $('#manual-access').onsubmit=async event=>{
+  event.preventDefault();
+  if(grantBusy||devOwner!==1||!opened||m.privateMode)return;
+  const target=Number($('#grant-target').value);
+  if(target!==pendingTarget){
+   pendingTarget=target;
+   $('#grant-button').textContent=tr('Подтвердить для Mouse ID ','Confirm for Mouse ID ')+target;
+   return;
+  }
+  grantBusy=true;resetGrant();
+  try{
+   const result=await N.account('developer-grant',{accountId:1,target});
+   if(devOwner===1&&opened){
+    $('#grant-result').textContent='Mouse ID '+target+' · '+(result.created?tr('Доступ выдан до ','Granted until '):tr('Уже активен до ','Already active until '))+new Date(result.expires).toLocaleDateString();
+    if(target===1)void checkPlan(1);
+   }
+  }catch{if(devOwner===1)$('#grant-result').textContent=tr('Не удалось подтвердить выдачу. Проверьте Mouse ID.','Could not confirm access. Check the Mouse ID.');}
+  finally{grantBusy=false;}
+ };
+ let devOwner=null,devTimer,devBusy=false;
+ async function checkPlan(owner){
+  if(!owner||devOwner!==owner||!opened||m.privateMode)return;
+  try{
+   const plan=await N.account('developer-status',{accountId:owner});
+   if(owner!==devOwner||!opened||m.privateMode)return;
+   const active=plan.productLimit===5;
+   $('#dev-plan').hidden=!plan.enabled&&!active;
+   $('#dev-checkout').hidden=active||!plan.enabled;
+   if(!active)$('#dev-status').textContent=tr('Доступ не активен','Access inactive');
+   if(active){
+    clearInterval(devTimer);
+    $('#dev-status').textContent=tr('Доступ активен до ','Access active until ')+new Date(plan.expires).toLocaleString(m.locale,{dateStyle:'long',timeStyle:'short'})+tr(' · Продление вручную',' · Renew manually');
+   }
+  }catch{if(owner===devOwner)$('#dev-status').textContent=tr('Не удалось проверить доступ. Попробуйте ещё раз.','Could not check access. Try again.');}
+ }
+ $('#dev-check').onclick=()=>checkPlan(devOwner);
+ $('#dev-checkout').onsubmit=async event=>{
+  event.preventDefault();
+  const owner=devOwner;
+  if(!owner||!opened||m.privateMode||devBusy)return;
+  devBusy=true;
+  try{
+   await N.account('developer-checkout',{accountId:owner,email:$('#dev-email').value.trim()});
+   if(owner!==devOwner)return;
+   $('#dev-status').textContent=tr('Ожидаем подтверждения от Lava.top.','Waiting for confirmation from Lava.top.');
+   clearInterval(devTimer);
+   let attempts=60;
+   devTimer=setInterval(()=>{
+    if(--attempts<=0||!opened||owner!==devOwner||m.privateMode)clearInterval(devTimer);
+    void checkPlan(owner);
+   },10000);
+  }catch{if(owner===devOwner)$('#dev-status').textContent='Не удалось открыть оплату. Проверьте статус доступа.';}
+  finally{devBusy=false;}
+ };
  function render(){
-  container.hidden=!opened||!!m.privateMode;if(container.hidden)return;
+  container.hidden=!opened||!!m.privateMode;
+  if(container.hidden){clearInterval(devTimer);devOwner=null;return;}
+  const authenticatedPlan=state?.phase==='authenticated' && mode==='authenticated' && !control?.active && state.networkAuthenticated && !recoveryPending;
+  const owner=authenticatedPlan?state.accountId:null;
+  $('#dev-admin').hidden=owner!==1||!!m.privateMode;
+  if(owner!==devOwner){
+   resetGrant();$('#grant-target').value='';
+   clearInterval(devTimer);devOwner=owner;
+   $('#dev-plan').hidden=true;$('#dev-email').value='';$('#dev-status').textContent='';
+   if(owner)void checkPlan(owner);
+  }
+
   if(control?.active)return;
   const other=mode==='other';
   $('#mouse-account-sync').hidden=other;
@@ -457,6 +549,6 @@ globalThis.createMouseAccountUI=({N,model:m,container,onProfile,status})=>{
   N.onControlClosed?.(()=>{if(opened){clearSecrets();leaveControl(ended());}});
  function sync(){if(m.privateMode){close({discard:true});return;}render();}
  async function open({mode:requested}={}){discardControl();clearBenefits();if(m.privateMode){close({discard:true});return;}opened=true;resetHistory();state=null;recoveryPending=false;reauthRequested=false;if(['login','register'].includes(requested))mode=requested;clearSecrets();globalThis.addEventListener?.('blur',hidePasswords);globalThis.addEventListener?.('pagehide',leaveControl);globalThis.addEventListener?.('visibilitychange',pageVisibility,true);notice(tr('Проверяем Mouse ID…','Checking Mouse ID…'));render();await refresh();}
- function close({discard=false}={}){discardControl();clearBenefits();if(mode==='other'){mode='guest';loginId.value='';}if(discard||m.privateMode)cancelPending();opened=false;resetHistory();reauthRequested=false;serial++;busy=false;pendingAction='';recoveryPending=false;state=null;clearSecrets();globalThis.removeEventListener?.('blur',hidePasswords);globalThis.removeEventListener?.('pagehide',leaveControl);globalThis.removeEventListener?.('visibilitychange',pageVisibility,true);if(discard||m.privateMode){mode='guest';clearForms();}container.hidden=true;notice();}
+ function close({discard=false}={}){clearInterval(devTimer);devOwner=null;discardControl();clearBenefits();if(mode==='other'){mode='guest';loginId.value='';}if(discard||m.privateMode)cancelPending();opened=false;resetHistory();reauthRequested=false;serial++;busy=false;pendingAction='';recoveryPending=false;state=null;clearSecrets();globalThis.removeEventListener?.('blur',hidePasswords);globalThis.removeEventListener?.('pagehide',leaveControl);globalThis.removeEventListener?.('visibilitychange',pageVisibility,true);if(discard||m.privateMode){mode='guest';clearForms();}container.hidden=true;notice();}
  return{open,close,sync,refresh,isOpen:()=>opened};
 };

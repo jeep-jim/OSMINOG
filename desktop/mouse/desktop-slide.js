@@ -31,7 +31,7 @@
  function createScene(workspace,model,direction,{borrowedHold=false}={}){
   const document=workspace.ownerDocument,area=box(workspace.getBoundingClientRect()),sign=direction<0?-1:1;
   const overlay=document.createElement('div');overlay.id='mouse-desktop-transition';overlay.setAttribute('aria-hidden','true');overlay.inert=true;
-  Object.assign(overlay.style,{position:'fixed',left:area.x+'px',top:area.y+'px',width:area.width+'px',height:area.height+'px',overflow:'hidden',pointerEvents:'none',zIndex:borrowedHold?'850':'1000',visibility:'hidden',contain:'layout paint',background:'var(--bg)'});
+  Object.assign(overlay.style,{position:'fixed',left:area.x+'px',top:area.y+'px',width:area.width+'px',height:area.height+'px',isolation:'isolate',clipPath:'inset(0)',overflow:'hidden',pointerEvents:'none',zIndex:borrowedHold?'850':'1000',visibility:'hidden',contain:'layout paint',background:'var(--bg)'});
   // Isolate clone IDs/classes from live querySelectorAll, editor mounting and
   // layout observers. Existing local CSS is reused without network requests.
   const shadow=overlay.attachShadow({mode:'open'}),style=document.createElement('style');
@@ -48,7 +48,7 @@
    const html=document.createElement('html'),body=document.createElement('body');
    for(const [source,target]of [[document.documentElement,html],[document.body,body]]){for(const attribute of source.attributes)if(attribute.name!=='id')target.setAttribute(attribute.name,attribute.value);target.style.setProperty('display','contents','important');}
    html.dataset.transitionRoot='true';html.append(body);
-   clone.dataset.transitionFrame=kind;delete clone.dataset.sliding;clone.inert=true;clone.removeAttribute('aria-label');clone.style.transform='translate3d('+(kind==='outgoing'?0:sign*area.width)+'px,0,0)';
+   clone.style.overflow='hidden';clone.style.backfaceVisibility='hidden';clone.style.backgroundColor='var(--bg)';clone.style.boxShadow='0 0 0 1px var(--bg)';clone.dataset.transitionFrame=kind;delete clone.dataset.sliding;clone.inert=true;clone.removeAttribute('aria-label');clone.style.transform='translate3d('+(kind==='outgoing'?0:sign*area.width)+'px,0,0)';
    for(let i=0;i<sources.length;i++){
     const source=sources[i],copy=copies[i];
     if(source.tagName==='INPUT'&&source.type!=='file'){copy.value=source.value;copy.checked=source.checked;}
