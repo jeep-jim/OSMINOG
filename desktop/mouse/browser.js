@@ -128,6 +128,7 @@ window.addEventListener('wheel',e=>{
  function reconcile(fill=false){if(m.classicTabId&&!tab(m.classicTabId)&&!classicClosePending){m.viewRequest=(m.viewRequest||0)+1;m.classicTabId='';if(m.focusPane==='p0'){m.focusPane='';void N.window('pane-restore').catch(e=>setStatus(e.message));}}m.tabOrder=m.tabOrder.filter(id=>tab(id));for(const [url,id]of Object.entries(m.aiSessions))if(!tab(id))delete m.aiSessions[url];if(m.aiId&&!tab(m.aiId))m.aiId='';m.aiPreviewId=m.state.tabs.find(t=>t.previewOf===m.aiId&&t.lane==='side')?.id||'';const ids=L.leaves(m.tree);for(const pane of Object.keys(m.slots))if(!ids.includes(pane))delete m.slots[pane];if(!ids.includes(m.active))m.active=ids[0];const used=new Set();for(const id of ids){if(!tab(m.slots[id])||tab(m.slots[id]).lane==='side'||used.has(m.slots[id]))m.slots[id]='';else used.add(m.slots[id])}if(fill)for(const t of mainTabs()){if(used.has(t.id))continue;const id=ids.find(p=>!m.slots[p]&&!Object.hasOwn(L.pins(m),p));if(!id)break;m.slots[id]=t.id;used.add(t.id)}m.pinnedPanes=L.pins(m);}
  function placementPane(preferred=m.active,id=''){const ids=L.leaves(m.tree),pins=L.pins(m),placed=id&&ids.find(p=>m.slots[p]===id);if(placed)return placed;if(ids.includes(preferred)&&!Object.hasOwn(pins,preferred))return preferred;const free=ids.find(p=>!Object.hasOwn(pins,p)&&!m.slots[p])||ids.find(p=>!Object.hasOwn(pins,p));if(!free)throw Error('Все окна закреплены. Открепите окно, чтобы открыть здесь другое окно.');return free;}
  function setActive(id){if(id==='p0'||m.classicTabId)return;if(m.switching||m.active===id)return;if(m.focusPane&&m.focusPane!==id){m.focusPane=id;m.active=id;renderTree();return}m.active=id;document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('active',p.dataset.pane===id));renderTabs();syncPaneLabels();save()}
+ const passwordIcons=new Map();
  const iconCache=new Map();
  function privateArtwork(){return m.theme==='light'?'mouse-private-light.svg':'mouse-private.svg'}
  function iconContext(){return JSON.stringify([m.desktopId||'',!!m.privateMode,m.state.snapshot?.epoch||'']);}
@@ -139,7 +140,11 @@ window.addEventListener('wheel',e=>{
   globalThis.MouseIcons.watch(im);
   im.src='globe.svg';if(!t)return im;if(t.internal){im.src=m.privateMode&&m.theme==='dark'?'mouse-head-dark.svg':'mouse-head.svg';im.classList.add(m.privateMode?'private-logo':'mouse-logo');return im;}
   const key=identity;if(!iconCache.has(key)){if(iconCache.size>=100)iconCache.delete(iconCache.keys().next().value);iconCache.set(key,{id:t.id,context,promise:N.favicon(t.id).catch(()=>'')});}
-  iconCache.get(key).promise.then(src=>{if(typeof src==='string'&&src.startsWith('data:image/')&&im.isConnected&&current()){im.src=src;}});return im;
+  iconCache.get(key).promise.then(src=>{if(typeof src==='string'&&src.startsWith('data:image/')&&im.isConnected&&current()){im.src=src;
+    if(!m.privateMode && src.length<65536 && /^data:image\/(png|jpeg|webp|x-icon);base64,/.test(src)){
+     try{if(passwordIcons.size>=240)passwordIcons.delete(passwordIcons.keys().next().value);passwordIcons.set(new URL(t.url).origin,src);}catch{}
+    }
+   }});return im;
  }
  function syncLayoutControl(){
   const button=$('#layout-menu-button');if(!button)return;const count=L.leaves(m.tree).length,preset=L.currentPreset(m.tree),en=m.locale==='en',custom=!preset;
@@ -185,7 +190,12 @@ window.addEventListener('wheel',e=>{
   leaves:L.leaves,setActive,layoutNow,canChangeView:()=>!htmlFullscreen&&!aiFocusBusy,
   returnToWindows:()=>m.focusAI?toggleAIFullscreen():action('return-to-grid'),
   expandAI:toggleAIFullscreen});
- function localSiteIcon(origin){const t=m.state.tabs.find(t=>{try{return !t.internal&&new URL(t.url).origin===origin;}catch{return false;}});return t?favicon(t):null;}
+ if(N.platform==='linux' && !N.account){
+  const dev=el('button','primary',m.locale==='ru'?'Разработчикам · 300 USD за год':'Developers · USD 300/year');
+  dev.type='button';dev.onclick=()=>{if(m.privateMode)return;$('#website-dialog').close();void openPage('https://mouse.black/developer.html?lang='+encodeURIComponent(m.locale||'en'));};
+  $('#website-dialog .dialog-content')?.append(dev);
+ }
+ function localSiteIcon(origin){const t=m.state.tabs.find(t=>{try{return !t.internal&&new URL(t.url).origin===origin;}catch{return false;}});if(t)return favicon(t);const im=el('img','favicon');im.alt='';im.src=(!m.privateMode && passwordIcons.get(origin))||'globe.svg';return im;}
  settingsUI=createMouseSettings({N,siteIcon:localSiteIcon,model:m,onVoiceHome:voiceHome?()=>voiceHome.open():undefined,onHomeAccess:configureHome,onOrchestration:()=>configureHome(true),refreshHomeAccess:()=>aiPanel.refreshHomeAccess(),show:(d,options)=>overlays.show(d,options),action,openPage,setTheme,setLocale,setAppearance,changeLayout,applySide,save,zoom:(...args)=>zoomUI?.change(...args),onSidebar:open=>{if(open)roomTabsUI?.close();if(open&&!settingsOverlay.enabled)flashUI?.close(false);m.settingsOpen=open;applySide();},status:setStatus});
  flashUI=createMouseFlashSidebar({N,model:m,onSidebar:open=>{if(open)roomTabsUI?.close();m.flashOpen=open;applySide();},restore:requestLayout,status:setStatus});
  function setAppearance(changes){const previous=m.appearance,result=MouseAppearance.update(previous,changes,{privateMode:m.privateMode!==false});m.appearance=result.settings;roomSurfaceUI?.sync();if(JSON.stringify(previous.glass)!==JSON.stringify(m.appearance.glass))void glassUI.sync();settingsUI?.sync();toneUI?.sync();void N.appearance?.(MouseAppearance.pageTone(m.appearance,m.theme)).catch(e=>setStatus(e.message));if(previous.paneMode!==m.appearance.paneMode||JSON.stringify(previous.surfaces)!==JSON.stringify(m.appearance.surfaces)||JSON.stringify(previous.tones)!==JSON.stringify(m.appearance.tones)||JSON.stringify(previous.themeTones)!==JSON.stringify(m.appearance.themeTones)){chromeControls?.round();requestLayout();}if(result.persisted===false)setStatus(m.locale==='en'?'The appearance changed for this session, but could not be saved.':'Вид изменён для текущего сеанса, но сохранить настройку не удалось.');if(m.ready)save('appearance');return m.appearance;}

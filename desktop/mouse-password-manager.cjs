@@ -162,7 +162,7 @@ class PasswordManager{
    else throw Error('Войдите в Mouse ID.');
   }
   else if(action==='unlock')result=await this.vault.unlock(args);
-  else if(action==='lock-view'){this.lastRecovery='';this.vault.lock('view-closed');result=await this.vault.status();}
+  else if(action==='lock-view'){this.lastRecovery='';const active=this.vault.state();if(!active.accountBound||!active.accountId||active.accountId!==this.currentAccount()||!this.allowed())this.vault.lock('view-closed');result=await this.vault.status();}
   else if(action==='lock'){this.cancel('user');return this.vault.status();}
   else if(action==='settings')result=await this.vault.setSettings(args);
   else if(action==='system-enabled')result=await this.vault.setSystemEnabled(args);

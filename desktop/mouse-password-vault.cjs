@@ -460,6 +460,17 @@ class PasswordVault {
       }
     });
   }
+  resumeLogin(source, current) {
+    return this.#run(async ticket => {
+      const read = await this.#read(); this.#guard(ticket);
+      if (!current() || !this.#accountId || source.#file !== this.#file || !source.#accountBound ||
+          source.#accountId !== this.#accountId || !source.#key || source.#expiresAt <= this.#now() ||
+          read.kind !== 'vault' || read.doc.accountId !== this.#accountId || read.doc.id !== source.#vaultId) return;
+      const data = decodeData(read.doc, source.#key);
+      try { this.#adopt(read.doc, source.#key, data); this.#notify(); }
+      finally { clearSecrets(data.entries); }
+    });
+  }
   unlock(auth = {}) {
     return this.#run(async ticket => {
       const read = await this.#read(); this.#guard(ticket); let unlocked;
