@@ -100,6 +100,8 @@
  async function live({workspace,model,layout,change,direction=1,N,present=presented}){
   const startedAt=root.performance.now(),wasInert=workspace.inert;
   const result={strategy:'live',direction:direction<0?-1:1,animated:false,decoded:false,borrowedHold:false,snapshotCaptures:0,layoutCalls:0,startedAt,phase:'changing'};
+  const oldClip=workspace.style?.clipPath;
+  if(workspace.style)workspace.style.clipPath='inset(0)';
   model.desktopSliding=true;workspace.dataset.sliding='true';workspace.inert=true;
   try{
    // Do not capture, clone, hide or wait for outgoing website pixels. Native
@@ -111,6 +113,7 @@
    result.phase='complete';return result;
   }catch(error){result.phase='failed';result.error=String(error?.message||error);throw error;
   }finally{
+   if(workspace.style)workspace.style.clipPath=oldClip||'';
    workspace.inert=wasInert;delete workspace.dataset.sliding;model.desktopSliding=false;
    result.totalDurationMs=root.performance.now()-startedAt;if(N?.test)api.last=result;
   }

@@ -467,7 +467,7 @@ class PasswordVault {
           source.#accountId !== this.#accountId || !source.#key || source.#expiresAt <= this.#now() ||
           read.kind !== 'vault' || read.doc.accountId !== this.#accountId || read.doc.id !== source.#vaultId) return;
       const data = decodeData(read.doc, source.#key);
-      try { this.#adopt(read.doc, source.#key, data); this.#notify(); }
+      try { this.#adopt(read.doc, source.#key, data); await this.#mergeDeviceSaves(ticket); this.#guard(ticket); this.#notify(); }
       finally { clearSecrets(data.entries); }
     });
   }
