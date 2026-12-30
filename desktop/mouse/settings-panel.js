@@ -51,7 +51,7 @@ globalThis.createMouseSettings=({N,siteIcon=()=>null,model:m,action,openPage,set
     <div id="settings-profile" class="settings-profile" hidden>
      <button id="settings-profile-open" type="button" class="settings-profile-card" aria-label="Редактировать профиль" aria-expanded="false" aria-controls="settings-profile-editor">
       <span class="settings-profile-avatar" aria-hidden="true"><img id="settings-profile-photo" alt="" hidden><span id="settings-profile-initials">М</span></span>
-      <span class="settings-profile-copy"><strong><code id="settings-profile-name">Твой профиль</code></strong><small id="settings-profile-id"></small></span>
+      <span class="settings-profile-copy"><strong><code id="settings-profile-name">Твой профиль</code></strong><small id="settings-profile-id"></small><small id="settings-cheese"></small></span>
      </button>
      <button id="settings-profile-flash" type="button" class="settings-profile-flash" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 2-9 12h7l-2 8 9-12h-7z"></path></svg><span id="settings-profile-flash-label">Флэш — передать файлы</span></button>
     </div>
@@ -245,6 +245,14 @@ globalThis.createMouseSettings=({N,siteIcon=()=>null,model:m,action,openPage,set
   // A name is user content. <code> keeps it outside the global label translator.
   $('#settings-profile-name').textContent=name;
   $('#settings-profile-id').textContent=!available?'':privateMode?profileText('Профиль скрыт','Profile is hidden'):!state?'':state.mouseId!==null?profileText('Твой Mouse ID: ','Your Mouse ID: ')+state.mouseId:profileText('Mouse ID ещё не назначен','Mouse ID not assigned yet');
+  const cheese=$('#settings-cheese'),owner=available&&!privateMode&&state?.mouseId;
+  cheese.textContent='';cheese.dataset.owner=String(owner);
+  if(owner){
+   let cached;try{cached=JSON.parse(localStorage.getItem('mouse.store.v1.'+owner))}catch{}
+   cheese.textContent='🧀 '+(cached?.cheese??'—')+(cached?profileText(' · сохранено',' · cached'):'');
+   N.catalog?.({op:'status',owner:Number(owner)}).then(data=>{if(cheese.dataset.owner===String(owner))cheese.textContent='🧀 '+data.cheese}).catch(()=>{});
+  }
+
   const photo=$('#settings-profile-photo'),initials=$('#settings-profile-initials'),avatar=state?.avatar;
   const icon=document.querySelector('#settings-button .profile-avatar');
   if(icon){
