@@ -1,0 +1,16 @@
+name: Mouse download storage paths
+on:
+  push:
+    branches: [mouse/site188-paths]
+permissions:
+  contents: read
+jobs:
+  paths:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: |
+          git ls-files | grep -Ei '(mouse.*(mirror|sync-download|deploy|prune|cleanup|black|publish-site)|downloads\.json)' | grep -v -E 'test|docs|assets' | head -50
+          git grep -l -E 'mouse.black/downloads.json|mouse.black/downloads/' -- tools | tail -15
+          git grep -l -E 'MOUSE_.*SSH|MOUSE_.*HOST' -- .github/workflows | tail -10
