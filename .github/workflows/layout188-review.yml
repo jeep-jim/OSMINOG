@@ -1,0 +1,15 @@
+name: Mouse keyboard layout source check
+on:
+  push:
+    branches: [mouse/layout188-review]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: |
+          git grep -l -E 'Заменить на русский|qwertyuiop|йцукенгшщз' -- desktop | grep -vE 'vendor|third_party' | head -35
+          git ls-files desktop | grep -E 'correction|layout-fix|wrong-layout' | head -30
