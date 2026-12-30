@@ -1,7 +1,7 @@
 name: Mouse 6.0.189 macOS package and 188 upgrade
 on:
   push:
-    branches: [mouse/189-mac-package]
+    branches: [mouse/189-mac-arm64]
 permissions:
   contents: read
 jobs:
@@ -9,7 +9,7 @@ jobs:
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       CSC_FOR_PULL_REQUEST: 'true'
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 65
     defaults:
       run:
