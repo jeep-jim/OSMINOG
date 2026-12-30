@@ -1,7 +1,7 @@
 name: Mouse 6.0.188 linux package checks
 on:
   push:
-    branches: [mouse/188-linux-dot]
+    branches: [mouse/188-linux-count]
 permissions:
   contents: read
 jobs:
