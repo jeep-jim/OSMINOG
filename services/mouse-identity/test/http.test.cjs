@@ -183,3 +183,20 @@ test('only the authenticated technical owner grants Developer, independently of 
  assert.equal(f.service.get('SELECT count(*) AS n FROM developer_orders').n,0);
  assert.equal(f.service.get('SELECT count(*) AS n FROM developer_grants WHERE actor=1 AND owner=?',target).n,1);
 });
+
+test('Store review, quota, expiry and authenticated ownership',async t=>{
+ const f=await server(t),a=await register(f),owner=await register(f,device(),{owner:true});
+ const call=(op,data={},who=a)=>request(f,'POST','/v1/accounts/store',{op,...data},bearer(who));
+ const submit=n=>call('submit',{kind:'site',name:'Demo',description:'Example',url:'https://example.org/'+n});
+ assert.equal((await submit(1)).status,403);
+ const grant=await call('grant',{target:a.account.id},owner);
+ for(let i=0;i<5;i++)assert.equal((await submit(i)).status,200);
+ assert.equal((await submit(6)).status,409);
+ const entry=(await call('queue',{},owner)).json.items[0].id;
+ assert.equal((await call('approve',{entry})).status,403);
+ assert.equal((await call('catalog')).json.items.length,0);
+ assert.equal((await call('approve',{entry},owner)).status,200);
+ assert.equal((await call('catalog')).json.items.length,1);
+ f.clock.value=grant.json.expires;
+ assert.equal(require('../store.cjs').run(f.service,a.account.id,{op:'catalog'}).items.length,0);
+});

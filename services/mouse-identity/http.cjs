@@ -37,6 +37,7 @@ function clientContext(req, {trustLoopbackProxy, allowInsecureLoopback}) {
   return {ip, secure};
 }
 function bodyLimit(route) {
+  if (['POST /v1/accounts/store','POST /v1/accounts/store/session'].includes(route)) return 180000;
   if (route === 'PUT /v1/accounts/sync') return SYNC_BODY_LIMIT;
   if (['POST /v1/accounts/register', 'POST /v1/accounts/claim-owner', 'PUT /v1/accounts/profile'].includes(route)) return AVATAR_BODY_LIMIT;
   if (route === 'POST /v1/accounts/flash/invitations') return 20 * 1024;
@@ -90,6 +91,7 @@ function headers(res) {
 }
 async function dispatch(service, route, req, body, context) {
   switch (route) {
+    case 'POST /v1/accounts/store/session': return require('./store.cjs').scoped(service,body,context);
     case 'GET /health': return {ok: true, service: 'mouse-identity', schema: 1};
     case 'GET /v1/accounts/developer/available': return {enabled:require('./developer.cjs').enabled()};
     case 'POST /v1/accounts/developer/web': {
@@ -110,6 +112,8 @@ async function dispatch(service, route, req, body, context) {
   if (typeof authorization !== 'string' || !/^Bearer [A-Za-z0-9_-]{43}$/.test(authorization)) fail('AUTH_REQUIRED', 401);
   const auth = service.authenticate(authorization.slice(7), context);
   switch (route) {
+    case 'POST /v1/accounts/store': return require('./store.cjs').run(service,auth.account.id,body,context);
+    case 'GET /v1/accounts/benefits': return require('./store.cjs').benefits(service,auth.account.id);
     case 'POST /v1/accounts/developer/grant': return require('./developer.cjs').grant(service,auth.account.id,body,context);
     case 'GET /v1/accounts/developer': return require('./developer.cjs').status(service,auth.account.id);
     case 'POST /v1/accounts/developer/checkout': return require('./developer.cjs').checkout(service,auth.account.id,body);
