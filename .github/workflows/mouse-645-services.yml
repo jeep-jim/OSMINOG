@@ -76,7 +76,7 @@ jobs:
         env:
           MOUSE_LAVA_KEY: ${{ secrets.MOUSE_LAVA_KEY }}
           MOUSE_LAVA_HOOK: ${{ secrets.MOUSE_LAVA_HOOK }}
-          MOUSE_LAVA_OFFER: ${{ secrets.MOUSE_LAVA_OFFER }}
+          MOUSE_LAVA_OFFER: b7ab6151-644b-4ef3-a3dd-0781fd0159fb
           SSH_PRIVATE_KEY: ${{ secrets.OSMINOG_REG_SSH_KEY }}
           SSH_USER: ${{ vars.OSMINOG_REG_SSH_USER }}
         shell: bash

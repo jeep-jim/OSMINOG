@@ -63,4 +63,20 @@ function notify(s,key,event){
   return {ok:true};
  });
 }
-module.exports={checkout,status,notify};
+// Verify only this purchase. Never register a device or return session credentials.
+async function web(s,body,context){
+ record(body,['accountId','password','email'],['checkOnly']);
+ const owner=require('./errors.cjs').integer(body.accountId);
+ if(!enabled()) fail('UNAVAILABLE',503);
+ s.available();
+ s.rate(context,'auth',owner);
+ const account=s.account(owner);
+ const valid=await s.passwords.verify(body.password,account);
+ s.available();
+ if(!valid || !account || s.account(owner)?.password_version!==account.password_version)
+   fail('AUTH_FAILED',401);
+ const plan=status(s,owner);
+ if(plan.productLimit || body.checkOnly===true) return {expires:plan.expires};
+ return checkout(s,owner,{email:body.email});
+}
+module.exports={checkout,status,notify,web};

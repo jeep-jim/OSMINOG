@@ -135,6 +135,13 @@ test('developer payment belongs only to authenticated Mouse ID and grants one ye
  const buy=(body,headers)=>request(f,'POST',path+'/checkout',body,headers);
  assert.equal((await buy({email})).status,401);
  assert.equal((await buy({email,owner:b.account.id},bearer(a))).status,400);
+ const web=(password=PASSWORD,origin='https://mouse.black')=>request(f,'POST',path+'/web',{accountId:a.account.id,password,email},{Origin:origin});
+ assert.equal((await web(PASSWORD,'https://other.example')).status,403);
+ assert.equal((await web('wrong password')).status,401);
+ assert.equal(mock.mock.callCount(),0);
+ assert.equal((await request(f,"POST",path+"/web",{accountId:a.account.id,password:PASSWORD,email,checkOnly:true},{Origin:"https://mouse.black"})).json.expires,null);
+ assert.equal(mock.mock.callCount(),0);
+ assert.deepEqual((await web()).json,{paymentUrl:'https://app.lava.top/pay/mock'});
  for(let i=0;i<2;i++)assert.equal((await buy({email},bearer(a))).status,200);
  assert.equal(mock.mock.callCount(),1);
  const status=async who=>(await request(f,'GET',path,undefined,bearer(who))).json;
@@ -148,6 +155,7 @@ test('developer payment belongs only to authenticated Mouse ID and grants one ye
  assert.equal((await post()).status,200);
  const active=await status(a);
  assert.equal(active.productLimit,5);
+ assert.deepEqual((await web()).json,{expires:active.expires});
  assert.equal((await post()).json.ignored,true);
  assert.deepEqual(await status(a),active);
  assert.equal((await status(b)).productLimit,0);

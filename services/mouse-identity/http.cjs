@@ -91,6 +91,10 @@ function headers(res) {
 async function dispatch(service, route, req, body, context) {
   switch (route) {
     case 'GET /health': return {ok: true, service: 'mouse-identity', schema: 1};
+    case 'POST /v1/accounts/developer/web': {
+      if(oneHeader(req,'origin')!=='https://mouse.black') fail('ORIGIN_DENIED',403);
+      return require('./developer.cjs').web(service,body,context);
+    }
     case 'POST /v1/accounts/lava/webhook': return require('./developer.cjs').notify(service,oneHeader(req,'x-api-key'),body);
     case 'GET /v1/accounts/info': return service.info();
     case 'POST /v1/accounts/challenge': return service.challenge(body, context);
@@ -151,7 +155,7 @@ function createIdentityServer({service, tls, trustLoopbackProxy = false, allowIn
       if (context.secure) res.setHeader('Strict-Transport-Security', 'max-age=31536000');
       const origin = oneHeader(req, 'origin');
       if (origin !== undefined) {
-        if (!origins.has(origin)) fail('ORIGIN_DENIED', 403);
+        if (!origins.has(origin) && !(origin==='https://mouse.black' && req.url==='/v1/accounts/developer/web' && req.method==='POST')) fail('ORIGIN_DENIED', 403);
         res.setHeader('Access-Control-Allow-Origin', origin); res.setHeader('Vary', 'Origin');
       }
       if (req.method === 'OPTIONS') {

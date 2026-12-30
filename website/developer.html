@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Mouse Store — Developer</title>
+<link rel="stylesheet" href="/developer.css">
+<script defer src="/developer.js"></script>
+<body>
+<header><a href="/"><img src="/favicon.svg" alt="" width="36" height="36"> Mouse</a><button id="lang" type="button">RU</button></header>
+<main>
+<section><strong>Mouse Store</strong><h1>Developer</h1>
+<h2 id="cost">$300 USD / year</h2>
+<p id="terms">Publish up to 5 products. Access lasts 12 months from payment confirmation. No automatic renewal.</p></section>
+<form method="post" action="/developer.html">
+<h2 id="heading">Developer access</h2>
+<label>Mouse ID<input id="owner" autocomplete="username" inputmode="numeric" pattern="[1-9][0-9]{0,14}" required></label>
+<label><span id="pw">Mouse ID password</span><input type="password" autocomplete="current-password" required id="password"></label>
+<label><span id="mail">Email for Lava.top</span><input type="email" required maxlength="254" autocomplete="email" id="email"></label>
+<p id="info">We send your email to Lava.top to issue an invoice. Access is linked to the Mouse ID above. After payment, return here and check your access.</p>
+<button id="pay" disabled>Continue to Lava.top · $300</button>
+<button type="submit" id="check" disabled>Check access</button>
+<output id="msg" aria-live="polite"></output>
+</form></main></body></html>
