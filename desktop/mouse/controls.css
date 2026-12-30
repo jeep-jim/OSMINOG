@@ -29,8 +29,8 @@ html body .mouse-secret-field button.mouse-eye:hover{background:color-mix(in srg
 #statusbar #settings-button .profile-avatar:not([hidden])+svg{display:none!important}
 #statusbar #settings-button{padding:0;display:grid;place-items:center;min-width:24px}
 #statusbar #global-zoom-button{display:inline-flex;align-items:center;justify-content:center;gap:0;width:25px}
-#statusbar :is(#flash-button,#history-button,#ai-toggle,#input-language-button){position:relative;margin-left:12px}
-#statusbar :is(#flash-button,#history-button,#ai-toggle,#input-language-button)::before{content:"";position:absolute;left:-8px;top:5%;height:90%;width:1px;background:rgba(0,0,0,.32);pointer-events:none}
+#statusbar :is(#flash-button,#history-button,#ai-toggle,#input-language-button,#ai-toggle:not(.rail-off) ~ #mini-clock:not(.rail-off)){position:relative;margin-left:12px}
+#statusbar :is(#flash-button,#history-button,#ai-toggle,#input-language-button,#ai-toggle:not(.rail-off) ~ #mini-clock:not(.rail-off))::before{content:"";position:absolute;left:-8px;top:5%;height:90%;width:1px;background:rgba(0,0,0,.32);pointer-events:none}
 #workspace #ai-divider:not([hidden]){flex:0 0 var(--workspace-gap,6px)!important;width:var(--workspace-gap,6px)!important;min-width:0!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
 #workspace #ai-divider::after,#workspace #ai-divider::before{display:none!important}
 #workspace #ai-divider+#ai-panel{margin-left:0!important;border-left:0!important}

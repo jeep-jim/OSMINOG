@@ -159,7 +159,7 @@ html[data-theme=dark] #workspace #settings-dialog {
 
 /* Original vector glyphs share a size and lighting treatment, not an emoji font. */
 #settings-dialog svg { display: block; flex: none; width: 20px; height: 20px; }
-#settings-dialog .settings-icon {
+:is(#settings-dialog,#start-settings-dialog) .settings-icon {
   --icon-top: #8795aa;
   --icon-bottom: #596b85;
   display: inline-grid;
@@ -173,22 +173,22 @@ html[data-theme=dark] #workspace #settings-dialog {
   background: linear-gradient(145deg, var(--icon-top), var(--icon-bottom));
   box-shadow: 0 1px 1px rgba(255, 255, 255, .18) inset, 0 2px 4px rgba(16, 31, 58, .14);
 }
-#settings-dialog .settings-icon svg {
+:is(#settings-dialog,#start-settings-dialog) .settings-icon svg {
   display: block;
   width: 19px;
   height: 19px;
   flex: none;
   color: inherit;
 }
-#settings-dialog .settings-icon[data-tone=blue] { --icon-top: #55b0ff; --icon-bottom: #2375e5; }
-#settings-dialog .settings-icon[data-tone=purple] { --icon-top: #b089ff; --icon-bottom: #7351db; }
-#settings-dialog .settings-icon[data-tone=green] { --icon-top: #5bd899; --icon-bottom: #1ba663; }
-#settings-dialog .settings-icon[data-tone=amber] { --icon-top: #f4c958; --icon-bottom: #d58a19; }
-#settings-dialog .settings-icon[data-tone=pink] { --icon-top: #f68bbd; --icon-bottom: #da4e8f; }
-#settings-dialog .settings-icon[data-tone=cyan] { --icon-top: #59d0e7; --icon-bottom: #168fae; }
-#settings-dialog .settings-icon[data-tone=orange] { --icon-top: #ffb46e; --icon-bottom: #ea7b31; }
-#settings-dialog .settings-icon[data-tone=slate] { --icon-top: #8795aa; --icon-bottom: #596b85; }
-#settings-dialog .settings-heading-icon {
+:is(#settings-dialog,#start-settings-dialog) .settings-icon[data-tone=blue] { --icon-top: #55b0ff; --icon-bottom: #2375e5; }
+:is(#settings-dialog,#start-settings-dialog) .settings-icon[data-tone=purple] { --icon-top: #b089ff; --icon-bottom: #7351db; }
+:is(#settings-dialog,#start-settings-dialog) .settings-icon[data-tone=green] { --icon-top: #5bd899; --icon-bottom: #1ba663; }
+:is(#settings-dialog,#start-settings-dialog) .settings-icon[data-tone=amber] { --icon-top: #f4c958; --icon-bottom: #d58a19; }
+:is(#settings-dialog,#start-settings-dialog) .settings-icon[data-tone=pink] { --icon-top: #f68bbd; --icon-bottom: #da4e8f; }
+:is(#settings-dialog,#start-settings-dialog) .settings-icon[data-tone=cyan] { --icon-top: #59d0e7; --icon-bottom: #168fae; }
+:is(#settings-dialog,#start-settings-dialog) .settings-icon[data-tone=orange] { --icon-top: #ffb46e; --icon-bottom: #ea7b31; }
+:is(#settings-dialog,#start-settings-dialog) .settings-icon[data-tone=slate] { --icon-top: #8795aa; --icon-bottom: #596b85; }
+:is(#settings-dialog,#start-settings-dialog) .settings-heading-icon {
   display: inline-grid;
   place-items: center;
   flex: 0 0 39px;
@@ -196,8 +196,8 @@ html[data-theme=dark] #workspace #settings-dialog {
   height: 39px;
   border-radius: 12px;
 }
-#settings-dialog .settings-heading-icon .settings-icon { width: 39px; height: 39px; border-radius: 12px; }
-#settings-dialog .settings-heading-icon svg { width: 23px; height: 23px; }
+:is(#settings-dialog,#start-settings-dialog) .settings-heading-icon .settings-icon { width: 39px; height: 39px; border-radius: 12px; }
+:is(#settings-dialog,#start-settings-dialog) .settings-heading-icon svg { width: 23px; height: 23px; }
 
 /* Search and categories remain visible while the selected page scrolls. */
 #settings-dialog .settings-search {
@@ -439,7 +439,7 @@ html[data-theme=dark] #workspace #settings-dialog {
 #settings-dialog .settings-switch-feature { gap: 24px; min-height: 68px; padding: 8px 0 16px; border: 0; }
 #settings-dialog .settings-switch-feature .settings-control-copy strong { font-size: 17px; font-weight: 650; letter-spacing: -.02em; }
 #settings-dialog .settings-switch-feature small { max-width: 340px; font-size: 12px; }
-#settings-dialog input[role=switch] {
+:is(#settings-dialog,#start-settings-dialog) input[role=switch] {
   appearance: none;
   -webkit-appearance: none;
   display: block;
@@ -458,7 +458,7 @@ html[data-theme=dark] #workspace #settings-dialog {
   cursor: pointer;
   transition: background-color .18s ease, box-shadow .18s ease;
 }
-#settings-dialog input[role=switch]::before {
+:is(#settings-dialog,#start-settings-dialog) input[role=switch]::before {
   content: '';
   position: absolute;
   top: 2px;
@@ -471,9 +471,9 @@ html[data-theme=dark] #workspace #settings-dialog {
   transform: translateX(0);
   transition: transform .18s cubic-bezier(.2, .75, .25, 1);
 }
-#settings-dialog input[role=switch]:checked { background: var(--settings-switch-on); }
-#settings-dialog input[role=switch]:checked::before { transform: translateX(18px); }
-#settings-dialog input[role=switch]:hover:not(:disabled) { box-shadow: 0 0 0 3px color-mix(in srgb, var(--settings-focus) 11%, transparent); }
+:is(#settings-dialog,#start-settings-dialog) input[role=switch]:checked { background: var(--settings-switch-on); }
+:is(#settings-dialog,#start-settings-dialog) input[role=switch]:checked::before { transform: translateX(18px); }
+:is(#settings-dialog,#start-settings-dialog) input[role=switch]:hover:not(:disabled) { box-shadow: 0 0 0 3px color-mix(in srgb, var(--settings-focus) 11%, transparent); }
 #settings-dialog input:disabled,
 #settings-dialog select:disabled,
 #settings-dialog button:disabled { opacity: .48; cursor: not-allowed; }
