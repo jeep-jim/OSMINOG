@@ -282,3 +282,5 @@ h1 { margin: 0; font-family: var(--display-font); font-size: clamp(10px, 3.25vw,
 @media (max-width: 560px) {
   .hero-copy .downloads .download-fineprint { font-size: 10px; }
 }
+
+.about .app-verification { display: block; margin-top: 18px; color: var(--soft-ink); font-size: 11px; text-align: center; }
