@@ -190,16 +190,45 @@ if(ownsProfile)app.whenReady().then(async()=>{
  if(profileService){
   const accountExport=require('./mouse-account-export.cjs').create({client:accountClient,clipboard:require('electron').clipboard,getDirectory:()=>app.getPath('downloads'),onDownload:event=>{if(!libraryService?.recordNativeDownload(event))throw Error('Загрузки сейчас недоступны.');},isAvailable:()=>!privateMode?.current&&!privateMode?.busy&&!exitController.isClosing()&&!accountProfileLocked});
   ipcMain.handle('mouse:profile',async(event,action,payload)=>{trusted(event);const state=await profileService.call(action,payload);if(['set','choose-avatar','remove-avatar'].includes(action)&&!state.canceled&&accountClient.snapshot()){await accountClient.updateProfile(state);await profileService.acceptCertificate(accountClient.snapshot().certificate);}return profileService.state();});
+  let paymentWindow=null;
   ipcMain.handle('mouse:account',async(event,action,payload={})=>{trusted(event);if((exitController.isClosing()||accountProfileLocked)&&action!=='state')throw Error('Переключение профиля уже выполняется.');if(typeof action!=='string'||!payload||typeof payload!=='object'||Array.isArray(payload)||Buffer.byteLength(JSON.stringify(payload))>16384)throw Error('Некорректный запрос Mouse ID');
-   if(action==='developer-status'||action==='developer-checkout'){
+   if(action==='developer-grant'||action==='developer-status'||action==='developer-checkout'){
     const id=accountClient.snapshot()?.accountId;
     if(!id||id!==payload.accountId||accountClient.recoveryPending||profileContext.active!==id)throw Error('Проверьте Mouse ID.');
     const options={expectedAccountId:id};
+    if(action==='developer-grant'){
+     if(id!==1||!Number.isSafeInteger(payload.target)||payload.target<1)throw Error('Mouse ID');
+     return accountClient.request('POST','/developer/grant',{target:payload.target},options);
+    }
     if(action==='developer-status')return accountClient.request('GET','/developer',undefined,options);
     const result=await accountClient.request('POST','/developer/checkout',{email:payload.email},options);
     const url=new URL(result.paymentUrl);
     if(url.protocol!=='https:'||url.username||url.password||url.port||!/(^|\.)lava\.top$/.test(url.hostname))throw Error('Некорректная ссылка на оплату.');
-    await require('electron').shell.openExternal(url.href);
+    if(accountClient.snapshot()?.accountId!==id||profileContext.active!==id||accountProfileLocked||exitController.isClosing())throw Error('Mouse ID changed');
+    const parent=BrowserWindow.fromWebContents(event.sender);
+    if(!parent||parent.isDestroyed())throw Error('Window closed');
+    if(paymentWindow&&!paymentWindow.isDestroyed())paymentWindow.destroy();
+    const popup=new BrowserWindow({parent,modal:true,width:480,height:740,show:false,title:'Mouse Store · Lava.top',
+     autoHideMenuBar:true,webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true,
+      partition:'lava-'+require('node:crypto').randomUUID(),devTools:false,webviewTag:false}});
+    paymentWindow=popup;
+    popup.once('closed',()=>{if(paymentWindow===popup)paymentWindow=null;});
+    const wc=popup.webContents;
+    wc.session.setPermissionRequestHandler((_w,_p,cb)=>cb(false));
+    wc.session.setPermissionCheckHandler(()=>false);
+    wc.session.on('will-download',e=>e.preventDefault());
+    wc.setWindowOpenHandler(()=>({action:'deny'}));
+    const guard=(e,destination)=>{
+     try{const u=new URL(destination);if(u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&/(^|\.)lava\.top$/.test(u.hostname))return;}catch{}
+     e.preventDefault();
+     if(!popup.isDestroyed())popup.destroy();
+     void shell.openExternal(url.href);
+    };
+    wc.on('will-navigate',guard);
+    wc.on('will-redirect',(e,to,_inPlace,isMain)=>{if(isMain)guard(e,to);});
+    popup.setMenu(null);
+    try{await popup.loadURL(url.href);if(!popup.isDestroyed())popup.show();}
+    catch(error){if(!popup.isDestroyed()){popup.destroy();throw error;}}
     return {opened:true};
    }
    if(['copy-recovery','download-recovery'].includes(action))return accountExport.run(action);if(action==='sync-now'){if(accountClient.recoveryPending)throw Error('Сначала сохраните код восстановления.');const id=accountClient.snapshot()?.accountId;if(!id)throw Error('Войдите в Mouse ID.');if(profileContext.active!==id){await accountClient.onActivate(id);return accountClient.state();}if(accountSync){await accountSync.tick();if(!accountSync.state().pendingRemote)return accountClient.state();}await accountClient.onActivate(id);return accountClient.state();}try{return await accountClient.operation(action,payload,action==='register'?await profileService.state():{});}catch(error){if(error.code==='ACCOUNT_SIGNOUT_BLOCKED'){accountProfileLocked=false;accountSync?.start();show();await releaseDocumentsUI();}throw error;}});

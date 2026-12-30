@@ -1,18 +1,30 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; frame-src https://lava.top https://*.lava.top; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Mouse Store — Developer</title>
-<link rel="stylesheet" href="/developer.css">
-<script defer src="/developer.js"></script>
-<body>
-<header><a href="/"><img src="/favicon.svg" alt="" width="36" height="36"> Mouse</a><button id="lang" type="button">RU</button></header>
-<main>
+<meta name="theme-color" content="#1e1e1e">
+<link id="site-favicon" rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/language-picker.css">
+<link rel="stylesheet" href="/developer.css?v=2">
+<script src="/i18n.js" defer></script>
+<script src="/language-picker.js" defer></script>
+<script src="/site.js?v=dev2" defer></script>
+<script src="/developer.js?v=2" defer></script>
+</head><body>
+<!-- SITE_HEADER -->
+<main id="developer-plan">
 <section><strong>Mouse Store</strong><h1>Developer</h1>
 <h2 id="cost">$300 USD / year</h2>
-<p id="terms">Publish up to 5 products. Access lasts 12 months from payment confirmation. No automatic renewal.</p></section>
-<div id="offline">Online checkout is currently unavailable.</div><form hidden method="post" action="/developer.html">
+<p id="terms">Publish up to 5 products. Access lasts 12 months from payment confirmation. No automatic renewal.</p>
+<button id="open-plan" aria-haspopup="dialog">Developer access</button></section>
+</main>
+<dialog id="purchase" aria-labelledby="heading">
+<button id="dismiss" aria-label="Close">×</button>
 <h2 id="heading">Developer access</h2>
+<p id="offline" role="status">Online checkout is currently unavailable.</p>
+<form hidden method="post" action="/developer.html">
 <label>Mouse ID<input id="owner" autocomplete="username" inputmode="numeric" pattern="[1-9][0-9]{0,14}" required></label>
 <label><span id="pw">Mouse ID password</span><input type="password" autocomplete="current-password" required id="password"></label>
 <label><span id="mail">Email for Lava.top</span><input type="email" required maxlength="254" autocomplete="email" id="email"></label>
@@ -20,4 +32,9 @@
 <button id="pay" disabled>Continue to Lava.top · $300</button>
 <button type="submit" id="check" disabled>Check access</button>
 <output id="msg" aria-live="polite"></output>
-</form></main></body></html>
+</form>
+<section id="invoice" hidden>
+<iframe title="Lava.top" referrerpolicy="no-referrer" allow="payment"></iframe>
+<a id="separate" target="_blank" rel="noopener noreferrer">Open Lava.top</a>
+<button id="back">Check access</button>
+</section></dialog></body></html>
