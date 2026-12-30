@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-22.12 [Выпуски Win149/Mac152](docs/desktop/2026-12-22-win149-mac152-publication.md): Win149 site SHA PASS 51084549144. Mac152 51071845405/2→51084842245 site size/SHA PASS; Connector0.1.0 keep. [Автоочистка#244](https://github.com/jeep-jim/OSMINOG/pull/244) PASS 50965177225; [MCP/UI#243](https://github.com/jeep-jim/OSMINOG/pull/243), OCR/cursor pending.
+[30.12 Admitad и раскладка](docs/desktop/layout189.md)
 
 [Флэш Mac147 Win/Linux142 Android71 TEST](docs/desktop/2026-12-21-flash71.md)
 [99](docs/desktop/2026-12-15-mouse99.md) · [98](docs/desktop/2026-12-15-mouse98.md)
