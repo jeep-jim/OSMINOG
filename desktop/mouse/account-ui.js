@@ -59,7 +59,7 @@ globalThis.createMouseAccountUI=({N,model:m,container,onProfile,status})=>{
     <p role="status" id="dev-status"></p>
     <button type="button" id="dev-check">${tr('Проверить оплату','Check payment')}</button>
    </section>
-  <section id="mouse-account-benefits" class="mouse-account-card" hidden></section>
+  <section id="store-balance" class="mouse-account-card" hidden></section><section id="mouse-account-benefits" class="mouse-account-card" hidden></section>
   <section id="mouse-account-sync" class="mouse-account-card"><h3 id="mouse-sync-title">Только твои настройки</h3><p id="mouse-sync-description">С аккаунтом между устройствами сохраняются:</p><ul class="mouse-account-sync-list"><li id="mouse-sync-grids">Сетки окон и рабочие столы</li><li id="mouse-sync-bookmarks">Закладки</li><li id="mouse-sync-appearance">Тема и настройки Mouse</li></ul><p id="mouse-sync-exclusions">Файлы, снимки, тексты страниц, cookie и пароли сайтов не отправляются в синхронизацию.</p><p id="mouse-sync-status" role="status" aria-live="polite"></p><div class="mouse-account-actions"><button type="button" id="mouse-sync-now" hidden>Синхронизировать</button></div></section>
   <section id="mouse-workspace-restore" class="mouse-account-card" hidden><h3 id="mouse-workspace-title"></h3><p id="mouse-workspace-description"></p><div id="mouse-workspace-choices"></div><p id="mouse-workspace-error" role="status" aria-live="polite" hidden></p><div class="mouse-account-actions"><button type="button" id="mouse-workspace-later"></button><button type="button" id="mouse-workspace-refresh" hidden></button></div></section>
   <section id="mouse-control" hidden></section>
@@ -473,6 +473,21 @@ globalThis.createMouseAccountUI=({N,model:m,container,onProfile,status})=>{
   container.hidden=!opened||!!m.privateMode;
   if(container.hidden){clearInterval(devTimer);devOwner=null;return;}
   const authenticatedPlan=state?.phase==='authenticated' && mode==='authenticated' && !control?.active && state.networkAuthenticated && !recoveryPending;
+  const balance=$('#store-balance'),uid=state?.phase==='authenticated'&&mode==='authenticated'&&!m.privateMode&&!control?.active?state.accountId:null;
+  balance.hidden=!uid;
+  if(balance.dataset.owner!==String(uid)){
+   balance.dataset.owner=String(uid);balance.replaceChildren();
+   if(uid){
+    const label=document.createElement('strong'),detail=document.createElement('p');balance.append(label,detail);
+    const show=(data,offline)=>{
+     label.textContent=tr('🧀 Баланс сыра · ','🧀 Cheese balance · ')+(data?.cheese??'—');
+     detail.textContent=(offline?(data?.at?tr('Сохранено ','Saved ')+new Date(data.at).toLocaleString():tr('Нет связи с Mouse ID','Mouse ID offline'))+' · ':'')+(data?.expires?('Developer · '+tr('Дата окончания ','Ends ')+new Date(data.expires).toLocaleDateString()+tr(' · без автопродления',' · no auto-renewal')):tr('Оплата и публикация в Mouse Store → Разработчикам','Checkout and publishing in Mouse Store → Developers'));
+    };
+    const key='mouse.store.v1.'+uid;
+    try{show(JSON.parse(localStorage.getItem(key)),true)}catch{show(null,true)}
+    N.catalog?.({op:'status',owner:uid}).then(data=>{if(balance.dataset.owner===String(uid)){show(data,false);localStorage.setItem(key,JSON.stringify({...data,at:Date.now()}))}}).catch(()=>{});
+   }
+  }
   const owner=authenticatedPlan?state.accountId:null;
   $('#dev-admin').hidden=owner!==1||!!m.privateMode;
   if(owner!==devOwner){

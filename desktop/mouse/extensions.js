@@ -388,16 +388,122 @@ globalThis.createMouseExtensionsUI=({N,siteIcon=async()=>"",closeRooms,showDialo
     el('p','',dev?tr('Выбери папку расширения Manifest V3 с action.default_popup. Пользуйся им на этом Mac и проверь, как оно работает в Доме.','Choose a Manifest V3 extension folder with action.default_popup. Test it on this Mac.'):tr('Добавь сайт или PWA в личный каталог. Открывай его из Дома в один клик. Ссылка и иконка останутся на этом Mac.','Add a site or PWA to your personal library. Launch it from Home in one click. Your shortcut stays on this Mac.')));
    block.append(copy,art);body.append(block);return copy;
   }
+  const dev=page==='developer',goDev=()=>{page='developer';drawStore()};
+  const wallet=btn(tr('🧀 Баланс','🧀 Balance'),goDev);
+  wallet.style.marginLeft='auto';nav.append(wallet);
+  const panel=el('section','ms-public'),notice=el('p');
+  notice.setAttribute('role','status');
+  const alive=()=>wallet.isConnected&&!privateMode();
+  const input=(title,type='text')=>{const x=el('input');x.type=type;x.placeholder=title;x.setAttribute('aria-label',title);return x};
+  const action=(name,fn,primary=false)=>btn(name,async e=>{
+   const x=e.currentTarget;x.disabled=true;
+   try{await fn()}catch(err){notice.textContent=err.hint||tr('Не удалось выполнить действие. Проверь данные, подключение и обнови статус.','Action failed. Check your details and connection, then refresh.');panel.prepend(notice)}
+   finally{x.disabled=false}
+  },primary);
+  async function thumbnail(x,size,max){
+   const file=x.files[0];if(!file)return '';
+   if(file.size>12000000||!['image/jpeg','image/png','image/webp'].includes(file.type))throw {hint:tr('Выбери PNG, JPEG или WebP до 12 МБ','Choose PNG, JPEG or WebP up to 12 MB')};
+   const img=await createImageBitmap(file),c=el('canvas');
+   try{for(let k=Math.min(1,size/Math.max(img.width,img.height));k>0;k*=.7){
+    c.width=Math.max(1,Math.round(img.width*k));c.height=Math.max(1,Math.round(img.height*k));c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    const data=c.toDataURL('image/jpeg',.8);if(data.length<=max)return data;if(c.width+c.height<=2)break;
+   }}finally{img.close()}throw Error();
+  }
+  async function loadStore(){
+   if(!alive())return;
+   let who={},plan;
+   try{who=await N.catalog({op:'who'})}catch{}
+   const owner=who.id,call=(op,args={})=>N.catalog({...args,owner,op});
+   try{if(owner)plan=await call('status')}catch{}
+   if(!alive())return;
+   const key='mouse.store.v1.'+owner;
+   let cached;
+   try{if(owner&&plan)localStorage.setItem(key,JSON.stringify({cheese:plan.cheese,expires:plan.expires,at:Date.now()}));else if(owner)cached=JSON.parse(localStorage.getItem(key))}catch{}
+   wallet.textContent='🧀 '+(plan?.cheese??cached?.cheese??'—')+(cached?tr(' · сохранено',' · cached'):'');
+   wallet.title=tr('Баланс сыра','Cheese balance');
+   const refresh=btn(tr('Обновить статус','Refresh status'),drawStore);
+   if(!plan){
+    const id=input('Mouse ID','number'),pass=input(tr('Пароль Mouse ID','Mouse ID password'),'password');
+    if(owner){id.value=owner;id.readOnly=true}
+    panel.append(el('strong','',tr('Войти в Mouse Store','Sign in to Mouse Store')),el('p','',cached?tr('Сохранено ','Last updated ')+new Date(cached.at).toLocaleString():tr('Для оплаты и публикации нужна связь с Mouse ID.','Connect your Mouse ID for checkout and publishing.')),id,pass,action(tr('Войти на 15 минут','Sign in for 15 minutes'),async()=>{
+     const password=pass.value;pass.value='';await N.catalog({op:'login',id:Number(id.value),password});drawStore();
+    },true),refresh);return;
+   }
+   const admin=owner===1;
+   async function list(op,container,after){
+    const {items}=await call(op,{after});if(!alive())return;
+    if(!items.length&&!after)container.append(el('p','',tr('Пока пусто','No entries yet')));
+    for(const item of items){
+     const card=el('article','ms-public'),entry=item.id;
+     const states={pending:tr('На проверке','Pending'),approved:tr('Опубликовано','Approved'),rejected:tr('Отклонено','Rejected'),removed:tr('Снято','Removed')};
+     if(item.icon){const im=el('img');im.width=44;im.src=item.icon;im.alt='';card.append(im)}
+     card.append(el('strong','',item.name),el('small','',item.url),el('p','',item.description));
+     if(item.shot){const im=el('img');im.src=item.shot;im.alt=item.name;im.style.maxWidth='100%';card.append(im)}
+     if(op==='mine')card.append(el('small','',states[item.state]+' '+item.reason));
+     if(op==='catalog')card.append(action(item.kind==='site'?tr('Добавить в Дом','Add to Home'):tr('Добавить ссылку на расширение','Save extension link'),async()=>{
+      if(await library('shelf-add',{name:item.name,url:item.url,group:'Другая',image:''})){page='installed';drawStore()}
+     }));
+     if(admin&&op!=='mine'){
+      const reason=input(tr('Причина решения','Reason'));
+      card.append(el('small','','Mouse ID '+item.owner),reason);
+      const decide=async decision=>{await call(decision,{entry,reason:reason.value});drawStore()};
+      if(op==='queue')card.append(action(tr('Одобрить','Approve'),()=>decide('approve'),true));
+      card.append(action(op==='queue'?tr('Отклонить','Reject'):tr('Снять с публикации','Unpublish'),()=>decide(op==='queue'?'reject':'remove')));
+     }
+     container.append(card);
+    }
+    if(items.length===6){const more=action(tr('Ещё','More'),async()=>{await list(op,container,items.at(-1).id);more.remove()});container.append(more)}
+   }
+   if(!dev){await list('catalog',panel);return}
+   panel.append(el('strong','','Mouse ID '+owner+' · '+wallet.textContent),refresh);
+   if(who.session)panel.append(action(tr('Выйти из Store','Sign out of Store'),async()=>{await call('logout');drawStore()}));
+   if(admin){
+    const target=input('Mouse ID','number'),queue=el('div');
+    panel.append(target,action(tr('Выдать доступ на год','Grant one year'),async()=>{const r=await call('grant',{target:Number(target.value)});notice.textContent='Mouse ID '+r.owner+' · '+new Date(r.expires).toLocaleDateString();panel.prepend(notice)}),el('h3','',tr('На модерации','Review queue')),queue);
+    await list('queue',queue);return;
+   }
+   if(!plan.productLimit){
+    const email=input('Email','email');
+    if(plan.expires)panel.append(el('p','',tr('Доступ закончился ','Expired ')+new Date(plan.expires).toLocaleDateString()));
+    if(plan.enabled)panel.append(email,action(tr('Оплатить 300 USD за год','Pay $300 for one year'),async()=>{
+     if(!email.value.trim()||!email.checkValidity()){email.required=true;email.reportValidity();return}
+     await call('checkout',{email:email.value.trim()});notice.textContent=tr('После оплаты нажми «Обновить статус».','After payment, select Refresh status.');panel.prepend(notice);
+     const timer=setInterval(async()=>{if(!alive()||!modal.open)return clearInterval(timer);try{if((await call('status')).productLimit&&alive()){clearInterval(timer);drawStore()}}catch{}},8000);setTimeout(()=>clearInterval(timer),300000);
+    },true));else panel.append(el('p','',tr('Оплата временно недоступна','Checkout unavailable')));
+   }else{
+    panel.append(el('strong','',tr('Активно до ','Active until ')+new Date(plan.expires).toLocaleDateString()+' · '+plan.used+'/5'));
+    if(plan.used<5){
+     const form=el('div','ms-public'),kind=el('select'),name=input(tr('Название','Name')),url=input('https://','url'),desc=el('textarea'),icon=input('Icon','file'),shot=input('Screenshot','file');
+     kind.append(new Option(tr('Сайт или PWA','Website or PWA'),'site'),new Option(tr('Расширение · ссылка Chrome Web Store','Extension · Chrome Web Store URL'),'extension'));
+     desc.placeholder=tr('Описание','Description');desc.maxLength=800;name.maxLength=64;
+     for(const x of [name,url,desc])x.required=true;
+     for(const x of [icon,shot])x.accept='image/png,image/jpeg,image/webp';
+     form.append(kind,name,url,desc,el('small','',tr('Иконка','Icon')),icon,el('small','',tr('Скриншот','Screenshot')),shot,action(tr('Отправить на модерацию','Submit for review'),async()=>{
+      if(![name,url,desc].every(x=>x.reportValidity()))return;
+      await call('submit',{kind:kind.value,name:name.value,url:url.value,description:desc.value,icon:await thumbnail(icon,96,18000),shot:await thumbnail(shot,720,124000)});drawStore();
+     },true));
+     form.hidden=true;panel.append(btn(tr('Добавить в общий каталог','Add to public catalog'),()=>{form.hidden=!form.hidden;if(!form.hidden)name.focus()},true),form);
+    }
+   }
+   const mine=el('div');panel.append(el('h3','',tr('Мои заявки','My submissions')),mine);
+   await list('mine',mine);
+  }
+  if(dev||page==='store'){
+   if(dev)body.append(el('h2','',tr('Публикация в общем каталоге','Publish to the catalog')),el('p','',tr('Developer · 300 USD за 12 месяцев · до 5 продуктов. Без автопродления. После оплаты добавь продукт и отправь его на проверку.','Developer · $300 for 12 months · up to 5 products. No automatic renewal. Add a product after payment and submit it for review.')));
+   else panel.append(el('h2','',tr('Общий каталог','Public catalog')),btn(tr('Опубликовать продукт','Publish a product'),goDev));
+   body.append(panel);
+   Promise.resolve().then(loadStore).catch(()=>{panel.append(el('p','',tr('Не удалось загрузить каталог','Unable to load catalog')),btn(tr('Повторить','Retry'),drawStore))});
+  }else N.catalog?.({op:'who'})?.then(w=>w.id&&N.catalog({op:'status',owner:w.id})).then(r=>{if(r&&alive())wallet.textContent='🧀 '+r.cheese}).catch(()=>{});
   if(page==='developer'){
    const copy=feature(true);
    copy.append(btn(tr('Выбрать папку расширения','Select extension folder'),async()=>{await run('install');if(!status.textContent){page='installed';drawStore()}}));
-   body.append(el('h2','',tr('Публикация в Mouse Store','Publishing in Mouse Store')),el('p','',tr('Пока доступна только личная установка. Когда откроется публикация, после модерации другие пользователи смогут найти твой инструмент в каталоге и добавить его в свой Дом.','Personal installation is available now. Public listings will be available after review when publishing opens.')));return;
+   return;
   }
   if(page==='add'||page==='edit'){
    const item=page==='edit'?shelf.find(x=>x.id===editingId):null;
    body.append(el('h2','',item?tr('Изменить приложение','Edit app'):tr('Добавить сайт или PWA','Add a site or PWA')),el('p','',tr('Вставь ссылку. Иконка появится автоматически, а карандашом можно выбрать свою.','Paste a link. Use the pencil to choose your own icon.')),editor(item,()=>{page='store';drawStore()}));
    const hint=el('aside','ms-hint'),logo=el('img');logo.src='mouse-head-dark.svg';logo.alt='';
-   const explanation=el('div');explanation.append(el('strong','',tr('Только в твоём Доме','Only in your Home')),el('p','',tr('Без публикации в общем каталоге. Изменить иконку или убрать приложение можно в разделе «Установленные».','This shortcut stays private. Edit or remove it under Installed.')));hint.append(logo,explanation);body.append(hint);return;
+   const explanation=el('div');explanation.append(el('strong','',tr('Только в твоём Доме','Only in your Home')),el('p','',tr('Без публикации в общем каталоге. Изменить иконку или убрать приложение можно в разделе «Установленные».','This shortcut stays private. Edit or remove it under Installed.')));hint.append(logo,explanation);body.append(hint,btn(tr('Добавить в общий каталог','Publish in the catalog'),goDev));return;
   }
   if(page==='store'){
    const copy=feature(false);
