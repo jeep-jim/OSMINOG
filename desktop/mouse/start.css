@@ -278,3 +278,9 @@ html[data-theme=dark] :is(#stage,#favorite-library) .home-site-icon[data-mouse-s
 }
 @keyframes startReveal{from{clip-path:inset(0 0 0 100% round 12px)}to{clip-path:inset(0 round 12px)}}
 @keyframes startShade{from{opacity:0}}
+
+#workspace #start-settings-dialog button#start-background-file{
+ border:0!important;box-shadow:none!important;background:color-mix(in srgb,currentColor 8%,transparent)!important
+}
+#workspace #start-settings-dialog button#start-background-file:hover{background:color-mix(in srgb,currentColor 14%,transparent)!important}
+#workspace #start-settings-dialog button#start-background-file:focus-visible{outline:2px solid var(--mouse-switch-focus,#137af0);outline-offset:2px}
