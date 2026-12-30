@@ -1,7 +1,7 @@
 name: Mouse 6.0.188 macOS package and 187 upgrade
 on:
   push:
-    branches: [mouse/188-mac-dot]
+    branches: [mouse/188-mac-count]
 permissions:
   contents: read
 jobs:

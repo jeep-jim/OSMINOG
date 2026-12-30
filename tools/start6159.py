@@ -73,7 +73,7 @@ with isolated_profile() as root:
                               return document.querySelector('#footer-left .brand').nextElementSibling===$('version-button') && order.every((id,i)=>$(id)&&(!i||($(order[i-1]).compareDocumentPosition($(id))&4))) &&
                                $('settings-button').querySelector('.profile-avatar') && $('split-target') &&
                                getComputedStyle($('layout-control-title')).display==='none' &&
-                               / - [0-9]+$/.test($('layout-current-label').textContent);
+                               /^(?:Окна|Windows) • [0-9]+$/.test($('layout-current-label').textContent);
                             }""",timeout=15000)
                             assert page.evaluate("parseFloat(getComputedStyle(document.getElementById('footer-library')).marginRight)===0")
                             print('MOUSE131_TOOLBAR_PASS')
