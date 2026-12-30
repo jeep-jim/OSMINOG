@@ -1,0 +1,36 @@
+name: Mouse Store – check Lava catalog
+on:
+  push:
+    branches: [mouse/lava-developer-300]
+    paths: [.github/workflows/mouse-lava-catalog.yml]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Read only the Developer product and its prices
+        env:
+          LAVA_KEY: ${{ secrets.MOUSE_LAVA_KEY }}
+        run: |
+          python3 - <<'PY'
+          import urllib.request as u, os, json, uuid
+          class NoRedirect(u.HTTPRedirectHandler):
+              def redirect_request(self,*a): return None
+          req=u.Request('https://gate.lava.top/api/v2/products?feedVisibility=ALL',headers={'X-Api-Key':os.environ['LAVA_KEY']})
+          with u.build_opener(NoRedirect).open(req,timeout=20) as r: data=json.load(r)
+          def walk(x):
+              if isinstance(x,list):
+                  for item in x: yield from walk(item)
+              if isinstance(x,dict):
+                  yield x
+                  for item in x.values(): yield from walk(item)
+          product=next((p for p in walk(data) if p.get('id')=='10e7a631-210d-4aa3-a9eb-4a4093cc0132'),None)
+          if not product: raise SystemExit('Developer product missing')
+          print('Product fields',list(product))
+          for offer in product.get('offers',[]):
+              print('Offer',uuid.UUID(offer['id']),list(offer))
+              for p in walk(offer):
+                  if p.get('currency')=='USD': print('USD',p.get('amount'),p.get('price'))
+          PY
