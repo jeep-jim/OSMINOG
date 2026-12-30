@@ -19,6 +19,7 @@ if(process.isMainFrame)contextBridge.exposeInMainWorld('MouseNative',Object.free
  version:process.argv.find(x=>x.startsWith('--mouse-version='))?.split('=').slice(1).join('=')||'6.0.0',
  test:process.argv.includes('--mouse-test'),
  ...(['darwin','win32'].includes(process.platform)&&process.argv.includes('--mouse-test')?{testSignedUpgradePage:args=>ipcRenderer.invoke('mouse:test-signed-upgrade-page',args)}:{}),
+ catalog:args=>ipcRenderer.invoke('mouse:catalog',args),
  extensions:(action,args)=>ipcRenderer.invoke('mouse:extensions',action,args),
  onExtensions:cb=>on('mouse:extensions-changed',cb),onExtensionTab:cb=>on('mouse:extension-tab',cb),
  translatePage:request=>ipcRenderer.invoke('mouse:translate-page',request),

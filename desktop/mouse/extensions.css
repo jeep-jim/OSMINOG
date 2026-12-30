@@ -243,3 +243,11 @@ html[data-private="true"] #mouse-extensions-tray{display:none!important}
  #desktop-tray .home-sources{order:8;width:100%;justify-content:center}
  #desktop-tray .nora-tools .home-sources button{padding:0 7px!important;font-size:12px}
 }
+
+#mouse-extensions-dialog .ms-card .ms-row :is(.mouse-extension-icon,.ms-badge,.mouse-extension-icon img,.ms-badge img){display:grid!important;place-items:center;width:42px!important;height:42px!important;flex:0 0 42px!important;object-fit:contain}
+#mouse-extensions-dialog .ms-card .ms-row button{white-space:nowrap;flex-shrink:0;min-width:max-content}
+#mouse-extensions-dialog .ms-public:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:16px;border-radius:16px;background:rgba(125,150,195,.09);margin:12px 0;overflow-wrap:anywhere}
+#mouse-extensions-dialog .ms-public :is(p,h2,h3,small,div,textarea){flex-basis:100%;min-width:0;margin:0}
+#mouse-extensions-dialog .ms-public :is(input,select,textarea){color:inherit;background:rgba(130,153,186,.16);padding:10px;border:0;border-radius:9px;font:inherit;max-width:100%;box-sizing:border-box}
+#mouse-extensions-dialog .ms-public textarea{min-height:84px}
+#settings-cheese{display:block}
