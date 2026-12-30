@@ -52,7 +52,7 @@ class RendererTests(unittest.TestCase):
         pages = {p.relative_to(directory).as_posix() for p in directory.rglob('*.html')}
         self.assertEqual(len([p for p in pages if p.endswith('index.html')]), 73)
         self.assertEqual({p for p in pages if not p.endswith('index.html')},
-                         {'terms.html', 'support.html', 'privacy.html', 'mouse-chatgpt.html'})
+                         {'terms.html', 'support.html', 'privacy.html', 'mouse-chatgpt.html', 'developer.html'})
         self.assertIn('href="https://github.com/jeep-jim/OSMINOG/issues/new"', (directory / 'support.html').read_text())
 
     def test_complete_upgrade_replaces_every_published_version(self):
