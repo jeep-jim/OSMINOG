@@ -263,3 +263,13 @@ test('network verification failure and cancelled profile context leave bytes unc
   await assert.rejects(bindAccountVault({vault, account: cancelled, accountId: 234, password: NEXT, guard: () => { if (!active) throw Error('profile switched'); }}), /profile switched/);
   assert.deepEqual(await fs.readFile(f.file), before);
 });
+
+test('189: session handoff requires same account, file and current authorization and expires on lock',async t=>{
+ const f=await fixture(t);let source;
+ await initializeAccountVault({account:f.account,accountId:234,password:MOUSE,directory:f.directory,acceptSession:v=>source=v});
+ const v=f.make(234);await v.init();
+ await v.resumeLogin(source,()=>false);assert.equal(v.state().unlocked,false);
+ await v.resumeLogin(source,()=>true);assert.equal(v.state().unlocked,true);
+ source.dispose();v.lock('screen-lock');assert.equal(v.state().unlocked,false);
+ await v.resumeLogin(source,()=>true);assert.equal(v.state().unlocked,false);
+});

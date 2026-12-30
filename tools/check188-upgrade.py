@@ -12,7 +12,7 @@ spec = importlib.util.spec_from_file_location('mouse148_generator', ROOT / 'tool
 legacy = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(legacy)
 
-PREVIOUS = 'c84d0af24e9bf6d3f2b8ad05c5afc4906378dd56'
+PREVIOUS = 'd1fec887c20e7b8f040d91fdd0fd9ce799519151'
 DMG_SHA = '1cb85453c52001de59f15951ba598e03b75ee848fb8b0ae614e02152a808de9c'
 DMG_SIZE = '208655314'
 
