@@ -26,7 +26,7 @@ jobs:
           pattern: mouse-review-*
           merge-multiple: true
           github-token: ${{ github.token }}
-          run-id: 52977192600
+          run-id: 52978849560
           path: drafts
       - uses: actions/setup-node@v4
         with:
@@ -56,7 +56,9 @@ jobs:
           manual["fr"]={}
           for key in src:
               if key.startswith("Порядок категорий учитывает открытия"):
-                  manual["fr"][key]="Le classement des catégories tient compte des applications ouvertes sur cet appareil. Pour les vignettes du serveur uniquement, Mouse transmet le numéro de la vignette, la région et la version de la sélection, sans Mouse ID. Les favoris et les liens ordinaires ne sont pas concernés."
+                  manual["fr"][key]="Le classement des catégories tient compte des applications ouvertes sur cet appareil. Pour les vignettes du serveur uniquement, Mouse transmet l’identifiant ID de la vignette, la région et la version de la sélection, sans Mouse ID. Les favoris et les liens ordinaires ne sont pas concernés."
+          manual["fr"].update({"Флэш":"Éclair","Инкогнито":"Navigation privée","Администрирование":"Gestion","Документы":"Documents enregistrés","Общение":"Discussions","мин":"min","мин.":"min"})
+          manual["de"].update({"Введите 6 цифр из ответа ChatGPT или скажите «Маус, скопируй код», затем «Маус, вставь код». Это подтверждает выбранный доступ. На подключение — 5 минут после включения.":"Gib die 6 Ziffern aus der ChatGPT-Antwort ein oder sage „Mouse, Code kopieren“ und dann „Mouse, Code einfügen“. Damit bestätigst du den gewählten Zugriff. Nach dem Einschalten hast du 5 Minuten Zeit für die Verbindung."})
           langs=sorted({l for row in src.values() for l in row["absent"]})
           assert len(langs)==71
           part=int(os.environ["PART"])
@@ -101,19 +103,21 @@ jobs:
               return tok.convert_ids_to_tokens(tok(s).input_ids)
           def translate(batch,lang):
               ids=[tokens("<2"+lang+"> "+s) for s in batch]
-              res=engine.translate_batch(ids,beam_size=1,max_decoding_length=420,max_input_length=512,repetition_penalty=1.1)
+              res=engine.translate_batch(ids,beam_size=3,max_decoding_length=256,max_input_length=512,repetition_penalty=1.1)
               return [tok.decode(tok.convert_tokens_to_ids(r.hypotheses[0]),skip_special_tokens=True).strip() for r in res]
           def markers(s):
               return sorted(re.findall(r'\{[^{}]*\}|%\d*[$]?[sd]|\d+|https?://\S+|\b(?:Mouse|HTTPS|PNG|JSON|USB|VPN|API|PDF|ID)\b',s))
           
           guard=re.compile(r'(\{[^{}]*\}|%\d*[$]?[sd]|https?://\S+|\d+|\b(?:[.!?] +|URL|CSV|JSON|Mouse ID|Mouse Store|Mouse|ChatGPT|GPT|MCP|HTTPS|PNG|JSON|USB|VPN|API|PDF|ID)\b)')
+          rejected={}
           for p in sorted(out.glob("*.json")):
               locale=p.stem
               pack=read(p)
               data=pack["translations"]
+              rejected[locale]={}
               def source(k):
                   en=src[k]["en"].strip()
-                  return pivot.get(k,en) if locale!="en" else k
+                  return en if locale=="km" and not re.search("[а-яё]",en,re.I) else pivot.get(k,en) if locale!="en" else k
               def split(k):
                   return re.split(r'([,;:!?…·]+\s*|\.\s+|\d+|Mouse ID|Mouse Store|Mouse|ChatGPT|GPT|MCP|CSV|JSON|USB|VPN|API|PDF|IDs?\b)',source(k))
               words=sorted({s.strip() for k in pack["unresolved"] for s in split(k)[::2] if any(c.isalpha() for c in s)},key=lambda s:(len(s),s))
@@ -128,18 +132,22 @@ jobs:
                       if s.strip() in trans:parts[i]=s.replace(s.strip(),trans[s.strip()])
                   v="".join(parts)
                   if locale=="zh-Hant":v=convert.convert(v)
+                  rejected[locale][k]=v
                   if not v or v==k or v.casefold()==source(k).casefold() or markers(v)!=markers(source(k)) or re.search(r'[\x00-\x1f<>]',v) or len(v)>max(65,len(source(k))*6):continue
                   if locale not in ("uk","mk","bg","mn","sr","kk","uz") and re.search("[а-яё]",v,re.I):continue
                   data[k]=v
+                  rejected[locale].pop(k,None)
               pack["unresolved"]=[k for k in pack["unresolved"] if k not in data]
               p.write_text(json.dumps(pack,ensure_ascii=False))
               print(locale,len(pack["unresolved"]),"remaining",flush=True)
+          Path("rejected-"+str(part)+".json").write_text(json.dumps(rejected,ensure_ascii=False))
           PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: mouse-review-${{ matrix.part }}
           path: |
+            rejected-*.json
             review/
             mouse-phrases.json
             mouse-missing.json
