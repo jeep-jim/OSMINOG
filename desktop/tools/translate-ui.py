@@ -28,6 +28,8 @@ def translate(batch,lang):
     return [tok.decode(tok.convert_tokens_to_ids(r.hypotheses[0]),skip_special_tokens=True).strip() for r in res]
 def markers(s):
     return sorted(re.findall(r'\{[^{}]*\}|%\d*[$]?[sd]|\d+|https?://\S+|\b(?:Mouse|HTTPS|PNG|JSON|USB|VPN|API|PDF|ID)\b',s))
+assert len(src)>0 and jobs, "Expected untranslated UI labels"
+print("Coverage",len(src),"phrases",sum(map(len,jobs.values())),"translations",flush=True)
 for locale,keys in sorted(jobs.items()):
     lang=codes.get(locale,locale)
     ordered=sorted(keys,key=len)
