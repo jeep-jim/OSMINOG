@@ -797,6 +797,21 @@ test('local command recognition cannot create a Home grant',async()=>{
   for(const name of ['voiceBegin','voicePair','voiceProviders'])assert.equal(name in service,false);
  }finally{service.dispose()}
 });
+function bindingFixture(t,{decide=()=>1}={}){
+ const f=fixture();let handle,bridge,reads=0;const approvals=[];
+ const win=Object.assign(new EventEmitter(),{isDestroyed:()=>false,webContents:Object.assign(new EventEmitter(),{isDestroyed:()=>false,send(){}})});
+ f.page.executeJavaScriptInIsolatedWorld=async()=>{reads++;return {text:'Permitted fixture text',truncated:false};};
+ const service=install({electron:{powerMonitor:new EventEmitter(),ipcMain:{handle:(_,fn)=>{handle=fn;},removeHandler(){}},
+  dialog:{async showMessageBox(_win,details){approvals.push(details);return {response:await decide(details,f)};}}},win,browser:f.browser,
+  trusted:e=>assert.equal(e,win),available:()=>true,transport:async(_session,signal,access)=>{
+   bridge=access;await new Promise(resolve=>signal.addEventListener('abort',resolve,{once:true}));
+  }});
+ t.after(()=>service.dispose());
+ const shell=(action,extra={})=>handle(win,action,{...opts,...extra});
+ const run=(binding,name='list_windows',args={},signal)=>bridge.run({binding,name,args},signal);
+ return {...f,service,shell,run,approvals,untrusted:(action,args)=>handle({},action,args),get bridge(){return bridge;},get reads(){return reads;}};
+}
+
 test('92 an unpaired Voice-like context cannot adopt the text grant and returning to text needs no new pairing',async t=>{
  const f=bindingFixture(t);
  f.shell('enable',{control:true,mode:'session',minutes:5});
