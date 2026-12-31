@@ -32,7 +32,7 @@ async function campaigns({website,token,approved},request=fetch){
 }
 function publish(s,byCountry){
  const repo=s.recommendations;
- return s.transaction(()=>{
+ s.transaction(()=>{
   const previous=s.all("SELECT country FROM rec_catalog WHERE country!='*' AND tiles IS NOT NULL");
   for(const code of new Set([...previous.map(x=>x.country),...byCountry.keys()])){
    const row=repo.row(code);
@@ -44,12 +44,16 @@ function publish(s,byCountry){
    const tiles=[...keep];
    for(const t of fresh){
     if(tiles.length>=48)break;
+    if(keep.some(x=>x.id==='site_'+t.campaign&&x.campaign===t.campaign&&!x.partner))continue;
     if(!tiles.some(x=>x.url===t.url)&&Buffer.byteLength(JSON.stringify([...tiles,t]))<=60*1024)tiles.push(t);
    }
    if(JSON.stringify(tiles)===JSON.stringify(old))continue;
    repo.edit(code,tiles.length?{action:'publish',tiles,revision:row.revision}:{action:'inherit',revision:row.revision});
   }
  });
+ // A complete refresh replaces all eligible destinations, including revocations.
+ repo.eligibleLinks=byCountry;
+ repo.linksUntil=s.now()+2*3600000;
 }
 async function authorize(header,request=fetch){
  const pair=Buffer.from(header,'base64').toString();
