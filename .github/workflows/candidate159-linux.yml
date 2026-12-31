@@ -1,7 +1,7 @@
 name: Mouse 6.0.194 linux package checks
 on:
   push:
-    branches: [mouse/194-linux-package]
+    branches: [mouse/control-catalog-linux-194]
 permissions:
   contents: read
 jobs:
@@ -17,6 +17,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
+      - name: Compile and validate all 72 interface locales
+        working-directory: .
+        run: |
+          node desktop/tools/check-locales.cjs --report
+          node desktop/tools/compile-pack.cjs
+          node desktop/tools/check-locales.cjs --strict
       - run: node --test pull.test.cjs transfer167.test.cjs outside165.test.cjs vision166.test.cjs mouse-home-capture.test.cjs mouse-home-mcp.test.cjs
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
