@@ -41,6 +41,7 @@ function run(s,id,b,c){
  CREATE INDEX IF NOT EXISTS store_owner ON store_entries(owner,state);
  CREATE INDEX IF NOT EXISTS store_state ON store_entries(state,id);`);
  const op=b?.op;
+ if(op==='regional-catalog')return require('./regional-owner.cjs').manage(s,id,b);
  if(op==='status')return {...info,...plan,used:s.get("SELECT count(*) n FROM store_entries WHERE owner=? AND state IN ('pending','approved')",id).n};
  if(op==='checkout')return dev.checkout(s,id,{email:b.email});
  if(op==='grant')return dev.grant(s,id,{target:b.target},c);
