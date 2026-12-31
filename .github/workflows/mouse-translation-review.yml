@@ -6,20 +6,58 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          while true; do
+            state=$(gh api repos/$GITHUB_REPOSITORY/actions/runs/52965511253 --jq .status)
+            if [ "$state" = completed ]; then break; fi
+            sleep 60
+          done
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52952821818
+          pattern: mouse-review*
+          merge-multiple: true
+          path: drafts
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52965511253
+          pattern: mouse-review*
+          merge-multiple: true
+          path: drafts
+      - run: test "$(find drafts/review -name '*.json' | wc -l)" = 71
+      - uses: actions/upload-artifact@v4
+        with:
+          name: combined-drafts
+          path: drafts/review/*.json
+          retention-days: 30
   translate:
+    needs: collect
     runs-on: ubuntu-latest
     timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
-        part: [0,1,2,3,4,5,6]
+        part: [0,1,2,3,4,5,6,7,8,9]
     env:
       PART: ${{ matrix.part }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: combined-drafts
+          path: drafts/review
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -30,17 +68,92 @@ jobs:
       - run: |
           python -m pip install ctranslate2==4.6.0 transformers==4.55.4 sentencepiece opencc-python-reimplemented protobuf
           python - <<'PY'
-          import json, os, pathlib
-          p=pathlib.Path("mouse-missing.json")
-          obj=json.loads(p.read_text())
-          langs=sorted({l for row in obj.values() for l in row['absent'] if 'gu'<l<='ko'})
-          selected=set(langs[int(os.environ['PART'])::7])
-          print(sorted(selected))
-          for row in obj.values():
-              row['absent']=[l for l in row['absent'] if l in selected]
-          p.write_text(json.dumps(obj,ensure_ascii=False))
+          from pathlib import Path
+          import json,re,os
+          read=lambda p:json.loads(Path(p).read_text())
+          src=read("mouse-missing.json")
+          out=Path("review")
+          out.mkdir(exist_ok=True)
+          manual={"en":{"Жирный":"Bold","Черновик":"Draft","Сиреневый":"Lilac","Перевожу…":"Translating…","Надпись":"Text label","Вид":"View","Готово!":"Done!","Пипетка":"Eyedropper","Слой мыши":"Mouse layer","Маус, стоп":"Mouse, stop","Маус, голос":"Mouse, voice","Маус, я дома!":"Mouse, I'm home!","Маус, дай код":"Mouse, give me the code","Маус, открой GPT":"Mouse, open GPT","Маус, активируйся":"Mouse, activate","Маус, верни команды":"Mouse, restore commands","Выбери своего Мауса.":"Choose your Mouse.","Коллекция Маусов недоступна.":"The Mouse collection is unavailable."},"de":{"из":"von","с.":"Sek.","по":"bis","Войти":"Anmelden","Макс.":"Max.","Жирный":"Fett","Черновик":"Entwurf"}}
+          langs=sorted({l for row in src.values() for l in row["absent"]})
+          assert len(langs)==71
+          part=int(os.environ["PART"])
+          for locale in langs[part::10]:
+              p=Path("drafts/review")/(locale+".json")
+              assert p.exists(),locale
+              data=read(p)["translations"]
+              data.update(manual.get(locale,{}))
+              pending=[]
+              for key,row in src.items():
+                  if locale not in row["absent"]:continue
+                  v=data.get(key,"")
+                  if not v or v==key or (locale!="en" and v.casefold()==row["en"].strip().casefold()):
+                      pending.append(key)
+                      data.pop(key,None)
+              (out/p.name).write_text(json.dumps({"translations":data,"unresolved":pending},ensure_ascii=False))
+              print(locale,len(pending),flush=True)
+          
+          """Generate review candidates offline. No runtime network and no account data."""
+          import json,re,os,sys,pathlib
+          from huggingface_hub import snapshot_download
+          from transformers import AutoTokenizer
+          import ctranslate2
+          from opencc import OpenCC
+          from collections import defaultdict
+          
+          out=pathlib.Path("review")
+          out.mkdir(exist_ok=True)
+          model="olob0/madlad400-3b-mt-ct2-int8_float16"
+          path=snapshot_download(model,allow_patterns=["*.json","model.bin","*.model","*.txt"])
+          print("model revision",pathlib.Path(path).name,flush=True)
+          tok=AutoTokenizer.from_pretrained(path,local_files_only=True,trust_remote_code=False)
+          engine=ctranslate2.Translator(path,device="cpu",compute_type="int8",intra_threads=min(os.cpu_count() or 2,4))
+          convert=OpenCC("s2t")
+          src=json.load(open("mouse-missing.json"))
+          jobs=defaultdict(list)
+          for key,row in src.items():
+              for locale in row["absent"]:
+                  jobs[locale].append(key)
+          codes={"zh-Hans":"zh","zh-Hant":"zh","pt-BR":"pt","pt-PT":"pt","nb":"no","fil":"fil","he":"he"}
+          def tokens(s):
+              return tok.convert_ids_to_tokens(tok(s).input_ids)
+          def translate(batch,lang):
+              ids=[tokens("<2"+lang+"> "+s) for s in batch]
+              res=engine.translate_batch(ids,beam_size=3,max_decoding_length=180,max_input_length=512,repetition_penalty=1.1)
+              return [tok.decode(tok.convert_tokens_to_ids(r.hypotheses[0]),skip_special_tokens=True).strip() for r in res]
+          def markers(s):
+              return sorted(re.findall(r'\{[^{}]*\}|%\d*[$]?[sd]|\d+|https?://\S+|\b(?:Mouse|HTTPS|PNG|JSON|USB|VPN|API|PDF|ID)\b',s))
+          
+          guard=re.compile(r'(\{[^{}]*\}|%\d*[$]?[sd]|https?://\S+|\d+|\b(?:Mouse ID|Mouse Store|Mouse|ChatGPT|GPT|MCP|HTTPS|PNG|JSON|USB|VPN|API|PDF|ID)\b)')
+          for p in sorted(out.glob("*.json")):
+              locale=p.stem
+              pack=read(p)
+              data=pack["translations"]
+              def source(k):
+                  en=src[k]["en"].strip()
+                  if locale=="en":return k
+                  return manual["en"].get(k,k if re.search("[а-яё]",en,re.I) else en)
+              def split(k):
+                  return guard.split(source(k))
+              words=sorted({s.strip() for k in pack["unresolved"] for s in split(k)[::2] if any(c.isalpha() for c in s)},key=lambda s:(len(s),s))
+              trans={}
+              for i in range(0,len(words),24):
+                  batch=words[i:i+24]
+                  trans.update(zip(batch,translate(batch,codes.get(locale,locale))))
+              for k in pack["unresolved"]:
+                  parts=split(k)
+                  for i in range(0,len(parts),2):
+                      s=parts[i]
+                      if s.strip() in trans:parts[i]=s.replace(s.strip(),trans[s.strip()])
+                  v="".join(parts)
+                  if locale=="zh-Hant":v=convert.convert(v)
+                  if not v or v==k or v.casefold()==source(k).casefold() or markers(v)!=markers(source(k)) or re.search(r'[\x00-\x1f<>]',v) or len(v)>max(65,len(source(k))*4):continue
+                  if locale not in ("uk","mk","bg","mn","sr","kk","uz") and re.search("[а-яё]",v,re.I):continue
+                  data[k]=v
+              pack["unresolved"]=[k for k in pack["unresolved"] if k not in data]
+              p.write_text(json.dumps(pack,ensure_ascii=False))
+              print(locale,len(pack["unresolved"]),"remaining",flush=True)
           PY
-          python desktop/tools/translate-ui.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -49,4 +162,4 @@ jobs:
             review/
             mouse-phrases.json
             mouse-missing.json
-          retention-days: 7
+          retention-days: 30
