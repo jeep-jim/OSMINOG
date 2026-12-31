@@ -1,58 +1,10 @@
 name: Mouse Store translations 197
 on:
   push:
-    branches: ['mouse/197-store-locales-check']
+    branches: ['mouse/197-store-visual']
 permissions:
   contents: read
 jobs:
-  translate:
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v4
-        with: {persist-credentials: false}
-      - uses: actions/setup-python@v5
-        with: {python-version: '3.11'}
-      - run: |
-          python -m pip install ctranslate2==4.6.0 transformers==4.55.4 sentencepiece opencc-python-reimplemented protobuf
-          python - <<'PY'
-          import json,re,os,sys,pathlib
-          from huggingface_hub import snapshot_download
-          from transformers import AutoTokenizer
-          import ctranslate2
-          from opencc import OpenCC
-          from collections import defaultdict
-          
-          out=pathlib.Path("review")
-          out.mkdir(exist_ok=True)
-          model="olob0/madlad400-3b-mt-ct2-int8_float16"
-          path=snapshot_download(model,allow_patterns=["*.json","model.bin","*.model","*.txt"])
-          print("model revision",pathlib.Path(path).name,flush=True)
-          tok=AutoTokenizer.from_pretrained(path,local_files_only=True,trust_remote_code=False)
-          engine=ctranslate2.Translator(path,device="cpu",compute_type="int8",intra_threads=min(os.cpu_count() or 2,4))
-          convert=OpenCC("s2t")
-          codes={"zh-Hans":"zh","zh-Hant":"zh","pt-BR":"pt","pt-PT":"pt","nb":"no","fil":"fil","he":"he"}
-          def tokens(s):
-              return tok.convert_ids_to_tokens(tok(s).input_ids)
-          def translate(batch,lang):
-              ids=[tokens("<2"+lang+"> "+s) for s in batch]
-              res=engine.translate_batch(ids,beam_size=3,max_decoding_length=180,max_input_length=512,repetition_penalty=1.1)
-              return [tok.decode(tok.convert_tokens_to_ids(r.hypotheses[0]),skip_special_tokens=True).strip() for r in res]
-          src=json.load(open("desktop/tools/store-phrases.json"))
-          results={}
-          for locale in sorted(set(l for v in src.values() for l in v['absent'])|{'en'}):
-              keys=list(src)
-              values=[src[k]['en'] for k in keys]
-              if locale!='en':values=translate(values,codes.get(locale,locale))
-              if locale=='zh-Hant':values=[convert.convert(x) for x in values]
-              results[locale]=dict(zip(keys,values))
-              print(locale,len(values),flush=True)
-          pathlib.Path('store-locales.json').write_text(json.dumps(results,ensure_ascii=False))
-          PY
-      - uses: actions/upload-artifact@v4
-        with:
-          name: mouse-store-locales
-          path: store-locales.json
   interface:
     runs-on: ubuntu-latest
     steps:

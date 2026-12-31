@@ -6,7 +6,7 @@ with sync_playwright() as pw:
  p.on('pageerror',lambda e: print('ERROR',e))
  p.set_content('<body class="settings-overlay-open"><div id="settings-dialog"><select id="settings-language"></select></div><b id="heading">Настройки</b></body>')
  for f in ['mouse/languages.js','mouse/i18n.js','mouse/overlays.js']:p.add_script_tag(path=f)
- print(p.evaluate("""async()=>{
+ result=p.evaluate("""async()=>{
  const picker=document.querySelector('select'),bad=[],blocked=[];
  for(const [code,label] of MouseLanguages.languages)picker.add(new Option(label,code));
  picker.onchange=()=>{document.documentElement.lang=picker.value;MouseLocale.apply(picker.value)};
@@ -16,10 +16,11 @@ with sync_playwright() as pw:
  const row=document.querySelector('bdi[lang="'+code+'"]');
  const d=document.querySelector('dialog'),closed=new Promise(resolve=>d.addEventListener('close',resolve,{once:true}));
  row.parentNode.click();await closed;
- if(document.documentElement.lang!==code||code!=='ru'&&heading.textContent==='Настройки')bad.push(code);
+ if(document.documentElement.lang!==code||heading.textContent!==MouseLocale.label('Настройки',{locale:code}))bad.push(code);
  }
  return [picker.length,bad,blocked.includes(true)];
-}"""))
+}""")
+ print(result);assert result==[72,[],False]
  p=b.new_page()
  p.on('pageerror',lambda e: print('ERROR',e))
  p.set_content('<html lang="ru"><body style="font:14px Arial;background:#24334c;color:white"><div id="mouse-extensions-dialog"><div id="nav"></div><div id="body"></div></div></body></html>')
@@ -32,6 +33,10 @@ with sync_playwright() as pw:
  p.wait_for_selector('.ms-login',timeout=2000)
  for w in [920,680,360]:
   p.set_viewport_size({'width':w,'height':750})
+  fields=p.locator('.ms-login input').all()
+  assert fields[0].bounding_box()['width']==fields[1].bounding_box()['width']
+  assert (p.locator('.ms-pitch').bounding_box()['x']>fields[0].bounding_box()['x']+fields[0].bounding_box()['width'])==(w==920)
+  assert p.evaluate('document.documentElement.scrollWidth')<=w
   print(w,p.evaluate("""()=>[...document.querySelectorAll('.ms-login input,.ms-pitch')].map(e=>[e.offsetLeft,e.offsetWidth,e.offsetTop]).concat(document.documentElement.scrollWidth)"""))
  p.locator('.ms-pitch button').click(timeout=1500)
  assert p.locator('.ms-guide').is_visible()

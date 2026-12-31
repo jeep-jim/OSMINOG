@@ -449,7 +449,7 @@ globalThis.createMouseExtensionsUI=({N,siteIcon=async()=>"",closeRooms,showDialo
     buttons.append(sign,refresh);
     login.append(el('h3','',tr('Войти в Mouse Store','Sign in to Mouse Store')),field('Mouse ID',id),field(tr('Пароль','Password'),pass),buttons);
     if(cached)login.append(el('small','',tr('Сохранено ','Last updated ')+new Date(cached.at).toLocaleString()));
-    panel.querySelector('.ms-intro').prepend(login);return;
+    panel.querySelector('.ms-store-split').prepend(login);return;
    }
    const admin=owner===1;
    async function list(op,container,after){
@@ -513,7 +513,7 @@ globalThis.createMouseExtensionsUI=({N,siteIcon=async()=>"",closeRooms,showDialo
   if(dev||page==='store'){
    if(dev)body.append(el('h2','',tr('Публикация в общем каталоге','Publish to the catalog')),el('p','',tr('Developer · 300 USD за 12 месяцев · до 5 продуктов. Без автопродления. После оплаты добавь продукт и отправь его на проверку.','Developer · $300 for 12 months · up to 5 products. No automatic renewal. Add a product after payment and submit it for review.')));
    else panel.append(el('h2','',tr('Общий каталог','Public catalog')),btn(tr('Опубликовать продукт','Publish a product'),goDev));
-   const intro=el('div','ms-intro'),pitch=el('aside','ms-pitch'),art=el('div','ms-sticker','0%');
+   const intro=el('div','ms-store-split'),pitch=el('aside','ms-pitch'),art=el('div','ms-sticker','0%');
    art.setAttribute('aria-hidden','true');
    const guide=el('section','ms-guide');guide.hidden=true;guide.id='ms-developer-guide';
    const read=tr('Читать полную сводку','Read the full guide'),collapse=tr('Свернуть','Collapse');
