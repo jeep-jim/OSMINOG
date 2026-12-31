@@ -28,8 +28,8 @@ function image(value) {
 function unpack(data, country) {
   if (!data || data.country !== country || !isCountry(country) || !['*',country].includes(data.scope)
       || !Number.isSafeInteger(data.revision) || data.revision < 0 || !Array.isArray(data.tiles)
-      || data.tiles.length > 48 || data.tiles.length && !data.revision
-      || Buffer.byteLength(JSON.stringify(data.tiles)) > 60 * 1024) return null;
+      || data.tiles.length && !data.revision
+      || Buffer.byteLength(JSON.stringify(data.tiles)) > 1024 * 1024) return null;
   const ids = new Set(), tiles = [];
   for (const tile of data.tiles) {
     if (!tile || !validId(tile.id) || ids.has(tile.id) || !plain(tile.label,64) || !tile.label.trim()
