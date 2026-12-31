@@ -1,0 +1,47 @@
+name: Mouse first-run interaction and screenshots
+on:
+  push:
+    branches: [mouse/196-mac-arm64]
+    paths: ['.github/workflows/test-first-run.yml','desktop/mouse/onboarding*','desktop/mouse/welcome*']
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          pip install playwright
+          mkdir shots
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          from pathlib import Path
+          with sync_playwright() as pw:
+           b=pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+           p=b.new_page(viewport={'width':960,'height':660})
+           p.on('pageerror',lambda e: print('ERROR',e))
+           p.add_init_script("""window.calls=[];let state={v:1,locale:'ru',languageChosen:false,account:{available:true,phase:'guest'},blocked:false};window.MouseNative={onboarding:async(a,b)=>{calls.push(a);if(a==='set-language')Object.assign(state,b,{languageChosen:true});if(a==='continue')state.closed=true;return {...state}},account:async (a,b)=>{calls.push(a);return {phase:'authenticated',accountId:241,recoveryKey:'x'.repeat(43),recoveryPending:true}}}""")
+           p.set_default_timeout(4500)
+           p.goto(Path('desktop/mouse/welcome.html').resolve().as_uri())
+           def snap(n):
+            p.wait_for_timeout(500);p.screenshot(path='shots/'+n+'.png')
+           def click(n):p.locator('[data-ob="'+n+'"]').click()
+           snap('first')
+           assert p.locator("select").input_value()=="en"
+           assert p.locator('option').count()==72
+           p.select_option('select','ru');click('language-next');snap('run');p.wait_for_timeout(2200);snap('hello')
+           click('create');snap('create')
+           for k,v in [('username','Тест'),('pw','example test 2026'),('repeat','example test 2026')]:p.fill('[data-ob="'+k+'"]',v)
+           p.click('[data-ob=registration] button[type=submit]');snap('recovery')
+           assert 'register' in p.evaluate('calls')
+           p.reload();p.emulate_media(reduced_motion='reduce');click('language-next');click('skip');assert 'continue' in p.evaluate('calls')
+           b.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: first-run-preview
+          path: shots/
+          retention-days: 1
