@@ -1,0 +1,37 @@
+name: Audit desktop voice controls
+on:
+  push:
+    branches: [mouse/196-mac-arm64]
+    paths: ['.github/workflows/voice-audit196.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: true
+      - run: |
+          mkdir -p audit
+          for os in mac windows linux; do
+            case "$os" in
+              mac) ref=237f74d836307cd4ee125bf6bc2a0e883f630663 ;;
+              windows) ref=dc01d6347003b1e2c59b0d957b84bb531b8e760d ;;
+              linux) ref=b122bf9eb9d28e2d59d64e8df543fe24e037c799 ;;
+            esac
+            git fetch --depth=1 origin "$ref"
+            git ls-tree -r --name-only "$ref" desktop/ >audit/$os.txt
+            git grep -IlEi 'voice|wakeword|speechrecognition|голос|маус,|я дома' "$ref" -- 'desktop/*.cjs' 'desktop/*.py' 'desktop/*.js' 'desktop/*.css' 'desktop/*.html' 'desktop/*.swift' | cut -d: -f2- >audit/$os.matches
+            mkdir -p audit/$os
+            while read f; do
+              mkdir -p "audit/$os/$(dirname "$f")"
+              git show "$ref:$f" >"audit/$os/$f"
+            done <audit/$os.matches
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-voice-audit
+          path: audit/
+          retention-days: 1
