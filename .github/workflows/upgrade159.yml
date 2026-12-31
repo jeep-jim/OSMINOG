@@ -91,20 +91,15 @@ jobs:
                                   pages=[page for ctx in browser.contexts for page in ctx.pages]
                                   welcome=next((page for page in pages if page.url.startswith('file:') and page.url.endswith('/mouse/welcome.html')),None)
                                   if welcome:
-                                      if not prior:
-                                          assert welcome.locator('select[data-ob=picker]').input_value()=='en'
-                                          assert welcome.locator('select[data-ob=picker] option').count()==72
-                                          welcome.select_option('select[data-ob=picker]','ru')
-                                          welcome.locator('[data-ob=language-next]').click(timeout=15000)
-                                          welcome.locator('[data-ob=skip]').wait_for(timeout=15000)
-                                          assert welcome.evaluate('document.documentElement.lang')=='ru'
-                                          assert welcome.locator('[data-ob=runner]').evaluate('img=>img.naturalWidth')==600
-                                          assert welcome.locator('[data-ob=skip]').inner_text()=='Пропустить'
-                                          welcome.locator('[data-ob=skip]').click(timeout=15000,no_wait_after=True)
-                                      else:
-                                          welcome.locator('[data-language="ru"]').click(timeout=15000)
-                                          welcome.locator('[data-ob="language-next"]').click(timeout=15000)
-                                          welcome.locator('[data-ob="dismiss"]').click(timeout=15000,no_wait_after=True)
+                                      assert welcome.locator('select[data-ob=picker]').input_value()=='en'
+                                      assert welcome.locator('select[data-ob=picker] option').count()==72
+                                      welcome.select_option('select[data-ob=picker]','ru')
+                                      welcome.locator('[data-ob=language-next]').click(timeout=15000)
+                                      welcome.locator('[data-ob=skip]').wait_for(timeout=15000)
+                                      assert welcome.evaluate('document.documentElement.lang')=='ru'
+                                      assert welcome.locator('[data-ob=runner]').evaluate('img=>img.naturalWidth')==600
+                                      assert welcome.locator('[data-ob=skip]').inner_text()=='Пропустить'
+                                      welcome.locator('[data-ob=skip]').click(timeout=15000,no_wait_after=True)
                                       print('Clean onboarding completed')
                                       break
                                   if log.exists() and ready in log.read_text(errors='replace'): break
