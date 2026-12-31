@@ -97,9 +97,10 @@ private fun qrImage(s:String):ImageBitmap? = runCatching {
     image?.let{Image(it,"QR",Modifier.align(Alignment.CenterHorizontally).size(232.dp))}
    }
   }
+  var allSites by remember{mutableStateOf(false)}
   val results=picks.filter{it.first.contains(query.trim(),true)}
   if(results.isNotEmpty()) Text(words.getString("sites"),style=MaterialTheme.typography.titleMedium)
-  results.chunked(3).forEach{ group->
+  results.take(if(allSites||query.isNotBlank())results.size else 9).chunked(3).forEach{ group->
    Row(Modifier.fillMaxWidth()){
     group.forEach{(host,icon)->
      Column(Modifier.weight(1f).clickable{launch("https://"+host)}.padding(4.dp),horizontalAlignment=Alignment.CenterHorizontally){
@@ -110,6 +111,8 @@ private fun qrImage(s:String):ImageBitmap? = runCatching {
     repeat(3-group.size){Spacer(Modifier.weight(1f))}
    }
   }
+  if(query.isBlank()) TextButton({allSites=!allSites},Modifier.fillMaxWidth()){Text(if(allSites)"⌃" else "⌄  +"+(results.size-9))}
+  RegionShelf(words,query,launch)
   if(query.isBlank()){
    Column(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xff282357),Color(0xff14556e))),shape).padding(16.dp)){
     Text("0%",color=Color(0xff8ef3ce),style=MaterialTheme.typography.headlineLarge)
@@ -121,4 +124,61 @@ private fun qrImage(s:String):ImageBitmap? = runCatching {
   }
   Text(words.getString("mine"),style=MaterialTheme.typography.titleMedium)
  }
+}
+
+private data class Suggestion(val title:String,val url:String,val host:String,val paid:Boolean)
+
+private fun regional(country:String):List<Suggestion> {
+ val part=if(country=="*") "global" else country.lowercase(java.util.Locale.ROOT)
+ val client=okhttp3.OkHttpClient.Builder().followRedirects(false).callTimeout(8,java.util.concurrent.TimeUnit.SECONDS).build()
+ val req=okhttp3.Request.Builder().url("https://mouse.black/v1/accounts/recommendations/"+part).build()
+ return client.newCall(req).execute().use { response ->
+  check(response.code==200)
+  val source=checkNotNull(response.body).source()
+  check(!source.request(1100000L))
+  val root=org.json.JSONObject(source.readUtf8())
+  check(root.getString("country")==country && root.getString("scope") in listOf(country,"*"))
+  val tiles=root.getJSONArray("tiles")
+  (0 until tiles.length()).mapNotNull { i ->
+   val row=tiles.getJSONObject(i)
+   val text=row.getString("url")
+   val uri=runCatching{java.net.URI(text)}.getOrNull() ?: return@mapNotNull null
+   val host=uri.host?.lowercase(java.util.Locale.ROOT) ?: return@mapNotNull null
+   if(uri.scheme!="https" || uri.userInfo!=null || uri.port != -1 || text.length>2048 ||
+      !host.matches(Regex("[a-z0-9.-]+[.][a-z]{2,}")) || host.substringAfterLast('.') in listOf("local","internal","lan","localhost","home","onion","arpa")) return@mapNotNull null
+   Suggestion(row.getString("label").take(64),text,host,row.getBoolean("partner"))
+  }
+ }
+}
+
+@Composable private fun RegionShelf(words:org.json.JSONObject,query:String,launch:(String)->Unit) {
+ val country=java.util.Locale.getDefault().country.takeIf{it.matches(Regex("[A-Z]{2}"))} ?: "*"
+ val scope=rememberCoroutineScope()
+ var busy by remember{mutableStateOf(false)}
+ var failed by remember{mutableStateOf(false)}
+ var results by remember(country){mutableStateOf<List<Suggestion>?>(null)}
+ var limit by remember(query){mutableIntStateOf(6)}
+ Text(words.getString("notice"),style=MaterialTheme.typography.bodySmall)
+ OutlinedButton(enabled=!busy,onClick={
+  busy=true
+  results=null
+  scope.launch {
+   try {
+    results=withContext(Dispatchers.IO){ regional(country) }
+    failed=false
+   } catch(e:CancellationException){throw e}
+   catch(e:Exception){failed=true}
+   finally{busy=false}
+  }
+ }){Text((if(failed)"⚠ " else "")+words.getString("refresh")+" · "+country+(results?.let{" ("+it.size+")"} ?: ""))}
+ val matches=results.orEmpty().filter{it.title.contains(query.trim(),true)}
+ matches.take(limit).forEach{tile->
+  Surface(onClick={launch(tile.url)},shape=RoundedCornerShape(16.dp),color=MaterialTheme.colorScheme.onSurface.copy(alpha=.07f)){
+   Column(Modifier.fillMaxWidth().padding(12.dp)){
+    Text(tile.title,style=MaterialTheme.typography.titleMedium)
+    Text(tile.host+(if(tile.paid)" · "+words.getString("partner") else ""),style=MaterialTheme.typography.labelMedium)
+   }
+  }
+ }
+ if(matches.size>limit) TextButton({limit+=12},Modifier.fillMaxWidth()){Text("⌄  +"+minOf(matches.size-limit,12))}
 }

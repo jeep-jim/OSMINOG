@@ -58,6 +58,7 @@ import org.mozilla.geckoview.GeckoSession
     var find by remember { mutableStateOf(false) }
     val hasPage = HomeUrls.origin(s.current?.url.orEmpty()) != null
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+        if (!s.privateMode) SettingsAction(Icons.Outlined.Extension, "Mouse Store", "open_store_menu") { open(HomePanel.APPS) }
         if (hasPage) {
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceVariant)
                 .testTag("site_info").clickable { open(HomePanel.SITE) }.heightIn(min = 52.dp)
