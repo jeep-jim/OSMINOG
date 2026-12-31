@@ -1,0 +1,67 @@
+'use strict';
+const {countries,validateTiles}=require('./recommendations.cjs');
+const prefix='admitad_';
+// Only IDs reviewed for placement on the Mouse new-tab page.
+async function campaigns({website,token,approved},request=fetch){
+ if(!/^[1-9]\d{0,15}$/.test(website)||!token||!approved.size)throw Error('configuration');
+ const result=new Map(),seen=new Set();
+ let offset=0,total;
+ do{
+  const url=new URL('https://api.admitad.com/advcampaigns/website/'+website+'/');
+  url.search=new URLSearchParams({connection_status:'active',offset,limit:100});
+  const response=await request(url,{redirect:'error',headers:{Authorization:'Bearer '+token},signal:AbortSignal.timeout(20000)});
+  if(!response.ok)throw Error('provider');
+  const {results,_meta}=await response.json();
+  total??=_meta?.count;
+  if(!Number.isSafeInteger(total)||total<0||total>10000||total!==_meta?.count||!Array.isArray(results)||(!results.length&&offset<total)||offset+results.length>total)throw Error('pagination');
+  for(const row of results){
+   if(!Number.isSafeInteger(row.id)||seen.has(row.id))throw Error('campaign');
+   seen.add(row.id);
+   if(row.status!=='active'||row.connection_status!=='active'||!approved.has(String(row.id)))continue;
+   if(!row.gotolink?.startsWith('https://')||!Array.isArray(row.regions))continue;
+   const [tile]=validateTiles([{id:prefix+row.id,label:row.name,url:row.gotolink,partner:true,campaign:String(row.id)}]);
+   for(const code of new Set(row.regions.map(x=>x.region))){
+    if(!countries.has(code)||!(row.allow_actions_all_countries===true||Array.isArray(row.action_countries)&&row.action_countries.includes(code)))continue;
+    if(!result.has(code))result.set(code,[]);
+    result.get(code).push(tile);
+   }
+  }
+  offset+=results.length;
+ }while(offset<total);
+ return result;
+}
+function publish(s,byCountry){
+ const repo=s.recommendations;
+ return s.transaction(()=>{
+  const previous=s.all("SELECT country FROM rec_catalog WHERE country!='*' AND tiles IS NOT NULL");
+  for(const code of new Set([...previous.map(x=>x.country),...byCountry.keys()])){
+   const row=repo.row(code);
+   if(row.draft!==null)continue;
+   const old=JSON.parse(row.tiles||'[]'),keep=old.filter(t=>!t.id.startsWith(prefix));
+   const fresh=byCountry.get(code)||[];
+   if(!fresh.length&&old.length===keep.length)continue;
+   if(row.tiles===null&&repo.public('*').tiles.length)continue;
+   const tiles=[...keep];
+   for(const t of fresh){
+    if(tiles.length>=48)break;
+    if(!tiles.some(x=>x.url===t.url)&&Buffer.byteLength(JSON.stringify([...tiles,t]))<=60*1024)tiles.push(t);
+   }
+   if(JSON.stringify(tiles)===JSON.stringify(old))continue;
+   repo.edit(code,tiles.length?{action:'publish',tiles,revision:row.revision}:{action:'inherit',revision:row.revision});
+  }
+ });
+}
+function start(s,env=process.env){
+ const config={website:env.MOUSE_ADMITAD_WEBSITE,token:env.MOUSE_ADMITAD_TOKEN,approved:new Set((env.MOUSE_ADMITAD_CAMPAIGNS||'').split(',').map(v=>v.trim()).filter(Boolean))};
+ if(!config.website||!config.token||!config.approved.size)return;
+ let busy=false;
+ async function tick(){
+  if(busy||s.closed)return;
+  busy=true;
+  try{const rows=await campaigns(config);if(!s.closed)publish(s,rows)}
+  catch{console.warn('Mouse Admitad sync failed; retaining last complete catalog')}
+  finally{busy=false}
+ }
+ void tick();return setInterval(tick,3600000).unref();
+}
+module.exports={campaigns,publish,start};

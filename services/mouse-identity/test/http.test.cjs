@@ -200,3 +200,20 @@ test('Store review, quota, expiry and authenticated ownership',async t=>{
  f.clock.value=grant.json.expires;
  assert.equal(require('../store.cjs').run(f.service,a.account.id,{op:'catalog'}).items.length,0);
 });
+
+test('Mouse recommendations accept only linked active campaigns in eligible countries',async t=>{
+ const f=await server(t),api=require('../admitad.cjs'),path='/v1/accounts/recommendations/';
+ const data={id:12,name:'Example',status:'active',connection_status:'active',gotolink:'https://example.org/link',regions:[{region:'RU'},{region:'DE'}],action_countries:['RU']};
+ const rows=await api.campaigns({website:'1',token:'test',approved:new Set(['12','13'])},async u=>{
+  const offset=Number(u.searchParams.get('offset'));
+  return {ok:true,json:async()=>({_meta:{count:2},results:[offset?{...data,id:13,connection_status:'pending'}:data]})};
+ });
+ api.publish(f.service,rows);
+ const {json:r}=await request(f,'GET',path+'ru');
+ assert.deepEqual(r.tiles.map(x=>x.id),['admitad_12']);
+ assert.equal(r.tiles[0].partner,true);
+ assert.equal((await request(f,'GET',path+'de')).json.tiles.length,0);
+ assert.equal((await request(f,'POST',path+'ru/click',{id:r.tiles[0].id,scope:r.scope,revision:r.revision})).status,200);
+ api.publish(f.service,new Map());
+ assert.equal((await request(f,'GET',path+'ru')).json.tiles.length,0);
+});

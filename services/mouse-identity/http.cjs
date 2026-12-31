@@ -108,6 +108,10 @@ async function dispatch(service, route, req, body, context) {
     case 'POST /v1/accounts/refresh': return service.refresh(body, context);
     default: break;
   }
+  const rec = /^GET \/v1\/accounts\/recommendations\/(global|[a-z]{2})$/.exec(route);
+  if (rec) return service.recommendations.public(rec[1]==='global'?'*':rec[1].toUpperCase());
+  const click = /^POST \/v1\/accounts\/recommendations\/(global|[a-z]{2})\/click$/.exec(route);
+  if (click) return service.recommendations.click(click[1]==='global'?'*':click[1].toUpperCase(),body,context);
   const authorization = oneHeader(req, 'authorization');
   if (typeof authorization !== 'string' || !/^Bearer [A-Za-z0-9_-]{43}$/.test(authorization)) fail('AUTH_REQUIRED', 401);
   const auth = service.authenticate(authorization.slice(7), context);

@@ -127,6 +127,8 @@ class IdentityService {
       // SQLite creates sidecars using the database's permissions. Recheck now as
       // well as at open, independently of the process umask.
       privateDatabase(directory);
+      this.recommendations = new (require("./recommendations.cjs").Recommendations)(this);
+      this.admitadTimer = require("./admitad.cjs").start(this);
     } catch (error) { this.db.close(); throw cleanError(error); }
   }
   statement(sql) { let result = this.statements.get(sql); if (!result) { result = this.db.prepare(sql); this.statements.set(sql, result); } return result; }
@@ -510,6 +512,7 @@ class IdentityService {
   }
   close() {
     if (this.closed) return;
+    clearInterval(this.admitadTimer);
     this.closed = true; this.passwords.close(); this.challenges.clear(); this.presence.clear(); this.invitations.clear();
     this.db.close();
   }
