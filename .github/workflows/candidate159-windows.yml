@@ -2,6 +2,7 @@ name: Mouse Office 6.0.195 windows package checks
 on:
   push:
     branches: [mouse/195-windows-package]
+    paths: ['desktop/**']
 permissions:
   contents: read
 jobs:
