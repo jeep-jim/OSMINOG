@@ -7,7 +7,7 @@ const {fail, record, integer} = require('./errors.cjs');
 const {avatar} = require('./avatar.cjs');
 const {isIP} = require('node:net');
 const countries = new Set('AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW'.split(' '));
-const MAX_BYTES = 60 * 1024;
+const MAX_BYTES = 1024 * 1024;
 const validId = id => typeof id === 'string' && /^[a-zA-Z0-9_-]{1,48}$/.test(id) && !Object.hasOwn(Object.prototype, id);
 function assert(ok) { if (!ok) fail('INVALID_REQUEST'); }
 function checkCountry(country) { assert(country === '*' || countries.has(country)); }
@@ -35,7 +35,7 @@ function icon(value) {
   try { return avatar(value).avatar; } catch { fail('INVALID_REQUEST'); }
 }
 function validateTiles(tiles) {
-  assert(Array.isArray(tiles) && tiles.length <= 48 && Buffer.byteLength(JSON.stringify(tiles)) <= MAX_BYTES);
+  assert(Array.isArray(tiles) && Buffer.byteLength(JSON.stringify(tiles)) <= MAX_BYTES);
   const ids = new Set();
   const result = tiles.map(tile => {
     record(tile, ['id', 'label', 'url'], ['category', 'icon', 'campaign', 'partner']);
@@ -82,6 +82,20 @@ class Recommendations {
   }
   public(country) {
     const data = this.effective(country);
+    // Keep originals in the editor/history. Never apply one region's links to another.
+    const links=this.linksUntil>this.s.now()?this.eligibleLinks?.get(country):null;
+    const direct=new Set(data.tiles.filter(t=>!t.partner&&t.campaign&&t.id==='site_'+t.campaign).map(t=>t.campaign));
+    if(direct.size){
+      const urlById=new Map((links||[]).map(t=>[t.campaign,t.url]));
+      data.tiles=data.tiles.filter(t=>!(t.id==='admitad_'+t.campaign&&direct.has(t.campaign)));
+      for(const tile of data.tiles){
+        const url=urlById.get(tile.campaign);
+        if(!url||tile.partner||tile.id!=='site_'+tile.campaign)continue;
+        const old=tile.url;
+        tile.url=url;tile.partner=true;
+        if(Buffer.byteLength(JSON.stringify(data.tiles))>MAX_BYTES){tile.url=old;tile.partner=false;}
+      }
+    }
     data.tiles = data.tiles.map(({id, label, url, category, icon, partner}) => ({id, label, url, category, icon, partner}));
     return data;
   }
