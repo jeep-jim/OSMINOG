@@ -3,7 +3,7 @@ const {grant,connectionFailure}=require('./mouse-home-mcp.cjs');
 const {availableWindows,createReader}=require('./mouse-home-reader.cjs');
 const {listen,pinnedOrigin}=require('./mouse-home-transport.cjs');
 
-// These are ordinary sites the local voice menu may open. Only ChatGPT can
+// These are ordinary sites available in the Home. Only ChatGPT can
 // receive a Home grant; opening another site never grants it control.
 const sideOrigins=new Set(['https://chatgpt.com','https://claude.ai','https://gemini.google.com',
   'https://chat.deepseek.com','https://alice.yandex.ru','https://alisa.yandex.ru']);
@@ -50,10 +50,6 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
   let personal=null, guiding=false;
   const wizard=require('./mouse-personal.cjs');
   const key='mouseHomeConnectorOrigin',setting='mouseHomeEnabled',seen=new WeakSet();
-  const voicePairing=require('./mouse-home-voice-pair.cjs').createVoicePairing({
-    clipboard:electron.clipboard,current:()=>safe()&&enabled&&active&&active.valid()?active:null,
-    connected:()=>{closeLogin();progress.record({action:'access',phase:'done'});emit();}
-  });
 
   const profile=!!store;
   // The current 13th-window conversation owns the authenticated poller and
@@ -207,7 +203,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     if(!win.isDestroyed()&&!win.webContents.isDestroyed())win.webContents.send('mouse:home-access-state',data);
   }
   function off(error,needsLogin=false,notice=''){
-    voicePairing.reset();
+    
     const old=active;
     if(!old)return state();
     active=null;
@@ -470,7 +466,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     previous.talk?.releaseVision?.();
     if(previous.lease!==nextLease)previous.lease.stop();
     item.scopeRoom=browser.mouseDesktops.bank.active;item.room=browser.mouseDesktops.bank.current().name;
-    voicePairing.reset();item.lease.start();
+    item.lease.start();
     const result={...state(),permissionsChanged:true};emit(result);return result;
   }
   function request(event,action,options={}){
@@ -516,7 +512,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     if(action==='change-permissions')return changePermissions(options);
     if(['context-begin','context-cancel','context-confirm'].includes(action)){
       if(!active||active.options.aiId!==options.aiId||!active.valid())return state();
-      voicePairing.reset();
+      
       const result=action==='context-begin'?active.access.beginContext():action==='context-cancel'?active.access.cancelContext():active.access.confirmContext(options.code);
       return result?state():{...state(),error:active.t('Дополнительный контекст не подключён. Проверьте код или начните подключение заново.',
         'The additional context is not connected. Check the code or start pairing again.')};
@@ -529,31 +525,13 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     }
     return {phase:'off'};
   }
-  // Called only by the native local recognizer after an addressed voice
-  // command. Wake/open by itself never enables Home access.
-  async function voiceBegin({wc,scope='room',control=false,session=false,valid=()=>false}={}){
-    await availability();
-    const failed=message=>({ok:false,message});
-    if(!safe()||!enabled||!configured()||valid()!==true)return failed('Проверьте подключение Mouse в разделе «Показать мой Дом ИИ» в шапке 13-го окна.');
-    if(!['home','room'].includes(scope)||typeof control!=='boolean'||typeof session!=='boolean'||session&&!control)
-      return failed('Уточните область доступа к Дому.');
-    const tab=[...browser.tabs.values()].find(t=>t.view?.webContents===wc),source=tab&&conversation(browser,tab.id);
-    if(!source||valid()!==true)return failed('Откройте беседу ChatGPT в 13-м окне и дождитесь загрузки.');
-    if(active){
-      if(active.source.wc!==wc||!active.valid())return failed('Закройте предыдущее подключение к Дому.');
-      return {ok:true,phase:active.access.status().phase};
-    }
-    const result=enable({aiId:tab.id,scope,control,shell:control,locale:'ru',mode:session?'session':'each',...(session?{unlimited:true}:{minutes:5})});
-    if(!['waiting','confirm','connected'].includes(result.phase))return failed(result.error||'Не удалось начать подключение к Дому.');
-    return {ok:true,phase:result.phase};
-  }
   ipcMain.handle('mouse:home-access',request);
   const lock=()=>{locked=true;cancel();},unlock=()=>{locked=false;void refreshAvailability();};
   const events=[[powerMonitor,'lock-screen',lock],[powerMonitor,'unlock-screen',unlock],[powerMonitor,'suspend',cancel],
     [win.webContents,'render-process-gone',cancel],[win.webContents,'did-start-navigation',(_e,_url,_same,main)=>{if(_e?.isMainFrame??main)cancel();}],
     [win,'closed',cancel]];
   for(const [target,event,fn] of events)target.on(event,fn);
-  return {voicePairReset:()=>voicePairing.reset(),voicePairTarget:()=>safe()&&enabled&&active&&active.valid()&&active.access.pairing()?.phase==='confirm'?active.options.aiId:null,voicePair:(action,args)=>voicePairing.run(action,args),voiceBegin,voiceProviders:()=>initialized&&safe()?[...sideOrigins].map(origin=>({origin,name:new URL(origin).hostname,blocked:false})):[],track,cancel,closeFocusedLogin,refreshAvailability,dispose(){disposed=true;cancel();ipcMain.removeHandler('mouse:home-access');
+  return {track,cancel,closeFocusedLogin,refreshAvailability,dispose(){disposed=true;cancel();ipcMain.removeHandler('mouse:home-access');
     for(const [target,event,fn] of events)target.removeListener(event,fn);}};
 }
 module.exports={install,conversation,makeLoginWindow};

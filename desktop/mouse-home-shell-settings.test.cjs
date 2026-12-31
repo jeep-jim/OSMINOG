@@ -214,7 +214,7 @@ test('reopen cannot create a tab after Stop during preview capture and forwards 
 
 test('close panels waits for native layout dismissal and verifies every newly exposed dialog is closed',async t=>{
  const f=await fixture(t),document=require('./testfixtures/mouse-account-dom.cjs')();
- document.body.innerHTML='<dialog id="start-settings-dialog" open></dialog><dialog id="temperature-panel" open></dialog><dialog id="input-language-menu" open></dialog><dialog id="mouse-voice-home" open></dialog><button id="layout-menu-button" aria-expanded="true"></button>';
+ document.body.innerHTML='<dialog id="start-settings-dialog" open></dialog><dialog id="temperature-panel" open></dialog><dialog id="input-language-menu" open></dialog><button id="layout-menu-button" aria-expanded="true"></button>';
  const empty={close(){},isOpen:()=>false};let captured=true,closed;
  Object.assign(f.context,{$:selector=>document.querySelector(selector),settingsUI:empty,browsing:empty,flashUI:empty,desktopUI:{isOpen:false,close:async()=>{}},notebookUI:{minimize:async()=>{},isOpen:()=>false},
   toneUI:{close:()=>document.querySelector('#temperature-panel').close()},inputLanguageUI:{close:async()=>document.querySelector('#input-language-menu').close()},zoomUI:null,capture:{isOpen:()=>captured,cancel:()=>{captured=false;}}});

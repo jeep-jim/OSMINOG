@@ -11,22 +11,32 @@
   host.setAttribute('aria-labelledby', 'mouse-onboarding-title');
   host.innerHTML = `
    <div class="onboarding-shell">
-    <aside class="onboarding-aside">
-     <div class="onboarding-brand"><img src="mouse-head.svg" alt=""><span>Mouse</span></div>
-     <div class="onboarding-art" aria-hidden="true"><div class="onboarding-art-bar"><i></i><i></i><i></i></div><div class="onboarding-art-grid"><div><b></b><i></i><i></i><i></i></div><div><span>m</span></div><div><i></i><i></i><i></i></div></div><div class="onboarding-art-tray"><i></i><i></i><i></i></div></div>
-     <div class="onboarding-aside-copy"><strong data-copy="spaceTitle"></strong><p data-copy="spaceBody"></p></div>
-     <div class="onboarding-steps" aria-hidden="true"><span data-step="language"></span><span data-step="account"></span></div>
-    </aside>
+    
     <div class="onboarding-main">
      <button type="button" class="onboarding-close" data-ob="dismiss">×</button>
-     <section data-page="language">
-      <p class="onboarding-eyebrow" data-copy="languageEyebrow"></p><h1 id="mouse-onboarding-title" data-copy="languageTitle"></h1>
-      <p class="onboarding-description" data-copy="languageBody"></p>
-      <div class="onboarding-languages" role="group" aria-label="Language / Язык">
-       <button type="button" data-language="ru" lang="ru"><span class="onboarding-language-symbol" aria-hidden="true">А</span><span><strong>Русский</strong><small>Russian</small></span><i aria-hidden="true">✓</i></button>
-       <button type="button" data-language="en" lang="en"><span class="onboarding-language-symbol" aria-hidden="true">A</span><span><strong>English</strong><small>Английский</small></span><i aria-hidden="true">✓</i></button>
-      </div>
-      <button type="button" class="onboarding-primary onboarding-wide" data-ob="language-next"><span data-copy="next"></span><span aria-hidden="true">→</span></button>
+     <section data-page="language" id="pick">
+      <h1 id="mouse-onboarding-title">Choose your language</h1>
+      <label class="picker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12H22"/></svg>
+      <select aria-label="Choose your language" data-ob="picker"></select><span aria-hidden="true">⌄</span></label>
+      <button type="button" class="onboarding-primary" data-ob="language-next">Continue <span aria-hidden="true">→</span></button>
+     </section>
+     <section data-page="intro" hidden><img data-ob="runner" width="600" height="400" alt=""></section>
+     <section data-page="hello" hidden>
+      <h1 id="greet" data-copy="hello"></h1><p data-copy="about"></p>
+      <h2 data-copy="setup"></h2>
+      <button type="button" class="onboarding-primary" data-ob="create" data-copy="create"></button>
+      <button type="button" class="secondary" data-ob="skip" data-copy="skip"></button>
+      <button type="button" class="onboarding-link" data-ob="signin" data-copy="signIn"></button>
+     </section>
+     <section data-page="signup" hidden>
+      <h1 data-copy="create"></h1>
+      <form class="onboarding-form" data-ob="registration">
+       <label><span data-copy="name"></span><input data-ob="username" autocomplete="name" maxlength="64" required></label>
+       <label><span data-copy="passwordLabel"></span><input data-ob="pw" autocomplete="new-password" data-secret type="password" required minlength="15" maxlength="128"><small data-copy="pwHint"></small></label>
+       <label><span data-copy="confirm"></span><input data-ob="repeat" autocomplete="new-password" data-secret type="password" required minlength="15" maxlength="128"></label>
+       <button class="onboarding-primary" data-copy="create" type="submit"></button>
+       <button type="button" class="onboarding-link" data-ob="return" data-copy="back"></button>
+      </form>
      </section>
      <section data-page="account" hidden>
       <p class="onboarding-eyebrow" data-copy="accountEyebrow"></p><h1 id="mouse-onboarding-account-title" data-copy="accountTitle"></h1>
@@ -57,7 +67,7 @@
       <div class="onboarding-guest" data-ob="guest-section"><button type="button" class="onboarding-link" data-ob="guest" data-copy="guest"></button><small data-ob="guest-note"></small></div>
      </section>
      <p class="onboarding-notice" data-ob="notice" role="status" aria-live="polite" hidden></p>
-     <footer class="onboarding-footer"><button type="button" class="onboarding-link" data-ob="language" data-copy="changeLanguage"></button><span data-copy="privateNote"></span></footer>
+     <footer class="onboarding-footer"><button type="button" class="onboarding-link" data-ob="language"></button><span data-copy="privateNote"></span></footer>
     </div>
    </div>`;
   (standalone ? doc.querySelector('#mouse-welcome-root') || doc.body : doc.body).append(host);
@@ -70,27 +80,40 @@
    words.ru.storage = 'Windows не смогла открыть защищённую запись входа. Данные профиля сохранены. Повторите проверку или подтвердите вход в Mouse ID.';
    words.en.storage = 'Windows could not open the protected sign-in record. Your profile data is saved. Retry the check or confirm your Mouse ID sign-in.';
   }
-  let state = null, selectedLocale = locale() === 'en' ? 'en' : 'ru', page = 'language', mode = 'entry';
+  const catalog=globalThis.MouseLanguages?.languages||[['en','English'],['ru','Русский']];
+  Object.assign(words,globalThis.WelcomeLocales||{});
+  Object.assign(words.en,{"hello":"Hi! Welcome to your home on the internet.","setup":"Let’s set up Mouse","about":"Keep work and personal browsing in separate rooms. Open several sites side by side in each room.","create":"Create a Mouse ID","skip":"Skip","name":"Your name","confirm":"Confirm password","pwHint":"Use 15 to 128 characters.","language":"Language","saveCodeBody":"Keep this code in a safe place. You will need it if you forget your password.","accountEyebrow":"Mouse ID","storage":"Could not open your saved profile. Check your system permissions and try again."});
+  Object.assign(words.ru,{"hello":"Привет! Это твой дом в интернете.","setup":"Давай настроим Mouse","about":"Создай отдельные комнаты для работы и отдыха. В каждой можно открыть несколько сайтов рядом.","create":"Создать Mouse ID","skip":"Пропустить","name":"Твоё имя","confirm":"Повтори пароль","pwHint":"От 15 до 128 символов.","language":"Язык","accountEyebrow":"Mouse ID","signIn":"Войти в Mouse ID","saveCodeBody":"Сохрани код в надёжном месте. Он понадобится, если ты забудешь пароль."});
+  for(const [code,name] of [...catalog].sort((a,b)=>a[1].localeCompare(b[1],'en'))){
+   const opt=doc.createElement('option');opt.value=code;opt.lang=code;opt.textContent=name;field('picker').append(opt);
+  }
+  field('picker').value='en';
+  let introTimer;
+  let state = null, selectedLocale = 'en', page = 'language', mode = 'entry';
   let opened = false, disposed = false, busy = false, ticket = 0, stateVersion = 0, recoveryKey = '', recoveryPending = false;
-  const tr = key => words[selectedLocale][key];
+  const tr = key => words[selectedLocale]?.[key]||words.en[key];
   function notice(message = '', failed = false) { field('notice').textContent = message; field('notice').hidden = !message; field('notice').dataset.error = String(failed); }
   function clearSecrets() { for (const input of host.querySelectorAll('[data-secret]')) { input.value = ''; input.type = 'password'; } field('reveal-password').setAttribute('aria-pressed', 'false'); }
   function clearRecovery() { recoveryKey = ''; recoveryPending = false; field('new-code').textContent = ''; field('saved-code').checked = false; }
   function apply(next, {initial = false} = {}) {
-   if (!next || next.v !== 1 || !['ru','en'].includes(next.locale)) throw Error(tr('failure'));
+   if (!next || next.v !== 1 || !catalog.some(([code])=>code===next.locale)) throw Error(tr('failure'));
    state = next;
-   if (initial || page !== 'language') selectedLocale = state.locale;
-   if (initial) page = state.languageChosen ? 'account' : 'language';
+   if (initial || page !== 'language') selectedLocale = state.languageChosen ? state.locale : 'en';
+   if(initial){page=next.blocked||next.account?.accountId||next.account?.recoveryPending?'account':next.languageChosen?'hello':'language';field('picker').value=selectedLocale;}
+   if(next.blocked||next.account?.recoveryPending||next.account?.accountId&&page!=='account')page='account';
    setLocale(state.locale); render();
   }
   function render() {
    if (disposed) return;
-   doc.documentElement.lang = selectedLocale; host.dataset.stage=page;
+   doc.documentElement.lang = page==='language'?'en':selectedLocale; host.dataset.stage=page;
+   doc.documentElement.dir=page!=='language'&&['ar','fa','he','ur'].includes(selectedLocale)?'rtl':'ltr';
+   field('picker').disabled=busy;
+   field('language').textContent=catalog.find(([c])=>c===selectedLocale)?.[1];
    for (const node of host.querySelectorAll('[data-copy]')) node.textContent = tr(node.dataset.copy);
    for (const node of host.querySelectorAll('[data-page]')) node.hidden = node.dataset.page !== page;
    for (const node of host.querySelectorAll('[data-step]')) node.dataset.active = String(node.dataset.step === page);
    for (const node of host.querySelectorAll('[data-language]')) node.setAttribute('aria-pressed', String(node.dataset.language === selectedLocale));
-   host.setAttribute('aria-labelledby', page === 'language' ? 'mouse-onboarding-title' : 'mouse-onboarding-account-title');
+   host.setAttribute('aria-labelledby', page === 'language' ? 'mouse-onboarding-title' : page==='hello'?'greet':'mouse-onboarding-account-title');
    field('dismiss').setAttribute('aria-label', tr('close'));
    field('reveal-password').setAttribute('aria-label', tr($('#onboarding-password').type === 'password' ? 'showPassword' : 'hidePassword'));
    const account = state?.account || {}, known = Number.isSafeInteger(account.accountId), blocked = state?.blocked === true;
@@ -108,7 +131,7 @@
    field('show-login').hidden = !blocked && known;
    field('switch-user').hidden = true;
    field('logout').hidden = !known && !blocked; field('logout').textContent = selectedLocale === 'en' ? 'Sign out of Mouse ID' : 'Выйти из Mouse ID';
-   field('guest-section').hidden = known || blocked;
+   field('guest-section').hidden = known || blocked || recovery;
    field('retry').hidden = !blocked || state?.access?.retryable !== true;
    field('login-form').hidden = mode !== 'login' || recovery;
    field('recover-form').hidden = mode !== 'recover' || recovery;
@@ -132,7 +155,18 @@
     const result = await N.onboarding(action, payload);
     if (disposed || !opened || current !== ticket) return;
     if (version === stateVersion || action === 'set-language') apply(result);
-    if (action === 'set-language') { selectedLocale = result.locale; page = 'account'; mode = 'entry'; render(); }
+    if(action==='set-language'){
+     selectedLocale=result.locale;mode='entry';
+     if(result.blocked||result.account?.accountId||result.account?.recoveryPending)page='account';
+     else if(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)page='hello';
+     else{
+      page='intro';
+      const finish=()=>{if(opened&&page==='intro'){page='hello';render();field('create').focus();}};
+      const img=field('runner');img.onerror=finish;img.src='welcome-mouse.gif';
+      clearTimeout(introTimer);introTimer=setTimeout(finish,2450);
+     }
+     render();
+    }
     if (result.closed) { clearSecrets(); clearRecovery(); close(); onContinue(result); }
     return result;
    } catch (error) { if (opened && current === ticket) notice(error.message || tr('failure'), true); }
@@ -143,6 +177,7 @@
    if (!next || !['guest','locked','authenticated'].includes(next.phase)) return;
    if (state) state = {...state, account: {...state.account, phase: next.phase, accountId: next.accountId, name: next.name,
     available: next.available === true, recoveryPending: next.recoveryPending === true}};
+   if(next.recoveryPending||next.accountId)page='account';
    const key = value?.recoveryKey || next.recoveryKey;
    if (typeof key === 'string' && /^[A-Za-z0-9_-]{43}$/.test(key)) { if (recoveryKey !== key) field('saved-code').checked = false; recoveryKey = key; recoveryPending = true; }
    else if (!next.recoveryPending) clearRecovery();
@@ -180,15 +215,28 @@
   function numericId(input) { const raw = input.value.trim(); if (!/^[1-9]\d{0,14}$/.test(raw) || !Number.isSafeInteger(Number(raw))) throw Error(tr('invalidId')); return Number(raw); }
   function password(input) { const value = input.value.normalize('NFC'); if (Array.from(value).length < 15 || Array.from(value).length > 128) throw Error(tr('passwordLength')); return value; }
   for (const button of host.querySelectorAll('[data-language]')) button.onclick = () => { selectedLocale = button.dataset.language; render(); };
-  field('language-next').onclick = () => native('set-language', {locale: selectedLocale});
-  field('language').onclick = () => { clearSecrets(); mode = 'entry'; page = 'language'; notice(); render(); };
+  field('language-next').onclick = () => native('set-language',{locale:field('picker').value});
+  field('skip').onclick=()=>native('continue');
+  field('create').onclick=()=>{page='signup';notice();render();field('username').focus();};
+  field('return').onclick=()=>{clearSecrets();notice();page='hello';render();};
+  field('signin').onclick=()=>{page='account';showLogin();};
+  field('registration').onsubmit=e=>{
+   e.preventDefault();
+   try{
+    const name=field('username').value.trim(),pw=password(field('pw'));
+    if(!name){field('username').focus();return;}
+    if(pw!==field('repeat').value.normalize('NFC'))throw Error(tr('passwordMismatch'));
+    void accountAction('register',{name,password:pw});
+   }catch(err){notice(err.message,true);}
+  };
+  field('language').onclick = () => { clearSecrets(); mode = 'entry'; field('picker').value=selectedLocale; page = 'language'; notice(); render(); };
   field('continue').onclick = () => native('continue');
   field('guest').onclick = () => native(state?.blocked || state?.account?.accountId ? 'guest' : 'continue');
   field('retry').onclick = () => native('retry'); field('dismiss').onclick = dismiss;
   field('logout').onclick = () => accountAction('logout');
   field('show-login').onclick = () => showLogin(); field('switch-user').onclick = () => showLogin({different: true});
   field('forgot').onclick = () => { clearSecrets(); $('#onboarding-recover-id').value = $('#onboarding-id').value; mode = 'recover'; notice(); render(); $('#onboarding-recovery-code').focus(); };
-  for (const button of host.querySelectorAll('[data-ob="back"]')) button.onclick = () => { clearSecrets(); mode = 'entry'; notice(); render(); };
+  for (const button of host.querySelectorAll('[data-ob="back"]')) button.onclick = () => { clearSecrets(); mode = 'entry'; if(!state?.blocked&&!state?.account?.accountId)page='hello';notice();render(); };
   field('reveal-password').onclick = () => { const input = $('#onboarding-password'); input.type = input.type === 'password' ? 'text' : 'password'; field('reveal-password').setAttribute('aria-pressed', String(input.type === 'text')); render(); input.focus(); };
   field('login-form').onsubmit = event => { event.preventDefault(); try { const payload = {accountId: numericId($('#onboarding-id')), password: password($('#onboarding-password'))}; void accountAction('login', payload); } catch (error) { notice(error.message, true); } };
   field('recover-form').onsubmit = event => { event.preventDefault(); try {
@@ -217,7 +265,7 @@
     return true;
    } catch (error) { if (opened && current === ticket) notice(error.message || tr('failure'), true); return false; }
   }
-  function close() { if (!opened) return; opened = false; ++ticket; busy = false; clearSecrets(); clearRecovery(); if (!standalone && host.open) host.close(); host.hidden = true; onClose(); }
+  function close() { clearTimeout(introTimer); if (!opened) return; opened = false; ++ticket; busy = false; clearSecrets(); clearRecovery(); if (!standalone && host.open) host.close(); host.hidden = true; onClose(); }
   function sync() { if (opened) render(); }
   function dispose() { if (disposed) return; close(); disposed = true; offState?.(); offAccount?.(); host.remove(); }
   return {open, close, sync, dispose, isOpen: () => opened};

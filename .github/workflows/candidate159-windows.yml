@@ -1,7 +1,7 @@
-name: Mouse Office 6.0.195 windows package checks
+name: Mouse Office 6.0.196 windows package checks
 on:
   push:
-    branches: [mouse/195-windows-package]
+    branches: [mouse/196-windows-package]
     paths: ['desktop/**']
 permissions:
   contents: read
@@ -45,8 +45,7 @@ jobs:
           base=../windows90/desktop
           cp -R "$base/mouse-native/native-win" mouse-native/
           cp "$base"/mouse-native/*-windows.* "$base"/mouse-native/*.h mouse-native/
-          cp "$base"/mouse-voice-native/{Listen.cs,*.txt} mouse-voice-native/
-          cp "$base"/mouse-voice-prepare.py "$base"/mouse-voice-profile.cjs "$base"/mouse-windows-*.cjs "$base"/mouse-heif-*.cjs "$base"/mouse-settings-overlay.cjs "$base"/mouse-color-picker.cjs "$base"/mouse-microphone.cjs "$base"/mouse-native-build.cjs .
+          cp "$base"/mouse-windows-*.cjs "$base"/mouse-heif-*.cjs "$base"/mouse-settings-overlay.cjs "$base"/mouse-color-picker.cjs "$base"/mouse-native-build.cjs .
           mkdir -p third-party
           cp -R "$base/third-party/mouse64-heif" third-party/
           cp "$base"/package{,-lock}.json .
@@ -69,7 +68,6 @@ jobs:
           node mouse-native-build.cjs
           node mouse-icon.cjs
           node mouse-windows-icon.cjs
-          python mouse-voice-prepare.py
       - name: Bundle local QR encoder and photo reader
         run: |
           deps="$RUNNER_TEMP/flash-qr"
@@ -91,7 +89,7 @@ jobs:
           curl -fsSL --retry 3 https://raw.githubusercontent.com/cloudflare/cloudflared/2026.12.2/LICENSE -o "$RUNNER_TEMP/mouse-web/LICENSE"
           node --test --test-name-pattern='Claude Web|persistent room|public probe' mouse-local-native*.test.cjs
           npx --no-install electron-builder --config mouse6117-desktop.cjs --win nsis --x64 --publish never
-          sha256sum dist-mouse-windows/Mouse-Browser-6.0.195-*
+          sha256sum dist-mouse-windows/Mouse-Browser-6.0.196-*
       - run: python -m pip install playwright==1.56.0
       - run: python -m playwright install chromium --only-shell
       - run: python ../pdf109-ui.py
@@ -129,9 +127,9 @@ jobs:
         run: node --test mouse-gesture.test.cjs mouse-html-fullscreen.test.cjs
       - uses: actions/upload-artifact@v4
         with:
-          name: mouse195-windows-x64
+          name: mouse196-windows-x64
           if-no-files-found: error
           path: |
-            desktop/dist-mouse-windows/Mouse-Browser-6.0.195-Windows-x64.exe
+            desktop/dist-mouse-windows/Mouse-Browser-6.0.196-Windows-x64.exe
 
 # Run the package and companion checks on the same toolbar revision.

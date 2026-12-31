@@ -1,7 +1,6 @@
 'use strict';
 
-// macOS authorizes Mouse. The user approves a document or opts into
-// one request per addressed ChatGPT voice launch. AI control sessions never confer either permission.
+// Sites must request microphone access explicitly.
 const MICROPHONE_SETTINGS = 'x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone';
 function secureOrigin(value) {
   try {
@@ -10,8 +9,9 @@ function secureOrigin(value) {
   } catch { return ''; }
 }
 
-function createMicrophone({electron, browser, win, available}) {
+function createMicrophone({electron, browser, win, available, platform = process.platform}) {
   const {dialog, systemPreferences, shell} = electron;
+  const windows = platform === 'win32';
   const grants = new WeakMap();
   let busy = false;
 
@@ -61,41 +61,6 @@ function createMicrophone({electron, browser, win, available}) {
     } catch { return false; }
   }
 
-  // getUserMedia can arrive before the isolated voice click returns.
-  // The renderer and pages cannot issue or consume this decision directly.
-  let voice;
-  function cancelVoice() {
-    if (!voice) return;
-    const pending = voice;
-    voice = undefined;
-    clearTimeout(pending.timer);
-    pending.resolve(false);
-  }
-  win.on('blur', cancelVoice);
-  function prepareVoice(wc, allowed) {
-    cancelVoice();
-    const p = page(wc);
-    if (busy || p?.origin !== 'https://chatgpt.com' || same(grants.get(wc), p)) return;
-    const until = performance.now() + 8000;
-    function valid() {
-      try {
-        return performance.now() < until && win.isFocused() && status() === 'granted' &&
-          current(p) && allowed() === true;
-      } catch { return false; }
-    }
-    if (!valid()) return;
-    const pending = {p, valid};
-    pending.clicked = new Promise(resolve => { pending.resolve = resolve; });
-    voice = pending;
-    pending.timer = setTimeout(cancelVoice, 8000);
-    pending.timer.unref?.();
-    return clicked => {
-      if (voice !== pending) return;
-      if (clicked !== true || !valid()) return cancelVoice();
-      pending.resolve(true);
-    };
-  }
-
   async function ask(message, detail, action, cancel = tr('Отмена', 'Cancel')) {
     if (!ready()) return false;
     const result = await dialog.showMessageBox(win, {
@@ -106,25 +71,30 @@ function createMicrophone({electron, browser, win, available}) {
   }
 
   async function explainBlocked(state) {
-    const message = state === 'denied'
+    const message = windows
+      ? tr('Проверьте доступ Mouse к микрофону в Windows', 'Check microphone access for Mouse in Windows')
+      : state === 'denied'
       ? tr('В macOS выключен микрофон для Mouse', 'Microphone access for Mouse is off in macOS')
       : state === 'restricted'
         ? tr('macOS ограничивает доступ к микрофону', 'Microphone access is restricted by macOS')
         : tr('Не удалось запросить микрофон', 'Could not request microphone access');
-    const detail = tr(
+    const detail = windows ? tr(
+      'В параметрах Windows откройте «Конфиденциальность» или «Конфиденциальность и безопасность» → «Микрофон». Проверьте доступ к микрофону для классических приложений.',
+      'Open Windows Settings → Privacy or Privacy & security → Microphone. Check microphone access for desktop apps.'
+    ) : tr(
       'Откройте «Системные настройки» → «Конфиденциальность и безопасность» → «Микрофон». Включите Mouse и перезапустите его через ⌘Q. Если переключатель недоступен, проверьте ограничения Mac.',
       'Go to System Settings → Privacy & Security → Microphone. Enable Mouse, quit with ⌘Q and reopen. If you cannot change the switch, check restrictions on this Mac.'
     );
     if (await ask(message, detail, tr('Открыть настройки', 'Open Settings'), tr('Закрыть', 'Close'))) {
-      try { await shell.openExternal(MICROPHONE_SETTINGS); }
+      try { await shell.openExternal(windows ? 'ms-settings:privacy-microphone' : MICROPHONE_SETTINGS); }
       catch { await ask(tr('Откройте настройки вручную', 'Open Settings manually'), detail); }
     }
   }
 
-  async function ensureMac(valid) {
+  async function ensureSystem(valid) {
     if (!valid()) return false;
     let state = status();
-    if (state === 'not-determined') {
+    if (!windows && state === 'not-determined') {
       try {
         const allowed = await systemPreferences.askForMediaAccess('microphone');
         if (!valid()) return false;
@@ -146,22 +116,15 @@ function createMicrophone({electron, browser, win, available}) {
       const p = page(wc);
       if (!matches(p, details)) return false;
       if (same(grants.get(wc), p) && status() === 'granted') return true;
-      const pending = voice;
-      if (pending && same(pending.p, p)) {
-        try {
-          // Do not turn a single request into a reusable document grant.
-          return await pending.clicked && voice === pending && pending.valid();
-        } finally {
-          if (voice === pending) cancelVoice();
-        }
-      }
       const ok = await ask(
         tr('Разрешить сайту ' + p.origin + ' использовать микрофон?', 'Allow ' + p.origin + ' to use the microphone?'),
+        windows ? tr('Доступ действует только в этой вкладке до перехода или перезагрузки. Разрешение Windows проверяется отдельно.',
+                     'This grant only applies to this tab until navigation or reload. Windows permission is checked separately.') :
         tr('Сайт сможет включать микрофон в этой вкладке до перехода или перезагрузки. Для первого запуска macOS отдельно запросит доступ для Mouse.',
            'This site can use your microphone in this tab until navigation or reload. On first use macOS will also ask for permission for Mouse.'),
         tr('Разрешить', 'Allow'), tr('Запретить', 'Deny')
       );
-      if (!ok || !await ensureMac(() => current(p)) || !current(p) || status() !== 'granted') return false;
+      if (!ok || !await ensureSystem(() => current(p)) || !current(p) || status() !== 'granted') return false;
       grants.set(wc, p);
       return true;
     } catch { return false; }
@@ -181,16 +144,19 @@ function createMicrophone({electron, browser, win, available}) {
     busy = true;
     try {
       if (!ready()) return 'unavailable';
-      if (status() === 'not-determined' && !await ask(
+      if (!windows && status() === 'not-determined' && !await ask(
         tr('Запросить доступ Mouse к микрофону?', 'Request microphone access for Mouse?'),
         tr('macOS ещё не запрашивала разрешение. Сайт получит доступ только после вашего отдельного согласия.',
            'macOS has not asked yet. Each site needs your separate approval.'),
         tr('Запросить у macOS', 'Ask macOS')
       )) return status();
-      if (!await ensureMac(ready) || !ready()) return status();
+      if (!await ensureSystem(ready) || !ready()) return status();
       const chat = visibleChat();
       const offer = chat && !same(grants.get(chat.wc), chat);
-      const hint = tr(
+      const hint = windows ? tr(
+        'Проверьте устройство ввода и громкость в параметрах Windows в разделе «Система» → «Звук».',
+        'Check the input device and volume under Windows Settings → System → Sound.'
+      ) : tr(
         'В чате нажмите кнопку голоса. Если звука нет, проверьте устройство и уровень входа в «Системные настройки» → «Звук» → «Вход».',
         'Click the voice button in the chat. If there is no sound, check the input device and level under System Settings → Sound → Input.'
       );
@@ -199,6 +165,7 @@ function createMicrophone({electron, browser, win, available}) {
         'Allow ' + chat.origin + ' to use the microphone in the side tab until navigation or reload?'
       ) : '';
       const ok = await ask(
+        windows ? tr('Windows разрешает Mouse использовать микрофон', 'Windows allows Mouse to use the microphone') :
         tr('macOS разрешила Mouse использовать микрофон', 'macOS allows Mouse to use the microphone'),
         optIn ? optIn + '\n\n' + hint : hint,
         offer ? tr('Разрешить сайту', 'Allow site') : null, tr('Закрыть', 'Close')
@@ -209,7 +176,7 @@ function createMicrophone({electron, browser, win, available}) {
     finally { busy = false; }
   }
 
-  return Object.freeze({settings, status, request, check, prepareVoice, cancelVoice});
+  return Object.freeze({settings, status, request, check});
 }
 
 module.exports = {createMicrophone};
