@@ -62,8 +62,26 @@ function createPasswordPageTools(){
   on(window,'blur',()=>{if(focused&&sentFocus?.sequence!==focused.sequence)focused=null;});
   on(document,'submit',event=>{if(event.isTrusted)offer(event.target);});
   on(document,'keydown',event=>{if(event.isTrusted&&event.key==='Enter'&&!event.isComposing&&!event.altKey&&!event.ctrlKey&&!event.metaKey&&(loginType(event.target)||passwordType(event.target)))offer(event.target);});
+  let chosen=null;
+  function eligible(data,element){
+   if(!data||!active||!policy?.fill||!document.hasFocus()||document.activeElement!==element||
+     window.location.protocol!=='https:'||!data.username||data.passwords.length!==1||
+     (element!==data.username&&element!==data.password)||!sameAction(data.form))return false;
+   return [data.username,data.password].every(el=>visible(el)&&!el.value&&!touched.has(el)&&
+    !el.closest?.('[inert],[aria-hidden="true"]')&&window.getComputedStyle(el).opacity!=='0'&&
+    !/new-password|one-time-code|cc-|captcha|otp|confirm|register|sign.?up/i.test([el.autocomplete,el.name,el.id].join(' ')));
+  }
   on(document,'click',event=>{
    if(!event.isTrusted||event.button!==0)return;
+   chosen=null;
+   if(event.detail>0&&policy?.fill&&(loginType(event.target)||passwordType(event.target))){
+    const data=targetFor(event.target);
+    if(eligible(data,event.target)){
+     chosen={element:event.target,user:data.username,pass:data.password,at:Date.now()};
+     send('mouse:password-focus',envelope({targetId:data.id,hasPassword:true,auto:true}));
+    }
+    return;
+   }
    const button=event.target.closest?.('button,input[type="submit"]');if(!button)return;
    if(button.type==='submit'||button.type==='button'&&/^(?:sign\s?in|log\s?in|continue|войти(?: в аккаунт)?|авторизоваться|вход|продолжить|зарегистрироваться|sign\s?up)$/i.test((button.textContent?.trim()||button.value||button.getAttribute?.('aria-label')||button.title||'').trim().replace(/\s+/g,' ')))offer(button);
   });
@@ -81,9 +99,15 @@ function createPasswordPageTools(){
    try{
     const key=targets.get(value.targetId),data=key&&targetFor(key);
     if(!data||data.id!==value.targetId||!data.password||!visible(data.password)||!sameAction(data.form)||value.origin!==window.location.origin||typeof value.password!=='string'||value.password.length>16384||typeof value.username!=='string'||value.username.length>1024)throw Error('Stale form');
+    if(value.auto===true){
+     const c=chosen;chosen=null;
+     if(!c||Date.now()-c.at>2500||c.user!==data.username||c.pass!==data.password||!eligible(data,c.element))throw Error('Stale click');
+    }
     const setter=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;
     const set=(el,text)=>{setter.call(el,text);filled.set(el,text);touched.delete(el);el.dispatchEvent(new window.Event('input',{bubbles:true}));el.dispatchEvent(new window.Event('change',{bubbles:true}));};
-    if(data.username)set(data.username,value.username);set(data.password,value.password);ok=true;
+    if(data.username)set(data.username,value.username);
+    if(value.auto===true&&(!document.hasFocus()||!visible(data.password)||data.password.value||!sameAction(data.password.form)||data.username.value!==value.username||targetFor(data.username)?.password!==data.password))throw Error('Changed login');
+    set(data.password,value.password);ok=true;
    }catch{}
    send('mouse:password-filled',envelope({requestId:value.requestId,targetId:value.targetId,ok}));
   });
@@ -96,3 +120,4 @@ function createPasswordPageTools(){
 }
 function bundlePagePreload(source){return'const MousePasswordPage = ('+createPasswordPageTools.toString()+')();\n'+source;}
 module.exports={createPasswordPageTools,bundlePagePreload};
+
