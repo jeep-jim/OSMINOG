@@ -25,8 +25,13 @@ import kotlinx.coroutines.*
 @Composable internal fun LanguageMenu(state: HomeState) {
  var show by remember { mutableStateOf(false) }
  var query by remember { mutableStateOf("") }
- OutlinedButton({query="";show=true},Modifier.fillMaxWidth()) {
-  Text(HomeLanguages.welcomeOptions[state.language].orEmpty()+"   ▾")
+ Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp),verticalAlignment=Alignment.CenterVertically) {
+  listOf("ru" to "Русский","en" to "English").forEach { (code,label) ->
+   FilterChip(selected=state.language==code,onClick={state.chooseLanguage(code)},modifier=Modifier.testTag("welcome_language_"+code),label={Text(label)})
+  }
+  OutlinedButton({query="";show=true},Modifier.weight(1f),contentPadding=PaddingValues(5.dp)) {
+   Text(if(state.language in listOf("ru","en")) "72 ▾" else HomeLanguages.welcomeOptions[state.language].orEmpty()+" ▾",maxLines=1)
+  }
  }
  if(show) Dialog({show=false}) {
   Surface(shape=RoundedCornerShape(24.dp)) {
@@ -36,7 +41,7 @@ import kotlinx.coroutines.*
     if(entries.isEmpty()) Text(state.text("Язык не найден","Language not found"))
     LazyColumn(Modifier.weight(1f,false)) {
      items(entries,key={it.key}) { (code,label) ->
-      TextButton({state.chooseLanguage(code);show=false}, Modifier.fillMaxWidth().testTag("welcome_language_"+code)) {
+      TextButton({state.chooseLanguage(code);show=false}, Modifier.fillMaxWidth().testTag("picker_language_"+code)) {
        Text(if(state.language==code) "✓  "+label else label)
       }
      }
