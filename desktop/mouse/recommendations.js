@@ -3,6 +3,7 @@
 // All service strings are rendered as text. Icons are inert inline PNGs or
 // plain short labels. We never probe a partner domain before an explicit click.
 globalThis.createMouseRecommendations = ({N,navigate,tr,locale,make,button,settings}) => {
+  const builtinIcons=globalThis.MouseStartIcons?.directory||{};
   const action = (name, fields) => N.start('recommendations',{action:name,...fields});
   let controls;
   function preferences(value) {
@@ -53,7 +54,7 @@ globalThis.createMouseRecommendations = ({N,navigate,tr,locale,make,button,setti
     }
     const {scope,revision,country}=value;
     const tiles=value.tiles.map(t=>t.ru?{...t,category:tr(t.ru,t.category)}:t);
-    const key=JSON.stringify([locale(),country,scope,revision,value.measure,tiles.map(t=>[t.id,t.url,t.partner])]);
+    const key=JSON.stringify([locale(),country,scope,revision,value.measure,tiles.map(t=>[t.id,t.url,t.partner,t.label,t.category,t.icon])]);
     if (section && key===info.recommendationKey) return;
     info.recommendationKey=key;
     if (!section) {
@@ -76,9 +77,10 @@ globalThis.createMouseRecommendations = ({N,navigate,tr,locale,make,button,setti
       open.title=tile.label+' · '+host;
       const icon=make('span','recommendation-logo');
       icon.setAttribute('aria-hidden','true');
-      if (tile.icon.startsWith('data:image/png;base64,')) {
-        const image=make('img');image.alt='';image.draggable=false;image.src=tile.icon;icon.append(image);
-      } else icon.textContent=tile.icon || [...tile.label][0].toUpperCase();
+      const png=tile.icon.startsWith('data:image/png;base64,')?tile.icon:!tile.partner&&Object.hasOwn(builtinIcons,host)?'data:image/png;base64,'+builtinIcons[host]:'';
+      if(png){
+        const image=make('img');image.alt='';image.draggable=false;image.src=png;icon.append(image);
+      }else icon.textContent=tile.icon||'↗';
       const copy=make('span','recommendation-copy');
       const partner=tile.partner?tr('Партнёр','Partner'):'';
       copy.append(make('strong','',tile.label), make('small','',host.replace(/^www\./,'')));
@@ -135,7 +137,12 @@ globalThis.createMouseRecommendations = ({N,navigate,tr,locale,make,button,setti
         const element=button(category||tr('Все','All'),()=>choose(category),'recommendation-filter');
         const icon=tiles.find(t=>t.category===category)?.icon;
         if(icon?.startsWith('data:image/png;base64,')){const img=make('img');img.alt='';img.src=icon;element.prepend(img);}
-        else element.prepend(make('b','',category?[...category][0]:'▦'));
+        else {
+          const symbols=new Map([['Search','⌕'],['Video','▶'],['Knowledge','📖'],['Communication','💬'],['AI','✦'],['Work','💼'],['Development','</>'],['Design','🎨'],['Music','♫'],['Travel','✈'],['Shopping','🛒']]);
+          const original=value.tiles[tiles.findIndex(t=>t.category===category)];
+          const mark=make('b','',category?symbols.get(original?.category)||'◇':'▦');
+          mark.setAttribute('aria-hidden','true');element.prepend(mark);
+        }
         filters.push({element,category});list.append(element);
       }
       const next=button('→',()=>list.scrollBy({left:list.clientWidth*.75,behavior:'smooth'}),'daily-next');
