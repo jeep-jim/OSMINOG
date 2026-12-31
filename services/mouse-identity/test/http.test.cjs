@@ -231,3 +231,22 @@ test('Admitad client requests only authorized program list without redirect',asy
  }),'sample');
  await assert.rejects(api.authorize(basic,async()=>({ok:false})));
 });
+
+test('regional catalog keeps direct URL for pending, expired and withdrawn campaigns',async t=>{
+ const f=await server(t),s=f.service,repo=s.recommendations,api=require('../admitad.cjs');
+ const item={id:'site_12',label:'Example',partner:false,url:'https://example.org/',campaign:'12'};
+ repo.edit('RU',{action:'publish',revision:0,tiles:[item]});
+ repo.edit('DE',{action:'publish',revision:0,tiles:[item]});
+ const rows=new Map([['RU',[{...item,id:'admitad_12',partner:true,url:'https://example.org/link'}]]]);
+ api.publish(s,rows);
+ assert.equal(repo.public('RU').tiles.length,1);
+ assert.equal(repo.public('RU').tiles[0].url,'https://example.org/link');
+ assert.equal(repo.public('RU').tiles[0].partner,true);
+ assert.equal(repo.read('RU').tiles[0].url,item.url);
+ assert.equal(repo.public('DE').tiles[0].partner,false);
+ repo.linksUntil=0;
+ assert.equal(repo.public('RU').tiles[0].url,item.url);
+ api.publish(s,rows);
+ api.publish(s,new Map());
+ assert.equal(repo.public('RU').tiles[0].url,item.url);
+});
