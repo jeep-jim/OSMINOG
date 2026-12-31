@@ -70,7 +70,22 @@ class HomeState(private val context: Context) {
         val d=synchronized(dictionaries) { dictionaries.getOrPut(code) {
             JSONObject(context.assets.open("phone/"+code+".json").bufferedReader().use{it.readText()})
         } }
-        return d.optString(ru,en)
+        if (d.has(ru)) return d.getString(ru)
+        fun label(key:String) = d.optString(key,key)
+        return when {
+            en.startsWith("Room ") && en.removePrefix("Room ").toIntOrNull()!=null -> label("Комната")+" "+en.substringAfter("Room ")
+            en.startsWith("Saved: ") -> label("Сохранено")+": "+en.substringAfter("Saved: ")
+            en.startsWith("Allow ") && en.endsWith("?") -> label("Разрешить")+" "+en.removePrefix("Allow ").removePrefix("access to ")
+            en.startsWith("Open ") -> label("Открыть")+" "+en.removePrefix("Open ")
+            en.startsWith("Remove ") -> label("Убрать")+" "+en.removePrefix("Remove ")
+            en.startsWith("Home, windows: ") -> label("Дом")+" · "+label("Окна")+" "+en.substringAfter(": ")
+            en.startsWith("Installed ") -> "Mouse "+en.substringAfter("Installed ")
+            en.startsWith("Version ") && en.endsWith(" is available") -> label("Скачать обновление")+" · "+en.split(" ")[1]
+            en.startsWith("Version ") && en.endsWith(" is ready to install") -> label("Установить обновление")+" · "+en.split(" ")[1]
+            en.startsWith("Downloading: ") -> label("Скачивание")+" · "+en.substringAfter(": ")
+            en.startsWith("Protection is off for ") -> en.substringAfter("for ").substringBefore(": ")+" · "+label("На этом сайте защита выключена: сайт добавлен в исключения.")
+            else -> en
+        }
     }
     init { prefs.edit().putString("profile", profileKey).apply(); read() }
 

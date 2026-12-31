@@ -10,10 +10,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
+      - run: python tools/verify-phone198.py
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: '17'}
       - uses: gradle/actions/setup-gradle@v4
         with: {gradle-version: '9.6.0'}
       - run: |
           cd desktop/home-android
-          gradle --no-daemon --max-workers=2 --init-script "$GITHUB_WORKSPACE/tools/mouse650-ci-repositories.init.gradle" :app:compileDebugKotlin
+          gradle --no-daemon --max-workers=2 --init-script "$GITHUB_WORKSPACE/tools/mouse650-ci-repositories.init.gradle" :app:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mouse-Android-6.0.198-debug
+          path: desktop/home-android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
