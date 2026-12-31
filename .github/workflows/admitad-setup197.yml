@@ -9,8 +9,9 @@ jobs:
     runs-on: ubuntu-latest
     environment: osminog-reg
     steps:
-      - name: Create single-use public encryption key on the Mouse server
+      - name: Validate scoped OAuth and atomically configure Mouse Admitad on the server
         env:
+          GH_TOKEN: ${{ github.token }}
           SSH_PRIVATE_KEY: ${{ secrets.OSMINOG_REG_SSH_KEY }}
           SSH_USER: ${{ vars.OSMINOG_REG_SSH_USER }}
         shell: bash
@@ -27,13 +28,45 @@ jobs:
           ssh-keygen -y -f "$key" >/dev/null
           printf '%s\n' '151.248.113.177 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAwiP6mOUcqHc5+Xvih7YY0Ikc7TyNsIoLoFTVx1JcSV' > "$hosts"
           ssh_args=(-i "$key" -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=12 -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$hosts" -o ServerAliveInterval=15 -o ServerAliveCountMax=2)
+          sealed=$(mktemp)
+          trap 'rm -f "$key" "$hosts" "$sealed"' EXIT
+          gh api 'repos/jeep-jim/OSMINOG/git/blobs/03b9dff4c82db199dbe29ade38f927f8226fa595' --jq .content | base64 -d > "$sealed"
+          test "$(wc -c < "$sealed")" = 384
+          test "$(git hash-object "$sealed")" = "03b9dff4c82db199dbe29ade38f927f8226fa595"
           ssh "${ssh_args[@]}" osminog@151.248.113.177 '
             set -eu
             umask 077
             cd /opt/osminog/mouse-services
             test ! -e admitad.env && test ! -L admitad.env
             test "$(basename "$(readlink -f current)")" = 368d2db72f3eb921aefe752922692db228b3ff33
-            d=$(mktemp -d .admitad-init.XXXXXXXX)
-            openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out "$d/key" 2>/dev/null
-            echo "$d"
-            openssl pkey -in "$d/key" -pubout'
+            d=.admitad-init.nAkpoN01
+            test -f "$d/key" && test ! -L "$d"
+            trap "rm -f $d/key $d/basic $d/conf; rmdir $d" EXIT
+            openssl pkeyutl -decrypt -inkey "$d/key" -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -pkeyopt rsa_mgf1_md:sha256 -out "$d/basic"
+            rm -f "$d/key"
+            current/runtime/bin/node -e "
+              const fs=require(\"node:fs\"),api=require(\"./current/services/mouse-identity/admitad.cjs\");
+              (async()=>{
+               const basic=fs.readFileSync(\"$d/basic\",\"utf8\");
+               const token=await api.authorize(basic);
+               let total=0;
+               const result=await api.campaigns({website:\"3045984\",token,trafficId:\"9\"},async(...args)=>{
+                const response=await fetch(...args);
+                if(response.ok) total=(await response.clone().json())._meta.count;
+                return response;
+               });
+               console.log(\"Admitad API connected, active programs\",total,\"eligible\",new Set([...result.values()].flat().map(x=>x.id)).size,\"regions\",result.size);
+               fs.writeFileSync(\"$d/conf\",\"MOUSE_ADMITAD_BASIC=\"+basic+\"\\nMOUSE_ADMITAD_WEBSITE=3045984\\nMOUSE_ADMITAD_TRAFFIC_ID=9\\n\",{mode:0o600,flag:\"wx\"});
+              })().catch(e=>{console.error([\"configuration\",\"authorization\",\"provider\",\"pagination\"].includes(e.message)?e.message:\"connection error\");process.exitCode=1});
+            "
+            rm -f "$d/basic"
+            ln "$d/conf" admitad.env
+            if systemctl --user restart mouse-identity.service; then
+              for i in {1..15}; do
+                sleep 1
+                if curl -fs --max-time 2 http://127.0.0.1:8788/health | grep -q mouse-identity; then echo "Mouse healthy"; exit 0; fi
+              done
+            fi
+            rm -f admitad.env
+            systemctl --user restart mouse-identity.service
+            exit 1' < "$sealed"
