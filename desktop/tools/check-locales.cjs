@@ -38,7 +38,7 @@ for(const name of [...fs.readdirSync(ui),...fs.readdirSync(root).filter(n=>/^mou
 const missing={};
 if(process.argv.includes('--report'))fs.writeFileSync('mouse-phrases.json',JSON.stringify(Object.fromEntries(dictionary)));
 for(const [ru,en] of dictionary){
- const absent=codes.filter(code=>code!=='ru'&&(!en||/[А-Яа-яЁё]/.test(en)||code!=='en'&&!MouseLanguages.has(en.trim(),code)));
+ const absent=codes.filter(code=>code!=='ru'&&!MouseLanguages.has(ru,code)&&(!en||/[А-Яа-яЁё]/.test(en)||code!=='en'&&!MouseLanguages.has(en.trim(),code)));
  if(absent.length)missing[ru]={en,absent};
 }
 console.log('Language coverage:',codes.length,'locales,',dictionary.size,'phrases,',Object.keys(missing).length,'incomplete');
