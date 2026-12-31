@@ -479,7 +479,7 @@ browser.mouseAdBlockExceptions=adBlockExceptions;browser.mouseAdBlockEnabled=()=
  }
  app.once('will-quit',()=>void importService.dispose());
  startService=await require('./mouse-start.cjs').install({app,win,browser,store,libraryService,ipcMain,trusted,dialog,test,
-   recommendationsOrigin:(isMac||isWindows)&&!test?accountConfig.origin:null,
+   recommendationsOrigin:test?null:(isMac||isWindows)?accountConfig.origin:process.platform==='linux'?'https://mouse.black':null,
    isAvailable:()=>!privateMode?.current&&!privateMode?.busy&&!accountProfileLocked&&!exitController?.isClosing()
  });
  require('./mouse-ai-icons.cjs').install({win,browser,store,ipcMain,trusted});
