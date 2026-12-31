@@ -2,6 +2,7 @@ name: Mouse 6.0.194 linux package checks
 on:
   push:
     branches: [mouse/control-catalog-linux-194]
+    paths: ['desktop/**']
 permissions:
   contents: read
 jobs:

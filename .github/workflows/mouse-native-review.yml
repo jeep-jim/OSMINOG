@@ -1,0 +1,116 @@
+name: Mouse targeted dictionary corrections
+on:
+  push:
+    branches: ['mouse/control-catalog-linux-194']
+    paths: ['.github/workflows/mouse-native-review.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  translate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3]
+    env:
+      PART: ${{ matrix.part }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node desktop/tools/check-locales.cjs --report
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip install ctranslate2==4.6.0 transformers==4.55.4 sentencepiece opencc-python-reimplemented protobuf
+          python - <<'PY'
+          from pathlib import Path
+          import json,re,os
+          read=lambda p:json.loads(Path(p).read_text())
+          src=read("mouse-missing.json")
+          out=Path("review")
+          out.mkdir(exist_ok=True)
+          import gzip
+          baked=json.load(gzip.open('desktop/tools/locales.json.gz'))
+          for k,row in src.items():
+              row['absent']=[l for l in row['absent'] if k not in baked[l]]
+          src={k:v for k,v in src.items() if v['absent']}
+          Path('mouse-missing.json').write_text(json.dumps(src,ensure_ascii=False))
+          """Generate review candidates offline. No runtime network and no account data."""
+          import json,re,os,sys,pathlib
+          from huggingface_hub import snapshot_download
+          from transformers import AutoTokenizer
+          import ctranslate2
+          from opencc import OpenCC
+          from collections import defaultdict
+          
+          out=pathlib.Path("review")
+          out.mkdir(exist_ok=True)
+          model="olob0/madlad400-3b-mt-ct2-int8_float16"
+          path=snapshot_download(model,allow_patterns=["*.json","model.bin","*.model","*.txt"])
+          print("model revision",pathlib.Path(path).name,flush=True)
+          tok=AutoTokenizer.from_pretrained(path,local_files_only=True,trust_remote_code=False)
+          engine=ctranslate2.Translator(path,device="cpu",compute_type="int8",intra_threads=min(os.cpu_count() or 2,4))
+          convert=OpenCC("s2t")
+          src=json.load(open("mouse-missing.json"))
+          jobs=defaultdict(list)
+          for key,row in src.items():
+              for locale in row["absent"]:
+                  jobs[locale].append(key)
+          codes={"zh-Hans":"zh","zh-Hant":"zh","pt-BR":"pt","pt-PT":"pt","nb":"no","fil":"fil","he":"he"}
+          def tokens(s):
+              return tok.convert_ids_to_tokens(tok(s).input_ids)
+          def translate(batch,lang):
+              ids=[tokens("<2"+lang+"> "+s) for s in batch]
+              res=engine.translate_batch(ids,beam_size=3,max_decoding_length=256,max_input_length=512,repetition_penalty=1.1)
+              return [tok.decode(tok.convert_tokens_to_ids(r.hypotheses[0]),skip_special_tokens=True).strip() for r in res]
+          def markers(s):
+              return sorted(re.findall(r'\{[^{}]*\}|%\d*[$]?[sd]|\d+|https?://\S+|\b(?:Mouse|HTTPS|PNG|JSON|USB|VPN|API|PDF|ID)\b',s))
+          
+          assert len(src)>0 and jobs, "Expected untranslated UI labels"
+          print("Coverage",len(src),"phrases",sum(map(len,jobs.values())),"translations",flush=True)
+          for locale,keys in sorted(jobs.items())[int(os.environ["PART"])::4]:
+              lang=codes.get(locale,locale)
+              ordered=sorted(keys,key=len)
+              data={}; issues=[]
+              for j in range(0,len(keys),32):
+                  batch=ordered[j:j+32]
+                  texts=[k if True or re.search('[а-яА-Я]',src[k]["en"]) else src[k]["en"] for k in batch]
+                  protect=re.compile(r'(connect_mouse|Node\.js|Mouse|Claude|MCP|Cloudflare|stdio|\d+\.)')
+                  parts=[protect.split(t) for t in texts]
+                  words=list(dict.fromkeys(x.strip() for seg in parts for x in seg[::2] if re.search('[а-яА-Я]',x)))
+                  table=dict(zip(words,translate(words,lang)))
+                  vals=[]
+                  for seg in parts:
+                      for i in range(0,len(seg),2):
+                          v=seg[i]
+                          if v.strip() in table:seg[i]=v.replace(v.strip(),table[v.strip()])
+                      vals.append(re.sub(r'&\s*#\s*160;', ' ', ''.join(seg)).strip())
+                  for k,t,v in zip(batch,texts,vals):
+                      if locale=="zh-Hant": v=convert.convert(v)
+                      if (not v or v.casefold()==t.casefold() or markers(v)!=markers(t) or
+                          len(v)>max(65,len(t)*4) or re.search(r'[\x00-\x1f<>]',v) or
+                          (locale not in ("uk","mk","bg","mn","sr","kk") and re.search("[а-яА-Я]",v))):
+                          issues.append(k)
+                      else:
+                          data[k]=v
+              (out/(locale+".json")).write_text(json.dumps({"translations":data,"unresolved":issues},ensure_ascii=False))
+              print(locale,len(data),"candidates",len(issues),"need review",flush=True)
+          
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mouse-review-${{ matrix.part }}
+          path: |
+            review/
+            mouse-phrases.json
+            mouse-missing.json
+          retention-days: 30
