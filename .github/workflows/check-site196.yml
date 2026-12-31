@@ -1,0 +1,18 @@
+name: Check public Mouse desktop downloads
+on:
+  push:
+    branches: [mouse/check196-welcome-all]
+    paths: ['.github/workflows/check-site196.yml']
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -fsSL --retry 2 --max-time 45 -o catalog https://mouse.black/downloads.json
+          grep -oE 'Mouse-Browser-[a-zA-Z0-9.-]+' catalog | head -30 || true
+          status=0
+          curl -fsSL --retry 2 --max-time 160 -o Mouse-Browser-6.0.196-mac-arm64.dmg https://mouse.black/downloads/Mouse-Browser-6.0.196-mac-arm64.dmg && echo '1dad41a2302f193851632044edb9dc604878159b93bb30a3afff87216c946296  Mouse-Browser-6.0.196-mac-arm64.dmg' | sha256sum -c - || status=1
+          curl -fsSL --retry 2 --max-time 160 -o Mouse-Browser-6.0.196-Windows-x64.exe https://mouse.black/downloads/Mouse-Browser-6.0.196-Windows-x64.exe && echo '6c30fcc1195ff4939b72eac15e04ce85d3f074a27ecc1599ef4fe8bcf8268137  Mouse-Browser-6.0.196-Windows-x64.exe' | sha256sum -c - || status=1
+          curl -fsSL --retry 2 --max-time 160 -o Mouse-Browser-6.0.196-Linux-x64.AppImage https://mouse.black/downloads/Mouse-Browser-6.0.196-Linux-x64.AppImage && echo '6b7024c2d467bc988ea92f3bece1fe27ed1a81fecf92d17fd8b1eddb25017ed0  Mouse-Browser-6.0.196-Linux-x64.AppImage' | sha256sum -c - || status=1
+          exit "$status"
