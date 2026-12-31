@@ -1,0 +1,15 @@
+name: Mouse Store integration 197
+on:
+  push:
+    branches: [mouse/197-store-server]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: node --test services/mouse-identity/test/*.test.cjs desktop/mouse-account-client.test.cjs desktop/mouse-config-sync.test.cjs desktop/mouse-profile-context.test.cjs tools/test-mouse-flash-broker.cjs tools/test-mouse-flash-stun-service.cjs
