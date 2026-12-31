@@ -2,7 +2,7 @@ name: Prepare provider PNGs
 on:
   push:
     paths: ['.github/workflows/collect-provider-icons.yml']
-    branches: [mouse/local-icons-mac]
+    branches: [mouse/197-builtin-icons]
 permissions: {}
 jobs:
   icons:
@@ -11,18 +11,26 @@ jobs:
       - run: pip install pillow
       - run: |
           python - <<'PY'
-          import io,urllib.request,base64,concurrent.futures
+          import json,io,urllib.request,base64,concurrent.futures
           from PIL import Image
+          icons={}
           def get(pair):
             k,h=pair
             for u in ['https://'+h+'/favicon.ico','https://www.google.com/s2/favicons?domain='+h+'&sz=64','https://icons.duckduckgo.com/ip3/'+h+'.ico']:
               try:
                 b=urllib.request.urlopen(u,timeout=7).read(500000)
                 im=Image.open(io.BytesIO(b)).convert('RGBA')
-                im.thumbnail((48,48))
+                im.thumbnail((64,64))
                 o=io.BytesIO();im.save(o,'PNG',optimize=True)
-                print('ICONDATA',k,u,base64.b64encode(o.getvalue()).decode(),flush=True)
-                if im.width>=32:break
-              except Exception as e:print(k,str(e))
-          list(concurrent.futures.ThreadPoolExecutor(12).map(get,{"bing":"www.bing.com","duckduckgo":"duckduckgo.com","yandex":"yandex.ru","baidu":"www.baidu.com","naver":"www.naver.com","seznam":"www.seznam.cz","coccoc":"coccoc.com","ecosia":"www.ecosia.org","brave":"search.brave.com","yahoo":"search.yahoo.com","yahoo-jp":"search.yahoo.co.jp"}.items()))
+                icons[k]=base64.b64encode(o.getvalue()).decode()
+                return
+              except Exception:pass
+          hosts=["google.com","bing.com","duckduckgo.com","search.brave.com","youtube.com","vimeo.com","twitch.tv","dailymotion.com","wikipedia.org","wiktionary.org","khanacademy.org","ted.com","coursera.org","edx.org","duolingo.com","openlibrary.org","web.telegram.org","web.whatsapp.com","discord.com","reddit.com","zoom.us","meet.google.com","chatgpt.com","claude.ai","gemini.google.com","chat.deepseek.com","perplexity.ai","huggingface.co","docs.google.com","notion.so","trello.com","slack.com","dropbox.com","drive.google.com","microsoft365.com","asana.com","github.com","gitlab.com","developer.mozilla.org","stackoverflow.com","npmjs.com","codepen.io","figma.com","canva.com","behance.net","dribbble.com","unsplash.com","pexels.com","spotify.com","soundcloud.com","bandcamp.com","deezer.com","openstreetmap.org","maps.google.com","booking.com","tripadvisor.com","airbnb.com","amazon.com","ebay.com","aliexpress.com","etsy.com"]
+          list(concurrent.futures.ThreadPoolExecutor(12).map(get,[(h,h) for h in hosts]))
+          print(len(icons),sorted(set(hosts)-set(icons)))
+          with open('icons.json','w') as f:json.dump(icons,f)
           PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: builtins
+          path: icons.json
