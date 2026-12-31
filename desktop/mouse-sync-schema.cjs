@@ -126,7 +126,7 @@ function validateSyncState(value) {
     return {id:id(b.id),url:safeURL(b.url),title:text(b.title,500,true),at:number(b.at,0,Number.MAX_SAFE_INTEGER)};
   }),b => b.id);
   shape(value.preferences,['theme','locale','libraryWidth','settingsWidth','aiSites'],['flashWidth']);
-  const p=value.preferences; if (!['light','dark','system'].includes(p.theme) || !['ru','en'].includes(p.locale)) bad();
+  const p=value.preferences; if (!['light','dark','system'].includes(p.theme) || !["ru","en","sq","am","ar","hy","bn","bs","bg","my","ca","zh-Hans","zh-Hant","hr","cs","da","nl","et","fi","fr","ka","de","el","gu","hi","hu","is","id","it","ja","kn","kk","ko","lv","lt","mk","ms","ml","mr","mn","nb","fa","pl","pt-BR","pt-PT","pa","ro","sr","sk","sl","so","es","sw","sv","fil","ta","te","th","tr","uk","ur","vi","he","uz","az","af","eu","gl","km","lo","ne","si"].includes(p.locale)) bad();
   const preferences={theme:p.theme,locale:p.locale,libraryWidth:number(p.libraryWidth,300,1600),settingsWidth:number(p.settingsWidth,340,1600),aiSites:list(p.aiSites,12).map(s => {shape(s,['name','url']);return {name:text(s.name,100),url:safeURL(s.url)};})};
   if (p.flashWidth !== undefined) preferences.flashWidth = number(p.flashWidth,300,1600);
   shape(value.settings,SETTINGS); const settings={}; for(const key of SETTINGS) settings[key]=bool(value.settings[key]);
