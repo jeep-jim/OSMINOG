@@ -1,0 +1,16 @@
+name: Verify mobile release paths
+on:
+  push:
+    branches: [mouse/check-mobile198-release]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: |
+          git grep -nE 'welcome_language_|HomeLanguages|6\.0\.74|\b674\b' -- desktop/home-android/app/src/{test,androidTest} | cut -c1-215 | head -80
+          curl -fsSL https://mouse.black/downloads.json | python -c 'import json,sys,re; print(re.findall(".{0,40}(?:iphone|iPhone|android).{0,110}",json.dumps(json.load(sys.stdin)))[:14])'
+          curl -fsSL https://mouse.black/v1/accounts/recommendations/ru | python -c 'import json,sys; r=json.load(sys.stdin);print(r.keys())'
