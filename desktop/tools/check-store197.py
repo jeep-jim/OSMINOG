@@ -23,7 +23,7 @@ with sync_playwright() as pw:
  print(result);assert result==[72,[],False]
  p=b.new_page()
  p.on('pageerror',lambda e: print('ERROR',e))
- p.set_content('<html lang="ru"><body style="font:14px Arial;background:#24334c;color:white"><div id="mouse-extensions-dialog"><div id="nav"></div><div id="body"></div></div></body></html>')
+ p.set_content('<html lang="ru" data-platform="darwin"><body style="font:14px Arial;background:#24334c;color:white"><div id="mouse-extensions-dialog" data-store-page="true"><div id="nav"></div><div id="body"></div></div></body></html>')
  p.add_style_tag(path='mouse/extensions.css')
  s=Path('mouse/extensions.js').read_text()
  a=s.index("  const wallet=btn('🧀 0'")
