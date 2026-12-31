@@ -71,7 +71,7 @@ globalThis.createMouseSettings=({N,siteIcon=()=>null,model:m,action,openPage,set
     <div class="settings-profile-editor-actions"><button id="settings-profile-save" type="button">Сохранить</button><button id="settings-profile-cancel" type="button">Отмена</button></div>
    </div>
    <div class="settings-sections">
-    <section class="settings-card" data-settings-section="happ" data-pages="privacy" data-keywords="VPN Happ Xray TUN DirectSites исключения маршрутизация VK ВК музыка Admitad рег ру reg.ru">
+    <section class="settings-card" data-settings-section="happ" data-pages="privacy" data-keywords="VPN Happ Xray TUN DirectSites исключения маршрутизация">
      ${heading('privacy','green','Happ · VPN')}
      <div id="happ-editor" data-mouse-literal-text></div>
     </section>
@@ -203,49 +203,39 @@ globalThis.createMouseSettings=({N,siteIcon=()=>null,model:m,action,openPage,set
   if(!hosts.size||hosts.size>100)throw Error();
   return [...hosts];
  }
- function happRoute(hosts){
-  const profile={Name:'Mouse Direct',GlobalProxy:'true',DirectSites:hosts.map(h=>'domain:'+h),
-   DirectIp:['10.0.0.0/8','172.16.0.0/12','192.168.0.0/16','169.254.0.0/16','224.0.0.0/4','255.255.255.255'],
-   ProxySites:[],ProxyIp:[],BlockSites:[],BlockIp:[],DomainStrategy:'AsIs',FakeDNS:'false',
-   RemoteDNSType:'DoH',RemoteDNSDomain:'https://cloudflare-dns.com/dns-query',RemoteDNSIP:'1.1.1.1',
-   DomesticDNSType:'DoH',DomesticDNSDomain:'https://dns.google/dns-query',DomesticDNSIP:'8.8.8.8',
-   DnsHosts:{'cloudflare-dns.com':'1.1.1.1','dns.google':'8.8.8.8'},Geoipurl:'',Geositeurl:''};
-  return 'happ://routing/onadd/'+btoa(JSON.stringify(profile));
- }
  function setupHapp(){
   const box=$('#happ-editor'),key='mouse.happ.domains.v1';
   if(!box||m.privateMode||box.dataset.lang===m.locale)return;
   box.dataset.lang=m.locale;
   const tr=(ru,en)=>m.locale==='ru'?ru:en;
   const make=(tag,text='')=>{const el=document.createElement(tag);el.textContent=text;return el;};
-  const presets=['admitad.ru admitad.com','reg.ru','vk.com vk.ru userapi.com vkuseraudio.net vkuseraudio.ru vk-cdn.net vkuser.net'];
-  const intro=make('p',tr('Сайты без VPN · все приложения','Sites outside VPN · all apps'));
-  const note=make('p',tr('После импорта эти домены и поддомены увидят ваш обычный IP. Остальные сайты останутся в туннеле.','After import these domains and subdomains see your real IP. Other sites stay in the tunnel.'));
-  const form=make('div');form.className='settings-profile-editor-actions';
-  const field=make('textarea');field.rows=5;field.maxLength=6000;field.spellcheck=false;field.dir='ltr';
-  field.setAttribute('aria-label',tr('Домены без VPN','Domains outside VPN'));
-  field.style.cssText='box-sizing:border-box;width:100%;resize:vertical;padding:12px;border-radius:12px;background:transparent;color:inherit;border:1px solid currentColor;font:inherit;line-height:1.5;margin:12px 0';
-  field.value=presets.join(' ').split(' ').join('\n');
-  try{field.value=localStorage.getItem(key)??field.value;}catch{}
   const result=make('p');result.setAttribute('role','status');
+  const field=make('textarea');field.rows=4;field.maxLength=6000;field.spellcheck=false;field.dir='ltr';
+  field.placeholder='example.com';field.setAttribute('aria-label',tr('Сайты без VPN','Sites outside VPN'));
+  field.style.cssText='display:block;box-sizing:border-box;width:100%;resize:vertical;padding:12px;border-radius:12px;background:transparent;color:inherit;border:1px solid currentColor;font:inherit;line-height:1.5;margin:12px 0';
+  try{field.value=localStorage.getItem(key)||'';}catch{}
+  field.oninput=()=>{result.textContent='';try{localStorage.setItem(key,field.value);}catch{}};
   const actions=make('div');actions.className='settings-profile-editor-actions';
-  const btn=(parent,title,fn)=>{const b=make('button',title);b.type='button';b.onclick=fn;parent.append(b);return b;};
-  function edit(){result.replaceChildren();try{localStorage.setItem(key,field.value);}catch{}}
-  field.oninput=edit;
-  presets.forEach((group,i)=>btn(form,['+ Admitad','+ REG.RU','+ VK'][i],()=>{try{field.value=directDomains(field.value+' '+group).join('\n');edit();}catch{invalid();}}));
-  btn(form,tr('Очистить','Clear'),()=>{field.value='';edit();field.focus();});
-  function invalid(){result.textContent=tr('Введите от 1 до 100 доменов без https:// и путей, например reg.ru.','Enter 1–100 domains without https:// or paths, e.g. reg.ru.');}
-  async function copy(profile){
-   let hosts;try{hosts=directDomains(field.value);}catch{return invalid();}
-   const data=profile?happRoute(hosts):hosts.map(h=>'domain:'+h).join('\n');
-   field.value=hosts.join('\n');edit();
-   try{await navigator.clipboard.writeText(data);result.textContent=profile?tr('Скопировано. В Happ откройте Маршрутизацию и импортируйте из буфера. Выберите Mouse Direct и переподключитесь.','Copied. Import from clipboard in Happ Routing, select Mouse Direct and reconnect.'):tr('Скопировано для DirectSites вашего профиля.','Copied for DirectSites in your profile.');}
-   catch{const out=make('textarea');out.readOnly=true;out.value=data;result.replaceChildren(tr('Скопируйте вручную','Copy manually'),out);out.focus();out.select();}
+  actions.style.cssText='display:flex;gap:10px;flex-wrap:wrap;margin:12px 0';
+  const hint=tr('В Happ откройте Настройки → Правила маршрутизации → ⋯ → Импортировать профиль из буфера обмена. Выберите Mouse Direct и переподключитесь.','In Happ open Settings → Routing rules → ⋯ → Import profile from clipboard. Select Mouse Direct and reconnect.');
+  function button(mode,label){
+   const b=make('button',label);b.type='button';actions.append(b);
+   b.onclick=async()=>{
+    let hosts;
+    try{hosts=directDomains(field.value);}catch{result.textContent=tr('Введите от 1 до 100 доменов без https:// и путей.','Enter 1–100 domains without https:// or paths.');field.focus();return;}
+    field.value=hosts.join('\n');field.oninput();b.disabled=true;
+    try{
+     const response=await N.happRoute(mode,hosts);
+     result.textContent=response==='opened'?tr('Проверьте импорт в Happ. Выберите Mouse Direct и переподключитесь. Если Happ не открылся, нажмите «Копировать профиль».','Check import in Happ. Select Mouse Direct and reconnect. If Happ did not open, choose Copy profile.'):response==='rules'?tr('Скопировано. Добавьте правила в DirectSites вашего профиля.','Copied. Add these rules to DirectSites in your profile.'):tr('Профиль скопирован. ','Profile copied. ')+hint;
+    }catch{result.textContent=tr('Не удалось передать профиль. Проверьте установку Happ и повторите копирование.','Could not transfer the profile. Check Happ and try copying again.');}
+    finally{b.disabled=false;}
+   };
   }
-  btn(actions,tr('Копировать профиль Happ','Copy Happ profile'),()=>copy(true));
-  btn(actions,tr('Только правила','Rules only'),()=>copy(false));
-  const detail=make('small',tr('Импорт обновляет Mouse Direct. DNS профиля — Cloudflare и Google. Чтобы сохранить текущие правила и DNS, добавьте только правила в DirectSites. Для отмены выберите прежний профиль в Happ.','Import updates Mouse Direct. DNS uses Cloudflare and Google. To keep existing rules and DNS, add rules only to DirectSites. Select your previous Happ profile to undo.'));
-  box.replaceChildren(intro,note,form,field,actions,result,detail);
+  button('open',tr('Открыть в Happ','Open in Happ'));
+  button('copy',tr('Копировать профиль','Copy profile'));
+  button('rules',tr('Только правила','Rules only'));
+  const help=make('details');help.append(make('summary',tr('Как импортировать вручную','How to import manually')),make('p',hint),make('p',tr('Импорт обновляет профиль Mouse Direct и задаёт DNS Cloudflare и Google. Чтобы сохранить свои DNS, используйте «Только правила». Для отмены выберите прежний профиль в Happ.','Import updates Mouse Direct and uses Cloudflare and Google DNS. Use Rules only to keep your DNS. Select your previous Happ profile to undo.')));
+  box.replaceChildren(make('strong',tr('Сайты без VPN','Sites outside VPN')),make('p',tr('Введите по одному домену в строке. После импорта в Happ эти сайты и их поддомены увидят ваш обычный IP во всех приложениях.','Enter one domain per line. After import in Happ these sites and subdomains see your real IP across apps.')),field,actions,result,help);
  }
  const voiceSection=$('[data-settings-section=voice-home]');
  if(voiceSection)$('#settings-voice-open').onclick=()=>{if(!m.privateMode){close();onVoiceHome();}};
