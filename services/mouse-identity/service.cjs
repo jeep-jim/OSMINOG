@@ -149,6 +149,7 @@ class IdentityService {
       this.control = new Control(this, directory);
       this.operations = new Operations(this);
       this.recommendations = new Recommendations(this);
+      this.admitadTimer=require("./admitad.cjs").start(this);
       // SQLite creates sidecars using the database's permissions. Recheck now as
       // well as at open, independently of the process umask.
       privateDatabase(directory);
@@ -582,7 +583,7 @@ class IdentityService {
   connectionPolicy(auth) { const {account} = this.current(auth); return {policy: this.connections.policy(account.id), serverTime: this.now()}; }
   close() {
     if (this.closed) return;
-    this.closed = true; this.control.close(); this.passwords.close(); this.challenges.clear(); this.presence.clear(); this.invitations.clear();
+    clearInterval(this.admitadTimer);this.closed = true; this.control.close(); this.passwords.close(); this.challenges.clear(); this.presence.clear(); this.invitations.clear();
     this.db.close();
   }
 }
