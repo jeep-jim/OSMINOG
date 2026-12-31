@@ -9,7 +9,13 @@ permissions:
 jobs:
   translate:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3,4,5]
+    env:
+      PART: ${{ matrix.part }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,11 +29,22 @@ jobs:
           python-version: '3.11'
       - run: |
           python -m pip install ctranslate2==4.6.0 transformers==4.55.4 sentencepiece opencc-python-reimplemented protobuf
+          python - <<'PY'
+          import json, os, pathlib
+          p=pathlib.Path("mouse-missing.json")
+          obj=json.loads(p.read_text())
+          langs=sorted({l for row in obj.values() for l in row['absent'] if l>'ko'})
+          selected=set(langs[int(os.environ['PART'])::6])
+          print(sorted(selected))
+          for row in obj.values():
+              row['absent']=[l for l in row['absent'] if l in selected]
+          p.write_text(json.dumps(obj,ensure_ascii=False))
+          PY
           python desktop/tools/translate-ui.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: mouse-review
+          name: mouse-review-${{ matrix.part }}
           path: |
             review/
             mouse-phrases.json
