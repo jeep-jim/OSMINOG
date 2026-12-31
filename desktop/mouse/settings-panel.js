@@ -71,6 +71,10 @@ globalThis.createMouseSettings=({N,siteIcon=()=>null,model:m,action,openPage,set
     <div class="settings-profile-editor-actions"><button id="settings-profile-save" type="button">Сохранить</button><button id="settings-profile-cancel" type="button">Отмена</button></div>
    </div>
    <div class="settings-sections">
+    <section class="settings-card" data-settings-section="happ" data-pages="privacy" data-keywords="VPN Happ Xray TUN DirectSites исключения маршрутизация VK ВК музыка Admitad рег ру reg.ru">
+     ${heading('privacy','green','Happ · VPN')}
+     <div id="happ-editor" data-mouse-literal-text></div>
+    </section>
     <section class="settings-card settings-adblock-card" data-settings-section="privacy" data-pages="overview privacy" data-keywords="adblock ad block ads реклама реклам вк vk фильтр защита privacy">
      ${heading('privacy','green','Реклама и фильтры')}
      ${toggle('blockAds','Блокировать рекламу','Блокирует рекламные запросы. После изменения при необходимости обновите страницу.',true)}
@@ -187,6 +191,62 @@ globalThis.createMouseSettings=({N,siteIcon=()=>null,model:m,action,openPage,set
  const avatarPicker=globalThis.createMouseAvatarPicker?.({N,model:m,show,status,onChange:value=>{if(m.privateMode)return;profileState=profileValue(value);renderProfile();}});
  if(accountUI)$('#mouse-account-profile-slot').append($('#settings-profile-editor'));
  const profileText=(ru,en)=>m.locale==='en'?en:ru;
+ function directDomains(value){
+  const hosts=new Set();
+  for(const entry of value.split(/[\s,;]+/).filter(Boolean)){
+   const name=entry.replace(/^domain:/i,'').replace(/\.$/,'');
+   if(!name||/[\\/@:?#*%]/.test(name))throw Error();
+   const host=new URL('https://'+name).hostname;
+   if(host.length>253||!host.includes('.')||/\.\d+$/.test(host)||host.split('.').some(s=>!/^([a-z0-9]|[a-z0-9][a-z0-9-]{0,61}[a-z0-9])$/.test(s)))throw Error();
+   hosts.add(host);
+  }
+  if(!hosts.size||hosts.size>100)throw Error();
+  return [...hosts];
+ }
+ function happRoute(hosts){
+  const profile={Name:'Mouse Direct',GlobalProxy:'true',DirectSites:hosts.map(h=>'domain:'+h),
+   DirectIp:['10.0.0.0/8','172.16.0.0/12','192.168.0.0/16','169.254.0.0/16','224.0.0.0/4','255.255.255.255'],
+   ProxySites:[],ProxyIp:[],BlockSites:[],BlockIp:[],DomainStrategy:'AsIs',FakeDNS:'false',
+   RemoteDNSType:'DoH',RemoteDNSDomain:'https://cloudflare-dns.com/dns-query',RemoteDNSIP:'1.1.1.1',
+   DomesticDNSType:'DoH',DomesticDNSDomain:'https://dns.google/dns-query',DomesticDNSIP:'8.8.8.8',
+   DnsHosts:{'cloudflare-dns.com':'1.1.1.1','dns.google':'8.8.8.8'},Geoipurl:'',Geositeurl:''};
+  return 'happ://routing/onadd/'+btoa(JSON.stringify(profile));
+ }
+ function setupHapp(){
+  const box=$('#happ-editor'),key='mouse.happ.domains.v1';
+  if(!box||m.privateMode||box.dataset.lang===m.locale)return;
+  box.dataset.lang=m.locale;
+  const tr=(ru,en)=>m.locale==='ru'?ru:en;
+  const make=(tag,text='')=>{const el=document.createElement(tag);el.textContent=text;return el;};
+  const presets=['admitad.ru admitad.com','reg.ru','vk.com vk.ru userapi.com vkuseraudio.net vkuseraudio.ru vk-cdn.net vkuser.net'];
+  const intro=make('p',tr('Сайты без VPN · все приложения','Sites outside VPN · all apps'));
+  const note=make('p',tr('После импорта эти домены и поддомены увидят ваш обычный IP. Остальные сайты останутся в туннеле.','After import these domains and subdomains see your real IP. Other sites stay in the tunnel.'));
+  const form=make('div');form.className='settings-profile-editor-actions';
+  const field=make('textarea');field.rows=5;field.maxLength=6000;field.spellcheck=false;field.dir='ltr';
+  field.setAttribute('aria-label',tr('Домены без VPN','Domains outside VPN'));
+  field.style.cssText='box-sizing:border-box;width:100%;resize:vertical;padding:12px;border-radius:12px;background:transparent;color:inherit;border:1px solid currentColor;font:inherit;line-height:1.5;margin:12px 0';
+  field.value=presets.join(' ').split(' ').join('\n');
+  try{field.value=localStorage.getItem(key)??field.value;}catch{}
+  const result=make('p');result.setAttribute('role','status');
+  const actions=make('div');actions.className='settings-profile-editor-actions';
+  const btn=(parent,title,fn)=>{const b=make('button',title);b.type='button';b.onclick=fn;parent.append(b);return b;};
+  function edit(){result.replaceChildren();try{localStorage.setItem(key,field.value);}catch{}}
+  field.oninput=edit;
+  presets.forEach((group,i)=>btn(form,['+ Admitad','+ REG.RU','+ VK'][i],()=>{try{field.value=directDomains(field.value+' '+group).join('\n');edit();}catch{invalid();}}));
+  btn(form,tr('Очистить','Clear'),()=>{field.value='';edit();field.focus();});
+  function invalid(){result.textContent=tr('Введите от 1 до 100 доменов без https:// и путей, например reg.ru.','Enter 1–100 domains without https:// or paths, e.g. reg.ru.');}
+  async function copy(profile){
+   let hosts;try{hosts=directDomains(field.value);}catch{return invalid();}
+   const data=profile?happRoute(hosts):hosts.map(h=>'domain:'+h).join('\n');
+   field.value=hosts.join('\n');edit();
+   try{await navigator.clipboard.writeText(data);result.textContent=profile?tr('Скопировано. В Happ откройте Маршрутизацию и импортируйте из буфера. Выберите Mouse Direct и переподключитесь.','Copied. Import from clipboard in Happ Routing, select Mouse Direct and reconnect.'):tr('Скопировано для DirectSites вашего профиля.','Copied for DirectSites in your profile.');}
+   catch{const out=make('textarea');out.readOnly=true;out.value=data;result.replaceChildren(tr('Скопируйте вручную','Copy manually'),out);out.focus();out.select();}
+  }
+  btn(actions,tr('Копировать профиль Happ','Copy Happ profile'),()=>copy(true));
+  btn(actions,tr('Только правила','Rules only'),()=>copy(false));
+  const detail=make('small',tr('Импорт обновляет Mouse Direct. DNS профиля — Cloudflare и Google. Чтобы сохранить текущие правила и DNS, добавьте только правила в DirectSites. Для отмены выберите прежний профиль в Happ.','Import updates Mouse Direct. DNS uses Cloudflare and Google. To keep existing rules and DNS, add rules only to DirectSites. Select your previous Happ profile to undo.'));
+  box.replaceChildren(intro,note,form,field,actions,result,detail);
+ }
  const voiceSection=$('[data-settings-section=voice-home]');
  if(voiceSection)$('#settings-voice-open').onclick=()=>{if(!m.privateMode){close();onVoiceHome();}};
  // This preference controls the panel only. Consent and its lifetime belong to that panel.
@@ -358,10 +418,11 @@ globalThis.createMouseSettings=({N,siteIcon=()=>null,model:m,action,openPage,set
  async function importState(){if(m.privateMode){$('#settings-import-state').textContent='Перенос данных доступен в обычном режиме.';$('#settings-password-list').replaceChildren();return;}const s=await N.import('state');$('#settings-import-passwords').disabled=!s.passwords.available;$('#settings-import-state').textContent=`Закладок: ${s.bookmarksCount}.`+(s.passwords.available?' Паролей: '+s.passwords.count+'.':' '+s.passwords.reason);}
  const normalized=value=>String(value).toLocaleLowerCase().replaceAll('ё','е').trim();
  function filter(){
+  setupHapp();
   const query=normalized($('#settings-search').value),terms=query.split(/\s+/).filter(Boolean);let count=0;
   const accountPage=selectedPage==='account'&&!query&&!!accountUI;$('.settings-sections').hidden=accountPage;if(!accountPage&&accountUI?.isOpen())accountUI.close();else if(accountPage&&!accountUI.isOpen())void accountUI.open();
   for(const section of d.querySelectorAll('[data-settings-section]')){
-   if((section===homeSection||section===voiceSection)&&m.privateMode){section.hidden=true;continue;}
+   if((section.dataset.settingsSection==='happ'||section===homeSection||section===voiceSection)&&m.privateMode){section.hidden=true;continue;}
    const walk=document.createTreeWalker(section,NodeFilter.SHOW_TEXT),parts=[];let textNode;while((textNode=walk.nextNode()))parts.push(textNode.data);
    const haystack=normalized(parts.join(' ')+' '+(section.dataset.keywords||'')),words=haystack.match(/[\p{L}\p{N}]+/gu)||[];
    const visible=query?section.dataset.settingsSearchable!=='false'&&terms.every(term=>/^[\p{L}\p{N}]+$/u.test(term)?words.some(word=>term.length<=2?word===term:word.startsWith(term)):haystack.includes(term)):section.dataset.pages.split(' ').includes(selectedPage);
