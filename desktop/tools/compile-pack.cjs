@@ -6,7 +6,7 @@ const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
 const missing=read('mouse-missing.json');
 require(target);
 const entries=Object.create(null),issues=[];
-const markers=s=>JSON.stringify((s.match(/\{[^{}]*\}|%\d*[$]?[sd]|\d+|https?:\/\/\S+|\b(?:Mouse|HTTPS|PNG|JSON|USB|VPN|API|PDF|ID)\b/g)||[]).sort());
+const markers=s=>JSON.stringify((s.replace(/\bIDs\b/g,'ID').match(/\{[^{}]*\}|%\d*[$]?[sd]|\d+|https?:\/\/\S+|\b(?:Mouse|HTTPS|PNG|JSON|USB|VPN|API|PDF|ID)\b/g)||[]).sort());
 for(const [code] of [...MouseLanguages.languages].sort(([a],[b])=>Number(b==='en')-Number(a==='en'))){
  if(code==='ru')continue;
  const keys=Object.keys(missing).filter(k=>missing[k].absent.includes(code));
