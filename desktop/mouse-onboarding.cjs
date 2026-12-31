@@ -6,18 +6,18 @@
 const path = require('node:path');
 const {readPrivateJSON, writePrivateJSON, accountId} = require('./mouse-profile-context.cjs');
 
-const LANGUAGES = new Set(['ru', 'en']);
+const LANGUAGES = new Set(["ru","en","sq","am","ar","hy","bn","bs","bg","my","ca","zh-Hans","zh-Hant","hr","cs","da","nl","et","fi","fr","ka","de","el","gu","hi","hu","is","id","it","ja","kn","kk","ko","lv","lt","mk","ms","ml","mr","mn","nb","fa","pl","pt-BR","pt-PT","pa","ro","sr","sk","sl","so","es","sw","sv","fil","ta","te","th","tr","uk","ur","vi","he","uz","az","af","eu","gl","km","lo","ne","si"]);
 const record = value => value && typeof value === 'object' && !Array.isArray(value);
 function error(code, message) { return Object.assign(new Error(message), {code}); }
 
 class MouseOnboarding {
-  constructor({directory, account, activeAccountId = null, legacyLocale = 'ru',
+  constructor({directory, account, activeAccountId = null, legacyLocale = Intl.DateTimeFormat().resolvedOptions().locale,
     onState = () => {}, onContinue = async () => {}, onGuest = async () => {}}) {
     if (!path.isAbsolute(directory)) throw new Error('Absolute onboarding directory required');
     if (activeAccountId !== null) accountId(activeAccountId);
     Object.assign(this, {account, activeAccountId, onState, onContinue, onGuest});
     this.filename = path.join(directory, 'onboarding.json');
-    this.fallbackLocale = LANGUAGES.has(legacyLocale) ? legacyLocale : 'ru';
+    this.fallbackLocale = LANGUAGES.has(legacyLocale) ? legacyLocale : LANGUAGES.has(String(legacyLocale).split('-')[0]) ? String(legacyLocale).split('-')[0] : 'en';
     this.saved = {v: 1, locale: null, completed: false};
     this.access = {allowed: activeAccountId === null, accountId: activeAccountId,
       reason: activeAccountId === null ? 'guest' : 'authentication', retryable: false, offline: false};
@@ -72,7 +72,7 @@ class MouseOnboarding {
   }
   async setLocale(locale) {
     await this.ready;
-    if (!LANGUAGES.has(locale)) throw error('ONBOARDING_LANGUAGE', 'Выберите русский или английский язык.');
+    if (!LANGUAGES.has(locale)) throw error('ONBOARDING_LANGUAGE', 'Choose a supported language.');
     await this.save({locale}); return this.state();
   }
   async call(action, payload = {}) {
