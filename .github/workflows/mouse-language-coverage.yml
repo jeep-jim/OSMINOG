@@ -1,0 +1,28 @@
+name: Mouse UI language coverage
+on:
+  pull_request:
+    paths:
+      - 'desktop/mouse/**'
+      - 'desktop/mouse*.cjs'
+      - 'desktop/tools/check-locales.cjs'
+      - 'website/i18n.js'
+      - '.github/workflows/mouse-language-coverage.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check registered languages and translated strings
+        run: node desktop/tools/check-locales.cjs --report --strict
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: missing-translations
+          path: mouse-missing.json
+          retention-days: 7
