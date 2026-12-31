@@ -85,9 +85,9 @@ test('a refused native barrier never opens the chooser and releases the pending 
  const f=activationFixture({refuse:true});f.dispatch('click');await f.flush();assert.equal(f.chooser.open,false);assert.ok(f.errors.length>0);assert.ok(f.errors.every(message=>message==='Owned native refusal'));assert.equal(f.counts().restores,1);assert.equal(f.calls.at(-1).blocked,false);
  f.unhold();f.dispatch('click');await f.flush();assert.equal(f.chooser.open,true);assert.equal(f.counts().opened,1);
 });
-test('existing interface locales remain the only selectable choices',()=>{
+test('all 72 interface locales are selectable',()=>{
  const all=mouseInterfaceLanguages();
- assert.deepEqual(all.filter(x=>x.available).map(x=>x.code),['ru','en']);
+ assert.equal(all.filter(x=>x.available).length,72);
  assert.equal(new Set(all.map(x=>x.code)).size,all.length);
  assert.ok(all.length>=70);
  assert.ok(all.every(x=>x.label&&x.english));
@@ -103,12 +103,12 @@ test('filters by endonym, current English name and tag without touching locale s
  assert.equal(mouseLanguageSearch('العربية')[0].code,'ar');
  assert.equal(mouseLanguageSearch('zh-hant')[0].code,'zh-Hant');
  assert.deepEqual(mouseLanguageSearch('!missing!'),[]);
- assert.ok(mouseInterfaceLanguages().find(x=>x.code==='ja').available===false);
+ assert.ok(mouseInterfaceLanguages().find(x=>x.code==='ja').available===true);
 });
-test('Russian language names find both Chinese scripts without enabling untranslated locales',()=>{
+test('Russian language names find both Chinese scripts and enable both',()=>{
  assert.deepEqual(mouseLanguageSearch('  КИТАЙСКИЙ  ').map(x=>x.code),['zh-Hans','zh-Hant']);
- assert.deepEqual(mouseLanguageSearch('китайский').map(x=>x.available),[false,false]);
+ assert.deepEqual(mouseLanguageSearch('китайский').map(x=>x.available),[true,true]);
  for(const [name,code]of [['английский','en'],['русский','ru'],['японский','ja'],['французский','fr']])
   assert.equal(mouseLanguageSearch(name)[0]?.code,code,name);
- assert.deepEqual(mouseInterfaceLanguages().filter(x=>x.available).map(x=>x.code),['ru','en']);
+ assert.ok(mouseInterfaceLanguages().every(x=>x.available));
 });

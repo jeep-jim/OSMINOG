@@ -25,9 +25,9 @@ function createIcons({app,browser,library,nativeImage,platform=process.platform,
  async function site(value,retry=false,edge=20){
   const url=webURL(value);if(!url)return '';
   const entries=[...(library.data.bookmarks||[]),...(library.data.history||[])];
-  const row=entries.find(x=>x.url===url);if(!row)return '';
+  const row=entries.find(x=>x.url===url);if(!row&&(edge!==96||!require('./mouse/recommendation-cache.cjs').isBuiltin(url)))return '';
   const origin=new URL(url).origin;
-  const known=iconURL(row.favicon)||iconURL(entries.find(x=>{try{return x.favicon&&new URL(x.url).origin===origin}catch{return false}})?.favicon);
+  const known=iconURL(row?.favicon)||iconURL(entries.find(x=>{try{return x.favicon&&new URL(x.url).origin===origin}catch{return false}})?.favicon);
   const fallback=new URL('/favicon.ico',url).href;
   return cached('site:'+edge+':'+(known||fallback),async()=>{
    let best=known?await fetchIcon(known,edge).catch(()=>''):'';

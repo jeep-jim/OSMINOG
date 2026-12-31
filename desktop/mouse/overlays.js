@@ -1,6 +1,5 @@
 'use strict';
-const MOUSE_LANGUAGE_CODES='ru en sq am ar hy bn bs bg my ca zh-Hans zh-Hant hr cs da nl et fi fr ka de el gu hi hu is id it ja kn kk ko lv lt mk ms ml mr mn nb fa pl pt-BR pt-PT pa ro sr sk sl so es sw sv fil ta te th tr uk ur vi he uz az af eu gl km lo ne si'.split(' ');
-const MOUSE_LIVE_LANGUAGES=new Set(['ru','en']);
+const MOUSE_LANGUAGE_CODES=globalThis.MouseLanguages?.languages.map(([code])=>code)??'ru en sq am ar hy bn bs bg my ca zh-Hans zh-Hant hr cs da nl et fi fr ka de el gu hi hu is id it ja kn kk ko lv lt mk ms ml mr mn nb fa pl pt-BR pt-PT pa ro sr sk sl so es sw sv fil ta te th tr uk ur vi he uz az af eu gl km lo ne si'.split(' ');
 let mouseLanguageCatalog;
 function mouseInterfaceLanguages(){
  if(mouseLanguageCatalog)return mouseLanguageCatalog;
@@ -8,7 +7,7 @@ function mouseInterfaceLanguages(){
  const labelOverrides={'zh-Hans':'简体中文','zh-Hant':'繁體中文','pt-BR':'Português (Brasil)','pt-PT':'Português (Portugal)','fil':'Filipino / Tagalog'};
  mouseLanguageCatalog=Object.freeze(MOUSE_LANGUAGE_CODES.map(code=>Object.freeze({
   code,label:labelOverrides[code]||new Intl.DisplayNames([code],{type:'language'}).of(code),
-  english:english.of(code),russian:russian.of(code),available:MOUSE_LIVE_LANGUAGES.has(code)
+  english:english.of(code),russian:russian.of(code),available:true
  })));
  return mouseLanguageCatalog;
 }
@@ -34,7 +33,7 @@ globalThis.createMouseOverlays=({N,restore,error,prepare,preservePages})=>{
   if(prepare)await prepare();
   if(!current()){if(owns())opening.delete(d);return false;}
   bind(d);held.add(d);
-  const keepPages=typeof preservePages==='function'&&(N.platform==='darwin'&&['mouse-avatar-picker'].includes(d.id)||['darwin','win32'].includes(N.platform)&&['desktop-tray','mouse-adjacent-link','mouse-page-menu'].includes(d.id));
+  const keepPages=typeof preservePages==='function'&&(d.id==='choice-dialog'&&document.body.classList.contains?.('settings-overlay-open')&&anchor?.closest?.('#settings-dialog')||N.platform==='darwin'&&['mouse-avatar-picker'].includes(d.id)||['darwin','win32'].includes(N.platform)&&['desktop-tray','mouse-adjacent-link','mouse-page-menu'].includes(d.id));
   if(keepPages){live.add(d);d.setAttribute('data-native-page-overlay','true');}
   try{
    if(keepPages){
@@ -80,27 +79,23 @@ globalThis.createMouseOverlays=({N,restore,error,prepare,preservePages})=>{
   const buttons=[...chooser.querySelectorAll('button')];const i=buttons.indexOf(document.activeElement);if(buttons.length&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();buttons[i<0?(e.key==='ArrowDown'?0:buttons.length-1):(i+(e.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length]?.focus();}
  });
  function languageOptions(select){
-  const en=document.documentElement.lang==='en',copy=en?{title:'Interface language',find:'Find a language',available:'Available now',planned:'Planned languages',note:'Only Russian and English are translated now.',empty:'No languages found'}:{title:'Язык интерфейса',find:'Найти язык',available:'Доступны сейчас',planned:'В планах',note:'Сейчас переведены только русский и английский.',empty:'Ничего не найдено'};
+  const en=document.documentElement.lang==='en',copy=en?{title:'Interface language',find:'Find a language',available:'Available now',empty:'No languages found'}:{title:'Язык интерфейса',find:'Найти язык',available:'Доступны сейчас',empty:'Ничего не найдено'};
   const make=(tag,cls,label)=>{const el=document.createElement(tag);el.className=cls;if(label)el.textContent=label;return el;};
   chooser.setAttribute('aria-label',copy.title);
   const lead=make('div','language-chooser-head'),search=make('input','language-chooser-search'),list=make('div','language-chooser-list');
   search.type='search';search.autocomplete='off';search.placeholder=copy.find;search.setAttribute('aria-label',copy.find);
-  lead.append(make('strong','language-chooser-title',copy.title),search);chooser.append(lead,list,make('p','language-chooser-note',copy.note));
+  lead.append(make('strong','language-chooser-title',copy.title),search);chooser.append(lead,list);
   const render=()=>{
    list.replaceChildren();const rows=mouseLanguageSearch(search.value);
-   for(const [enabled,title] of [[true,copy.available],[false,copy.planned]]){
-    const group=rows.filter(x=>x.available===enabled);if(!group.length)continue;
-    list.append(make('div','language-chooser-group',title));
-    for(const item of group){
-     const row=make(enabled?'button':'div','language-chooser-row'),label=make('bdi','language-chooser-label',item.label);
+   if(rows.length)list.append(make('div','language-chooser-group',copy.available));
+   for(const item of rows){
+     const row=make('button','language-chooser-row'),label=make('bdi','language-chooser-label',item.label);
+     label.setAttribute('data-mouse-literal-text','');
      label.lang=item.code;row.append(label,make('span','language-chooser-code',item.code.toUpperCase()));
-     if(enabled){
       row.type='button';const current=select.value===item.code;row.setAttribute('aria-pressed',String(current));
       const check=make('span','language-chooser-check',current?'✓':'');check.setAttribute('aria-hidden','true');row.append(check);
       row.onclick=()=>{select.value=item.code;chooser.close();select.dispatchEvent(new Event('change',{bubbles:true}));};
-     }
      list.append(row);
-    }
    }
    if(!rows.length)list.append(make('p','language-chooser-empty',copy.empty));
   };search.addEventListener('input',render);render();return search;

@@ -342,7 +342,7 @@ globalThis.createMouseExtensionsUI=({N,siteIcon=async()=>"",closeRooms,showDialo
   let section=root.querySelector('.home-daily');
   if(privateMode()){section?.remove();return;}
   const items=entries.filter(x=>x.enabled&&(x.actionPopup||x.browserAction)).map(entry=>({
-   title:extensionName(entry),icon:()=>badge(entry),detail:entry.description||'',go:b=>entry.browserAction?activate(entry,b):run('open-page',{id:entry.id})
+   id:entry.id,title:extensionName(entry),icon:()=>badge(entry),detail:entry.description||'',go:b=>entry.browserAction?activate(entry,b):run('open-page',{id:entry.id})
   }));
   if(!items.length){section?.remove();return;}
   const key=JSON.stringify([document.documentElement.lang,items.map(x=>x.title),entries.map(x=>x.id)]);
@@ -356,7 +356,20 @@ globalThis.createMouseExtensionsUI=({N,siteIcon=async()=>"",closeRooms,showDialo
   
   items.slice(0,9).forEach((item,i)=>{
    const b=btn('',()=>item.go(b));b.removeAttribute('aria-pressed');b.title=item.title;b.setAttribute('aria-label',item.title);
-   b.append(item.icon(),el('strong','',item.title));if(item.detail)b.append(el('small','',item.detail));grid.append(b);
+   b.append(item.icon(),el('strong','',item.title));if(item.detail)b.append(el('small','',item.detail));const holder=el('div','daily-extension');
+   holder.append(b);
+   const remove=btn('×',async()=>{
+    if(busy)return;
+    if(remove.dataset.confirm!=='yes'){
+     remove.dataset.confirm='yes';remove.textContent=copy().remove;remove.focus();return;
+    }
+    await run('remove',{id:item.id});
+    if(entries.some(entry=>entry.id===item.id))remove.textContent=copy().error;
+   });
+   remove.classList.add('daily-remove');remove.removeAttribute('aria-pressed');
+   remove.title=copy().remove+' · '+item.title;remove.setAttribute('aria-label',remove.title);
+   remove.onblur=()=>{delete remove.dataset.confirm;remove.textContent='×'};
+   holder.append(remove);grid.append(holder);
   });
   section.replaceChildren(head,grid);anchor.after(section);
  }
@@ -425,9 +438,18 @@ globalThis.createMouseExtensionsUI=({N,siteIcon=async()=>"",closeRooms,showDialo
    if(!plan){
     const id=input('Mouse ID','number'),pass=input(tr('Пароль Mouse ID','Mouse ID password'),'password');
     if(owner){id.value=owner;id.readOnly=true}
-    panel.append(el('strong','',tr('Войти в Mouse Store','Sign in to Mouse Store')),el('p','',cached?tr('Сохранено ','Last updated ')+new Date(cached.at).toLocaleString():tr('Для оплаты и публикации нужна связь с Mouse ID.','Connect your Mouse ID for checkout and publishing.')),id,pass,action(tr('Войти на 15 минут','Sign in for 15 minutes'),async()=>{
+    const login=el('div','ms-login'),buttons=el('div','ms-login-actions');
+    const sign=action(tr('Войти на 15 минут','Sign in for 15 minutes'),async()=>{
+     if(!id.reportValidity()||!pass.reportValidity())return;
      const password=pass.value;pass.value='';await N.catalog({op:'login',id:Number(id.value),password});drawStore();
-    },true),refresh);return;
+    },true);
+    id.required=pass.required=true;id.min='1';id.autocomplete='username';pass.autocomplete='current-password';
+    const field=(title,control)=>{const label=el('label','ms-login-field');label.append(el('span','',title),control);return label};
+    login.onkeydown=e=>{if(e.key==='Enter'&&[id,pass].includes(e.target)&&!e.isComposing){e.preventDefault();sign.click()}};
+    buttons.append(sign,refresh);
+    login.append(el('h3','',tr('Войти в Mouse Store','Sign in to Mouse Store')),field('Mouse ID',id),field(tr('Пароль','Password'),pass),buttons);
+    if(cached)login.append(el('small','',tr('Сохранено ','Last updated ')+new Date(cached.at).toLocaleString()));
+    panel.querySelector('.ms-intro').prepend(login);return;
    }
    const admin=owner===1;
    async function list(op,container,after){
@@ -491,6 +513,21 @@ globalThis.createMouseExtensionsUI=({N,siteIcon=async()=>"",closeRooms,showDialo
   if(dev||page==='store'){
    if(dev)body.append(el('h2','',tr('Публикация в общем каталоге','Publish to the catalog')),el('p','',tr('Developer · 300 USD за 12 месяцев · до 5 продуктов. Без автопродления. После оплаты добавь продукт и отправь его на проверку.','Developer · $300 for 12 months · up to 5 products. No automatic renewal. Add a product after payment and submit it for review.')));
    else panel.append(el('h2','',tr('Общий каталог','Public catalog')),btn(tr('Опубликовать продукт','Publish a product'),goDev));
+   const intro=el('div','ms-intro'),pitch=el('aside','ms-pitch'),art=el('div','ms-sticker','0%');
+   art.setAttribute('aria-hidden','true');
+   const guide=el('section','ms-guide');guide.hidden=true;guide.id='ms-developer-guide';
+   const read=tr('Читать полную сводку','Read the full guide'),collapse=tr('Свернуть','Collapse');
+   const more=btn(read,()=>{guide.hidden=!guide.hidden;more.textContent=guide.hidden?read:collapse;more.setAttribute('aria-expanded',String(!guide.hidden));if(!guide.hidden)guide.scrollIntoView({block:'nearest'})});
+   more.removeAttribute('aria-pressed');more.setAttribute('aria-expanded','false');more.setAttribute('aria-controls',guide.id);
+   pitch.append(art,el('h3','',tr('Mouse не берёт комиссию с продаж','Mouse takes no sales commission')),
+    el('p','',tr('Любой разработчик может предложить бесплатный или платный плагин, расширение или веб-приложение. Вы сами назначаете цену и принимаете оплату в своём сервисе.','Any developer can submit a free or paid plugin, extension or web app. Set your price and take payments in your own service.')),
+    el('small','',tr('Публикация по тарифу Developer · 300 USD за год · до 5 продуктов.','Developer publishing plan · $300 per year · up to 5 products.')),more);
+   const chapter=(title,text)=>{const part=el('section');part.append(el('h3','',title),el('p','',text));guide.append(part)};
+   chapter(tr('Что можно создать','What you can build'),tr('Соберите переводчик или панель заметок для страниц, калькулятор для магазина, трекер задач или плеер. В Доме пользователь может открывать сайты рядом в комнате, добавлять их в избранное и закреплять инструменты в Норке.','Build a page translator, notes panel, shopping calculator, task tracker or player. Users can open sites side by side in a room, save favorites and pin tools in the Dock.'));
+   chapter(tr('Как подключить продукт','How to connect your product'),tr('Для сайта или PWA подготовьте HTTPS-ссылку на работающий сервис. Для плагина в формате расширения укажите страницу в Chrome Web Store. Чтобы проверить локальную сборку, откройте «Разработчикам» и выберите папку расширения с manifest.json. Запросите только необходимые разрешения.','Use a live HTTPS address for a site or PWA. For an extension, provide its Chrome Web Store page. To test locally, open Developers and select the extension folder containing manifest.json. Request only the permissions you need.'));
+   chapter(tr('Как опубликовать','How to publish'),tr('Войдите с Mouse ID, откройте «Разработчикам» и активируйте Developer. Нажмите «Добавить в общий каталог», выберите формат, заполните название, ссылку и описание. Добавьте иконку и снимок экрана. Отправьте заявку на модерацию и следите за ней в разделе «Мои заявки».','Sign in with Mouse ID, open Developers and activate Developer. Choose Add to public catalog, select a format, enter the name, URL and description, add an icon and screenshot, then submit for review. Track progress in My submissions.'));
+   chapter(tr('Как зарабатывать','How to earn'),tr('Предложите разовую покупку, подписку или бесплатную версию с платными функциями. Укажите условия в описании. Оплату и выдачу доступа организуйте в своём сервисе. Mouse не удерживает процент или комиссию с продаж. У платёжного сервиса могут быть свои сборы. Тариф Developer оплачивается отдельно, без автопродления.','Offer a one-time purchase, subscription or free version with paid features. Explain the terms in the listing. Handle billing and access in your service. Mouse takes no share or fee on sales. Payment providers may charge fees. The Developer plan is separate and does not auto-renew.'));
+   intro.append(pitch);panel.append(intro,guide);
    body.append(panel);
    Promise.resolve().then(loadStore).catch(()=>{panel.append(el('p','',tr('Не удалось загрузить каталог','Unable to load catalog')),btn(tr('Повторить','Retry'),drawStore))});
   }else N.catalog?.({op:'who'})?.then(w=>w.id&&N.catalog({op:'status',owner:w.id})).then(r=>{if(r&&alive())wallet.textContent='🧀 '+r.cheese}).catch(()=>{});
@@ -533,6 +570,13 @@ globalThis.createMouseExtensionsUI=({N,siteIcon=async()=>"",closeRooms,showDialo
     card.append(placement);
     if(item.url&&installed)card.append(btn(tr('Изменить','Edit'),()=>{editingId=item.id;page='edit';drawStore()}));
     if(item.url&&installed)card.append(btn(trShop('Убрать сайт'),()=>library('shelf-delete',{id:item.id})));
+    if(!item.url){
+     const del=btn(copy().remove,async()=>{
+      if(del.dataset.confirm!=='yes'){del.dataset.confirm='yes';del.textContent=tr('Подтвердить удаление','Confirm removal');return}
+      await run('remove',{id:item.id});if(!entries.some(x=>x.id===item.id))drawStore();
+     });
+     del.onblur=()=>{delete del.dataset.confirm;del.textContent=copy().remove};card.append(del);
+    }
     grid.append(card);
    }
    if(!grid.children.length)grid.append(el('p','',query?trShop('Ничего не найдено'):page==='favorites'?trShop('Нажми ☆ на карточке инструмента.'):tr('Здесь появятся твои сайты и расширения.','Your sites and extensions will appear here.')));

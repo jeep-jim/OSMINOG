@@ -246,14 +246,14 @@
        if(next.length===edit.length)return notify(tr('Уже добавлены','Already added'));
        edit=next;renderRows();changed();reset();
      });
-     const targets=create('regions',tr('Например RU, KZ, BY','Example RU, KZ, BY'),900);
+     const targets=create('regions',tr('Все страны или RU, KZ, BY','All countries or RU, KZ, BY'),900);
      const multi=btn(tr('Создать черновики по странам','Create regional drafts'),()=>{
        if(!data||busy||dirty)return notify(tr('Сначала сохрани текущие изменения.','Save current changes first.'));
-       const codes=[...new Set(targets.value.toUpperCase().split(/[,;\s]+/).filter(Boolean))];
+       const codes=!targets.value.trim()?countries.filter(c=>c!=='*'):[...new Set(targets.value.toUpperCase().split(/[,;\s]+/).filter(Boolean))];
        if(!codes.length||codes.some(c=>!countries.includes(c)||c==='*'))return notify(tr('Укажи коды стран через запятую.','Enter comma-separated country codes.'));
        const pool=catalog.filter(t=>(!category.value||category.value===t.category)&&(t.label+' '+t.url).toLowerCase().includes(filter.value.trim().toLowerCase()));
        if(!pool.length)return notify(tr('Загрузи каталог или измени фильтр.','Load a catalog or change the filter.'));
-       confirm(tr('Создать черновики из всех совпадений по поиску и категории? Существующие черновики пропускаются. ','Create drafts from all search and category matches? Existing drafts are skipped. ')+codes.join(', '),async()=>{
+       confirm(codes.length+' · '+tr('Создать черновики из всех совпадений по поиску и категории? Существующие черновики пропускаются. ','Create drafts from all search and category matches? Existing drafts are skipped. ')+codes.join(', '),async()=>{
          lock(true);
          const saved=[],skipped=[],errors=[];
          try{

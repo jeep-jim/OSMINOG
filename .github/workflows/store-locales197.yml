@@ -53,3 +53,15 @@ jobs:
         with:
           name: mouse-store-locales
           path: store-locales.json
+  interface:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: node --test desktop/mouse-language-chooser.test.cjs desktop/mouse-recommendations.test.cjs
+      - run: |
+          python -m pip install playwright
+          cd desktop
+          python tools/check-store197.py

@@ -47,7 +47,7 @@ globalThis.createMouseStart=({N,overlays,requestLayout=()=>{},navigate,locale,st
  settings.querySelector('#start-background-file').onclick=()=>run(async()=>{try{await N.start('background');await refresh();settings.querySelector('#start-background-error').textContent='';}catch(e){settings.querySelector('#start-background-error').textContent=e.message;}});
  settings.querySelector('#start-open-visible').onchange=e=>run(async()=>{await N.start('preferences',{showOpen:e.target.checked});await refresh();});
  settings.querySelector('#start-recent-visible').onchange=e=>run(async()=>{await N.start('preferences',{showRecent:e.target.checked});await refresh();});
- const recommendationView=globalThis.createMouseRecommendations?.({N,navigate,tr,locale,make,button,settings});
+ const recommendationView=globalThis.createMouseRecommendations?.({siteIcon:startIcons.site,N,navigate,tr,locale,make,button,settings});
  const modes=settings.querySelector('.favorite-modes');
  for(const view of ['icons','previews']){
   const choice=button('',async()=>{await N.start('preferences',{view});await refresh();},'view-choice');
