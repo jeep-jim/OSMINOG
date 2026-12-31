@@ -85,8 +85,11 @@ class Recommendations {
     // Keep originals in the editor/history. Never apply one region's links to another.
     const links=this.linksUntil>this.s.now()?this.eligibleLinks?.get(country):null;
     const direct=new Set(data.tiles.filter(t=>!t.partner&&t.campaign&&t.id==='site_'+t.campaign).map(t=>t.campaign));
+    const active=new Map((links||[]).map(t=>[t.campaign,t.url]));
+    data.tiles=data.tiles.filter(t=>!t.id.startsWith('admitad_')||active.has(t.campaign));
+    for(const t of data.tiles)if(t.id==='admitad_'+t.campaign)t.url=active.get(t.campaign);
     if(direct.size){
-      const urlById=new Map((links||[]).map(t=>[t.campaign,t.url]));
+      const urlById=active;
       data.tiles=data.tiles.filter(t=>!(t.id==='admitad_'+t.campaign&&direct.has(t.campaign)));
       for(const tile of data.tiles){
         const url=urlById.get(tile.campaign);

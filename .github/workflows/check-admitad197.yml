@@ -1,0 +1,51 @@
+name: Mouse regional catalog and provider verification
+on:
+  push:
+    branches: [mouse/197-admitad]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: node --test services/mouse-identity/test/admitad197.test.cjs
+      - run: |
+          node - <<'JS'
+          (async()=>{
+            for(const code of ['ru','de','kz']){
+              const res=await fetch('https://mouse.black/v1/accounts/recommendations/'+code,{redirect:'error'});
+              const data=await res.json().catch(()=>({}));
+              console.log(code,res.status,data.tiles?.length,data.tiles?.filter(x=>x.partner).length);
+            }
+          })();
+          JS
+      - run: node --test --test-concurrency=2 services/mouse-identity/test/*.test.cjs
+  provider:
+    runs-on: ubuntu-latest
+    environment: osminog-reg
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - name: Check connected campaigns without writing to provider or production
+        env:
+          BASIC: ${{ secrets.MOUSE_ADMITAD_BASIC }}
+          APPROVED: ${{ vars.MOUSE_ADMITAD_CAMPAIGNS }}
+        run: |
+          node - <<'JS'
+          const api=require('./services/mouse-identity/admitad.cjs');
+          (async()=>{
+           if(!process.env.BASIC)throw Error('Admitad credentials unavailable');
+           const token=await api.authorize(process.env.BASIC);
+           let total=0;
+           const rows=await api.campaigns({website:'3045984',token,approved:new Set((process.env.APPROVED||'').split(',').filter(Boolean))},async(...args)=>{
+             const response=await fetch(...args);if(response.ok)total=(await response.clone().json())._meta.count;return response;
+           });
+           console.log('Connected',total,'eligible',new Set([...rows.values()].flat().map(x=>x.id)).size,'regions',rows.size);
+          })().catch(e=>{console.error(['authorization','provider','pagination','Admitad credentials unavailable'].includes(e.message)?e.message:'Provider check failed');process.exitCode=1});
+          JS

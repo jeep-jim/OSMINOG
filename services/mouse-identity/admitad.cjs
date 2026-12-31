@@ -1,9 +1,16 @@
 'use strict';
 const {countries,validateTiles}=require('./recommendations.cjs');
 const prefix='admitad_';
-// Only IDs reviewed for placement on the Mouse new-tab page.
-async function campaigns({website,token,approved},request=fetch){
- if(!/^[1-9]\d{0,15}$/.test(website)||!token||!approved.size)throw Error('configuration');
+// An explicit list further narrows approval. Never override an explicit denial.
+const seed=new Map(require('./catalog-seed.cjs').map(t=>[t.id,t]));
+function allowed(row,approved,trafficId){
+ const rules=Array.isArray(row.traffics)?row.traffics.filter(t=>t&&(trafficId?String(t.id)===trafficId:/^(?:extensions|browser extensions|расширения|браузерные расширения|расширения для браузеров)$/iu.test(String(t.name).trim()))):[];
+ if(approved.size&&!approved.has(String(row.id)))return false;
+ if(rules.length)return rules.every(t=>t.enabled===true);
+ return !trafficId&&approved.has(String(row.id))&&!row.traffics;
+}
+async function campaigns({website,token,approved=new Set(),trafficId='' },request=fetch){
+ if(!/^[1-9]\d{0,15}$/.test(website)||!token)throw Error('configuration');
  const result=new Map(),seen=new Set();
  let offset=0,total;
  do{
@@ -17,10 +24,12 @@ async function campaigns({website,token,approved},request=fetch){
   for(const row of results){
    if(!Number.isSafeInteger(row.id)||seen.has(row.id))throw Error('campaign');
    seen.add(row.id);
-   if(row.status!=='active'||row.connection_status!=='active'||!approved.has(String(row.id)))continue;
+   if(row.status!=='active'||row.connection_status!=='active'||!allowed(row,approved,trafficId))continue;
    if(!row.gotolink?.startsWith('https://')||!Array.isArray(row.regions))continue;
-   const [tile]=validateTiles([{id:prefix+row.id,label:row.name,url:row.gotolink,partner:true,campaign:String(row.id)}]);
-   for(const code of new Set(row.regions.map(x=>x.region))){
+   const record=seed.get(String(row.id));
+   let tile;
+   try{[tile]=validateTiles([{id:prefix+row.id,label:[...(record?.label||row.name||'')].slice(0,64).join(''),category:record?.category||'',url:row.gotolink,partner:true,campaign:String(row.id)}])}catch{continue}
+   for(const code of new Set(row.regions.map(x=>x?.region))){
     if(!countries.has(code)||!(row.allow_actions_all_countries===true||Array.isArray(row.action_countries)&&row.action_countries.includes(code)))continue;
     if(!result.has(code))result.set(code,[]);
     result.get(code).push(tile);
@@ -69,8 +78,8 @@ async function authorize(header,request=fetch){
 }
 function start(s,env=process.env){
  const header=env.MOUSE_ADMITAD_BASIC;
- const config={website:env.MOUSE_ADMITAD_WEBSITE,token:env.MOUSE_ADMITAD_TOKEN,approved:new Set((env.MOUSE_ADMITAD_CAMPAIGNS||'').split(',').map(v=>v.trim()).filter(Boolean))};
- if(!config.website||(!config.token&&!header)||!config.approved.size)return;
+ const config={trafficId:env.MOUSE_ADMITAD_TRAFFIC_ID?.trim()||'',website:env.MOUSE_ADMITAD_WEBSITE,token:env.MOUSE_ADMITAD_TOKEN,approved:new Set((env.MOUSE_ADMITAD_CAMPAIGNS||'').split(',').map(v=>v.trim()).filter(Boolean))};
+ if(!config.website||(!config.token&&!header))return;
  let busy=false;
  async function tick(){
   if(busy||s.closed)return;
