@@ -480,7 +480,7 @@ globalThis.createMouseAccountUI=({N,model:m,container,onProfile,status})=>{
    if(uid){
     const label=document.createElement('strong'),detail=document.createElement('p');balance.append(label,detail);
     const show=(data,offline)=>{
-     label.textContent=tr('🧀 Баланс сыра · ','🧀 Cheese balance · ')+(data?.cheese??'—');
+     label.textContent=tr('🧀 Баланс сыра · ','🧀 Cheese balance · ')+(data?.cheese??0);
      detail.textContent=(offline?(data?.at?tr('Сохранено ','Saved ')+new Date(data.at).toLocaleString():tr('Нет связи с Mouse ID','Mouse ID offline'))+' · ':'')+(data?.expires?('Developer · '+tr('Дата окончания ','Ends ')+new Date(data.expires).toLocaleDateString()+tr(' · без автопродления',' · no auto-renewal')):tr('Оплата и публикация в Mouse Store → Разработчикам','Checkout and publishing in Mouse Store → Developers'));
     };
     const key='mouse.store.v1.'+uid;

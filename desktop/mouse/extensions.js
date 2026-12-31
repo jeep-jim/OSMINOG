@@ -389,7 +389,7 @@ globalThis.createMouseExtensionsUI=({N,siteIcon=async()=>"",closeRooms,showDialo
    block.append(copy,art);body.append(block);return copy;
   }
   const dev=page==='developer',goDev=()=>{page='developer';drawStore()};
-  const wallet=btn(tr('🧀 Баланс','🧀 Balance'),goDev);
+  const wallet=btn('🧀 0',goDev);
   wallet.style.marginLeft='auto';nav.append(wallet);
   const panel=el('section','ms-public'),notice=el('p');
   notice.setAttribute('role','status');
@@ -419,7 +419,7 @@ globalThis.createMouseExtensionsUI=({N,siteIcon=async()=>"",closeRooms,showDialo
    const key='mouse.store.v1.'+owner;
    let cached;
    try{if(owner&&plan)localStorage.setItem(key,JSON.stringify({cheese:plan.cheese,expires:plan.expires,at:Date.now()}));else if(owner)cached=JSON.parse(localStorage.getItem(key))}catch{}
-   wallet.textContent='🧀 '+(plan?.cheese??cached?.cheese??'—')+(cached?tr(' · сохранено',' · cached'):'');
+   wallet.textContent='🧀 '+(plan?.cheese??cached?.cheese??0)+(cached?tr(' · сохранено',' · cached'):'');
    wallet.title=tr('Баланс сыра','Cheese balance');
    const refresh=btn(tr('Обновить статус','Refresh status'),drawStore);
    if(!plan){

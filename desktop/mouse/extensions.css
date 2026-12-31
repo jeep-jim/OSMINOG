@@ -251,3 +251,5 @@ html[data-private="true"] #mouse-extensions-tray{display:none!important}
 #mouse-extensions-dialog .ms-public :is(input,select,textarea){color:inherit;background:rgba(130,153,186,.16);padding:10px;border:0;border-radius:9px;font:inherit;max-width:100%;box-sizing:border-box}
 #mouse-extensions-dialog .ms-public textarea{min-height:84px}
 #settings-cheese{display:block}
+
+#mouse-extensions-dialog .ms-body .ms-hint + button.ms-btn{margin-block-start:16px!important}
