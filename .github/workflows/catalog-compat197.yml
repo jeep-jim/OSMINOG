@@ -1,0 +1,40 @@
+name: Mouse catalog service compatibility
+on:
+  push:
+    branches: [mouse/197-catalog-check]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    environment: osminog-reg
+    steps:
+      - name: Check running identity revision and catalog configuration presence
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.OSMINOG_REG_SSH_KEY }}
+          SSH_USER: ${{ vars.OSMINOG_REG_SSH_USER }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test "${SSH_USER:-osminog}" = osminog
+          test -n "$SSH_PRIVATE_KEY"
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
+          key=$(mktemp); hosts=$(mktemp)
+          trap 'rm -f "$key" "$hosts"' EXIT
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$key"
+          unset SSH_PRIVATE_KEY
+          ssh-keygen -y -f "$key" >/dev/null
+          printf '%s\n' '151.248.113.177 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAwiP6mOUcqHc5+Xvih7YY0Ikc7TyNsIoLoFTVx1JcSV' > "$hosts"
+          ssh_args=(-i "$key" -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=12 -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$hosts" -o ServerAliveInterval=15 -o ServerAliveCountMax=2)
+          ssh "${ssh_args[@]}" osminog@151.248.113.177 '
+            set -eu
+            cd /opt/osminog/mouse-services
+            if test -s admitad.env; then echo "Admitad configuration present"; else echo "No Admitad configuration"; fi
+            systemctl --user is-active mouse-identity.service
+            dir=$(systemctl --user show -p WorkingDirectory --value mouse-identity.service)
+            cd "$dir"
+            basename "$(pwd -P)"
+            for file in services/mouse-identity/{http,service,recommendations,admitad,catalog-seed,control}.cjs; do
+              if test -f "$file"; then sha256sum "$file"; fi
+            done'
