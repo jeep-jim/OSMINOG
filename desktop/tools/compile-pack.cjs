@@ -5,13 +5,15 @@ const root=path.resolve(process.argv[2]||'review');
 const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
 const missing=read('mouse-missing.json');
 require(target);
+const edits=read(path.join(__dirname,'locale-edits.json'));
+const baked=process.argv[2]?null:JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync(path.join(__dirname,'locales.json.gz'))));
 const entries=Object.create(null),issues=[];
 const markers=s=>JSON.stringify((s.replace(/\bIDs\b/g,'ID').match(/\{[^{}]*\}|%\d*[$]?[sd]|\d+|https?:\/\/\S+|\b(?:Mouse|HTTPS|PNG|JSON|USB|VPN|API|PDF|ID)\b/g)||[]).sort());
 for(const [code] of [...MouseLanguages.languages].sort(([a],[b])=>Number(b==='en')-Number(a==='en'))){
  if(code==='ru')continue;
  const keys=Object.keys(missing).filter(k=>missing[k].absent.includes(code));
  if(!keys.length)continue;
- const pack=read(path.join(root,code+'.json'));
+ const pack=baked?{translations:baked[code],unresolved:[]}:read(path.join(root,code+'.json'));
  assert(pack.translations && Array.isArray(pack.unresolved),code+' invalid draft');
  const unresolved=new Set(pack.unresolved);
  const table=entries[code]=Object.create(null);
@@ -19,7 +21,8 @@ for(const [code] of [...MouseLanguages.languages].sort(([a],[b])=>Number(b==='en
   const en=missing[key].en;
   const source=code==='en'||/[А-Яа-яЁё]/.test(en)?key:en;
   const v=Object.hasOwn(pack.translations,key)?pack.translations[key]:null;
-  if(unresolved.has(key)||typeof v!=='string'||!v.trim()||v===key||v.trim().toLowerCase()===source.trim().toLowerCase()||/[\x00-\x1f<>]/.test(v)||markers(v)!==markers(source.replace(/Маус(?:а|у|ом|ов|ы|е)?(?![а-яё])/giu,'Mouse'))||(!['uk','mk','bg','sr','mn','kk','uz'].includes(code)&&/[а-яё]/i.test(v))){
+  const reviewed=edits[code]?.[key]===v;
+  if(unresolved.has(key)||typeof v!=='string'||!v.trim()||(!reviewed&&(v===key||v.trim().toLowerCase()===source.trim().toLowerCase()))||/[\x00-\x1f<>]/.test(v)||markers(v)!==markers(source.replace(/Маус(?:а|у|ом|ов|ы|е)?(?![а-яё])/giu,'Mouse'))||(!['uk','mk','bg','sr','mn','kk','uz'].includes(code)&&/[а-яё]/i.test(v))){
    issues.push([code,key]);continue;
   }
   table[key]=v;
