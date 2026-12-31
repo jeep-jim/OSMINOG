@@ -19,7 +19,7 @@ for(const [code] of [...MouseLanguages.languages].sort(([a],[b])=>Number(b==='en
   const en=missing[key].en;
   const source=code==='en'||/[А-Яа-яЁё]/.test(en)?key:en;
   const v=Object.hasOwn(pack.translations,key)?pack.translations[key]:null;
-  if(unresolved.has(key)||typeof v!=='string'||!v.trim()||v===key||v.trim().toLowerCase()===source.trim().toLowerCase()||/[\x00-\x1f<>]/.test(v)||markers(v)!==markers(source)||(!['uk','mk','bg','sr','mn','kk','uz'].includes(code)&&/[а-яё]/i.test(v))){
+  if(unresolved.has(key)||typeof v!=='string'||!v.trim()||v===key||v.trim().toLowerCase()===source.trim().toLowerCase()||/[\x00-\x1f<>]/.test(v)||markers(v)!==markers(source.replace(/Маус(?:а|у|ом|ов|ы|е)?(?![а-яё])/giu,'Mouse'))||(!['uk','mk','bg','sr','mn','kk','uz'].includes(code)&&/[а-яё]/i.test(v))){
    issues.push([code,key]);continue;
   }
   table[key]=v;
