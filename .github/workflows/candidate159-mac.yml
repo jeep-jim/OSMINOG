@@ -166,3 +166,5 @@ jobs:
           path: |
             desktop/dist-mouse/Mouse-Browser-6.0.192-mac-arm64.dmg
             desktop/dist-mouse/Mouse-Browser-6.0.192-mac-arm64.zip
+
+# Recheck capture timing on a fresh runner.
