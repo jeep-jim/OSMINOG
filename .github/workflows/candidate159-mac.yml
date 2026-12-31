@@ -21,6 +21,7 @@ jobs:
       - name: Compile and validate all 72 interface locales
         working-directory: .
         run: |
+          node -e "const src=require('node:fs').readFileSync('desktop/mouse-main.cjs','utf8');const gates=src.split('6.0.196').length-1;if(!gates||src.split('6.0.197').length-1!==gates)throw Error('Release gate mismatch')"
           node desktop/tools/check-locales.cjs --report
           node desktop/tools/compile-pack.cjs
           node desktop/tools/check-locales.cjs --strict
