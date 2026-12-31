@@ -238,6 +238,6 @@ jobs:
       - name: Open 196 profile with 197
         run: |
           mkdir prior
-          (cd prior && curl -fL --retry 3 -o old 'https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-linux-v6.0.196-x64/Mouse-Browser-6.0.196-Linux-x64.AppImage' && echo '98190067ea39de532da30f34061bd004cf0d6c0a7224a7712169abb16cf327a7  old' | sha256sum -c - && test "$(stat -c%s old)" = "180591888" && chmod +x old && ./old --appimage-extract >/dev/null)
+          (cd prior && curl -fL --retry 3 -o old 'https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-linux-v6.0.196-x64/Mouse-Browser-6.0.196-Linux-x64.AppImage' && echo '6b7024c2d467bc988ea92f3bece1fe27ed1a81fecf92d17fd8b1eddb25017ed0  old' | sha256sum -c - && test "$(stat -c%s old)" = "180591888" && chmod +x old && ./old --appimage-extract >/dev/null)
           xvfb-run -a sh -c 'openbox >/tmp/wm.log 2>&1 & exec python tools/start160.py "$1" "$2"' sh "$PWD/squashfs-root/AppRun" "$PWD/prior/squashfs-root/AppRun"
 
