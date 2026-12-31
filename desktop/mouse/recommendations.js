@@ -47,13 +47,13 @@ globalThis.createMouseRecommendations = ({N,navigate,tr,locale,make,button,setti
   function paint(root,info,value) {
     let section=root.querySelector('.home-recommendations');
     if (!value || !value.enabled || !value.tiles.length) {
-      section?.remove();
+      info.feedObserver?.disconnect();info.feedObserver=null;section?.remove();
       info.recommendationKey=null;
       return;
     }
     const {scope,revision,country}=value;
     const tiles=value.tiles.map(t=>t.ru?{...t,category:tr(t.ru,t.category)}:t);
-    const key=JSON.stringify([locale(),country,scope,revision,value.measure,tiles.map(t=>t.id)]);
+    const key=JSON.stringify([locale(),country,scope,revision,value.measure,tiles.map(t=>[t.id,t.url,t.partner])]);
     if (section && key===info.recommendationKey) return;
     info.recommendationKey=key;
     if (!section) {
@@ -65,7 +65,7 @@ globalThis.createMouseRecommendations = ({N,navigate,tr,locale,make,button,setti
     header.append(make('small','',tr('Сервисы по категориям','Services by category')),make('h2','',tr('Рекомендуемые сайты','Recommended sites')));
     const grid=make('div','home-recommendation-grid');
     const filters=[];
-    const rows=tiles.map(tile=>{
+    function card(tile){
       const id={id:tile.id,scope,revision};
       const item=make('article','home-recommendation');
       const open=button('',()=>{
@@ -87,19 +87,47 @@ globalThis.createMouseRecommendations = ({N,navigate,tr,locale,make,button,setti
       open.append(icon,copy);
       const hide=button('×',()=>action('hide',id),'recommendation-dismiss');
       hide.title=tr('Скрыть плитку','Hide tile')+' · '+tile.label;hide.setAttribute('aria-label',hide.title);
-      item.append(open,hide);grid.append(item);
-      return {item,category:tile.category};
-    });
+      item.append(open,hide);return item;
+    }
     function choose(category) {
       info.recCategory=category;
       for(const f of filters)f.element.setAttribute('aria-pressed',String(category===f.category));
-      const order=[...new Set(rows.map(r=>r.category||''))];
-      const pivot=Math.max(0,order.indexOf(category));
-      grid.replaceChildren();
-      for(const name of order.slice(pivot).concat(order.slice(0,pivot))){
-        if(name)grid.append(make('h3','',name));
-        for(const row of rows)if((row.category||'')===name)grid.append(row.item);
+      info.feedObserver?.disconnect();info.feedObserver=null;
+      const groups=new Map();
+      for(const tile of tiles){
+        const name=tile.category||'';
+        if(!groups.has(name))groups.set(name,[]);
+        groups.get(name).push(tile);
       }
+      const order=[...groups.keys()],pivot=Math.max(0,order.indexOf(category));
+      const sorted=order.slice(pivot).concat(order.slice(0,pivot)).flatMap(name=>groups.get(name));
+      let cursor=0,last=null;
+      grid.replaceChildren();
+      const more=button(tr('Показать ещё','Show more'),appendPage,'recommendation-filter');
+      function appendPage(){
+        if(info.recommendationKey!==key||!section.contains(grid)&&cursor>0)return;
+        more.remove();
+        const end=Math.min(cursor+64,sorted.length);
+        const fragment=document.createDocumentFragment();
+        while(cursor<end){
+          const tile=sorted[cursor++],name=tile.category||'';
+          if(name&&name!==last)fragment.append(make('h3','',name));
+          last=name;fragment.append(card(tile));
+        }
+        grid.append(fragment);
+        if(cursor<sorted.length){
+          grid.append(more);
+          info.feedObserver?.unobserve(more);
+          info.feedObserver?.observe(more);
+        }else{info.feedObserver?.disconnect();info.feedObserver=null;}
+      }
+      if(typeof IntersectionObserver==='function'){
+        const observer=new IntersectionObserver(entries=>{
+          if(observer===info.feedObserver&&entries.some(e=>e.isIntersecting))appendPage();
+        },{rootMargin:'500px'});
+        info.feedObserver=observer;
+      }
+      appendPage();
     }
     if(categories.length){
       const list=make('div','recommendation-filters');
