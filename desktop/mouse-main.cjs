@@ -642,7 +642,7 @@ browser.mouseAdBlockExceptions=adBlockExceptions;browser.mouseAdBlockEnabled=()=
   }
   const owner=storeSession?.id||id;
   if(p.op==='who')return {id:owner,session:!!storeSession};
-  if(!owner||p.owner!==owner||!['status','checkout','submit','mine','queue','approve','reject','remove','catalog','grant'].includes(p.op))throw Error('Mouse ID');
+  if(!owner||p.owner!==owner||!['status','checkout','submit','mine','queue','approve','reject','remove','catalog','grant','regional-catalog'].includes(p.op))throw Error('Mouse ID');
   const session=storeSession;
   const result=session?await remote({...p,token:session.token}):await accountClient.request('POST','/store',p,{expectedAccountId:id});
   if(!extensionsAvailable()||session!==storeSession||id!==(accountClient?.snapshot()?.accountId||null)||accountProfileLocked)throw Error('Mouse ID changed');
