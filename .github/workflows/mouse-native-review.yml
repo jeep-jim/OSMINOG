@@ -1,7 +1,7 @@
 name: Mouse targeted dictionary corrections
 on:
   push:
-    branches: ['mouse/195-windows-package']
+    branches: ['mouse/196-windows-package']
     paths: ['.github/workflows/mouse-native-review.yml']
   workflow_dispatch:
 permissions:
@@ -83,7 +83,7 @@ jobs:
               for j in range(0,len(keys),32):
                   batch=ordered[j:j+32]
                   texts=[k if locale=='en' or re.search('[а-яА-Я]',src[k]["en"]) else src[k]["en"] for k in batch]
-                  protect=re.compile(r'(TXT|ChatGPT|connect_mouse|Node\.js|Mouse|Claude|MCP|Cloudflare|stdio|\d+\.)')
+                  protect=re.compile(r'(Windows|TXT|ChatGPT|connect_mouse|Node\.js|Mouse|Claude|MCP|Cloudflare|stdio|\d+\.)')
                   parts=[protect.split(t) for t in texts]
                   words=list(dict.fromkeys(x.strip() for seg in parts for x in seg[::2] if any(c.isalpha() for c in x)))
                   table=dict(zip(words,translate(words,lang)))
