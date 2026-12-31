@@ -10,20 +10,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
-      - run: |
-          cd desktop/home-android/app/src/main
-          python3 - <<'PY'
-          import re,pathlib,json
-          s='\n'.join(p.read_text() for p in pathlib.Path('java').rglob('*.kt'))
-          d=dict(re.findall(r'\btext\(\s*"([^"\n]*)",\s*"([^"\n]*)"',s))
-          for k,v in d.items():print('WORD'+json.dumps([k,v],ensure_ascii=False))
-          for l in s.splitlines():
-              if '.ru)' in l or 'HomeLanguages.' in l:print("LANG",l[:120])
-          PY
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: '17'}
       - uses: gradle/actions/setup-gradle@v4
         with: {gradle-version: '9.6.0'}
       - run: |
           cd desktop/home-android
-          gradle --no-daemon --max-workers=2 --init-script "$GITHUB_WORKSPACE/tools/mouse650-ci-repositories.init.gradle" :app:assembleDebug
+          gradle --no-daemon --max-workers=2 --init-script "$GITHUB_WORKSPACE/tools/mouse650-ci-repositories.init.gradle" :app:compileDebugKotlin

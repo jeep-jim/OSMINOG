@@ -30,10 +30,10 @@ import black.mouse.home.model.InstalledWebApp
     LazyColumn(Modifier.fillMaxWidth().testTag("home_apps_panel"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
             Text("Mouse Store", style = MaterialTheme.typography.headlineSmall)
-            if (state.webApps.isNotEmpty()) OutlinedTextField(query, { query = it.take(100) }, Modifier.fillMaxWidth(),
+            OutlinedTextField(query, { query = it.take(100) }, Modifier.fillMaxWidth(),
                 singleLine = true, label = { Text(state.text("Поиск в приложениях", "Search apps")) })
-            Text(state.text("Сайты, которые всегда под рукой", "Your everyday web apps"), style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.height(12.dp))
+            PocketTools(state,query){url-> if(!state.privateMode){activity.controller.open(url,true,false);close()} }
             Spacer(Modifier.height(16.dp))
             if (canInstall) OutlinedButton({ close(); activity.installCurrentApp() }, Modifier.fillMaxWidth().testTag("apps_install_current")) {
                 Icon(Icons.Outlined.Add, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))

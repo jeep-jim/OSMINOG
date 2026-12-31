@@ -159,6 +159,8 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
             state.privateMode -> controller.closePrivate()
         }
     }
+    CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides
+        if(state.language in setOf("ar","he","ur","fa")) androidx.compose.ui.unit.LayoutDirection.Rtl else androidx.compose.ui.unit.LayoutDirection.Ltr) {
     MouseHomeTheme(state.theme) {
         Surface(Modifier.fillMaxSize().semantics { testTagsAsResourceId = true }, color = MaterialTheme.colorScheme.background) {
             if (!state.welcomeComplete) {
@@ -249,6 +251,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
               }
             }
         }
+    }
     }
 }
 
@@ -540,7 +543,7 @@ private fun panelTitle(panel: HomePanel, s: HomeState): String = when (panel) {
     HomePanel.DOWNLOADS -> s.text("Загрузки", "Downloads")
     HomePanel.SITE -> s.text("Эта страница", "This page")
     HomePanel.CUSTOMIZE -> s.text("Оформление и язык", "Appearance and language")
-    HomePanel.APPS -> s.text("Приложения", "Apps")
+    HomePanel.APPS -> "Mouse Store"
     HomePanel.SEARCH -> s.text("Поисковая система", "Search engine")
     HomePanel.PROTECTION -> s.text("Защита сайтов", "Site protection")
     HomePanel.BACKGROUND_AUDIO -> s.text("Музыка в фоне", "Background audio")

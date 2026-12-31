@@ -60,7 +60,18 @@ class HomeState(private val context: Context) {
     val current: HomeWindow? get() = windows.firstOrNull { it.id == activeWindowId }
     val visibleWindows get() = windows.filter { it.privateMode == privateMode && (privateMode || it.roomId == activeRoomId) }
     val ru get() = language == "ru"
-    fun text(ru: String, en: String) = if (this.ru) ru else en
+    private val dictionaries = object : LinkedHashMap<String, JSONObject>() {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, JSONObject>?) = size > 3
+    }
+    fun text(ru: String, en: String):String {
+        val code=language
+        if(code=="ru") return ru
+        if(code=="en") return en
+        val d=synchronized(dictionaries) { dictionaries.getOrPut(code) {
+            JSONObject(context.assets.open("phone/"+code+".json").bufferedReader().use{it.readText()})
+        } }
+        return d.optString(ru,en)
+    }
     init { prefs.edit().putString("profile", profileKey).apply(); read() }
 
     fun chooseTheme(value: String) {

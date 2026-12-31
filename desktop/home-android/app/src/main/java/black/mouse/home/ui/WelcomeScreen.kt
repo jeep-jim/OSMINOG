@@ -44,24 +44,7 @@ import black.mouse.home.model.HomeLanguages
             Text(state.text("Язык", "Language"), color = colors.onSurfaceVariant,
                 style = MaterialTheme.typography.labelLarge)
             Spacer(Modifier.height(8.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                HomeLanguages.welcomeOptions.forEach { (code, label) ->
-                    val selected = state.language == code
-                    FilterChip(selected = selected, onClick = { if (!selected) state.chooseLanguage(code) },
-                        label = {
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center,
-                                verticalAlignment = Alignment.CenterVertically) {
-                                if (selected) {
-                                    Icon(Icons.Outlined.Check, null, Modifier.size(18.dp))
-                                    Spacer(Modifier.width(6.dp))
-                                }
-                                Text(label, fontSize = 15.sp, textAlign = TextAlign.Center)
-                            }
-                        },
-                        modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("welcome_language_$code"),
-                        shape = RoundedCornerShape(16.dp))
-                }
-            }
+            LanguageMenu(state)
             Spacer(Modifier.height(if (compact) 24.dp else 44.dp))
             val action = Modifier.fillMaxWidth().heightIn(min = 56.dp)
             val shape = RoundedCornerShape(20.dp)

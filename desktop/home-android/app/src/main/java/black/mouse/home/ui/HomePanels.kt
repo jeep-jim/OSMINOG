@@ -513,10 +513,7 @@ import org.mozilla.geckoview.GeckoSession
             }
         }
         SectionLabel(s.text("Язык", "Language"))
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(selected = s.language == "ru", onClick = { s.chooseLanguage("ru") }, label = { Text("Русский") })
-            FilterChip(selected = s.language == "en", onClick = { s.chooseLanguage("en") }, label = { Text("English") })
-        }
+        LanguageMenu(s)
     }
 }
 
