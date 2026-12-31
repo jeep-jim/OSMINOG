@@ -31,12 +31,19 @@
  function save(reason='layout'){if(!m.ready||m.switching)return;m.saveReason=typeof reason==='string'?reason:'layout';clearTimeout(m.saveTimer);m.saveTimer=setTimeout(()=>{if(m.drag||m.switching)return;const snapshot=structuredClone(prefs());safe(()=>N.save(snapshot,{reason:m.saveReason}));},200)}
  let pinchPending=false;
  function applyWindowPinch({x,y,delta,id,desk,figmaChrome}){
-  if(pinchPending||m.switching||m.drag||m.swapDrag||m.focusAI||m.settingsOpen||m.libraryOpen||m.flashOpen||htmlFullscreen||desktopUI?.isOpen||document.querySelector('dialog[open]:not([data-nonmodal])')||desk&&desk!==m.desktopId)return;
+  if(m.controlSettings?.desktopGestures===false||pinchPending||m.switching||m.drag||m.swapDrag||m.focusAI||htmlFullscreen||desktopUI?.isOpen||document.querySelector('dialog[open]:not([data-nonmodal])')||desk&&desk!==m.desktopId)return;
   if(!id){
    const el=document.elementFromPoint(x,y);
-   if(el?.closest('input,textarea,[contenteditable=true],.toolbar'))return;
+   if(el?.closest('.toolbar,[contenteditable=true]'))return;
    const pane=el?.closest('.pane');if(!pane)return;
-   id=paneTabId(pane.dataset.pane);
+   const target=pane.dataset.pane;
+   id=paneTabId(target);
+   if(!id&&!m.classicTabId&&L.leaves(m.tree).includes(target)){
+    if(m.focusPane ? m.focusPane!==target||delta>=0 : delta<=0)return;
+    pinchPending=true;
+    safe(async()=>{try{await toggleRoomWindow(target);}finally{pinchPending=false;}});
+    return;
+   }
   }
   const item=tab(id);if(!item||item.documentId||item.lane==='side'||id===m.aiId)return;
   // Magnification belongs to the Figma canvas in either view.
@@ -45,6 +52,22 @@
   pinchPending=true;
   safe(async()=>{try{if(m.classicTabId)await returnClassicWithPreview();else await showClassic(id);}finally{pinchPending=false;}});
  }
+ // The shell owns start pages. They have no page preload to forward pinch.
+ let shellZoom=0,shellTime=-Infinity,shellPane=null,shellLatched=false;
+ document.addEventListener('wheel',event=>{
+  if(!event.isTrusted||!event.ctrlKey||event.altKey||event.metaKey||!event.deltaY||m.controlSettings?.desktopGestures!==true)return;
+  const pane=event.target.closest?.('.pane');
+  if(!pane||!event.target.closest('.home-page,.empty'))return;
+  event.preventDefault();
+  const now=performance.now();
+  if(now-shellTime>220||pane!==shellPane){shellZoom=0;shellLatched=false;}
+  shellTime=now;shellPane=pane;
+  if(shellLatched)return;
+  shellZoom-=event.deltaY*(event.deltaMode?16:1);
+  if(Math.abs(shellZoom)<14)return;
+  shellLatched=true;
+  applyWindowPinch({x:event.clientX,y:event.clientY,delta:shellZoom});
+ },{capture:true,passive:false});
  N.onWindowPinch?.(value=>{
   if(!value?.videoGrid)return applyWindowPinch(value);
   if(m.switching||m.desktopId!==value.desk||!tab(value.id)||m.focusAI)return;

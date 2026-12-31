@@ -32,7 +32,7 @@ globalThis.createMouseRecommendations = ({N,navigate,tr,locale,make,button,setti
       show.onchange=()=>action('show',{enabled:show.checked}).catch(report);
       measure.onchange=()=>action('analytics',{measure:measure.checked}).catch(report);
       group.append(check(show,tr('Рекомендованные сайты','Recommended sites')),label,note,
-        check(measure,tr('Статистика рекомендаций','Recommendation statistics')),make('p','hint',tr('При открытии рекомендованного сайта Mouse отправляет номер плитки, регион и версию подборки без Mouse ID. Это не касается избранного и обычных ссылок.','Opening a recommended site sends its tile ID, region and catalog version without your Mouse ID. Favorites and other links are excluded.')),restore);
+        check(measure,tr('Статистика рекомендаций','Recommendation statistics')),make('p','hint',tr('Порядок категорий учитывает открытия на устройстве. Только для серверных плиток Mouse отправляет номер плитки, регион и версию подборки без Mouse ID. Это не касается избранного и обычных ссылок.','Categories use local clicks. Only opening a server tile sends its tile ID, region and catalog version without your Mouse ID. Favorites and other links are excluded.')),restore);
       if (controls) controls.group.replaceWith(group);
       else settings.querySelector('.dialog-content').append(group);
       controls={show,measure,region,restore,group,locale:locale()};
@@ -51,7 +51,8 @@ globalThis.createMouseRecommendations = ({N,navigate,tr,locale,make,button,setti
       info.recommendationKey=null;
       return;
     }
-    const {scope,revision,country,tiles}=value;
+    const {scope,revision,country}=value;
+    const tiles=value.tiles.map(t=>t.ru?{...t,category:tr(t.ru,t.category)}:t);
     const key=JSON.stringify([locale(),country,scope,revision,value.measure,tiles.map(t=>t.id)]);
     if (section && key===info.recommendationKey) return;
     info.recommendationKey=key;

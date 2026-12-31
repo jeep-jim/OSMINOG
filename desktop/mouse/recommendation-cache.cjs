@@ -55,10 +55,37 @@ async function createCatalog({app,store,origin,request,notify,isAvailable=()=>tr
   let cache = unpack(saved.cache, country), disposed = false, next = 0, fetching = null;
   const canLoad = () => !disposed && enabled && isAvailable();
   const endpoint = () => '/v1/accounts/recommendations/' + (country === '*' ? 'global' : country.toLowerCase());
-  const key = id => cache.scope + ':' + id;
+  // Editorial links are direct. Never attribute them to an affiliate campaign.
+  const groups=[
+    ['Search','Поиск','Google google.com|Bing bing.com|DuckDuckGo duckduckgo.com|Brave search.brave.com'],
+    ['Video','Видео','YouTube youtube.com|Vimeo vimeo.com|Twitch twitch.tv|Dailymotion dailymotion.com'],
+    ['Knowledge','Знания','Wikipedia wikipedia.org|Wiktionary wiktionary.org|Khan_Academy khanacademy.org|TED ted.com|Coursera coursera.org|edX edx.org|Duolingo duolingo.com|Open_Library openlibrary.org'],
+    ['Communication','Общение','Telegram web.telegram.org|WhatsApp web.whatsapp.com|Discord discord.com|Reddit reddit.com|Zoom zoom.us|Meet meet.google.com'],
+    ['AI','ИИ','ChatGPT chatgpt.com|Claude claude.ai|Gemini gemini.google.com|DeepSeek chat.deepseek.com|Perplexity perplexity.ai|Hugging_Face huggingface.co'],
+    ['Work','Работа','Docs docs.google.com|Notion notion.so|Trello trello.com|Slack slack.com|Dropbox dropbox.com|Drive drive.google.com|Microsoft_365 microsoft365.com|Asana asana.com'],
+    ['Development','Разработка','GitHub github.com|GitLab gitlab.com|MDN developer.mozilla.org|Stack_Overflow stackoverflow.com|npm npmjs.com|CodePen codepen.io'],
+    ['Design','Дизайн','Figma figma.com|Canva canva.com|Behance behance.net|Dribbble dribbble.com|Unsplash unsplash.com|Pexels pexels.com'],
+    ['Music','Музыка','Spotify spotify.com|SoundCloud soundcloud.com|Bandcamp bandcamp.com|Deezer deezer.com'],
+    ['Travel','Путешествия','OpenStreetMap openstreetmap.org|Google_Maps maps.google.com|Booking.com booking.com|Tripadvisor tripadvisor.com|Airbnb airbnb.com'],
+    ['Shopping','Покупки','Amazon amazon.com|eBay ebay.com|AliExpress aliexpress.com|Etsy etsy.com']
+  ];
+  let interests=measure&&Array.isArray(saved.interests)?saved.interests.filter(x=>typeof x==='string').slice(-64):[];
+  const key = id => (id.startsWith('direct_')?'*':cache?.scope||'*') + ':' + id;
+  function feed(){
+    if(!enabled)return [];
+    const remote=cache?.tiles||[];
+    const hosts=new Set(remote.map(t=>new URL(t.url).hostname.replace(/^www\./,'')));
+    const local=groups.flatMap(([category,ru,items])=>items.split('|').map(pair=>{
+      const [name,host]=pair.split(' ');
+      return {id:'direct_'+host.replaceAll('.','_'),label:name.replaceAll('_',' '),url:'https://'+host+'/',icon:'',category,ru,partner:false};
+    }).filter(t=>!hosts.has(new URL(t.url).hostname)));
+    const scores=new Map();
+    for(const category of interests)scores.set(category,(scores.get(category)||0)+1);
+    return [...remote,...local].filter(t=>!hidden.has(key(t.id))).sort((a,b)=>(scores.get(b.category)||0)-(scores.get(a.category)||0));
+  }
   const state = () => ({enabled,measure,country,hiddenCount:hidden.size,scope:cache?.scope,
-    revision:cache?.revision,tiles:enabled && cache ? cache.tiles.filter(tile=>!hidden.has(key(tile.id))) : []});
-  const save = () => store.set({[KEY]:{country,enabled,measure,hidden:[...hidden],cache}});
+    revision:cache?.revision,tiles:feed()});
+  const save = () => store.set({[KEY]:{country,enabled,measure,hidden:[...hidden],cache,interests}});
   const cancel = () => { fetching?.abort(); fetching = null; next = 0; };
   async function update(force=false) {
     if (!canLoad()) return;
@@ -83,9 +110,15 @@ async function createCatalog({app,store,origin,request,notify,isAvailable=()=>tr
     if (disposed || !isAvailable()) return false;
     const {id,scope,revision} = args;
     if (action === 'visit' || action === 'hide') {
-      if (!enabled || !cache || scope !== cache.scope || revision !== cache.revision
+      if (!enabled || scope !== cache?.scope || revision !== cache?.revision
           || !state().tiles.some(t => t.id === id)) return false;
       if (action === 'visit') {
+        if(measure){
+          const tile=feed().find(t=>t.id===id);
+          interests=[...interests,tile.category].slice(-64);
+          await save();
+          if(tile.ru||scope!==cache?.scope||revision!==cache?.revision||!measure||!canLoad())return true;
+        }
         if (measure) void request({method:'POST',origin,pathname:endpoint()+'/click',body:{id,scope,revision},timeout:3000}).catch(()=>{});
         return true;
       }
@@ -97,7 +130,7 @@ async function createCatalog({app,store,origin,request,notify,isAvailable=()=>tr
     } else if (action === 'show' && typeof args.enabled === 'boolean') {
       enabled = args.enabled;
       if (!enabled) cancel();
-    } else if (action === 'analytics' && typeof args.measure === 'boolean') measure = args.measure;
+    } else if (action === 'analytics' && typeof args.measure === 'boolean') {measure = args.measure;if(!measure)interests=[];}
     else throw Error('Некорректные настройки рекомендаций');
     await save();
     if (isAvailable() && !disposed) { notify(); void update(); }
