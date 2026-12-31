@@ -30,6 +30,7 @@ struct Home: View {
     @State var library = Library()
     @State var room = 0
     @State var input = ""
+    @State var storeOpen=false
     @State var query = ""
     @State var active: LinkItem?
     @State var editing = false
@@ -55,29 +56,19 @@ struct Home: View {
                         }
                         Picker(words.room,selection:$room) {
                             ForEach(0..<5,id:\.self) { i in Text("\(i+1)").tag(i) }
-                        }.pickerStyle(.segmented).onChange(of:room) { _ in focus=false;query="";scroll.scrollTo("windows",anchor:.top) }
+                        }.pickerStyle(.segmented).onChange(of:room) { _ in storeOpen=false;focus=false;query="";scroll.scrollTo("windows",anchor:.top) }
+                        if storeOpen {
+                            PocketStore(words:words, apps:$library.apps, editing:$editing, open:{ url in storeOpen=false;launch(url) })
+                        } else {
                         ScrollView {
                             LazyVGrid(columns:cols,spacing:10) {
                                 ForEach(0..<12,id:\.self) { i in slot(i) }
                             }.id("windows")
-                            VStack(alignment:.leading,spacing:14) {
-                                Label("Mouse Store",systemImage:"puzzlepiece.extension.fill").font(.title2.bold())
-                                TextField(words.search,text:$query).textFieldStyle(.roundedBorder)
-                                Button(words.addSite) { editing=true }.buttonStyle(.borderedProminent)
-                                ForEach(library.apps.filter { query.isEmpty || $0.title.localizedCaseInsensitiveContains(query) }) { app in
-                                    HStack {
-                                        Button { launch(app.address) } label: { Label(app.title,systemImage:"globe").lineLimit(1) }
-                                        Spacer()
-                                        ShareLink(item:app.address)
-                                        Button(role:.destructive) { library.apps.removeAll{$0.id==app.id} } label:{Image(systemName:"trash")}
-                                    }.padding().background(.thinMaterial,in:RoundedRectangle(cornerRadius:18))
-                                }
-                                HStack { Text("Safari"); Image(systemName:"square.and.arrow.up"); Image(systemName:"plus.app"); Text(words.shortcut) }.font(.footnote)
-                            }.padding(.vertical,20).frame(maxWidth:.infinity,alignment:.leading).id("store")
+                        }
                         }
                         HStack {
-                            Button { focus=false;withAnimation{scroll.scrollTo("store",anchor:.top)} } label:{
-                                Image(systemName:"puzzlepiece.extension.fill").font(.title2).frame(width:44,height:44).background(.thinMaterial,in:Circle())
+                            Button { focus=false;withAnimation{storeOpen.toggle()} } label:{
+                                Image(systemName:storeOpen ? "house.fill" : "puzzlepiece.extension.fill").font(.title2).frame(width:44,height:44).background(.thinMaterial,in:Circle())
                             }.accessibilityLabel("Mouse Store")
                             TextField("URL",text:$input).focused($focus).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled().onSubmit{submit()}.padding(12).background(.regularMaterial,in:Capsule())
                             Button {submit()} label:{Image(systemName:"arrow.right.circle.fill").font(.title)}

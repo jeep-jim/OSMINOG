@@ -1,7 +1,7 @@
 name: Mouse iPhone simulator
 on:
   push:
-    branches: [mouse/iphone176-site]
+    branches: [mouse/mobile-store-iphone198]
 permissions:
   contents: read
 jobs:
