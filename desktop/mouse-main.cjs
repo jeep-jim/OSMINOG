@@ -298,7 +298,7 @@ if(ownsProfile)app.whenReady().then(async()=>{
   });
   controlLifecycle=require('./mouse-control-lifecycle.cjs').installControlLifecycle({control,win,powerMonitor:require('electron').powerMonitor,app,entry});
   let paymentWindow=null;
-  ipcMain.handle('mouse:account',async(event,action,payload={})=>{trusted(event);if((exitController.isClosing()||accountProfileLocked)&&action!=='state')throw Error('Переключение профиля уже выполняется.');if(typeof action!=='string'||!payload||typeof payload!=='object'||Array.isArray(payload)||Buffer.byteLength(JSON.stringify(payload))>(action==='control-edit'?65536:16384))throw Error('Некорректный запрос Mouse ID');
+  ipcMain.handle('mouse:account',async(event,action,payload={})=>{trusted(event);if((exitController.isClosing()||accountProfileLocked)&&action!=='state')throw Error('Переключение профиля уже выполняется.');if(typeof action!=='string'||!payload||typeof payload!=='object'||Array.isArray(payload)||Buffer.byteLength(JSON.stringify(payload))>(action==='control-edit'?1052672:16384))throw Error('Некорректный запрос Mouse ID');
    if(action==='developer-grant'||action==='developer-status'||action==='developer-checkout'){
     const id=accountClient.snapshot()?.accountId;
     if(!id||id!==payload.accountId||accountClient.recoveryPending||profileContext.active!==id)throw Error('Проверьте Mouse ID.');
