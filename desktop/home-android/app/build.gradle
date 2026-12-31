@@ -6,7 +6,7 @@ plugins {
 // Only the owned native updater gate builds this second debug APK. It can
 // never replace the reviewed release artifact or run outside that CI task.
 def updaterFixture = providers.gradleProperty('mouseHomeUpdateFixtureCode').orNull
-if (updaterFixture != null && (System.getenv('CI') != 'true' || updaterFixture != '698' ||
+if (updaterFixture != null && (System.getenv('CI') != 'true' || updaterFixture != '798' ||
         gradle.startParameter.taskNames != [':app:assembleDebug'])) {
     throw new GradleException('Updater fixture requires the isolated CI debug assembly')
 }
@@ -22,7 +22,7 @@ android {
         applicationId 'black.mouse.home'
         minSdk 26
         targetSdk 35
-        versionCode(updaterFixture == null ? 698 : 699)
+        versionCode(updaterFixture == null ? 798 : 799)
         versionName(updaterFixture == null ? '6.0.198' : '6.0.199')
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         // Advertise only architectures that include the pinned Gecko engine.
