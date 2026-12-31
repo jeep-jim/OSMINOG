@@ -82,6 +82,20 @@ class Recommendations {
   }
   public(country) {
     const data = this.effective(country);
+    // Keep originals in the editor/history. Never apply one region's links to another.
+    const links=this.linksUntil>this.s.now()?this.eligibleLinks?.get(country):null;
+    const direct=new Set(data.tiles.filter(t=>!t.partner&&t.campaign&&t.id==='site_'+t.campaign).map(t=>t.campaign));
+    if(direct.size){
+      const urlById=new Map((links||[]).map(t=>[t.campaign,t.url]));
+      data.tiles=data.tiles.filter(t=>!(t.id==='admitad_'+t.campaign&&direct.has(t.campaign)));
+      for(const tile of data.tiles){
+        const url=urlById.get(tile.campaign);
+        if(!url||tile.partner||tile.id!=='site_'+tile.campaign)continue;
+        const old=tile.url;
+        tile.url=url;tile.partner=true;
+        if(Buffer.byteLength(JSON.stringify(data.tiles))>MAX_BYTES){tile.url=old;tile.partner=false;}
+      }
+    }
     data.tiles = data.tiles.map(({id, label, url, category, icon, partner}) => ({id, label, url, category, icon, partner}));
     return data;
   }
