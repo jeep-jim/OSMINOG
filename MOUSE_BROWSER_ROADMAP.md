@@ -60,4 +60,4 @@ TV102 52075787001
 iOS ZIP52076076184;i18n WIP
 Win/Linux190 site SHA✓52792365797/52791805603; Mac190 site pending FAIL52795555775; c6; [журнал](docs/website/2026-11-22-mouse-black-launch.md)
 
-31.12 Admitad: GET/click + active GEO import. Needs website, token and approved IDs.
+31.12 Admitad: GET/click + active GEO import. OAuth tested, 0 linked. Configure BASIC and reviewed IDs.

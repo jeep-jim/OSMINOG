@@ -51,17 +51,31 @@ function publish(s,byCountry){
   }
  });
 }
+async function authorize(header,request=fetch){
+ const pair=Buffer.from(header,'base64').toString();
+ if(!/^[a-zA-Z0-9_-]+:[a-zA-Z0-9_-]+$/.test(pair)||Buffer.from(pair).toString('base64')!==header)throw Error('configuration');
+ const response=await request('https://api.admitad.com/token/',{
+  method:'POST',redirect:'error',signal:AbortSignal.timeout(15000),
+  headers:{Authorization:'Basic '+header,'Content-Type':'application/x-www-form-urlencoded'},
+  body:new URLSearchParams({client_id:pair.split(':')[0],grant_type:'client_credentials',scope:'advcampaigns_for_website'})
+ });
+ if(!response.ok)throw Error('authorization');
+ const {access_token}=await response.json();
+ if(typeof access_token!=='string'||!access_token)throw Error('authorization');
+ return access_token;
+}
 function start(s,env=process.env){
+ const header=env.MOUSE_ADMITAD_BASIC;
  const config={website:env.MOUSE_ADMITAD_WEBSITE,token:env.MOUSE_ADMITAD_TOKEN,approved:new Set((env.MOUSE_ADMITAD_CAMPAIGNS||'').split(',').map(v=>v.trim()).filter(Boolean))};
- if(!config.website||!config.token||!config.approved.size)return;
+ if(!config.website||(!config.token&&!header)||!config.approved.size)return;
  let busy=false;
  async function tick(){
   if(busy||s.closed)return;
   busy=true;
-  try{const rows=await campaigns(config);if(!s.closed)publish(s,rows)}
+  try{const token=header?await authorize(header):config.token;const rows=await campaigns({...config,token});if(!s.closed)publish(s,rows)}
   catch{console.warn('Mouse Admitad sync failed; retaining last complete catalog')}
   finally{busy=false}
  }
  void tick();return setInterval(tick,3600000).unref();
 }
-module.exports={campaigns,publish,start};
+module.exports={authorize,campaigns,publish,start};

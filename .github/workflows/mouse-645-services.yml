@@ -5,6 +5,10 @@ on:
     paths: ['services/mouse-identity/**','infra/mouse-services/**','desktop/mouse-account-proof.cjs','desktop/mouse-sync-schema.cjs','tools/mouse-flash-broker.cjs','tools/mouse-flash-stun-service.cjs','.github/workflows/mouse-645-services.yml']
   workflow_dispatch:
     inputs:
+      configure_admitad:
+        type: boolean
+        description: Install Mouse Admitad credentials and reviewed campaign IDs
+        default: false
       configure_lava:
         type: boolean
         description: Install Mouse Store secrets after successful service deployment
@@ -125,6 +129,58 @@ jobs:
           print('MOUSE_LAVA_KEY='+key)
           print('MOUSE_LAVA_HOOK='+hook)
           print('MOUSE_LAVA_OFFER='+offer)
+          PY
+      - name: Configure Mouse recommendations
+        if: github.ref == 'refs/heads/main' && inputs.configure_admitad
+        env:
+          BASIC: ${{ secrets.MOUSE_ADMITAD_BASIC }}
+          APPROVED: ${{ vars.MOUSE_ADMITAD_CAMPAIGNS }}
+          SSH_PRIVATE_KEY: ${{ secrets.OSMINOG_REG_SSH_KEY }}
+          SSH_USER: ${{ vars.OSMINOG_REG_SSH_USER }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test "${SSH_USER:-osminog}" = osminog
+          test -n "$SSH_PRIVATE_KEY"
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
+          key=$(mktemp); hosts=$(mktemp)
+          trap 'rm -f "$key" "$hosts"' EXIT
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$key"
+          unset SSH_PRIVATE_KEY
+          ssh-keygen -y -f "$key" >/dev/null
+          printf '%s\n' '151.248.113.177 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAwiP6mOUcqHc5+Xvih7YY0Ikc7TyNsIoLoFTVx1JcSV' > "$hosts"
+          ssh_args=(-i "$key" -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=12 -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$hosts" -o ServerAliveInterval=15 -o ServerAliveCountMax=2)
+          python3 - <<'PY' | ssh "${ssh_args[@]}" osminog@151.248.113.177 '
+            set -eu
+            umask 077
+            cd /opt/osminog/mouse-services
+            test ! -L admitad.env
+            test -f current/services/mouse-identity/admitad.cjs
+            tmp=$(mktemp .admitad.XXXXXXXX)
+            backup=$(mktemp .previous.XXXXXXXX)
+            trap "rm -f $tmp $backup" EXIT
+            cat > "$tmp"
+            test "$(wc -l < "$tmp")" = 3
+            if test -f admitad.env; then cat admitad.env > "$backup"; fi
+            mv -T "$tmp" admitad.env
+            if systemctl --user restart mouse-identity.service; then
+              for i in {1..15}; do
+                sleep 1
+                if curl -fs --max-time 2 http://127.0.0.1:8788/health | grep -q mouse-identity; then exit 0; fi
+              done
+            fi
+            if test -s "$backup"; then mv -T "$backup" admitad.env; else rm -f admitad.env; fi
+            systemctl --user restart mouse-identity.service
+            exit 1'
+          import os, base64, re, sys
+          basic=os.environ['BASIC'].strip()
+          approved=os.environ['APPROVED'].strip()
+          if not re.fullmatch(rb'[A-Za-z0-9_-]+:[A-Za-z0-9_-]+',base64.b64decode(basic,validate=True)) or not re.fullmatch(r'(?:[1-9][0-9]*(?:,[1-9][0-9]*)*)?',approved):
+              sys.exit('Invalid Admitad config')
+          print('MOUSE_ADMITAD_BASIC='+basic)
+          print('MOUSE_ADMITAD_WEBSITE=3045984')
+          print('MOUSE_ADMITAD_CAMPAIGNS='+approved)
           PY
       - name: Record public HTTPS and direct UDP reachability without account mutations
         run: python3 infra/mouse-services/public-probe.py --output "$RUNNER_TEMP/mouse-services-public-probe.json"

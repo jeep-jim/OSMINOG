@@ -107,7 +107,7 @@ CPUQuota={cpu}
 TasksMax=64
 LimitNOFILE=1024
 ''' + ''.join('Environment=' + variable + '\n' for variable in variables) + (
-        f'EnvironmentFile=-{root}/lava.env\n' if name == 'mouse-identity' else ''
+        f'EnvironmentFile=-{root}/lava.env\nEnvironmentFile=-{root}/admitad.env\n' if name == 'mouse-identity' else ''
     ) + '''[Install]
 WantedBy=default.target
 '''

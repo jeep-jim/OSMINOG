@@ -217,3 +217,17 @@ test('Mouse recommendations accept only linked active campaigns in eligible coun
  api.publish(f.service,new Map());
  assert.equal((await request(f,'GET',path+'ru')).json.tiles.length,0);
 });
+
+test('Admitad client requests only authorized program list without redirect',async()=>{
+ const basic=Buffer.from('test:fixture').toString('base64');
+ const api=require('../admitad.cjs');
+ assert.equal(await api.authorize(basic,async(url,opts)=>{
+  assert.equal(url,'https://api.admitad.com/token/');
+  assert.equal(opts.headers.Authorization,'Basic '+basic);
+  assert.equal(opts.redirect,'error');
+  assert.equal(opts.body.get('scope'),'advcampaigns_for_website');
+  assert.equal(opts.body.get('client_id'),'test');
+  return {ok:true,json:async()=>({access_token:'sample'})};
+ }),'sample');
+ await assert.rejects(api.authorize(basic,async()=>({ok:false})));
+});
