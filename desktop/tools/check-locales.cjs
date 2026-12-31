@@ -28,7 +28,7 @@ assert.equal(resolve('zz'),'en');
 const dictionary=new Map(Object.entries(english));
 const record=(ru,en)=>{ru=ru.trim();if(/['"]\s*\+|\+\s*['"]|\$\{/.test(ru))return;if(/[А-Яа-яЁё]/.test(ru))dictionary.set(ru,en||dictionary.get(ru)||MouseLocale.label(ru,{locale:'en'}));};
 for(const name of [...fs.readdirSync(ui),...fs.readdirSync(root).filter(n=>/^mouse.*\.cjs$/.test(n)).map(n=>'../'+n)]){
- if(!/\.(?:js|html|cjs)$/.test(name)||name==='languages.js')continue;
+ if(/\.(?:test|spec)\.(?:js|cjs)$/.test(name)||!/\.(?:js|html|cjs)$/.test(name)||name==='languages.js')continue;
  const src=fs.readFileSync(path.join(ui,name),'utf8');
  for(const [,ru,en] of src.matchAll(/\b(?:tr|t|loc|profileText)\(\s*'([^'\n]+)'\s*,\s*'([^'\n]+)'/g))record(ru,en);
  for(const [,ru] of src.matchAll(/(?:title|aria-label|aria-description|placeholder|data-tooltip|alt)="([^"\n$]+)"/g))record(ru);
