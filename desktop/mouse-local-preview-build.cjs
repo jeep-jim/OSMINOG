@@ -1,5 +1,5 @@
 'use strict';
-// 6.0.195 candidate based on the published 6.0.169.
+// 6.0.196 candidate based on the published 6.0.169.
 // Publication is a separate, immutable-byte step.
 const base=require('./mouse6117-build.cjs');
 const modules=['mouse-claude-web.cjs','mouse-local-panel.cjs','mouse-local-discovery.cjs','mouse-connector-runtime.cjs','mouse-connector-update.cjs','mouse-local-launch.cjs',
@@ -12,6 +12,9 @@ module.exports={...base,publish:null,afterPack:async ctx=>{
    const fs=require('node:fs'),path=require('node:path');
    const resources=path.join(ctx.appOutDir,'Mouse Browser.app','Contents','Resources');
    const asar=require('@electron/asar'),bundle=path.join(resources,'app.asar');
+   if(fs.existsSync(path.join(resources,'mouse-voice'))||asar.listPackage(bundle).some(name=>/(?:^|[\\/])(?:mouse-voice-|mouse-home-voice-pair|voice-home\.|voice-route\.)/i.test(name)))throw Error('Legacy command recognizer packaged');
+   for(const asset of ['mouse/welcome-mouse.gif','mouse/welcome-locales.js','mouse/languages.js'])if(!asar.extractFile(bundle,asset).equals(fs.readFileSync(path.join(__dirname,asset))))throw Error('Missing first-run asset '+asset);
+   console.log('Verified absence of native voice controls');
    const external=['stdio','client','wire','tool-schema','functions','discovery'];
    const cf=path.join(process.env.RUNNER_TEMP,'mouse-cloudflared');
    const web=path.join(resources,'mouse-web');fs.mkdirSync(web,{recursive:true});
@@ -38,4 +41,4 @@ module.exports={...base,publish:null,afterPack:async ctx=>{
      if(name==='mouse-connector')fs.chmodSync(path.join(target,name),0o755);
    }
    console.log('MOUSE_MCP_ARCHIVE_AND_STDIO_OK');
- }, extraMetadata:{...base.extraMetadata,version:'6.0.195'},files:[...base.files,...modules,'!mouse-local-*.test.cjs']};
+ }, extraMetadata:{...base.extraMetadata,version:'6.0.196'},files:['mouse/welcome-mouse.gif','mouse/welcome-locales.js',...base.files,...modules,'!mouse-local-*.test.cjs']};

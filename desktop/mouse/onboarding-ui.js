@@ -236,7 +236,7 @@
   field('logout').onclick = () => accountAction('logout');
   field('show-login').onclick = () => showLogin(); field('switch-user').onclick = () => showLogin({different: true});
   field('forgot').onclick = () => { clearSecrets(); $('#onboarding-recover-id').value = $('#onboarding-id').value; mode = 'recover'; notice(); render(); $('#onboarding-recovery-code').focus(); };
-  for (const button of host.querySelectorAll('[data-ob="back"]')) button.onclick = () => { clearSecrets(); mode = 'entry'; notice(); render(); };
+  for (const button of host.querySelectorAll('[data-ob="back"]')) button.onclick = () => { clearSecrets(); mode = 'entry'; if(!state?.blocked&&!state?.account?.accountId)page='hello';notice();render(); };
   field('reveal-password').onclick = () => { const input = $('#onboarding-password'); input.type = input.type === 'password' ? 'text' : 'password'; field('reveal-password').setAttribute('aria-pressed', String(input.type === 'text')); render(); input.focus(); };
   field('login-form').onsubmit = event => { event.preventDefault(); try { const payload = {accountId: numericId($('#onboarding-id')), password: password($('#onboarding-password'))}; void accountAction('login', payload); } catch (error) { notice(error.message, true); } };
   field('recover-form').onsubmit = event => { event.preventDefault(); try {

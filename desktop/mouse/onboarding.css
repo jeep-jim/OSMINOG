@@ -80,3 +80,5 @@ body.mouse-welcome #mouse-welcome-root{padding:24px;min-height:100dvh}
 #mouse-onboarding .onboarding-recovery code{overflow-wrap:anywhere}
 @keyframes arrive{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#mouse-onboarding *{animation:none!important;transition:none!important}}
+
+#mouse-onboarding .picker select{background-image:none!important} #mouse-onboarding [data-page=account]:has([data-ob=recovery]:not([hidden])) > :is(h1,.onboarding-description,.onboarding-access){display:none!important}

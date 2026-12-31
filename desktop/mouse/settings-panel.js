@@ -1,11 +1,9 @@
 'use strict';
-globalThis.createMouseSettings=({N,siteIcon=()=>null,model:m,action,openPage,setTheme,setLocale,setAppearance,changeLayout,applySide,save,zoom,onSidebar,status,show,onHomeAccess,refreshHomeAccess,onOrchestration,onVoiceHome})=>{
+globalThis.createMouseSettings=({N,siteIcon=()=>null,model:m,action,openPage,setTheme,setLocale,setAppearance,changeLayout,applySide,save,zoom,onSidebar,status,show,onHomeAccess,refreshHomeAccess,onOrchestration})=>{
  const d=document.querySelector('#settings-dialog'),body=d.querySelector('.dialog-content');
  const supportsHome=N.platform==='darwin'&&typeof N.homeAccess==='function'&&typeof N.onHomeAccess==='function'&&typeof onHomeAccess==='function';
- const supportsVoice=N.platform==='darwin'&&typeof N.voiceHome==='function'&&typeof N.onVoiceHome==='function'&&typeof onVoiceHome==='function';
  const adBlockInfoUrls=new Set(['https://creativecommons.org/licenses/by-sa/3.0/','https://creativecommons.org/licenses/by/3.0/','https://support.google.com/youtube/answer/14129599','https://www.youtube.com/static?template=terms']);
  const shapes={
-  voice:'<rect x="9" y="2" width="6" height="13" rx="3"></rect><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"></path>',
   overview:'<rect x="3" y="3" width="7" height="7" rx="2"></rect><rect x="14" y="3" width="7" height="7" rx="2"></rect><rect x="3" y="14" width="7" height="7" rx="2"></rect><rect x="14" y="14" width="7" height="7" rx="2"></rect>',
   surfaces:'<path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"></path>',
   appearance:'<path d="M20.8 13.4A9 9 0 1 1 10.6 3.2a7 7 0 0 0 10.2 10.2Z"></path><path d="m17 3 .5 1.5L19 5l-1.5.5L17 7l-.5-1.5L15 5l1.5-.5Z"></path>',
@@ -99,12 +97,6 @@ globalThis.createMouseSettings=({N,siteIcon=()=>null,model:m,action,openPage,set
      </label>
      <button id="settings-orchestration" type="button" hidden></button>
      <button id="settings-home-open" type="button" hidden></button>
-    </section>`:''}
-    ${supportsVoice?`
-    <section class="settings-card" data-settings-section="voice-home" data-pages="overview privacy" data-mouse-literal-text hidden
-      data-keywords="Маус я дома голос микрофон команды имя даты напоминания приложения voice microphone commands name dates reminders apps">
-     ${heading('voice','blue','Маус, я дома!')}
-     <button id="settings-voice-open" type="button"></button>
     </section>`:''}
     <section class="settings-overview-links" data-settings-section="overview-links" data-pages="overview" data-settings-searchable="false">
      <h3>Настройте под себя</h3><div class="settings-quick-grid">${quick('appearance','Тема, цвета и масштаб')}${quick('workspace','Комнаты и расположение окон')}${quick('capture','Снимки и горячие клавиши')}${quick('imports','Закладки и пароли')}</div>
@@ -237,8 +229,6 @@ globalThis.createMouseSettings=({N,siteIcon=()=>null,model:m,action,openPage,set
   const help=make('details');help.append(make('summary',tr('Как импортировать вручную','How to import manually')),make('p',hint),make('p',tr('Импорт обновляет профиль Mouse Direct и задаёт DNS Cloudflare и Google. Чтобы сохранить свои DNS, используйте «Только правила». Для отмены выберите прежний профиль в Happ.','Import updates Mouse Direct and uses Cloudflare and Google DNS. Use Rules only to keep your DNS. Select your previous Happ profile to undo.')));
   box.replaceChildren(make('strong',tr('Сайты без VPN','Sites outside VPN')),make('p',tr('Введите по одному домену в строке. После импорта в Happ эти сайты и их поддомены увидят ваш обычный IP во всех приложениях.','Enter one domain per line. After import in Happ these sites and subdomains see your real IP across apps.')),field,actions,result,help);
  }
- const voiceSection=$('[data-settings-section=voice-home]');
- if(voiceSection)$('#settings-voice-open').onclick=()=>{if(!m.privateMode){close();onVoiceHome();}};
  // This preference controls the panel only. Consent and its lifetime belong to that panel.
  const homeSection=$('[data-settings-section=home-access]'),homeSwitch=$('#settings-home-switch'),homeOpen=$('#settings-home-open');
  let homeBusy=false;
@@ -385,10 +375,6 @@ globalThis.createMouseSettings=({N,siteIcon=()=>null,model:m,action,openPage,set
   $('#settings-version').textContent=N.version;$('#settings-sidebar-version').textContent='v'+N.version;$('#settings-private-note').hidden=!m.privateMode;$('#settings-blockads-label').textContent=m.controlSettings?.blockAds===true?'Включена':'Выключена';$('[data-settings-section=privacy]').dataset.enabled=String(m.controlSettings?.blockAds===true);if(!lastAdBlockState)$('.settings-status-row').dataset.state=m.controlSettings?.blockAds===true?'unknown':'off';const mod=N.platform==='darwin'?'⌘':'Ctrl+';
   $('#settings-shortcuts').textContent=`${mod}T — новое окно · ${mod}L — адрес · ${mod}O — документ · ${mod}W — закрыть окно · Esc — закрыть панель.`;
   document.querySelector('#settings-button')?.setAttribute('aria-expanded',String(opened));
-  if(voiceSection){
-   if(m.privateMode)voiceSection.hidden=true;
-   $('#settings-voice-open').textContent=profileText('Голосовые команды и напоминания','Voice commands and reminders');
-  }
   syncHomeAccess();surfaceSettingsUI?.sync();adBlockExceptionsUI?.sync();adBlockSubscriptionsUI?.sync();syncProfile();accountUI?.sync();globalThis.MouseLocale?.apply(m.locale);
  }
  function zoomState(s){if(!Number.isFinite(s?.factor))return;$('#settings-scale-value').textContent=Math.round(s.factor*100)+'%';$('#settings-scale').value=Math.round(s.factor*100);}
@@ -415,7 +401,7 @@ globalThis.createMouseSettings=({N,siteIcon=()=>null,model:m,action,openPage,set
   const query=normalized($('#settings-search').value),terms=query.split(/\s+/).filter(Boolean);let count=0;
   const accountPage=selectedPage==='account'&&!query&&!!accountUI;$('.settings-sections').hidden=accountPage;if(!accountPage&&accountUI?.isOpen())accountUI.close();else if(accountPage&&!accountUI.isOpen())void accountUI.open();
   for(const section of d.querySelectorAll('[data-settings-section]')){
-   if((section.dataset.settingsSection==='happ'||section===homeSection||section===voiceSection)&&m.privateMode){section.hidden=true;continue;}
+   if((section.dataset.settingsSection==='happ'||section===homeSection)&&m.privateMode){section.hidden=true;continue;}
    const walk=document.createTreeWalker(section,NodeFilter.SHOW_TEXT),parts=[];let textNode;while((textNode=walk.nextNode()))parts.push(textNode.data);
    const haystack=normalized(parts.join(' ')+' '+(section.dataset.keywords||'')),words=haystack.match(/[\p{L}\p{N}]+/gu)||[];
    const visible=query?section.dataset.settingsSearchable!=='false'&&terms.every(term=>/^[\p{L}\p{N}]+$/u.test(term)?words.some(word=>term.length<=2?word===term:word.startsWith(term)):haystack.includes(term)):section.dataset.pages.split(' ').includes(selectedPage);
