@@ -59,7 +59,7 @@ class PasswordManager{
    if(!token(payload.targetId))return;record.targetId=payload.targetId;record.hasPassword=payload.hasPassword===true;record.focusedAt=this.now();
    // Policy refreshes can report a plain input from another visible pane.
    // The shell must display the same selected form that authorization uses.
-   this.emitContext();return;
+   this.emitContext();if(payload.auto===true&&record.hasPassword)void this.fillClicked(record).catch(()=>{});return;
   }
   if(this.cachedState?.settings?.offerSave===false)return;
   if(channel==='mouse:password-username'){
@@ -103,7 +103,20 @@ class PasswordManager{
   return records.sort((a,b)=>b.focusedAt-a.focusedAt)[0]||null;
  }
  context(){const r=this.current();return r?{origin:r.origin,hasForm:true}:{origin:'',hasForm:false};}
- async fill(id){
+ async fillClicked(record){
+  const {origin:site,documentId,nonce,targetId,focusedAt}=record,epoch=this.generation;
+  const valid=()=>this.allowed()&&epoch===this.generation&&this.current()===record&&record.wc.isFocused()&&this.win.isFocused()&&
+   record.nonce===nonce&&record.documentId===documentId&&record.targetId===targetId&&record.focusedAt===focusedAt&&this.now()-focusedAt<2400;
+  if(!site.startsWith('https://')||!valid()||!this.vault.state().unlocked||this.cachedState?.settings?.fill===false)return;
+  const result=await this.vault.list({query:site});
+  if(!valid()||result.total!==result.items.length)return;
+  const matches=result.items.filter(row=>row.origin===site);
+  if(matches.length!==1)return;
+  const id=matches[0].id;
+  await this.vault.authorize({id,purpose:'fill',origin:site});
+  if(valid())await this.fill(id,true);
+ }
+ async fill(id,auto=false){
   this.guard();const record=this.current();if(!record)throw Error('Сначала нажмите поле входа на нужном сайте.');
   const epoch=this.generation,nonce=record.nonce,documentId=record.documentId,targetId=record.targetId,expectedOrigin=record.origin;
   return this.vault.fill({id,origin:expectedOrigin},async credential=>{
@@ -113,7 +126,7 @@ class PasswordManager{
    const result=await new Promise((resolve,reject)=>{
     const timer=this.setTimer(()=>{this.fills.delete(requestId);reject(Error('Форма больше не доступна. Выберите поле входа заново.'));},3500);timer?.unref?.();
     this.fills.set(requestId,{wcId:record.wc.id,nonce,targetId,timer,resolve,reject});
-    try{record.wc.send('mouse:password-fill',{documentId,nonce,targetId,requestId,origin:expectedOrigin,username:credential.username,password:credential.password});}catch(error){this.fills.delete(requestId);this.clearTimer(timer);reject(error);}
+    try{record.wc.send('mouse:password-fill',{auto,documentId,nonce,targetId,requestId,origin:expectedOrigin,username:credential.username,password:credential.password});}catch(error){this.fills.delete(requestId);this.clearTimer(timer);reject(error);}
    });this.guard(epoch);if(!result.filled)throw Error('Форма изменилась. Выберите поле входа заново.');return result;
   });
  }
@@ -217,3 +230,4 @@ class PasswordManager{
  dispose(){if(this.disposed)return;this.cancel('dispose');this.disposed=true;for(const [channel,handler]of this.handlers)this.ipcMain.removeListener(channel,handler);if(!this.confirmLocalSave)this.ipcMain.removeHandler('mouse:passwords');for(const r of this.pages.values())for(const remove of r.listeners)remove();this.pages.clear();this.powerMonitor?.removeListener('lock-screen',this.onLock);this.powerMonitor?.removeListener('suspend',this.onSleep);this.powerMonitor?.removeListener('unlock-screen',this.onUnlock);this.powerMonitor?.removeListener('resume',this.onResume);this.win.removeListener('closed',this.onClosed);}
 }
 module.exports={PasswordManager};
+
