@@ -26,7 +26,7 @@ for(const code of codes){
 assert.equal(resolve('zh-TW'),'zh-Hant');
 assert.equal(resolve('zz'),'en');
 const dictionary=new Map(Object.entries(english));
-const record=(ru,en)=>{ru=ru.trim();if(/[А-Яа-яЁё]/.test(ru))dictionary.set(ru,en||dictionary.get(ru)||MouseLocale.label(ru,{locale:'en'}));};
+const record=(ru,en)=>{ru=ru.trim();if(/['"]\s*\+|\+\s*['"]|\$\{/.test(ru))return;if(/[А-Яа-яЁё]/.test(ru))dictionary.set(ru,en||dictionary.get(ru)||MouseLocale.label(ru,{locale:'en'}));};
 for(const name of [...fs.readdirSync(ui),...fs.readdirSync(root).filter(n=>/^mouse.*\.cjs$/.test(n)).map(n=>'../'+n)]){
  if(!/\.(?:js|html|cjs)$/.test(name)||name==='languages.js')continue;
  const src=fs.readFileSync(path.join(ui,name),'utf8');
@@ -36,8 +36,9 @@ for(const name of [...fs.readdirSync(ui),...fs.readdirSync(root).filter(n=>/^mou
  for(const [,ru] of src.matchAll(/>([^<>\n${}]{1,250})<\//g))record(ru);
 }
 const missing={};
+if(process.argv.includes('--report'))fs.writeFileSync('mouse-phrases.json',JSON.stringify(Object.fromEntries(dictionary)));
 for(const [ru,en] of dictionary){
- const absent=codes.filter(code=>code!=='ru'&&(!en||/[А-Яа-яЁё]/.test(en)||code!=='en'&&!MouseLanguages.has(en.trim(),code)));
+ const absent=codes.filter(code=>code!=='ru'&&!MouseLanguages.has(ru,code)&&(!en||/[А-Яа-яЁё]/.test(en)||code!=='en'&&!MouseLanguages.has(en.trim(),code)));
  if(absent.length)missing[ru]={en,absent};
 }
 console.log('Language coverage:',codes.length,'locales,',dictionary.size,'phrases,',Object.keys(missing).length,'incomplete');
