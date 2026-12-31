@@ -1,0 +1,84 @@
+name: Welcome copy for 72 locales
+on:
+  push:
+    branches: [mouse/196-mac-arm64]
+    paths: ['.github/workflows/welcome-copy.yml']
+permissions:
+  contents: read
+jobs:
+  translate:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3,4,5]
+    env:
+      PART: ${{ matrix.part }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          node - <<'JS'
+          require('./desktop/mouse/languages.js');
+          const words = {
+             ru: {spaceTitle:'Ваше пространство — с вами',spaceBody:'Вкладки, рабочие столы и настройки сохраняются на этом устройстве.',languageEyebrow:'Mouse',languageTitle:'Выберите язык',languageBody:'Язык можно изменить в настройках.',next:'Продолжить',accountEyebrow:'MOUSE ID · 2 ИЗ 2',accountTitle:'Добро пожаловать в Mouse',accountBody:'Войдите в своё пространство или начните без аккаунта.',continue:'Продолжить в своём профиле',signIn:'Войти с Mouse ID',retry:'Повторить проверку',switchUser:'Войти с другим Mouse ID',idLabel:'Mouse ID — ваш номер',passwordLabel:'Пароль',forgot:'Не помню пароль',back:'Назад',recoveryCode:'Код восстановления',newPassword:'Новый пароль',confirmPassword:'Повторите новый пароль',recover:'Восстановить доступ',saveCode:'Сохраните новый код',saveCodeBody:'Предыдущий код больше не действует. Этот код нужен, если вы забудете пароль.',copy:'Скопировать',download:'Сохранить TXT',savedCode:'Я сохранил новый код восстановления',openProfile:'Открыть мой профиль',guest:'Продолжить без аккаунта',changeLanguage:'Язык: Русский',privateNote:'Mouse ID необязателен',close:'Продолжить без изменения существующих данных',hidePassword:'Скрыть пароль',showPassword:'Показать пароль',guestTitle:'Ваш локальный профиль',guestId:'Без аккаунта',ready:'Готово',locked:'Защищён',guestNote:'Существующие данные сохранятся. Откроется отдельный локальный профиль.',localNote:'Можно войти в Mouse ID позже в настройках.',checking:'Проверяем доступ…',opening:'Открываем профиль…',copied:'Код скопирован.',downloaded:'Код сохранён в Загрузки.',invalidId:'Введите свой числовой Mouse ID.',passwordLength:'Пароль должен содержать от 15 до 128 символов.',passwordMismatch:'Пароли не совпадают.',recoveryInvalid:'Введите код восстановления Mouse ID.',failure:'Не удалось выполнить действие. Попробуйте ещё раз.',saveFirst:'Сначала сохраните код восстановления.',network:'Нет связи с Mouse ID. Сохранённый аккаунт и данные остались на месте. Повторите проверку после подключения к сети.',storage:'Не удалось открыть защищённую запись входа. Данные профиля сохранены. Разрешите доступ в системном окне macOS, если оно появится, затем повторите проверку.',expired:'Срок входа истёк. Войдите снова, чтобы открыть сохранённый профиль.',authentication:'Подтвердите вход в Mouse ID. Сохранённый профиль останется закрытым до проверки.',mismatch:'На этом устройстве выбран другой защищённый профиль. Войдите в нужный Mouse ID.',recovery:'Доступ восстановлен. Сначала сохраните новый код восстановления.',verified:'Ваш вход подтверждён. Откроется прежний профиль со всеми локальными данными.'},
+             en: {spaceTitle:'Your space stays with you',spaceBody:'Tabs, desktops and settings stay saved on this device.',languageEyebrow:'Mouse',languageTitle:'Choose your language',languageBody:'You can change this later in Settings.',next:'Continue',accountEyebrow:'MOUSE ID · 2 OF 2',accountTitle:'Welcome to Mouse',accountBody:'Sign in to your space or continue without an account.',continue:'Continue to my profile',signIn:'Sign in with Mouse ID',retry:'Check again',switchUser:'Use a different Mouse ID',idLabel:'Mouse ID — your number',passwordLabel:'Password',forgot:'Forgot your password?',back:'Back',recoveryCode:'Recovery code',newPassword:'New password',confirmPassword:'Confirm new password',recover:'Recover access',saveCode:'Save your new code',saveCodeBody:'The previous code no longer works. Keep this code in case you forget your password.',copy:'Copy code',download:'Save TXT',savedCode:'I saved my new recovery code',openProfile:'Open my profile',guest:'Continue without an account',changeLanguage:'Language: English',privateNote:'Mouse ID is optional',close:'Continue without changing existing data',hidePassword:'Hide password',showPassword:'Show password',guestTitle:'Your local profile',guestId:'No account',ready:'Ready',locked:'Protected',guestNote:'Existing data stays saved. A separate local profile will open.',localNote:'You can sign in later in Settings.',checking:'Checking access…',opening:'Opening your profile…',copied:'Code copied.',downloaded:'Code saved to Downloads.',invalidId:'Enter your numeric Mouse ID.',passwordLength:'Use a password with 15 to 128 characters.',passwordMismatch:'The passwords do not match.',recoveryInvalid:'Enter your Mouse ID recovery code.',failure:'Could not complete the action. Please try again.',saveFirst:'Save the recovery code first.',network:'Mouse ID is offline. Your saved account and data are still here. Reconnect and check again.',storage:'The protected sign-in record could not be opened. Your profile data is saved. Allow access in the macOS system prompt, if shown, then check again.',expired:'Your sign-in has expired. Sign in again to open your saved profile.',authentication:'Confirm your Mouse ID sign-in. The saved profile stays closed until verification.',mismatch:'Another protected profile is selected on this device. Sign in to the Mouse ID you want to use.',recovery:'Access recovered. Save your new recovery code first.',verified:'Your sign-in is verified. Your existing profile and local data will open.'}
+            };
+          require('fs').writeFileSync('welcome-copy.json',JSON.stringify({languages:MouseLanguages.languages.map(x=>x[0]),en:{...words.en,...{"hello":"Hi! Welcome to your home on the internet.","setup":"Let’s set up Mouse","about":"Keep work and personal browsing in separate rooms. Open several sites side by side in each room.","create":"Create a Mouse ID","skip":"Skip","name":"Your name","confirm":"Confirm password","pwHint":"Use 15 to 128 characters.","language":"Language","saveCodeBody":"Keep this code in a safe place. You will need it if you forget your password.","accountEyebrow":"Mouse ID","storage":"Could not open your saved profile. Check your system permissions and try again."}}}));
+          JS
+          python -m pip install ctranslate2==4.6.0 transformers==4.55.4 sentencepiece opencc-python-reimplemented protobuf
+          python - <<'PY'
+          """Generate review candidates offline. No runtime network and no account data."""
+          import json,re,os,sys,pathlib
+          from huggingface_hub import snapshot_download
+          from transformers import AutoTokenizer
+          import ctranslate2
+          from opencc import OpenCC
+          from collections import defaultdict
+          
+          out=pathlib.Path("review")
+          out.mkdir(exist_ok=True)
+          model="olob0/madlad400-3b-mt-ct2-int8_float16"
+          path=snapshot_download(model,allow_patterns=["*.json","model.bin","*.model","*.txt"])
+          print("model revision",pathlib.Path(path).name,flush=True)
+          tok=AutoTokenizer.from_pretrained(path,local_files_only=True,trust_remote_code=False)
+          engine=ctranslate2.Translator(path,device="cpu",compute_type="int8",intra_threads=min(os.cpu_count() or 2,4))
+          convert=OpenCC("s2t")
+          codes={"zh-Hans":"zh","zh-Hant":"zh","pt-BR":"pt","pt-PT":"pt","nb":"no","fil":"tl","he":"he"}
+          def tokens(s):
+              return tok.convert_ids_to_tokens(tok(s).input_ids)
+          def translate(batch,lang):
+              ids=[tokens("<2"+lang+"> "+s) for s in batch]
+              res=engine.translate_batch(ids,beam_size=1,max_decoding_length=180,max_input_length=512,repetition_penalty=1.1)
+              return [tok.decode(tok.convert_tokens_to_ids(r.hypotheses[0]),skip_special_tokens=True).strip() for r in res]
+          def markers(s):
+              return sorted(re.findall(r'\{[^{}]*\}|%\d*[$]?[sd]|\d+|https?://\S+|\b(?:Mouse|HTTPS|PNG|JSON|USB|VPN|API|PDF|ID)\b',s))
+          
+          entries=json.load(open("welcome-copy.json"))
+          for loc in sorted(entries["languages"])[int(os.environ["PART"])::6]:
+           if loc in ('en','ru'):continue
+           src=entries["en"]
+           def split(s):return re.split(r'(Mouse ID|Mouse|TXT|macOS|\d+)',s)
+           pieces=sorted({x.strip() for s in src.values() for x in split(s)[::2] if any(c.isalpha() for c in x)},key=len)
+           trans={}
+           for i in range(0,len(pieces),24):
+            batch=pieces[i:i+24]
+            trans.update(zip(batch,translate(batch,codes.get(loc,loc))))
+           dst={}
+           for k,s in src.items():
+            parts=split(s)
+            for i in range(0,len(parts),2):
+             x=parts[i]
+             if x.strip() in trans: parts[i]=x.replace(x.strip(),trans[x.strip()])
+            v=re.sub(r'&\s*#\s*160;', ' ',''.join(parts)).strip()
+            dst[k]=convert.convert(v) if loc=='zh-Hant' else v
+           (out/(loc+'.json')).write_text(json.dumps(dst,ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: welcome-${{ matrix.part }}
+          path: review/
