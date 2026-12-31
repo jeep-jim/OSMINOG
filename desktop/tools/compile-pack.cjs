@@ -7,17 +7,19 @@ const missing=read('mouse-missing.json');
 require(target);
 const entries=Object.create(null),issues=[];
 const markers=s=>JSON.stringify((s.match(/\{[^{}]*\}|%\d*[$]?[sd]|\d+|https?:\/\/\S+|\b(?:Mouse|HTTPS|PNG|JSON|USB|VPN|API|PDF|ID)\b/g)||[]).sort());
-for(const [code] of MouseLanguages.languages){
+for(const [code] of [...MouseLanguages.languages].sort(([a],[b])=>Number(b==='en')-Number(a==='en'))){
  if(code==='ru')continue;
  const keys=Object.keys(missing).filter(k=>missing[k].absent.includes(code));
  if(!keys.length)continue;
  const pack=read(path.join(root,code+'.json'));
+ assert(pack.translations && Array.isArray(pack.unresolved),code+' invalid draft');
+ const unresolved=new Set(pack.unresolved);
  const table=entries[code]=Object.create(null);
  for(const key of keys){
   const en=missing[key].en;
   const source=code==='en'||/[А-Яа-яЁё]/.test(en)?key:en;
   const v=Object.hasOwn(pack.translations,key)?pack.translations[key]:null;
-  if(typeof v!=='string'||!v.trim()||v===key||/[\x00-\x1f<>]/.test(v)||markers(v)!==markers(source)||(!['uk','mk','bg','sr','mn','kk'].includes(code)&&/[а-яё]/i.test(v))){
+  if(unresolved.has(key)||typeof v!=='string'||!v.trim()||v===key||v.trim().toLowerCase()===source.trim().toLowerCase()||/[\x00-\x1f<>]/.test(v)||markers(v)!==markers(source)||(!['uk','mk','bg','sr','mn','kk','uz'].includes(code)&&/[а-яё]/i.test(v))){
    issues.push([code,key]);continue;
   }
   table[key]=v;
@@ -27,11 +29,21 @@ for(const [code] of MouseLanguages.languages){
 }
 console.log('Unresolved translations:',issues.length,issues.slice(0,5));
 assert.equal(issues.length,0);
+assert(Object.keys(entries).length>0,'No translations to compile');
 const src=fs.readFileSync(target,'utf8');
 assert(!src.includes('const translatedPack='));
 const anchor=' function lookup(value,locale){';
 assert(src.includes(anchor));
 const data=JSON.stringify(JSON.stringify(entries));
-fs.writeFileSync(target,src.replace(anchor,()=> ' const translatedPack=JSON.parse('+data+');\n'+anchor)
+const compiled=src.replace(anchor,()=> ' const translatedPack=JSON.parse('+data+');\n'+anchor)
  .replace('const v=k!==undefined?', 'const v=Object.hasOwn(translatedPack[locale]||{},trimmed)?translatedPack[locale][trimmed]:k!==undefined?')
- .replace('has:(key,code)=>keys.has(key)?','has:(key,code)=>Object.hasOwn(translatedPack[code]||{},key)||keys.has(key)?Object.hasOwn(translatedPack[code]||{},key)||'));
+ .replace('has:(key,code)=>keys.has(key)?','has:(key,code)=>Object.hasOwn(translatedPack[code]||{},key)||keys.has(key)?Object.hasOwn(translatedPack[code]||{},key)||');
+const sandbox={};
+require('node:vm').runInNewContext(compiled,sandbox,{timeout:5000});
+for(const [locale,table] of Object.entries(entries)){
+ for(const [key,value] of Object.entries(table)){
+  assert(sandbox.MouseLanguages.has(key,locale),locale+' missing '+key);
+  assert.equal(sandbox.MouseLanguages.lookup(key,locale),value,locale+' '+key);
+ }
+}
+fs.writeFileSync(target,compiled);
