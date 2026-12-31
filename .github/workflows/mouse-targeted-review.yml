@@ -1,0 +1,136 @@
+name: Mouse targeted dictionary corrections
+on:
+  push:
+    branches: ['mouse/control-catalog-import-194']
+    paths: ['.github/workflows/mouse-targeted-review.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  translate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3]
+    env:
+      PART: ${{ matrix.part }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: mouse-merged-review
+          github-token: ${{ github.token }}
+          run-id: 52975822062
+          path: drafts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node desktop/tools/check-locales.cjs --report
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip install ctranslate2==4.6.0 transformers==4.55.4 sentencepiece opencc-python-reimplemented protobuf
+          python - <<'PY'
+          from pathlib import Path
+          import json,re,os
+          read=lambda p:json.loads(Path(p).read_text())
+          src=read("mouse-missing.json")
+          out=Path("review")
+          out.mkdir(exist_ok=True)
+          manual={"en":{"Жирный":"Bold","Черновик":"Draft","Сиреневый":"Lilac","Перевожу…":"Translating…","Надпись":"Text label","Вид":"View","Готово!":"Done!","Пипетка":"Eyedropper","Слой мыши":"Mouse layer","Маус, стоп":"Mouse, stop","Маус, голос":"Mouse, voice","Маус, я дома!":"Mouse, I'm home!","Маус, дай код":"Mouse, give me the code","Маус, открой GPT":"Mouse, open GPT","Маус, активируйся":"Mouse, activate","Маус, верни команды":"Mouse, restore commands","Выбери своего Мауса.":"Choose your Mouse.","Коллекция Маусов недоступна.":"The Mouse collection is unavailable."},"de":{"из":"von","с.":"Sek.","по":"bis","Войти":"Anmelden","Макс.":"Max.","Жирный":"Fett","Черновик":"Entwurf"}}
+          manual["de"].update({"Свернуть":"Minimieren","Флэш":"Blitz","Безлимит":"Unbegrenzt","Заблокировать":"Sperren","Твой Mouse ID:":"Deine Mouse ID:","Открыть Mouse ID":"Mouse ID öffnen","Исключений":"Ausnahmen","Найдено":"Gefunden","Синхронизировано:":"Synchronisiert:","Позже":"Später","Открыть Mouse Control":"Mouse Control öffnen","Нет связи с Mouse ID":"Keine Verbindung zu Mouse ID","Дата окончания":"Enddatum","Проверяем Mouse ID…":"Mouse ID wird überprüft…","Подключить":"Verbinden","Показать ИИ":"KI anzeigen","Тёмная":"Dunkel","Выключена":"Deaktiviert","Алиса":"Alisa"})
+          manual["en"].update({"Маус, подключи весь Дом с управлением":"Mouse, connect the entire Home with control enabled","Маус, скопируй код · Маус, вставь код":"Mouse, copy the code · Mouse, paste the code","Код Mouse скопирован. Скажите: «Маус, вставь код».":"Mouse code copied. Say “Mouse, paste the code”.","Скажите «Маус, дай код» или отправьте в этой беседе сообщение":"Say “Mouse, give me the code” or send a message in this chat"})
+          issues=set(map(tuple,read("drafts/issues.json")))
+          langs=sorted({l for row in src.values() for l in row["absent"]})
+          assert len(langs)==71
+          part=int(os.environ["PART"])
+          for locale in langs[part::4]:
+              p=Path("drafts/review")/(locale+".json")
+              assert p.exists(),locale
+              data=read(p)["translations"]
+              data.update(manual.get(locale,{}))
+              pending=[]
+              for key,row in src.items():
+                  if locale not in row["absent"]:continue
+                  v=data.get(key,"")
+                  if (locale,key) in issues and key not in manual.get(locale,{}):
+                      pending.append(key)
+                      data.pop(key,None)
+              (out/p.name).write_text(json.dumps({"translations":data,"unresolved":pending},ensure_ascii=False))
+              print(locale,len(pending),flush=True)
+          
+          """Generate review candidates offline. No runtime network and no account data."""
+          import json,re,os,sys,pathlib
+          from huggingface_hub import snapshot_download
+          from transformers import AutoTokenizer
+          import ctranslate2
+          from opencc import OpenCC
+          from collections import defaultdict
+          
+          out=pathlib.Path("review")
+          out.mkdir(exist_ok=True)
+          model="olob0/madlad400-3b-mt-ct2-int8_float16"
+          path=snapshot_download(model,allow_patterns=["*.json","model.bin","*.model","*.txt"])
+          print("model revision",pathlib.Path(path).name,flush=True)
+          tok=AutoTokenizer.from_pretrained(path,local_files_only=True,trust_remote_code=False)
+          engine=ctranslate2.Translator(path,device="cpu",compute_type="int8",intra_threads=min(os.cpu_count() or 2,4))
+          convert=OpenCC("s2t")
+          src=json.load(open("mouse-missing.json"))
+          jobs=defaultdict(list)
+          for key,row in src.items():
+              for locale in row["absent"]:
+                  jobs[locale].append(key)
+          codes={"zh-Hans":"zh","zh-Hant":"zh","pt-BR":"pt","pt-PT":"pt","nb":"no","fil":"fil","he":"he"}
+          def tokens(s):
+              return tok.convert_ids_to_tokens(tok(s).input_ids)
+          def translate(batch,lang):
+              ids=[tokens("<2"+lang+"> "+s) for s in batch]
+              res=engine.translate_batch(ids,beam_size=2,max_decoding_length=420,max_input_length=512,repetition_penalty=1.1)
+              return [tok.decode(tok.convert_tokens_to_ids(r.hypotheses[0]),skip_special_tokens=True).strip() for r in res]
+          def markers(s):
+              return sorted(re.findall(r'\{[^{}]*\}|%\d*[$]?[sd]|\d+|https?://\S+|\b(?:Mouse|HTTPS|PNG|JSON|USB|VPN|API|PDF|ID)\b',s))
+          
+          guard=re.compile(r'(\{[^{}]*\}|%\d*[$]?[sd]|https?://\S+|\d+|\b(?:[.!?] +|URL|CSV|JSON|Mouse ID|Mouse Store|Mouse|ChatGPT|GPT|MCP|HTTPS|PNG|JSON|USB|VPN|API|PDF|ID)\b)')
+          for p in sorted(out.glob("*.json")):
+              locale=p.stem
+              pack=read(p)
+              data=pack["translations"]
+              def source(k):
+                  en=src[k]["en"].strip()
+                  return re.sub(r"\bМаус(?:а|у|ом|ов|ы|е)?\b","Mouse",k)
+              def split(k):
+                  return guard.split(source(k))
+              words=sorted({s.strip() for k in pack["unresolved"] for s in split(k)[::2] if any(c.isalpha() for c in s)},key=lambda s:(len(s),s))
+              trans={}
+              for i in range(0,len(words),24):
+                  batch=words[i:i+24]
+                  trans.update(zip(batch,translate(batch,codes.get(locale,locale))))
+              for k in pack["unresolved"]:
+                  parts=split(k)
+                  for i in range(0,len(parts),2):
+                      s=parts[i]
+                      if s.strip() in trans:parts[i]=s.replace(s.strip(),trans[s.strip()])
+                  v="".join(parts)
+                  if locale=="zh-Hant":v=convert.convert(v)
+                  if not v or v==k or v.casefold()==source(k).casefold() or markers(v)!=markers(source(k)) or re.search(r'[\x00-\x1f<>]',v) or len(v)>max(65,len(source(k))*6):continue
+                  if locale not in ("uk","mk","bg","mn","sr","kk","uz") and re.search("[а-яё]",v,re.I):continue
+                  data[k]=v
+              pack["unresolved"]=[k for k in pack["unresolved"] if k not in data]
+              p.write_text(json.dumps(pack,ensure_ascii=False))
+              print(locale,len(pack["unresolved"]),"remaining",flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mouse-review-${{ matrix.part }}
+          path: |
+            review/
+            mouse-phrases.json
+            mouse-missing.json
+          retention-days: 30
