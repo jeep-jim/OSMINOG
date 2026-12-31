@@ -37,6 +37,7 @@ function clientContext(req, {trustLoopbackProxy, allowInsecureLoopback}) {
   return {ip, secure};
 }
 function bodyLimit(route) {
+  if (/^PUT \/v1\/accounts\/control\/recommendations\/(global|[a-z]{2})$/.test(route)) return 1024*1024+4096;
   if (route === 'PUT /v1/accounts/sync') return SYNC_BODY_LIMIT;
   if (['POST /v1/accounts/register', 'PUT /v1/accounts/profile'].includes(route)) return AVATAR_BODY_LIMIT;
   if (route !== 'POST /v1/accounts/control/login' && /^(?:POST|PUT) \/v1\/accounts\/control\//.test(route)) return 64 * 1024;
@@ -123,7 +124,11 @@ async function dispatch(service, route, req, body, context) {
       case 'POST /v1/accounts/control/logout': return service.control.logout(session, body);
     }
     if (tiles && !tiles[4]) {
-      if (tiles[1] === 'GET') return service.recommendations.read(country);
+      if (tiles[1] === 'GET') {
+        const data=service.recommendations.read(country);
+        if(country==='*') data.catalog=require('./catalog-seed.cjs');
+        return data;
+      }
       if (tiles[1] === 'PUT') return service.transaction(() => {
         const reply = service.recommendations.edit(country, body);
         service.control.audit('recommendations');
