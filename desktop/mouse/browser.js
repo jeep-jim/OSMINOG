@@ -54,8 +54,12 @@
  }
  // The shell owns start pages. They have no page preload to forward pinch.
  let shellZoom=0,shellTime=-Infinity,shellPane=null,shellLatched=false;
+ let shellControl=false;
+ window.addEventListener('keydown',e=>{if(e.isTrusted&&e.key==='Control')shellControl=true;},true);
+ window.addEventListener('keyup',e=>{if(e.isTrusted&&e.key==='Control')shellControl=false;},true);
+ window.addEventListener('blur',()=>{shellControl=false;shellTime=-Infinity;shellPane=null;});
  document.addEventListener('wheel',event=>{
-  if(!event.isTrusted||!event.ctrlKey||event.altKey||event.metaKey||!event.deltaY||m.controlSettings?.desktopGestures!==true)return;
+  if(shellControl||event.shiftKey||event.deltaMode!==0||Math.abs(event.deltaY)>=100||!event.isTrusted||!event.ctrlKey||event.altKey||event.metaKey||!event.deltaY||m.controlSettings?.desktopGestures!==true)return;
   const pane=event.target.closest?.('.pane');
   if(!pane||!event.target.closest('.home-page,.empty'))return;
   event.preventDefault();
@@ -63,7 +67,7 @@
   if(now-shellTime>220||pane!==shellPane){shellZoom=0;shellLatched=false;}
   shellTime=now;shellPane=pane;
   if(shellLatched)return;
-  shellZoom-=event.deltaY*(event.deltaMode?16:1);
+  shellZoom-=event.deltaY;
   if(Math.abs(shellZoom)<14)return;
   shellLatched=true;
   applyWindowPinch({x:event.clientX,y:event.clientY,delta:shellZoom});
@@ -83,7 +87,7 @@ window.addEventListener('keydown',e=>{if(e.isTrusted&&e.key==='Control')physical
 window.addEventListener('keyup',e=>{if(e.isTrusted&&e.key==='Control')physicalControl=false;},true);
 window.addEventListener('blur',()=>{physicalControl=false;pinchAt=-Infinity;});
 window.addEventListener('wheel',e=>{
- if(!e.isTrusted||!e.ctrlKey||physicalControl||e.deltaMode!==0||e.altKey||e.shiftKey||!e.deltaY||Math.abs(e.deltaY)>=100)return;
+ if(e.target.closest?.('.home-page,.empty')||!e.isTrusted||!e.ctrlKey||physicalControl||e.deltaMode!==0||e.altKey||e.shiftKey||!e.deltaY||Math.abs(e.deltaY)>=100)return;
  if(e.timeStamp-pinchAt>300){pinchDelta=0;pinchFired=false;}
  pinchAt=e.timeStamp;if(pinchFired)return;
  pinchDelta-=e.deltaY;if(Math.abs(pinchDelta)<14)return;
