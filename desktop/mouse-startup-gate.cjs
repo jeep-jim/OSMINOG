@@ -2,7 +2,7 @@
 const path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const {randomUUID}=require('node:crypto');
-const ACTIONS=new Set(['state','login','unlock','recover','cancel','ack-recovery','copy-recovery','download-recovery','logout']);
+const ACTIONS=new Set(['state','register','login','unlock','recover','cancel','ack-recovery','copy-recovery','download-recovery','logout']);
 
 // The welcome window is the only window before the profile is unlocked. Its
 // destruction must not trigger Electron's default quit while main is still
@@ -27,7 +27,7 @@ function holdStartupWindows(app){
 async function showStartupGate({electron,account,onboarding,onWindow=()=>{},onReady=async()=>{},directory=__dirname}){
  const {app,BrowserWindow,ipcMain,dialog,clipboard}=electron;
  const entry=pathToFileURL(path.join(directory,'mouse/welcome.html')).href;
- const gate=new BrowserWindow({title:'Mouse',width:1120,height:780,minWidth:800,minHeight:600,show:false,backgroundColor:'#eef0f8',webPreferences:{preload:path.join(directory,'mouse-welcome-preload.cjs'),partition:'mouse-welcome-'+randomUUID(),nodeIntegration:false,contextIsolation:true,sandbox:true,webSecurity:true,webviewTag:false}});
+ const gate=new BrowserWindow({title:'Mouse',width:1120,height:780,minWidth:800,minHeight:600,show:false,backgroundColor:'#0e0e16',webPreferences:{preload:path.join(directory,'mouse-welcome-preload.cjs'),partition:'mouse-welcome-'+randomUUID(),nodeIntegration:false,contextIsolation:true,sandbox:true,webSecurity:true,webviewTag:false}});
  onWindow(gate);let finished=false,quitting=false,resolveGate,rejectGate;
  const completion=new Promise((resolve,reject)=>{resolveGate=resolve;rejectGate=reject;});
  const trusted=event=>{if(!require('./trust.cjs').trustedFrame(event,gate,entry))throw Error('Untrusted welcome frame');};
@@ -44,6 +44,10 @@ async function showStartupGate({electron,account,onboarding,onWindow=()=>{},onRe
  ipcMain.handle('mouse:account',async(event,action,payload={})=>{
   trusted(event);if(!ACTIONS.has(action)||!payload||typeof payload!=='object'||Array.isArray(payload)||Buffer.byteLength(JSON.stringify(payload))>16384)throw Error('Недопустимое действие начального экрана.');
   if(['copy-recovery','download-recovery'].includes(action))return exporter.run(action);
+  if(action==='register'){
+   const state=onboarding.state();
+   if(state.blocked||state.account.accountId||state.account.recoveryPending||!state.languageChosen)throw Error('Mouse ID unavailable');
+  }
   const result=await account.operation(action,payload);if(!finished&&!quitting)onboarding.emit();return result;
  });
  try{

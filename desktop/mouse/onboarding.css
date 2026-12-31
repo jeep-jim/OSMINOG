@@ -42,3 +42,43 @@ html[data-theme="dark"] .onboarding-brand img{filter:invert(1)}
 .mouse-onboarding .onboarding-language-symbol{display:none}
 .mouse-onboarding .onboarding-languages strong{font-size:17px}
 .mouse-onboarding [data-ob=language-next]{min-height:46px;border-radius:14px}
+
+/* First run */
+html[data-theme=dark] {color-scheme:dark;--ob-accent:#ab98ff;--ob-bg:#101019;--ob-text:#fcfbff;--ob-panel:#191923;--ob-line:#40404e;--ob-muted:#c1bfce}
+body.mouse-welcome{margin:0;color:#faf9ff;background:radial-gradient(ellipse at 50% 30%,#27213c 0,transparent 58%),#0e0e16;font:16px/1.45 system-ui,sans-serif}
+body.mouse-welcome #mouse-welcome-root{padding:24px;min-height:100dvh}
+#mouse-onboarding{background:transparent;box-shadow:none;border:0;outline:none;width:min(510px,95vw);max-height:none;overflow:visible;margin:auto;color:var(--ob-text)}
+#mouse-onboarding [hidden],#mouse-onboarding .onboarding-close,#mouse-onboarding:not([data-stage=hello]) .onboarding-footer,#mouse-onboarding .onboarding-footer span{display:none!important}
+#mouse-onboarding .onboarding-shell{display:block;min-height:0;background:none}
+#mouse-onboarding .onboarding-main{display:block;padding:28px 20px;min-height:0;text-align:center;background:none}
+#mouse-onboarding section[data-page]{margin:0;min-height:0;animation:arrive .4s ease-out both}
+#mouse-onboarding h1{font-size:clamp(28px,4vw,40px);line-height:1.13;font-weight:650;letter-spacing:-.035em;margin:0 0 24px;text-wrap:balance;color:#fff}
+#mouse-onboarding #pick{max-width:374px;margin:auto}
+#mouse-onboarding #pick h1{font-size:25px;letter-spacing:-.025em;margin-bottom:26px}
+#mouse-onboarding .picker{display:flex;position:relative;align-items:center;margin-bottom:14px;border:1px solid #ffffff36;border-radius:20px;background:linear-gradient(125deg,#ffffff14,#ffffff08);box-shadow:0 8px 32px #0001}
+#mouse-onboarding .picker svg{width:24px;position:absolute;left:20px;color:#c5b7ff;pointer-events:none}
+#mouse-onboarding .picker span{position:absolute;right:22px;font-size:23px;top:11px;pointer-events:none}
+#mouse-onboarding .picker select{background:transparent;color:#fff;border:0;border-radius:20px;width:100%;height:64px;appearance:none;padding:0 56px;font:550 18px system-ui;cursor:pointer}
+#mouse-onboarding option{background:#24212e;color:white}
+#mouse-onboarding button{font:600 16px/1.3 system-ui;cursor:pointer;transition:filter .16s,transform .16s}
+#mouse-onboarding button:hover{filter:brightness(1.09)}
+#mouse-onboarding button:active{transform:scale(.987)}
+#mouse-onboarding :focus-visible{outline:3px solid #c9bdff;outline-offset:4px}
+#mouse-onboarding .onboarding-primary,#mouse-onboarding .secondary{display:flex;justify-content:center;align-items:center;gap:12px;width:100%;min-height:55px;padding:14px 20px;border:0;border-radius:18px;background:linear-gradient(112deg,#cebfff,#a998ff);color:#17122a;box-shadow:0 9px 36px #705eff24}
+#mouse-onboarding .secondary{margin-top:11px;color:#fff;background:#ffffff0e;box-shadow:none;border:1px solid #ffffff21}
+#mouse-onboarding [data-ob=language-next] span{font-size:21px}
+#mouse-onboarding [data-page=intro] img{width:100%;height:auto;display:block;border-radius:32px;box-shadow:0 0 95px #b19dff40}
+#mouse-onboarding [data-page=hello] p{color:#cbc8db;font-size:17px;line-height:1.55;text-wrap:balance;margin:0 auto 30px}
+#mouse-onboarding h2{font-size:19px;margin:12px auto 18px}
+#mouse-onboarding .onboarding-link{color:#c4b8ff;background:none;box-shadow:none;border:none;padding:12px;font-size:15px}
+#mouse-onboarding [data-ob=signin]{margin-top:9px}
+#mouse-onboarding .onboarding-footer{border:0;justify-content:center;margin:15px 0 0;padding:0}
+#mouse-onboarding [data-ob=language]{color:#a7a4b9;font-size:14px}
+#mouse-onboarding .onboarding-form{text-align:start}
+#mouse-onboarding input{font-size:16px}
+#mouse-onboarding .onboarding-notice{margin:16px auto}
+#mouse-onboarding .onboarding-recovery code{overflow-wrap:anywhere}
+@keyframes arrive{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#mouse-onboarding *{animation:none!important;transition:none!important}}
+
+#mouse-onboarding .picker select{background-image:none!important} #mouse-onboarding [data-page=account]:has([data-ob=recovery]:not([hidden])) > :is(h1,.onboarding-description,.onboarding-access){display:none!important}

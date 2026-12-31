@@ -67,7 +67,6 @@ function create({browser,win,electron,available,mac=process.platform==='darwin'}
   const current=()=>rev===revision&&same(p,page(wc));
   if(keys.some(k=>get(p.site,k)==='deny'))return false;
   const ask=keys.filter(k=>get(p.site,k)==='ask');
-  if(keys.length===1&&ask[0]==='audio'&&browser.mouseMicrophone?.hasVoice?.(wc))return browser.mouseMicrophone.request(wc,d);
   busy=true;
   try{
    let remember=false;

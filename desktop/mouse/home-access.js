@@ -567,13 +567,13 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   confirm.textContent=t('Подтвердить','Confirm');confirm.disabled=!!busy||!/^\d{6}$/.test(code.value)||additionalPair&&state.phase!=='connected';
   const waiting=phase==='waiting';
   $('note').hidden=false;
-  $('help').textContent=!view.configured?t('Нажмите «Подключить ChatGPT», чтобы создать личный коннектор в своём аккаунте. Если сайт уже создан, скопируйте его адрес и нажмите ту же кнопку.','Select Connect ChatGPT to create a personal connector. If you already created the site, copy its address and select the same button.'):waiting?t('Скажите «Маус, дай код» или отправьте в этой беседе сообщение','Say “Маус, дай код” or send this message in this chat'):
+  $('help').textContent=!view.configured?t('Нажмите «Подключить ChatGPT», чтобы создать личный коннектор в своём аккаунте. Если сайт уже создан, скопируйте его адрес и нажмите ту же кнопку.','Select Connect ChatGPT to create a personal connector. If you already created the site, copy its address and select the same button.'):waiting?'':
    additionalPair?t('Введите 6 цифр из ответа нужной беседы ChatGPT. Это дополнительное подключение получит те же окна, права и срок; текущее продолжает работать. «Стоп» отключит их все. На подтверждение — 5 минут после запроса кода.',
     'Enter the 6 digits from the intended ChatGPT conversation. This additional connection shares the same windows, permissions and expiry; your existing connection stays active. Stop revokes all connections. Confirm within 5 minutes of requesting the code.'):
-   pairing?t('Введите 6 цифр из ответа ChatGPT или скажите «Маус, скопируй код», затем «Маус, вставь код». Это подтверждает выбранный доступ. На подключение — 5 минут после включения.','Enter the 6 digits from ChatGPT’s reply, or say “Маус, скопируй код”, then “Маус, вставь код”. This confirms the selected access. Pair within 5 minutes of switching on access.'):
+   pairing?t('Введите 6 цифр из ответа ChatGPT.','Enter the 6 digits from ChatGPT’s reply.'):
    open?(control.checked?t('Назовите окно и действие в этом чате.','Name the window and action in this chat.'):t('Спросите об открытом окне прямо в этом чате.','Ask about an open window here.')):
    !view.chat?t('Откройте беседу в ChatGPT или отправьте первое сообщение. Затем включите доступ.','Open a ChatGPT conversation or send your first message. Then turn on access.'):
-   t('Включите переключатель сверху и напишите «@Mouse дай код подключения». Голосом: «Маус, подключи весь Дом с управлением» — затем скопируйте и вставьте код командами Маусу.','Turn on the switch above and send “@Mouse give me a pairing code”. By voice: “Маус, подключи весь Дом с управлением”, then ask Mouse to copy and paste the code.');
+   t('Выберите права доступа и включите переключатель. Затем получите код в чате.','Choose permissions and turn on the switch. Then request a code in the chat.');
   if(clearerAccess&&!view.configured)$('help').textContent=t(
    'Доступен личный коннектор ChatGPT. Сохраните файл настройки или проверьте ссылку уже созданного личного сайта. Управление Домом включается только после отдельного подтверждения.',
    'A personal ChatGPT connector is available. Save its setup file or verify an existing private site URL. Home control requires a separate confirmation.');

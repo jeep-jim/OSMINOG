@@ -81,10 +81,8 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
   assert.ok(!registry.chats.some(chat=>chat.active||chat.grant));
   }
   if(['6.0.85','6.0.86','6.0.87','6.0.88','6.0.89','6.0.90','6.0.91','6.0.92','6.0.93','6.0.94'].includes(app.getVersion())){
-   const fresh=await js('MouseNative.voiceHome("state")');
-   assert.equal(fresh.enabled,false);assert.equal(fresh.phase,'off');
-   assert.ok(await js('!!document.querySelector("#settings-voice-open") && !!document.querySelector("#mouse-voice-indicator[hidden]") && !document.querySelector("#voice-enable")?.checked'));
-   console.log(app.getVersion()==='6.0.94'?'MOUSE_694_VOICE_OFF_OK':app.getVersion()==='6.0.93'?'MOUSE_693_VOICE_OFF_OK':app.getVersion()==='6.0.92'?'MOUSE_692_VOICE_OFF_OK':app.getVersion()==='6.0.91'?'MOUSE_691_VOICE_OFF_OK':app.getVersion()==='6.0.90'?'MOUSE_690_VOICE_OFF_OK':app.getVersion()==='6.0.89'?'MOUSE_689_VOICE_OFF_OK':app.getVersion()==='6.0.88'?'MOUSE_688_VOICE_OFF_OK':app.getVersion()==='6.0.87'?'MOUSE_687_VOICE_OFF_OK':app.getVersion()==='6.0.86'?'MOUSE_686_VOICE_OFF_OK':'MOUSE_685_VOICE_OFF_OK');
+   assert.equal(await js('typeof MouseNative.voiceHome === "undefined" && !document.querySelector("#settings-voice-open,#mouse-voice-indicator,#voice-enable")'),true);
+   console.log('MOUSE_NATIVE_COMMANDS_REMOVED_OK');
   }
   if(!['6.0.90','6.0.91','6.0.92','6.0.93','6.0.94'].includes(app.getVersion()))console.log(app.getVersion()==='6.0.89'?'MOUSE_689_ORCHESTRA_OK':app.getVersion()==='6.0.88'?'MOUSE_688_ORCHESTRA_OK':app.getVersion()==='6.0.87'?'MOUSE_687_ORCHESTRA_OK':app.getVersion()==='6.0.86'?'MOUSE_686_ORCHESTRA_OK':app.getVersion()==='6.0.85'?'MOUSE_685_ORCHESTRA_OK':'MOUSE_684_ORCHESTRA_OK');
  }

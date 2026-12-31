@@ -207,10 +207,8 @@ module.exports=async function run({app,win,browser,store,privateMode,homeAccess,
  const legacy=await js('MouseNative.homeAccess("orchestra",{op:"list"})');
  assert.equal(legacy.phase,'off');assert.equal(legacy.providers,undefined);assert.equal(legacy.chats,undefined);
  assert.equal(await js('!!document.querySelector(".mouse-ai-strip")'),false);
- const voice=await js('MouseNative.voiceHome("state")');
- assert.equal(voice.enabled,false);assert.equal(voice.phase,'off');
- assert.equal(await js('!!document.querySelector("#settings-voice-open") && !!document.querySelector("#mouse-voice-indicator[hidden]") && !document.querySelector("#voice-enable")?.checked'),true);
- console.log('MOUSE_'+proofCode+'_VOICE_OFF_OK');
+   assert.equal(await js('typeof MouseNative.voiceHome === "undefined" && !document.querySelector("#settings-voice-open,#mouse-voice-indicator,#voice-enable")'),true);
+   console.log('MOUSE_NATIVE_COMMANDS_REMOVED_OK');
  let hitSequence=0;
  const hit=async selector=>{
   await focus(shell);
