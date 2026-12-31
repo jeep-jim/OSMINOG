@@ -1,0 +1,63 @@
+name: Mouse merged locale audit
+on:
+  push:
+    branches: ['mouse/control-catalog-import-194']
+    paths: ['.github/workflows/mouse-merged-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node desktop/tools/check-locales.cjs --report
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52970961061
+          pattern: mouse-review-*
+          merge-multiple: true
+          path: draft
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52971948766
+          pattern: mouse-retry-*
+          merge-multiple: true
+          path: retry
+      - run: |
+          python - <<'PY'
+          import json,pathlib
+          P=pathlib.Path
+          out=P("review")
+          out.mkdir()
+          source=json.load(open("mouse-missing.json"))
+          langs={l for row in source.values() for l in row['absent']}
+          assert len(langs)==71
+          for lang in langs:
+              f=lang+".json"
+              base=json.load(open(P("draft/review")/f))
+              retry=json.load(open(P("retry/review")/f))
+              data=base["translations"]
+              for k,v in retry["translations"].items():
+                  if k in base["unresolved"]:data[k]=v
+              keys=[k for k,row in source.items() if lang in row["absent"]]
+              result={"translations":{k:data[k] for k in keys if k in data},"unresolved":[k for k in keys if k not in data]}
+              (out/f).write_text(json.dumps(result,ensure_ascii=False))
+          PY
+          sed "s/console.log('Unresolved translations:'/fs.writeFileSync('issues.json',JSON.stringify(issues));console.log('Unresolved translations:'/" desktop/tools/compile-pack.cjs >desktop/tools/audit.cjs
+          node desktop/tools/audit.cjs || test -s issues.json
+          node -e "const i=require('./issues.json');console.log(i.length,'issues');"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mouse-merged-review
+          retention-days: 30
+          path: |
+            review/
+            issues.json
+            mouse-missing.json
+            mouse-phrases.json
