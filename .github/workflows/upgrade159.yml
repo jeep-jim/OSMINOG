@@ -91,7 +91,7 @@ jobs:
                                   pages=[page for ctx in browser.contexts for page in ctx.pages]
                                   welcome=next((page for page in pages if page.url.startswith('file:') and page.url.endswith('/mouse/welcome.html')),None)
                                   if welcome:
-                                      if welcome.locator('select[data-ob=picker]').count():
+                                      if not prior:
                                           assert welcome.locator('select[data-ob=picker]').input_value()=='en'
                                           assert welcome.locator('select[data-ob=picker] option').count()==72
                                           welcome.select_option('select[data-ob=picker]','ru')
