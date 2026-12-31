@@ -46,16 +46,6 @@ function systemCountry(app) {
   } catch {}
   return '*';
 }
-async function createCatalog({app,store,origin,request,notify,isAvailable=()=>true,now=Date.now}) {
-  const saved = (await store.get(KEY))[KEY] || {};
-  let country = isCountry(saved.country) ? saved.country : systemCountry(app);
-  let enabled = saved.enabled !== false, measure = saved.measure === true;
-  const hidden = new Set((Array.isArray(saved.hidden) ? saved.hidden : []).filter(x => typeof x === 'string'
-    && /^(?:\*|[A-Z]{2}):[a-zA-Z0-9_-]{1,48}$/.test(x)).slice(-4096));
-  let cache = unpack(saved.cache, country), disposed = false, next = 0, fetching = null;
-  const canLoad = () => !disposed && enabled && isAvailable();
-  const endpoint = () => '/v1/accounts/recommendations/' + (country === '*' ? 'global' : country.toLowerCase());
-  // Editorial links are direct. Never attribute them to an affiliate campaign.
   const groups=[
     ['Search','Поиск','Google google.com|Bing bing.com|DuckDuckGo duckduckgo.com|Brave search.brave.com'],
     ['Video','Видео','YouTube youtube.com|Vimeo vimeo.com|Twitch twitch.tv|Dailymotion dailymotion.com'],
@@ -69,6 +59,16 @@ async function createCatalog({app,store,origin,request,notify,isAvailable=()=>tr
     ['Travel','Путешествия','OpenStreetMap openstreetmap.org|Google_Maps maps.google.com|Booking.com booking.com|Tripadvisor tripadvisor.com|Airbnb airbnb.com'],
     ['Shopping','Покупки','Amazon amazon.com|eBay ebay.com|AliExpress aliexpress.com|Etsy etsy.com']
   ];
+async function createCatalog({app,store,origin,request,notify,isAvailable=()=>true,now=Date.now}) {
+  const saved = (await store.get(KEY))[KEY] || {};
+  let country = isCountry(saved.country) ? saved.country : systemCountry(app);
+  let enabled = saved.enabled !== false, measure = saved.measure === true;
+  const hidden = new Set((Array.isArray(saved.hidden) ? saved.hidden : []).filter(x => typeof x === 'string'
+    && /^(?:\*|[A-Z]{2}):[a-zA-Z0-9_-]{1,48}$/.test(x)).slice(-4096));
+  let cache = unpack(saved.cache, country), disposed = false, next = 0, fetching = null;
+  const canLoad = () => !disposed && enabled && isAvailable();
+  const endpoint = () => '/v1/accounts/recommendations/' + (country === '*' ? 'global' : country.toLowerCase());
+  // Editorial links are direct. Never attribute them to an affiliate campaign.
   let interests=measure&&Array.isArray(saved.interests)?saved.interests.filter(x=>typeof x==='string').slice(-64):[];
   const key = id => (id.startsWith('direct_')?'*':cache?.scope||'*') + ':' + id;
   function feed(){
@@ -99,7 +99,7 @@ async function createCatalog({app,store,origin,request,notify,isAvailable=()=>tr
       const valid = unpack(result, country);
       if (!valid || cache?.scope === valid.scope && valid.revision < cache.revision) return;
       next = now() + 5 * 60_000;
-      if (cache?.scope === valid.scope && cache.revision === valid.revision) return;
+      if (cache?.scope === valid.scope && cache.revision === valid.revision && JSON.stringify(cache.tiles) === JSON.stringify(valid.tiles)) return;
       cache = valid;
       await save();
       if (canLoad() && task === fetching) notify();

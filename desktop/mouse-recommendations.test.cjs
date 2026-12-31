@@ -5,6 +5,7 @@ const {createCatalog,unpack,KEY}=require('./mouse/recommendation-cache.cjs');
 const countries=require('./mouse/recommendation-countries.js');
 const {MemoryStore}=require('./mouse-private-core.cjs');
 const tile={id:'offer-1',label:'Магазин',category:'Товары',url:'https://example.com/path?ref=abc%2B2&mode=long#sales',icon:'🛒',partner:true};
+const remote=c=>c.state().tiles.filter(t=>!t.id.startsWith('direct_'));
 const next={...tile,id:'offer-2',label:'Объявления',icon:'AA'};
 const data=(country='RU',scope='*',revision=1,tiles=[tile])=>({country,scope,revision,tiles});
 async function fixture({region='RU',store=new MemoryStore({quadroStartPage:{showRecent:false},bookmarks:['one']}),available=true}={}) {
@@ -37,18 +38,18 @@ test('region and hidden items persist independently of favorites and language. F
   assert.equal(f.requests[0].bearer,undefined);assert.equal(f.requests[0].body,undefined);
   f.reply=()=>{throw Error('offline');};await c.update(true);
   f.reply=()=>data('RU','RU',2,[{...tile,url:'file:///tmp/file'}]);await c.update(true);
-  assert.deepEqual(c.state().tiles,[tile]);
+  assert.deepEqual(remote(c),[tile]);
   await c.change('hide',{id:tile.id,scope:'*',revision:1});
-  assert.deepEqual(c.state().tiles,[]);assert.equal(c.state().hiddenCount,1);
+  assert.deepEqual(remote(c),[]);assert.equal(c.state().hiddenCount,1);
   const ref=await fixture({region:'CN',store:f.store});
   assert.equal(ref.catalog.state().country,'RU');
-  assert.deepEqual(ref.catalog.state().tiles,[]);
+  assert.deepEqual(remote(ref.catalog),[]);
   await ref.catalog.change('restore',{});
-  assert.deepEqual(ref.catalog.state().tiles,[tile]);
+  assert.deepEqual(remote(ref.catalog),[tile]);
   const saved=await f.store.get(['quadroStartPage','bookmarks']);
   assert.equal(saved.quadroStartPage.showRecent,false);assert.deepEqual(saved.bookmarks,['one']);
   f.reply=()=>data('RU','RU',2,[]);
-  await c.update(true);assert.deepEqual(c.state().tiles,[]);
+  await c.update(true);assert.deepEqual(remote(c),[]);
   assert.deepEqual((await f.store.get(KEY))[KEY].cache.tiles,[]);
 });
 test('country override ignores late replies, unavailable/private mode and disabled placements send no requests',async()=>{
@@ -60,7 +61,7 @@ test('country override ignores late replies, unavailable/private mode and disabl
   await c.change('region',{country:'DE'});
   resolve(data());
   await pending;
-  assert.equal(c.state().country,'DE');assert.deepEqual(c.state().tiles,[next]);
+  assert.equal(c.state().country,'DE');assert.deepEqual(remote(c),[next]);
   assert.equal(f.requests[0].signal.aborted,true);
   await c.change('show',{enabled:false});await c.update(true);
   assert.deepEqual(c.state().tiles,[]);assert.equal(f.requests.length,2);
@@ -106,4 +107,19 @@ test('private and test installations cannot fetch recommendations or expose cont
     assert.equal(await listener({},'recommendations',{action:'show',enabled:true}),false);
     assert.equal(await service.refreshRecommendations(),undefined);
   }
+});
+
+test('same revision can grant and revoke an approved link while keeping local sites',async()=>{
+ const f=await fixture(),c=f.catalog;
+ const original={...tile,id:'site_12',partner:false,url:'https://example.com/'};
+ const paid={...original,partner:true,url:'https://example.org/ref'};
+ for(const entry of [original,paid,original]){
+  f.reply=()=>data('RU','RU',1,[entry]);await c.update(true);
+  assert.deepEqual(remote(c),[entry]);
+  assert.ok(c.state().tiles.some(t=>t.id==='direct_google_com'));
+ }
+ const {directory}=require('./mouse/start-icons.js');
+ for(const site of c.state().tiles.filter(t=>t.id.startsWith('direct_'))){
+  const png=directory[new URL(site.url).hostname];assert.ok(png&&png.startsWith('iVBOR'),site.url);
+ }
 });
