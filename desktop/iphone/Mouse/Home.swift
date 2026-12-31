@@ -30,7 +30,7 @@ struct Home: View {
     @State var library = Library()
     @State var room = 0
     @State var input = ""
-    @State var storeOpen=false
+    @State var storeOpen=ProcessInfo.processInfo.arguments.contains("-previewStore")
     @State var query = ""
     @State var active: LinkItem?
     @State var editing = false
@@ -69,7 +69,7 @@ struct Home: View {
                         HStack {
                             Button { focus=false;withAnimation{storeOpen.toggle()} } label:{
                                 Image(systemName:storeOpen ? "house.fill" : "puzzlepiece.extension.fill").font(.title2).frame(width:44,height:44).background(.thinMaterial,in:Circle())
-                            }.accessibilityLabel("Mouse Store")
+                            }.accessibilityLabel(storeOpen ? words.homeLabel : "Mouse Store")
                             TextField("URL",text:$input).focused($focus).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled().onSubmit{submit()}.padding(12).background(.regularMaterial,in:Capsule())
                             Button {submit()} label:{Image(systemName:"arrow.right.circle.fill").font(.title)}
                         }

@@ -14,6 +14,7 @@ struct PocketStore:View {
  @Binding var editing:Bool
  let open:(URL)->Void
  @State private var filter=""
+ @State private var allSites=false
  @State private var qr=false
  @State private var payload=""
  @State private var expanded=false
@@ -58,7 +59,7 @@ struct PocketStore:View {
     }
     Text(words.sites).font(.headline)
     LazyVGrid(columns:[GridItem(.adaptive(minimum:88),spacing:10)],spacing:16) {
-     ForEach(Pick.all.filter{matches($0.host)},id:\.host){ pick in
+     ForEach(Array(Pick.all.filter{matches($0.host)}.prefix(allSites || !filter.isEmpty ? Pick.all.count : 9)),id:\.host){ pick in
       Button{if let u=LinkItem.parse(pick.host){open(u)}}label:{
        VStack {
         if let data=Data(base64Encoded:pick.png),let i=UIImage(data:data){
@@ -69,6 +70,8 @@ struct PocketStore:View {
       }.buttonStyle(.plain)
      }
     }
+    if filter.isEmpty {Button {allSites.toggle()} label:{Image(systemName:allSites ? "chevron.up" : "chevron.down").frame(maxWidth:.infinity,minHeight:44)}}
+    RegionShelf(words:words,filter:filter,open:open)
     if filter.isEmpty {
      VStack(alignment:.leading,spacing:10) {
       HStack {Text("0%").font(.largeTitle.bold()).foregroundStyle(.mint); Text(words.fee).bold()}
@@ -90,5 +93,78 @@ struct PocketStore:View {
   f.message=Data(payload.utf8)
   guard let result=f.outputImage,let cg=CIContext().createCGImage(result,from:result.extent) else{return nil}
   return UIImage(cgImage:cg)
+ }
+}
+private struct RegionFeed:Decodable {
+ struct Tile:Decodable,Identifiable {
+  let id,label,url:String
+  let partner:Bool
+  var target:URL? {
+   guard url.hasPrefix("https://"),let u=LinkItem.parse(url),let host=u.host,u.port==nil,
+    host.range(of:"^[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$",options:.regularExpression) != nil,
+    !["local","internal","lan","localhost","home","onion","arpa"].contains(String(host.split(separator:".").last ?? "").lowercased()) else{return nil}
+   return u
+  }
+ }
+ let country,scope:String
+ let tiles:[Tile]
+}
+private struct RegionShelf:View {
+ let words:Words
+ let filter:String
+ let open:(URL)->Void
+ @State private var busy=false
+ @State private var failed=false
+ @State private var tiles:[RegionFeed.Tile]=[]
+ @State private var expanded=false
+ @State private var loaded=false
+ let country=Locale.current.region?.identifier.uppercased() ?? "*"
+ var body:some View {
+  VStack(alignment:.leading,spacing:8) {
+   Text(words.notice).font(.footnote).foregroundStyle(.secondary)
+   Button {
+    busy=true
+    Task {await fetch()}
+   } label:{
+    HStack {
+     if busy { ProgressView() } else {Image(systemName:failed ? "exclamationmark.arrow.circlepath" : "arrow.clockwise")}
+     Text(words.refresh+" · "+country)
+     if loaded && !failed {Text("(\(tiles.count))")}
+    }
+   }.disabled(busy)
+   let hits=tiles.filter{filter.isEmpty || $0.label.localizedCaseInsensitiveContains(filter)}
+   ForEach(Array(hits.prefix(expanded ? hits.count : 6))) {tile in
+    if let url=tile.target {
+     Button {open(url)}label:{
+      HStack {
+       Image(systemName:"globe")
+       VStack(alignment:.leading){Text(verbatim:tile.label).bold();Text(verbatim:url.host ?? "").font(.caption)}
+       Spacer()
+       if tile.partner {Text(words.partner).font(.caption)}
+       Image(systemName:"arrow.up.right")
+      }.padding(12).background(.thinMaterial,in:RoundedRectangle(cornerRadius:15))
+     }.buttonStyle(.plain)
+    }
+   }
+   if hits.count>6 {Button {expanded.toggle()} label:{Image(systemName:expanded ? "chevron.up" : "chevron.down").frame(maxWidth:.infinity,minHeight:44)}}
+  }
+ }
+ @MainActor func fetch() async {
+  defer{busy=false}
+  failed=true
+  tiles=[]
+  let part=country.range(of:"^[A-Z]{2}$",options:.regularExpression) != nil ? country.lowercased() : "global"
+  guard let url=URL(string:"https://mouse.black/v1/accounts/recommendations/"+part) else{return}
+  let session=URLSession(configuration:.ephemeral)
+  defer{session.invalidateAndCancel()}
+  do {
+   let (data,response)=try await session.data(for:URLRequest(url:url,cachePolicy:.reloadIgnoringLocalCacheData,timeoutInterval:8))
+   guard response.url==url,(response as? HTTPURLResponse)?.statusCode==200,data.count<1100000 else{return}
+   let feed=try JSONDecoder().decode(RegionFeed.self,from:data)
+   guard feed.country==country,(feed.scope==country || feed.scope=="*"),Set(feed.tiles.map(\.id)).count==feed.tiles.count else{return}
+   tiles=feed.tiles.filter{$0.label.count<=64 && $0.target != nil}
+   loaded=true
+   failed=false
+  } catch {}
  }
 }
