@@ -96,7 +96,7 @@ class HomeWelcomeNativeTest {
         assertEquals(profile, first.home.profileKey)
         assertEquals("The upgrade welcome must retain every existing normal window", expected, signature(first.home))
         assertEquals(72, HomeLanguages.catalog(context).size)
-        assertEquals(setOf("ru", "en"), HomeLanguages.catalog(context).filter { it.available }.map { it.code }.toSet())
+        assertEquals(HomeLanguages.translated, HomeLanguages.catalog(context).filter { it.available }.map { it.code }.toSet())
         closeHome()
         val restarted = launch()
         assertTrue(device.wait(Until.hasObject(By.res("home_address")), 30000))
