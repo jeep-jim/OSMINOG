@@ -1,0 +1,35 @@
+name: Mouse offline translation review
+on:
+  push:
+    branches: ['mouse/control-catalog-import-194']
+    paths: ['.github/workflows/mouse-translation-review.yml','desktop/tools/translate-ui.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  translate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node desktop/tools/check-locales.cjs --report
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip install ctranslate2==4.6.0 transformers==4.55.4 sentencepiece opencc-python-reimplemented protobuf
+          python desktop/tools/translate-ui.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mouse-review
+          path: |
+            review/
+            mouse-phrases.json
+            mouse-missing.json
+          retention-days: 7
