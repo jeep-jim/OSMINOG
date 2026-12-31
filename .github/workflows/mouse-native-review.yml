@@ -85,7 +85,7 @@ jobs:
                   texts=[k if locale=='en' or re.search('[а-яА-Я]',src[k]["en"]) else src[k]["en"] for k in batch]
                   protect=re.compile(r'(TXT|ChatGPT|connect_mouse|Node\.js|Mouse|Claude|MCP|Cloudflare|stdio|\d+\.)')
                   parts=[protect.split(t) for t in texts]
-                  words=list(dict.fromkeys(x.strip() for seg in parts for x in seg[::2] if re.search('[а-яА-Я]',x)))
+                  words=list(dict.fromkeys(x.strip() for seg in parts for x in seg[::2] if any(c.isalpha() for c in x)))
                   table=dict(zip(words,translate(words,lang)))
                   vals=[]
                   for seg in parts:
@@ -97,7 +97,7 @@ jobs:
                       if locale=="zh-Hant": v=convert.convert(v)
                       if (not v or v.casefold()==t.casefold() or markers(v)!=markers(t) or
                           len(v)>max(65,len(t)*4) or re.search(r'[\x00-\x1f<>]',v) or
-                          (locale not in ("uk","mk","bg","mn","sr","kk") and re.search("[а-яА-Я]",v))):
+                          (locale not in ("uz","uk","mk","bg","mn","sr","kk") and re.search("[а-яА-Я]",v))):
                           issues.append(k)
                       else:
                           data[k]=v
