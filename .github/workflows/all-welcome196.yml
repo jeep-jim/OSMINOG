@@ -13,6 +13,8 @@ jobs:
         with:
           persist-credentials: false
       - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y fonts-noto-cjk fonts-noto-core fonts-noto-extra
           pip install playwright
           mkdir shots
           python - <<'PY'
@@ -51,7 +53,7 @@ jobs:
             assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
             for n in ["skip","signin","create"]:
              assert p.locator('[data-ob="'+n+'"]').inner_text().strip()
-            if lang in ['de','ar','zh-Hans']:snap(lang)
+            if lang in ['de','ar','zh-Hans','ko','ja','hi']:snap(lang)
             click('skip')
             assert 'continue' in p.evaluate("calls")
            p.add_init_script("""Object.defineProperty(window,'MouseNative',{value:{onboarding:async()=>({v:1,languageChosen:true,locale:'en',blocked:true,account:{accountId:7,available:true,phase:'locked'}})},writable:false,configurable:false})""")
