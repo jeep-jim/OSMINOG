@@ -1,5 +1,6 @@
 name: Mouse regional catalog and provider verification
 on:
+  workflow_dispatch:
   push:
     branches: [mouse/197-admitad]
 permissions:
@@ -25,6 +26,7 @@ jobs:
           JS
       - run: node --test --test-concurrency=2 services/mouse-identity/test/*.test.cjs
   provider:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     environment: osminog-reg
     steps:

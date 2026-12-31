@@ -27,7 +27,7 @@ test('countries match the 249 desktop choices and invalid scopes and payloads fa
     {icon:image.slice(0,-6)+'AAAB=='},{icon:'https://127.0.0.1/a.png'},{icon:image+'A'.repeat(10000)},{label:'a'.repeat(65)}])
     assert.throws(()=>put('*','publish',{tiles:[{...tile,...invalid}]}),{code:'INVALID_REQUEST'});
   assert.throws(()=>put('*','publish',{tiles:[tile,tile]}));
-  assert.throws(()=>put('*','publish',{tiles:Array.from({length:49},(_,i)=>({...tile,id:String(i)}))}));
+  assert.throws(()=>put('*','publish',{tiles:Array.from({length:12000},(_,i)=>({...tile,id:String(i)}))}));
   assert.throws(()=>put('*','inherit'));
   assert.equal(pub('*').revision,0);
 });

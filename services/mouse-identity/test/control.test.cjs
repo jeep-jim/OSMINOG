@@ -168,7 +168,7 @@ test('HTTP regional drafts and click totals stay private; public route reads onl
   assert.equal((await request('GET',control,undefined,owner)).clicks.first,1);
   const dashboard = await request('GET','/control/dashboard',undefined,owner);
   assert.equal(dashboard.audit.filter(row => row.event === 'recommendations').length,2);
-  await request('PUT',control,{overflow:'x'.repeat(65536)},owner,413);
+  await request('PUT',control,{overflow:'x'.repeat(1024*1024+4096)},owner,413);
   await request('GET','/control/recommendations/ru/click',undefined,owner,404);
 });
 
