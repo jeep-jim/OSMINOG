@@ -79,7 +79,9 @@ globalThis.createMouseOverlays=({N,restore,error,prepare,preservePages})=>{
   const buttons=[...chooser.querySelectorAll('button')];const i=buttons.indexOf(document.activeElement);if(buttons.length&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();buttons[i<0?(e.key==='ArrowDown'?0:buttons.length-1):(i+(e.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length]?.focus();}
  });
  function languageOptions(select){
-  const en=document.documentElement.lang==='en',copy=en?{title:'Interface language',find:'Find a language',available:'Available now',empty:'No languages found'}:{title:'Язык интерфейса',find:'Найти язык',available:'Доступны сейчас',empty:'Ничего не найдено'};
+  const lang=document.documentElement.lang||'en';
+  const word=key=>globalThis.MouseLanguages?.lookup(key,lang)||key;
+  const copy=lang==='ru'?{title:'Язык интерфейса',find:'Найти язык',empty:'Ничего не найдено'}:{title:word('Language'),find:word('Search languages'),empty:word('No language found')};
   const make=(tag,cls,label)=>{const el=document.createElement(tag);el.className=cls;if(label)el.textContent=label;return el;};
   chooser.setAttribute('aria-label',copy.title);
   const lead=make('div','language-chooser-head'),search=make('input','language-chooser-search'),list=make('div','language-chooser-list');
@@ -87,7 +89,6 @@ globalThis.createMouseOverlays=({N,restore,error,prepare,preservePages})=>{
   lead.append(make('strong','language-chooser-title',copy.title),search);chooser.append(lead,list);
   const render=()=>{
    list.replaceChildren();const rows=mouseLanguageSearch(search.value);
-   if(rows.length)list.append(make('div','language-chooser-group',copy.available));
    for(const item of rows){
      const row=make('button','language-chooser-row'),label=make('bdi','language-chooser-label',item.label);
      label.setAttribute('data-mouse-literal-text','');

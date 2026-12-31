@@ -118,7 +118,8 @@ test('same revision can grant and revoke an approved link while keeping local si
   assert.deepEqual(remote(c),[entry]);
   assert.ok(c.state().tiles.some(t=>t.id==='direct_google_com'));
  }
- const {isBuiltin}=require('./mouse/recommendation-cache.cjs');
- assert.ok(isBuiltin('https://google.com/'));
- for(const url of ['https://google.com/ref','https://google.com.example.org/',paid.url])assert.equal(isBuiltin(url),false);
+ const {directory}=require('./mouse/start-icons.js');
+ for(const site of c.state().tiles.filter(t=>t.id.startsWith('direct_'))){
+  const png=directory[new URL(site.url).hostname];assert.ok(png&&png.startsWith('iVBOR'),site.url);
+ }
 });

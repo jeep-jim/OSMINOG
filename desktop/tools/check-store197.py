@@ -40,4 +40,23 @@ with sync_playwright() as pw:
   print(w,p.evaluate("""()=>[...document.querySelectorAll('.ms-login input,.ms-pitch')].map(e=>[e.offsetLeft,e.offsetWidth,e.offsetTop]).concat(document.documentElement.scrollWidth)"""))
  p.locator('.ms-pitch button').click(timeout=1500)
  assert p.locator('.ms-guide').is_visible()
+ p=b.new_page(viewport={'width':960,'height':750})
+ p.set_content('<html lang="ru"><body id="stage"><div class="home-page"><div class="home-favorites"></div></div></body></html>')
+ p.add_style_tag(path='mouse/start.css')
+ for name in ['start-icons','recommendations']:p.add_script_tag(path='mouse/'+name+'.js')
+ p.add_script_tag(content="""const root=document.querySelector('.home-page'),N={},locale=()=>'ru',tr=(a,b)=>a,privateMode=()=>false,removeLabel=()=>'Удалить',extensionName=x=>x.name,badge=()=>document.createElement('span'),busy=false;
+ let entries=['Плеер','Google Translate'].map((name,id)=>({name,id,enabled:true,actionPopup:true})),actions=[];
+ async function run(op,args){actions.push([op,args.id]);entries=entries.filter(x=>x.id!==args.id);paintDaily(root)}
+ """+''.join(i+'\n' for i in s.splitlines() if i.startswith((' const el=',' const btn=')))+s[s.index(' function paintDaily'):s.index(' globalThis.paintMouseDaily')]+"""
+ const rec=createMouseRecommendations({N,tr,locale,make:el,button:(text,fn,cls)=>{let b=btn(text,fn);b.className=cls;return b}});
+ rec.paint(root,{}, {enabled:true,tiles:Object.keys(MouseStartIcons.directory).map(h=>({id:'direct_'+h,label:h,url:'https://'+h+'/',category:'Search',icon:'',partner:false}))});
+ paintDaily(root);""")
+ assert p.locator('.recommendation-logo img').count()==61
+ assert p.evaluate("async()=>{const imgs=[...document.querySelectorAll('.recommendation-logo img')];await Promise.all(imgs.map(i=>i.decode()));return imgs.every(i=>i.naturalWidth>0)}")
+ assert p.locator('.recommendation-open').first.evaluate("e=>getComputedStyle(e).backgroundColor")=='rgba(0, 0, 0, 0)'
+ p.locator('.daily-extension').first.hover(timeout=3000)
+ for _ in range(2):p.locator('.daily-remove').first.click(timeout=3000)
+ assert p.evaluate("actions")==[['remove',0]]
+ assert p.locator('.daily-extension strong').all_text_contents()==['Google Translate']
+ print('61 decoded PNG icons, transparent cards, isolated extension removal')
  b.close()

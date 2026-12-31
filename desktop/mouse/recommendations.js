@@ -2,7 +2,8 @@
 
 // All service strings are rendered as text. Icons are inert inline PNGs or
 // plain short labels. We never probe a partner domain before an explicit click.
-globalThis.createMouseRecommendations = ({siteIcon,N,navigate,tr,locale,make,button,settings}) => {
+globalThis.createMouseRecommendations = ({N,navigate,tr,locale,make,button,settings}) => {
+  const builtinIcons=globalThis.MouseStartIcons?.directory||{};
   const action = (name, fields) => N.start('recommendations',{action:name,...fields});
   let controls;
   function preferences(value) {
@@ -76,12 +77,10 @@ globalThis.createMouseRecommendations = ({siteIcon,N,navigate,tr,locale,make,but
       open.title=tile.label+' · '+host;
       const icon=make('span','recommendation-logo');
       icon.setAttribute('aria-hidden','true');
-      if (tile.icon.startsWith('data:image/png;base64,')) {
-        const image=make('img');image.alt='';image.draggable=false;image.src=tile.icon;icon.append(image);
-      } else if(siteIcon&&!tile.partner&&tile.id.startsWith('direct_')){
-        icon.classList.add('home-site-icon');
-        siteIcon(tile,icon);
-      } else icon.textContent=tile.icon || '↗';
+      const png=tile.icon.startsWith('data:image/png;base64,')?tile.icon:!tile.partner&&Object.hasOwn(builtinIcons,host)?'data:image/png;base64,'+builtinIcons[host]:'';
+      if(png){
+        const image=make('img');image.alt='';image.draggable=false;image.src=png;icon.append(image);
+      }else icon.textContent=tile.icon||'↗';
       const copy=make('span','recommendation-copy');
       const partner=tile.partner?tr('Партнёр','Partner'):'';
       copy.append(make('strong','',tile.label), make('small','',host.replace(/^www\./,'')));

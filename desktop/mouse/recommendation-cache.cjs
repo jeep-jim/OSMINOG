@@ -59,7 +59,6 @@ function systemCountry(app) {
     ['Travel','Путешествия','OpenStreetMap openstreetmap.org|Google_Maps maps.google.com|Booking.com booking.com|Tripadvisor tripadvisor.com|Airbnb airbnb.com'],
     ['Shopping','Покупки','Amazon amazon.com|eBay ebay.com|AliExpress aliexpress.com|Etsy etsy.com']
   ];
-const builtins=new Set(groups.flatMap(([, ,items])=>items.split('|').map(pair=>'https://'+pair.split(' ')[1]+'/')));
 async function createCatalog({app,store,origin,request,notify,isAvailable=()=>true,now=Date.now}) {
   const saved = (await store.get(KEY))[KEY] || {};
   let country = isCountry(saved.country) ? saved.country : systemCountry(app);
@@ -139,4 +138,4 @@ async function createCatalog({app,store,origin,request,notify,isAvailable=()=>tr
   }
   return {state,change,update,dispose(){disposed=true;cancel();}};
 }
-module.exports = {isBuiltin:url=>builtins.has(url),createCatalog, unpack, KEY};
+module.exports = {createCatalog, unpack, KEY};

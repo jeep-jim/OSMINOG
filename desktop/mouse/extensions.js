@@ -152,6 +152,7 @@ globalThis.createMouseExtensionsUI=({N,siteIcon=async()=>"",closeRooms,showDialo
    await placeTab(result);
   }catch(e){status.textContent=e.message;}
  }
+ const removeLabel=()=>document.documentElement.lang==='ru'?copy().remove:globalThis.MouseLanguages?.lookup('Remove',document.documentElement.lang)||'Remove';
  const tr=(ru,en)=>document.documentElement.lang==='en'?en:ru;
  const initials=item=>el('span','ms-badge',label(item).slice(0,1).toUpperCase());
  const categories=["Работа","Общение","Социальные сети","Инструменты","ИИ","Образование","Новости и погода","Музыка","Фото и видео","Дизайн","Игры","Развлечения","Книги","Спорт","Здоровье","Финансы","Покупки","Путешествия","Карты и транспорт","Автомобили","Еда и напитки","Дом","Разработка","Безопасность","Специальные возможности","Другая"];let editingId="";
@@ -361,13 +362,13 @@ globalThis.createMouseExtensionsUI=({N,siteIcon=async()=>"",closeRooms,showDialo
    const remove=btn('×',async()=>{
     if(busy)return;
     if(remove.dataset.confirm!=='yes'){
-     remove.dataset.confirm='yes';remove.textContent=copy().remove;remove.focus();return;
+     remove.dataset.confirm='yes';remove.textContent=removeLabel();remove.focus();return;
     }
     await run('remove',{id:item.id});
     if(entries.some(entry=>entry.id===item.id))remove.textContent=copy().error;
    });
    remove.classList.add('daily-remove');remove.removeAttribute('aria-pressed');
-   remove.title=copy().remove+' · '+item.title;remove.setAttribute('aria-label',remove.title);
+   remove.title=removeLabel()+' · '+item.title;remove.setAttribute('aria-label',remove.title);
    remove.onblur=()=>{delete remove.dataset.confirm;remove.textContent='×'};
    holder.append(remove);grid.append(holder);
   });
@@ -480,6 +481,39 @@ globalThis.createMouseExtensionsUI=({N,siteIcon=async()=>"",closeRooms,showDialo
    panel.append(el('strong','','Mouse ID '+owner+' · '+wallet.textContent),refresh);
    if(who.session)panel.append(action(tr('Выйти из Store','Sign out of Store'),async()=>{await call('logout');drawStore()}));
    if(admin){
+    const regional=el('details','ms-regional'),group=el('div','ms-regional-fields'),territory=el('select'),sector=el('select'),summary=el('p');
+    regional.append(el('summary','','Admitad · '+tr('Рекомендуемые сайты','Recommended sites')),group,summary);
+    panel.append(regional);
+    let loaded=false,requestNumber=0;
+    async function updateRegion(){
+     const serial=++requestNumber;
+     const data=await call('regional-catalog',{country:territory.value||'*',category:sector.value||''});
+     if(!regional.isConnected||serial!==requestNumber)return;
+     if(!loaded){
+      const names=new Intl.DisplayNames([document.documentElement.lang||'en'],{type:'region'});
+      territory.setAttribute('aria-label',tr('Страна рекомендаций','Recommendations region'));sector.setAttribute('aria-label',tr('Категория','Category'));
+      territory.append(new Option(tr('Все','All'),'*'),...data.regions.map(c=>new Option(names.of(c)+' · '+c,c)).sort((a,b)=>a.text.localeCompare(b.text)));
+      sector.append(new Option(tr('Все категории','All categories'),''),...data.categories.map(c=>new Option(c,c)));
+      const change=enabled=>action(enabled?tr('Опубликовать','Publish'):tr('Снять с публикации','Unpublish'),async()=>{
+       const country=territory.value,category=sector.value;
+       const confirm=el('div','ms-region-confirm');
+       const cancel=btn(tr('Отмена','Cancel'),()=>confirm.remove());
+       const commit=action(enabled?tr('Опубликовать','Publish'):tr('Снять с публикации','Unpublish'),async()=>{
+        const result=await call('regional-catalog',{country,category,enabled});
+        if(!regional.isConnected)return;
+        confirm.remove();await updateRegion();
+        notice.textContent=tr('Сохранено ','Saved ')+result.changed+tr(' · пропущено ',' · skipped ')+result.skipped;
+        regional.append(notice);
+       },true);
+       confirm.append(el('strong','',territory.selectedOptions[0].text+' · '+sector.selectedOptions[0].text),commit,cancel);
+       regional.querySelector('.ms-region-confirm')?.remove();regional.append(confirm);
+      });
+      territory.onchange=sector.onchange=()=>{regional.querySelector('.ms-region-confirm')?.remove();updateRegion().catch(()=>summary.textContent=copy().error)};
+      group.append(territory,sector,change(true),change(false));loaded=true;
+     }
+     summary.textContent=tr('Общий каталог','Public catalog')+' · '+data.total+'   /   '+tr('Опубликовано','Approved')+' · '+data.live+'   /   Admitad · '+data.linked;
+    }
+    regional.ontoggle=()=>{if(regional.open)updateRegion().catch(()=>summary.textContent=copy().error)};
     const target=input('Mouse ID','number'),queue=el('div');
     panel.append(target,action(tr('Выдать доступ на год','Grant one year'),async()=>{const r=await call('grant',{target:Number(target.value)});notice.textContent='Mouse ID '+r.owner+' · '+new Date(r.expires).toLocaleDateString();panel.prepend(notice)}),el('h3','',tr('На модерации','Review queue')),queue);
     await list('queue',queue);return;
@@ -571,11 +605,11 @@ globalThis.createMouseExtensionsUI=({N,siteIcon=async()=>"",closeRooms,showDialo
     if(item.url&&installed)card.append(btn(tr('Изменить','Edit'),()=>{editingId=item.id;page='edit';drawStore()}));
     if(item.url&&installed)card.append(btn(trShop('Убрать сайт'),()=>library('shelf-delete',{id:item.id})));
     if(!item.url){
-     const del=btn(copy().remove,async()=>{
+     const del=btn(removeLabel(),async()=>{
       if(del.dataset.confirm!=='yes'){del.dataset.confirm='yes';del.textContent=tr('Подтвердить удаление','Confirm removal');return}
       await run('remove',{id:item.id});if(!entries.some(x=>x.id===item.id))drawStore();
      });
-     del.onblur=()=>{delete del.dataset.confirm;del.textContent=copy().remove};card.append(del);
+     del.onblur=()=>{delete del.dataset.confirm;del.textContent=removeLabel()};card.append(del);
     }
     grid.append(card);
    }

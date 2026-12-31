@@ -273,3 +273,7 @@ html[data-private="true"] #mouse-extensions-tray{display:none!important}
 #mouse-extensions-dialog .ms-guide h3{margin-bottom:6px}
 #mouse-extensions-dialog .ms-public:has(>.ms-store-split){container-type:inline-size}
 @container(max-width:660px){#mouse-extensions-dialog .ms-store-split:has(.ms-login){grid-template-columns:minmax(0,1fr)}}
+#mouse-extensions-dialog .ms-regional{width:100%;padding-block:12px}
+#mouse-extensions-dialog .ms-regional summary{cursor:pointer;font-weight:600}
+#mouse-extensions-dialog .ms-regional .ms-regional-fields,#mouse-extensions-dialog .ms-regional .ms-region-confirm{display:flex;flex-wrap:wrap;gap:8px;margin-block:12px}
+#mouse-extensions-dialog .ms-regional select{min-width:0;flex:1 1 155px}

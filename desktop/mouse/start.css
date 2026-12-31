@@ -299,5 +299,5 @@ html[data-theme=dark] :is(#stage,#favorite-library) .home-site-icon[data-mouse-s
 #stage .daily-extension{position:relative;min-width:0}
 #stage .daily-extension>button:first-child{width:100%}
 #stage .home-daily .daily-grid .daily-remove,#stage .home-recommendation .recommendation-dismiss{position:absolute;inset:0 0 auto auto;min-width:24px;min-height:24px;border-radius:8px;opacity:0;z-index:1;align-items:center;justify-content:center;background:#233340cd!important;color:white;padding:2px 5px}
-#stage .daily-extension:is(:hover,:focus-within) .daily-remove,#stage .home-recommendation:is(:hover,:focus-within) .recommendation-dismiss{opacity:1}
+#stage .home-daily .daily-grid .daily-extension:is(:hover,:focus-within) .daily-remove,#stage .home-recommendation:is(:hover,:focus-within) .recommendation-dismiss{opacity:1}
 @media(hover:none){#stage .home-daily .daily-grid .daily-remove,#stage .home-recommendation .recommendation-dismiss{opacity:1}}
