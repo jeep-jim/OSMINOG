@@ -120,7 +120,9 @@
      card.append(fields,mark,div('ct-row',up,down,remove));
      return card;
    }
+   let refreshImport=()=>{};
    function renderRows(open=-1){
+     refreshImport();
      generation++;rows.replaceChildren(...edit.map(row));
      if(open>=0){const card=rows.children[open];card.open=true;card.querySelector('input').focus();}
      renderPreview();
@@ -179,6 +181,108 @@
      }catch(e){if(alive){select.value=region;notify(String(e.message||tr('Обнови данные перед повтором.','Refresh before retrying.')).split('Error: ').pop());}}
      finally{if(alive&&job===ticket)lock(false);}
    }
+   if(!readonly){
+     const box=n('details','ct-box'),file=n('input'),filter=n('input'),category=n('select'),summary=n('p','ct-muted'),list=div('ct-stack');
+     file.type='file';file.accept='.json';filter.type='search';filter.placeholder=tr('Название или сайт','Name or website');
+     let catalog=[],matches=[],chosen=new Set();
+     const all=tr('Все категории','All categories');
+     function update(){
+       const q=filter.value.trim().toLowerCase();
+       matches=catalog.filter(t=>(t.regions.includes('*')||t.regions.includes(region))&&(!category.value||category.value===t.category)&&(t.label+' '+t.url).toLowerCase().includes(q));
+       summary.textContent=label(region)+' · '+tr('Найдено ','Found ')+matches.length+' / '+catalog.length+' · '+tr('Выбрано ','Selected ')+chosen.size+' · '+tr('Свободно ','Available ')+(48-edit.length);
+       list.replaceChildren(...matches.slice(0,48).map(t=>{
+         const check=n('input');check.type='checkbox';check.checked=chosen.has(t);
+         check.onchange=()=>{if(check.checked)chosen.add(t);else chosen.delete(t);update();};
+         const row=n('label','ct-row');row.append(check,n('span','',t.label+' · '+new URL(t.url).hostname));return row;
+       }));
+     }
+     function reset(){chosen.clear();update();}
+     filter.oninput=category.onchange=reset;
+     file.onchange=async()=>{
+       const f=file.files[0];if(!f)return;
+       catalog=[];reset();
+       try{
+         if(f.size>3000000)throw Error();
+         const input=JSON.parse(await f.text());
+         if(!alive||file.files[0]!==f)return;
+         if(!Array.isArray(input)||!input.length||input.length>5000)throw Error();
+         const ids=new Set();
+         for(const t of input){
+           if(typeof t.id!=='string'||!/^\d{1,20}$/.test(t.id)||ids.has(t.id)||!Array.isArray(t.regions)||!t.regions.length||!t.regions.every(x=>countries.includes(x)))throw Error();
+           ids.add(t.id);
+           const u=new URL(t.url);
+           if(typeof t.url!=='string'||!t.url.startsWith('https://')||u.username||u.password||u.port||!u.hostname.includes('.')||t.url.length>2048||[t.label,t.category].some((v,i)=>typeof v!=='string'||!v.trim()||[...v].length>(i?48:64)||/[<>\x00-\x1f]/.test(v)))throw Error();
+         }
+         catalog=input;filter.value='';
+         category.replaceChildren(new Option(all,''),...[...new Set(input.map(t=>t.category))].sort().map(v=>new Option(v,v)));
+         reset();
+       }catch{notify(tr('Проверь файл каталога JSON.','Check the JSON catalog.'));}
+     };
+     const batch=btn(tr('Выбрать до 48','Select up to 48'),()=>{
+       chosen.clear();
+       const hosts=new Set(edit.map(t=>(()=>{try{return new URL(t.url).hostname}catch{return ''}})()));
+       for(const t of matches){
+         if(chosen.size+edit.length>=48)break;
+         const host=new URL(t.url).hostname;
+         if(hosts.has(host)||edit.some(x=>x.id==='site_'+t.id||x.campaign===t.id))continue;
+         hosts.add(host);chosen.add(t);
+       }
+       update();
+     });
+     const add=btn(tr('Добавить выбранные','Add selected'),()=>{
+       if(!data||busy||!chosen.size)return;
+       const next=copy(edit);
+       for(const t of chosen){
+         if(next.some(x=>x.url===t.url||x.id==='site_'+t.id||x.campaign===t.id))continue;
+         next.push({id:'site_'+t.id,label:t.label,url:t.url,category:t.category,icon:'',campaign:t.id,partner:false});
+       }
+       if(next.length>48||new TextEncoder().encode(JSON.stringify(next)).length>61440)return notify(tr('Выбери меньше сайтов.','Select fewer sites.'));
+       if(next.length===edit.length)return notify(tr('Уже добавлены','Already added'));
+       edit=next;renderRows();changed();reset();
+     });
+     const targets=create('regions',tr('Например RU, KZ, BY','Example RU, KZ, BY'),900);
+     const multi=btn(tr('Создать черновики по странам','Create regional drafts'),()=>{
+       if(!data||busy||dirty)return notify(tr('Сначала сохрани текущие изменения.','Save current changes first.'));
+       const codes=[...new Set(targets.value.toUpperCase().split(/[,;\s]+/).filter(Boolean))];
+       if(!codes.length||codes.some(c=>!countries.includes(c)||c==='*'))return notify(tr('Укажи коды стран через запятую.','Enter comma-separated country codes.'));
+       const pool=catalog.filter(t=>(!category.value||category.value===t.category)&&(t.label+' '+t.url).toLowerCase().includes(filter.value.trim().toLowerCase()));
+       if(!pool.length)return notify(tr('Загрузи каталог или измени фильтр.','Load a catalog or change the filter.'));
+       confirm(tr('Создать черновики из всех совпадений по поиску и категории? Существующие черновики пропускаются. ','Create drafts from all search and category matches? Existing drafts are skipped. ')+codes.join(', '),async()=>{
+         lock(true);
+         const saved=[],skipped=[],errors=[];
+         try{
+           for(const c of codes){
+             if(!alive)break;
+             const options=pool.filter(t=>t.regions.includes(c)||t.regions.includes('*'));
+             if(!options.length){skipped.push(c);continue;}
+             const current=await call('control-tiles',{country:c});
+             if(!alive||current.country!==c)break;
+             if(current.draft!==null){skipped.push(c);continue;}
+             const next=copy(current.tiles),hosts=new Set(next.map(t=>new URL(t.url).hostname));
+             for(const t of options){
+               if(next.length>=48)break;
+               const host=new URL(t.url).hostname;
+               if(hosts.has(host)||next.some(x=>x.id==='site_'+t.id||x.campaign===t.id))continue;
+               const item={id:'site_'+t.id,label:t.label,url:t.url,category:t.category,icon:'',campaign:t.id,partner:false};
+               if(new TextEncoder().encode(JSON.stringify([...next,item])).length>61440)continue;
+               next.push(item);hosts.add(host);
+             }
+             if(next.length===current.tiles.length){skipped.push(c);continue;}
+             const result=await call('control-edit',{country:c,action:'draft',revision:current.revision,tiles:next});
+             if(!alive)break;
+             if(result.country!==c||!result.draft)throw Error();
+             saved.push(c);
+             if(c===region){data=result;render();}
+           }
+         }catch{errors.push(...codes.filter(c=>!saved.includes(c)&&!skipped.includes(c)));}
+         finally{if(alive){lock(false);notify(tr('Сохранено ','Saved ')+saved.length+tr(' · пропущено ',' · skipped ')+skipped.length+(errors.length?tr(' · проверь ',' · check ')+errors.join(', '):''));}}
+       });
+     });
+     box.append(n('summary','',tr('Импорт сайтов','Import sites')),n('p','ct-muted',tr('Каталог JSON остаётся на устройстве. Показаны первые 48 совпадений. Для остальных используй поиск. Ссылки прямые. Проверь их перед публикацией.','JSON stays on device. First 48 matches shown. Search for more. Review direct links before publishing.')),file,filter,category,summary,div('ct-row',batch,add),list,field(tr("Черновики по фильтру для нескольких стран · до 48 на страну","Drafts from filter for multiple countries · up to 48 per country"),targets),multi);
+     changeable.prepend(box);
+     refreshImport=reset;
+   }
+
    scopes();void load('*');
    return ()=>{alive=false;++job;edit=[];data=null;host.replaceChildren();};
  }
