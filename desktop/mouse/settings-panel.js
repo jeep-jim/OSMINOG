@@ -249,7 +249,7 @@ globalThis.createMouseSettings=({N,siteIcon=()=>null,model:m,action,openPage,set
   cheese.textContent='';cheese.dataset.owner=String(owner);
   if(owner){
    let cached;try{cached=JSON.parse(localStorage.getItem('mouse.store.v1.'+owner))}catch{}
-   cheese.textContent='🧀 '+(cached?.cheese??'—')+(cached?profileText(' · сохранено',' · cached'):'');
+   cheese.textContent='🧀 '+(cached?.cheese??0)+(cached?profileText(' · сохранено',' · cached'):'');
    N.catalog?.({op:'status',owner:Number(owner)}).then(data=>{if(cheese.dataset.owner===String(owner))cheese.textContent='🧀 '+data.cheese}).catch(()=>{});
   }
 
