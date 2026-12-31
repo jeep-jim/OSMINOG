@@ -25,5 +25,5 @@
    const v=k!==undefined?primary[locale]?.[k]:Object.hasOwn(common[locale]||{},trimmed)?common[locale][trimmed]:null;
    return v?value.replace(trimmed,()=>v):value;
  }
- globalThis.MouseLanguages=Object.freeze({languages,resolve,lookup,english});
+ globalThis.MouseLanguages=Object.freeze({languages,resolve,lookup,english,has:(key,code)=>keys.has(key)?!!primary[code]?.[keys.get(key)]:Object.hasOwn(common[code]||{},key)});
 })();
