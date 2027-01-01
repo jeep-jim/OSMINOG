@@ -1,0 +1,16 @@
+name: Notebook beside settings
+on:
+  push:
+    branches: [mouse/199-notes-mac, mouse/199-notes-win, mouse/199-notes-linux]
+permissions:
+  contents: read
+jobs:
+  drag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node --check desktop/mouse/browser.js
+          node --check desktop/mouse/notebook.js
+          python -m pip install playwright
+          python desktop/test-note-drop.py
