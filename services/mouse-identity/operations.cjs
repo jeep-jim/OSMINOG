@@ -88,7 +88,10 @@ class Operations {
     });
     const recent = s.all('SELECT id,max(last_at) AS at FROM mouse_usage WHERE day>=? GROUP BY id ORDER BY at DESC,id LIMIT 20',begin);
     const plans = s.get("SELECT count(*) FILTER (WHERE plan='pro') AS pro,count(*) FILTER (WHERE plan='unlimited') AS unlimited, count(*) FILTER (WHERE blocked=1) AS blocked,coalesce(sum(cheese),0) AS cheese FROM mouse_rights");
-    return {now,start,days,recent,plans,downloads:downloads(now)};
+    const online=new Set([...s.presence.values()].filter(x=>x.expiresAt>now&&x.accountId>1).map(x=>x.accountId)).size;
+    const traffic=s.all('SELECT country,SUM(clicks) AS hits FROM rec_counts GROUP BY country ORDER BY hits DESC LIMIT 8');
+    const clicks=s.get('SELECT COALESCE(SUM(clicks),0) n FROM rec_counts').n;
+    return {now,start,days,recent,plans,online,traffic,clicks,downloads:downloads(now)};
   }
   rights(id) {
     const value = this.s.get('SELECT id,blocked,plan,cheese,revision,can_view_control AS canViewControl FROM mouse_rights WHERE id=?',id) ||

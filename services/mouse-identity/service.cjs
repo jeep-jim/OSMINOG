@@ -146,6 +146,7 @@ class IdentityService {
       // well as at open, independently of the process umask.
       privateDatabase(directory);
       this.recommendations = new (require("./recommendations.cjs").Recommendations)(this);
+      this.transaction(()=>require('./regional-owner.cjs').globalOffers(this));
       this.admitadTimer = require("./admitad.cjs").start(this);
     } catch (error) { this.db.close(); throw cleanError(error); }
   }
