@@ -99,7 +99,7 @@ private struct RegionFeed:Decodable {
  struct Tile:Decodable,Identifiable {
   let id,label,url:String
   let partner:Bool
-  let category:String?
+  let category,description,descriptionLanguage:String?
   var target:URL? {
    guard url.hasPrefix("https://"),let u=LinkItem.parse(url),let host=u.host,u.port==nil,
     host.range(of:"^[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$",options:.regularExpression) != nil,
@@ -121,7 +121,7 @@ private struct RegionShelf:View {
   guard let u=Bundle.main.url(forResource:"offerWords",withExtension:"json"),let d=try? Data(contentsOf:u) else{return [:]}
   return (try? JSONDecoder().decode([String:[String:String]].self,from:d)) ?? [:]
  }()
- private func category(_ t:RegionFeed.Tile)->String{Self.categories[words.code]?[t.category ?? ""] ?? ""}
+ private func category(_ t:RegionFeed.Tile)->String{if let text=t.description,!text.isEmpty,let lang=t.descriptionLanguage,lang==String(words.code.prefix(while:{$0 != "-"})){return String(text.prefix(200))};return Self.categories[words.code]?[t.category ?? ""] ?? ""}
  @State private var tiles:[RegionFeed.Tile]=[]
  @State private var expanded=false
  @State private var loaded=false
