@@ -30,7 +30,9 @@ globalThis.createMouseNotebook=({N,locale=()=> 'ru',layout=()=>{},status=()=>{},
  function place(rect=ui.rect,notify=true){
   const area=workspace.getBoundingClientRect(),side=document.querySelector('#ai-panel');
   const edge=side&&!side.hidden?side.getBoundingClientRect().left-area.left:area.width;
-  const span=edge>16?Math.min(area.width,edge):area.width;
+  const settings=document.querySelector('#settings-dialog[open]');
+  const room=settings?settings.getBoundingClientRect().left-area.left:area.width;
+  const span=Math.min(edge>16?edge:area.width,area.width,room>=200?room:area.width);
   panel.style.minWidth=Math.min(260,Math.max(1,span-16))+'px';
   const maxWidth=Math.max(1,span-16),maxHeight=Math.max(220,area.height-16),width=Math.min(maxWidth,Math.max(Math.min(380,maxWidth),rect?.width||780)),height=Math.min(maxHeight,Math.max(Math.min(280,maxHeight),rect?.height||560));
   const x=Math.max(8,Math.min(span-width-8,rect?.x??Math.max(8,(span-width)/2))),y=Math.max(8,Math.min(area.height-height-8,rect?.y??Math.max(8,(area.height-height)/2)));
@@ -259,7 +261,54 @@ globalThis.createMouseNotebook=({N,locale=()=> 'ru',layout=()=>{},status=()=>{},
   }finally{grouping=false;source=serialize(editor);checkpoint();changed();}
  }
 
- editor.addEventListener('drop',e=>e.preventDefault());
+ // Keep the source intact and never export rich markup or other notes.
+ function selectedText(source){
+  const selection=window.getSelection();
+  if(!selection?.rangeCount||selection.isCollapsed||!source.contains(selection.getRangeAt(0).commonAncestorContainer))return '';
+  return selection.toString();
+ }
+ let copying=false;
+ for(const source of [editor,preview]){
+  source.addEventListener('dragstart',event=>{
+   copying=false;
+   const text=selectedText(source);
+   if(!text||!event.dataTransfer)return;
+   event.dataTransfer.clearData();
+   event.dataTransfer.setData('text/plain',text);
+   event.dataTransfer.effectAllowed='copy';
+   copying=true;
+  });
+  source.addEventListener('dragend',()=>{copying=false;});
+ }
+ // Chromium disallows native drops in some secure fields. Only handle
+ // trusted local note drags and dispatch the usual form input event.
+ const acceptsDrop=e=>copying&&e.isTrusted&&e.target.matches?.('input[type=password]:enabled:not([readonly])')&&e.dataTransfer?.types.includes('text/plain');
+ document.addEventListener('dragover',e=>{
+  if(acceptsDrop(e)){e.preventDefault();e.dataTransfer.dropEffect='copy';}
+ },true);
+ document.addEventListener('drop',e=>{
+  if(!acceptsDrop(e))return;
+  e.preventDefault();copying=false;
+  const field=e.target,text=e.dataTransfer.getData('text/plain');
+  if(!text||/[\r\n]/.test(text))return;
+  field.focus();
+  if(field.maxLength>=0&&field.value.length+text.length-(field.selectionEnd-field.selectionStart)>field.maxLength)return;
+  field.setRangeText(text,field.selectionStart,field.selectionEnd,'end');
+  field.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertFromDrop'}));
+ },true);
+ editor.addEventListener('dragover',e=>{
+  if(e.dataTransfer?.types.includes('text/plain')){e.preventDefault();e.dataTransfer.dropEffect='copy';}
+ });
+ editor.addEventListener('drop',e=>{
+  e.preventDefault();
+  const text=e.dataTransfer?.getData('text/plain');
+  if(!text||blocked||e.dataTransfer.files.length)return;
+  const range=document.caretRangeFromPoint(e.clientX,e.clientY);
+  if(!range||!editor.contains(range.startContainer))return;
+  editor.focus();const selection=window.getSelection();
+  selection.removeAllRanges();selection.addRange(range);
+  document.execCommand('insertText',false,text);
+ });
  editor.addEventListener('input',()=>{source=editor.dataset.plain==='true'?editor.innerText:serialize(editor);});
  const ink=make('input','note-color');ink.type='color';ink.value='#6495ed';ink.title=tr('Цвет текста','Text color');ink.style.cssText='width:27px;height:24px;padding:2px;border:0;background:none';
  let bookmark;
@@ -314,7 +363,7 @@ globalThis.createMouseNotebook=({N,locale=()=> 'ru',layout=()=>{},status=()=>{},
  for(const node of [header,resize,...edges]){node.onpointermove=event=>{if(!drag||drag.pointer!==event.pointerId)return;const dx=event.clientX-drag.x,dy=event.clientY-drag.y;place(drag.kind==='move'?{...drag.rect,x:drag.rect.x+dx,y:drag.rect.y+dy}:stretch(drag.rect,drag.kind,dx,dy));};node.onpointerup=node.onpointercancel=event=>{if(drag?.pointer!==event.pointerId)return;drag=null;uiChanged();};}
  header.onkeydown=event=>{const delta={ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowUp:[0,-12],ArrowDown:[0,12]}[event.key];if(delta&&event.target===header){event.preventDefault();const rect=currentRect();place({...rect,x:rect.x+delta[0],y:rect.y+delta[1]});uiChanged();}};
  window.addEventListener('resize',()=>{if(!panel.hidden){place(currentRect());uiChanged();}});
- document.addEventListener('pointerdown',event=>{if(!panel.hidden&&!panel.contains(event.target)&&event.target.closest('.page-slot[data-settings-native-page]'))void run(minimize);});
+ document.addEventListener('pointerdown',event=>{if(!panel.hidden&&!document.querySelector('#settings-dialog[open]')&&!panel.contains(event.target)&&event.target.closest('.page-slot[data-settings-native-page]'))void run(minimize);});
  button.hidden=false;button.onclick=()=>run(()=>panel.hidden?open():minimize());
  N.onNotebook?.(async event=>{
   if(['locked','privacy'].includes(event.type)){recent.length=0;recentButton.hidden=true;recentBox.replaceChildren();blocked=true;ticket++;openTicket++;panel.hidden=true;editor.value='';title.value='';preview.replaceChildren();$('.notebook-notes').replaceChildren();sync();layout();return;}
