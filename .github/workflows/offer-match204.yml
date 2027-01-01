@@ -1,0 +1,96 @@
+name: Check public routes and aggregate program availability
+on:
+  push:
+    branches: [mouse/offer-match204]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    environment: osminog-reg
+    steps:
+      - name: Check public routes and aggregate program availability
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SSH_PRIVATE_KEY: ${{ secrets.OSMINOG_REG_SSH_KEY }}
+          SSH_USER: ${{ vars.OSMINOG_REG_SSH_USER }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test "${SSH_USER:-osminog}" = osminog
+          test -n "$SSH_PRIVATE_KEY"
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
+          key=$(mktemp); hosts=$(mktemp)
+          trap 'rm -f "$key" "$hosts"' EXIT
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$key"
+          unset SSH_PRIVATE_KEY
+          ssh-keygen -y -f "$key" >/dev/null
+          printf '%s\n' '151.248.113.177 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAwiP6mOUcqHc5+Xvih7YY0Ikc7TyNsIoLoFTVx1JcSV' > "$hosts"
+          ssh_args=(-i "$key" -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=12 -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$hosts" -o ServerAliveInterval=15 -o ServerAliveCountMax=2)
+          for p in panel panel-script panel-style; do
+            status=$(curl -sS -o /dev/null -w '%{http_code}' "https://mouse.black/v1/accounts/$p")
+            echo "$p $status"
+            test "$status" = 404
+          done
+          for p in global ru de kz us; do
+            curl --max-time 15 -fsS "https://mouse.black/v1/accounts/recommendations/$p" | python -c 'import json,sys; t=json.load(sys.stdin)["tiles"]; print("Feed",sys.argv[1],len(t),sum(x.get("partner") is True for x in t))' "$p" || echo "Feed unavailable"
+          done
+          ssh "${ssh_args[@]}" osminog@151.248.113.177 'cd /opt/osminog/mouse-services && current/runtime/bin/node --env-file=admitad.env' <<'NODE'
+          const api=require("./current/services/mouse-identity/admitad.cjs");
+          (async()=>{
+            const token=await api.authorize(process.env.MOUSE_ADMITAD_BASIC);
+            const basic=process.env.MOUSE_ADMITAD_BASIC;
+            const website=process.env.MOUSE_ADMITAD_WEBSITE;
+            const auth=await fetch('https://api.admitad.com/token/',{method:'POST',redirect:'error',headers:{Authorization:'Basic '+basic,'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:Buffer.from(basic,'base64').toString().split(':')[0],grant_type:'client_credentials',scope:'websites advcampaigns advcampaigns_for_website'})});
+            console.log('Websites authorization',auth.status);
+            if(auth.ok){
+              const a=await auth.json();
+              const get=async path=>{
+               const r=await fetch('https://api.admitad.com/'+path,{headers:{Authorization:'Bearer '+a.access_token},redirect:'error',signal:AbortSignal.timeout(20000)});
+               if(!r.ok){console.log('Programs HTTP',r.status);return null}
+               return r.json()
+              };
+              const sites=await get('websites/v2/?limit=100');
+              console.log('Programs Mouse spaces',sites?.results?.filter(s=>/mouse/i.test(s.name)).length);
+              const seed=new Set(require('./current/services/mouse-identity/catalog-seed.cjs').map(x=>String(x.id)));
+              let offset=0,matched=0,connected=0,urls=0,assigned=0,traffic=0;
+              while(offset<10000){
+               const page=await get('advcampaigns/?limit=100&website='+website+'&offset='+offset);
+               if(!page?.results?.length)break;
+               for(const c of page.results){
+                if(!seed.has(String(c.id)))continue;
+                matched++;
+                if(c.traffics?.some(t=>String(t.id)===(process.env.MOUSE_ADMITAD_TRAFFIC_ID||"9")&&t.enabled===true))traffic++;
+                if(c.connected===true){
+                 connected++;const item=await get('advcampaigns/'+c.id+'/website/'+website+'/');
+                 if(item?.connection_status==='active'){assigned++;if(item.gotolink)urls++}
+                }
+               }
+               offset+=page.results.length;if(offset>=page._meta.count)break;
+               await new Promise(r=>setTimeout(r,500))
+              }
+              console.log('Programs checked',offset,'matched',matched,'traffic',traffic,'connected',connected,'assigned',assigned,'links',urls);
+              const site=await fetch('https://api.admitad.com/websites/v2/'+website+'/',{redirect:'error',headers:{Authorization:'Bearer '+a.access_token}});
+              if(site.ok){const d=await site.json(); console.log('Mouse site',d.status,/mouse/i.test(d.name||''),String(d.id)===website)}else console.log('Website HTTP',site.status)
+            }
+            for(const status of ['pending','declined']){
+             const r=await fetch('https://api.admitad.com/advcampaigns/website/'+website+'/?limit=1&connection_status='+status,{redirect:'error',headers:{Authorization:'Bearer '+token}});
+             console.log('Programs',status,r.status,r.ok?(await r.json())._meta.count:'unknown')
+            }
+            const endpoint=new URL("https://api.admitad.com/advcampaigns/website/"+process.env.MOUSE_ADMITAD_WEBSITE+"/");
+            endpoint.search=new URLSearchParams({offset:0,limit:100});
+            const all=await fetch(endpoint,{redirect:"error",headers:{Authorization:"Bearer "+token},signal:AbortSignal.timeout(18000)});
+            if(all.ok){
+             const j=await all.json(),items=j.results||[];
+             console.log("Catalogue counts",Number(j._meta?.count),items.length,"descriptions",items.filter(x=>typeof x.description==="string"&&x.description.length>10).length,"with URLs",items.filter(x=>!!x.gotolink).length);
+            }else console.log("Catalogue HTTP",all.status);
+            let total=0;
+            const result=await api.campaigns({website:process.env.MOUSE_ADMITAD_WEBSITE,trafficId:process.env.MOUSE_ADMITAD_TRAFFIC_ID||"9",token},async(...args)=>{
+              const response=await fetch(...args);
+              if(response.ok)total=(await response.clone().json())._meta.count;
+              return response;
+            });
+            console.log("Active programs",total,"eligible",new Set([...result.values()].flat().map(x=>x.id)).size);
+          })().catch(()=>{console.error("Program check failed");process.exitCode=1});
+          NODE
