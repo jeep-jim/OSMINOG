@@ -23,11 +23,15 @@ jobs:
           require('vm').runInThisContext(raw);
           const keys=MouseLocale.en;
           const miss={},rev={};
+          for(const [locale] of MouseLanguages.languages)for(const platform of ['win32','linux','darwin'])for(const k of ['Календарь','Погода','Часы']){
+           const l=v=>MouseLocale.label(v,{locale,platform});
+           require('assert').equal(l(k),l(MouseLocale.label(k,{locale:'en',platform})));
+          }
           for(const [locale] of MouseLanguages.languages){
            if(['ru','en','bg','uk','sr','kk','mn','mk','uz'].includes(locale))continue;
            for(const k of ['Room 1','3 окна · 4 за комнатой','Твой Mouse ID: 2','Version available · 6.0.202','Скачивание: 45%','Эмодзи','Запись','Оттенки','Календарь','Погода','Часы']){
             const v=MouseLocale.label(k,{locale,platform:'darwin'});
-            if(/[а-яё]/i.test(v)||v===k)console.log('GAPS TOOL',locale,k,v);
+            if(/[а-яё]/i.test(v)||v===k)throw Error(locale+' '+k+' '+v);
            }
           }
           for(const [locale] of MouseLanguages.languages){
