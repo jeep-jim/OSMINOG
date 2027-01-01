@@ -258,10 +258,7 @@ globalThis.createMouseAccountUI=({N,model:m,container,onProfile,status})=>{
   clearTimeout(session.timer);
   if(!current(session))return;
   const remaining=session.until-Date.now();
-  if(session.active){
-   const seconds=Math.ceil(Math.max(0,remaining)/1000);
-   $('#mouse-control-time').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
-  }
+
   session.timer=setTimeout(()=>schedule(session),Math.min(1000,remaining));
  }
  function openSection(session,section){
@@ -299,11 +296,11 @@ globalThis.createMouseAccountUI=({N,model:m,container,onProfile,status})=>{
  function mountControl(session){
    const viewer=session.role==='viewer';
   panel.innerHTML=
-   '<div class="mc-header"><h2 tabindex="-1">Mouse Control</h2><span class="mc-time">'+tr('До выхода','Time left')+' <strong id="mouse-control-time"></strong></span><button type="button" id="mouse-control-exit">'+tr('Выйти','Sign out')+'</button></div>'+
+   '<div class="mc-header"><h2 tabindex="-1">'+tr('Кабинет Mouse','Mouse Control')+'</h2><button type="button" id="mouse-control-exit">'+tr('Выйти','Sign out')+'</button></div>'+
     (viewer?'<p class="mc-caption" id="mouse-control-role">'+tr('Доступ для просмотра · изменения доступны владельцу.','View-only access · the owner manages changes.')+'</p>':'')+
    '<div class="mc-sections"><button type="button" id="mouse-control-tab-overview">'+tr('Обзор','Overview')+'</button>'+
    '<button type="button" id="mouse-control-tab-people">'+tr('Пользователи','Users')+'</button>'+
-   '<button type="button" id="mouse-control-tab-tiles">'+tr('Новое окно','New window')+'</button></div>'+
+   '<button type="button" id="mouse-control-tab-tiles">'+tr('Офферы','Offers')+'</button></div>'+
    '<section id="mouse-control-overview">'+
     '<div class="mc-summary">'+
      '<div class="mc-stat"><span>'+tr('Аккаунты','Accounts')+'</span><strong id="mouse-control-accounts"></strong></div>'+
@@ -373,7 +370,7 @@ globalThis.createMouseAccountUI=({N,model:m,container,onProfile,status})=>{
   }
   if(!log.children.length)log.textContent=tr('Нет записей.','No entries.');
   schedule(session);
-  if(first)openSection(session,'overview');
+  if(first)openSection(session,session.role==='viewer'?'overview':'tiles');
  }
  async function controlAction(session,action,payload={}){
    if(!current(session)||session.saving||!controlAllowed(session,action))return;
