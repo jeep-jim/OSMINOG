@@ -1,5 +1,5 @@
 'use strict';
-// 6.0.197 candidate based on the published 6.0.169.
+// 6.0.199 candidate based on the published 6.0.169.
 // Publication is a separate, immutable-byte step.
 const base=require('./mouse6117-build.cjs');
 const modules=['mouse-claude-web.cjs','mouse-local-panel.cjs','mouse-local-discovery.cjs','mouse-connector-runtime.cjs','mouse-connector-update.cjs','mouse-local-launch.cjs',
@@ -41,4 +41,4 @@ module.exports={...base,publish:null,afterPack:async ctx=>{
      if(name==='mouse-connector')fs.chmodSync(path.join(target,name),0o755);
    }
    console.log('MOUSE_MCP_ARCHIVE_AND_STDIO_OK');
- }, extraMetadata:{...base.extraMetadata,version:'6.0.197'},files:['mouse/welcome-mouse.gif','mouse/welcome-locales.js',...base.files,...modules,'!mouse-local-*.test.cjs']};
+ }, extraMetadata:{...base.extraMetadata,version:'6.0.199'},files:['mouse/welcome-mouse.gif','mouse/welcome-locales.js',...base.files,...modules,'!mouse-local-*.test.cjs']};
