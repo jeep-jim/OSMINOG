@@ -1,0 +1,62 @@
+name: Owner window responsive smoke
+on:
+  push:
+    branches: [mouse/owner202-fullcheck]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: desktop
+      - run: pip install playwright
+      - run: |
+          node desktop/tools/check-locales.cjs --report
+          node desktop/tools/compile-pack.cjs
+          node desktop/tools/check-locales.cjs --strict
+          mkdir -p /tmp/mtest
+          cp desktop/mouse/*.{js,css,html} /tmp/mtest/
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+           b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+           t=b.new_page(viewport={'width':400,'height':720})
+           t.on('pageerror',lambda e:print('error',e))
+           t.add_init_script("""window.ownerAPI={locale:()=>{},account:async a=>a==='locale'?'ru':a==='control-dashboard'?{accountId:1,role:'owner',serverTime:Date.now(),expiresAt:Date.now()+240000,name:'test',audit:[],accounts:5,devices:9,sessions:6,controlSessions:1}:Promise.reject(Error('fixture'))}""")
+           t.goto('file:///tmp/mtest/owner-native.html')
+           t.wait_for_timeout(500)
+           print(t.locator('body').inner_text()[:360],t.evaluate('document.body.scrollWidth'))
+           for key in ['overview','people','tiles']:
+            t.locator('#mouse-control-tab-'+key).click(timeout=2000)
+            print(key,t.evaluate('document.body.scrollWidth'))
+           t.set_content('<main><div class="home-favorites"></div></main>')
+           t.add_script_tag(path='/tmp/mtest/recommendations.js')
+           t.evaluate("""()=>{
+             const make=(tag,c='',label='')=>{let n=document.createElement(tag);n.className=c;n.textContent=label;return n};
+             const button=(label,fn,c)=>{let n=make('button',c,label);n.onclick=fn;return n};
+             window.visits=[];
+             const app=createMouseRecommendations({make,button,locale:()=>'ru',tr:x=>x,N:{},navigate:u=>visits.push(u)});
+             app.paint(document.querySelector('main'),{},{enabled:true,tiles:['a','b'].map(id=>({id,icon:'',url:'https://example.org/'+id,label:'Example '+id,category:'Test',description:'Description '+id}))})
+           }""")
+           t.fill('.offer-query','Description b')
+           assert t.locator('article').count()==1
+           t.locator('.recommendation-open').click(timeout=2000)
+           assert t.locator('dialog').is_visible() and not t.evaluate('visits.length')
+           t.locator('dialog .recommendation-filter').click(timeout=2000)
+           assert t.evaluate('visits')==['https://example.org/b']
+           print('PREVIEW PASS')
+           import pathlib
+           path=pathlib.Path('/tmp/mtest')
+           scripts='\\n'.join((path/n).read_text() for n in ['languages.js','i18n.js'])
+           template=pathlib.Path('owner-test.html').read_text().replace('/* MOUSE_LOCALIZED_UI */',scripts+'\\nMouseLocale.apply(document.documentElement.lang);')
+           for code in ['ru','zh-Hans','am','de','ar','en']:
+            (path/'login.html').write_text(template.replace('MOUSE_DEVICE_LANGUAGE',code))
+            t.goto('file:///tmp/mtest/login.html?'+code)
+            t.wait_for_timeout(150)
+            print('LOCALE',code,t.locator('form').inner_text()[:120].replace('\\n',' '),t.evaluate('document.body.scrollWidth'))
+            assert t.evaluate('document.documentElement.lang')==code
+           b.close()
+          PY

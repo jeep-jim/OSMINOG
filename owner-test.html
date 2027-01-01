@@ -1,0 +1,878 @@
+<!doctype html><html lang="MOUSE_DEVICE_LANGUAGE"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Mouse Control</title><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'"><style>/* The regular Mouse ID panel keeps its original width and layout. */
+:is(#settings-dialog,#owner-workspace) .settings-main:has(#mouse-control:not([hidden])) .settings-page-heading,
+:is(#settings-dialog,#owner-workspace) #mouse-control[hidden],
+:is(#settings-dialog,#owner-workspace) #mouse-control [hidden],
+:is(#settings-dialog,#owner-workspace) #mouse-login-extra[hidden] {display:none!important}
+:is(#settings-dialog,#owner-workspace) .mouse-account:has(#mouse-control:not([hidden])) {max-width:none;min-width:0}
+:is(#settings-dialog,#owner-workspace) #mouse-control {container-type:inline-size;min-width:0;color:var(--settings-ink);font-size:12px;line-height:1.5}
+:is(#settings-dialog,#owner-workspace) #mouse-control .mc-header,
+:is(#settings-dialog,#owner-workspace) #mouse-control .mc-row,
+:is(#settings-dialog,#owner-workspace) #mouse-control-audit li {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+:is(#settings-dialog,#owner-workspace) #mouse-control .mc-header h2 {margin:0 auto 0 0;font-size:21px;line-height:1.2;letter-spacing:-.45px;outline:none}
+:is(#settings-dialog,#owner-workspace) #mouse-control .mc-time {font-size:11px;white-space:nowrap;color:var(--settings-secondary)}
+:is(#settings-dialog,#owner-workspace) #mouse-control-time {font-variant-numeric:tabular-nums;color:var(--settings-selected-ink);font-size:13px}
+:is(#settings-dialog,#owner-workspace) #mouse-control .mc-sections {display:flex;flex-wrap:wrap;padding:3px;gap:3px;margin:16px 0;background:var(--settings-rule);border-radius:13px}
+:is(#settings-dialog,#owner-workspace) #mouse-control .mc-sections button {flex:1 1 auto;background:transparent;border:0;min-height:32px;padding:7px 10px;color:var(--settings-secondary);font-weight:550}
+:is(#settings-dialog,#owner-workspace) #mouse-control .mc-sections button:hover {background:var(--settings-control)}
+:is(#settings-dialog,#owner-workspace) #mouse-control .mc-sections [aria-pressed=true] {color:var(--settings-selected-ink);background:var(--settings-control-hover);box-shadow:var(--settings-shadow)}
+:is(#settings-dialog,#owner-workspace) #mouse-control .mc-summary {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+:is(#settings-dialog,#owner-workspace) #mouse-control .mc-stat {display:flex;flex-direction:column;gap:6px;padding:12px 14px;background:var(--settings-card);border:1px solid var(--settings-card-line);border-radius:14px;box-shadow:var(--settings-shadow);overflow-wrap:anywhere}
+:is(#settings-dialog,#owner-workspace) #mouse-control .mc-stat span {color:var(--settings-secondary);font-size:11px;font-weight:550}
+:is(#settings-dialog,#owner-workspace) #mouse-control .mc-stat strong {margin-top:auto;font-size:clamp(18px,4cqi,25px);font-weight:650;letter-spacing:-.6px;line-height:1.1;font-variant-numeric:tabular-nums}
+:is(#settings-dialog,#owner-workspace) #mouse-control .mc-stat:first-child {background:var(--settings-selected);border-color:transparent;color:var(--settings-selected-ink)}
+:is(#settings-dialog,#owner-workspace) #mouse-control .mc-caption {font-size:11px;line-height:1.5;margin:10px 0 6px}
+:is(#settings-dialog,#owner-workspace) #mouse-control-overview>.mouse-account-card,
+:is(#settings-dialog,#owner-workspace) #mouse-control-ops {margin-top:14px}
+:is(#settings-dialog,#owner-workspace) #mouse-control-ops,
+:is(#settings-dialog,#owner-workspace) #mouse-control-tiles,
+:is(#settings-dialog,#owner-workspace) #mouse-control-people {min-width:0;max-width:100%;overflow-wrap:anywhere}
+:is(#settings-dialog,#owner-workspace) #mouse-control-profile {display:flex;align-items:flex-end;flex-direction:row;flex-wrap:wrap;gap:8px}
+:is(#settings-dialog,#owner-workspace) #mouse-control-profile label {min-width:0;flex:1 1 180px}
+:is(#settings-dialog,#owner-workspace) #mouse-control-profile button {min-height:40px}
+:is(#settings-dialog,#owner-workspace) #mouse-control-status {margin-top:8px;color:var(--settings-selected-ink)}
+:is(#settings-dialog,#owner-workspace) #mouse-control-revoke {margin-top:10px}
+:is(#settings-dialog,#owner-workspace) #mouse-control-confirm {padding:12px;border-radius:12px;background:var(--settings-rule)}
+:is(#settings-dialog,#owner-workspace) #mouse-control-confirm .mc-row {justify-content:flex-end;margin-top:8px}
+:is(#settings-dialog,#owner-workspace) #mouse-control-audit {padding:0;margin:0;list-style:none}
+:is(#settings-dialog,#owner-workspace) #mouse-control-audit li {padding:9px 0;border-bottom:1px solid var(--settings-rule)}
+:is(#settings-dialog,#owner-workspace) #mouse-control-audit li:last-child {border-bottom:0;padding-bottom:0}
+:is(#settings-dialog,#owner-workspace) #mouse-control-audit time {font-size:11px;font-variant-numeric:tabular-nums;color:var(--settings-secondary)}
+@container (max-width:540px){
+ :is(#settings-dialog,#owner-workspace) #mouse-control .mc-summary {grid-template-columns:repeat(2,minmax(0,1fr))}
+ :is(#settings-dialog,#owner-workspace) #mouse-control .mc-stat {padding:10px}
+}
+@container (max-width:338px){
+ :is(#settings-dialog,#owner-workspace) #mouse-control .mc-header h2 {width:100%}
+ :is(#settings-dialog,#owner-workspace) #mouse-control .mc-sections button {flex-basis:100%}
+}
+:is(#settings-dialog,#owner-workspace) #mouse-account-benefits h3 {font-variant-numeric:tabular-nums;color:var(--settings-selected-ink);white-space:pre-wrap}
+:is(#settings-dialog,#owner-workspace) #mouse-account-benefits h4 {margin:14px 0 6px;color:var(--settings-ink);font-size:13px}
+:is(#settings-dialog,#owner-workspace) #mouse-account-benefits>div {padding:9px 0;border-top:1px solid var(--settings-rule)}
+:is(#settings-dialog,#owner-workspace) #mouse-account-benefits p {white-space:pre-wrap}
+
+#owner-workspace{
+ --settings-ink:var(--text,#ecf2fa);--settings-selected-ink:var(--settings-ink);--settings-secondary:color-mix(in srgb,var(--settings-ink) 76%,transparent);
+ --settings-rule:color-mix(in srgb,var(--settings-ink) 10%,transparent);--settings-card:color-mix(in srgb,var(--settings-ink) 4%,transparent);--settings-card-line:var(--settings-rule);
+ --settings-control:var(--settings-rule);--settings-control-hover:color-mix(in srgb,var(--settings-ink) 18%,transparent);--settings-selected:#2474de;--settings-shadow:none;
+ display:flex;position:absolute;z-index:53;flex-direction:column;resize:both;min-width:min(340px,95%);min-height:min(270px,92%);max-height:calc(100% - 8px);max-width:calc(100% - 8px);background:var(--panel,#202a39);color:var(--settings-ink);border:1px solid var(--settings-rule);border-radius:15px;box-shadow:0 16px 60px #0004;overflow:hidden;box-sizing:border-box;
+}
+#owner-workspace[hidden]{display:none!important}
+#owner-workspace>header{display:flex;gap:5px;align-items:center;cursor:move;padding:9px 13px;border-bottom:1px solid var(--settings-rule);user-select:none}
+#owner-workspace>header strong{flex:1;font-size:14px}
+#owner-workspace #mouse-control{padding:16px;overflow:auto;overscroll-behavior:contain;flex:1;min-height:0;user-select:text}
+#owner-workspace :is(button,input,select){border-radius:8px;padding:7px 10px;min-height:30px;border:1px solid var(--settings-rule);background:var(--settings-control);color:inherit;font:inherit}
+#owner-workspace button{cursor:pointer}
+#owner-workspace option{background:var(--panel,#202a39);color:var(--settings-ink)}
+#owner-workspace button:hover{background:var(--settings-control-hover)}
+#owner-workspace button:disabled{opacity:.55;cursor:default}
+#owner-workspace .mouse-account-card{padding:14px;margin:12px 0;border-radius:12px;background:var(--settings-card)}
+#owner-workspace #mouse-control .ct .owner-bulk{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:15px;background:linear-gradient(115deg,#168f702c,#2774dc24);border-radius:12px}
+#owner-launch[aria-expanded=true]{color:#43caa4}
+
+#owner-workspace>header{padding:12px 16px;gap:8px}
+#owner-workspace>header strong{margin-inline-start:8px;font-size:16px;letter-spacing:-.35px}
+#owner-workspace>header button.mc-light{flex:0 0 13px;width:13px;min-width:13px;min-height:13px;height:13px;border-radius:50%;box-shadow:none;padding:0;border:0;background:var(--dot);color:transparent;font:bold 10px/13px system-ui}
+#owner-workspace>header:is(:hover,:focus-within) .mc-light{color:#24272b}
+.mc-light.red{--dot:#ff6059}.mc-light.yellow{--dot:#ffbe36}.mc-light.green{--dot:#26c940}
+#owner-workspace #mouse-control .mc-header[hidden]{display:none!important}
+#owner-workspace #mouse-control .mc-sections{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px;padding:0;margin:0 0 18px;background:none;box-shadow:none;border:0}
+#owner-workspace #mouse-control .mc-sections button{background:transparent;box-shadow:none;border:0;border-radius:0;border-bottom:2px solid transparent;padding:9px 3px;min-width:0;overflow-wrap:anywhere}
+#owner-workspace #mouse-control .mc-sections [aria-pressed=true]{border-color:#3488f9;color:inherit;font-weight:700}
+#owner-workspace #mouse-control .mc-stat:first-child{background:#1965c0}
+#owner-workspace #mouse-control .mc-stat:first-child :is(span,strong),#owner-workspace #mouse-control .ct-check{color:#fff}
+#owner-workspace #mouse-control .ct{gap:16px}
+#owner-workspace #mouse-control .ct .offer-region{align-items:flex-end;gap:12px}
+#owner-workspace #mouse-control .ct .offer-region :is(button,select){height:36px;margin:0}
+#owner-workspace #mouse-control .ct details.ct-box[open]>:not(summary){margin-block:8px}
+#owner-workspace #mouse-control .ct details.ct-box>summary{cursor:pointer;font-weight:600;overflow-wrap:anywhere}
+#owner-workspace .ct-status:empty,#owner-workspace .ct-stack:empty,#owner-workspace .ct [hidden]{display:none!important}
+#owner-workspace #mouse-control .ct .ct-search{display:grid;grid-template-columns:minmax(68px,98px) max-content;justify-content:start;gap:10px}
+#owner-workspace #mouse-control .ct .ct-grant{display:grid;grid-template-columns:minmax(0,1fr) minmax(106px,auto);gap:10px}
+#owner-workspace #mouse-control .ct :is(.ct-search,.ct-grant)>*{height:36px;width:100%;margin:0}
+#owner-workspace #mouse-control-profile{display:flex;flex-wrap:wrap;align-items:end;gap:12px}
+#owner-workspace #mouse-control-profile label{display:grid;gap:7px;flex:1;min-width:120px}
+#owner-workspace #mouse-control-profile input{width:100%;box-sizing:border-box}
+#owner-workspace #mouse-control .ct-activity{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));align-items:start;gap:12px}
+#owner-workspace #mouse-control .ct-activity>.ct-box{margin:0;max-height:345px;overflow:auto}
+#owner-workspace #mouse-control .ct-live{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#owner-workspace #mouse-control .ct-live strong{font-size:21px}
+#owner-workspace .ct-stack[data-title]::before{content:attr(data-title);font-size:14px;font-weight:700}
+#owner-workspace .ct-box>h4{margin:0}
+#owner-workspace .ct-box progress{width:100%;max-width:100%;accent-color:#297be4}
+#owner-workspace button:focus-visible{outline:2px solid #418efe;outline-offset:2px}
+@container (max-width:430px){
+ #owner-workspace #mouse-control .mc-sections{gap:3px;font-size:12px}
+ #owner-workspace #mouse-control .mc-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #owner-workspace #mouse-control .ct .offer-filters{grid-template-columns:1fr}
+ #owner-workspace #mouse-control .ct .ct-box{padding:11px}
+ #owner-workspace #mouse-control .ct .ct-row>select{width:100%}
+}
+/* Scoped to the authenticated panel. Nothing in the guest forms is restyled. */
+:is(#settings-dialog,#owner-workspace) #mouse-control .ct{
+ --accent:#2674de;--shade:color-mix(in srgb,var(--settings-selected-ink) 10%,transparent);
+ display:grid;gap:13px;grid-template-columns:minmax(0,1fr);min-width:0;color:var(--settings-ink);font:inherit;
+ & *{box-sizing:border-box;min-width:0}
+ & :where(h4,p,small,label){margin:0}
+ & h4{font-size:14px;line-height:1.45;font-weight:650;letter-spacing:-.25px}
+ & p{font-size:12px;line-height:1.55}
+ & .ct-box,& .ct-stack{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+ & .ct-box{border-radius:15px;background:var(--settings-card);border:1px solid var(--settings-card-line);padding:15px}
+ & .ct-row,& .ct-pills{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:7px}
+ & .spread{justify-content:space-between}
+ & .ct-pills span{border-radius:9px;background:var(--shade);padding:6px 9px;color:var(--settings-selected-ink);font-weight:550}
+ & .ct-row .ct-field,& .ct-row>input,& .ct-row>select{flex:1 1 128px}
+ & .ct-row .ct-field{flex-basis:160px}
+ & .ct-muted,& .ct-axis{color:var(--settings-secondary);font-size:11px;line-height:1.5;display:block}
+ & .ct-axis{display:flex;padding-top:4px}
+ & .ct-status{color:var(--settings-selected-ink);font-size:12px}
+ & :is(.ct-status,.ct-muted):empty{display:none}
+ & button{display:inline-flex;align-items:center;justify-content:center;gap:6px;margin:0;min-height:34px;height:auto;padding:7px 11px;background:var(--settings-control);color:inherit;border:1px solid var(--settings-rule);border-radius:10px;line-height:1.3;white-space:normal;font-size:12px;font-weight:550;cursor:pointer}
+ & button:hover{background:var(--settings-control-hover)}
+ & button:disabled{opacity:.55;cursor:default}
+ & button.primary,& button[aria-pressed=true]{background:var(--accent);border-color:transparent;color:white}
+ & :is(button,input,select,textarea,summary):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+ & .ct-check{display:grid;gap:10px;padding:14px;background:var(--settings-selected);color:var(--settings-selected-ink);border-radius:12px;margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+ & .ct-check strong{max-height:160px;overflow:auto}
+ & .ct-check .ct-row{justify-content:flex-end}
+ & .danger,& .ct-warn{color:light-dark(#ac2428,#ff938c)}
+ & .ct-good{color:light-dark(#09755e,#60dbc4)}
+ & input:not([type=checkbox]),& textarea,& select{display:block;max-width:100%;width:100%;height:auto;min-height:35px;padding:7px 9px;border:1px solid var(--settings-rule);border-radius:9px;background:var(--settings-control);color:var(--settings-ink);font:inherit;line-height:1.4;user-select:text}
+ & textarea{resize:vertical;min-height:78px}
+ & select{cursor:pointer}
+ & select option{background:Canvas;color:CanvasText}
+ & .ct-field{display:grid;gap:4px;font-size:12px}
+ & .ct-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+ & .ct-checkmark{display:flex;flex-direction:row;align-items:center;gap:7px;padding-block:10px;cursor:pointer}
+ & .ct-checkmark input{width:16px;height:16px;margin:0;accent-color:var(--accent)}
+ & .ct-field.wide{grid-column:1/-1}
+ & .ct-graph{display:flex;align-items:flex-end;gap:clamp(2px,.8cqi,6px);height:124px;background:repeating-linear-gradient(to top,var(--settings-rule) 0 1px,transparent 1px 25%)}
+ & .ct-readout{display:block;white-space:pre;color:var(--settings-selected-ink);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+ & button.ct-bar{display:flex;position:relative;align-items:end;flex:1;border:none;box-shadow:none;padding:0;height:100%;min-height:0;min-width:0;border-radius:6px;background:transparent}
+ & .ct-bar span{display:block;width:100%;max-width:46px;background:linear-gradient(178deg,#69b7ff,#256bd5);border-radius:5px 5px 2px 2px;min-height:2px}
+ & .ct-bar[data-kind=active] span{background:linear-gradient(178deg,#4edbba,#07876d)}
+ & .ct-bar[data-kind=logins] span{background:linear-gradient(178deg,#be9bfc,#7756d6)}
+ & .ct-bar[data-kind=refreshes] span{background:linear-gradient(178deg,#ffbf63,#ce731a)}
+ & .ct-bar span.zero{background:var(--settings-secondary)}
+ & .ct-bar span.missing{opacity:.2;background:var(--settings-secondary)}
+ & .ct-bar:hover{background:var(--shade)}
+ & .ct-meter{display:grid;grid-template-columns:65px minmax(0,1fr) 56px;gap:10px;align-items:center}
+ & .ct-meter b{text-align:right;font-variant-numeric:tabular-nums}
+ & progress{border:none;overflow:hidden;border-radius:8px;height:10px;width:100%;accent-color:var(--accent)}
+ & progress::-webkit-progress-bar{background:var(--settings-rule)}
+ & progress::-webkit-progress-value{background:linear-gradient(to right,#236fda,#69baff);border-radius:9px}
+ & .ct-meter:nth-child(3) progress::-webkit-progress-value{background:linear-gradient(to right,#7054d0,#b391ff)}
+ & .ct-meter:nth-child(4) progress::-webkit-progress-value{background:linear-gradient(to right,#119579,#50dabc)}
+ & .ct-tile{display:block;padding:11px}
+ & .ct-tile summary{cursor:pointer;list-style:none;flex-wrap:nowrap}
+ & .ct-tile summary:after{content:'⌄';font-size:15px;color:var(--settings-secondary)}
+ & .ct-tile[open] summary:after{transform:rotate(180deg)}
+ & .ct-tile summary b{flex:1;font-size:13px}
+ & .ct-icon{display:grid;place-items:center;width:34px;flex:none;aspect-ratio:1;background:var(--shade);border-radius:10px;color:var(--settings-selected-ink);overflow:hidden;font-size:13px;font-weight:700}
+ & .ct-icon img{width:100%;height:100%;object-fit:contain}
+ & .ct-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;margin:8px 0 16px}
+ & .ct-mini{display:flex;align-items:center;flex-direction:column;gap:6px;text-align:center;font-size:11px}
+ & .ct-mini .ct-icon{width:46px;font-size:18px;border-radius:13px}
+}
+@container (max-width:380px){
+ :is(#settings-dialog,#owner-workspace) #mouse-control .ct .ct-fields{grid-template-columns:minmax(0,1fr)}
+ :is(#settings-dialog,#owner-workspace) #mouse-control .ct .ct-box{padding:10px}
+ :is(#settings-dialog,#owner-workspace) #mouse-control .ct .ct-row.spread{gap:8px}
+}
+
+:is(#settings-dialog,#owner-workspace) #mouse-control .ct .offer-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+:is(#settings-dialog,#owner-workspace) #mouse-control .ct .offer-stat{display:grid;align-content:space-between;gap:6px;border-radius:12px;background:var(--shade);padding:12px;overflow-wrap:anywhere}
+:is(#settings-dialog,#owner-workspace) #mouse-control .ct .offer-stat strong{font-size:21px;letter-spacing:-.4px}
+:is(#settings-dialog,#owner-workspace) #mouse-control .ct .offer-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:8px}
+:is(#settings-dialog,#owner-workspace) #mouse-control .ct .offer-item{display:grid;grid-template-columns:20px minmax(0,1fr) minmax(0,35%);align-items:center;gap:9px;border-bottom:1px solid var(--settings-rule);padding:9px 4px;cursor:pointer;overflow-wrap:anywhere}
+:is(#settings-dialog,#owner-workspace) #mouse-control .ct .offer-item:has(:checked){background:var(--shade)}
+:is(#settings-dialog,#owner-workspace) #mouse-control .ct .offer-detail{display:grid;gap:3px}
+:is(#settings-dialog,#owner-workspace) #mouse-control .ct .offer-item input{width:16px;height:16px;accent-color:var(--accent)}
+:is(#settings-dialog,#owner-workspace) #mouse-control .ct details.ct-box[open]>summary{margin-bottom:10px}
+
+:root{color-scheme:light dark;--text:#182337;--panel:#f7f9fc;font:15px system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root{--text:#eff5ff;--panel:#192333}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--text);background:var(--panel);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#login{width:min(100%,430px);padding:24px;margin:8vh auto;display:grid;gap:16px}
+#login h1,#login p{margin:0}
+#login label{display:grid;gap:6px}
+#login input,#login button{min-height:46px;border:1px solid #8392a678;background:transparent;color:inherit;padding:12px;border-radius:10px;font:inherit;font-size:16px}
+#login button{background:#1769ce;color:white}
+#owner-workspace{position:static;max-width:1040px;width:100%;margin:auto;max-height:none;resize:none;overflow:visible;border:0;border-radius:0;box-shadow:none}
+#owner-workspace>header{cursor:auto}
+#owner-workspace #mouse-control{overflow:visible;flex:auto;padding:12px;font-size:14px;overflow-wrap:anywhere}
+#owner-workspace #mouse-control :is(input:not([type=checkbox]),select,textarea){font-size:16px;max-width:100%}
+#owner-workspace #mouse-control button{min-height:42px;max-width:100%;white-space:normal}
+#owner-workspace #mouse-control .mc-summary{grid-template-columns:repeat(3,minmax(0,1fr))}
+#owner-workspace #mouse-control .mc-stat{padding:8px;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+#owner-workspace .ct .ct-box{max-width:100%}
+ body{padding:14px}input,button,select{min-height:44px;font-size:16px}#owner-workspace{resize:none}</style><body>
+<form id="login"><h1>Mouse Control</h1><p>Mouse ID 1</p>
+<label>Пароль<input id="password" type="password" required autocomplete="current-password"></label>
+<label>Ключ доступа<input id="key" type="password" required autocomplete="off" spellcheck="false"></label><button id="submit">Войти</button><div id="notice" role="status"></div></form>
+<section id="owner-workspace" hidden><header><strong>Mouse Control</strong><button id="exit">Выйти</button></header>
+<main id="mouse-control"><nav class="mc-sections"><button id="mouse-control-tab-ops">Обзор</button><button id="mouse-control-tab-people">Пользователи</button><button id="mouse-control-tab-tiles">Офферы</button></nav>
+<div id="summary" class="mc-summary"></div><div id="ops" hidden></div><section id="auditCard"><h3>Журнал доступа</h3><ol id="audit"></ol></section><div id="people" hidden></div><div id="tiles" hidden></div></main></section>
+<script>
+const pending=new Map();let sequence=0;
+window.receiveOwner=(id,response)=>{pending.get(id)?.(response);pending.delete(id)};
+async function nativeRequest(path,opts){
+ const request={path,method:opts.method,authorization:opts.headers.Authorization||'',payload:opts.body||''};
+ const result=window.webkit?.messageHandlers?.mouseOwner?await window.webkit.messageHandlers.mouseOwner.postMessage(request):await new Promise(resolve=>{const id=++sequence;pending.set(id,resolve);window.MouseOwner.send(id,JSON.stringify(request));setTimeout(()=>window.receiveOwner(id,{status:0}),45000)});
+ return {ok:result.status>=200&&result.status<300,status:result.status,json:()=>JSON.parse(result.data)};
+}
+/* MOUSE_LOCALIZED_UI */
+'use strict';
+(() => {
+ const locale=()=>/^en(?:-|$)/i.test(document.documentElement.lang)?'en':'ru';
+ const tr=(ru,en)=>locale()==='en'?en:ru;
+ const n=(tag,cls='',text)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x;};
+ const div=(cls,...items)=>{const d=n('div',cls);d.append(...items);return d;};
+ const btn=(text,fn,cls='')=>{const b=n('button',cls,text);b.type='button';b.onclick=fn;return b;};
+ const fmt=v=>v==null?'—':new Intl.NumberFormat(locale()).format(v);
+ const date=(v,time=false)=>v==null?'—':new Date(v).toLocaleString(locale(),{timeZone:'UTC',day:'numeric',month:'short',...(time?{hour:'2-digit',minute:'2-digit'}:{})});
+ const getPlans=()=>({free:tr('Базовый','Free'),pro:'Pro',unlimited:tr('Безлимит','Unlimited')});
+ function overview(value){
+   const stamp=v=>Number.isSafeInteger(v)&&v>=0&&v<=8640000000000000;
+   const count=v=>Number.isSafeInteger(v)&&v>=0;
+   if(!value||!stamp(value.now)||!stamp(value.start)||!Array.isArray(value.days)||!value.days.length||value.days.length>30||
+      value.days.some((row,i)=>!row||!stamp(row.day)||i>0&&row.day<=value.days[i-1].day||!count(row.registered)||
+        ['active','logins','refreshes'].some(key=>row[key]!==null&&!count(row[key])))||
+      !value.plans||['cheese','pro','unlimited','blocked'].some(key=>!count(value.plans[key]))||
+      !Array.isArray(value.recent)||value.recent.length>20||value.recent.some(row=>!row||!Number.isSafeInteger(row.id)||row.id<2||!stamp(row.at)))throw Error('CONTROL_OVERVIEW_INVALID');
+   if(value.downloads!==null&&(!value.downloads||!stamp(value.downloads.since)||!stamp(value.downloads.updated)||
+      !value.downloads.totals||Object.entries(value.downloads.totals).some(([key,n])=>!['macos','windows','linux'].includes(key)||!count(n))))throw Error('CONTROL_OVERVIEW_INVALID');
+   return value;
+ }
+ function confirmIn(host,copy,commit,back){
+   const yes=btn(tr('Подтвердить','Confirm'),()=>{yes.disabled=true;cancel.disabled=true;void commit();},'primary');
+   const cancel=btn(tr('Отмена','Cancel'),()=>{host.replaceChildren();back?.();});
+   const panel=div('ct-check',n('strong','',copy),div('ct-row',cancel,yes));
+   panel.setAttribute('role','alertdialog');panel.setAttribute('aria-label',copy);
+   host.replaceChildren(panel);cancel.focus();
+ }
+ function mount(host,call){
+   let alive=true,seq=0,data,series='registered',days=7;
+   const root=div('ct'),area=div('ct-chart'),heading=div('ct-row spread'),bottom=div('ct-stack');
+   const period=div('ct-row'),metric=n('select');metric.setAttribute('aria-label',tr('Метрика','Metric'));
+   const labels={registered:tr('Регистрации','Sign-ups'),active:tr('Активные ID','Active IDs'),logins:tr('Входы','Sign-ins'),refreshes:tr('Продления сеансов','Session renewals')};
+   for(const [key,name] of Object.entries(labels))metric.add(new Option(name,key));
+   const periodBtns=[7,30].map(d=>btn(d+tr(' дн.',' days'),()=>{days=d;draw();}));
+   period.append(...periodBtns);metric.onchange=()=>{series=metric.value;draw();};
+   heading.append(metric,period);
+   const hint=n('small','ct-muted'),hover=n('output','ct-readout');
+   const refresh=btn(tr('Обновить данные','Refresh data'),()=>void fetchData());
+   const stat=n('small','ct-muted',tr('Обновляем…','Refreshing…'));
+   root.append(div('ct-box',heading,hover,area,hint),bottom,div('ct-row spread',stat,refresh));host.replaceChildren(root);
+   function draw(){
+     if(!data)return;
+     periodBtns.forEach((x,i)=>x.setAttribute('aria-pressed',String([7,30][i]===days)));
+     const slice=data.days.slice(-days), vals=slice.map(r=>r[series]);
+     const known=vals.filter(value=>Number.isFinite(value)),peak=known.length?Math.max(...known):null,max=Math.max(1,peak??0);
+     area.replaceChildren();
+     if(!slice.length){hover.textContent=tr('Нет данных','No data');hint.textContent='';return;}
+     const tip=i=>{hover.textContent=date(slice[i].day)+'   ·   '+(vals[i]===null?tr('Нет данных','No data'):labels[series]+'   '+fmt(vals[i]));};
+     const grid=div('ct-graph');grid.setAttribute('aria-label',labels[series]);grid.setAttribute('role','group');
+     slice.forEach((r,i)=>{
+       const bar=btn('',()=>tip(i),'ct-bar');
+       bar.dataset.kind=series;bar.setAttribute('aria-label',date(r.day)+' · '+fmt(vals[i]));
+       bar.onmouseenter=bar.onfocus=()=>tip(i);
+       const fill=n('span');fill.style.height=Math.max(1,(vals[i]||0)*100/max)+'%';
+       if(vals[i]===null)fill.className='missing';
+       if(vals[i]===0)fill.className='zero';
+       bar.append(fill);grid.append(bar);
+     });
+     tip(slice.length-1);
+     area.append(grid,div('ct-row spread ct-axis',n('small','',date(slice[0].day)),n('small','',tr('Макс. ','Peak ')+fmt(peak)),n('small','',date(slice.at(-1).day))));
+     hint.textContent=({registered:tr('Новые аккаунты по дате регистрации.','New accounts by registration date.'),active:tr('Уникальные ID со входом или продлением сеанса за день.','Unique IDs that signed in or renewed a session that day.'),logins:tr('Выданные сессии, включая регистрацию и восстановление.','Sessions issued, including sign-up and recovery.'),refreshes:tr('Продления авторизации могут выполняться в фоне.','Sessions can be renewed in the background.')})[series]+
+       (series==='registered'?'':tr(' Учёт с ',' Tracking since ')+date(data.start,true)+'.')+tr(' Время UTC.',' All times UTC.');
+   }
+   function render(){
+     const auditCard=bottom.querySelector('#mouse-control-audit')?.closest('section');if(auditCard)host.parentElement.append(auditCard);draw();bottom.replaceChildren();
+     const live=div('ct-box ct-live');
+     for(const [label,total] of [['Online · 90 s',data.online],[tr('Активные ID','Active IDs')+' · UTC',data.days.at(-1)?.active],[tr('Клики','Clicks'),data.clicks]]){
+       live.append(div('ct-stack',n('small','ct-muted',label),n('strong','',fmt(total))));
+     }
+     bottom.append(live);
+     if(data.traffic?.length){
+       const traffic=div('ct-box',n('h4','',tr('Клики','Clicks')+' · TOP 8'));
+       for(const {country,hits} of data.traffic){
+         const meter=n('progress');meter.max=Math.max(1,data.traffic[0].hits);meter.value=hits;
+         traffic.append(div('ct-meter',n('span','',country),meter,n('b','',fmt(hits))));
+       }
+       bottom.append(traffic);
+     }
+     const dl=div('ct-box',n('h4','',tr('Скачивания Mouse','Mouse downloads')+(data.downloads?.source==='releases'?' · GitHub Releases':'')));
+     if(!data.downloads)dl.append(n('p','ct-muted',tr('Нет свежих данных о загрузках установщиков.','No recent installer download data.')));
+     else {
+       const {totals,since,updated}=data.downloads, max=Math.max(1,...Object.values(totals));
+       for(const [os,name] of [['macos','macOS'],['windows','Windows'],['linux','Linux']]){
+         const v=totals[os];if(v==null)continue;
+         const meter=n('progress');meter.max=max;meter.value=v;meter.setAttribute('aria-label',name);
+         dl.append(div('ct-meter',n('span','',name),meter,n('b','',fmt(v))));
+       }
+       dl.append(n('small','ct-muted',tr('Начатые загрузки с ','Downloads started from ')+date(since)+tr(' по ',' through ')+date(updated,true)+tr(' UTC. Установки отдельно не измеряются.',' UTC. Installations are not tracked separately.')));
+     }
+     const sum=div('ct-box',n('h4','',tr('Назначения по ID','Account totals')));
+     const values=div('ct-pills');
+     for(const [key,label] of Object.entries({cheese:tr('Сыр','Cheese'),pro:'Pro',unlimited:tr('Безлимит','Unlimited'),blocked:tr('Заблокированы','Blocked')}))
+        values.append(n('span','',label+'  '+fmt(data.plans[key])));
+     sum.append(values);
+     bottom.append(dl,sum);
+     if(data.recent.length){
+       const list=div('ct-box',n('h4','',tr('Последняя активность ID','Recent account activity')));
+       for(const row of data.recent.slice(0,6)){
+         const b=btn('ID '+row.id,()=>{
+           const parent=host.closest('#mouse-control');
+           parent.querySelector('#mouse-control-tab-people').click();
+           const input=parent.querySelector('#ct-user-id');
+           if(input&&!input.disabled){input.value=String(row.id);input.form.requestSubmit();}
+         });
+         list.append(div('ct-row spread',b,n('small','ct-muted',date(row.at,true)+' UTC')));
+       }
+       const pair=div('ct-activity',list),audit=host.closest('#mouse-control')?.querySelector('#mouse-control-audit')?.closest('section');
+       if(audit){audit.classList.add('ct-box');pair.append(audit);}
+       bottom.append(pair);
+     }
+     stat.textContent=tr('Обновлено ','Updated ')+date(data.now,true)+' UTC';
+   }
+   async function fetchData(){
+     const job=++seq;refresh.disabled=true;let phase='request';
+     try{const value=await call('control-overview');if(alive&&seq===job){phase='response';data=overview(value);phase='render';render();delete stat.dataset.failure;}}
+     catch{if(alive&&seq===job){
+       stat.dataset.failure=phase;
+       stat.textContent=phase==='request'?tr('Не удалось получить данные графиков. Попробуй обновить ещё раз.','Could not retrieve chart data. Try refreshing again.'):
+         phase==='response'?tr('Сервис вернул неполные данные графиков. Попробуй позже.','The service returned incomplete chart data. Try again later.'):
+         tr('Не удалось отобразить полученные графики.','Could not display the received chart data.');
+     }}
+     finally{if(alive&&job===seq)refresh.disabled=false;}
+   }
+   const panel=host.closest('#mouse-control');
+   const update=()=>void fetchData();
+   panel?.addEventListener('mouse-ops-change',update);
+   panel?.querySelector('#mouse-control-refresh')?.addEventListener('click',update);
+   void fetchData();
+   const timer=setInterval(()=>{if(!document.hidden&&host.getClientRects().length&&!refresh.disabled)void fetchData();},60000);
+   return ()=>{clearInterval(timer);alive=false;data=null;panel?.removeEventListener('mouse-ops-change',update);panel?.querySelector('#mouse-control-refresh')?.removeEventListener('click',update);host.replaceChildren();};
+ }
+ function people(host,call,{role='owner'}={}){
+   const readOnly=role==='viewer';
+   const plans=getPlans();
+   let seq=0,busy=false,alive=true;
+   const root=div('ct'),form=n('form','ct-row ct-search'),input=n('input'),submit=n('button','primary',tr('Найти','Find')),result=div('ct-stack'),status=n('p','ct-status');
+   input.id='ct-user-id';input.required=true;input.placeholder=tr('Номер Mouse ID','Mouse ID number');input.inputMode='numeric';input.autocomplete='off';
+   input.setAttribute('aria-label',tr('Номер Mouse ID','Mouse ID number'));status.setAttribute('role','status');
+   submit.type='submit';form.append(input,submit);root.append(n('h4','',tr('Управление по Mouse ID','Manage a Mouse ID')),form,status,result);host.replaceChildren(root);
+   const loading=v=>{busy=v;submit.disabled=input.disabled=v;};
+   const changed=()=>{++seq;result.replaceChildren();status.textContent='';};
+   input.oninput=changed;
+   function show(user){
+     result.replaceChildren();
+     const summary=div('ct-box',div('ct-row spread',n('h4','','Mouse ID '+user.id),n('strong',user.blocked?'ct-warn':'ct-good',user.blocked?tr('Заблокирован','Blocked'):tr('Доступ открыт','Access enabled'))));
+     summary.append(n('p','',plans[user.plan]+tr('   ·   Сыр  ','   ·   Cheese  ')+fmt(user.cheese)),n('small','ct-muted',tr('Создан ','Created ')+date(user.createdAt,true)+tr(' UTC. Последняя активность ',' UTC. Last active ')+(user.lastAt?date(user.lastAt,true)+' UTC':tr('не зафиксирована','unknown'))+'.'),
+       n('small','ct-muted',tr('За 30 дней   ·   Дней с активностью ','Last 30 days   ·   Active days ')+user.days+tr('   ·   Входов ','   ·   Sign-ins ')+user.logins+tr('   ·   Продлений ','   ·   Renewals ')+user.refreshes));
+     summary.append(n('small','ct-muted',user.canViewControl?tr('Просмотр Mouse Control разрешён.','Mouse Control viewing is allowed.'):tr('Доступ к Mouse Control не выдан.','Mouse Control access has not been granted.')));
+     const panel=div('ct-stack'),promise=div(''),list=div('ct-box',n('h4','',tr('История действий','Action history')));
+     function propose(action,value,question){
+       if(readOnly||busy||panel.inert||input.value!==String(user.id))return;
+       const body={id:user.id,revision:user.revision,action,value,request:crypto.randomUUID()};
+       panel.inert=true;input.disabled=submit.disabled=true;
+       const cancel=()=>{panel.inert=false;input.disabled=submit.disabled=false;};
+       confirmIn(promise,'ID '+user.id+' · '+question,async()=>{
+         if(!alive||busy||!result.contains(promise)||input.value!==String(user.id))return;
+         loading(true);
+         const job=++seq;
+         try{
+           const next=await call('control-operate',body);
+           if(!alive||seq!==job)return;
+           status.textContent=action==='message'?tr('Сообщение добавлено в профиль ID ','Message added to ID ')+user.id+'.':tr('Изменения сохранены для ID ','Changes saved for ID ')+user.id+'.';
+           show(next);
+           host.closest('#mouse-control')?.dispatchEvent(new Event('mouse-ops-change'));
+         }catch{if(alive){status.textContent=tr('Результат не подтверждён. Запроси ID снова перед повтором.','Result unconfirmed. Look up this ID again before retrying.');result.replaceChildren();}}
+         finally{if(alive)loading(false);}
+       },cancel);
+     }
+     if(!readOnly){
+     const amount=n('input');amount.type='number';amount.min='1';amount.max='1000000';amount.placeholder=tr('Количество','Amount');amount.setAttribute('aria-label',tr('Количество Сыра','Cheese amount'));
+     const grant=btn(tr('Дать Сыр','Give Cheese'),()=>{const v=amount.valueAsNumber;if(!Number.isInteger(v)||v<1||v>1000000){status.textContent=tr('Укажи целое число от 1 до 1 000 000.','Enter a whole number from 1 to 1,000,000.');return;}propose('cheese',v,tr('Начислить Сыр в количестве ','Grant Cheese × ')+fmt(v)+'?');});
+     const plan=n('select');plan.setAttribute('aria-label',tr('Статус аккаунта','Account plan'));
+     for(const [id,name] of Object.entries(plans))plan.add(new Option(name,id));plan.value=user.plan;
+     const set=btn(tr('Назначить','Set plan'),()=>{if(plan.value!==user.plan)propose('plan',plan.value,tr('Назначить статус «','Set plan to “')+plans[plan.value]+tr('»?','”?'));});
+     const msg=n('textarea');msg.rows=3;msg.maxLength=2000;msg.placeholder=tr('Сообщение от Мауса','Message from Mouse');msg.setAttribute('aria-label',msg.placeholder);
+     const send=btn(tr('Написать','Send message'),()=>{const v=msg.value.trim();if(v)propose('message',v,tr('Отправить от Мауса «','Send as Mouse “')+v+tr('»?','”?'));},'primary');
+     send.disabled=msg.disabled=user.blocked;
+     const block=btn(user.blocked?tr('Разблокировать','Unblock'):tr('Заблокировать','Block'),()=>propose('block',!user.blocked,user.blocked?tr('Разрешить вход снова?','Allow sign-in again?'):tr('Отозвать сеансы и запретить вход в Mouse ID?','Revoke sessions and block sign-in to this Mouse ID?')),'danger');
+     const view=btn(user.canViewControl?tr('Отозвать просмотр','Revoke viewing'):tr('Дать доступ к просмотру','Allow viewing'),()=>propose('control-view',!user.canViewControl,user.canViewControl?
+       tr('Отозвать доступ к просмотру всей панели Mouse Control?','Revoke viewing access to the entire Mouse Control panel?'):
+       tr('Разрешить просмотр всей панели Mouse Control без права изменений?','Allow viewing the entire Mouse Control panel without making changes?')));
+     panel.append(div('ct-box',n('h4','',tr('Сыр и статус','Cheese and plan')),div('ct-row ct-grant',amount,grant),div('ct-row ct-grant',plan,set)),
+       div('ct-box',n('h4','',tr('Сообщение в профиль','Profile message')),msg,div('ct-row spread',send,block)),
+       div('ct-box',n('h4','','Mouse Control'),n('small','ct-muted',tr('Просмотр всех разделов. Пароль и ключ владельца не передаются.','View every section. The owner’s password and key are never shared.')),view));
+     }
+     for(const row of user.history){
+       const label=row.kind==='plan'?plans[row.detail]:row.kind==='block'?(row.detail==='true'?tr('Блокировка','Blocked'):tr('Разблокировка','Unblocked')):row.kind==='control-view'?(row.detail==='true'?tr('Просмотр панели разрешён','Panel viewing granted'):tr('Просмотр панели отозван','Panel viewing revoked')):row.kind==='cheese'?tr('Сыр +','Cheese +')+row.detail:tr('Сообщение от Мауса','Message from Mouse');
+       list.append(div('ct-row spread',n('span','',label),n('small','ct-muted',date(row.at,true)+' UTC')));
+     }
+     if(!user.history.length)list.append(n('small','ct-muted',tr('Действий пока нет.','No actions yet.')));
+     result.append(summary,panel,promise,list);
+   }
+   form.onsubmit=async e=>{
+     e.preventDefault();if(busy)return;
+     changed();const id=Number(input.value);
+     if(!Number.isSafeInteger(id)||id<2||String(id)!==input.value){status.textContent=tr('Введи номер пользователя от 2.','Enter a user ID of 2 or higher.');return;}
+     const job=seq;loading(true);
+     try{const user=await call('control-user',{id});if(alive&&seq===job&&user.id===id)show(user);}
+     catch{if(alive)status.textContent=tr('Не удалось найти этот ID. Проверь номер и подключение.','Could not find this ID. Check the number and your connection.');}
+     finally{if(alive)loading(false);}
+   };
+   return ()=>{alive=false;++seq;host.replaceChildren();};
+ }
+ globalThis.MouseOps=Object.freeze({mount,people,confirmIn,ui:{n,div,btn,fmt,date}});
+})();
+
+'use strict';
+(() => {
+ const {n,div,btn,date,fmt}=globalThis.MouseOps.ui;
+ const tr=(ru,en)=>document.documentElement.lang==='en'?en:ru;
+ const names=new Intl.DisplayNames([document.documentElement.lang||tr('ru','en')],{type:'region'});
+ function iconPreview(tile){
+   const d=n('span','ct-icon');
+   if(/^data:image\/png;base64,[a-zA-Z0-9+/=]+$/.test(tile.icon)){
+     const img=n('img');img.alt='';img.src=tile.icon;d.append(img);
+   }else d.textContent=tile.icon||tile.label?.slice(0,1).toUpperCase()||'·';
+   return d;
+ }
+ const field=(label,x)=>{const a=n('label','ct-field');a.append(n('span','',label),x);return a;};
+ const create=(key,placeholder,limit)=>{const x=n('input');x.autocomplete='off';x.dataset.field=key;x.maxLength=limit;x.placeholder=placeholder;return x;};
+ const label=cc=>cc==='*'?tr('Все страны','All countries'):names.of(cc)+' · '+cc;
+ const copy=items=>items.map(x=>({...x}));
+ function mount(host,call,{role='owner'}={}){
+   const readonly=role==='viewer';
+   let alive=true,edit=[],data=null,dirty=false,busy=false,region='*',job=0,generation=0;
+   const root=div('ct'),select=n('select'),scope=n('p','ct-muted'),status=n('p','ct-status'),rows=div('ct-stack'),preview=div('ct-preview'),buttons=div('ct-row'),confirmation=div(''),history=div('ct-stack'),manage=div('ct-stack');
+   const loadBtn=btn(tr('Обновить','Refresh'),()=>askLoad(region));
+   const previewTitle=n('h4','',tr('Предпросмотр','Preview'));
+   const previewBox=div('ct-box',previewTitle,preview);
+   status.setAttribute('role','status');
+   const stats=div('offer-stats');
+   function metrics(){
+     const metric=(title,value)=>div('offer-stat',n('small','ct-muted',title),n('strong','',fmt(value)));
+     const all=region==='*'?data.regional:null;
+     regionList.replaceChildren();regionList.hidden=!all;
+     explain.textContent=all?(document.documentElement.lang==='ru'?'По всем странам показаны уникальные офферы. Без выбранной страны в новом окне видна общая подборка ('+data.tiles.length+'). Для редактирования выбери страну.':'Unique offers across regions. Without a region, the new tab uses the global set ('+data.tiles.length+'). Select a country to edit.'):label(region)+' · '+tr('Опубликовано','Published')+' '+data.tiles.length;
+     if(all){
+       const group=n('details','ct-box'),list=div('ct-row');
+       group.append(n('summary','',tr('Все страны','All countries')+' · '+Object.keys(all.counts).length),list);
+       for(const [cc,count] of Object.entries(all.counts).sort((a,b)=>b[1]-a[1]))list.append(btn(cc+' · '+fmt(count),()=>{if(!busy)askLoad(cc);}));
+       regionList.append(group);
+     }
+     stats.replaceChildren(metric(tr('Опубликовано','Published'),all?.published??data.tiles.length),
+       metric(tr('Партнёрское размещение','Partner placement'),all?.partners??data.partnerCount??data.tiles.filter(x=>x.partner).length),
+       metric(tr('Клики','Clicks'),all?.clicks??data.tiles.reduce((total,t)=>total+Number(data.clicks?.[t.id]||0),0)));
+   }
+   const regionList=div('regional-list'),explain=n('p','ct-muted');
+   const findOffer=n('input');findOffer.type='search';findOffer.placeholder=tr('Поиск','Search');
+   function filterRows(){Array.from(rows.children).forEach((node,i)=>node.hidden=![edit[i].label,edit[i].url,edit[i].category].join(' ').toLowerCase().includes(findOffer.value.trim().toLowerCase()));}
+   findOffer.oninput=filterRows;
+   const changeable=div('ct-stack',manage,buttons,findOffer,rows,previewBox,history);
+   root.append(n('h4','',tr('Офферы','Offers')+' · '+tr('Новое окно','New window')),
+    div('ct-row offer-region',field(tr('Где показывать','Region'),select),loadBtn),stats,explain,regionList,scope,status,confirmation,changeable);
+   if(readonly)root.prepend(n('p','ct-muted',tr('Доступ только для просмотра.','View-only access.')));
+   host.replaceChildren(root);
+   const countries=['*',...globalThis.MouseCountries.slice().sort((a,b)=>label(a).localeCompare(label(b),tr('ru','en')))];
+   function scopes(){
+     select.replaceChildren();
+     for(const code of countries)select.add(new Option(label(code)+(data?.countries?.includes(code)?' •':''),code));
+     select.value=region;
+   }
+   function lock(b){busy=b;select.disabled=loadBtn.disabled=b;changeable.inert=b;}
+   function confirm(copy,fn){
+     lock(true);
+     globalThis.MouseOps.confirmIn(confirmation,copy,async()=>{
+       confirmation.replaceChildren();if(!alive)return;
+       lock(false);await fn();
+     },()=>lock(false));confirmation.scrollIntoView?.({block:"nearest"});
+   }
+   function askLoad(next){
+     select.value=region;
+     if(dirty)confirm(tr('Отменить несохранённые изменения?','Discard unsaved changes?'),()=>load(next));
+     else void load(next);
+   }
+   select.onchange=()=>askLoad(select.value);
+   function notify(s){status.textContent=s;status.title=s;}
+   function changed(){dirty=true;notify(tr('Изменения пока только в форме','Unsaved changes'));renderPreview();}
+   function renderPreview(){
+     preview.replaceChildren();const groups=new Map();
+     for(const item of edit){
+       const title=item.category.trim()||tr('Рекомендуем','Recommended');
+       if(!groups.has(title))groups.set(title,[]);
+       groups.get(title).push(item);
+     }
+     for(const [title,items] of groups){
+       const box=div('ct-tiles');preview.append(n('strong','',title),box);
+       for(const item of items){
+         const card=div('ct-mini',iconPreview(item),n('span','',item.label.trim()||'…'));
+         if(item.partner)card.append(n('small','ct-muted',tr('Партнёр','Partner')));
+         card.title=item.url;box.append(card);
+       }
+     }
+     if(!edit.length)preview.append(n('p','ct-muted',tr('Пустая подборка. Личные плитки остаются на месте.','Empty set. Personal tiles stay in place.')));
+   }
+   function row(item,i){
+     const card=n('details','ct-box ct-tile');
+     const summary=n('summary','ct-row'),name=n('b','',item.label||tr('Новая плитка','New tile')),badge=iconPreview(item);
+     const clicks=data.tiles.some(x=>x.id===item.id)?fmt(data.clicks[item.id]||0):'—';
+     summary.append(badge,name,n('small','ct-muted',(data.livePartnerIds?.includes(item.id)??item.partner?tr('Партнёр','Partner')+' · ':'')+tr('Клики ','Clicks ')+clicks));card.append(summary);
+     const fields=div('ct-fields');
+     if(readonly){
+       for(const [key,title] of [['label',tr('Название','Name')],['category',tr('Категория','Category')],['url','URL'],['campaign',tr('Кампания','Campaign')]]){
+         const value=n('p','',item[key]||'—');value.style.overflowWrap='anywhere';fields.append(div('ct-field',n('small','ct-muted',title),value));
+       }
+       fields.append(n('p','ct-muted',item.partner?tr('Партнёрское размещение','Partner placement'):tr('Без партнёрской метки','No partner label')));
+       card.append(fields);return card;
+     }
+     const add=(key,l,ph,max)=>{
+       const x=create(key,ph,max);x.value=item[key]||'';
+       x.oninput=()=>{item[key]=x.value;if(key==='label')name.textContent=x.value||'…';changed();};
+       fields.append(field(l,x));return x;
+     };
+     add('label',tr('Название','Name'),tr('Название сайта','Site title'),64);
+     add('category',tr('Категория','Category'),tr('Путешествия','Travel'),48);
+     const url=add('url','URL','https://…',2048);
+     url.type='url';url.parentNode.classList.add('wide');url.spellcheck=false;
+     add('campaign',tr('Кампания','Campaign'),tr('Видно только в панели','Visible only here'),48);
+     const symbol=create('icon',tr('До 4 символов','Up to 4 characters'),8);
+     symbol.value=item.icon.startsWith('data:')?'':item.icon;
+     let current=badge,upload=0;
+     const changeIcon=v=>{item.icon=v;const next=iconPreview(item);current.replaceWith(next);current=next;changed();};
+     symbol.oninput=()=>{upload++;changeIcon(Array.from(symbol.value).slice(0,4).join(''));};
+     fields.append(field(tr('Значок','Icon'),symbol));
+     const file=n('input');file.type='file';file.accept='image/png';
+     file.onchange=async()=>{
+       const f=file.files[0];if(!f)return;
+       const when=generation,version=++upload;
+       try{
+         if(f.type!=='image/png'||f.size>8192)throw Error();
+         const bytes=new Uint8Array(await f.arrayBuffer());
+         if(bytes.length<24||bytes.slice(0,8).join(',')!=='137,80,78,71,13,10,26,10')throw Error();
+         const view=new DataView(bytes.buffer);
+         if(view.getUint32(16)>256||view.getUint32(20)>256)throw Error();
+         if(!alive||busy||when!==generation||version!==upload)return;
+         symbol.value='';changeIcon('data:image/png;base64,'+btoa(String.fromCharCode(...bytes)));
+       }catch{notify(tr('Нужен PNG до 8 КБ и 256 × 256.','Use a PNG up to 8 KB and 256 × 256.'));}
+       finally{file.value='';}
+     };
+     const iconField=field(tr('Своя иконка PNG','Custom PNG'),file);iconField.classList.add('wide');fields.append(iconField);
+     const partner=n('input');partner.type='checkbox';partner.checked=item.partner;partner.onchange=()=>{item.partner=partner.checked;changed();};
+     const mark=n('label','ct-checkmark');mark.append(partner,n('span','',tr('Партнёрское размещение','Partner placement')));
+     const move=by=>{const pos=i+by;if(pos<0||pos>=edit.length)return;edit.splice(i,1);edit.splice(pos,0,item);renderRows(pos);changed();};
+     const up=btn('↑',()=>move(-1)),down=btn('↓',()=>move(1));up.disabled=i===0;down.disabled=i===edit.length-1;
+     up.title=tr('Выше','Up');down.title=tr('Ниже','Down');
+     const remove=btn(tr('Удалить','Remove'),()=>{edit.splice(i,1);renderRows();changed();},'danger');
+     card.append(fields,mark,div('ct-row',up,down,remove));
+     return card;
+   }
+   let refreshImport=()=>{},seedCatalog=()=>{};
+   function renderRows(open=-1){
+     refreshImport();
+     generation++;rows.replaceChildren(...edit.map(row));if(open>=0)findOffer.value="";filterRows();
+     rows.dataset.title=label(region)+' · '+fmt(edit.length); 
+     if(open>=0){const card=rows.children[open];card.open=true;card.querySelector('input').focus();}
+     renderPreview();
+   }
+   function render(){metrics();
+     scopes();const cc=data.country;edit=copy(data.draft??data.tiles);dirty=false;
+     const inherited=cc==='*'?tr('Для всех стран без своей подборки.','Default for countries without overrides.'):data.inherited?tr('Сейчас используется общая подборка.','Currently inherits the global set.'):tr('Своя подборка для этой страны.','This country has its own set.');
+     scope.textContent=inherited+' '+tr('Исключений ','Overrides ')+data.countries.length+' · '+tr('Опубликованная версия ','Published version ')+data.publishedRevision;
+     manage.replaceChildren();
+     if(data.draft!==null){const draft=div('ct-row spread',n('strong','',tr('Открыт черновик','Draft loaded')));if(!readonly)draft.append(btn(tr('Сбросить черновик','Discard draft'),()=>write('discard')));manage.append(draft);}
+     renderRows();
+     buttons.replaceChildren();
+     if(!readonly){buttons.append(btn(tr('+ Плитка','+ Tile'),()=>{
+
+       edit.push({id:crypto.randomUUID(),label:'',url:'',icon:'',category:'',campaign:'',partner:true});renderRows(edit.length-1);changed();
+     }),btn(tr('Сохранить черновик','Save draft'),()=>write('draft')),btn(tr('Опубликовать','Publish'),()=>write('publish'),'primary'));
+     if(cc!=='*'&&!data.inherited)buttons.append(btn(tr('Вернуть общую подборку','Use global set'),()=>write('inherit')));
+     }
+     history.replaceChildren(n('h4','',tr('История публикаций','Publication history')));
+     if(!data.history.length)history.append(n('small','ct-muted',tr('Публикаций ещё нет.','No publications yet.')));
+     for(const [i,h] of data.history.entries()){
+       const d=div('ct-row spread',n('span','','v'+h.revision+' · '+date(h.at,true)+' UTC'));
+       if(i>0&&!readonly)d.append(btn(tr('Вернуть','Restore'),()=>write('rollback',h.revision)));
+       history.append(d);
+     }
+   }
+   function write(action,targetRevision){
+     if(readonly||busy||!data)return;
+     const args={action,revision:data.revision};
+     if(['draft','publish'].includes(action)){
+       for(const [i,t] of edit.entries()){
+         let url;
+         try{url=new URL(t.url);}catch{}
+         if(!t.label.trim()||url?.protocol!=='https:'||url.username||url.password||!url.hostname.includes('.')){
+           rows.children[i].open=true;rows.children[i].querySelector(t.label.trim()?'input[type=url]':'input').focus();
+           notify(tr('Проверь название и HTTPS-ссылку.','Check the title and HTTPS link.'));return;
+         }
+       }
+       args.tiles=copy(edit);
+       if(new TextEncoder().encode(JSON.stringify(args.tiles)).length>1048576)return notify(tr('Подборка больше 1 МБ. Уменьши иконки.','The set exceeds 1 MB. Reduce icon sizes.'));
+     }
+     if(action==='rollback')args.targetRevision=targetRevision;
+     const doSave=()=>load(region,args);
+     if(action==='draft'){void doSave();return;}
+     const text={publish:tr('Опубликовать плитки','Publish tiles')+' ('+edit.length+')',inherit:tr('Снять исключение и вернуть общий набор','Restore inheritance'),rollback:tr('Опубликовать версию ','Restore version ')+targetRevision,discard:tr('Удалить черновик','Delete draft')};
+     confirm(label(region)+' · '+text[action]+'?',doSave);
+   }
+   async function load(next,args){
+     if(readonly&&args)return;
+     const ticket=++job;lock(true);notify(tr('Обновляем…','Loading…'));
+     try{
+       const response=await call(args?'control-edit':'control-tiles',{country:next,...args});
+       if(!alive||job!==ticket||response.country!==next)return;
+       data=response;region=next;if(response.catalog)seedCatalog(response.catalog);render();
+       notify(!args?'':args.action==='draft'?tr('Черновик сохранён.','Draft saved.'):args.action==='discard'?tr('Черновик сброшен.','Draft discarded.'):tr('Публикация подтверждена сервером.','Published.'));
+     }catch(e){if(alive){select.value=region;notify(String(e.message||tr('Обнови данные перед повтором.','Refresh before retrying.')).split('Error: ').pop());}}
+     finally{if(alive&&job===ticket)lock(false);}
+   }
+   if(!readonly){
+     const box=n('details','ct-box'),file=n('input'),filter=n('input'),category=n('select'),summary=n('p','ct-muted'),list=div('ct-stack');
+     box.open=false;file.type='file';file.accept='.json';filter.type='search';filter.placeholder=tr('Название или сайт','Name or website');
+     let catalog=[],matches=[],chosen=new Set();
+     const all=tr('Все категории','All categories');
+     const guide=n('p','ct-muted'),quick=div('ct-row');
+     function shortcuts(){
+       quick.replaceChildren();
+       if(region!=='*')return;
+       const totals=new Map();
+       for(const item of catalog)for(const cc of new Set(item.regions))if(cc!=='*'&&countries.includes(cc))totals.set(cc,(totals.get(cc)||0)+1);
+       for(const [cc,count] of [...totals].sort((a,b)=>b[1]-a[1]).slice(0,5)){
+         const shortcut=btn(cc+' · '+fmt(count),()=>askLoad(cc));shortcut.title=label(cc);quick.append(shortcut);
+       }
+     }
+     function update(){
+       const q=filter.value.trim().toLowerCase();
+       matches=catalog.filter(t=>(t.regions.includes('*')||t.regions.includes(region))&&(!category.value||category.value===t.category)&&(t.label+' '+t.url).toLowerCase().includes(q));
+       guide.textContent=tr('Каталог загружается автоматически. Выбери страну или несколько стран ниже. Ссылки прямые. Проверь их перед публикацией.','The catalog loads automatically. Choose a region or enter several below. Review direct links before publishing.');
+       function updateCount(){summary.textContent=label(region)+' · '+tr('Найдено ','Found ')+matches.length+' / '+catalog.length+' · '+tr('Выбрано ','Selected ')+chosen.size;}
+       updateCount();list.replaceChildren(...matches.map(t=>{
+         const check=n('input');check.type='checkbox';check.checked=chosen.has(t);
+         check.onchange=()=>{if(check.checked)chosen.add(t);else chosen.delete(t);updateCount();};
+         const row=n('label','offer-item');row.append(check,div('offer-detail',n('b','',t.label),n('small','ct-muted',new URL(t.url).hostname)),n('small','ct-muted',t.category));return row;
+       }));
+     }
+     function reset(){chosen.clear();shortcuts();update();}
+     filter.oninput=category.onchange=reset;
+     seedCatalog=input=>{
+       if(catalog.length||!Array.isArray(input))return;
+       catalog=input;
+       category.replaceChildren(new Option(all,''),...[...new Set(input.map(t=>t.category))].sort().map(v=>new Option(v,v)));
+       reset();
+     };
+     file.onchange=async()=>{
+       const f=file.files[0];if(!f)return;
+       catalog=[];reset();
+       try{
+         if(f.size>3000000)throw Error();
+         const input=JSON.parse(await f.text());
+         if(!alive||file.files[0]!==f)return;
+         if(!Array.isArray(input)||!input.length)throw Error();
+         const ids=new Set();
+         for(const t of input){
+           if(typeof t.id!=='string'||!/^\d{1,20}$/.test(t.id)||ids.has(t.id)||!Array.isArray(t.regions)||!t.regions.length||!t.regions.every(x=>countries.includes(x)))throw Error();
+           ids.add(t.id);
+           const u=new URL(t.url);
+           if(typeof t.url!=='string'||!t.url.startsWith('https://')||u.username||u.password||u.port||!u.hostname.includes('.')||t.url.length>2048||[t.label,t.category].some((v,i)=>typeof v!=='string'||!v.trim()||[...v].length>(i?48:64)||/[<>\x00-\x1f]/.test(v)))throw Error();
+         }
+         catalog=input;filter.value='';
+         category.replaceChildren(new Option(all,''),...[...new Set(input.map(t=>t.category))].sort().map(v=>new Option(v,v)));
+         reset();
+       }catch{notify(tr('Проверь файл каталога JSON.','Check the JSON catalog.'));}
+     };
+     const batch=btn(tr('Выбрать все','Select all'),()=>{
+       chosen.clear();
+       const hosts=new Set(edit.map(t=>(()=>{try{return new URL(t.url).hostname}catch{return ''}})()));
+       for(const t of matches){
+
+         const host=new URL(t.url).hostname;
+         if(hosts.has(host)||edit.some(x=>x.id==='site_'+t.id||x.campaign===t.id))continue;
+         hosts.add(host);chosen.add(t);
+       }
+       update();
+     });
+     const add=btn(tr('Добавить выбранные','Add selected'),()=>{
+       if(!data||busy||!chosen.size)return;
+       const next=copy(edit);
+       for(const t of chosen){
+         if(next.some(x=>x.url===t.url||x.id==='site_'+t.id||x.campaign===t.id))continue;
+         next.push({id:'site_'+t.id,label:t.label,url:t.url,category:t.category,icon:'',campaign:t.id,partner:false});
+       }
+       if(new TextEncoder().encode(JSON.stringify(next)).length>1048576)return notify(tr('Выбери меньше сайтов.','Select fewer sites.'));
+       if(next.length===edit.length)return notify(tr('Уже добавлены','Already added'));
+       edit=next;renderRows();changed();reset();box.open=false;buttons.scrollIntoView?.({block:'nearest'});
+     });
+     const targets=create('regions',tr('Все страны или RU, KZ, BY','All countries or RU, KZ, BY'),900);
+     const multi=btn(tr('Создать черновики по странам','Create regional drafts'),()=>{
+       if(!data||busy||dirty)return notify(tr('Сначала сохрани текущие изменения.','Save current changes first.'));
+       const codes=!targets.value.trim()?countries.filter(c=>c!=='*'):[...new Set(targets.value.toUpperCase().split(/[,;\s]+/).filter(Boolean))];
+       if(!codes.length||codes.some(c=>!countries.includes(c)||c==='*'))return notify(tr('Укажи коды стран через запятую.','Enter comma-separated country codes.'));
+       const pool=catalog.filter(t=>(!category.value||category.value===t.category)&&(t.label+' '+t.url).toLowerCase().includes(filter.value.trim().toLowerCase()));
+       if(!pool.length)return notify(tr('Загрузи каталог или измени фильтр.','Load a catalog or change the filter.'));
+       confirm(codes.length+' · '+tr('Создать черновики из всех совпадений по поиску и категории? Существующие черновики пропускаются. ','Create drafts from all search and category matches? Existing drafts are skipped. ')+codes.join(', '),async()=>{
+         lock(true);
+         const saved=[],skipped=[],errors=[];
+         try{
+           for(const c of codes){
+             if(!alive)break;
+             const options=pool.filter(t=>t.regions.includes(c)||t.regions.includes('*'));
+             if(!options.length){skipped.push(c);continue;}
+             const current=await call('control-tiles',{country:c});
+             if(!alive||current.country!==c)break;
+             if(current.draft!==null){skipped.push(c);continue;}
+             const next=copy(current.tiles),hosts=new Set(next.map(t=>new URL(t.url).hostname));
+             for(const t of options){
+
+               const host=new URL(t.url).hostname;
+               if(hosts.has(host)||next.some(x=>x.id==='site_'+t.id||x.campaign===t.id))continue;
+               const item={id:'site_'+t.id,label:t.label,url:t.url,category:t.category,icon:'',campaign:t.id,partner:false};
+
+               next.push(item);hosts.add(host);
+             }
+             if(next.length===current.tiles.length){skipped.push(c);continue;}
+             if(new TextEncoder().encode(JSON.stringify(next)).length>1048576)throw Error();
+             const result=await call('control-edit',{country:c,action:'draft',revision:current.revision,tiles:next});
+             if(!alive)break;
+             if(result.country!==c||!result.draft)throw Error();
+             saved.push(c);
+             if(c===region){data=result;render();}
+           }
+         }catch{errors.push(...codes.filter(c=>!saved.includes(c)&&!skipped.includes(c)));}
+         finally{if(alive){lock(false);notify(tr('Сохранено ','Saved ')+saved.length+tr(' · пропущено ',' · skipped ')+skipped.length+(errors.length?tr(' · проверь ',' · check ')+errors.join(', '):''));}}
+       });
+     });
+     const bulkTitle=tr('Офферы','Offers')+' · '+tr('Все страны','All countries');
+     const bulk=div('owner-bulk',n('strong','',bulkTitle));
+     const resultLine=n('p','ct-muted');resultLine.setAttribute('role','status');
+     const applyAll=btn(tr('Опубликовать','Publish')+' · '+tr('Все страны','All countries'),async()=>{
+       if(!data||busy)return;
+       if(dirty)return notify(tr('Сначала сохрани текущие изменения.','Save current changes first.'));
+       const request=publish=>call('control-regions',{publish});
+       lock(true);
+       try{
+         const info=await request(false);
+         if(!alive)return;
+         const describe=d=>tr('Офферы','Offers')+' '+fmt(d.offers)+' · '+tr('Все страны','All countries')+' '+fmt(d.countries)+' · '+(d.added?'+'+fmt(d.added):tr('Уже добавлены','Already added'));
+         resultLine.textContent=describe(info);
+         if(!info.changed){notify(tr('Уже добавлены','Already added'));lock(false);return;}
+         const promptText=tr('Опубликовать','Publish')+'? '+describe(info);
+         confirm(promptText,async()=>{
+           lock(true);
+           try{
+             const result=await request(true);
+             if(!alive)return;
+             await load(region);
+             if(alive)resultLine.textContent=tr('Опубликовано','Published')+' · '+describe(result);
+           }catch(e){if(alive)notify(String(e.message));}finally{if(alive)lock(false);}
+         });
+       }catch(e){if(alive){lock(false);notify(String(e.message));}}
+     },'primary');
+     bulk.append(applyAll,resultLine);
+     const advanced=n('details','ct-box');
+     advanced.append(n('summary','',tr('Импорт сайтов','Import sites')+' · JSON'),file,field(tr('Где показывать','Region'),targets),multi);
+     box.append(n('summary','','Admitad · '+tr('Офферы','Offers')),guide,quick,div('offer-filters',filter,category),summary,div('ct-row',batch,add),list,advanced);
+     list.style.maxHeight='340px';list.style.overflowY='auto';changeable.prepend(bulk,box);
+     refreshImport=reset;
+   }
+
+   scopes();void load('*');
+   return ()=>{alive=false;++job;edit=[];data=null;host.replaceChildren();};
+ }
+ globalThis.MouseTilesEditor=Object.freeze({mount});
+})();
+
+;globalThis.MouseCountries=["AD","AE","AF","AG","AI","AL","AM","AO","AQ","AR","AS","AT","AU","AW","AX","AZ","BA","BB","BD","BE","BF","BG","BH","BI","BJ","BL","BM","BN","BO","BQ","BR","BS","BT","BV","BW","BY","BZ","CA","CC","CD","CF","CG","CH","CI","CK","CL","CM","CN","CO","CR","CU","CV","CW","CX","CY","CZ","DE","DJ","DK","DM","DO","DZ","EC","EE","EG","EH","ER","ES","ET","FI","FJ","FK","FM","FO","FR","GA","GB","GD","GE","GF","GG","GH","GI","GL","GM","GN","GP","GQ","GR","GS","GT","GU","GW","GY","HK","HM","HN","HR","HT","HU","ID","IE","IL","IM","IN","IO","IQ","IR","IS","IT","JE","JM","JO","JP","KE","KG","KH","KI","KM","KN","KP","KR","KW","KY","KZ","LA","LB","LC","LI","LK","LR","LS","LT","LU","LV","LY","MA","MC","MD","ME","MF","MG","MH","MK","ML","MM","MN","MO","MP","MQ","MR","MS","MT","MU","MV","MW","MX","MY","MZ","NA","NC","NE","NF","NG","NI","NL","NO","NP","NR","NU","NZ","OM","PA","PE","PF","PG","PH","PK","PL","PM","PN","PR","PS","PT","PW","PY","QA","RE","RO","RS","RU","RW","SA","SB","SC","SD","SE","SG","SH","SI","SJ","SK","SL","SM","SN","SO","SR","SS","ST","SV","SX","SY","SZ","TC","TD","TF","TG","TH","TJ","TK","TL","TM","TN","TO","TR","TT","TV","TW","TZ","UA","UG","UM","US","UY","UZ","VA","VC","VE","VG","VI","VN","VU","WF","WS","YE","YT","ZA","ZM","ZW"];
+'use strict';
+(()=>{
+ const $=id=>document.getElementById(id),form=$('login'),msg=$('notice'),shell=$('owner-workspace');
+ const base='/v1/accounts/',enc=new TextEncoder(),b64=v=>btoa(String.fromCharCode(...new Uint8Array(v)));
+ let token='',timer,serial=0,dispose=[],mounted=new Set();
+ async function api(path,method='GET',body,session=token){
+  const r=await nativeRequest(path,{method,credentials:'omit',cache:'no-store',redirect:'error',headers:{...(body?{'Content-Type':'application/json'}:{}),...(session?{Authorization:'Bearer '+session}:{})},body:body?JSON.stringify(body):undefined});
+  if(!r.ok){if(session&&session===token&&r.status===401)exit('Сеанс завершён. Войди снова.');
+   throw Error(({401:'Проверь пароль и ключ.',403:'Нет доступа.',409:'Данные изменились. Обнови раздел.',429:'Повтори позже.'})[r.status]||'Ошибка запроса '+r.status);}
+  return r.json();
+ }
+ function exit(message=''){
+  const previous=token;token='';serial++;clearInterval(timer);mounted.clear();
+  for(const fn of dispose.splice(0))fn();
+  shell.hidden=true;form.hidden=false;form.reset();msg.textContent=message;
+  for(const name of ['ops','people','tiles','audit','summary'])$(name).replaceChildren();
+  if(previous)api('control/logout','POST',{},previous).catch(()=>{});
+ }
+ const routes={'control-overview':['overview','GET'],'control-user':['user','POST'],'control-operate':['operate','POST'],'control-regions':['regions','POST']};
+ async function call(action,args={}){
+  const current=token;if(!current)throw Error('Войди снова');
+  let route=routes[action];
+  if(action==='control-tiles'||action==='control-edit'){
+   const {country,...rest}=args;args=rest;
+   if(!/^(?:[A-Z]{2}|\*)$/.test(country))throw Error('Страна');
+   route=['recommendations/'+(country==='*'?'global':country.toLowerCase()),action==='control-edit'?'PUT':'GET'];
+  }
+  const [name,method]=route;
+  const result=await api('control/'+name,method,method==='GET'?undefined:args);
+  if(current!==token)throw Error('Сеанс завершён');
+  return result;
+ }
+ function open(name){
+  if(!token)return;
+  for(const key of ['ops','people','tiles']){
+   $('mouse-control-tab-'+key).setAttribute('aria-pressed',String(key===name));
+   $(key).hidden=name!==key;
+  }
+  $('summary').hidden=$('auditCard').hidden=name!=='ops';
+  if(!mounted.has(name)){
+   const mod=name==='tiles'?MouseTilesEditor:MouseOps;
+   dispose.push((name==='people'?mod.people:mod.mount)($(name),call,{role:'owner'}));
+   mounted.add(name);
+  }
+ }
+ for(const key of ['ops','people','tiles'])$('mouse-control-tab-'+key).onclick=()=>open(key);
+ $('exit').onclick=()=>exit();
+ window.addEventListener('pagehide',()=>exit());
+ form.onsubmit=async e=>{
+  e.preventDefault();if(token)return;
+  const attempt=++serial;msg.textContent='Подключение…';$('submit').disabled=true;
+  try{
+   const key=$('key').value.trim(),password=$('password').value;form.reset();
+   if(!/^[\w-]{43}$/.test(key))throw Error('Проверь ключ доступа ID 1.');
+   const subtle=crypto.subtle;
+   const dev=await subtle.generateKey('Ed25519',false,['sign','verify']),box=await subtle.generateKey('X25519',false,['deriveBits']);
+   const der=await subtle.exportKey('spki',dev.publicKey);
+   const hex=async b=>Array.from(new Uint8Array(await subtle.digest('SHA-256',b)),x=>x.toString(16).padStart(2,'0')).join('');
+   const identity={deviceId:(await hex(der)).slice(0,32),name:'Mouse Control',publicKey:b64(der)};
+   const encryptionKey=b64(await subtle.exportKey('spki',box.publicKey));
+   const seed=Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')+'='),x=>x.charCodeAt(0));
+   const bytes=new Uint8Array([48,46,2,1,0,48,5,6,3,43,101,112,4,34,4,32,...seed]);seed.fill(0);
+   const owner=await subtle.importKey('pkcs8',bytes,'Ed25519',false,['sign']);bytes.fill(0);
+   const c=await api('challenge','POST',{action:'login',accountId:1,identity,encryptionKey});
+   const {challengeId,registryId,issuerKeyId,issuedAt,expiresAt}=c;
+   const canonical={v:2,challengeId,action:'login',registryId,issuerKeyId,identity,encryptionKey,accountId:1,registrationId:null,profile:null,issuedAt,expiresAt};
+   const hash=await hex(enc.encode('MouseAccountChallenge:v2:'+JSON.stringify(canonical)));
+   if(hash!==c.transcriptHash||!/^[\w-]{43}$/.test(challengeId)||c.accountId!==1||c.action!=='login')throw Error('Проверка запроса не пройдена');
+   const sign=async (k,s)=>b64(await subtle.sign('Ed25519',k,enc.encode(s)));
+   const signature=await sign(dev.privateKey,'MouseFlashIdentity:v1:'+hash),keySignature=await sign(owner,'MouseControl/v1:'+challengeId);
+   if(attempt!==serial)return;
+   const result=await api('control/login','POST',{challengeId,signature,keySignature,password});
+   if(attempt!==serial||result.dashboard?.role!=='owner'||result.dashboard.accountId!==1||!result.accessToken)throw Error('Нет доступа');
+   token=result.accessToken;
+   const d=result.dashboard;
+   for(const [label,value] of [['Аккаунты',d.accounts],['Устройства',d.devices],['Сеансы',d.sessions]]){
+    const el=document.createElement('div');el.className='mc-stat';el.textContent=label;const count=document.createElement('strong');count.textContent=value;el.append(count);$('summary').append(el);
+   }
+   for(const row of d.audit){const li=document.createElement('li');li.textContent=new Date(row.at).toLocaleString()+' · '+row.event;$('audit').append(li);}
+   msg.textContent='';form.hidden=true;shell.hidden=false;
+   timer=setInterval(()=>api('control/renew','POST',{}).catch(()=>{}),60000);open('tiles');
+  }catch(err){if(attempt===serial)exit(err.name==='NotSupportedError'?'Mouse ID · WebCrypto':err.message);}
+  finally{$('submit').disabled=false;}
+ };
+})();</script></body></html>
