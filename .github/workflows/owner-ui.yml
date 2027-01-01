@@ -14,5 +14,6 @@ jobs:
           node desktop/tools/compile-pack.cjs
           node desktop/tools/check-locales.cjs --strict
           python -m pip install playwright
+          python desktop/test-wall200.py
           python desktop/test-owner200.py
           xvfb-run -a python desktop/test-note-drop.py

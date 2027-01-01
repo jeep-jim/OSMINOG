@@ -20,7 +20,9 @@ async function install({app,win,browser,store,libraryService,ipcMain,trusted,dia
  const tabs=new Map((Array.isArray(saved.quadroStartTabs)?saved.quadroStartTabs:[]).filter(t=>t&&/^[a-f0-9-]{36}$/.test(t.id)).map(t=>[t.id,{id:t.id}]));
  let preferences={view:saved.quadroStartPage?.view==="previews"?"previews":"icons",background:BACKGROUNDS.has(saved.quadroStartPage?.background)?saved.quadroStartPage.background:'dusk',showRecent:saved.quadroStartPage?.sectionsVersion===1&&saved.quadroStartPage.showRecent===true,showOpen:saved.quadroStartPage?.showOpen===true,sectionsVersion:1};
  const wallpaper=path.join(app.getPath('userData'),'quadro-start-background.jpg');let backgroundData='',queue=Promise.resolve(),lastPersisted='';
- if(preferences.background==='custom'){try{const stat=await fs.stat(wallpaper);if(stat.size<=8*1024*1024)backgroundData='data:image/jpeg;base64,'+(await fs.readFile(wallpaper)).toString('base64');}catch{}if(!backgroundData)preferences.background='dusk';}
+ const savedImage=!privateMode&&await fs.stat(wallpaper).then(st=>st.isFile()&&st.size>0&&st.size<=8*1024*1024,()=>false);
+ async function readWallpaper(){try{const stat=await fs.stat(wallpaper);if(stat.size<=8*1024*1024)backgroundData='data:image/jpeg;base64,'+(await fs.readFile(wallpaper)).toString('base64');}catch{} }
+ if(preferences.background==='custom'){await readWallpaper();if(!backgroundData)preferences.background='dusk';}
  const notify=()=>{if(!win.isDestroyed())win.webContents.send('mouse:start-changed');};
  if(!privateMode&&!test&&recommendationsOrigin){
   catalog=await require('./mouse/recommendation-cache.cjs').createCatalog({app,store,origin:recommendationsOrigin,
@@ -56,7 +58,7 @@ async function install({app,win,browser,store,libraryService,ipcMain,trusted,dia
   trusted(e);if(!args||typeof args!=='object'||JSON.stringify(args).length>16000)throw Error('Invalid start-page request');
   if(action==='recommendations'&&args.action==='refresh'){if(catalog)void catalog.update();return true;}
   if(action==='recommendations')return catalog?.change(args.action,args)??false;
-  if(action==='get')return{...(catalog?{recommendations:catalog.state()}:{}),preferences:{...preferences},search:search.state(),backgroundData,bookmarks:library.list('bookmarks',args.query,args.offset),recent:preferences.showRecent?recentSites(library.data.history):[]};
+  if(action==='get')return{hasWallpaper:!!backgroundData||savedImage,...(catalog?{recommendations:catalog.state()}:{}),preferences:{...preferences},search:search.state(),backgroundData:preferences.background==='custom'?backgroundData:'',bookmarks:library.list('bookmarks',args.query,args.offset),recent:preferences.showRecent?recentSites(library.data.history):[]};
   if(action==='suggest'){
    const frame=e.senderFrame,result=await suggestions.suggest(args);
    return frame&&e.sender.mainFrame!==frame?{engine:search.state().engine,suggestions:[]}:result;
@@ -73,6 +75,7 @@ async function install({app,win,browser,store,libraryService,ipcMain,trusted,dia
   }
   if(action==='remove'){library.remove('bookmarks',String(args.id));await library.flush();win.webContents.send('mouse:library-changed');notify();return true;}
   if(action==='preferences'){
+   if(args.background==='custom'&&!backgroundData)await readWallpaper();
    if(args.background!==undefined&&(!BACKGROUNDS.has(args.background)||args.background==='custom'&&!backgroundData))throw Error('Фон недоступен');
    if(args.searchEngine!==undefined){suggestions.cancelAll();await search.set(args.searchEngine);}
    if(args.background!==undefined)preferences.background=args.background;
