@@ -43,8 +43,8 @@ function createIcons({app,browser,library,nativeImage,platform=process.platform,
     }
     return nativeImage.createFromBuffer(bytes).getSize().width;
    };
-   for(const candidate of [origin+'/apple-touch-icon.png',fallback]){
-    if(score(best)>=68)break;
+   for(const candidate of [origin+'/apple-touch-icon.png',origin+'/apple-touch-icon-precomposed.png',fallback]){
+    if(score(best)>=96)break;
     if(candidate===known||!url.startsWith('https:')&&best)continue;
     const other=await fetchIcon(candidate,96).catch(()=>'');
     if(score(other)>score(best))best=other;
