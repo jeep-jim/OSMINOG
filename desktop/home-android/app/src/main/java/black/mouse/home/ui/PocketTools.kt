@@ -146,6 +146,7 @@ private fun regional(country:String):List<Suggestion> {
    val host=uri.host?.lowercase(java.util.Locale.ROOT) ?: return@mapNotNull null
    if(uri.scheme!="https" || uri.userInfo!=null || uri.port != -1 || text.length>2048 ||
       !host.matches(Regex("[a-z0-9.-]+[.][a-z]{2,}")) || host.substringAfterLast('.') in listOf("local","internal","lan","localhost","home","onion","arpa")) return@mapNotNull null
+   if (!row.getBoolean("partner")) return@mapNotNull null
    Suggestion(row.getString("label").take(64),text,host,row.getBoolean("partner"),row.optString("category"),row.optString("description").take(200),row.optString("descriptionLanguage"))
   }
  }

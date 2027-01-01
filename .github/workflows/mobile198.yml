@@ -1,7 +1,7 @@
 name: Mouse mobile store
 on:
   push:
-    branches: [mouse/android202-control]
+    branches: [mouse/android203-offers]
 permissions:
   contents: read
 jobs:
@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: langsrc
-          ref: e065adf5a837332612aad7fd3399802cdf5c1e19
+          ref: 9bfc5f8f1f1e3edd5927d9f91dea2725f0253737
           sparse-checkout: desktop
           persist-credentials: false
       - name: Embed local Mouse language pack
@@ -53,6 +53,6 @@ jobs:
           gradle --no-daemon --max-workers=2 --init-script "$GITHUB_WORKSPACE/tools/mouse650-ci-repositories.init.gradle" :app:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: Mouse-Android-control202-debug
+          name: Mouse-Android-control203-debug
           path: desktop/home-android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
