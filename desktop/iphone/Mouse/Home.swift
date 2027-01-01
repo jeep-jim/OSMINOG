@@ -34,6 +34,7 @@ struct Home: View {
     @State var query = ""
     @State var active: LinkItem?
     @State var editing = false
+    @State private var ownerOpen=false
     @State var problem = ""
     @FocusState var focus: Bool
     var words:Words { Words.best(language) }
@@ -52,6 +53,7 @@ struct Home: View {
                         HStack {
                             Label("Mouse",systemImage:"house.fill").font(.title2.bold())
                             Spacer()
+                            Button("Mouse ID 1"){ownerOpen=true}.sheet(isPresented:$ownerOpen){NavigationView{OwnerView().navigationTitle("Mouse Control").navigationBarTitleDisplayMode(.inline).toolbar{Button(words.languageClose){ownerOpen=false}}}.navigationViewStyle(.stack)}
                             Button { language="" } label: { Image(systemName:"globe") }.accessibilityLabel(words.languageLabel)
                         }
                         Picker(words.room,selection:$room) {
