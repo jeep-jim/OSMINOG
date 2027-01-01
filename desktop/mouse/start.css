@@ -319,3 +319,10 @@ html[data-theme=dark] :is(#stage,#favorite-library) .home-site-icon[data-mouse-s
 #stage .home-page .offer-query{box-sizing:border-box;color:inherit;background:var(--iconSurface,#ffffff35);border:0;border-radius:10px;padding:12px;width:100%;margin:14px 0}
 #stage .home-page .offer-query::placeholder{color:inherit}
 #stage .home-page .home-recommendation-grid article{contain-intrinsic-height:auto 190px}
+
+#stage .home-page .mouse-offer-preview{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(360px,92vw);max-height:85dvh;background:var(--panel);color:var(--text);border:none;border-radius:18px;padding:24px;overflow:auto;text-align:center;overflow-wrap:anywhere}
+.mouse-offer-preview::backdrop{background:#07122266}
+#stage .mouse-offer-preview .recommendation-logo{margin:auto}
+#stage .mouse-offer-preview .recommendation-dismiss{display:block;opacity:1;visibility:visible;position:absolute;right:12px;top:12px}
+#stage .mouse-offer-preview small{display:block;margin:8px}
+#stage .mouse-offer-preview .recommendation-filter{display:block;width:100%;margin-top:16px;padding:12px;border-radius:10px;background:var(--settings-selected,#2167bf);color:white}

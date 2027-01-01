@@ -1,0 +1,2 @@
+const {contextBridge,ipcRenderer}=require('electron');
+contextBridge.exposeInMainWorld('ownerAPI',{account:(action,payload)=>ipcRenderer.invoke('mouse:owner-native',action,payload),locale:fn=>ipcRenderer.on('owner-locale',(_,value)=>fn(value))});
