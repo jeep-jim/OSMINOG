@@ -1,0 +1,33 @@
+name: Owner window responsive smoke
+on:
+  push:
+    branches: [mouse/owner-responsive202]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: desktop/mouse
+      - run: pip install playwright
+      - run: |
+          mkdir -p /tmp/mtest
+          cp desktop/mouse/*.{js,css,html} /tmp/mtest/
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+           b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+           t=b.new_page(viewport={'width':400,'height':720})
+           t.on('pageerror',lambda e:print('error',e))
+           t.add_init_script("""window.ownerAPI={locale:()=>{},account:async a=>a==='locale'?'ru':a==='control-dashboard'?{accountId:1,role:'owner',serverTime:Date.now(),expiresAt:Date.now()+240000,name:'test',audit:[],accounts:5,devices:9,sessions:6,controlSessions:1}:Promise.reject(Error('fixture'))}""")
+           t.goto('file:///tmp/mtest/owner-native.html')
+           t.wait_for_timeout(500)
+           print(t.locator('body').inner_text()[:360],t.evaluate('document.body.scrollWidth'))
+           for key in ['overview','people','tiles']:
+            t.locator('#mouse-control-tab-'+key).click(timeout=2000)
+            print(key,t.evaluate('document.body.scrollWidth'))
+           b.close()
+          PY

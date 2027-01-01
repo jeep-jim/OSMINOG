@@ -41,4 +41,4 @@ module.exports={...base,publish:null,afterPack:async ctx=>{
      if(name==='mouse-connector')fs.chmodSync(path.join(target,name),0o755);
    }
    console.log('MOUSE_MCP_ARCHIVE_AND_STDIO_OK');
- }, extraMetadata:{...base.extraMetadata,version:'6.0.202'},files:['mouse/welcome-mouse.gif','mouse/welcome-locales.js',...base.files,...modules,'!mouse-local-*.test.cjs']};
+ }, extraMetadata:{...base.extraMetadata,version:'6.0.202'},files:['owner-window.cjs','owner-preload.cjs','mouse/owner-native.*','mouse/welcome-mouse.gif','mouse/welcome-locales.js',...base.files,...modules,'!mouse-local-*.test.cjs']};
