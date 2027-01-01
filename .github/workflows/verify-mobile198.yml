@@ -1,0 +1,24 @@
+name: Verify Android public download
+on:
+  push:
+    branches: [mouse/verify-mobile198-android]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - shell: python
+        run: |
+          import urllib.request,json,hashlib,time
+          for i in range(35):
+              d=json.load(urllib.request.urlopen('https://mouse.black/downloads.json', timeout=25))['android']
+              print(d['version'],d['url'],flush=True)
+              if d['version']=='6.0.198':
+                  assert d['url'].startswith('/downloads/')
+                  with urllib.request.urlopen('https://mouse.black'+d['url'],timeout=120) as src:
+                      assert hashlib.file_digest(src,'sha256').hexdigest()=='757e318d54aabab40e407f4b5d9876ff7c842f8276b671ee7433e4a4ea1e2eee'
+                  print('Android site digest verified')
+                  break
+              time.sleep(15)
+          else:raise Exception('Not synchronized')
