@@ -256,13 +256,33 @@ globalThis.createMouseAccountUI=({N,model:m,container,onProfile,status})=>{
   const yellow=button('−','−',()=>show(false));
   let full=false;
   const green=button(tr('Развернуть окно','Expand window'),'⛶',()=>{full=!full;position(full?'full':'right');});
-  for(const [b,color] of [[red,'red'],[yellow,'yellow'],[green,'green']])b.className='mc-light '+color;
+  for(const [b,color] of [[red,'red'],[yellow,'yellow'],[green,'green']]){b.className='mc-light '+color;b.textContent='';}
   bar.append(name,panel.querySelector('#mouse-control-exit'));
   panel.querySelector('.mc-header').hidden=true;
   launch.onclick=()=>show(win.hidden);
   const reopen=document.createElement('button');reopen.type='button';reopen.textContent=name.textContent;
   reopen.onclick=()=>{show(true);window.dispatchEvent(new Event('mouse-owner-open'));};
   home.append(reopen);anchor.before(launch);win.append(bar,panel);host.append(win);session.workspace=win;session.show=show;
+  for(const edge of ['n','s','e','w','ne','nw','se','sw']){
+   const grip=document.createElement('div');grip.className='owner-edge';
+   const vertical=/[ns]/.test(edge),horizontal=/[ew]/.test(edge);
+   grip.style.cssText='position:absolute;touch-action:none;z-index:5;cursor:'+edge+'-resize;'+
+    (vertical?(edge.includes('n')?'top:0;':'bottom:0;')+'height:7px;':'top:7px;bottom:7px;')+
+    (horizontal?(edge.includes('w')?'left:0;':'right:0;')+'width:7px;':'left:7px;right:7px;');
+   grip.onpointerdown=e=>{
+    if(full||e.button!==0)return;
+    e.preventDefault();grip.setPointerCapture(e.pointerId);
+    const a=host.getBoundingClientRect(),b=win.getBoundingClientRect(),x=b.left-a.left,y=b.top-a.top,r=x+b.width,d=y+b.height;
+    grip.onpointermove=p=>{
+     const dx=p.clientX-e.clientX,dy=p.clientY-e.clientY;
+     const left=edge.includes('w')?Math.max(0,Math.min(r-340,x+dx)):x,top=edge.includes('n')?Math.max(0,Math.min(d-300,y+dy)):y;
+     const right=edge.includes('e')?Math.min(a.width,Math.max(x+340,r+dx)):r,bottom=edge.includes('s')?Math.min(a.height,Math.max(y+300,d+dy)):d;
+     Object.assign(win.style,{left:left+'px',top:top+'px',right:'auto',width:right-left+'px',height:bottom-top+'px'});
+    };
+    grip.onlostpointercapture=()=>grip.onpointermove=null;
+   };
+   win.append(grip);
+  }
   const observer=new ResizeObserver(layout);observer.observe(win);
   let drag;
   bar.onpointerdown=e=>{

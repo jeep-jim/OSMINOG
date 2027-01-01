@@ -39,7 +39,10 @@
        metric(tr('Клики','Clicks'),all?.clicks??data.tiles.reduce((total,t)=>total+Number(data.clicks?.[t.id]||0),0)));
    }
    const regionList=div('regional-list'),explain=n('p','ct-muted');
-   const changeable=div('ct-stack',manage,buttons,rows,previewBox,history);
+   const findOffer=n('input');findOffer.type='search';findOffer.placeholder=tr('Поиск по опубликованным и черновикам','Search published offers and drafts');
+   function filterRows(){Array.from(rows.children).forEach((node,i)=>node.hidden=![edit[i].label,edit[i].url,edit[i].category].join(' ').toLowerCase().includes(findOffer.value.trim().toLowerCase()));}
+   findOffer.oninput=filterRows;
+   const changeable=div('ct-stack',manage,buttons,findOffer,rows,previewBox,history);
    root.append(n('h4','',tr('Офферы','Offers')+' · '+tr('Новое окно','New window')),
     div('ct-row offer-region',field(tr('Где показывать','Region'),select),loadBtn),stats,explain,regionList,scope,status,confirmation,changeable);
    if(readonly)root.prepend(n('p','ct-muted',tr('Доступ только для просмотра.','View-only access.')));
@@ -140,7 +143,7 @@
    let refreshImport=()=>{},seedCatalog=()=>{};
    function renderRows(open=-1){
      refreshImport();
-     generation++;rows.replaceChildren(...edit.map(row));
+     generation++;rows.replaceChildren(...edit.map(row));if(open>=0)findOffer.value="";filterRows();
      rows.dataset.title=label(region)+' · '+fmt(edit.length); 
      if(open>=0){const card=rows.children[open];card.open=true;card.querySelector('input').focus();}
      renderPreview();
