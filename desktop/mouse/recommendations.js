@@ -53,7 +53,13 @@ globalThis.createMouseRecommendations = ({N,navigate,tr,locale,make,button,setti
       return;
     }
     const {scope,revision,country}=value;
-    const tiles=value.tiles.map(t=>t.ru?{...t,category:tr(t.ru,t.category)}:t);
+    const code=document.documentElement.lang||locale();
+    const tiles=value.tiles.map(t=>{
+      const category=t.ru?tr(t.ru,t.category):t.category;
+      const local=globalThis.MouseLanguages?.lookup(category,code)||category;
+      const description=t.descriptionLanguage===code.split('-')[0]?t.description:'';
+      return {...t,category:local,description};
+    });
     const key=JSON.stringify([locale(),country,scope,revision,value.measure,tiles.map(t=>[t.id,t.url,t.partner,t.label,t.category,t.description,t.icon])]);
     if (section && key===info.recommendationKey) return;
     info.recommendationKey=key;
@@ -99,7 +105,7 @@ globalThis.createMouseRecommendations = ({N,navigate,tr,locale,make,button,setti
       }else icon.textContent=tile.icon||tile.label.trim().slice(0,1).toUpperCase();
       const copy=make('span','recommendation-copy');
       const partner=tile.partner?tr('Партнёр','Partner'):'';
-      const display=tile.label.replace(/\s+(?:WW|Many GEO's)$/i,'').replace(/\s*\[(?:CPA|CPS)[^\]]*\]/gi,'').trim()||clean;
+      const display=tile.label.replace(/\s+(?:WW|Many GEO'?s)$/i,'').replace(/\s*\[(?:CPA|CPS)[^\]]*\]/gi,'').trim()||clean;
       const description=tile.description||tile.category||clean;
       copy.append(make('strong','',display),make('small','',description));
       if(partner) copy.append(make('span','recommendation-tag',partner));
