@@ -1,0 +1,27 @@
+name: Audit packaged tool translations
+on:
+  push:
+    branches: [mouse/tools203-audit]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: |
+          node desktop/tools/check-locales.cjs --report
+          node desktop/tools/compile-pack.cjs
+          node <<'JS'
+          global.document={body:{}}
+          global.MutationObserver=class {observe(){}}
+          require('./desktop/mouse/languages.js')
+          require('./desktop/mouse/i18n.js')
+          const keys=['Эмодзи и символы','Блокнот','Флэш','Скриншот','Запись экрана','История','Закладки','Загрузки','Масштаб','Оттенки белого и чёрного']
+          for(const [locale] of MouseLanguages.languages){
+            const tr=k=>MouseLocale.label(k,{locale,platform:'darwin'})
+            if(['zh-Hans','bn','en'].includes(locale))console.log('LABELS',locale,keys.map(tr).join('|'))
+            if(!['en','ru'].includes(locale))for(const k of keys)if(k===tr(k)||!tr(k))console.log('GAP',locale,k)
+          }
+          JS
