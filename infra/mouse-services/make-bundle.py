@@ -22,6 +22,16 @@ files += [root / p for p in ['desktop/mouse-account-proof.cjs', 'desktop/mouse-f
           'desktop/mouse/layout.js', 'desktop/mouse/appearance.js',
           'tools/mouse-flash-broker.cjs', 'tools/mouse-flash-stun-service.cjs',
           'infra/mouse-services/configure-https.py']]
+catalog = root / 'shared/mouse-avatars'
+avatar_manifest = json.loads((catalog / 'manifest.json').read_text())
+assert avatar_manifest['schemaVersion'] == 1 and avatar_manifest['collection'] == 'mouse-home-avatars-v1'
+assert len(avatar_manifest['items']) == 30
+files.append(catalog / 'manifest.json')
+for item in avatar_manifest['items']:
+    assert re.fullmatch(r'png/[mf][0-9]{2}-[a-z]+\.png', item['path'])
+    avatar = catalog / item['path']
+    assert not avatar.is_symlink() and hashlib.sha256(avatar.read_bytes()).hexdigest() == item['sha256']
+    files.append(avatar)
 version = subprocess.check_output([str(args.node), '--version'], text=True).strip()
 assert re.fullmatch(r'v24\.\d+\.\d+', version), version
 entries = [(str(p.relative_to(root)), p, 0o600) for p in files]
