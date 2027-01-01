@@ -16,8 +16,6 @@ with sync_playwright() as p:
  t.add_script_tag(content=s[start:s.index('new ResizeObserver',start)])
  t.click('#notebook-button')
  t.wait_for_selector('.notebook-editor',timeout=3000)
- t.on('console',lambda m:print(m.text))
- t.evaluate("""()=>{for(const k of ['pointerdown','dragstart','dragend','drop','dragover','input'])document.addEventListener(k,e=>console.log(k,e.target.outerHTML.slice(0,76),getSelection().toString().slice(0,10)),true)}""")
  t.evaluate("()=>dismissSidebar('settings')")
  e=t.locator('.notebook-editor')
  print(e.inner_text(timeout=1000))
