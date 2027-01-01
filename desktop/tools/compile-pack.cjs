@@ -8,6 +8,7 @@ require(target);
 const edits=read(path.join(__dirname,'locale-edits.json'));
 const baked=process.argv[2]?null:JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync(path.join(__dirname,'locales.json.gz'))));
 if(baked)for(const [locale,table] of Object.entries(read(path.join(__dirname,"store-locales197.json"))))Object.assign(baked[locale]??={},table);
+if(baked)for(const [locale,table] of Object.entries(read(path.join(__dirname,"offers199.json"))))Object.assign(baked[locale]??={},table);
 const entries=Object.create(null),issues=[];
 const markers=s=>JSON.stringify((s.replace(/\bIDs\b/g,'ID').match(/\{[^{}]*\}|%\d*[$]?[sd]|\d+|https?:\/\/\S+|\b(?:Mouse|HTTPS|PNG|JSON|USB|VPN|API|PDF|ID)\b/g)||[]).sort());
 for(const [code] of [...MouseLanguages.languages].sort(([a],[b])=>Number(b==='en')-Number(a==='en'))){

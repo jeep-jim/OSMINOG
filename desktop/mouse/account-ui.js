@@ -296,7 +296,7 @@ globalThis.createMouseAccountUI=({N,model:m,container,onProfile,status})=>{
  function mountControl(session){
    const viewer=session.role==='viewer';
   panel.innerHTML=
-   '<div class="mc-header"><h2 tabindex="-1">'+tr('Кабинет Mouse','Mouse Control')+'</h2><button type="button" id="mouse-control-exit">'+tr('Выйти','Sign out')+'</button></div>'+
+   '<div class="mc-header"><h2 tabindex="-1">Mouse Control</h2><button type="button" id="mouse-control-exit">'+tr('Выйти','Sign out')+'</button></div>'+
     (viewer?'<p class="mc-caption" id="mouse-control-role">'+tr('Доступ для просмотра · изменения доступны владельцу.','View-only access · the owner manages changes.')+'</p>':'')+
    '<div class="mc-sections"><button type="button" id="mouse-control-tab-overview">'+tr('Обзор','Overview')+'</button>'+
    '<button type="button" id="mouse-control-tab-people">'+tr('Пользователи','Users')+'</button>'+
