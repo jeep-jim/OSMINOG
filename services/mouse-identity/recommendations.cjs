@@ -99,7 +99,17 @@ class Recommendations {
         if(Buffer.byteLength(JSON.stringify(data.tiles))>MAX_BYTES){tile.url=old;tile.partner=false;}
       }
     }
-    data.tiles = data.tiles.map(({id, label, url, category, icon, partner}) => ({id, label, url, category, icon, partner}));
+    const descriptions=new Map((links||[]).filter(t=>t.copy).map(t=>[t.campaign,t]));
+    let budget=MAX_BYTES-Buffer.byteLength(JSON.stringify(data.tiles));
+    data.tiles=data.tiles.map(({id,label,url,category,icon,partner,campaign})=>{
+      const out={id,label,url,category,icon,partner};
+      const live=descriptions.get(campaign);
+      if(live&&partner&&live.url===url){
+        const size=Buffer.byteLength(JSON.stringify(live.copy));
+        if(size<=budget){Object.assign(out,live.copy);budget-=size}
+      }
+      return out;
+    });
     return data;
   }
   read(country) {

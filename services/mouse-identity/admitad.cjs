@@ -29,6 +29,12 @@ async function campaigns({website,token,approved=new Set(),trafficId='' },reques
    const record=seed.get(String(row.id));
    let tile;
    try{[tile]=validateTiles([{id:prefix+row.id,label:[...(record?.label||row.name||'')].slice(0,64).join(''),category:record?.category||'',url:row.gotolink,partner:true,campaign:String(row.id)}])}catch{continue}
+   // Keep provider copy separate from owner-edited tiles and restrict it to the matching locale.
+   const desc=typeof row.description==='string'?row.description.slice(0,8192).replace(/<[^>]*>/g,' ').replace(/[<>\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/gu,' ').replace(/\s+/gu,' ').trim():'';
+   const language=String(row.description_language||row.language||'').toLowerCase().split(/[-_]/)[0];
+   if(desc&&/^[a-z]{2,3}$/.test(language)&&!/(?:https?:|www\.|@)/i.test(desc)){
+     Object.defineProperty(tile,'copy',{value:{description:[...desc].slice(0,200).join(''),descriptionLanguage:language}});
+   }
    for(const code of new Set(row.regions.map(x=>x?.region))){
     if(!countries.has(code)||!(row.allow_actions_all_countries===true||Array.isArray(row.action_countries)&&row.action_countries.includes(code)))continue;
     if(!result.has(code))result.set(code,[]);
