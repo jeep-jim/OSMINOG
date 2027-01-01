@@ -1,0 +1,15 @@
+name: Desktop UI smoke
+on:
+  push:
+    branches: [mouse/201-desktop-smoke]
+permissions:
+  contents: read
+jobs:
+  ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip install playwright
+          python desktop/test-owner201.py
+          python desktop/test-wall201.py
