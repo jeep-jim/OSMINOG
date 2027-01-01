@@ -64,8 +64,21 @@
        (series==='registered'?'':tr(' Учёт с ',' Tracking since ')+date(data.start,true)+'.')+tr(' Время UTC.',' All times UTC.');
    }
    function render(){
-     draw();bottom.replaceChildren();
-     const dl=div('ct-box',n('h4','',tr('Скачивания Mouse','Mouse downloads')));
+     const auditCard=bottom.querySelector('#mouse-control-audit')?.closest('section');if(auditCard)host.parentElement.append(auditCard);draw();bottom.replaceChildren();
+     const live=div('ct-box ct-live');
+     for(const [label,total] of [['Online · 90 s',data.online],[tr('Активные ID','Active IDs')+' · UTC',data.days.at(-1)?.active],[tr('Клики','Clicks'),data.clicks]]){
+       live.append(div('ct-stack',n('small','ct-muted',label),n('strong','',fmt(total))));
+     }
+     bottom.append(live);
+     if(data.traffic?.length){
+       const traffic=div('ct-box',n('h4','',tr('Клики','Clicks')+' · TOP 8'));
+       for(const {country,hits} of data.traffic){
+         const meter=n('progress');meter.max=Math.max(1,data.traffic[0].hits);meter.value=hits;
+         traffic.append(div('ct-meter',n('span','',country),meter,n('b','',fmt(hits))));
+       }
+       bottom.append(traffic);
+     }
+     const dl=div('ct-box',n('h4','',tr('Скачивания Mouse','Mouse downloads')+(data.downloads?.source==='releases'?' · GitHub Releases':'')));
      if(!data.downloads)dl.append(n('p','ct-muted',tr('Нет свежих данных о загрузках установщиков.','No recent installer download data.')));
      else {
        const {totals,since,updated}=data.downloads, max=Math.max(1,...Object.values(totals));
@@ -93,7 +106,9 @@
          });
          list.append(div('ct-row spread',b,n('small','ct-muted',date(row.at,true)+' UTC')));
        }
-       bottom.append(list);
+       const pair=div('ct-activity',list),audit=host.closest('#mouse-control')?.querySelector('#mouse-control-audit')?.closest('section');
+       if(audit){audit.classList.add('ct-box');pair.append(audit);}
+       bottom.append(pair);
      }
      stat.textContent=tr('Обновлено ','Updated ')+date(data.now,true)+' UTC';
    }
@@ -113,13 +128,14 @@
    panel?.addEventListener('mouse-ops-change',update);
    panel?.querySelector('#mouse-control-refresh')?.addEventListener('click',update);
    void fetchData();
-   return ()=>{alive=false;data=null;panel?.removeEventListener('mouse-ops-change',update);panel?.querySelector('#mouse-control-refresh')?.removeEventListener('click',update);host.replaceChildren();};
+   const timer=setInterval(()=>{if(!document.hidden&&host.getClientRects().length&&!refresh.disabled)void fetchData();},60000);
+   return ()=>{clearInterval(timer);alive=false;data=null;panel?.removeEventListener('mouse-ops-change',update);panel?.querySelector('#mouse-control-refresh')?.removeEventListener('click',update);host.replaceChildren();};
  }
  function people(host,call,{role='owner'}={}){
    const readOnly=role==='viewer';
    const plans=getPlans();
    let seq=0,busy=false,alive=true;
-   const root=div('ct'),form=n('form','ct-row'),input=n('input'),submit=n('button','primary',tr('Найти','Find')),result=div('ct-stack'),status=n('p','ct-status');
+   const root=div('ct'),form=n('form','ct-row ct-search'),input=n('input'),submit=n('button','primary',tr('Найти','Find')),result=div('ct-stack'),status=n('p','ct-status');
    input.id='ct-user-id';input.required=true;input.placeholder=tr('Номер Mouse ID','Mouse ID number');input.inputMode='numeric';input.autocomplete='off';
    input.setAttribute('aria-label',tr('Номер Mouse ID','Mouse ID number'));status.setAttribute('role','status');
    submit.type='submit';form.append(input,submit);root.append(n('h4','',tr('Управление по Mouse ID','Manage a Mouse ID')),form,status,result);host.replaceChildren(root);
@@ -165,7 +181,7 @@
      const view=btn(user.canViewControl?tr('Отозвать просмотр','Revoke viewing'):tr('Дать доступ к просмотру','Allow viewing'),()=>propose('control-view',!user.canViewControl,user.canViewControl?
        tr('Отозвать доступ к просмотру всей панели Mouse Control?','Revoke viewing access to the entire Mouse Control panel?'):
        tr('Разрешить просмотр всей панели Mouse Control без права изменений?','Allow viewing the entire Mouse Control panel without making changes?')));
-     panel.append(div('ct-box',n('h4','',tr('Сыр и статус','Cheese and plan')),div('ct-row',amount,grant),div('ct-row',plan,set)),
+     panel.append(div('ct-box',n('h4','',tr('Сыр и статус','Cheese and plan')),div('ct-row ct-grant',amount,grant),div('ct-row ct-grant',plan,set)),
        div('ct-box',n('h4','',tr('Сообщение в профиль','Profile message')),msg,div('ct-row spread',send,block)),
        div('ct-box',n('h4','','Mouse Control'),n('small','ct-muted',tr('Просмотр всех разделов. Пароль и ключ владельца не передаются.','View every section. The owner’s password and key are never shared.')),view));
      }

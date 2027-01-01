@@ -249,14 +249,16 @@ globalThis.createMouseAccountUI=({N,model:m,container,onProfile,status})=>{
   function show(visible){
    if(!current(session))return;
    win.hidden=!visible;launch.setAttribute('aria-expanded',String(visible));layout();
-   if(visible)panel.querySelector('h2')?.focus({preventScroll:true});
+   if(visible)name.focus({preventScroll:true});
   }
-  const name=document.createElement('strong');name.textContent=(m.locale==='ru'?'Управление':'Mouse Control');bar.append(name);
-  button('◧','◧',()=>position('left'));
-  button('◨','◨',()=>position('right'));
-  button(tr('Развернуть окно','Expand window'),'⛶',()=>position('full'));
-  button('−','−',()=>show(false));
-  button(tr('Закрыть','Close'),'×',()=>show(false));
+  const name=document.createElement('strong');name.textContent='Mouse Control';name.tabIndex=-1;
+  const red=button(tr('Закрыть','Close'),'×',()=>show(false));
+  const yellow=button('−','−',()=>show(false));
+  let full=false;
+  const green=button(tr('Развернуть окно','Expand window'),'⛶',()=>{full=!full;position(full?'full':'right');});
+  for(const [b,color] of [[red,'red'],[yellow,'yellow'],[green,'green']])b.className='mc-light '+color;
+  bar.append(name,panel.querySelector('#mouse-control-exit'));
+  panel.querySelector('.mc-header').hidden=true;
   launch.onclick=()=>show(win.hidden);
   const reopen=document.createElement('button');reopen.type='button';reopen.textContent=name.textContent;
   reopen.onclick=()=>{show(true);window.dispatchEvent(new Event('mouse-owner-open'));};
@@ -264,7 +266,7 @@ globalThis.createMouseAccountUI=({N,model:m,container,onProfile,status})=>{
   const observer=new ResizeObserver(layout);observer.observe(win);
   let drag;
   bar.onpointerdown=e=>{
-   if(e.button!==0||e.target.closest('button'))return;
+   if(e.button!==0||e.target.closest('button')||full)return;
    const r=win.getBoundingClientRect();drag=[e.clientX-r.x,e.clientY-r.y];bar.setPointerCapture(e.pointerId);
   };
   bar.onpointermove=e=>{
