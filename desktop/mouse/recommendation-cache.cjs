@@ -36,7 +36,7 @@ function unpack(data, country) {
       || !plain(tile.category,48) || !visibleUrl(tile.url) || typeof tile.partner !== 'boolean' || !image(tile.icon)) return null;
     const {id,label,category,url,icon,partner} = tile;
     const out={id,label,category,url,icon,partner};
-    if(partner && plain(tile.description,200) && typeof tile.descriptionLanguage==='string' && /^[a-z]{2,3}$/.test(tile.descriptionLanguage)){
+    if(plain(tile.description,200) && typeof tile.descriptionLanguage==='string' && /^[a-z]{2,3}$/.test(tile.descriptionLanguage)){
       out.description=tile.description;out.descriptionLanguage=tile.descriptionLanguage;
     }
     ids.add(id);tiles.push(out);

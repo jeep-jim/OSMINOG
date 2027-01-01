@@ -2,7 +2,16 @@
 
 // All service strings are rendered as text. Icons are inert inline PNGs or
 // plain short labels. We never probe a partner domain before an explicit click.
-globalThis.createMouseRecommendations = ({N,navigate,tr,locale,make,button,settings}) => {
+globalThis.createMouseRecommendations = ({N,previewRight,navigate,tr,locale,make,button,settings}) => {
+  const css=document.createElement('style');
+  css.textContent=`
+  .home-site-icon img,.recommendation-logo img{border-radius:22%;object-fit:contain}
+  dialog.mouse-offer-preview .recommendation-logo{background:none!important;box-shadow:none;margin:0 auto 16px}
+  dialog.mouse-offer-preview h2{margin:0 0 12px;overflow-wrap:anywhere}
+  dialog.mouse-offer-preview p{margin:0 auto 12px;line-height:1.5;max-width:38ch}
+  dialog.mouse-offer-preview .offer-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;margin-top:18px}
+  dialog.mouse-offer-preview .offer-actions button{margin:0;width:100%;min-width:0;min-height:44px;white-space:normal;overflow-wrap:anywhere;padding:8px}
+  `;document.head.append(css);
   const builtinIcons=globalThis.MouseStartIcons?.directory||{};
   const action = (name, fields) => N.start('recommendations',{action:name,...fields});
   let controls;
@@ -80,8 +89,9 @@ globalThis.createMouseRecommendations = ({N,navigate,tr,locale,make,button,setti
     function card(tile){
       const id={id:tile.id,scope,revision};
       const item=make('article','home-recommendation');
-      const visit=()=>{
+      const visit=(side=false)=>{
         if(value.measure) void action('visit',id).catch(()=>{});
+        if(side)return previewRight(tile.url,info.pane);
         return navigate(tile.url,info.pane);
       };
       const open=button('',()=>{
@@ -89,8 +99,13 @@ globalThis.createMouseRecommendations = ({N,navigate,tr,locale,make,button,setti
         const close=button('×',()=>pop.close(),'recommendation-dismiss');
         close.setAttribute('aria-label',tr('Закрыть','Close'));
         const go=button(tr('Открыть','Open'),()=>{pop.close();visit()},'recommendation-filter');
-        pop.append(close,icon.cloneNode(true),title,detail,make('small','',host),go);
-        if(partner)pop.insertBefore(make('small','',partner),go);
+        const preview=button(tr('Превью','Previews'),()=>{pop.close();visit(true)},'recommendation-filter');
+        const actions=make('div','offer-actions');
+        actions.append(go,preview);
+        const brand=icon.cloneNode(true);
+        if(brand.firstChild?.tagName==='IMG')brand.firstChild.loading='eager';
+        pop.append(close,brand,title,detail,make('small','',host),actions);
+        if(partner)pop.insertBefore(make('small','',partner),actions);
         pop.onclick=e=>{if(e.target===pop){const b=pop.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)pop.close()}};
         pop.onclose=()=>pop.remove();section.append(pop);pop.showModal();
       },'recommendation-open');
