@@ -4,7 +4,7 @@ globalThis.MouseCountries=["AD","AE","AF","AG","AI","AL","AM","AO","AQ","AR","AS
  const N=window.ownerAPI,$=s=>document.querySelector(s),panel=$('#mouse-control'),m={locale:await N.account('locale')};
  const tr=(ru,en)=>MouseLocale.label(m.locale==='en'?en:ru,{locale:m.locale});
  const control={active:false,role:'owner',mounted:new Set(),disposers:[],until:Infinity};
- const controlAllowed=(s,a)=>s===control&&s.role==="owner"&&a.startsWith("control-"),current=s=>s===control&&panel.isConnected,ended=()=>tr('Сеанс завершён','Session ended'),leaveControl=()=>N.account('quit').catch(()=>window.close());
+ const controlAllowed=(s,a)=>s===control&&s.role==="owner"&&a.startsWith("control-"),current=s=>s===control&&panel.isConnected,ended=()=>tr('Сеанс завершён. Чтобы продолжить, войди снова.','Session ended. Sign in again to continue.'),leaveControl=()=>N.account('quit').catch(()=>window.close());
   function openSection(session,section){
   if(!current(session))return;
   const names=['overview','people','tiles'];
