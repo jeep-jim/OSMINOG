@@ -1,7 +1,7 @@
 name: Mouse mobile store
 on:
   push:
-    branches: [mouse/mobile-store-android198]
+    branches: [mouse/android202-control]
 permissions:
   contents: read
 jobs:
@@ -20,6 +20,6 @@ jobs:
           gradle --no-daemon --max-workers=2 --init-script "$GITHUB_WORKSPACE/tools/mouse650-ci-repositories.init.gradle" :app:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: Mouse-Android-6.0.198-debug
+          name: Mouse-Android-control202-debug
           path: desktop/home-android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
