@@ -15,8 +15,11 @@ jobs:
           data=subprocess.check_output(['curl','-fsSL','--max-time','45','https://mouse.black/downloads.json']).decode()
           print("CHANNEL",data.count('6.0.204'),data.count('6.0.203'),flush=True)
           def check(name):
-              if '/downloads/'+name not in data: return False
-              subprocess.run(['curl','--max-time','180','--retry','2','-fsSL','https://mouse.black/downloads/'+name,'-o',name],check=True)
+              base='https://mouse.black/downloads/'
+              if name.endswith('.deb'):base='https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-linux-v6.0.204-x64/'
+              elif name.endswith('.zip'):base='https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.204-arm64/'
+              elif '/downloads/'+name not in data:return False
+              subprocess.run(['curl','--max-time','180','--retry','2','-fsSL',base+name,'-o',name],check=True)
               with open(name,'rb') as f: assert 'sha256:'+hashlib.file_digest(f,'sha256').hexdigest()==files[name]
               print("CHECKED",name,flush=True)
               return True
