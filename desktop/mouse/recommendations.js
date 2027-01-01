@@ -20,7 +20,7 @@ globalThis.createMouseRecommendations = ({N,navigate,tr,locale,make,button,setti
       const label = make('label','',tr('Страна рекомендаций','Recommendations region'));
       const names = new Intl.DisplayNames([locale()],{type:'region'});
       const option = (code,text) => {const node=make('option','',text);node.value=code;region.append(node);};
-      option('*',tr('Все страны','All countries'));
+      option('*',tr('Все страны','All countries')+' · WW');
       const countries = globalThis.MouseCountries.map(code=>[code,names.of(code)]);
       countries.sort((a,b)=>a[1].localeCompare(b[1],locale()));
       for (const [code,name] of countries) option(code,name);
@@ -77,10 +77,11 @@ globalThis.createMouseRecommendations = ({N,navigate,tr,locale,make,button,setti
       open.title=tile.label+' · '+host;
       const icon=make('span','recommendation-logo');
       icon.setAttribute('aria-hidden','true');
-      const png=tile.icon.startsWith('data:image/png;base64,')?tile.icon:!tile.partner&&Object.hasOwn(builtinIcons,host)?'data:image/png;base64,'+builtinIcons[host]:'';
+      const clean=host.replace(/^www\./,'');
+      const png=tile.icon.startsWith('data:image/png;base64,')?tile.icon:!tile.partner&&Object.hasOwn(builtinIcons,clean)?'data:image/png;base64,'+builtinIcons[clean]:'';
       if(png){
-        const image=make('img');image.alt='';image.draggable=false;image.src=png;icon.append(image);
-      }else icon.textContent=tile.icon||'↗';
+        const image=make('img');image.alt='';image.loading='lazy';image.decoding='async';image.draggable=false;image.src=png;icon.append(image);
+      }else icon.textContent=tile.icon||tile.label.trim().slice(0,1).toUpperCase();
       const copy=make('span','recommendation-copy');
       const partner=tile.partner?tr('Партнёр','Partner'):'';
       copy.append(make('strong','',tile.label), make('small','',host.replace(/^www\./,'')));

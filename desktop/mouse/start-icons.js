@@ -52,7 +52,7 @@
    let host='';try{host=new URL(item.url).hostname.replace(/^www\./,'');}catch{}
    if(host==='mouse.black'||host==='www.mouse.black')box.dataset.mouseSite='true';else delete box.dataset.mouseSite;
    const known=imageData(item.favicon)?item.favicon:'',key='site:'+item.url+'\0'+(item.favicon||'');
-   show(box,key,globe,retry=>known.startsWith('data:image/svg+xml')?known:cached(key,async()=>await request('icon',{url:item.url,...(retry?{retry:true}:{})}).catch(()=>'')||known));
+   show(box,key,globe,retry=>known.startsWith('data:image/svg+xml')?known:Object.hasOwn(api.directory,host)&&!known?'data:image/png;base64,'+api.directory[host]:cached(key,async()=>await request('icon',{url:item.url,...(retry?{retry:true}:{})}).catch(()=>'')||known));
   }
   function provider(id,box){
    id=typeof id==='string'&&id?id:'google';box.dataset.provider=id;

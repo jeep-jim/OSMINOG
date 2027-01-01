@@ -25,13 +25,23 @@
    const stats=div('offer-stats');
    function metrics(){
      const metric=(title,value)=>div('offer-stat',n('small','ct-muted',title),n('strong','',fmt(value)));
-     stats.replaceChildren(metric(tr('Опубликовано','Published'),data.tiles.length),
-       metric(tr('Партнёрское размещение','Partner placement'),data.tiles.filter(x=>x.partner).length),
-       metric(tr('Клики','Clicks'),data.tiles.reduce((total,t)=>total+Number(data.clicks?.[t.id]||0),0)));
+     const all=region==='*'?data.regional:null;
+     regionList.replaceChildren();regionList.hidden=!all;
+     explain.textContent=all?(document.documentElement.lang==='ru'?'По всем странам показаны уникальные офферы. Без выбранной страны в новом окне видна общая подборка ('+data.tiles.length+'). Для редактирования выбери страну.':'Unique offers across regions. Without a region, the new tab uses the global set ('+data.tiles.length+'). Select a country to edit.'):label(region)+' · '+tr('Опубликовано','Published')+' '+data.tiles.length;
+     if(all){
+       const group=n('details','ct-box'),list=div('ct-row');
+       group.append(n('summary','',tr('Все страны','All countries')+' · '+Object.keys(all.counts).length),list);
+       for(const [cc,count] of Object.entries(all.counts).sort((a,b)=>b[1]-a[1]))list.append(btn(cc+' · '+fmt(count),()=>{if(!busy)askLoad(cc);}));
+       regionList.append(group);
+     }
+     stats.replaceChildren(metric(tr('Опубликовано','Published'),all?.published??data.tiles.length),
+       metric(tr('Партнёрское размещение','Partner placement'),all?.partners??data.partnerCount??data.tiles.filter(x=>x.partner).length),
+       metric(tr('Клики','Clicks'),all?.clicks??data.tiles.reduce((total,t)=>total+Number(data.clicks?.[t.id]||0),0)));
    }
+   const regionList=div('regional-list'),explain=n('p','ct-muted');
    const changeable=div('ct-stack',manage,buttons,rows,previewBox,history);
    root.append(n('h4','',tr('Офферы','Offers')+' · '+tr('Новое окно','New window')),
-    div('ct-row',field(tr('Где показывать','Region'),select),loadBtn),stats,scope,status,confirmation,changeable);
+    div('ct-row offer-region',field(tr('Где показывать','Region'),select),loadBtn),stats,explain,regionList,scope,status,confirmation,changeable);
    if(readonly)root.prepend(n('p','ct-muted',tr('Доступ только для просмотра.','View-only access.')));
    host.replaceChildren(root);
    const countries=['*',...globalThis.MouseCountries.slice().sort((a,b)=>label(a).localeCompare(label(b),tr('ru','en')))];
@@ -131,6 +141,7 @@
    function renderRows(open=-1){
      refreshImport();
      generation++;rows.replaceChildren(...edit.map(row));
+     rows.dataset.title=label(region)+' · '+fmt(edit.length); 
      if(open>=0){const card=rows.children[open];card.open=true;card.querySelector('input').focus();}
      renderPreview();
    }
@@ -190,7 +201,7 @@
    }
    if(!readonly){
      const box=n('details','ct-box'),file=n('input'),filter=n('input'),category=n('select'),summary=n('p','ct-muted'),list=div('ct-stack');
-     box.open=true;file.type='file';file.accept='.json';filter.type='search';filter.placeholder=tr('Название или сайт','Name or website');
+     box.open=false;file.type='file';file.accept='.json';filter.type='search';filter.placeholder=tr('Название или сайт','Name or website');
      let catalog=[],matches=[],chosen=new Set();
      const all=tr('Все категории','All categories');
      const guide=n('p','ct-muted'),quick=div('ct-row');
@@ -314,7 +325,7 @@
        try{
          const info=await request(false);
          if(!alive)return;
-         const describe=d=>tr('Офферы','Offers')+' '+fmt(d.offers)+' · '+tr('Все страны','All countries')+' '+fmt(d.countries)+' · +'+fmt(d.added);
+         const describe=d=>tr('Офферы','Offers')+' '+fmt(d.offers)+' · '+tr('Все страны','All countries')+' '+fmt(d.countries)+' · '+(d.added?'+'+fmt(d.added):tr('Уже добавлены','Already added'));
          resultLine.textContent=describe(info);
          if(!info.changed){notify(tr('Уже добавлены','Already added'));lock(false);return;}
          const promptText=tr('Опубликовать','Publish')+'? '+describe(info);

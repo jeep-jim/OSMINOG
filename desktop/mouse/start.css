@@ -303,10 +303,6 @@ html[data-theme=dark] :is(#stage,#favorite-library) .home-site-icon[data-mouse-s
 @media(hover:none){#stage .home-daily .daily-grid .daily-remove,#stage .home-recommendation .recommendation-dismiss{opacity:1}}
 
 #start-settings-dialog .wall-choice{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px}
-#start-settings-dialog .wall-choice #start-background-enabled{cursor:pointer;margin:0;flex-shrink:0}
 
-#start-settings-dialog .wall-choice input#start-background-enabled{appearance:none;position:relative;display:inline-block;width:42px;height:23px;min-height:23px;padding:0;border:0;border-radius:14px;background:#81889888}
-#start-settings-dialog .wall-choice input#start-background-enabled:checked{background:#20b981}
-#start-settings-dialog .wall-choice input#start-background-enabled::before{content:"";position:absolute;top:3px;left:3px;width:17px;height:17px;background:white;border-radius:50%;transition:left .15s}
-#start-settings-dialog .wall-choice input#start-background-enabled:checked::before{left:22px}
-#start-settings-dialog .wall-choice input#start-background-enabled::after{display:none}
+#start-settings-dialog .wall-choice .home-recent-check{display:flex;align-items:center;padding:0;margin:0;cursor:pointer}
+#stage .home-recommendation .recommendation-logo img{image-rendering:auto;object-fit:contain}
