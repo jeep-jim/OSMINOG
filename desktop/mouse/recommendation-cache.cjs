@@ -35,7 +35,11 @@ function unpack(data, country) {
     if (!tile || !validId(tile.id) || ids.has(tile.id) || !plain(tile.label,64) || !tile.label.trim()
       || !plain(tile.category,48) || !visibleUrl(tile.url) || typeof tile.partner !== 'boolean' || !image(tile.icon)) return null;
     const {id,label,category,url,icon,partner} = tile;
-    ids.add(id); tiles.push({id,label,category,url,icon,partner});
+    const out={id,label,category,url,icon,partner};
+    if(partner && plain(tile.description,200) && typeof tile.descriptionLanguage==='string' && /^[a-z]{2,3}$/.test(tile.descriptionLanguage)){
+      out.description=tile.description;out.descriptionLanguage=tile.descriptionLanguage;
+    }
+    ids.add(id);tiles.push(out);
   }
   return {country,scope:data.scope,revision:data.revision,tiles};
 }
