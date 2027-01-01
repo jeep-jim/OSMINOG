@@ -1,51 +1,70 @@
 /* The regular Mouse ID panel keeps its original width and layout. */
-#settings-dialog .settings-main:has(#mouse-control:not([hidden])) .settings-page-heading,
-#settings-dialog #mouse-control[hidden],
-#settings-dialog #mouse-control [hidden],
-#settings-dialog #mouse-login-extra[hidden] {display:none!important}
-#settings-dialog .mouse-account:has(#mouse-control:not([hidden])) {max-width:none;min-width:0}
-#settings-dialog #mouse-control {container-type:inline-size;min-width:0;color:var(--settings-ink);font-size:12px;line-height:1.5}
-#settings-dialog #mouse-control .mc-header,
-#settings-dialog #mouse-control .mc-row,
-#settings-dialog #mouse-control-audit li {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
-#settings-dialog #mouse-control .mc-header h2 {margin:0 auto 0 0;font-size:21px;line-height:1.2;letter-spacing:-.45px;outline:none}
-#settings-dialog #mouse-control .mc-time {font-size:11px;white-space:nowrap;color:var(--settings-secondary)}
-#settings-dialog #mouse-control-time {font-variant-numeric:tabular-nums;color:var(--settings-selected-ink);font-size:13px}
-#settings-dialog #mouse-control .mc-sections {display:flex;flex-wrap:wrap;padding:3px;gap:3px;margin:16px 0;background:var(--settings-rule);border-radius:13px}
-#settings-dialog #mouse-control .mc-sections button {flex:1 1 auto;background:transparent;border:0;min-height:32px;padding:7px 10px;color:var(--settings-secondary);font-weight:550}
-#settings-dialog #mouse-control .mc-sections button:hover {background:var(--settings-control)}
-#settings-dialog #mouse-control .mc-sections [aria-pressed=true] {color:var(--settings-selected-ink);background:var(--settings-control-hover);box-shadow:var(--settings-shadow)}
-#settings-dialog #mouse-control .mc-summary {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-#settings-dialog #mouse-control .mc-stat {display:flex;flex-direction:column;gap:6px;padding:12px 14px;background:var(--settings-card);border:1px solid var(--settings-card-line);border-radius:14px;box-shadow:var(--settings-shadow);overflow-wrap:anywhere}
-#settings-dialog #mouse-control .mc-stat span {color:var(--settings-secondary);font-size:11px;font-weight:550}
-#settings-dialog #mouse-control .mc-stat strong {margin-top:auto;font-size:clamp(18px,4cqi,25px);font-weight:650;letter-spacing:-.6px;line-height:1.1;font-variant-numeric:tabular-nums}
-#settings-dialog #mouse-control .mc-stat:first-child {background:var(--settings-selected);border-color:transparent;color:var(--settings-selected-ink)}
-#settings-dialog #mouse-control .mc-caption {font-size:11px;line-height:1.5;margin:10px 0 6px}
-#settings-dialog #mouse-control-overview>.mouse-account-card,
-#settings-dialog #mouse-control-ops {margin-top:14px}
-#settings-dialog #mouse-control-ops,
-#settings-dialog #mouse-control-tiles,
-#settings-dialog #mouse-control-people {min-width:0;max-width:100%;overflow-wrap:anywhere}
-#settings-dialog #mouse-control-profile {display:flex;align-items:flex-end;flex-direction:row;flex-wrap:wrap;gap:8px}
-#settings-dialog #mouse-control-profile label {min-width:0;flex:1 1 180px}
-#settings-dialog #mouse-control-profile button {min-height:40px}
-#settings-dialog #mouse-control-status {margin-top:8px;color:var(--settings-selected-ink)}
-#settings-dialog #mouse-control-revoke {margin-top:10px}
-#settings-dialog #mouse-control-confirm {padding:12px;border-radius:12px;background:var(--settings-rule)}
-#settings-dialog #mouse-control-confirm .mc-row {justify-content:flex-end;margin-top:8px}
-#settings-dialog #mouse-control-audit {padding:0;margin:0;list-style:none}
-#settings-dialog #mouse-control-audit li {padding:9px 0;border-bottom:1px solid var(--settings-rule)}
-#settings-dialog #mouse-control-audit li:last-child {border-bottom:0;padding-bottom:0}
-#settings-dialog #mouse-control-audit time {font-size:11px;font-variant-numeric:tabular-nums;color:var(--settings-secondary)}
+:is(#settings-dialog,#owner-workspace) .settings-main:has(#mouse-control:not([hidden])) .settings-page-heading,
+:is(#settings-dialog,#owner-workspace) #mouse-control[hidden],
+:is(#settings-dialog,#owner-workspace) #mouse-control [hidden],
+:is(#settings-dialog,#owner-workspace) #mouse-login-extra[hidden] {display:none!important}
+:is(#settings-dialog,#owner-workspace) .mouse-account:has(#mouse-control:not([hidden])) {max-width:none;min-width:0}
+:is(#settings-dialog,#owner-workspace) #mouse-control {container-type:inline-size;min-width:0;color:var(--settings-ink);font-size:12px;line-height:1.5}
+:is(#settings-dialog,#owner-workspace) #mouse-control .mc-header,
+:is(#settings-dialog,#owner-workspace) #mouse-control .mc-row,
+:is(#settings-dialog,#owner-workspace) #mouse-control-audit li {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+:is(#settings-dialog,#owner-workspace) #mouse-control .mc-header h2 {margin:0 auto 0 0;font-size:21px;line-height:1.2;letter-spacing:-.45px;outline:none}
+:is(#settings-dialog,#owner-workspace) #mouse-control .mc-time {font-size:11px;white-space:nowrap;color:var(--settings-secondary)}
+:is(#settings-dialog,#owner-workspace) #mouse-control-time {font-variant-numeric:tabular-nums;color:var(--settings-selected-ink);font-size:13px}
+:is(#settings-dialog,#owner-workspace) #mouse-control .mc-sections {display:flex;flex-wrap:wrap;padding:3px;gap:3px;margin:16px 0;background:var(--settings-rule);border-radius:13px}
+:is(#settings-dialog,#owner-workspace) #mouse-control .mc-sections button {flex:1 1 auto;background:transparent;border:0;min-height:32px;padding:7px 10px;color:var(--settings-secondary);font-weight:550}
+:is(#settings-dialog,#owner-workspace) #mouse-control .mc-sections button:hover {background:var(--settings-control)}
+:is(#settings-dialog,#owner-workspace) #mouse-control .mc-sections [aria-pressed=true] {color:var(--settings-selected-ink);background:var(--settings-control-hover);box-shadow:var(--settings-shadow)}
+:is(#settings-dialog,#owner-workspace) #mouse-control .mc-summary {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+:is(#settings-dialog,#owner-workspace) #mouse-control .mc-stat {display:flex;flex-direction:column;gap:6px;padding:12px 14px;background:var(--settings-card);border:1px solid var(--settings-card-line);border-radius:14px;box-shadow:var(--settings-shadow);overflow-wrap:anywhere}
+:is(#settings-dialog,#owner-workspace) #mouse-control .mc-stat span {color:var(--settings-secondary);font-size:11px;font-weight:550}
+:is(#settings-dialog,#owner-workspace) #mouse-control .mc-stat strong {margin-top:auto;font-size:clamp(18px,4cqi,25px);font-weight:650;letter-spacing:-.6px;line-height:1.1;font-variant-numeric:tabular-nums}
+:is(#settings-dialog,#owner-workspace) #mouse-control .mc-stat:first-child {background:var(--settings-selected);border-color:transparent;color:var(--settings-selected-ink)}
+:is(#settings-dialog,#owner-workspace) #mouse-control .mc-caption {font-size:11px;line-height:1.5;margin:10px 0 6px}
+:is(#settings-dialog,#owner-workspace) #mouse-control-overview>.mouse-account-card,
+:is(#settings-dialog,#owner-workspace) #mouse-control-ops {margin-top:14px}
+:is(#settings-dialog,#owner-workspace) #mouse-control-ops,
+:is(#settings-dialog,#owner-workspace) #mouse-control-tiles,
+:is(#settings-dialog,#owner-workspace) #mouse-control-people {min-width:0;max-width:100%;overflow-wrap:anywhere}
+:is(#settings-dialog,#owner-workspace) #mouse-control-profile {display:flex;align-items:flex-end;flex-direction:row;flex-wrap:wrap;gap:8px}
+:is(#settings-dialog,#owner-workspace) #mouse-control-profile label {min-width:0;flex:1 1 180px}
+:is(#settings-dialog,#owner-workspace) #mouse-control-profile button {min-height:40px}
+:is(#settings-dialog,#owner-workspace) #mouse-control-status {margin-top:8px;color:var(--settings-selected-ink)}
+:is(#settings-dialog,#owner-workspace) #mouse-control-revoke {margin-top:10px}
+:is(#settings-dialog,#owner-workspace) #mouse-control-confirm {padding:12px;border-radius:12px;background:var(--settings-rule)}
+:is(#settings-dialog,#owner-workspace) #mouse-control-confirm .mc-row {justify-content:flex-end;margin-top:8px}
+:is(#settings-dialog,#owner-workspace) #mouse-control-audit {padding:0;margin:0;list-style:none}
+:is(#settings-dialog,#owner-workspace) #mouse-control-audit li {padding:9px 0;border-bottom:1px solid var(--settings-rule)}
+:is(#settings-dialog,#owner-workspace) #mouse-control-audit li:last-child {border-bottom:0;padding-bottom:0}
+:is(#settings-dialog,#owner-workspace) #mouse-control-audit time {font-size:11px;font-variant-numeric:tabular-nums;color:var(--settings-secondary)}
 @container (max-width:540px){
- #settings-dialog #mouse-control .mc-summary {grid-template-columns:repeat(2,minmax(0,1fr))}
- #settings-dialog #mouse-control .mc-stat {padding:10px}
+ :is(#settings-dialog,#owner-workspace) #mouse-control .mc-summary {grid-template-columns:repeat(2,minmax(0,1fr))}
+ :is(#settings-dialog,#owner-workspace) #mouse-control .mc-stat {padding:10px}
 }
 @container (max-width:338px){
- #settings-dialog #mouse-control .mc-header h2 {width:100%}
- #settings-dialog #mouse-control .mc-sections button {flex-basis:100%}
+ :is(#settings-dialog,#owner-workspace) #mouse-control .mc-header h2 {width:100%}
+ :is(#settings-dialog,#owner-workspace) #mouse-control .mc-sections button {flex-basis:100%}
 }
-#settings-dialog #mouse-account-benefits h3 {font-variant-numeric:tabular-nums;color:var(--settings-selected-ink);white-space:pre-wrap}
-#settings-dialog #mouse-account-benefits h4 {margin:14px 0 6px;color:var(--settings-ink);font-size:13px}
-#settings-dialog #mouse-account-benefits>div {padding:9px 0;border-top:1px solid var(--settings-rule)}
-#settings-dialog #mouse-account-benefits p {white-space:pre-wrap}
+:is(#settings-dialog,#owner-workspace) #mouse-account-benefits h3 {font-variant-numeric:tabular-nums;color:var(--settings-selected-ink);white-space:pre-wrap}
+:is(#settings-dialog,#owner-workspace) #mouse-account-benefits h4 {margin:14px 0 6px;color:var(--settings-ink);font-size:13px}
+:is(#settings-dialog,#owner-workspace) #mouse-account-benefits>div {padding:9px 0;border-top:1px solid var(--settings-rule)}
+:is(#settings-dialog,#owner-workspace) #mouse-account-benefits p {white-space:pre-wrap}
+
+#owner-workspace{
+ --settings-ink:var(--text,#ecf2fa);--settings-selected-ink:var(--settings-ink);--settings-secondary:color-mix(in srgb,var(--settings-ink) 76%,transparent);
+ --settings-rule:color-mix(in srgb,var(--settings-ink) 10%,transparent);--settings-card:color-mix(in srgb,var(--settings-ink) 4%,transparent);--settings-card-line:var(--settings-rule);
+ --settings-control:var(--settings-rule);--settings-control-hover:color-mix(in srgb,var(--settings-ink) 18%,transparent);--settings-selected:#2474de;--settings-shadow:none;
+ display:flex;position:absolute;z-index:53;flex-direction:column;resize:both;min-width:min(340px,95%);min-height:min(270px,92%);max-height:calc(100% - 8px);max-width:calc(100% - 8px);background:var(--panel,#202a39);color:var(--settings-ink);border:1px solid var(--settings-rule);border-radius:15px;box-shadow:0 16px 60px #0004;overflow:hidden;box-sizing:border-box;
+}
+#owner-workspace[hidden]{display:none!important}
+#owner-workspace>header{display:flex;gap:5px;align-items:center;cursor:move;padding:9px 13px;border-bottom:1px solid var(--settings-rule);user-select:none}
+#owner-workspace>header strong{flex:1;font-size:14px}
+#owner-workspace #mouse-control{padding:16px;overflow:auto;overscroll-behavior:contain;flex:1;min-height:0;user-select:text}
+#owner-workspace :is(button,input,select){border-radius:8px;padding:7px 10px;min-height:30px;border:1px solid var(--settings-rule);background:var(--settings-control);color:inherit;font:inherit}
+#owner-workspace button{cursor:pointer}
+#owner-workspace option{background:var(--panel,#202a39);color:var(--settings-ink)}
+#owner-workspace button:hover{background:var(--settings-control-hover)}
+#owner-workspace button:disabled{opacity:.55;cursor:default}
+#owner-workspace .mouse-account-card{padding:14px;margin:12px 0;border-radius:12px;background:var(--settings-card)}
+#owner-workspace #mouse-control .ct .owner-bulk{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:15px;background:linear-gradient(115deg,#168f702c,#2774dc24);border-radius:12px}
+#owner-launch[aria-expanded=true]{color:#43caa4}

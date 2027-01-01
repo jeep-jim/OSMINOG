@@ -15,7 +15,7 @@ function keyProof(key,id) {
     return sign(null,Buffer.from('MouseControl/v1:'+id),privateKey).toString('base64');
   } finally { raw.fill(0);der.fill(0); }
 }
-const routes=new Map([
+const routes=new Map([['control-renew',['POST','/renew']],['control-regions',['POST','/regions']],
   ['control-overview',['GET','/overview']],['control-dashboard',['GET','/dashboard']],
   ['control-user',['POST','/user']],['control-operate',['POST','/operate']],
   ['control-profile',['PUT','/profile']],['control-revoke-others',['POST','/revoke-others']]
@@ -100,13 +100,19 @@ class ControlClient {
       body=args;
     }
     if(!route)fail();
-    const [method,path]=route;
+    const [method,path]=route,started=performance.now();
     try {
       const value=current.role==='viewer'
         ?await this.account.request(method,'/control-view'+path,method==='GET'?undefined:body,{expectedAccountId:current.id})
         :await this.account.raw(method,'/control'+path,method==='GET'?undefined:body,current.token);
       if(this.#session!==current||!this.current(current))throw ended();
-      if(action==='control-edit'&&['publish','inherit','rollback'].includes(body.action)){
+      if(action==='control-renew'){
+        const ttl=value?.expiresAt-value?.serverTime,deadline=started+ttl;
+        if(value?.accountId!==1||value.role!=='owner'||!Number.isSafeInteger(ttl)||ttl>300000||deadline<=performance.now())throw ended();
+        clearTimeout(current.timer);current.deadline=deadline;
+        current.timer=setTimeout(()=>{if(this.#session===current)this.close();},deadline-performance.now());current.timer.unref?.();
+      }
+      if(action==='control-regions'&&body.publish||action==='control-edit'&&['publish','inherit','rollback'].includes(body.action)){
         void Promise.resolve().then(()=>this.published()).catch(()=>{});
       }
       return value;
