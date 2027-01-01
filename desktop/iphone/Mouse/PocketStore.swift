@@ -58,12 +58,12 @@ struct PocketStore:View {
      }.padding(.horizontal).background(.thinMaterial,in:RoundedRectangle(cornerRadius:16))
     }
     Text(words.sites).font(.headline)
-    LazyVGrid(columns:[GridItem(.adaptive(minimum:88),spacing:10)],spacing:16) {
+    LazyVGrid(columns:[GridItem(.adaptive(minimum:116),spacing:10)],spacing:16) {
      ForEach(Array(Pick.all.filter{matches($0.host)}.prefix(allSites || !filter.isEmpty ? Pick.all.count : 9)),id:\.host){ pick in
       Button{if let u=LinkItem.parse(pick.host){open(u)}}label:{
        VStack {
         if let data=Data(base64Encoded:pick.png),let i=UIImage(data:data){
-         Image(uiImage:i).resizable().scaledToFit().frame(width:34,height:34).padding(11).background(.thinMaterial,in:RoundedRectangle(cornerRadius:16))
+         Image(uiImage:i).resizable().scaledToFit().frame(width:72,height:72).padding(11).background(.thinMaterial,in:RoundedRectangle(cornerRadius:16))
         }
         Text(pick.host).font(.caption).lineLimit(1).minimumScaleFactor(0.75)
        }
@@ -99,6 +99,7 @@ private struct RegionFeed:Decodable {
  struct Tile:Decodable,Identifiable {
   let id,label,url:String
   let partner:Bool
+  let category:String?
   var target:URL? {
    guard url.hasPrefix("https://"),let u=LinkItem.parse(url),let host=u.host,u.port==nil,
     host.range(of:"^[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$",options:.regularExpression) != nil,
@@ -115,6 +116,12 @@ private struct RegionShelf:View {
  let open:(URL)->Void
  @State private var busy=false
  @State private var failed=false
+ @State private var preview:RegionFeed.Tile?
+ private static let categories:[String:[String:String]] = {
+  guard let u=Bundle.main.url(forResource:"offerWords",withExtension:"json"),let d=try? Data(contentsOf:u) else{return [:]}
+  return (try? JSONDecoder().decode([String:[String:String]].self,from:d)) ?? [:]
+ }()
+ private func category(_ t:RegionFeed.Tile)->String{Self.categories[words.code]?[t.category ?? ""] ?? ""}
  @State private var tiles:[RegionFeed.Tile]=[]
  @State private var expanded=false
  @State private var loaded=false
@@ -132,13 +139,13 @@ private struct RegionShelf:View {
      if loaded && !failed {Text("(\(tiles.count))")}
     }
    }.disabled(busy)
-   let hits=tiles.filter{filter.isEmpty || $0.label.localizedCaseInsensitiveContains(filter)}
+   let hits=tiles.filter{filter.isEmpty || ($0.label+" "+category($0)+" "+($0.target?.host ?? "")).localizedCaseInsensitiveContains(filter)}
    ForEach(Array(hits.prefix(expanded ? hits.count : 6))) {tile in
     if let url=tile.target {
-     Button {open(url)}label:{
+     Button {preview=tile}label:{
       HStack {
        Image(systemName:"globe")
-       VStack(alignment:.leading){Text(verbatim:tile.label).bold();Text(verbatim:url.host ?? "").font(.caption)}
+       VStack(alignment:.leading){Text(verbatim:tile.label).bold();if !category(tile).isEmpty {Text(verbatim:category(tile)).font(.subheadline)};Text(verbatim:url.host ?? "").font(.caption)}
        Spacer()
        if tile.partner {Text(words.partner).font(.caption)}
        Image(systemName:"arrow.up.right")
@@ -147,6 +154,14 @@ private struct RegionShelf:View {
     }
    }
    if hits.count>6 {Button {expanded.toggle()} label:{Image(systemName:expanded ? "chevron.up" : "chevron.down").frame(maxWidth:.infinity,minHeight:44)}}
+  }.sheet(item:$preview){ tile in
+   VStack(spacing:16) {
+    Text(verbatim:tile.label).font(.headline)
+    Text(verbatim:category(tile))
+    if tile.partner {Text(words.partner)}
+    if let url=tile.target {Button(url.host ?? tile.label){preview=nil;open(url)}.buttonStyle(.borderedProminent)}
+    Button(words.cancel){preview=nil}
+   }.padding().presentationDetents([.medium,.large])
   }
  }
  @MainActor func fetch() async {
