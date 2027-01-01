@@ -24,7 +24,7 @@ try:
     t.click('.owner-bulk button')
     if w==375 and engine.name=='chromium':
      t.click('.ct-check .primary')
-     t.wait_for_function("document.querySelector('.owner-bulk').innerText.includes('Опубликовано')")
+     t.locator('.owner-bulk').get_by_text('Опубликовано',exact=False).wait_for(timeout=18000)
     print(engine.name,w,t.locator('.offer-stats').inner_text()[:90])
     t.click('#exit');t.wait_for_selector('#login')
     t.close()
