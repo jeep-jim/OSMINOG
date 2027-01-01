@@ -15,7 +15,9 @@ with sync_playwright() as p:
  window.notebookUI=createMouseNotebook({N,status:console.log});}""")
  t.add_script_tag(content=s[start:s.index('new ResizeObserver',start)])
  t.click('#notebook-button')
- t.evaluate("()=>notebookUI.open('n')")
+ t.wait_for_selector('.notebook-editor',timeout=3000)
+ t.on('console',lambda m:print(m.text))
+ t.evaluate("""()=>{for(const k of ['pointerdown','dragstart','dragend','drop','dragenter','input'])document.addEventListener(k,e=>console.log(k,e.target.outerHTML.slice(0,76),getSelection().toString().slice(0,10)),true)}""")
  t.evaluate("()=>dismissSidebar('settings')")
  e=t.locator('.notebook-editor')
  print(e.inner_text(timeout=1000))
@@ -23,7 +25,7 @@ with sync_playwright() as p:
  for name in ['#a','#b']:
   x,y=t.evaluate("""()=>{let n=$('.notebook-editor'),w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT),r=document.createRange();r.setStart(w.nextNode(),0);r.setEnd(w.currentNode,5);n.focus();getSelection().removeAllRanges();getSelection().addRange(r);let a=r.getBoundingClientRect();return [a.x+9,a.y+6]}""")
   d=t.locator(name).bounding_box()
-  t.mouse.move(x,y);t.mouse.down();t.wait_for_timeout(350);t.mouse.move(x+10,y,steps=5);t.mouse.move(d['x']+10,d['y']+10,steps=20);t.mouse.up()
+  print(x,y,d);t.mouse.move(x,y);t.mouse.down();t.wait_for_timeout(350);t.mouse.move(x+10,y,steps=5);t.mouse.move(d['x']+10,d['y']+10,steps=20);t.mouse.move(d['x']+18,d['y']+10,steps=4);t.wait_for_timeout(200);t.mouse.up();t.wait_for_timeout(150)
   print(name,t.locator(name).input_value(),e.inner_text())
   assert t.locator(name).input_value()=='alpha' and e.inner_text()=='alpha beta'
  assert not errors,errors
