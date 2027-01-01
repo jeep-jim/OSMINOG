@@ -177,7 +177,7 @@ private struct RegionShelf:View {
    guard response.url==url,(response as? HTTPURLResponse)?.statusCode==200,data.count<1100000 else{return}
    let feed=try JSONDecoder().decode(RegionFeed.self,from:data)
    guard feed.country==country,(feed.scope==country || feed.scope=="*"),Set(feed.tiles.map(\.id)).count==feed.tiles.count else{return}
-   tiles=feed.tiles.filter{$0.label.count<=64 && $0.target != nil}
+   tiles=feed.tiles.filter{$0.partner && $0.label.count<=64 && $0.target != nil}
    loaded=true
    failed=false
   } catch {}

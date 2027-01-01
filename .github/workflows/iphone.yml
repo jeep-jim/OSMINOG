@@ -1,7 +1,7 @@
 name: Mouse iPhone simulator
 on:
   push:
-    branches: [mouse/iphone202-control]
+    branches: [mouse/iphone203-offers]
 permissions:
   contents: read
 jobs:
@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: langsrc
-          ref: e065adf5a837332612aad7fd3399802cdf5c1e19
+          ref: 9bfc5f8f1f1e3edd5927d9f91dea2725f0253737
           sparse-checkout: desktop
           persist-credentials: false
       - name: Embed local Mouse language pack
