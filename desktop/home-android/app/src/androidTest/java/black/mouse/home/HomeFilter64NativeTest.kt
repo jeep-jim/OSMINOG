@@ -328,6 +328,16 @@ class HomeFilter64NativeTest {
             val previous = activity
             onMain { observeState("before-recreation", currentPhaseUrl); previous.recreate() }
             awaitActivity(previous)
+            // Engine readiness precedes restoration of the previous document.
+            // Let that navigation finish before starting another policy probe.
+            await("Restored page must finish loading in the replacement activity") {
+                onMain {
+                    val controller = activity.controller
+                    controller.documentEpoch > 0 && !controller.currentStatus.loading &&
+                        controller.currentStatus.progress == 100 && controller.currentStatus.error == null &&
+                        activity.home.current?.url == currentPhaseUrl
+                }
+            }
             onMain { observeState("after-recreation", currentPhaseUrl) }
             val recreation = onMain { JSONObject()
                 .put("sameProcess", initialProcess == android.os.Process.myPid())
