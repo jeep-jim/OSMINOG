@@ -1,0 +1,48 @@
+name: Build high density Mouse icons
+on:
+  push:
+    branches: [mouse/201-icon-pack]
+permissions:
+  contents: read
+jobs:
+  icons:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git grep -l -E 'download-stats|mouse-download-stats' -- .github/workflows infra/website | head -30
+          curl -fsSL 'https://api.github.com/repos/jeep-jim/OSMINOG-Releases/releases?per_page=100' -o releases.json && python -c "import json;print('downloads',[(a['name'],a['download_count']) for r in json.load(open('releases.json')) for a in r['assets'] if '6.0.200' in a['name']])" || true
+          node -e "console.log(JSON.stringify(require('./services/mouse-identity/catalog-seed.cjs').map(x=>new URL(x.url).hostname)))" > hosts.json
+          pip install pillow
+          python - <<'PY'
+          import json,io,urllib.request,base64,concurrent.futures,hashlib
+          from PIL import Image
+          fixed=set(["google.com","bing.com","duckduckgo.com","search.brave.com","youtube.com","vimeo.com","twitch.tv","dailymotion.com","wikipedia.org","wiktionary.org","khanacademy.org","ted.com","coursera.org","edx.org","duolingo.com","openlibrary.org","web.telegram.org","web.whatsapp.com","discord.com","reddit.com","zoom.us","meet.google.com","chatgpt.com","claude.ai","gemini.google.com","chat.deepseek.com","perplexity.ai","huggingface.co","docs.google.com","notion.so","trello.com","slack.com","dropbox.com","drive.google.com","microsoft365.com","asana.com","github.com","gitlab.com","developer.mozilla.org","stackoverflow.com","npmjs.com","codepen.io","figma.com","canva.com","behance.net","dribbble.com","unsplash.com","pexels.com","spotify.com","soundcloud.com","bandcamp.com","deezer.com","openstreetmap.org","maps.google.com","booking.com","tripadvisor.com","airbnb.com","amazon.com","ebay.com","aliexpress.com","etsy.com"])
+          hosts=sorted(set(json.load(open('hosts.json')))|fixed)
+          def get(h):
+            best=None
+            urls=['https://www.google.com/s2/favicons?domain='+h+'&sz=128','https://icons.duckduckgo.com/ip3/'+h+'.ico']
+            if h in fixed:urls+=['https://'+h+'/apple-touch-icon.png','https://'+h+'/favicon.ico']
+            for url in urls:
+              try:
+                r=urllib.request.urlopen(url,timeout=5)
+                if r.status!=200:continue
+                im=Image.open(io.BytesIO(r.read(512000)))
+                if max(im.size)>1024 or min(im.size)<32:continue
+                if best is None or min(best.size)<min(im.size):best=im.convert('RGBA')
+                if min(best.size)>=128:break
+              except Exception:pass
+            if best is None:return h,None
+            best.thumbnail((128,128),Image.Resampling.LANCZOS)
+            o=io.BytesIO();best.save(o,'PNG',optimize=True)
+            return h,base64.b64encode(o.getvalue()).decode()
+          icons={h:v for h,v in concurrent.futures.ThreadPoolExecutor(12).map(get,hosts) if v}
+          import collections
+          freq=collections.Counter(icons.values())
+          icons={h:v for h,v in icons.items() if freq[v]<12}
+          raw=json.dumps(icons,sort_keys=True).encode()
+          print('ICON PACK',len(hosts),len(icons),len(fixed.intersection(icons)),hashlib.sha256(raw).hexdigest())
+          open('icons.json','wb').write(raw)
+          PY
+      - uses: actions/upload-artifact@v4
+        with: {name: icons201, path: icons.json}
