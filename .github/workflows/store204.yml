@@ -1,0 +1,16 @@
+name: Store inventory
+on:
+  push:
+    branches: [mouse/store204-mobile]
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: |
+          git grep -lE 'picks198|store198|Mouse Store|Incognito' -- '*.kt' '*.swift' | head -45
+          git ls-files | grep -Ei 'store.*(js|css)$|icon.*(json|gz)$' | head -35
+          python tools/verify-phone198.py
