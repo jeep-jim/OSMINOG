@@ -14,7 +14,9 @@ with sync_playwright() as p:
  Object.assign(window,{N:{platform:'darwin',notebook:async op=>op==='state'?{notes:[note],ui:{active:'n',view:'edit',listOpen:true}}:note},m:{settingsOpen:true},settingsUI:{account:{isOpen:()=>false},close(){throw Error('closed')}},overlays:{active:()=>false},capturePriority:{active:()=>false},$:s=>document.querySelector(s)});
  window.notebookUI=createMouseNotebook({N,status:console.log});}""")
  t.add_script_tag(content=s[start:s.index('new ResizeObserver',start)])
+ t.click('#notebook-button')
  t.evaluate("()=>notebookUI.open('n')")
+ t.evaluate("()=>dismissSidebar('settings')")
  e=t.locator('.notebook-editor')
  print(e.inner_text(timeout=1000))
  assert t.evaluate("$('#mouse-notebook').getBoundingClientRect().right<$('#settings-dialog').getBoundingClientRect().left")
