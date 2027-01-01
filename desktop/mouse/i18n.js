@@ -136,18 +136,22 @@
   return value?text.replace(trim,value):text;
  }
  function platformText(text,platform=globalThis.MouseNative?.platform){return platform==='win32'?text.replaceAll('⌃⌘F','F11').replaceAll('⌘⇧','Ctrl+Shift+').replaceAll('⌘','Ctrl+'):text;}
+ const overrides=new Map([["Белый","白色","ነጭ"],["Чёрный","黑色","ጥቁር"],["Яркость","亮度","ብሩህነት"],["Глубина","深度","ጥልቀት"],["Температура","色温","የቀለም ሙቀት"],["Холоднее","更冷","ይበልጥ ቀዝቃዛ"],["Теплее","更暖","ይበልጥ ሞቃት"],["Мягкий","柔和","ለስላሳ"],["Чистый","纯白","ንጹሕ"],["Бумажный","纸白","ወረቀት"],["Тёплый","暖色","ሞቃት"],["Холодный","冷色","ቀዝቃዛ"],["Классический","经典","መደበኛ"],["Глубокий","深色","ጥልቅ"],["Graphite","石墨","ግራፋይት"],["Soft white for reading","适合阅读的柔和白色","ለንባብ የሚመች ለስላሳ ነጭ"],["Theme & colors","主题与颜色","ገጽታ እና ቀለሞች"],["Sync website themes","同步网站主题","የድረ ገጾችን ገጽታ አመሳስል"],["Interface details","界面细节","የበይነገጽ ዝርዝሮች"],["Website icons in windows","在窗口中显示网站图标","በመስኮቶች ውስጥ የጣቢያ አዶዎች"],["Page zoom","页面缩放","የገጽ ማጉላት"],["Window history","窗口历史记录","የመስኮት ታሪክ"],["You are here","当前位置","እዚህ ነዎት"],["Go","前往","ሂድ"],["Select a thumbnail to preview. Go opens the room.","选择缩略图预览，点击“前往”打开房间。","ቅድመ ዕይታ ለማየት ድንክዬ ይምረጡ። ክፍሉን ለመክፈት ሂድ ይጫኑ።"],["Поиск по названию или сайту","按名称或网站搜索","በስም ወይም በጣቢያ ፈልግ"],["Сайты","网站","ድረ ገጾች"],["Витрина","商店首页","የሱቅ ገጽ"],["Установленные","已安装","የተጫኑ"],["Разработчикам","开发者","ለገንቢዎች"],["Сбросить","重置","ዳግም አስጀምር"],["Доступ ИИ к Дому","AI 访问主页","AI ወደ ቤት የመግባት ፈቃድ"],["Поиск по предложениям","搜索优惠","ቅናሾችን ፈልግ"],["Поиск по опубликованным и черновикам","搜索已发布内容和草稿","የታተሙትን እና ረቂቆቹን ፈልግ"],["Сайты следуют теме Mouse через системное предпочтение и поддерживаемые переключатели оформления. Настройки аккаунтов не меняются.","网站通过系统偏好及支持的外观设置跟随 Mouse 主题。账号设置保持不变。","ጣቢያዎች በስርዓት ምርጫና በሚደገፉ የገጽታ ቅንብሮች የMouse ገጽታን ይከተላሉ። የመለያ ቅንብሮች አይለወጡም።"]].map(([k,z,a])=>[k,{'zh-Hans':z,am:a}]));
  function label(text,{platform=globalThis.MouseNative?.platform,locale=current}={}){
   const source=canonical(String(text),platform),english=text=>{const trim=text.trim(),word=platform==='darwin'?macEnglish.get(trim):null;return word?text.replace(trim,word):translate(text);};let value=locale==='ru'?source:english(source);
   if(platform==='darwin'&&locale!=='ru'){
    const trim=source.trim();
    for(const [ru,english]of [['Расположение окон текущей комнаты:','Current room window arrangement:'],['Комнаты · Непрочитано по счётчикам сайтов:','Rooms · Unread from site counters:'],['Предыдущее расположение окон · ','Previous window arrangement · '],['Повторить изменение расположения окон · ','Redo window arrangement · '],['Окна: ','Windows: ']])if(trim.startsWith(ru)){value=source.replace(trim,english+label(trim.slice(ru.length),{platform,locale}));break;}
   }
+  if(['ИИ','AI'].includes(source.trim()))return source.replace(source.trim(),'AI');
+  const fix=overrides.get(source.trim())?.[locale]||overrides.get(value.trim())?.[locale];
+  if(fix)return source.replace(source.trim(),()=>fix);
   if(intl&&locale!=='ru'){
     const exact=intl.lookup(source,locale);
     value=exact!==source?exact:intl.lookup(value,locale);
     value=value.replace(/^(.+?)(\s+·\s+[^·]+)$/,(_,a,b)=>intl.lookup(a,locale)+b);
   }
-  return platformText(value,platform);
+  return platformText(value,platform).replace(/(?<!\p{L})ИИ(?!\p{L})/gu,'AI');
  }
  function roomName(room,{platform=globalThis.MouseNative?.platform,locale=current}={}){
   const name=String(room?.name||''),match=/^desk-([1-5])$/.exec(String(room?.id||''));

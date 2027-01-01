@@ -54,7 +54,7 @@ globalThis.createMouseRecommendations = ({N,navigate,tr,locale,make,button,setti
     }
     const {scope,revision,country}=value;
     const tiles=value.tiles.map(t=>t.ru?{...t,category:tr(t.ru,t.category)}:t);
-    const key=JSON.stringify([locale(),country,scope,revision,value.measure,tiles.map(t=>[t.id,t.url,t.partner,t.label,t.category,t.icon])]);
+    const key=JSON.stringify([locale(),country,scope,revision,value.measure,tiles.map(t=>[t.id,t.url,t.partner,t.label,t.category,t.description,t.icon])]);
     if (section && key===info.recommendationKey) return;
     info.recommendationKey=key;
     if (!section) {
@@ -66,6 +66,11 @@ globalThis.createMouseRecommendations = ({N,navigate,tr,locale,make,button,setti
     header.append(make('small','',tr('Сервисы по категориям','Services by category')),make('h2','',tr('Рекомендуемые сайты','Recommended sites')));
     const grid=make('div','home-recommendation-grid');
     const filters=[];
+    const query=make('input','offer-query');
+    query.type='search';query.placeholder=tr('Поиск по предложениям','Search offers');
+    query.setAttribute('aria-label',query.placeholder);
+    query.oninput=()=>choose(info.recCategory);
+    header.append(query);
     function card(tile){
       const id={id:tile.id,scope,revision};
       const item=make('article','home-recommendation');
@@ -84,7 +89,8 @@ globalThis.createMouseRecommendations = ({N,navigate,tr,locale,make,button,setti
       }else icon.textContent=tile.icon||tile.label.trim().slice(0,1).toUpperCase();
       const copy=make('span','recommendation-copy');
       const partner=tile.partner?tr('Партнёр','Partner'):'';
-      copy.append(make('strong','',tile.label), make('small','',host.replace(/^www\./,'')));
+      copy.append(make('strong','',tile.label.replace(/\s+(?:WW|Many GEO's)$/i,'').replace(/\s*\[(?:CPA|CPS)[^\]]*\]/gi,'')));
+      if(!tile.description)copy.append(make('small','',tile.category||host));
       if(tile.description)copy.append(make('small','',tile.description));
       if(partner) copy.append(make('span','recommendation-tag',partner));
       open.append(icon,copy);
@@ -98,6 +104,8 @@ globalThis.createMouseRecommendations = ({N,navigate,tr,locale,make,button,setti
       info.feedObserver?.disconnect();info.feedObserver=null;
       const groups=new Map();
       for(const tile of tiles){
+        if(category&&tile.category!==category)continue;
+        if(query.value.trim()&&![tile.label,tile.description,tile.category,new URL(tile.url).hostname].join(' ').toLocaleLowerCase().includes(query.value.trim().toLocaleLowerCase()))continue;
         const name=tile.category||'';
         if(!groups.has(name))groups.set(name,[]);
         groups.get(name).push(tile);
@@ -105,7 +113,7 @@ globalThis.createMouseRecommendations = ({N,navigate,tr,locale,make,button,setti
       const order=[...groups.keys()],pivot=Math.max(0,order.indexOf(category));
       const sorted=order.slice(pivot).concat(order.slice(0,pivot)).flatMap(name=>groups.get(name));
       let cursor=0,last=null;
-      grid.replaceChildren();
+      grid.replaceChildren();if(!sorted.length)grid.append(make('p','',tr('Ничего не найдено','No results')));
       const more=button(tr('Показать ещё','Show more'),appendPage,'recommendation-filter');
       function appendPage(){
         if(info.recommendationKey!==key||!section.contains(grid)&&cursor>0)return;
@@ -136,19 +144,9 @@ globalThis.createMouseRecommendations = ({N,navigate,tr,locale,make,button,setti
       const list=make('div','recommendation-filters');
       for(const category of ['',...categories]){
         const element=button(category||tr('Все','All'),()=>choose(category),'recommendation-filter');
-        const icon=tiles.find(t=>t.category===category)?.icon;
-        if(icon?.startsWith('data:image/png;base64,')){const img=make('img');img.alt='';img.src=icon;element.prepend(img);}
-        else {
-          const symbols=new Map([['Search','⌕'],['Video','▶'],['Knowledge','📖'],['Communication','💬'],['AI','✦'],['Work','💼'],['Development','</>'],['Design','🎨'],['Music','♫'],['Travel','✈'],['Shopping','🛒']]);
-          const original=value.tiles[tiles.findIndex(t=>t.category===category)];
-          const mark=make('b','',category?symbols.get(original?.category)||'◇':'▦');
-          mark.setAttribute('aria-hidden','true');element.prepend(mark);
-        }
         filters.push({element,category});list.append(element);
       }
-      const next=button('→',()=>list.scrollBy({left:list.clientWidth*.75,behavior:'smooth'}),'daily-next');
-      next.setAttribute('aria-label',tr('Дальше','Next'));
-      const rail=make('div','daily-rail');rail.append(list,next);header.append(rail);
+      const rail=make('div','daily-rail');rail.append(list);header.append(rail);
     }
     choose(categories.includes(info.recCategory)?info.recCategory:'');
     section.replaceChildren(header,grid);
