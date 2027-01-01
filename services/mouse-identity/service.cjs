@@ -190,6 +190,7 @@ class IdentityService {
     if (this.challenges.size >= MAX_CHALLENGES) fail('AUTH_BUSY', 503);
     const registration = ['register', 'claim-owner'].includes(body.action);
     const profile = registration ? proof.normalizeAccountProfile(body.profile) : null;
+    if (body.action === 'claim-owner' && this.avatarCatalog.byHash(profile.avatarHash)?.achievementId) fail('AUTH_FAILED', 401);
     if (registration && body.accountId !== undefined || !registration && (body.profile !== undefined || body.registrationId !== undefined)) fail('INVALID_REQUEST');
     const now = this.now();
     const value = {v: 2, challengeId: token(), action: body.action, registryId: this.registryId, issuerKeyId: this.issuerKeyId,
@@ -546,6 +547,7 @@ class IdentityService {
     try { proof.encryptionPublicKey(body.envelope.ephemeralKey); proof.bytes64(body.envelope.nonce, 12); } catch { fail('INVALID_REQUEST'); }
     const encoded = body.envelope.ciphertext;
     if (typeof encoded !== 'string' || encoded.length < 24 || encoded.length > MAX_INVITE_BYTES || Buffer.from(encoded, 'base64').toString('base64') !== encoded) fail('INVALID_REQUEST');
+    this.connections.requireAllowed(account.id);
     this.rates.take('invite-sender', account.id, 12, 60000);
     this.rates.take('invite-target', body.recipientAccountId + ':' + body.recipientDeviceId, 20, 60000);
     const presence = this.presence.get(body.recipientAccountId + ':' + body.recipientDeviceId);

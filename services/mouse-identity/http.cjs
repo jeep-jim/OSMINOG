@@ -74,11 +74,11 @@ function readJSON(req, maximum, memory) {
     req.on('data', data); req.on('end', end); req.on('aborted', aborted); req.on('error', aborted);
   });
 }
-function response(res, status, value, {close = false} = {}) {
+function response(res, status, value, {close = false, retryAfter = 60} = {}) {
   if (res.writableEnded || res.destroyed) return;
   res.statusCode = status;
   if (close) res.setHeader('Connection', 'close');
-  if (status === 429 || status === 503) res.setHeader('Retry-After', '60');
+  if (status === 429 || status === 503) res.setHeader('Retry-After', String(retryAfter));
   if (status === 204) { res.end(); return; }
   const bytes = Buffer.from(JSON.stringify(value));
   res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.setHeader('Content-Length', bytes.length); res.end(bytes);
@@ -168,7 +168,7 @@ function createIdentityServer({service, tls, trustLoopbackProxy = false, allowIn
     try {
       const host = oneHeader(req, 'host');
       if (typeof host !== 'string' || !hosts.has(host.replace(/:\d{1,5}$/, ''))) fail('HOST_INVALID', 400);
-      if (typeof req.url !== 'string' || req.url.length > 256 || !/^(?:\/health|\/v1\/accounts\/[A-Za-z0-9/-]+)$/.test(req.url)) fail('NOT_FOUND', 404);
+      if (typeof req.url !== 'string' || req.url.length > 256 || !/^(?:\/health|\/v1\/accounts\/[A-Za-z0-9_/-]+)$/.test(req.url)) fail('NOT_FOUND', 404);
       const context = clientContext(req, {trustLoopbackProxy, allowInsecureLoopback});
       limits.take('http-global', '*', 3000, 60000); limits.take('http-ip', context.ip, 600, 60000);
       if (context.secure) res.setHeader('Strict-Transport-Security', 'max-age=31536000');
@@ -197,7 +197,10 @@ function createIdentityServer({service, tls, trustLoopbackProxy = false, allowIn
       let status = error instanceof IdentityError ? error.status : 503;
       let code = error instanceof IdentityError ? error.code : 'SERVICE_UNAVAILABLE';
       if (failure?.code === 'ERR_SQLITE_ERROR' && /full/i.test(failure.message)) { status = 503; code = 'ACCOUNT_CAPACITY'; }
-      response(res, status, {error: code, ...(error.conflict ? error.conflict : {})}, {close: status >= 400});
+      const restricted = code === 'ID_REQUESTS_CODE_ONLY' && error.policy && Number.isSafeInteger(error.serverTime)
+        && Number.isSafeInteger(error.retryAfter) && error.retryAfter >= 1 && error.retryAfter <= 86400;
+      response(res, status, {error: code, ...(error.conflict ? error.conflict : {}), ...(restricted ? {policy: error.policy, serverTime: error.serverTime} : {})},
+        {close: status >= 400, ...(restricted ? {retryAfter: error.retryAfter} : {})});
     }
   };
   const server = tls ? https.createServer({minVersion: 'TLSv1.2', ...tls, maxHeaderSize: 8192}, listener)
