@@ -452,7 +452,7 @@ window.addEventListener('wheel',e=>{
   // Platforms without this compositor retain their existing viewport reservation.
   notebookUI?.fitSide?.();
   const drawerRect=document.querySelector("#start-settings-dialog[open]")?.getBoundingClientRect();
-  const startDrawer=drawerRect&&panels.some(p=>p.x<drawerRect.right&&p.x+p.width>drawerRect.left&&p.y<drawerRect.bottom&&p.y+p.height>drawerRect.top)?drawerRect:null;const quickPanels=[startDrawer,toolTray.bounds?.(),roomTabsUI?.bounds(),zoomUI?.bounds(),toneUI?.bounds(),inputLanguageUI?.bounds(),notebookUI?.bounds(),addressOverlay?addressBounds:null,addressOverlay?hint:null].filter(Boolean);
+  const startDrawer=drawerRect&&panels.some(p=>p.x<drawerRect.right&&p.x+p.width>drawerRect.left&&p.y<drawerRect.bottom&&p.y+p.height>drawerRect.top)?drawerRect:null;const quickPanels=[startDrawer,toolTray.bounds?.(),roomTabsUI?.bounds(),zoomUI?.bounds(),toneUI?.bounds(),inputLanguageUI?.bounds(),notebookUI?.bounds(),ownerRect(),addressOverlay?addressBounds:null,addressOverlay?hint:null].filter(Boolean);
   for(const zoom of settingsOverlay.enabled?[]:quickPanels){for(const p of panels){if(p.x<zoom.right&&p.x+p.width>zoom.left&&p.y+p.height>zoom.top&&p.y<zoom.bottom){
    p.height=Math.max(0,Math.min(p.y+p.height,zoom.top-2)-p.y);p.roundBottom=0;
    if(p.clip)p.clip.height=Math.max(0,Math.min(p.clip.y+p.clip.height,p.y+p.height)-p.clip.y);
@@ -461,7 +461,7 @@ window.addEventListener('wheel',e=>{
   if(m.flashOpen){globalThis.MouseDesktopSlide?.trace?.('layout.flash.begin');await flashUI?.layout({visible:!m.focusPane&&!m.focusAI,exclusions:[addressBounds,hint,feedback.bounds(),desktopUI?.bounds(),...(settingsOverlay.enabled?[]:quickPanels)]});globalThis.MouseDesktopSlide?.trace?.('layout.flash.end');}
   // A native layout ACK can arrive after the owner closes or switches a panel.
   // Read its current visibility here so an old rectangle cannot raise a stale shell.
-  await settingsOverlay.sync(panels,[startDrawer,toolTray.bounds?.(),roomTabsUI?.bounds(),zoomUI?.bounds(),toneUI?.bounds(),inputLanguageUI?.bounds(),notebookUI?.bounds(),addressOverlay?addressTools?.bounds():null,addressOverlay?browsing.bounds():null].find(Boolean)||null);
+  await settingsOverlay.sync(panels,[startDrawer,toolTray.bounds?.(),roomTabsUI?.bounds(),zoomUI?.bounds(),toneUI?.bounds(),inputLanguageUI?.bounds(),notebookUI?.bounds(),ownerRect(),addressOverlay?addressTools?.bounds():null,addressOverlay?browsing.bounds():null].find(Boolean)||null);
   }finally{globalThis.MouseDesktopSlide?.trace?.('layout.end');}
  }
 
@@ -1214,6 +1214,9 @@ window.addEventListener('wheel',e=>{
  }
  const connectionInboxUI=globalThis.createMouseConnectionInbox?.({N,model:m,show:d=>overlays.show(d),status:setStatus,changed:requestLayout});
  N.onState(receiveState);N.onFocus(({id})=>{if(!m.ready)return;const pane=L.leaves(m.tree).find(p=>m.slots[p]===id);if(pane)setActive(pane)});N.onError(setStatus);
+ const ownerRect=()=>document.querySelector('#owner-workspace:not([hidden])')?.getBoundingClientRect();
+ window.addEventListener('mouse-owner-layout',()=>requestLayout());
+ window.addEventListener('mouse-owner-open',()=>{if(m.settingsOpen)settingsUI.close();requestLayout();});
  function keepSettingsOpen(){return !!(settingsUI?.account?.isOpen?.()||notebookUI?.isOpen?.());}
  function dismissSidebar(kind){if(kind==='settings'&&keepSettingsOpen())return;if(overlays.active()||capturePriority.active())return;if(kind==='settings'&&m.settingsOpen)settingsUI.close();else if(kind==='flash'&&m.flashOpen)flashUI.close(false);}
  N.onSidebarDismiss?.(dismissSidebar);

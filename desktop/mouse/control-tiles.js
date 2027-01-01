@@ -303,10 +303,37 @@
          finally{if(alive){lock(false);notify(tr('Сохранено ','Saved ')+saved.length+tr(' · пропущено ',' · skipped ')+skipped.length+(errors.length?tr(' · проверь ',' · check ')+errors.join(', '):''));}}
        });
      });
+     const bulkTitle=tr('Офферы','Offers')+' · '+tr('Все страны','All countries');
+     const bulk=div('owner-bulk',n('strong','',bulkTitle));
+     const resultLine=n('p','ct-muted');resultLine.setAttribute('role','status');
+     const applyAll=btn(tr('Опубликовать','Publish')+' · '+tr('Все страны','All countries'),async()=>{
+       if(!data||busy)return;
+       if(dirty)return notify(tr('Сначала сохрани текущие изменения.','Save current changes first.'));
+       const request=publish=>call('control-regions',{publish});
+       lock(true);
+       try{
+         const info=await request(false);
+         if(!alive)return;
+         const describe=d=>tr('Офферы','Offers')+' '+fmt(d.offers)+' · '+tr('Все страны','All countries')+' '+fmt(d.countries)+' · +'+fmt(d.added);
+         resultLine.textContent=describe(info);
+         if(!info.changed){notify(tr('Уже добавлены','Already added'));lock(false);return;}
+         const promptText=tr('Опубликовать','Publish')+'? '+describe(info);
+         confirm(promptText,async()=>{
+           lock(true);
+           try{
+             const result=await request(true);
+             if(!alive)return;
+             await load(region);
+             if(alive)resultLine.textContent=tr('Опубликовано','Published')+' · '+describe(result);
+           }catch(e){if(alive)notify(String(e.message));}finally{if(alive)lock(false);}
+         });
+       }catch(e){if(alive){lock(false);notify(String(e.message));}}
+     },'primary');
+     bulk.append(applyAll,resultLine);
      const advanced=n('details','ct-box');
      advanced.append(n('summary','',tr('Импорт сайтов','Import sites')+' · JSON'),file,field(tr('Где показывать','Region'),targets),multi);
      box.append(n('summary','','Admitad · '+tr('Офферы','Offers')),guide,quick,div('offer-filters',filter,category),summary,div('ct-row',batch,add),list,advanced);
-     list.style.maxHeight='340px';list.style.overflowY='auto';changeable.prepend(box);
+     list.style.maxHeight='340px';list.style.overflowY='auto';changeable.prepend(bulk,box);
      refreshImport=reset;
    }
 
