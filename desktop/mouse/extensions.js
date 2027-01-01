@@ -601,6 +601,16 @@ globalThis.createMouseExtensionsUI=({N,siteIcon=async()=>"",closeRooms,showDialo
    chapter(tr('Как подключить продукт','How to connect your product'),tr('Для сайта или PWA подготовьте HTTPS-ссылку на работающий сервис. Для плагина в формате расширения укажите страницу в Chrome Web Store. Чтобы проверить локальную сборку, откройте «Разработчикам» и выберите папку расширения с manifest.json. Запросите только необходимые разрешения.','Use a live HTTPS address for a site or PWA. For an extension, provide its Chrome Web Store page. To test locally, open Developers and select the extension folder containing manifest.json. Request only the permissions you need.'));
    chapter(tr('Как опубликовать','How to publish'),tr('Войдите с Mouse ID, откройте «Разработчикам» и активируйте Developer. Нажмите «Добавить в общий каталог», выберите формат, заполните название, ссылку и описание. Добавьте иконку и снимок экрана. Отправьте заявку на модерацию и следите за ней в разделе «Мои заявки».','Sign in with Mouse ID, open Developers and activate Developer. Choose Add to public catalog, select a format, enter the name, URL and description, add an icon and screenshot, then submit for review. Track progress in My submissions.'));
    chapter(tr('Как зарабатывать','How to earn'),tr('Предложите разовую покупку, подписку или бесплатную версию с платными функциями. Укажите условия в описании. Оплату и выдачу доступа организуйте в своём сервисе. Mouse не удерживает процент или комиссию с продаж. У платёжного сервиса могут быть свои сборы. Тариф Developer оплачивается отдельно, без автопродления.','Offer a one-time purchase, subscription or free version with paid features. Explain the terms in the listing. Handle billing and access in your service. Mouse takes no share or fee on sales. Payment providers may charge fees. The Developer plan is separate and does not auto-renew.'));
+   const nav=el('nav','ms-guide-index');
+   const sample=el('section','ms-example');
+   const manifest={manifest_version:3,name:'Mouse Demo',version:'1.0',permissions:[],host_permissions:[],action:{default_popup:'popup.html'}};
+   sample.append(el('h3','','manifest.json'),el('pre','',JSON.stringify(manifest,null,2)),el('h3','','popup.html'),el('pre','','<!doctype html>\n<meta charset="utf-8">\n<output>12 × 7 = 84</output>'));
+   guide.append(sample);
+   for(const part of guide.querySelectorAll('section')){
+    const heading=part.querySelector('h3');heading.tabIndex=-1;
+    nav.append(btn(heading.textContent,()=>{heading.focus({preventScroll:true});part.scrollIntoView({block:'nearest'})}));
+   }
+   guide.prepend(nav);
    intro.append(pitch);panel.append(intro,guide);
    body.append(panel);
    Promise.resolve().then(loadStore).catch(()=>{panel.append(el('p','',tr('Не удалось загрузить каталог','Unable to load catalog')),btn(tr('Повторить','Retry'),drawStore))});

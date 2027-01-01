@@ -4,7 +4,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  p.setDefaultTimeout(4000);
  const errors=[];p.on('pageerror',e=>{console.log(e);errors.push(e)});
  await p.setContent(fs.readFileSync('desktop/mouse/index.html','utf8').replace(/<script.*?<\/script>/gs,'').replace(/<meta[^>]+>|<link[^>]+>/g,'')+'<div id="desktop-tray"><div class="desktop-list"></div></div>');
- await p.addStyleTag({path:'desktop/mouse/extensions.css'});await p.addScriptTag({path:'desktop/mouse/extensions.js'});
+ await p.addScriptTag({path:'desktop/mouse/chrome-icons.js'});await p.addStyleTag({path:'desktop/mouse/extensions.css'});await p.addScriptTag({path:'desktop/mouse/extensions.js'});
  await p.evaluate(()=>{
   document.documentElement.dataset.private='false';document.documentElement.dataset.platform='darwin';
   let items=[],flags=[];window.launches=[];

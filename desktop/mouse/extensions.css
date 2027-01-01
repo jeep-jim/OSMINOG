@@ -297,3 +297,8 @@ html[data-private="true"] #mouse-extensions-tray{display:none!important}
 #mouse-extensions-dialog .ms-login-field button:not(:focus-visible){border:0;box-shadow:none;background:transparent}
 #mouse-extensions-dialog .ms-login-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(125px,100%),1fr));gap:10px}
 #mouse-extensions-dialog .ms-public :is(input,textarea,select){min-width:0;flex:1 1 220px}
+
+body:has(#desktop-tray.nora-wide[open]) #stage{filter:blur(12px)}
+.ms-guide-index{display:flex;flex-wrap:wrap;align-content:start;gap:8px;grid-column:1/-1}
+.ms-example pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.6;padding:12px;border-radius:12px;background:#859aba20}
+.ms-guide section{min-width:0}
