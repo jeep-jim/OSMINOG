@@ -310,3 +310,12 @@ html[data-theme=dark] :is(#stage,#favorite-library) .home-site-icon[data-mouse-s
 
 #start-settings-dialog .wall-choice .home-recent-check{display:flex;align-items:center;padding:0;margin:0;cursor:pointer}
 #stage .home-recommendation .recommendation-logo img{image-rendering:auto;object-fit:contain}
+#stage .home-page .home-recommendation-grid{grid-template-columns:repeat(auto-fill,minmax(min(155px,100%),1fr));gap:24px 14px}
+#stage .home-page .recommendation-logo{width:112px;height:112px;border-radius:24px}
+#stage .home-page .recommendation-copy :is(strong,small){display:block;white-space:normal;overflow-wrap:anywhere;color:inherit;font-size:14px;line-height:1.35}
+#stage .home-page .recommendation-copy small:not(.recommendation-tag){display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;font-size:12px}
+#stage .home-page .daily-rail,#stage .home-page .recommendation-filters{display:flex;flex-wrap:wrap;height:auto;overflow:visible;mask:none}
+#stage .home-page .daily-rail button{min-height:36px;height:auto;padding:10px;width:auto}
+#stage .home-page .offer-query{box-sizing:border-box;color:inherit;background:var(--iconSurface,#ffffff35);border:0;border-radius:10px;padding:12px;width:100%;margin:14px 0}
+#stage .home-page .offer-query::placeholder{color:inherit}
+#stage .home-page .home-recommendation-grid article{contain-intrinsic-height:auto 190px}
