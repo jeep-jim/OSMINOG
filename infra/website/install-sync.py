@@ -56,7 +56,7 @@ def decode_bundle(data, checksum, source):
             content = archive.extractfile(member).read(member.size + 1)
             if len(content) != member.size:
                 raise ValueError('Truncated archive member')
-            if name == 'website/Mouse-iPhone-Xcode.zip' and hashlib.sha256(content).hexdigest() != '81b96ac5d1bec6e0e0b8131808c7ebb8e7ebdead59a2fa6f2181d650779321e5':
+            if name == 'website/Mouse-iPhone-Xcode.zip' and hashlib.sha256(content).hexdigest() != '90be25a2ced5af4e7b29c25bcc4b4baf897e31263f9ec115c18af44f804f02ee':
                 raise ValueError('Mouse iPhone project digest mismatch')
             files[name] = content
     metadata = json.loads(files['SOURCE.json'])

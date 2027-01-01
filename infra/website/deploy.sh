@@ -269,7 +269,7 @@ def validate(payload, release):
     for name, data in payload.items():
         valid_path(name)
         if name == 'Mouse-iPhone-Xcode.zip':
-            require(hashlib.sha256(data).hexdigest() == '81b96ac5d1bec6e0e0b8131808c7ebb8e7ebdead59a2fa6f2181d650779321e5', 'iPhone preview digest')
+            require(hashlib.sha256(data).hexdigest() == '90be25a2ced5af4e7b29c25bcc4b4baf897e31263f9ec115c18af44f804f02ee', 'iPhone preview digest')
         require(len(data) <= MAX_FILE, 'file size: ' + name)
         if PurePosixPath(name).suffix.lower() in TEXT_EXTENSIONS:
             # Only the public support form is allowed. Installer links remain same-origin.
