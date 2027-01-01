@@ -12,6 +12,6 @@ jobs:
         with: {persist-credentials: true}
       - run: |
           git fetch --depth=1 origin main:refs/remotes/origin/main mouse/197-admitad:refs/remotes/origin/prev
-          git diff --stat origin/main origin/prev -- services/mouse-identity infra/mouse-services desktop/mouse-account-proof.cjs shared/mouse-avatars |tail -70
-          git ls-tree --name-only origin/main:.github/workflows|grep -E 'identity|mouse-services|control'
+          git ls-tree -r origin/prev shared/mouse-avatars
+          git ls-tree --name-only origin/main:.github/workflows | head -80
           curl -fsSL https://mouse.black/v1/accounts/info|python -c 'import json,sys;print(json.load(sys.stdin).keys())'
