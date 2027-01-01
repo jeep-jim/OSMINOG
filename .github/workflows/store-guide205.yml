@@ -1,0 +1,17 @@
+name: Store guide and session UI
+on:
+  push:
+    branches: [mouse/store-guide205]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: |
+          node --check desktop/mouse-main.cjs
+          node --check desktop/mouse/extensions.js
+          npm install --prefix /tmp/tools playwright --ignore-scripts
+          NODE_PATH=/tmp/tools/node_modules node tools/store-guide205.cjs

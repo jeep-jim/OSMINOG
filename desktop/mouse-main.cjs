@@ -647,6 +647,7 @@ browser.mouseAdBlockExceptions=adBlockExceptions;browser.mouseAdBlockEnabled=()=
   if(storeSession&&(storeSession.until<=Date.now()||id!==storeSession.local))storeSession=null;
   const remote=async body=>{
    const res=await fetch('https://mouse.black/v1/accounts/store/session',{method:'POST',redirect:'error',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(25000)});
+   if(res.status===401&&body.token&&body.token===storeSession?.token)storeSession=null;
    if(!res.ok)throw Error('Mouse Store '+res.status);
    return res.json();
   };
@@ -655,7 +656,7 @@ browser.mouseAdBlockExceptions=adBlockExceptions;browser.mouseAdBlockEnabled=()=
    if(id&&p.id!==id)throw Error('Mouse ID');
    const result=await remote({op:'login',id:p.id,password:p.password});
    if(result.id!==p.id||!result.token||!extensionsAvailable())throw Error('Mouse ID');
-   storeSession={...result,local:id,until:Date.now()+890000};return {id:p.id};
+   storeSession={...result,local:id,until:Date.now()+12*60*60*1000-10000};return {id:p.id};
   }
   const owner=storeSession?.id||id;
   if(p.op==='who')return {id:owner,session:!!storeSession};
