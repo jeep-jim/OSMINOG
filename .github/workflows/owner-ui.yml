@@ -1,0 +1,18 @@
+name: Workspace UI verification
+on:
+  push:
+    branches: [mouse/200-cabinet-ui]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node desktop/tools/check-locales.cjs --report
+          node desktop/tools/compile-pack.cjs
+          node desktop/tools/check-locales.cjs --strict
+          python -m pip install playwright
+          python desktop/test-owner200.py
+          xvfb-run -a python desktop/test-note-drop.py
