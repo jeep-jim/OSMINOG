@@ -16,3 +16,6 @@ jobs:
           node --check desktop/mouse/extensions.js
           node desktop/tools/check-locales.cjs --report
           node desktop/tools/compile-pack.cjs
+          node desktop/tools/check-locales.cjs --strict
+          npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts playwright@1.56.1
+          NODE_PATH="$RUNNER_TEMP/browser/node_modules" node tools/store204-ui.cjs
