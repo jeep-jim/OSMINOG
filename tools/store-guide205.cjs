@@ -30,5 +30,5 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  assert.equal(await p.locator('.ms-guide').isVisible(),false);
  await p.locator('#mouse-extensions-dialog').evaluate(x=>x.close());
  await p.waitForFunction(()=>getComputedStyle(document.querySelector('#stage')).filter==='none');
- assert.equal(errors.length,0);console.log('Guide and stage OK');await b.close()
+ assert.equal(errors.length,0);console.log('Store sign-in, guide and stage OK');await b.close()
 })().catch(e=>{console.error(e);process.exit(1)})
