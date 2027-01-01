@@ -507,7 +507,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
             val dark = MaterialTheme.colorScheme.background.luminance() < .5f
             Image(painterResource(if (dark) R.drawable.home_private_mouse else R.drawable.home_private_mouse_light),
                 contentDescription = null, contentScale = ContentScale.Fit,
-                modifier = Modifier.padding(bottom = minOf(16.dp, maxHeight * .1f))
+                modifier = Modifier.padding(bottom = minOf(34.dp, maxHeight * .19f))
                     .size(height * (47f / 64f), height).testTag("home_private_mascot"))
         }
     }

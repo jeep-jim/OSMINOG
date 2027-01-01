@@ -5,7 +5,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.DeleteOutline
@@ -29,8 +30,7 @@ import black.mouse.home.model.InstalledWebApp
     val canInstall = !state.privateMode && activity.controller.manifests.containsKey(state.activeWindowId)
     LazyColumn(Modifier.fillMaxWidth().testTag("home_apps_panel"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
-            Text("Mouse Store", style = MaterialTheme.typography.headlineSmall)
-            OutlinedTextField(query, { query = it.take(100) }, Modifier.fillMaxWidth(),
+            OutlinedTextField(query, { query = it.take(100) }, Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp),
                 singleLine = true, label = { Text(state.text("Поиск в приложениях", "Search apps")) })
             Spacer(Modifier.height(12.dp))
             PocketTools(state,query){url-> if(!state.privateMode){activity.controller.open(url,true,false);close()} }
@@ -59,10 +59,11 @@ import black.mouse.home.model.InstalledWebApp
                 colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent))
         }
         items(state.webApps.filter { it.name.contains(query.trim(), true) || HomeUrls.host(it.startUrl).contains(query.trim(), true) }, key = { it.id }) { app ->
+            val openLabel=state.text("Открыть ${app.name}", "Open ${app.name}")
             ListItem(headlineContent = { Text(app.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 supportingContent = { Text(HomeUrls.host(app.startUrl), maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant) },
-                leadingContent = { IconButton({ activity.controller.open(app.startUrl, true, false); close() }, Modifier.testTag("app_open_${app.id}")) {
-                    Icon(Icons.AutoMirrored.Outlined.OpenInNew, state.text("Открыть ${app.name}", "Open ${app.name}"))
+                leadingContent = { IconButton({ activity.controller.open(app.startUrl, true, false); close() }, Modifier.semantics { contentDescription=openLabel }.testTag("app_open_${app.id}")) {
+                    SiteIcon(activity, app.startUrl, Modifier.size(36.dp))
                 } },
                 trailingContent = { IconButton({ removing = app }, Modifier.testTag("app_remove_${app.id}")) {
                     Icon(Icons.Outlined.DeleteOutline, state.text("Удалить ${app.name}", "Remove ${app.name}"))
