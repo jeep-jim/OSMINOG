@@ -26,11 +26,11 @@
    function metrics(){
      const metric=(title,value)=>div('offer-stat',n('small','ct-muted',title),n('strong','',fmt(value)));
      stats.replaceChildren(metric(tr('Опубликовано','Published'),data.tiles.length),
-       metric(tr('С меткой партнёра','Partner label'),data.tiles.filter(x=>x.partner).length),
+       metric(tr('Партнёрское размещение','Partner placement'),data.tiles.filter(x=>x.partner).length),
        metric(tr('Клики','Clicks'),data.tiles.reduce((total,t)=>total+Number(data.clicks?.[t.id]||0),0)));
    }
    const changeable=div('ct-stack',manage,buttons,rows,previewBox,history);
-   root.append(n('h4','',tr('Офферы нового окна','New window offers')),
+   root.append(n('h4','',tr('Офферы','Offers')+' · '+tr('Новое окно','New window')),
     div('ct-row',field(tr('Где показывать','Region'),select),loadBtn),stats,scope,status,confirmation,changeable);
    if(readonly)root.prepend(n('p','ct-muted',tr('Доступ только для просмотра.','View-only access.')));
    host.replaceChildren(root);
@@ -142,7 +142,7 @@
      if(data.draft!==null){const draft=div('ct-row spread',n('strong','',tr('Открыт черновик','Draft loaded')));if(!readonly)draft.append(btn(tr('Сбросить черновик','Discard draft'),()=>write('discard')));manage.append(draft);}
      renderRows();
      buttons.replaceChildren();
-     if(!readonly){buttons.append(btn(tr('+ Свой оффер','+ Custom offer'),()=>{
+     if(!readonly){buttons.append(btn(tr('+ Плитка','+ Tile'),()=>{
 
        edit.push({id:crypto.randomUUID(),label:'',url:'',icon:'',category:'',campaign:'',partner:true});renderRows(edit.length-1);changed();
      }),btn(tr('Сохранить черновик','Save draft'),()=>write('draft')),btn(tr('Опубликовать','Publish'),()=>write('publish'),'primary'));
@@ -206,7 +206,7 @@
      function update(){
        const q=filter.value.trim().toLowerCase();
        matches=catalog.filter(t=>(t.regions.includes('*')||t.regions.includes(region))&&(!category.value||category.value===t.category)&&(t.label+' '+t.url).toLowerCase().includes(q));
-       guide.textContent=region==='*'?tr('Здесь только офферы для всех стран. Выбери страну, чтобы увидеть региональные предложения.','Only worldwide offers are shown. Select a country to include regional offers.'):tr('Добавь выбранные офферы в подборку, проверь ссылки и опубликуй изменения.','Add selected offers, review the links and publish your changes.');
+       guide.textContent=tr('Каталог загружается автоматически. Выбери страну или несколько стран ниже. Ссылки прямые. Проверь их перед публикацией.','The catalog loads automatically. Choose a region or enter several below. Review direct links before publishing.');
        function updateCount(){summary.textContent=label(region)+' · '+tr('Найдено ','Found ')+matches.length+' / '+catalog.length+' · '+tr('Выбрано ','Selected ')+chosen.size;}
        updateCount();list.replaceChildren(...matches.map(t=>{
          const check=n('input');check.type='checkbox';check.checked=chosen.has(t);
@@ -304,8 +304,8 @@
        });
      });
      const advanced=n('details','ct-box');
-     advanced.append(n('summary','',tr('Импорт JSON и массовые черновики','Import JSON and regional drafts')),file,field(tr('Страны для черновиков','Draft countries'),targets),multi);
-     box.append(n('summary','',tr('Каталог Admitad','Admitad catalog')),guide,quick,div('offer-filters',filter,category),summary,div('ct-row',batch,add),list,n('p','ct-muted',tr('Каталог содержит прямые ссылки. Для начисления комиссии нужна партнёрская ссылка одобренной программы.','Catalog links are direct. Commission requires an approved program’s affiliate link.')),advanced);
+     advanced.append(n('summary','',tr('Импорт сайтов','Import sites')+' · JSON'),file,field(tr('Где показывать','Region'),targets),multi);
+     box.append(n('summary','','Admitad · '+tr('Офферы','Offers')),guide,quick,div('offer-filters',filter,category),summary,div('ct-row',batch,add),list,advanced);
      list.style.maxHeight='340px';list.style.overflowY='auto';changeable.prepend(box);
      refreshImport=reset;
    }
