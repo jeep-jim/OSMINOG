@@ -752,7 +752,22 @@ window.addEventListener('wheel',e=>{
   toggle.innerHTML='<svg width="20" height="24" viewBox="0 0 20 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 10 3 17 10"/><circle cx="10" cy="17" r="4"/></svg>';
   const deck=make('div',document.body);deck.id='tool-deck';deck.hidden=true;
   toggle.setAttribute('aria-controls',deck.id);toggle.setAttribute('aria-expanded','false');
-  const label=(ru,en)=>m.locale==='en'?en:ru;
+  const toolWords={"ru":["Инструменты","Часы","Погода","Календарь","Закрепить","Открепить"],"en":["Tools","Clock","Weather","Calendar","Pin","Unpin"],"sq":["Mjetet","Ora","Moti","Kalendari","Fikso","Shkëput"],"am":["መሣሪያዎች","ሰዓት","የአየር ሁኔታ","የቀን መቁጠሪያ","አያይዝ","አላቅቅ"],"ar":["الأدوات","الساعة","الطقس","التقويم","تثبيت","إلغاء التثبيت"],"hy":["Գործիքներ","Ժամացույց","Եղանակ","Օրացույց","Ամրացնել","Ապամրացնել"],"bn":["সরঞ্জাম","ঘড়ি","আবহাওয়া","ক্যালেন্ডার","পিন করুন","পিন খুলুন"],"bs":["Alati","Sat","Vrijeme","Kalendar","Zakači","Otkači"],"bg":["Инструменти","Часовник","Време","Календар","Закачи","Откачи"],"my":["ကိရိယာများ","နာရီ","မိုးလေဝသ","ပြက္ခဒိန်","ပင်ထိုးရန်","ပင်ဖြုတ်ရန်"],"ca":["Eines","Rellotge","Temps","Calendari","Fixa","Desfixa"],"zh-Hans":["工具","时钟","天气","日历","固定","取消固定"],"zh-Hant":["工具","時鐘","天氣","日曆","釘選","取消釘選"],"hr":["Alati","Sat","Vrijeme","Kalendar","Prikvači","Otkvači"],"cs":["Nástroje","Hodiny","Počasí","Kalendář","Připnout","Odepnout"],"da":["Værktøjer","Ur","Vejr","Kalender","Fastgør","Frigør"],"nl":["Hulpmiddelen","Klok","Weer","Agenda","Vastmaken","Losmaken"],"et":["Tööriistad","Kell","Ilm","Kalender","Kinnita","Eemalda"],"fi":["Työkalut","Kello","Sää","Kalenteri","Kiinnitä","Irrota"],"fr":["Outils","Horloge","Météo","Calendrier","Épingler","Détacher"],"ka":["ხელსაწყოები","საათი","ამინდი","კალენდარი","მიმაგრება","მოხსნა"],"de":["Werkzeuge","Uhr","Wetter","Kalender","Anheften","Loslösen"],"el":["Εργαλεία","Ρολόι","Καιρός","Ημερολόγιο","Καρφίτσωμα","Ξεκαρφίτσωμα"],"gu":["સાધનો","ઘડિયાળ","હવામાન","કૅલેન્ડર","પિન કરો","પિન દૂર કરો"],"hi":["उपकरण","घड़ी","मौसम","कैलेंडर","पिन करें","पिन हटाएँ"],"hu":["Eszközök","Óra","Időjárás","Naptár","Rögzítés","Leválasztás"],"is":["Verkfæri","Klukka","Veður","Dagatal","Festa","Losa"],"id":["Alat","Jam","Cuaca","Kalender","Sematkan","Lepas sematan"],"it":["Strumenti","Orologio","Meteo","Calendario","Fissa","Rimuovi"],"ja":["ツール","時計","天気","カレンダー","固定","固定を解除"],"kn":["ಪರಿಕರಗಳು","ಗಡಿಯಾರ","ಹವಾಮಾನ","ಕ್ಯಾಲೆಂಡರ್","ಪಿನ್ ಮಾಡಿ","ಅನ್‌ಪಿನ್ ಮಾಡಿ"],"kk":["Құралдар","Сағат","Ауа райы","Күнтізбе","Бекіту","Босату"],"ko":["도구","시계","날씨","달력","고정","고정 해제"],"lv":["Rīki","Pulkstenis","Laikapstākļi","Kalendārs","Piespraust","Atspraust"],"lt":["Įrankiai","Laikrodis","Orai","Kalendorius","Prisegti","Atsegti"],"mk":["Алатки","Часовник","Време","Календар","Закачи","Откачи"],"ms":["Alat","Jam","Cuaca","Kalendar","Semat","Nyahsemat"],"ml":["ഉപകരണങ്ങൾ","ഘടികാരം","കാലാവസ്ഥ","കലണ്ടർ","പിൻ ചെയ്യുക","പിൻ നീക്കുക"],"mr":["साधने","घड्याळ","हवामान","दिनदर्शिका","पिन करा","पिन काढा"],"mn":["Хэрэгслүүд","Цаг","Цаг агаар","Хуанли","Тогтоох","Салгах"],"nb":["Verktøy","Klokke","Vær","Kalender","Fest","Løsne"],"fa":["ابزارها","ساعت","آب‌وهوا","تقویم","سنجاق کردن","برداشتن سنجاق"],"pl":["Narzędzia","Zegar","Pogoda","Kalendarz","Przypnij","Odepnij"],"pt-BR":["Ferramentas","Relógio","Clima","Calendário","Fixar","Desafixar"],"pt-PT":["Ferramentas","Relógio","Meteorologia","Calendário","Fixar","Desafixar"],"pa":["ਔਜ਼ਾਰ","ਘੜੀ","ਮੌਸਮ","ਕੈਲੰਡਰ","ਪਿੰਨ ਕਰੋ","ਪਿੰਨ ਹਟਾਓ"],"ro":["Instrumente","Ceas","Vreme","Calendar","Fixează","Desprinde"],"sr":["Алатке","Сат","Време","Календар","Закачи","Откачи"],"sk":["Nástroje","Hodiny","Počasie","Kalendár","Pripnúť","Odopnúť"],"sl":["Orodja","Ura","Vreme","Koledar","Pripni","Odpni"],"so":["Qalab","Saacad","Cimilo","Jadwal","Ku dheji","Ka saar"],"es":["Herramientas","Reloj","Tiempo","Calendario","Fijar","Desanclar"],"sw":["Zana","Saa","Hali ya hewa","Kalenda","Bandika","Bandua"],"sv":["Verktyg","Klocka","Väder","Kalender","Fäst","Lossa"],"fil":["Mga tool","Orasan","Panahon","Kalendaryo","I-pin","I-unpin"],"ta":["கருவிகள்","கடிகாரம்","வானிலை","நாள்காட்டி","பின் செய்","பின்னை அகற்று"],"te":["సాధనాలు","గడియారం","వాతావరణం","క్యాలెండర్","పిన్ చేయండి","పిన్ తీసివేయండి"],"th":["เครื่องมือ","นาฬิกา","สภาพอากาศ","ปฏิทิน","ปักหมุด","เลิกปักหมุด"],"tr":["Araçlar","Saat","Hava durumu","Takvim","Sabitle","Sabitlemeyi kaldır"],"uk":["Інструменти","Годинник","Погода","Календар","Закріпити","Відкріпити"],"ur":["اوزار","گھڑی","موسم","کیلنڈر","پن کریں","پن ہٹائیں"],"vi":["Công cụ","Đồng hồ","Thời tiết","Lịch","Ghim","Bỏ ghim"],"he":["כלים","שעון","מזג אוויר","לוח שנה","הצמדה","ביטול הצמדה"],"uz":["Asboblar","Soat","Ob-havo","Taqvim","Mahkamlash","Ajratish"],"az":["Alətlər","Saat","Hava","Təqvim","Bərkit","Ayır"],"af":["Nutsgoed","Horlosie","Weer","Kalender","Speld vas","Maak los"],"eu":["Tresnak","Erlojua","Eguraldia","Egutegia","Ainguratu","Desainguratu"],"gl":["Ferramentas","Reloxo","Tempo","Calendario","Fixar","Desfixar"],"km":["ឧបករណ៍","នាឡិកា","អាកាសធាតុ","ប្រតិទិន","ខ្ទាស់","ដកខ្ទាស់"],"lo":["ເຄື່ອງມື","ໂມງ","ສະພາບອາກາດ","ປະຕິທິນ","ປັກໝຸດ","ຖອນໝຸດ"],"ne":["उपकरणहरू","घडी","मौसम","पात्रो","पिन गर्नुहोस्","पिन हटाउनुहोस्"],"si":["මෙවලම්","ඔරලෝසුව","කාලගුණය","දින දර්ශනය","අමුණන්න","ගලවන්න"]};
+  const toolRow=()=>toolWords[document.documentElement.lang]||toolWords[m.locale]||toolWords.en;
+  const toolText=(ru,en)=>globalThis.MouseLocale?.label(ru)||en;
+  const label=(ru,en)=>{
+   const index=toolWords.ru.indexOf(ru);
+   if(index>=0)return toolRow()[index];
+   const aliases={'Эмодзи':'Эмодзи и символы','Оттенки':'Оттенки белого и чёрного','Запись':'Запись экрана'};
+   return toolText(aliases[ru]||ru,en);
+  };
+  // Widget authors can supply a localized dictionary or one international description.
+  function tooltip(button,name){
+   const lang=document.documentElement.lang;
+   return button.getAttribute('data-tooltip-'+lang)||button.getAttribute('data-tooltip-'+lang.split('-')[0])||button.getAttribute('data-tooltip-intl')||name;
+  }
+  const applyHint=(b,text)=>{b.title=text;b.setAttribute('aria-label',text)};
+
   toggle.title=label('Инструменты','Tools');toggle.setAttribute('aria-label',toggle.title);
   const labels={'emoji-button':['Эмодзи','Emoji'],'notebook-button':['Блокнот','Notes'],'flash-button':['Флэш','Flash'],'screenshot-button':['Скриншот','Screenshot'],'record-button':['Запись','Record'],'history-button':['История','History'],bookmarks:['Закладки','Bookmarks'],'downloads-button':['Загрузки','Downloads'],'global-zoom-button':['Масштаб','Zoom'],'temperature-button':['Оттенки','Tones'],clock:['Часы','Clock'],weather:['Погода','Weather'],calendar:['Календарь','Calendar']};
   const widgets={clock:'◷',weather:'☁',calendar:'▦'};
@@ -887,16 +902,16 @@ window.addEventListener('wheel',e=>{
    position();
   }
   function menu(){
-   deck.dataset.view='menu';show(label('Инструменты · нажмите + для закрепления','Tools · + to pin'));
+   deck.dataset.view='menu';show(toolRow()[0]+' · + '+toolRow()[4]);
    for(const [id,b] of entries()){
     if(b.hidden)continue;
     const cell=make('section',deck),tile=make('button',cell),name=label(...labels[id]);tile.className='tile';
     const icon=b.querySelector('svg')?.cloneNode(true);
     if(widgets[id]){const slot=make('span',tile);slot.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">'+marks[id]+'</svg>';}else if(icon){icon.removeAttribute('id');tile.append(icon);}else make('span',tile,widgets[id]||'◉');
-    tile.append(name);tile.disabled=b.disabled;tile.oncontextmenu=e=>{e.preventDefault();close();b.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}));};
+    applyHint(tile,tooltip(b,name));tile.append(name);tile.disabled=b.disabled;tile.oncontextmenu=e=>{e.preventDefault();close();b.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}));};
     tile.onclick=()=>{if(widgets[id])return widget(id);close();b.click();};
     const pin=make('button',cell,pinned.has(id)?'✓':'+');pin.className='pin';
-    pin.setAttribute('aria-pressed',String(pinned.has(id)));pin.title=(pinned.has(id)?label('Скрыть','Unpin'):label('Закрепить','Pin'))+' · '+name;pin.setAttribute('aria-label',pin.title);
+    pin.setAttribute('aria-pressed',String(pinned.has(id)));pin.title=(pinned.has(id)?toolRow()[5]:toolRow()[4])+' · '+name;pin.setAttribute('aria-label',pin.title);
     pin.onclick=()=>{if(pinned.has(id))pinned.delete(id);else pinned.add(id);try{localStorage.setItem(key,JSON.stringify([...pinned]));}catch{}syncRail();menu();};
    }
    position();
@@ -909,6 +924,16 @@ window.addEventListener('wheel',e=>{
   document.addEventListener('keydown',e=>{if(!deck.hidden&&e.key==='Escape'){e.preventDefault();e.stopPropagation();close();toggle.focus();}},true);
   window.addEventListener('resize',()=>{if(!deck.hidden)position();});
   new MutationObserver(syncRail).observe(lib,{subtree:true,attributes:true,attributeFilter:['hidden']});
+  const refreshTools=()=>{
+   applyHint(toggle,toolRow()[0]);
+   for(const [id,b] of entries()){
+    const shortcut=b.title?.match(/(?:Control|Ctrl|Command|Alt|Shift|⌘)\+?[^ ·]*/)?.[0];
+    applyHint(b,tooltip(b,label(...labels[id]))+(shortcut?' · '+shortcut:''));
+   }
+   if(!deck.hidden&&deck.dataset.view==='menu')menu();
+  };
+  globalThis.MouseLocale?.onChange?.(refreshTools);
+  queueMicrotask(refreshTools);
   queueMicrotask(syncRail);
   return {bounds:()=>deck.hidden?null:deck.getBoundingClientRect(),close,
    openPanel(name){
