@@ -10,5 +10,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
-      - run: |
-          git grep -lE 'regional-catalog|store/session|store_products' -- services |head -30
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - run: node services/mouse-identity/store204.test.cjs
