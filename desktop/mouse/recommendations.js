@@ -67,7 +67,7 @@ globalThis.createMouseRecommendations = ({N,navigate,tr,locale,make,button,setti
     const grid=make('div','home-recommendation-grid');
     const filters=[];
     const query=make('input','offer-query');
-    query.type='search';query.placeholder=tr('Поиск по предложениям','Search offers');
+    query.type='search';query.placeholder=tr('Поиск','Search');
     query.setAttribute('aria-label',query.placeholder);
     query.oninput=()=>choose(info.recCategory);
     header.append(query);
