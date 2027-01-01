@@ -4,7 +4,7 @@ s=(root/'browser.js').read_text()
 start=s.index('function keepSettingsOpen')
 from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
- b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+ b=p.chromium.launch(headless=False,executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
  t=b.new_page(viewport={'width':1200,'height':780})
  errors=[];t.on('pageerror',errors.append)
  t.set_content("""<html data-platform="linux"><style>#workspace{position:relative;height:700px}dialog{position:absolute;right:0;left:auto;margin:0;width:420px;height:500px}</style><div id="workspace"><dialog id="settings-dialog" open><input id="a"><input id="b" type="password"></dialog></div><button id="notebook-button">open</button>""")
@@ -16,8 +16,6 @@ with sync_playwright() as p:
  t.add_script_tag(content=s[start:s.index('new ResizeObserver',start)])
  t.click('#notebook-button')
  t.wait_for_selector('.notebook-editor',timeout=3000)
- t.on('console',lambda m:print(m.text))
- t.evaluate("""()=>{for(const k of ['pointerdown','dragstart','dragend','drop','dragenter','input'])document.addEventListener(k,e=>console.log(k,e.target.outerHTML.slice(0,76),getSelection().toString().slice(0,10)),true)}""")
  t.evaluate("()=>dismissSidebar('settings')")
  e=t.locator('.notebook-editor')
  print(e.inner_text(timeout=1000))
