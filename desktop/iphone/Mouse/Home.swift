@@ -53,7 +53,7 @@ struct Home: View {
                         HStack {
                             Label("Mouse",systemImage:"house.fill").font(.title2.bold())
                             Spacer()
-                            Button("Mouse ID 1"){ownerOpen=true}.sheet(isPresented:$ownerOpen){NavigationView{OwnerView().navigationTitle("Mouse Control").navigationBarTitleDisplayMode(.inline).toolbar{Button(words.languageClose){ownerOpen=false}}}.navigationViewStyle(.stack)}
+                            Button("Mouse ID 1"){ownerOpen=true}.sheet(isPresented:$ownerOpen){NavigationView{OwnerView(language:words.code).navigationTitle("Mouse Control").navigationBarTitleDisplayMode(.inline).toolbar{Button(words.languageClose){ownerOpen=false}}}.navigationViewStyle(.stack)}
                             Button { language="" } label: { Image(systemName:"globe") }.accessibilityLabel(words.languageLabel)
                         }
                         Picker(words.room,selection:$room) {

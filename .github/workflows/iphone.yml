@@ -13,6 +13,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false, sparse-checkout: desktop/iphone}
+      - uses: actions/checkout@v4
+        with:
+          path: langsrc
+          ref: e065adf5a837332612aad7fd3399802cdf5c1e19
+          sparse-checkout: desktop
+          persist-credentials: false
+      - name: Embed local Mouse language pack
+        run: |
+          cd langsrc
+          node desktop/tools/check-locales.cjs --report
+          node desktop/tools/compile-pack.cjs
+          node desktop/tools/check-locales.cjs --strict
+          cd ..
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('desktop/iphone/Mouse/owner.html')
+          ui=Path('langsrc/desktop/mouse')
+          src='\n'.join((ui/f).read_text() for f in ['languages.js','i18n.js'])
+          assert '</script' not in src.lower()
+          p.write_text(p.read_text().replace('/* MOUSE_LOCALIZED_UI */',src+'\nMouseLocale.apply(document.documentElement.lang);\n'))
+          PY
       - run: |
           cd desktop/iphone
           python3 - <<'PY'

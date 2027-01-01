@@ -2,10 +2,11 @@ import SwiftUI
 import WebKit
 
 struct OwnerView:UIViewRepresentable {
+ let language:String
  final class Bridge:NSObject,WKScriptMessageHandlerWithReply,WKNavigationDelegate,URLSessionTaskDelegate {
   func urlSession(_ session:URLSession, task:URLSessionTask, willPerformHTTPRedirection response:HTTPURLResponse,newRequest request:URLRequest,completionHandler:@escaping (URLRequest?)->Void){completionHandler(nil)}
   func webView(_ webView:WKWebView, decidePolicyFor action:WKNavigationAction,decisionHandler:@escaping (WKNavigationActionPolicy)->Void){
-    decisionHandler(action.navigationType == .other && webView.url == nil ? .allow : .cancel)
+    decisionHandler(action.navigationType == .other && (action.request.url?.host == "owner.mouse.invalid" || action.request.url?.absoluteString == "about:blank") ? .allow : .cancel)
   }
   func userContentController(_ userContentController:WKUserContentController,didReceive message:WKScriptMessage,replyHandler:@escaping (Any?,String?)->Void){
    guard message.frameInfo.isMainFrame,let q=message.body as? [String:String],let path=q["path"],path.range(of:"^(challenge|control/(login|renew|logout|overview|user|operate|regions|recommendations/(global|[a-z]{2})))$",options:.regularExpression) != nil,let method=q["method"],["GET","POST","PUT"].contains(method),let url=URL(string:"https://mouse.black/v1/accounts/"+path) else{replyHandler(nil,"Mouse ID");return}
@@ -28,7 +29,8 @@ struct OwnerView:UIViewRepresentable {
    let view=WKWebView(frame:.zero,configuration:cfg)
    view.navigationDelegate=context.coordinator
    if let url=Bundle.main.url(forResource:"owner",withExtension:"html"),let html=try? String(contentsOf:url,encoding:.utf8){
-     view.loadHTMLString(html,baseURL:URL(string:"https://owner.mouse.invalid/"))
+     let lang=language.range(of:"^[a-zA-Z-]{2,12}$", options:.regularExpression) == nil ? "en" : language
+     view.loadHTMLString(html.replacingOccurrences(of:"MOUSE_DEVICE_LANGUAGE",with:lang),baseURL:URL(string:"https://owner.mouse.invalid/"))
    }
    return view
  }
