@@ -1,0 +1,30 @@
+name: Verify public Mouse 201 responses
+on:
+  push:
+    branches: [mouse/201-public-check]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: |
+          node - <<'NODE'
+          const assert=require('node:assert/strict'),base='https://mouse.black/v1/accounts/';
+          const {unpack}=require('./desktop/mouse/recommendation-cache.cjs');
+          (async()=>{
+           for(const p of ['global','ru','kz','de']){
+            const r=await fetch(base+'recommendations/'+p,{redirect:'error'});assert.equal(r.status,200);
+            const data=await r.json(),value=unpack(data,p==='global'?'*':p.toUpperCase());
+            console.log('CATALOG',p,data.revision,data.tiles.length,data.tiles.filter(x=>x.partner).length,Boolean(value));
+            assert(value?.tiles.length>0);
+           }
+           for(const [path,marker] of [['panel','Mouse Control'],['panel-script','control/login'],['panel-style','#owner-workspace']]){
+            const r=await fetch(base+path,{redirect:'error'});console.log('PANEL',path,r.status,r.headers.get('Content-Type'));
+            assert.equal(r.status,200);assert((await r.text()).includes(marker));
+           }
+          })();
+          NODE
