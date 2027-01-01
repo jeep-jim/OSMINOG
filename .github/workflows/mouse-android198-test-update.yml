@@ -281,3 +281,5 @@ jobs:
 # Keep package and emulator evidence in the same workflow attempt after QEMU interruption.
 
 # Include Android 74 in system media regression checks.
+
+# Allow slow loopback peer discovery before checking both QR transfer directions.

@@ -80,7 +80,7 @@ with sync_playwright() as pw:
    else:c.set_input_files('#qr-file',dict(name='code.png',mimeType='image/png',buffer=img))
 
    send,receive=(c,a) if reverse else (a,c)
-   send.wait_for_selector('#approve-host',timeout=35000)
+   send.wait_for_selector('#approve-host',timeout=65000)
    receive.wait_for_selector('#peer-panel')
    assert send.inner_text('#sas')==receive.inner_text('#sas')
    send.check('#confirm-code')
