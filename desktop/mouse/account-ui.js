@@ -229,75 +229,18 @@ globalThis.createMouseAccountUI=({N,model:m,container,onProfile,status})=>{
   // Owner session is independent of the settings route.
  const detachedOwner=()=>control?.active&&control.role==='owner'&&!!control.workspace;
  function attachWorkspace(session){
-  const host=document.querySelector('#workspace'),anchor=document.querySelector('#notebook-button');
-  if(!host||!anchor)return;
   watcher?.disconnect();watcher=null;
-  const win=document.createElement('section'),launch=document.createElement('button'),bar=document.createElement('header');
-  const home=panel.parentNode,marker=document.createComment('control');
-  home.insertBefore(marker,panel);
-  win.id='owner-workspace';win.setAttribute('role','dialog');win.setAttribute('aria-label','Mouse Control');
-  launch.type='button';launch.id='owner-launch';launch.title=(m.locale==='ru'?'Управление':'Mouse Control');launch.setAttribute('aria-label',launch.title);
+  const host=panel.parentNode,anchor=document.querySelector('#notebook-button');
+  const open=()=>N.account('control-window',{locale:document.documentElement.lang||m.locale}).catch(()=>{if(current(session))panel.hidden=false;});
+  const launch=document.createElement('button'),reopen=document.createElement('button');
+  launch.type=reopen.type='button';launch.id='owner-launch';launch.title=reopen.textContent='Mouse Control';
+  launch.setAttribute('aria-label','Mouse Control');
   launch.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 17v-4m4 4V7m4 10v-7"/></svg>';
-  const layout=()=>window.dispatchEvent(new Event('mouse-owner-layout'));
-  const button=(label,symbol,fn)=>{const b=document.createElement('button');b.type='button';b.title=label;b.setAttribute('aria-label',label);b.textContent=symbol;b.onclick=fn;bar.append(b);return b;};
-  function position(side){
-   win.style.inset='';win.style.left=side==='right'?'auto':'8px';win.style.right=side==='left'?'auto':'8px';
-   win.style.top='8px';win.style.height='calc(100% - 16px)';
-   win.style.width=side==='full'?'calc(100% - 16px)':'min(calc(100% - 16px),max(420px,49%))';
-   layout();
-  }
-  function show(visible){
-   if(!current(session))return;
-   win.hidden=!visible;launch.setAttribute('aria-expanded',String(visible));layout();
-   if(visible)name.focus({preventScroll:true});
-  }
-  const name=document.createElement('strong');name.textContent='Mouse Control';name.tabIndex=-1;
-  const red=button(tr('Закрыть','Close'),'×',()=>show(false));
-  const yellow=button('−','−',()=>show(false));
-  let full=false;
-  const green=button(tr('Развернуть окно','Expand window'),'⛶',()=>{full=!full;position(full?'full':'right');});
-  for(const [b,color] of [[red,'red'],[yellow,'yellow'],[green,'green']]){b.className='mc-light '+color;b.textContent='';}
-  bar.append(name,panel.querySelector('#mouse-control-exit'));
-  panel.querySelector('.mc-header').hidden=true;
-  launch.onclick=()=>show(win.hidden);
-  const reopen=document.createElement('button');reopen.type='button';reopen.textContent=name.textContent;
-  reopen.onclick=()=>{show(true);window.dispatchEvent(new Event('mouse-owner-open'));};
-  home.append(reopen);anchor.before(launch);win.append(bar,panel);host.append(win);session.workspace=win;session.show=show;
-  for(const edge of ['n','s','e','w','ne','nw','se','sw']){
-   const grip=document.createElement('div');grip.className='owner-edge';
-   const vertical=/[ns]/.test(edge),horizontal=/[ew]/.test(edge);
-   grip.style.cssText='position:absolute;touch-action:none;z-index:5;cursor:'+edge+'-resize;'+
-    (vertical?(edge.includes('n')?'top:0;':'bottom:0;')+'height:7px;':'top:7px;bottom:7px;')+
-    (horizontal?(edge.includes('w')?'left:0;':'right:0;')+'width:7px;':'left:7px;right:7px;');
-   grip.onpointerdown=e=>{
-    if(full||e.button!==0)return;
-    e.preventDefault();grip.setPointerCapture(e.pointerId);
-    const a=host.getBoundingClientRect(),b=win.getBoundingClientRect(),x=b.left-a.left,y=b.top-a.top,r=x+b.width,d=y+b.height;
-    grip.onpointermove=p=>{
-     const dx=p.clientX-e.clientX,dy=p.clientY-e.clientY;
-     const left=edge.includes('w')?Math.max(0,Math.min(r-340,x+dx)):x,top=edge.includes('n')?Math.max(0,Math.min(d-300,y+dy)):y;
-     const right=edge.includes('e')?Math.min(a.width,Math.max(x+340,r+dx)):r,bottom=edge.includes('s')?Math.min(a.height,Math.max(y+300,d+dy)):d;
-     Object.assign(win.style,{left:left+'px',top:top+'px',right:'auto',width:right-left+'px',height:bottom-top+'px'});
-    };
-    grip.onlostpointercapture=()=>grip.onpointermove=null;
-   };
-   win.append(grip);
-  }
-  const observer=new ResizeObserver(layout);observer.observe(win);
-  let drag;
-  bar.onpointerdown=e=>{
-   if(e.button!==0||e.target.closest('button')||full)return;
-   const r=win.getBoundingClientRect();drag=[e.clientX-r.x,e.clientY-r.y];bar.setPointerCapture(e.pointerId);
-  };
-  bar.onpointermove=e=>{
-   if(!drag)return;
-   const area=host.getBoundingClientRect();
-   win.style.right='auto';win.style.left=Math.max(0,Math.min(area.width-win.offsetWidth,e.clientX-area.x-drag[0]))+'px';
-   win.style.top=Math.max(0,Math.min(area.height-win.offsetHeight,e.clientY-area.y-drag[1]))+'px';layout();
-  };
-  bar.onlostpointercapture=()=>{drag=null;};
-  session.disposers.push(()=>{observer.disconnect();marker.replaceWith(panel);win.remove();launch.remove();reopen.remove();layout();});
-  position('right');show(true);window.dispatchEvent(new Event('mouse-owner-open'));
+  launch.onclick=reopen.onclick=open;
+  host.append(reopen);anchor?.before(launch);session.workspace=launch;session.show=open;
+  panel.hidden=true;
+  session.disposers.push(()=>{launch.remove();reopen.remove()});
+  open();
  }
  function renewOwner(session,delay=60000){
   clearTimeout(session.renew);

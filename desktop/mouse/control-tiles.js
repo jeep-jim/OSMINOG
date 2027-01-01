@@ -2,7 +2,7 @@
 (() => {
  const {n,div,btn,date,fmt}=globalThis.MouseOps.ui;
  const tr=(ru,en)=>document.documentElement.lang==='en'?en:ru;
- const names=new Intl.DisplayNames([tr('ru','en')],{type:'region'});
+ const names=new Intl.DisplayNames([document.documentElement.lang||tr('ru','en')],{type:'region'});
  function iconPreview(tile){
    const d=n('span','ct-icon');
    if(/^data:image\/png;base64,[a-zA-Z0-9+/=]+$/.test(tile.icon)){
@@ -90,10 +90,10 @@
      const card=n('details','ct-box ct-tile');
      const summary=n('summary','ct-row'),name=n('b','',item.label||tr('Новая плитка','New tile')),badge=iconPreview(item);
      const clicks=data.tiles.some(x=>x.id===item.id)?fmt(data.clicks[item.id]||0):'—';
-     summary.append(badge,name,n('small','ct-muted',tr('Клики ','Clicks ')+clicks));card.append(summary);
+     summary.append(badge,name,n('small','ct-muted',(data.livePartnerIds?.includes(item.id)??item.partner?tr('Партнёр','Partner')+' · ':'')+tr('Клики ','Clicks ')+clicks));card.append(summary);
      const fields=div('ct-fields');
      if(readonly){
-       for(const [key,title] of [['label',tr('Название','Name')],['category',tr('Категория','Category')],['url',tr('Ссылка с партнёрскими метками','URL including affiliate tags')],['campaign',tr('Кампания','Campaign')]]){
+       for(const [key,title] of [['label',tr('Название','Name')],['category',tr('Категория','Category')],['url','URL'],['campaign',tr('Кампания','Campaign')]]){
          const value=n('p','',item[key]||'—');value.style.overflowWrap='anywhere';fields.append(div('ct-field',n('small','ct-muted',title),value));
        }
        fields.append(n('p','ct-muted',item.partner?tr('Партнёрское размещение','Partner placement'):tr('Без партнёрской метки','No partner label')));
@@ -106,7 +106,7 @@
      };
      add('label',tr('Название','Name'),tr('Название сайта','Site title'),64);
      add('category',tr('Категория','Category'),tr('Путешествия','Travel'),48);
-     const url=add('url',tr('Ссылка с партнёрскими метками','URL including affiliate tags'),'https://…',2048);
+     const url=add('url','URL','https://…',2048);
      url.type='url';url.parentNode.classList.add('wide');url.spellcheck=false;
      add('campaign',tr('Кампания','Campaign'),tr('Видно только в панели','Visible only here'),48);
      const symbol=create('icon',tr('До 4 символов','Up to 4 characters'),8);

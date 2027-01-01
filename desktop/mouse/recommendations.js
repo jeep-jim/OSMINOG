@@ -74,9 +74,19 @@ globalThis.createMouseRecommendations = ({N,navigate,tr,locale,make,button,setti
     function card(tile){
       const id={id:tile.id,scope,revision};
       const item=make('article','home-recommendation');
-      const open=button('',()=>{
+      const visit=()=>{
         if(value.measure) void action('visit',id).catch(()=>{});
         return navigate(tile.url,info.pane);
+      };
+      const open=button('',()=>{
+        const pop=make('dialog','mouse-offer-preview'),title=make('h2','',display),detail=make('p','',description);
+        const close=button('×',()=>pop.close(),'recommendation-dismiss');
+        close.setAttribute('aria-label',tr('Закрыть','Close'));
+        const go=button(tr('Открыть','Open'),()=>{pop.close();visit()},'recommendation-filter');
+        pop.append(close,icon.cloneNode(true),title,detail,make('small','',host),go);
+        if(partner)pop.insertBefore(make('small','',partner),go);
+        pop.onclick=e=>{if(e.target===pop){const b=pop.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)pop.close()}};
+        pop.onclose=()=>pop.remove();section.append(pop);pop.showModal();
       },'recommendation-open');
       const host=new URL(tile.url).hostname;
       open.title=tile.label+' · '+host;
@@ -89,9 +99,9 @@ globalThis.createMouseRecommendations = ({N,navigate,tr,locale,make,button,setti
       }else icon.textContent=tile.icon||tile.label.trim().slice(0,1).toUpperCase();
       const copy=make('span','recommendation-copy');
       const partner=tile.partner?tr('Партнёр','Partner'):'';
-      copy.append(make('strong','',tile.label.replace(/\s+(?:WW|Many GEO's)$/i,'').replace(/\s*\[(?:CPA|CPS)[^\]]*\]/gi,'')));
-      if(!tile.description)copy.append(make('small','',tile.category||host));
-      if(tile.description)copy.append(make('small','',tile.description));
+      const display=tile.label.replace(/\s+(?:WW|Many GEO's)$/i,'').replace(/\s*\[(?:CPA|CPS)[^\]]*\]/gi,'').trim()||clean;
+      const description=tile.description||tile.category||clean;
+      copy.append(make('strong','',display),make('small','',description));
       if(partner) copy.append(make('span','recommendation-tag',partner));
       open.append(icon,copy);
       const hide=button('×',()=>action('hide',id),'recommendation-dismiss');
