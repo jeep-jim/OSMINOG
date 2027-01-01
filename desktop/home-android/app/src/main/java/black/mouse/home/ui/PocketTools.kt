@@ -126,7 +126,7 @@ private fun qrImage(s:String):ImageBitmap? = runCatching {
  }
 }
 
-private data class Suggestion(val title:String,val url:String,val host:String,val paid:Boolean,val category:String)
+private data class Suggestion(val title:String,val url:String,val host:String,val paid:Boolean,val category:String,val description:String,val lang:String)
 
 private fun regional(country:String):List<Suggestion> {
  val part=if(country=="*") "global" else country.lowercase(java.util.Locale.ROOT)
@@ -146,7 +146,7 @@ private fun regional(country:String):List<Suggestion> {
    val host=uri.host?.lowercase(java.util.Locale.ROOT) ?: return@mapNotNull null
    if(uri.scheme!="https" || uri.userInfo!=null || uri.port != -1 || text.length>2048 ||
       !host.matches(Regex("[a-z0-9.-]+[.][a-z]{2,}")) || host.substringAfterLast('.') in listOf("local","internal","lan","localhost","home","onion","arpa")) return@mapNotNull null
-   Suggestion(row.getString("label").take(64),text,host,row.getBoolean("partner"),row.optString("category"))
+   Suggestion(row.getString("label").take(64),text,host,row.getBoolean("partner"),row.optString("category"),row.optString("description").take(200),row.optString("descriptionLanguage"))
   }
  }
 }
@@ -173,7 +173,7 @@ private fun regional(country:String):List<Suggestion> {
  }){Text((if(failed)"⚠ " else "")+words.getString("refresh")+" · "+country+(results?.let{" ("+it.size+")"} ?: ""))}
  val context=LocalContext.current
  val names=remember(words){org.json.JSONObject(context.assets.open("offerWords.json").bufferedReader().use{it.readText()}).optJSONObject(words.getString("code"))}
- fun category(t:Suggestion)=names?.optString(t.category,"").orEmpty()
+ fun category(t:Suggestion)=if(t.lang==words.getString("code").substringBefore("-")&&t.description.isNotBlank()) t.description else names?.optString(t.category,"").orEmpty()
  var preview by remember {mutableStateOf<Suggestion?>(null)}
  preview?.let { t ->
   AlertDialog(onDismissRequest={preview=null},title={Text(t.title)},text={Text(listOf(category(t),t.host,if(t.paid) words.getString("partner") else "").filter{it.isNotEmpty()}.joinToString("\n"))},confirmButton={TextButton({preview=null;launch(t.url)}){Text(t.host)}},dismissButton={TextButton({preview=null}){Text(words.getString("cancel"))}})
