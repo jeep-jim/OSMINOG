@@ -39,7 +39,7 @@
        metric(tr('Клики','Clicks'),all?.clicks??data.tiles.reduce((total,t)=>total+Number(data.clicks?.[t.id]||0),0)));
    }
    const regionList=div('regional-list'),explain=n('p','ct-muted');
-   const findOffer=n('input');findOffer.type='search';findOffer.placeholder=tr('Поиск по опубликованным и черновикам','Search published offers and drafts');
+   const findOffer=n('input');findOffer.type='search';findOffer.placeholder=tr('Поиск','Search');
    function filterRows(){Array.from(rows.children).forEach((node,i)=>node.hidden=![edit[i].label,edit[i].url,edit[i].category].join(' ').toLowerCase().includes(findOffer.value.trim().toLowerCase()));}
    findOffer.oninput=filterRows;
    const changeable=div('ct-stack',manage,buttons,findOffer,rows,previewBox,history);
