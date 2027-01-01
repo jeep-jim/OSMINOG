@@ -29,6 +29,7 @@ class ControlClient {
     this.account=account;this.allowed=allowed;this.published=published;
   }
   available(){return this.allowed()&&this.account.canUse()&&this.account.configured()&&!this.account.loggingOut;}
+  ownerActive(){return this.#session?.role==='owner'&&this.current(this.#session)}
   current(session){
     return this.available()&&performance.now()<session.deadline&&
       (session.role!=='viewer'||this.account.localIdentity()?.accountId===session.id&&this.account.logoutSerial===session.serial);
