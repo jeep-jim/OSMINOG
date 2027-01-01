@@ -1,5 +1,5 @@
 import SwiftUI
-import CoreImage.CIFilterBuiltins
+
 
 private struct Pick: Decodable {
  let host,png:String
@@ -15,11 +15,8 @@ struct PocketStore:View {
  let open:(URL)->Void
  @State private var filter=""
  @State private var allSites=false
- @State private var qr=false
- @State private var payload=""
  @State private var expanded=false
  @State private var pending:LinkItem?
- @AppStorage("mouse.qr.enabled") private var installed=false
  var body:some View {
   ScrollView {
    VStack(alignment:.leading,spacing:18) {
@@ -28,30 +25,17 @@ struct PocketStore:View {
      Spacer()
      Button{editing=true}label:{Image(systemName:"plus.circle.fill").font(.title)}.accessibilityLabel(words.addSite)
     }
-    TextField(words.search,text:$filter).textFieldStyle(.roundedBorder)
-    if filter.isEmpty {
-     Text(words.plugins).font(.headline)
-     HStack(spacing:14) {
-      Image(systemName:"qrcode").font(.largeTitle).padding(10).background(.white,in:RoundedRectangle(cornerRadius:14)).foregroundStyle(.indigo)
-      Button("QR"){installed=true;qr=true}.font(.headline)
-      Spacer()
-      if installed {
-       Button(role:.destructive){installed=false;qr=false;payload=""}label:{Image(systemName:"trash").frame(width:44,height:44)}
-      } else { Button(words.add){installed=true;qr=true}.buttonStyle(.borderedProminent) }
-     }.padding(12).background(.thinMaterial,in:RoundedRectangle(cornerRadius:20))
-     if qr && installed {
-      TextField("URL",text:$payload).textInputAutocapitalization(.never).autocorrectionDisabled().textFieldStyle(.roundedBorder)
-      if !payload.isEmpty {
-       if let image=code { Image(uiImage:image).interpolation(.none).resizable().scaledToFit().frame(maxWidth:230).padding().background(.white).frame(maxWidth:.infinity) }
-       else {Text(words.invalid)}
-      }
-     }
-    }
+    TextField(words.search,text:$filter).padding(14).background(.thinMaterial,in:RoundedRectangle(cornerRadius:18))
     if apps.isEmpty && filter.isEmpty {Button(words.addSite){editing=true}.buttonStyle(.bordered)}
     if !apps.isEmpty { Text(words.mine).font(.headline) }
     ForEach(apps.filter{matches($0.title)}) { app in
      HStack {
-      Button{open(app.address)}label:{Label(app.title,systemImage:"globe").lineLimit(1)}
+      Button{open(app.address)}label:{HStack {
+       if let pick=Pick.all.first(where:{$0.host==app.address.host}),let data=Data(base64Encoded:pick.png),let i=UIImage(data:data){
+        Image(uiImage:i).resizable().interpolation(.high).scaledToFit().frame(width:32,height:32).clipShape(RoundedRectangle(cornerRadius:8))
+       }else{Text(String(app.title.prefix(1))).bold().frame(width:34,height:34).background(.thinMaterial,in:RoundedRectangle(cornerRadius:10))}
+       Text(app.title).lineLimit(1)
+      }}
       Spacer()
       ShareLink(item:app.address)
       Button(role:.destructive){pending=app}label:{Image(systemName:"trash").frame(width:44,height:44)}
@@ -63,7 +47,7 @@ struct PocketStore:View {
       Button{if let u=LinkItem.parse(pick.host){open(u)}}label:{
        VStack {
         if let data=Data(base64Encoded:pick.png),let i=UIImage(data:data){
-         Image(uiImage:i).resizable().scaledToFit().frame(width:72,height:72).padding(11).background(.thinMaterial,in:RoundedRectangle(cornerRadius:16))
+         Image(uiImage:i).resizable().interpolation(.high).scaledToFit().frame(width:40,height:40).clipShape(RoundedRectangle(cornerRadius:10)).padding(10).background(.thinMaterial,in:RoundedRectangle(cornerRadius:16))
         }
         Text(pick.host).font(.caption).lineLimit(1).minimumScaleFactor(0.75)
        }
@@ -74,9 +58,13 @@ struct PocketStore:View {
     RegionShelf(words:words,filter:filter,open:open)
     if filter.isEmpty {
      VStack(alignment:.leading,spacing:10) {
-      HStack {Text("0%").font(.largeTitle.bold()).foregroundStyle(.mint); Text(words.fee).bold()}
-      Text(words.desc)
-      DisclosureGroup(words.more,isExpanded:$expanded){Text(words.guide+"\n\n"+words.plan).padding(.top,8)}.tint(.white)
+      ZStack {
+       ForEach(1...4,id: \.self){n in Circle().stroke(.white.opacity(0.2),lineWidth:1).frame(width:CGFloat(n*47))}
+       Image(systemName:"chevron.left.forwardslash.chevron.right").font(.largeTitle.bold())
+      }.frame(maxWidth:.infinity).frame(height:106).background(LinearGradient(colors:[.indigo,.teal],startPoint:.leading,endPoint:.trailing)).clipShape(RoundedRectangle(cornerRadius:16))
+      Text(words.fee).font(.headline)
+      Text(words.desc).font(.subheadline)
+      DisclosureGroup(words.more,isExpanded:$expanded){Text(words.guide+"\n\n"+words.plan).font(.footnote).padding(.top,8)}.tint(.white)
      }.foregroundStyle(.white).padding(18).background(LinearGradient(colors:[Color(red:0.12,green:0.14,blue:0.38),Color(red:0.17,green:0.31,blue:0.55)],startPoint:.topLeading,endPoint:.bottomTrailing),in:RoundedRectangle(cornerRadius:22))
      Label(words.shortcut,systemImage:"plus.app").font(.footnote)
     }
@@ -87,13 +75,7 @@ struct PocketStore:View {
   }
  }
  func matches(_ s:String)->Bool {filter.isEmpty || s.localizedCaseInsensitiveContains(filter)}
- var code:UIImage? {
-  guard payload.utf8.count<=1500 else{return nil}
-  let f=CIFilter.qrCodeGenerator()
-  f.message=Data(payload.utf8)
-  guard let result=f.outputImage,let cg=CIContext().createCGImage(result,from:result.extent) else{return nil}
-  return UIImage(cgImage:cg)
- }
+
 }
 private struct RegionFeed:Decodable {
  struct Tile:Decodable,Identifiable {
@@ -128,7 +110,6 @@ private struct RegionShelf:View {
  let country=Locale.current.region?.identifier.uppercased() ?? "*"
  var body:some View {
   VStack(alignment:.leading,spacing:8) {
-   Text(words.notice).font(.footnote).foregroundStyle(.secondary)
    Button {
     busy=true
     Task {await fetch()}
