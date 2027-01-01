@@ -1,0 +1,23 @@
+name: Check desktop channel delivery
+on:
+  push:
+    branches: [mouse/verify203-delivery]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - shell: python
+        run: |
+          import hashlib,subprocess,concurrent.futures
+          files={"Mouse-Browser-6.0.203-mac-arm64.dmg":"sha256:1b090800809f5d266f4cb2a1769a251233803614e17657cc80f9fdf9c525fe69","Mouse-Browser-6.0.203-mac-arm64.zip":"sha256:3f895c2c76b7bcdca0ea015ac4d49d0e93ccddebe4d6b53f7ce927dc79f35972","Mouse-Browser-6.0.203-Linux-x64.AppImage":"sha256:1330e8b358f3f08dc462946bf27e4d22115ea1dfdc3eb2d470454b5271c713c4","Mouse-Browser-6.0.203-Linux-x64.deb":"sha256:115dd324d08f77ffab76e07b77fdc6d73e90aaf599bbdd23d22176429e399b85","Mouse-Browser-6.0.203-Windows-x64.exe":"sha256:25bbadcdac012c67f200ae2143a65ac9d48ea4df9811ac5e6127ec5c966b9802"}
+          data=subprocess.check_output(['curl','-fsSL','--max-time','45','https://mouse.black/downloads.json']).decode()
+          print("CHANNEL",data.count('6.0.203'),data.count('6.0.202'),flush=True)
+          def check(name):
+              if '/downloads/'+name not in data: return False
+              subprocess.run(['curl','--max-time','180','--retry','2','-fsSL','https://mouse.black/downloads/'+name,'-o',name],check=True)
+              with open(name,'rb') as f: assert 'sha256:'+hashlib.file_digest(f,'sha256').hexdigest()==files[name]
+              print("CHECKED",name,flush=True)
+              return True
+          with concurrent.futures.ThreadPoolExecutor(3) as pool: assert all(list(pool.map(check,["Mouse-Browser-6.0.203-mac-arm64.dmg","Mouse-Browser-6.0.203-Linux-x64.AppImage","Mouse-Browser-6.0.203-Windows-x64.exe"])))
