@@ -206,11 +206,10 @@ function createIdentityServer({service, tls, trustLoopbackProxy = false, allowIn
       const context = clientContext(req, {trustLoopbackProxy, allowInsecureLoopback});
       limits.take('http-global', '*', 3000, 60000); limits.take('http-ip', context.ip, 600, 60000);
       if (context.secure) res.setHeader('Strict-Transport-Security', 'max-age=31536000');
-      if(req.method==='GET'&&['/v1/accounts/panel','/v1/accounts/panel-style','/v1/accounts/panel-script'].includes(req.url))return require('./panel.cjs')(req,res);
+      if(req.method==='GET'&&['/v1/accounts/panel','/v1/accounts/panel-style','/v1/accounts/panel-script'].includes(req.url)){res.writeHead(404,{'Cache-Control':'no-store'});return res.end();}
       const origin = oneHeader(req, 'origin');
-      const panelRequest=origin==='https://mouse.black'&&(req.url==='/v1/accounts/challenge'||req.url.startsWith('/v1/accounts/control/'));
       if (origin !== undefined) {
-        if (!panelRequest && !origins.has(origin) && !(origin==='https://mouse.black' && req.url==='/v1/accounts/developer/web' && req.method==='POST')) fail('ORIGIN_DENIED', 403);
+        if (!origins.has(origin) && !(origin==='https://mouse.black' && req.url==='/v1/accounts/developer/web' && req.method==='POST')) fail('ORIGIN_DENIED', 403);
         res.setHeader('Access-Control-Allow-Origin', origin); res.setHeader('Vary', 'Origin');
       }
       if (req.method === 'OPTIONS') {
