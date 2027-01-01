@@ -1,4 +1,4 @@
-name: Mouse 6.0.202 macOS package and 200 upgrade
+name: Mouse 6.0.202 macOS package and 201 upgrade
 on:
   push:
     branches: [mouse/202-mac-arm64]
@@ -32,7 +32,7 @@ jobs:
       - name: Compile and validate all 72 interface locales
         working-directory: .
         run: |
-          node -e "const src=require('node:fs').readFileSync('desktop/mouse-main.cjs','utf8');const gates=src.split('6.0.200').length-1;if(!gates||src.split('6.0.202').length-1!==gates)throw Error('Release gate mismatch')"
+          node -e "const src=require('node:fs').readFileSync('desktop/mouse-main.cjs','utf8');const gates=src.split('6.0.201').length-1;if(!gates||src.split('6.0.202').length-1!==gates)throw Error('Release gate mismatch')"
           node desktop/tools/check-locales.cjs --report
           node desktop/tools/compile-pack.cjs
           node desktop/tools/check-locales.cjs --strict
@@ -84,7 +84,7 @@ jobs:
           grep -q "const editRights=clearerAccess" mouse/home-access.js
           git grep -l -E '6\.0\.94|MOUSE_694' -- '*.cjs' 'mouse/*.js' | head -100 || true
           node --check mouse/mac-visual.cjs
-      - name: Package verified local modules 6.0.202 (base 6.0.200) for macOS arm64
+      - name: Package verified local modules 6.0.202 (base 6.0.201) for macOS arm64
         run: |
           npm run prepare:runtime
           node mouse-native-build.cjs
@@ -159,18 +159,18 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           python tools/start6159.py "$app/Contents/MacOS/Mouse Browser"
 
-      - name: Verify actual published 6.0.200 Update button and preserved profile
+      - name: Verify actual published 6.0.201 Update button and preserved profile
         working-directory: .
         run: |
           set -euo pipefail
-          python3 -B tools/check200-upgrade.py
-          python3 -B -m unittest discover -s tools -p test_mouse699_from200_upgrade.py -v
+          python3 -B tools/check201-upgrade.py
+          python3 -B -m unittest discover -s tools -p test_mouse699_from201_upgrade.py -v
           dmg="$PWD/Mouse-Browser-6.0.202-mac-arm64.dmg"
-          mkdir "$RUNNER_TEMP/proof200"
-          cd "$RUNNER_TEMP/proof200"
-          python3 "$GITHUB_WORKSPACE/tools/mouse699-from200-update-button.py" "$dmg" --from-version 6.0.200
-          python3 "$GITHUB_WORKSPACE/tools/mouse699-from200-upgrade.py" "$dmg" --from-version 6.0.200
-          python3 "$GITHUB_WORKSPACE/tools/mouse699-from200-upgrade-evidence.py" --directory "$PWD" --platform darwin --previous 6.0.200 --package "$dmg" --output "$PWD/upgrade-acceptance.json"
+          mkdir "$RUNNER_TEMP/proof201"
+          cd "$RUNNER_TEMP/proof201"
+          python3 "$GITHUB_WORKSPACE/tools/mouse699-from201-update-button.py" "$dmg" --from-version 6.0.201
+          python3 "$GITHUB_WORKSPACE/tools/mouse699-from201-upgrade.py" "$dmg" --from-version 6.0.201
+          python3 "$GITHUB_WORKSPACE/tools/mouse699-from201-upgrade-evidence.py" --directory "$PWD" --platform darwin --previous 6.0.201 --package "$dmg" --output "$PWD/upgrade-acceptance.json"
 
       - name: Verify Home scope, fallback, document tickets and notebook persistence
         run: node --test --test-name-pattern="whole Home document|unavailable DOM|94 the existing control|notebook target is pinned" mouse-home-shell.test.cjs mouse-home-controls.test.cjs mouse-home-access-ui.test.cjs
