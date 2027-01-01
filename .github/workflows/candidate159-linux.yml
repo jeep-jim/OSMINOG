@@ -98,3 +98,4 @@ jobs:
             desktop/dist-mouse-linux/Mouse-Browser-6.0.203-Linux-x64.deb
 
 # Run the package and companion checks on the same toolbar revision.
+
