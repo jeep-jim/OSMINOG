@@ -52,13 +52,13 @@ jobs:
            print('PREVIEW PASS')
            import pathlib
            path=pathlib.Path('/tmp/mtest')
-           scripts='\\n'.join((path/n).read_text() for n in ['languages.js','i18n.js'])
-           template=pathlib.Path('owner-test.html').read_text().replace('/* MOUSE_LOCALIZED_UI */',scripts+'\\nMouseLocale.apply(document.documentElement.lang);')
-           for code in ['ru','zh-Hans','am','de','ar','en']:
+           scripts='\n'.join((path/n).read_text() for n in ['languages.js','i18n.js'])
+           template=pathlib.Path('owner-test.html').read_text().replace('/* MOUSE_LOCALIZED_UI */',scripts+'\nMouseLocale.apply(document.documentElement.lang);')
+           for code in ['ru','zh-Hans','am','de','ar','en','es','fr','hi','ja']:
             (path/'login.html').write_text(template.replace('MOUSE_DEVICE_LANGUAGE',code))
             t.goto('file:///tmp/mtest/login.html?'+code)
             t.wait_for_timeout(150)
-            print('LOCALE',code,t.locator('form').inner_text()[:120].replace('\\n',' '),t.evaluate('document.body.scrollWidth'))
-            assert t.evaluate('document.documentElement.lang')==code
+            print('LOCALE',code,t.locator('form').inner_text()[:120].replace('\n',' '),t.evaluate('document.body.scrollWidth'))
+            assert t.evaluate('document.documentElement.lang')==code and t.evaluate('!!window.MouseLocale')
            b.close()
           PY
