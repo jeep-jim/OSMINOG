@@ -13,4 +13,4 @@ jobs:
           node --check desktop/mouse/browser.js
           node --check desktop/mouse/notebook.js
           python -m pip install playwright
-          python desktop/test-note-drop.py
+          xvfb-run -a python desktop/test-note-drop.py

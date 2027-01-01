@@ -276,7 +276,7 @@ globalThis.createMouseNotebook=({N,locale=()=> 'ru',layout=()=>{},status=()=>{},
  }
  // Chromium disallows native drops in some secure fields. Only handle
  // trusted local note drags and dispatch the usual form input event.
- const acceptsDrop=e=>copying&&e.isTrusted&&e.target.matches?.('input[type=password]:enabled:not([readonly])')&&e.dataTransfer?.types.includes('text/plain');
+ const acceptsDrop=e=>copying&&e.isTrusted&&e.target.matches?.('input:is([type=password],[type=text],:not([type])):enabled:not([readonly])')&&e.dataTransfer?.types.includes('text/plain');
  document.addEventListener('dragover',e=>{
   if(acceptsDrop(e)){e.preventDefault();e.dataTransfer.dropEffect='copy';}
  },true);
