@@ -10,6 +10,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
+          node desktop/tools/check-locales.cjs --report
+          node desktop/tools/compile-pack.cjs
+          node desktop/tools/check-locales.cjs --strict
+          git grep -l -F "6.0.197" -- desktop/*.py desktop/*.cjs tools/start*.py | head -60
           python -m pip install playwright
           python desktop/test-offers.py
           xvfb-run -a python desktop/test-note-drop.py
