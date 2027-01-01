@@ -104,7 +104,7 @@ private fun qrImage(s:String):ImageBitmap? = runCatching {
    Row(Modifier.fillMaxWidth()){
     group.forEach{(host,icon)->
      Column(Modifier.weight(1f).clickable{launch("https://"+host)}.padding(4.dp),horizontalAlignment=Alignment.CenterHorizontally){
-      Image(icon,null,Modifier.size(54.dp).background(glass,RoundedCornerShape(16.dp)).padding(10.dp))
+      Image(icon,null,Modifier.size(88.dp).background(glass,RoundedCornerShape(16.dp)).padding(10.dp))
       Text(host,style=MaterialTheme.typography.labelSmall,maxLines=1)
      }
     }
@@ -126,7 +126,7 @@ private fun qrImage(s:String):ImageBitmap? = runCatching {
  }
 }
 
-private data class Suggestion(val title:String,val url:String,val host:String,val paid:Boolean)
+private data class Suggestion(val title:String,val url:String,val host:String,val paid:Boolean,val category:String)
 
 private fun regional(country:String):List<Suggestion> {
  val part=if(country=="*") "global" else country.lowercase(java.util.Locale.ROOT)
@@ -146,7 +146,7 @@ private fun regional(country:String):List<Suggestion> {
    val host=uri.host?.lowercase(java.util.Locale.ROOT) ?: return@mapNotNull null
    if(uri.scheme!="https" || uri.userInfo!=null || uri.port != -1 || text.length>2048 ||
       !host.matches(Regex("[a-z0-9.-]+[.][a-z]{2,}")) || host.substringAfterLast('.') in listOf("local","internal","lan","localhost","home","onion","arpa")) return@mapNotNull null
-   Suggestion(row.getString("label").take(64),text,host,row.getBoolean("partner"))
+   Suggestion(row.getString("label").take(64),text,host,row.getBoolean("partner"),row.optString("category"))
   }
  }
 }
@@ -171,11 +171,19 @@ private fun regional(country:String):List<Suggestion> {
    finally{busy=false}
   }
  }){Text((if(failed)"⚠ " else "")+words.getString("refresh")+" · "+country+(results?.let{" ("+it.size+")"} ?: ""))}
- val matches=results.orEmpty().filter{it.title.contains(query.trim(),true)}
+ val context=LocalContext.current
+ val names=remember(words){org.json.JSONObject(context.assets.open("offerWords.json").bufferedReader().use{it.readText()}).optJSONObject(words.getString("code"))}
+ fun category(t:Suggestion)=names?.optString(t.category,"").orEmpty()
+ var preview by remember {mutableStateOf<Suggestion?>(null)}
+ preview?.let { t ->
+  AlertDialog(onDismissRequest={preview=null},title={Text(t.title)},text={Text(listOf(category(t),t.host,if(t.paid) words.getString("partner") else "").filter{it.isNotEmpty()}.joinToString("\n"))},confirmButton={TextButton({preview=null;launch(t.url)}){Text(t.host)}},dismissButton={TextButton({preview=null}){Text(words.getString("cancel"))}})
+ }
+ val matches=results.orEmpty().filter{(it.title+" "+it.host+" "+category(it)).contains(query.trim(),true)}
  matches.take(limit).forEach{tile->
-  Surface(onClick={launch(tile.url)},shape=RoundedCornerShape(16.dp),color=MaterialTheme.colorScheme.onSurface.copy(alpha=.07f)){
+  Surface(onClick={preview=tile},shape=RoundedCornerShape(16.dp),color=MaterialTheme.colorScheme.onSurface.copy(alpha=.07f)){
    Column(Modifier.fillMaxWidth().padding(12.dp)){
     Text(tile.title,style=MaterialTheme.typography.titleMedium)
+    if(category(tile).isNotBlank())Text(category(tile),style=MaterialTheme.typography.bodyMedium)
     Text(tile.host+(if(tile.paid)" · "+words.getString("partner") else ""),style=MaterialTheme.typography.labelMedium)
    }
   }

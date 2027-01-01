@@ -23,6 +23,18 @@ jobs:
           node desktop/tools/compile-pack.cjs
           node desktop/tools/check-locales.cjs --strict
           cd ..
+          node <<'JS'
+          require('./langsrc/desktop/mouse/languages.js');
+          const out={},names=["Другие","Интернет-магазины","Интернет-услуги","Мобильные программы","Онлайн-игры","Туризм","Финансовые программы"];
+          for(const [code] of MouseLanguages.languages){
+            const row=out[code]={};
+            for(const name of names){
+              const v=MouseLanguages.lookup(name,code);
+              if(code==='ru'||v!==name)row[name]=v;
+            }
+          }
+          require('node:fs').writeFileSync('desktop/home-android/app/src/main/assets/offerWords.json',JSON.stringify(out));
+          JS
           python3 - <<'PY'
           from pathlib import Path
           p=Path('desktop/home-android/app/src/main/assets/owner.html')
