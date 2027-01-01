@@ -29,7 +29,9 @@ jobs:
           printf '%s\n' '151.248.113.177 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAwiP6mOUcqHc5+Xvih7YY0Ikc7TyNsIoLoFTVx1JcSV' > "$hosts"
           ssh_args=(-i "$key" -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=12 -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$hosts" -o ServerAliveInterval=15 -o ServerAliveCountMax=2)
           ssh "${ssh_args[@]}" osminog@151.248.113.177 'cd /opt/osminog/website/automation && python3 -' <<'PY'
-          import json,re
+          import json,re,pathlib,hashlib
+          store=pathlib.Path('/opt/osminog/mouse-services/current/services/mouse-identity/store.cjs')
+          print('STORE',hashlib.sha256(store.read_bytes()).hexdigest()=='8f95bcaa35d161fbaa138de7c9503b737bb819c04061ba047dee8dd35b0c518a')
           d=json.load(open("last-check.json"))
           print("MIRROR",d.get("result"),d.get("checkedAt"))
           for s in d.get("reports",[])[:10]:
