@@ -11,6 +11,7 @@ jobs:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
       - run: |
-          git grep -lE 'picks198|store198|Mouse Store|Incognito' -- '*.kt' '*.swift' | head -45
-          git ls-files | grep -Ei 'store.*(js|css)$|icon.*(json|gz)$' | head -35
+          git grep -nE 'private.*(mouse|logo)|Private.*(Logo|Mouse)|home_private|privateMode.*dp' -- 'desktop/home-android/app/src/main/*.kt' |cut -c70-215 |head -30
+          git ls-files | grep -Ei '(drawable.*mouse|high.res|hires|icon.*(gz|zip|webp)|ios.*swift)' | head -30
+          git grep -lE '6\.0\.203|\b803\b' -- 'tools/*py' 'desktop/home-android/*gradle' | head -35
           python tools/verify-phone198.py
