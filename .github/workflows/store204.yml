@@ -1,0 +1,14 @@
+name: Store inventory
+on:
+  push:
+    branches: [mouse/store204-server]
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: |
+          git grep -lE 'regional-catalog|store/session|store_products' -- services |head -30
