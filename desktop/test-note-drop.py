@@ -25,7 +25,7 @@ with sync_playwright() as p:
  for name in ['#a','#b']:
   x,y=t.evaluate("""()=>{let n=$('.notebook-editor'),w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT),r=document.createRange();r.setStart(w.nextNode(),0);r.setEnd(w.currentNode,5);n.focus();getSelection().removeAllRanges();getSelection().addRange(r);let a=r.getBoundingClientRect();return [a.x+9,a.y+6]}""")
   d=t.locator(name).bounding_box()
-  print(x,y,d);t.mouse.move(x,y);t.mouse.down();t.wait_for_timeout(350);t.mouse.move(x+10,y,steps=5);t.mouse.move(d['x']+10,d['y']+10,steps=20);t.wait_for_timeout(200);t.mouse.up();t.wait_for_timeout(150)
+  print(x,y,d);t.mouse.move(x,y);t.mouse.down();t.wait_for_timeout(350);t.mouse.move(x+10,y,steps=5);t.mouse.move(d['x']+10,d['y']+10,steps=20);t.mouse.move(d['x']+18,d['y']+10,steps=4);t.wait_for_timeout(200);t.mouse.up();t.wait_for_timeout(150)
   print(name,t.locator(name).input_value(),e.inner_text())
   assert t.locator(name).input_value()=='alpha' and e.inner_text()=='alpha beta'
  assert not errors,errors
