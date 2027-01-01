@@ -58,6 +58,6 @@ Mac ad-hoc без Developer ID/notarization/Touch ID entitlement. Защита �
 TV102 52075787001
 #250 Guide WIP;CI51893302812
 iOS ZIP52076076184;i18n WIP
-Mac/Win/Linux202 TEST main site SHA✓ CI 53110435208; c6; [журнал](docs/website/2026-11-22-mouse-black-launch.md)
+Mac/Win/Linux203 TEST feeds✓ site pending CI 53128723310 FAIL; c6; [журнал](docs/website/2026-11-22-mouse-black-launch.md)
 
 31.12 Admitad: GET/click + active GEO import. OAuth tested, 0 linked. Configure BASIC and reviewed IDs.
