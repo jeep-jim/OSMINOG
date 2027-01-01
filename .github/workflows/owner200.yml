@@ -1,0 +1,16 @@
+name: Owner workspace checks
+on:
+  push:
+    branches: [mouse/200-owner-workspace]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: |
+          git grep -l 'deploy-mouse-store' .github/workflows || true
+          node --test services/mouse-identity/test/control.test.cjs services/mouse-identity/test/admitad197.test.cjs

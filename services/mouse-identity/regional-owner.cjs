@@ -38,3 +38,42 @@ function manage(s,id,b){
  return {total:seed.length,regions:[...countries],categories,count,live,skipped,changed,linked:connected?new Set([...connected.values()].flat().map(x=>x.campaign)).size:0};
 }
 module.exports={manage};
+
+function applyCatalog(s,session,body){
+ s.control.requireSession(session);
+ if(session.accountId!==1)fail('FORBIDDEN',403);
+ require('./errors.cjs').record(body,['publish']);
+ if(typeof body.publish!=='boolean')fail('INVALID_REQUEST');
+ const repo=s.recommendations;
+ const run=()=>{
+  const result={countries:0,added:0,changed:0,existing:0,drafts:0,offers:seed.length};
+  for(const code of countries){
+   const eligible=seed.filter(t=>t.regions.includes(code)||t.regions.includes('*'));
+   if(!eligible.length)continue;
+   result.countries++;
+   const row=repo.row(code),items=repo.effective(code,row).tiles.slice();
+   const ids=new Set(items.map(x=>x.id)),campaigns=new Set(items.map(x=>x.campaign));
+   const count=items.length;
+   for(const t of eligible){
+    if(ids.has('site_'+t.id)||campaigns.has(t.id)){result.existing++;continue;}
+    items.push({id:'site_'+t.id,label:t.label,url:t.url,category:t.category,campaign:t.id,icon:'',partner:false});
+    campaigns.add(t.id);
+   }
+   if(items.length===count)continue;
+   result.changed++;result.added+=items.length-count;
+   if(row.draft!==null)result.drafts++;
+   if(!body.publish)continue;
+   repo.edit(code,{action:'publish',revision:row.revision,tiles:items});
+   // Preserve unpublished edits and merge eligible entries without exposing drafts.
+   if(row.draft!==null){
+    const draft=JSON.parse(row.draft),keys=new Set(draft.map(x=>x.id)),tags=new Set(draft.map(x=>x.campaign));
+    for(const item of items.slice(count))if(!keys.has(item.id)&&!tags.has(item.campaign))draft.push(item);
+    repo.edit(code,{action:'draft',revision:row.revision+1,tiles:draft});
+   }
+  }
+  if(body.publish)s.control.audit('recommendations');
+  return result;
+ };
+ return body.publish?s.transaction(run):run();
+}
+module.exports.applyCatalog=applyCatalog;
