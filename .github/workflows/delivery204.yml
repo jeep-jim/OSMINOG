@@ -1,7 +1,7 @@
-name: Check desktop channel delivery
+name: Check Android channel delivery
 on:
   push:
-    branches: [mouse/verify204-delivery]
+    branches: [mouse/verify204-android]
 permissions:
   contents: read
 jobs:
@@ -11,7 +11,7 @@ jobs:
       - shell: python
         run: |
           import hashlib,subprocess,concurrent.futures
-          files={"Mouse-Browser-6.0.204-mac-arm64.dmg":"sha256:2f3d57c8acb634caae7f8f01ce629a0ae6cd89137a49575c698ad576baef7b53","Mouse-Browser-6.0.204-mac-arm64.zip":"sha256:0d9254d339b79fe4a6644d2b6e5b95606876867f84cb0f8c0819dc0ab186e30b","Mouse-Browser-6.0.204-Windows-x64.exe":"sha256:fd92aa35bda450e7a30143df39ae0bc2814737210985e168f9702e74503ab229","Mouse-Browser-6.0.204-Linux-x64.AppImage":"sha256:f36b88f078aff9f4f570e05b538497b8d9aa698c8ce88064ee46b50feac0a284","Mouse-Browser-6.0.204-Linux-x64.deb":"sha256:f55f18fc9eb49cb0bd9032083cafd2f9531a357cc5f8b3cbeb3d9b090bb92322"}
+          files={"Mouse-Home-6.0.204-Android.apk":"sha256:9749493d59231ce9fcf92e17196f4edba3d64e0c1a7532bc0cd1e3631c89f114"}
           data=subprocess.check_output(['curl','-fsSL','--max-time','45','https://mouse.black/downloads.json']).decode()
           print("CHANNEL",data.count('6.0.204'),data.count('6.0.203'),flush=True)
           def check(name):
