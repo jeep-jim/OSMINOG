@@ -37,6 +37,8 @@ function clientContext(req, {trustLoopbackProxy, allowInsecureLoopback}) {
   return {ip, secure};
 }
 function bodyLimit(route) {
+  if (/^PUT \/v1\/accounts\/control\/recommendations\/(global|[a-z]{2})$/.test(route)) return 1024*1024+4096;
+  if (route !== 'POST /v1/accounts/control/login' && /^(?:POST|PUT) \/v1\/accounts\/control\//.test(route)) return 64 * 1024;
   if (['POST /v1/accounts/store','POST /v1/accounts/store/session'].includes(route)) return 180000;
   if (route === 'PUT /v1/accounts/sync') return SYNC_BODY_LIMIT;
   if (['POST /v1/accounts/register', 'POST /v1/accounts/claim-owner', 'PUT /v1/accounts/profile'].includes(route)) return AVATAR_BODY_LIMIT;
@@ -103,18 +105,47 @@ async function dispatch(service, route, req, body, context) {
     case 'GET /v1/accounts/info': return service.info();
     case 'POST /v1/accounts/challenge': return service.challenge(body, context);
     case 'POST /v1/accounts/register': return service.register(body, context);
-    case 'POST /v1/accounts/claim-owner': return service.register(body, context, {owner: true});
+    case 'POST /v1/accounts/control/login': return service.control.login(body, context);
+    case 'POST /v1/accounts/claim-owner': if(service.control.verifier) fail('AUTH_FAILED',401); return service.register(body, context, {owner: true});
     case 'POST /v1/accounts/login': return service.login(body, context);
     case 'POST /v1/accounts/recover': return service.recover(body, context);
     case 'POST /v1/accounts/refresh': return service.refresh(body, context);
     default: break;
   }
-  const rec = /^GET \/v1\/accounts\/recommendations\/(global|[a-z]{2})$/.exec(route);
-  if (rec) return service.recommendations.public(rec[1]==='global'?'*':rec[1].toUpperCase());
-  const click = /^POST \/v1\/accounts\/recommendations\/(global|[a-z]{2})\/click$/.exec(route);
-  if (click) return service.recommendations.click(click[1]==='global'?'*':click[1].toUpperCase(),body,context);
+  const tiles = /^(GET|POST|PUT) \/v1\/accounts\/(control\/)?recommendations\/(global|[a-z]{2})(\/click)?$/.exec(route);
+  const country = tiles && (tiles[3] === 'global' ? '*' : tiles[3].toUpperCase());
+  if (tiles && !tiles[2]) {
+    if (tiles[1] === 'GET' && !tiles[4]) return service.recommendations.public(country);
+    if (tiles[1] === 'POST' && tiles[4]) return service.recommendations.click(country, body, context);
+    fail('NOT_FOUND', 404);
+  }
   const authorization = oneHeader(req, 'authorization');
   if (typeof authorization !== 'string' || !/^Bearer [A-Za-z0-9_-]{43}$/.test(authorization)) fail('AUTH_REQUIRED', 401);
+  if (req.url.startsWith('/v1/accounts/control/')) {
+    const session = service.control.authenticate(authorization.slice(7), context);
+    switch (route) {
+      case 'GET /v1/accounts/control/overview': return service.operations.overview();
+      case 'POST /v1/accounts/control/user': return service.operations.user(body);
+      case 'POST /v1/accounts/control/operate': return service.operations.operate(body, session);
+      case 'GET /v1/accounts/control/dashboard': return service.control.dashboard(session);
+      case 'PUT /v1/accounts/control/profile': return service.control.rename(session, body);
+      case 'POST /v1/accounts/control/revoke-others': return service.control.revokeOthers(session, body);
+      case 'POST /v1/accounts/control/logout': return service.control.logout(session, body);
+    }
+    if (tiles && !tiles[4]) {
+      if (tiles[1] === 'GET') {
+        const data=service.recommendations.read(country);
+        if(country==='*') data.catalog=require('./catalog-seed.cjs');
+        return data;
+      }
+      if (tiles[1] === 'PUT') return service.transaction(() => {
+        const reply = service.recommendations.edit(country, body);
+        service.control.audit('recommendations');
+        return reply;
+      });
+    }
+    fail('NOT_FOUND', 404);
+  }
   const auth = service.authenticate(authorization.slice(7), context);
   switch (route) {
     case 'POST /v1/accounts/store': return require('./store.cjs').run(service,auth.account.id,body,context);

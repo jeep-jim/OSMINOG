@@ -140,6 +140,8 @@ class IdentityService {
         AVATAR_ACHIEVEMENT, this.now(), AVATAR_TARGET);
       });
       this.connections = new ConnectionRequests(this);
+      this.control = new (require('./control.cjs').Control)(this,directory);
+      this.operations = new (require('./operations.cjs').Operations)(this);
       // SQLite creates sidecars using the database's permissions. Recheck now as
       // well as at open, independently of the process umask.
       privateDatabase(directory);
@@ -173,7 +175,7 @@ class IdentityService {
     if (operation === 'register') this.rates.take('register-ip', ip, 3, 60 * 60000);
   }
   prune() {
-    this.connections?.prune(this.now());
+    this.connections?.prune(this.now()); this.control?.prune(this.now());
     const now = this.now();
     for (const [key, value] of this.challenges) if (value.expiresAt <= now) this.challenges.delete(key);
     for (const [key, value] of this.presence) if (value.expiresAt <= now) this.presence.delete(key);
@@ -210,9 +212,9 @@ class IdentityService {
     catch { fail('AUTH_FAILED', 401); }
     return challenge;
   }
-  account(id) { return this.get("SELECT * FROM accounts WHERE id=? AND status='active'", id); }
+  account(id) { if(id===1 ? this.control?.verifier || this.control?.ownerName() : this.operations?.blocked(id)) return; return this.get("SELECT * FROM accounts WHERE id=? AND status='active'", id); }
   publicAccount(account) { return {id: account.id, name: account.name, avatar: account.avatar}; }
-  device(accountId, deviceId) { return this.get('SELECT * FROM devices WHERE account_id=? AND device_id=? AND revoked_at IS NULL', accountId, deviceId); }
+  device(accountId, deviceId) { if(accountId===1 ? this.control?.verifier || this.control?.ownerName() : this.operations?.blocked(accountId)) return; return this.get('SELECT * FROM devices WHERE account_id=? AND device_id=? AND revoked_at IS NULL', accountId, deviceId); }
   putDevice(accountId, challenge) {
     const existing = this.get('SELECT * FROM devices WHERE account_id=? AND device_id=?', accountId, challenge.identity.deviceId);
     if (existing && existing.public_key !== challenge.identity.publicKey) fail('DEVICE_KEY_MISMATCH', 409);
@@ -582,7 +584,7 @@ class IdentityService {
   close() {
     if (this.closed) return;
     clearInterval(this.admitadTimer);
-    this.closed = true; this.passwords.close(); this.challenges.clear(); this.presence.clear(); this.invitations.clear();
+    this.closed = true; this.control.close(); this.passwords.close(); this.challenges.clear(); this.presence.clear(); this.invitations.clear();
     this.db.close();
   }
 }
