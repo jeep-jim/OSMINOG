@@ -124,6 +124,8 @@ async function dispatch(service, route, req, body, context) {
   if (req.url.startsWith('/v1/accounts/control/')) {
     const session = service.control.authenticate(authorization.slice(7), context);
     switch (route) {
+      case 'POST /v1/accounts/control/renew': return service.control.renew(session,body);
+      case 'POST /v1/accounts/control/regions': return require('./regional-owner.cjs').applyCatalog(service,session,body);
       case 'GET /v1/accounts/control/overview': return service.operations.overview();
       case 'POST /v1/accounts/control/user': return service.operations.user(body);
       case 'POST /v1/accounts/control/operate': return service.operations.operate(body, session);

@@ -196,3 +196,28 @@ test('HTTP user blocking takes effect for existing tokens, refresh, concurrent l
   const user = await login(f,ordinary.dev,2);
   assert.equal((await request('GET','/benefits',undefined,user)).id,2);
 });
+
+test('owner renewal and regional publication are scoped, idempotent and revocable',async t=>{
+ const f=setup(t),credentials=await provision(f),request=await httpClient(t,f),a=await enter(request,credentials);
+ f.clock.value+=CONTROL_TTL_MS-2000;
+ await request('POST','/control/renew',{},a);
+ f.clock.value+=3000;
+ const apply=publish=>request('POST','/control/regions',{publish},a);
+ const before=await apply(false);
+ assert.ok(before.changed>1 && before.added>1000);
+ assert.equal(f.service.recommendations.public('RU').tiles.length,0);
+ const repo=f.service.recommendations;
+ repo.edit('RU',{action:'draft',revision:0,tiles:[{id:'site_own123456',label:'Private',url:'https://example.org/',campaign:'',category:'Local',icon:'',partner:false}]});
+ const out=await apply(true);
+ assert.ok(repo.read('RU').draft.some(x=>x.label==='Private'));
+ assert.ok(!repo.public('RU').tiles.some(x=>x.label==='Private'));
+ assert.equal(out.added,before.added);
+ assert.equal((await apply(true)).added,0);
+ for(const cc of ['RU','DE','KZ']){
+  const set=new Set(f.service.recommendations.public(cc).tiles.map(x=>x.id));
+  for(const t of require('../catalog-seed.cjs'))assert.equal(set.has("site_"+t.id),t.regions.includes(cc)||t.regions.includes('*'));
+ }
+ await request('POST','/control/logout',{},a);
+ await request('POST','/control/renew',{},a,401);
+ await request('POST','/control/regions',{publish:true},a,401);
+});

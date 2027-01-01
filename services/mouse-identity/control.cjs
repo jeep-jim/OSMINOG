@@ -147,6 +147,15 @@ class Control {
     }
     fail('AUTH_REQUIRED', 401);
   }
+  renew(session,body) {
+    record(body);
+    const key=this.requireSession(session);
+    const serverTime=this.service.now();
+    if(session.expiresAt<=serverTime)fail('AUTH_REQUIRED',401);
+    const expiresAt=serverTime+CONTROL_TTL_MS;
+    this.sessions.set(key,Object.freeze({...session,expiresAt}));
+    return {accountId:1,role:'owner',serverTime,expiresAt};
+  }
   dashboard(session) {
     this.requireSession(session);
     return this.#dashboard({role:'owner',expiresAt:session.expiresAt});
