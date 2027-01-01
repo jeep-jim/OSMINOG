@@ -15,7 +15,7 @@ globalThis.createMouseStart=({N,overlays,requestLayout=()=>{},navigate,locale,st
  edit.querySelector('form').onsubmit=e=>{e.preventDefault();run(async()=>{try{await N.start('bookmark',{id:editId,url:edit.querySelector('#start-bookmark-url').value,title:edit.querySelector('#start-bookmark-name').value});edit.close();await refresh();}catch(err){edit.querySelector('#start-bookmark-error').textContent=err.message;}});};
  edit.querySelector('#start-bookmark-delete').onclick=()=>run(async()=>{await N.start('remove',{id:editId});edit.close();await refresh();});
  const settings=make('dialog','home-dialog');settings.id='start-settings-dialog';
- settings.innerHTML='<header><strong>Новое окно</strong><button type="button" class="start-close" aria-label="Закрыть">×</button></header><div class="dialog-content"><fieldset class="favorite-modes"><legend></legend><div></div></fieldset><p>Фон страницы</p><div class="background-presets"></div><button id="start-background-file">Выбрать своё изображение…</button><p class="hint">PNG, JPEG или WebP. Копия хранится только '+(N.platform==='darwin'?'на этом Mac':'на этом компьютере')+'.</p><fieldset class="start-sections"><legend>Показывать на новой вкладке</legend><label>Открытые окна<input id="start-open-visible" type="checkbox" role="switch"></label><label>История<input id="start-recent-visible" type="checkbox" role="switch"></label></fieldset><p id="start-background-error" class="hint" role="status"></p></div>';
+ settings.innerHTML='<header><strong>Новое окно</strong><button type="button" class="start-close" aria-label="Закрыть">×</button></header><div class="dialog-content"><fieldset class="favorite-modes"><legend></legend><div></div></fieldset><p>Фон страницы</p><div class="background-presets"></div><div class="wall-choice"><button type="button" id="start-background-file">Выбрать своё изображение…</button><input type="checkbox" role="switch" id="start-background-enabled" aria-labelledby="start-background-file"></div><p class="hint">PNG, JPEG или WebP. Копия хранится только '+(N.platform==='darwin'?'на этом Mac':'на этом компьютере')+'.</p><p id="start-background-error" class="hint" role="status"></p></div>';
  
  settings.dataset.nonmodal='true';
  (document.querySelector('#workspace')||document.body).append(settings);
@@ -45,8 +45,17 @@ globalThis.createMouseStart=({N,overlays,requestLayout=()=>{},navigate,locale,st
  const presets=[['dusk','Закат','Dusk'],['sea','Море','Sea'],['aurora','Сияние','Aurora'],['plain','Без фона','Plain']];
  for(const [key,ru,en] of presets){const b=button(ru,async()=>{await N.start('preferences',{background:key});await refresh();},'background-preset');b.dataset.background=key;b.title=en;settings.querySelector('.background-presets').append(b);}
  settings.querySelector('#start-background-file').onclick=()=>run(async()=>{try{await N.start('background');await refresh();settings.querySelector('#start-background-error').textContent='';}catch(e){settings.querySelector('#start-background-error').textContent=e.message;}});
- settings.querySelector('#start-open-visible').onchange=e=>run(async()=>{await N.start('preferences',{showOpen:e.target.checked});await refresh();});
- settings.querySelector('#start-recent-visible').onchange=e=>run(async()=>{await N.start('preferences',{showRecent:e.target.checked});await refresh();});
+ const wallpaperSwitch=settings.querySelector('#start-background-enabled');
+ wallpaperSwitch.onchange=()=>run(async()=>{
+  wallpaperSwitch.disabled=true;
+  const error=settings.querySelector('#start-background-error');
+  try{
+   error.textContent='';
+   if(wallpaperSwitch.checked&&!data.hasWallpaper&&!data.backgroundData)await N.start('background');
+   else await N.start('preferences',{background:wallpaperSwitch.checked?'custom':'plain'});
+  }catch(e){error.textContent=e.message;}
+  finally{wallpaperSwitch.disabled=false;wallpaperSwitch.checked=data.preferences.background==='custom';await refresh();}
+ });
  const recommendationView=globalThis.createMouseRecommendations?.({N,navigate,tr,locale,make,button,settings});
  const modes=settings.querySelector('.favorite-modes');
  for(const view of ['icons','previews']){
@@ -54,6 +63,7 @@ globalThis.createMouseStart=({N,overlays,requestLayout=()=>{},navigate,locale,st
   choice.dataset.view=view;modes.querySelector('div').append(choice);
  }
  function syncView(){
+  wallpaperSwitch.checked=data.preferences.background==='custom'&&!!data.backgroundData;
   for(const b of settings.querySelectorAll('.background-preset')){
    const [,ru,en]=presets.find(([key])=>key===b.dataset.background);
    b.title=b.textContent=tr(ru,en);b.setAttribute('aria-pressed',String(data.preferences.background===b.dataset.background));
@@ -70,7 +80,7 @@ globalThis.createMouseStart=({N,overlays,requestLayout=()=>{},navigate,locale,st
  const icon=document.querySelector('#settings-dialog .settings-heading-icon');
  if(icon&&!settings.querySelector('.settings-heading-icon'))settings.querySelector('header').prepend(icon.cloneNode(true));
  fitDrawer();observer.observe(workspace);if(owner)observer.observe(owner);
- syncView();const group=settings.querySelector('.start-sections');group.querySelector('legend').textContent=tr('Показывать на новой вкладке','Show on new tab');group.querySelectorAll('label')[0].firstChild.nodeValue=tr('Открытые окна','Open windows');group.querySelectorAll('label')[1].firstChild.nodeValue=tr('История','History');recommendationView?.preferences(data.recommendations);settings.querySelector('#start-open-visible').checked=!!data.preferences.showOpen;settings.querySelector('#start-recent-visible').checked=data.preferences.showRecent;settings.querySelector('header strong').textContent=tr('Настройки страницы','Page settings');
+ syncView();recommendationView?.preferences(data.recommendations);settings.querySelector('header strong').textContent=tr('Настройки страницы','Page settings');
  if(!settings.open)settings.show();requestLayout();settings.querySelector('.start-close').focus({preventScroll:true});}
  const searchPicker=make('dialog','choice-dialog home-search-engine-dialog');searchPicker.id='start-search-engine-dialog';searchPicker.setAttribute('aria-label',tr('Поисковик','Search engine'));document.body.append(searchPicker);
  let searchAnchor=null,searchOpening=false,searchChoosing=false;
@@ -115,7 +125,7 @@ globalThis.createMouseStart=({N,overlays,requestLayout=()=>{},navigate,locale,st
  function paintTabs(root,info){
   const section=root.querySelector('.home-open-tabs');if(!section)return;
   const pref=data?.preferences||{},privatePage=document.documentElement.dataset.private==='true';
-  const enabled={open:!privatePage&&pref.showOpen===true,recent:!privatePage&&pref.showRecent===true};
+  const enabled={open:false,recent:false};
   if(!enabled[info.list])info.list=null;
   const chips=root.querySelector('.start-chips');
   chips.hidden=!enabled.open&&!enabled.recent;
@@ -229,7 +239,7 @@ globalThis.createMouseStart=({N,overlays,requestLayout=()=>{},navigate,locale,st
   const gear=root.querySelector('.home-customize');gear.title=tr('Настроить страницу','Customize start page');gear.setAttribute('aria-label',gear.title);
   startIcons.refresh(root.querySelectorAll('.home-site-icon,.home-search-provider-icon'));
  }
- async function refresh(){const id=++generation;const value=await N.start('get');if(id!==generation)return;data=value;for(const [root,info] of roots){if(!root.isConnected){info.resize?.disconnect();info.suggestions?.destroy();roots.delete(root);continue;}paint(root,info);}if(settings.open)syncView();if(settings.open)recommendationView?.preferences(data.recommendations);if(settings.open)settings.querySelector('#start-recent-visible').checked=data.preferences.showRecent;}
+ async function refresh(){const id=++generation;const value=await N.start('get');if(id!==generation)return;data=value;for(const [root,info] of roots){if(!root.isConnected){info.resize?.disconnect();info.suggestions?.destroy();roots.delete(root);continue;}paint(root,info);}if(settings.open)syncView();if(settings.open)recommendationView?.preferences(data.recommendations);}
  function mount(slot,pane,enabled){
   let root=slot.querySelector('.home-page');const empty=slot.querySelector('.empty');
   if(!enabled){if(root){roots.get(root)?.resize?.disconnect();roots.get(root)?.suggestions?.destroy();roots.delete(root);root.remove();}if(empty)empty.hidden=false;return;}
