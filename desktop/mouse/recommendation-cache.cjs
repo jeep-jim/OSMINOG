@@ -36,7 +36,7 @@ function unpack(data, country) {
       || !plain(tile.category,48) || !visibleUrl(tile.url) || typeof tile.partner !== 'boolean' || !image(tile.icon)) return null;
     const {id,label,category,url,icon,partner} = tile;
     const out={id,label,category,url,icon,partner};
-    if(plain(tile.description,200) && typeof tile.descriptionLanguage==='string' && /^[a-z]{2,3}$/.test(tile.descriptionLanguage)){
+    if(partner && plain(tile.description,200) && typeof tile.descriptionLanguage==='string' && /^[a-z]{2,3}$/.test(tile.descriptionLanguage)){
       out.description=tile.description;out.descriptionLanguage=tile.descriptionLanguage;
     }
     ids.add(id);tiles.push(out);
@@ -77,7 +77,7 @@ async function createCatalog({app,store,origin,request,notify,isAvailable=()=>tr
   const key = id => (id.startsWith('direct_')?'*':cache?.scope||'*') + ':' + id;
   function feed(){
     if(!enabled)return [];
-    const remote=(cache?.tiles||[]).filter(t=>t.partner===true);
+    const remote=cache?.tiles||[];
     const hosts=new Set(remote.map(t=>new URL(t.url).hostname.replace(/^www\./,'')));
     const local=groups.flatMap(([category,ru,items])=>items.split('|').map(pair=>{
       const [name,host]=pair.split(' ');
