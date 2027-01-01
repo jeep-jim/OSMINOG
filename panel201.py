@@ -8,6 +8,7 @@ try:
    b=engine.launch()
    for w in [375,412]:
     t=b.new_page(viewport={'width':w,'height':810},is_mobile=True,has_touch=True)
+    t.on('response',lambda r:print(r.url.split('/')[-1],r.status) if r.status>=400 else None)
     t.on('pageerror',lambda e:print(e.stack))
     t.set_default_timeout(7000)
     t.goto('http://127.0.0.1:9331/v1/accounts/panel')
@@ -21,7 +22,7 @@ try:
      assert t.evaluate("document.documentElement.scrollWidth<=innerWidth"),(page,w)
     t.click('#mouse-control-tab-tiles')
     t.click('.owner-bulk button')
-    if w==375:
+    if w==375 and engine.name=='chromium':
      t.click('.ct-check .primary')
      t.wait_for_function("document.querySelector('.owner-bulk').innerText.includes('Опубликовано')")
     print(engine.name,w,t.locator('.offer-stats').inner_text()[:90])

@@ -13,7 +13,7 @@ jobs:
         with: {node-version: 24}
       - run: |
           pip install playwright
-          python -m playwright install --with-deps chromium webkit
+          python -m playwright install --with-deps chromium webkit > /tmp/install.log
           python panel201.py
       - run: node --test services/mouse-identity/test/*.test.cjs
         if: always()
