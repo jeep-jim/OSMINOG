@@ -73,7 +73,9 @@ with tempfile.TemporaryDirectory(prefix='.install-', dir=root) as scratch:
 env = dict(os.environ, MOUSE_ID_DATA_DIR=str(root / 'identity'), MOUSE_ID_PORT='8788', MOUSE_ID_TRUST_LOOPBACK_PROXY='1')
 public = json.loads(subprocess.check_output([str(release / 'runtime/bin/node'),
                     str(release / 'services/mouse-identity/main.cjs'), '--init'], env=env, text=True))
-assert set(public) == {'v', 'registryId', 'issuerKeyId', 'serverPublicKey'}
+assert set(public) == {'v', 'registryId', 'issuerKeyId', 'serverPublicKey', 'connectionRequests', 'avatarPresets'}
+assert public['avatarPresets'] == 1
+assert public['connectionRequests'] == {'version': 1, 'purposes': ['files', 'screen']}
 current = root / 'current'; previous = os.readlink(current) if current.is_symlink() else None
 assert not current.exists() or current.is_symlink()
 next_link = root / 'next'; assert not next_link.exists() and not next_link.is_symlink()
