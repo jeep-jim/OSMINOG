@@ -453,8 +453,8 @@ globalThis.createMouseExtensionsUI=({N,siteIcon=async()=>"",closeRooms,showDialo
     panel.querySelector('.ms-store-split').prepend(login);return;
    }
    const admin=owner===1;
-   async function list(op,container,after){
-    const {items}=await call(op,{after});if(!alive())return;
+   async function list(op,container,after,publisher){
+    const {items}=await call(op,{after,publisher});if(!alive())return;
     if(!items.length&&!after)container.append(el('p','',tr('Пока пусто','No entries yet')));
     for(const item of items){
      const card=el('article','ms-public'),entry=item.id;
@@ -463,8 +463,8 @@ globalThis.createMouseExtensionsUI=({N,siteIcon=async()=>"",closeRooms,showDialo
      card.append(el('strong','',item.name),el('small','',item.url),el('p','',item.description));
      if(item.shot){const im=el('img');im.src=item.shot;im.alt=item.name;im.style.maxWidth='100%';card.append(im)}
      if(op==='mine')card.append(el('small','',states[item.state]+' '+item.reason));
-     if(op==='catalog')card.append(action(item.kind==='site'?tr('Добавить в Дом','Add to Home'):tr('Добавить ссылку на расширение','Save extension link'),async()=>{
-      if(await library('shelf-add',{name:item.name,url:item.url,group:'Другая',image:''})){page='installed';drawStore()}
+     if(op==='catalog'||op==='publisher')card.append(action(item.kind==='site'?tr('Добавить в Дом','Add to Home'):tr('Добавить ссылку на расширение','Save extension link'),async()=>{
+      if(await library('shelf-add',{name:item.name,url:item.url,group:'Другая',image:item.icon||''})){try{await call('save-product',{entry})}catch{}page='installed';drawStore()}
      }));
      if(admin&&op!=='mine'){
       const reason=input(tr('Причина решения','Reason'));
@@ -473,9 +473,46 @@ globalThis.createMouseExtensionsUI=({N,siteIcon=async()=>"",closeRooms,showDialo
       if(op==='queue')card.append(action(tr('Одобрить','Approve'),()=>decide('approve'),true));
       card.append(action(op==='queue'?tr('Отклонить','Reject'):tr('Снять с публикации','Unpublish'),()=>decide(op==='queue'?'reject':'remove')));
      }
-     container.append(card);
+     if(op==='catalog'||op==='publisher'){
+      const title=card.querySelector('strong'),author=item.owner===1?'Mouse':'Mouse ID '+item.owner;
+      const cost=item.price==='0'?tr('Бесплатно','Free'):item.price||'—';
+      const view=el('section','ms-detail');view.hidden=true;
+      const back=btn(tr('Назад','Back'),()=>{view.hidden=true;container.hidden=false;open.focus()});
+      const open=btn(item.name,()=>{
+       container.hidden=true;view.hidden=false;back.focus();
+       if(!view.querySelector('.ms-product'))view.append(card);
+      });
+      card.classList.add('ms-product');
+      const summary=el('div','ms-listing'),logo=card.querySelector('img');
+      if(item.icon&&logo)summary.append(logo.cloneNode());
+      summary.append(open,el('small','',cost));
+      const profile=el('section','ms-detail');profile.hidden=true;
+      const by=btn(author,async()=>{
+       view.hidden=true;profile.hidden=false;
+       if(profile.childElementCount)return;
+       profile.append(btn(tr('Назад','Back'),()=>{profile.hidden=true;view.hidden=false;by.focus()}));
+       if(item.owner===1){const m=el('img');m.src='mouse-head-dark.svg';m.width=56;m.alt='';profile.append(m)}
+       profile.append(el('h2','',author));
+       const products=el('div');profile.append(products);
+       try{await list('publisher',products,undefined,item.owner)}catch{products.append(el('p','',copy().error))}
+      });
+      title.after(el('small','',cost),by);
+      const feedback=el('div','ms-feedback');
+      function showStats(data){
+       feedback.replaceChildren(el('strong','',(data.rating??'—')+' ★ · '+data.votes+'  /  '+tr('Добавлено в Дом','Added to Home')+' · '+data.saved));
+       for(const r of data.reviews)feedback.append(el('p','',r.stars+' ★ · '+r.body));
+      }
+      open.addEventListener('click',async()=>{try{showStats(await call('product',{entry}))}catch{feedback.textContent=copy().error}});
+      card.append(feedback);
+      if(owner!==item.owner){
+       const stars=el('select'),review=el('textarea');review.maxLength=500;review.placeholder=tr('Отзыв','Review');
+       for(let n=5;n>=1;n--)stars.append(new Option('★'.repeat(n),String(n)));
+       card.append(stars,review,action(tr('Отправить','Send'),async()=>{if(review.value.trim()){showStats(await call('review-product',{entry,stars:Number(stars.value),body:review.value}));review.value=''}}));
+      }
+      view.append(back);container.append(summary);container.after(view,profile);
+     }else container.append(card);
     }
-    if(items.length===6){const more=action(tr('Ещё','More'),async()=>{await list(op,container,items.at(-1).id);more.remove()});container.append(more)}
+    if(items.length===6){const more=action(tr('Ещё','More'),async()=>{await list(op,container,items.at(-1).id,publisher);more.remove()});container.append(more)}
    }
    if(!dev){await list('catalog',panel);return}
    panel.append(el('strong','','Mouse ID '+owner+' · '+wallet.textContent),refresh);
@@ -516,9 +553,9 @@ globalThis.createMouseExtensionsUI=({N,siteIcon=async()=>"",closeRooms,showDialo
     regional.ontoggle=()=>{if(regional.open)updateRegion().catch(()=>summary.textContent=copy().error)};
     const target=input('Mouse ID','number'),queue=el('div');
     panel.append(target,action(tr('Выдать доступ на год','Grant one year'),async()=>{const r=await call('grant',{target:Number(target.value)});notice.textContent='Mouse ID '+r.owner+' · '+new Date(r.expires).toLocaleDateString();panel.prepend(notice)}),el('h3','',tr('На модерации','Review queue')),queue);
-    await list('queue',queue);return;
+    await list('queue',queue);
    }
-   if(!plan.productLimit){
+   if(!admin&&!plan.productLimit){
     const email=input('Email','email');
     if(plan.expires)panel.append(el('p','',tr('Доступ закончился ','Expired ')+new Date(plan.expires).toLocaleDateString()));
     if(plan.enabled)panel.append(email,action(tr('Оплатить 300 USD за год','Pay $300 for one year'),async()=>{
@@ -527,16 +564,18 @@ globalThis.createMouseExtensionsUI=({N,siteIcon=async()=>"",closeRooms,showDialo
      const timer=setInterval(async()=>{if(!alive()||!modal.open)return clearInterval(timer);try{if((await call('status')).productLimit&&alive()){clearInterval(timer);drawStore()}}catch{}},8000);setTimeout(()=>clearInterval(timer),300000);
     },true));else panel.append(el('p','',tr('Оплата временно недоступна','Checkout unavailable')));
    }else{
-    panel.append(el('strong','',tr('Активно до ','Active until ')+new Date(plan.expires).toLocaleDateString()+' · '+plan.used+'/5'));
-    if(plan.used<5){
+    if(!admin)panel.append(el('strong','',tr('Активно до ','Active until ')+new Date(plan.expires).toLocaleDateString()+' · '+plan.used+'/5'));
+    if(admin||plan.used<5){
+     if(admin)panel.append(el('h3','','Mouse · Mouse ID 1'));
      const form=el('div','ms-public'),kind=el('select'),name=input(tr('Название','Name')),url=input('https://','url'),desc=el('textarea'),icon=input('Icon','file'),shot=input('Screenshot','file');
      kind.append(new Option(tr('Сайт или PWA','Website or PWA'),'site'),new Option(tr('Расширение · ссылка Chrome Web Store','Extension · Chrome Web Store URL'),'extension'));
      desc.placeholder=tr('Описание','Description');desc.maxLength=800;name.maxLength=64;
      for(const x of [name,url,desc])x.required=true;
      for(const x of [icon,shot])x.accept='image/png,image/jpeg,image/webp';
-     form.append(kind,name,url,desc,el('small','',tr('Иконка','Icon')),icon,el('small','',tr('Скриншот','Screenshot')),shot,action(tr('Отправить на модерацию','Submit for review'),async()=>{
-      if(![name,url,desc].every(x=>x.reportValidity()))return;
-      await call('submit',{kind:kind.value,name:name.value,url:url.value,description:desc.value,icon:await thumbnail(icon,96,18000),shot:await thumbnail(shot,720,124000)});drawStore();
+     const price=input(tr('Стоимость','Price'));price.maxLength=40;price.required=true;price.placeholder=tr('Стоимость','Price')+' · 0 / 5 USD';if(admin){price.value='0';price.disabled=true}
+     form.append(kind,name,url,desc,price,el('small','',tr('Иконка','Icon')),icon,el('small','',tr('Скриншот','Screenshot')),shot,action(tr('Отправить на модерацию','Submit for review'),async()=>{
+      if(![name,url,desc,price].every(x=>x.reportValidity()))return;
+      await call('submit',{price:price.value,kind:kind.value,name:name.value,url:url.value,description:desc.value,icon:await thumbnail(icon,96,18000),shot:await thumbnail(shot,720,124000)});drawStore();
      },true));
      form.hidden=true;panel.append(btn(tr('Добавить в общий каталог','Add to public catalog'),()=>{form.hidden=!form.hidden;if(!form.hidden)name.focus()},true),form);
     }
@@ -547,7 +586,8 @@ globalThis.createMouseExtensionsUI=({N,siteIcon=async()=>"",closeRooms,showDialo
   if(dev||page==='store'){
    if(dev)body.append(el('h2','',tr('Публикация в общем каталоге','Publish to the catalog')),el('p','',tr('Developer · 300 USD за 12 месяцев · до 5 продуктов. Без автопродления. После оплаты добавь продукт и отправь его на проверку.','Developer · $300 for 12 months · up to 5 products. No automatic renewal. Add a product after payment and submit it for review.')));
    else panel.append(el('h2','',tr('Общий каталог','Public catalog')),btn(tr('Опубликовать продукт','Publish a product'),goDev));
-   const intro=el('div','ms-store-split'),pitch=el('aside','ms-pitch'),art=el('div','ms-sticker','0%');
+   const intro=el('div','ms-store-split'),pitch=el('aside','ms-pitch'),art=el('div','ms-developer-art');
+   const mark=el('img');mark.src='mouse-head-dark.svg';mark.alt='';art.append(mark);
    art.setAttribute('aria-hidden','true');
    const guide=el('section','ms-guide');guide.hidden=true;guide.id='ms-developer-guide';
    const read=tr('Читать полную сводку','Read the full guide'),collapse=tr('Свернуть','Collapse');
