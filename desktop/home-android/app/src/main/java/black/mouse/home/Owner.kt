@@ -8,7 +8,7 @@ import java.net.URL
 import javax.net.ssl.HttpsURLConnection
 
 @SuppressLint("SetJavaScriptEnabled")
-fun openOwner(activity:MainActivity){
+fun openOwner(activity:MainActivity,language:String){
  val dialog=Dialog(activity,android.R.style.Theme_Material_NoActionBar)
  val view=WebView(activity)
  val pool=java.util.concurrent.Executors.newFixedThreadPool(3)
@@ -47,5 +47,5 @@ fun openOwner(activity:MainActivity){
  dialog.setContentView(view)
  dialog.setOnDismissListener{closed=true;pool.shutdownNow();view.removeJavascriptInterface("MouseOwner");view.destroy()}
  dialog.show()
- view.loadDataWithBaseURL("https://owner.mouse.invalid/",activity.assets.open("owner.html").bufferedReader().use{it.readText()},"text/html","UTF-8",null)
+ view.loadDataWithBaseURL("https://owner.mouse.invalid/",activity.assets.open("owner.html").bufferedReader().use{it.readText()}.replace("MOUSE_DEVICE_LANGUAGE",language.takeIf{Regex("[a-zA-Z-]{2,12}").matches(it)}?:"en"),"text/html","UTF-8",null)
 }

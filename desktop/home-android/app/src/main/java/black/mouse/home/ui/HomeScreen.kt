@@ -231,7 +231,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
                             HomePanel.BOOKMARKS -> SitesPanel(activity, state.bookmarks.toList(), true) { closePanel() }
                             HomePanel.HISTORY -> SitesPanel(activity, state.history.toList(), false) { closePanel() }
                             HomePanel.ACCOUNT -> Column {
-                                Button({black.mouse.home.openOwner(activity)},Modifier.fillMaxWidth()){Text("Mouse ID 1 · Mouse Control")}
+                                Button({black.mouse.home.openOwner(activity,state.language)},Modifier.fillMaxWidth()){Text("Mouse ID 1 · Mouse Control")}
                                 AccountPanel(activity) {
                                 if (it == HomePanel.AVATARS) openAvatarPicker(state.profileKey) else openPanel(it, nested = true)
                             }

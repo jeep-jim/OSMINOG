@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Mouse Control</title><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'"><style>/* The regular Mouse ID panel keeps its original width and layout. */
+<!doctype html><html lang="MOUSE_DEVICE_LANGUAGE"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Mouse Control</title><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'"><style>/* The regular Mouse ID panel keeps its original width and layout. */
 :is(#settings-dialog,#owner-workspace) .settings-main:has(#mouse-control:not([hidden])) .settings-page-heading,
 :is(#settings-dialog,#owner-workspace) #mouse-control[hidden],
 :is(#settings-dialog,#owner-workspace) #mouse-control [hidden],
@@ -208,7 +208,7 @@ body{margin:0;color:var(--text);background:var(--panel);padding:env(safe-area-in
 [hidden]{display:none!important}
 #owner-workspace .ct .ct-box{max-width:100%}
  body{padding:14px}input,button,select{min-height:44px;font-size:16px}#owner-workspace{resize:none}</style><body>
-<form id="login"><h1>Mouse Control</h1><p>Вход владельца · Mouse ID 1</p>
+<form id="login"><h1>Mouse Control</h1><p>Mouse ID 1</p>
 <label>Пароль<input id="password" type="password" required autocomplete="current-password"></label>
 <label>Ключ доступа<input id="key" type="password" required autocomplete="off" spellcheck="false"></label><button id="submit">Войти</button><div id="notice" role="status"></div></form>
 <section id="owner-workspace" hidden><header><strong>Mouse Control</strong><button id="exit">Выйти</button></header>
@@ -222,6 +222,7 @@ async function nativeRequest(path,opts){
  const result=window.webkit?.messageHandlers?.mouseOwner?await window.webkit.messageHandlers.mouseOwner.postMessage(request):await new Promise(resolve=>{const id=++sequence;pending.set(id,resolve);window.MouseOwner.send(id,JSON.stringify(request));setTimeout(()=>window.receiveOwner(id,{status:0}),45000)});
  return {ok:result.status>=200&&result.status<300,status:result.status,json:()=>JSON.parse(result.data)};
 }
+/* MOUSE_LOCALIZED_UI */
 'use strict';
 (() => {
  const locale=()=>/^en(?:-|$)/i.test(document.documentElement.lang)?'en':'ru';
@@ -434,7 +435,7 @@ async function nativeRequest(path,opts){
 (() => {
  const {n,div,btn,date,fmt}=globalThis.MouseOps.ui;
  const tr=(ru,en)=>document.documentElement.lang==='en'?en:ru;
- const names=new Intl.DisplayNames([tr('ru','en')],{type:'region'});
+ const names=new Intl.DisplayNames([document.documentElement.lang||tr('ru','en')],{type:'region'});
  function iconPreview(tile){
    const d=n('span','ct-icon');
    if(/^data:image\/png;base64,[a-zA-Z0-9+/=]+$/.test(tile.icon)){
@@ -471,7 +472,10 @@ async function nativeRequest(path,opts){
        metric(tr('Клики','Clicks'),all?.clicks??data.tiles.reduce((total,t)=>total+Number(data.clicks?.[t.id]||0),0)));
    }
    const regionList=div('regional-list'),explain=n('p','ct-muted');
-   const changeable=div('ct-stack',manage,buttons,rows,previewBox,history);
+   const findOffer=n('input');findOffer.type='search';findOffer.placeholder=tr('Поиск','Search');
+   function filterRows(){Array.from(rows.children).forEach((node,i)=>node.hidden=![edit[i].label,edit[i].url,edit[i].category].join(' ').toLowerCase().includes(findOffer.value.trim().toLowerCase()));}
+   findOffer.oninput=filterRows;
+   const changeable=div('ct-stack',manage,buttons,findOffer,rows,previewBox,history);
    root.append(n('h4','',tr('Офферы','Offers')+' · '+tr('Новое окно','New window')),
     div('ct-row offer-region',field(tr('Где показывать','Region'),select),loadBtn),stats,explain,regionList,scope,status,confirmation,changeable);
    if(readonly)root.prepend(n('p','ct-muted',tr('Доступ только для просмотра.','View-only access.')));
@@ -519,10 +523,10 @@ async function nativeRequest(path,opts){
      const card=n('details','ct-box ct-tile');
      const summary=n('summary','ct-row'),name=n('b','',item.label||tr('Новая плитка','New tile')),badge=iconPreview(item);
      const clicks=data.tiles.some(x=>x.id===item.id)?fmt(data.clicks[item.id]||0):'—';
-     summary.append(badge,name,n('small','ct-muted',tr('Клики ','Clicks ')+clicks));card.append(summary);
+     summary.append(badge,name,n('small','ct-muted',(data.livePartnerIds?.includes(item.id)??item.partner?tr('Партнёр','Partner')+' · ':'')+tr('Клики ','Clicks ')+clicks));card.append(summary);
      const fields=div('ct-fields');
      if(readonly){
-       for(const [key,title] of [['label',tr('Название','Name')],['category',tr('Категория','Category')],['url',tr('Ссылка с партнёрскими метками','URL including affiliate tags')],['campaign',tr('Кампания','Campaign')]]){
+       for(const [key,title] of [['label',tr('Название','Name')],['category',tr('Категория','Category')],['url','URL'],['campaign',tr('Кампания','Campaign')]]){
          const value=n('p','',item[key]||'—');value.style.overflowWrap='anywhere';fields.append(div('ct-field',n('small','ct-muted',title),value));
        }
        fields.append(n('p','ct-muted',item.partner?tr('Партнёрское размещение','Partner placement'):tr('Без партнёрской метки','No partner label')));
@@ -535,7 +539,7 @@ async function nativeRequest(path,opts){
      };
      add('label',tr('Название','Name'),tr('Название сайта','Site title'),64);
      add('category',tr('Категория','Category'),tr('Путешествия','Travel'),48);
-     const url=add('url',tr('Ссылка с партнёрскими метками','URL including affiliate tags'),'https://…',2048);
+     const url=add('url','URL','https://…',2048);
      url.type='url';url.parentNode.classList.add('wide');url.spellcheck=false;
      add('campaign',tr('Кампания','Campaign'),tr('Видно только в панели','Visible only here'),48);
      const symbol=create('icon',tr('До 4 символов','Up to 4 characters'),8);
@@ -572,7 +576,7 @@ async function nativeRequest(path,opts){
    let refreshImport=()=>{},seedCatalog=()=>{};
    function renderRows(open=-1){
      refreshImport();
-     generation++;rows.replaceChildren(...edit.map(row));
+     generation++;rows.replaceChildren(...edit.map(row));if(open>=0)findOffer.value="";filterRows();
      rows.dataset.title=label(region)+' · '+fmt(edit.length); 
      if(open>=0){const card=rows.children[open];card.open=true;card.querySelector('input').focus();}
      renderPreview();
@@ -845,7 +849,7 @@ async function nativeRequest(path,opts){
    const dev=await subtle.generateKey('Ed25519',false,['sign','verify']),box=await subtle.generateKey('X25519',false,['deriveBits']);
    const der=await subtle.exportKey('spki',dev.publicKey);
    const hex=async b=>Array.from(new Uint8Array(await subtle.digest('SHA-256',b)),x=>x.toString(16).padStart(2,'0')).join('');
-   const identity={deviceId:(await hex(der)).slice(0,32),name:'Mouse Control Web',publicKey:b64(der)};
+   const identity={deviceId:(await hex(der)).slice(0,32),name:'Mouse Control',publicKey:b64(der)};
    const encryptionKey=b64(await subtle.exportKey('spki',box.publicKey));
    const seed=Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')+'='),x=>x.charCodeAt(0));
    const bytes=new Uint8Array([48,46,2,1,0,48,5,6,3,43,101,112,4,34,4,32,...seed]);seed.fill(0);
@@ -868,7 +872,7 @@ async function nativeRequest(path,opts){
    for(const row of d.audit){const li=document.createElement('li');li.textContent=new Date(row.at).toLocaleString()+' · '+row.event;$('audit').append(li);}
    msg.textContent='';form.hidden=true;shell.hidden=false;
    timer=setInterval(()=>api('control/renew','POST',{}).catch(()=>{}),60000);open('tiles');
-  }catch(err){if(attempt===serial)exit(err.name==='NotSupportedError'?'Обнови Safari или Chrome для поддержки входа по ключу.':err.message);}
+  }catch(err){if(attempt===serial)exit(err.name==='NotSupportedError'?'Mouse ID · WebCrypto':err.message);}
   finally{$('submit').disabled=false;}
  };
 })();</script></body></html>
