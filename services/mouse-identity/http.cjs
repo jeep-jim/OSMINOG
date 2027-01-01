@@ -40,7 +40,8 @@ function bodyLimit(route) {
   if (['POST /v1/accounts/store','POST /v1/accounts/store/session'].includes(route)) return 180000;
   if (route === 'PUT /v1/accounts/sync') return SYNC_BODY_LIMIT;
   if (['POST /v1/accounts/register', 'POST /v1/accounts/claim-owner', 'PUT /v1/accounts/profile'].includes(route)) return AVATAR_BODY_LIMIT;
-  if (route === 'POST /v1/accounts/flash/invitations') return 20 * 1024;
+  if (route === 'POST /v1/accounts/flash/invitations' || route === 'POST /v1/accounts/connections/requests'
+    || /^POST \/v1\/accounts\/connections\/requests\/[A-Za-z0-9_-]{43}\/decision$/.test(route)) return 20 * 1024;
   return DEFAULT_BODY_LIMIT;
 }
 function readJSON(req, maximum, memory) {
@@ -122,7 +123,9 @@ async function dispatch(service, route, req, body, context) {
     case 'GET /v1/accounts/developer': return require('./developer.cjs').status(service,auth.account.id);
     case 'POST /v1/accounts/developer/checkout': return require('./developer.cjs').checkout(service,auth.account.id,body);
     case 'GET /v1/accounts/me': return service.me(auth);
+    case 'GET /v1/accounts/avatars': return service.avatars(auth);
     case 'PUT /v1/accounts/profile': return service.updateProfile(auth, body);
+    case 'PUT /v1/accounts/profile/avatar-preset': return service.selectAvatarPreset(auth, body);
     case 'GET /v1/accounts/devices': return service.devices(auth);
     case 'POST /v1/accounts/logout': if (Object.keys(body).length) fail('INVALID_REQUEST'); return service.logout(auth);
     case 'POST /v1/accounts/password': return service.changePassword(auth, body, context);
@@ -133,8 +136,14 @@ async function dispatch(service, route, req, body, context) {
     case 'PUT /v1/accounts/flash/presence': return service.flashPresence(auth, body);
     case 'POST /v1/accounts/flash/invitations': return service.flashSend(auth, body);
     case 'GET /v1/accounts/flash/invitations': return service.flashInbox(auth);
+    case 'POST /v1/accounts/connections/requests': return service.connectionCreate(auth, body);
+    case 'GET /v1/accounts/connections/requests': return service.connectionList(auth);
+    case 'GET /v1/accounts/connections/policy': return service.connectionPolicy(auth);
     default: {
       let match;
+      if ((match = /^GET \/v1\/accounts\/connections\/requests\/([A-Za-z0-9_-]{43})$/.exec(route))) return service.connectionGet(auth, match[1]);
+      if ((match = /^POST \/v1\/accounts\/connections\/requests\/([A-Za-z0-9_-]{43})\/decision$/.exec(route))) return service.connectionDecide(auth, match[1], body);
+      if ((match = /^POST \/v1\/accounts\/connections\/requests\/([A-Za-z0-9_-]{43})\/cancel$/.exec(route))) return service.connectionCancel(auth, match[1], body);
       if ((match = /^DELETE \/v1\/accounts\/devices\/([a-f0-9]{32})$/.exec(route))) return service.revokeDevice(auth, match[1]);
       if ((match = /^GET \/v1\/accounts\/flash\/devices\/([1-9]\d{0,14})$/.exec(route))) return service.flashDevices(auth, Number(match[1]));
       fail('NOT_FOUND', 404);

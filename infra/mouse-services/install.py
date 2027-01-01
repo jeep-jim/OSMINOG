@@ -43,13 +43,13 @@ with tempfile.TemporaryDirectory(prefix='.install-', dir=root) as scratch:
     target = scratch / 'release'; target.mkdir()
     with tarfile.open(bundle, 'r:gz') as archive:
         members = archive.getmembers()
-        assert 10 <= len(members) <= 60 and sum(m.size for m in members) <= 150 * 1024 * 1024
+        assert 10 <= len(members) <= 91 and sum(m.size for m in members) <= 150 * 1024 * 1024
         names = set()
         for entry in members:
             name = entry.name
             assert entry.isfile() and not name.startswith('/') and all(p not in ('', '.', '..') for p in name.split('/'))
             assert re.fullmatch('[A-Za-z0-9._/-]+', name) and name not in names
-            assert name == 'manifest.json' or name == 'runtime/bin/node' or name.startswith(('desktop/', 'services/mouse-identity/', 'tools/', 'infra/mouse-services/'))
+            assert name == 'manifest.json' or name == 'runtime/bin/node' or re.fullmatch(r'shared/mouse-avatars/(manifest\.json|png/[mf][0-9]{2}-[a-z]+\.png)',name) or name.startswith(('desktop/', 'services/mouse-identity/', 'tools/', 'infra/mouse-services/'))
             names.add(name)
             destination = target / name; destination.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
             with archive.extractfile(entry) as source, destination.open('xb') as out:
