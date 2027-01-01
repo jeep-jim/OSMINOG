@@ -22,9 +22,16 @@
    const previewTitle=n('h4','',tr('Предпросмотр','Preview'));
    const previewBox=div('ct-box',previewTitle,preview);
    status.setAttribute('role','status');
-   const changeable=div('ct-stack',manage,rows,buttons,previewBox,history);
-   root.append(n('h4','',tr('Рекомендации в новом окне','New window recommendations')),
-    div('ct-row',field(tr('Где показывать','Region'),select),loadBtn),scope,status,changeable,confirmation);
+   const stats=div('offer-stats');
+   function metrics(){
+     const metric=(title,value)=>div('offer-stat',n('small','ct-muted',title),n('strong','',fmt(value)));
+     stats.replaceChildren(metric(tr('Опубликовано','Published'),data.tiles.length),
+       metric(tr('С меткой партнёра','Partner label'),data.tiles.filter(x=>x.partner).length),
+       metric(tr('Клики','Clicks'),data.tiles.reduce((total,t)=>total+Number(data.clicks?.[t.id]||0),0)));
+   }
+   const changeable=div('ct-stack',manage,buttons,rows,previewBox,history);
+   root.append(n('h4','',tr('Офферы нового окна','New window offers')),
+    div('ct-row',field(tr('Где показывать','Region'),select),loadBtn),stats,scope,status,confirmation,changeable);
    if(readonly)root.prepend(n('p','ct-muted',tr('Доступ только для просмотра.','View-only access.')));
    host.replaceChildren(root);
    const countries=['*',...globalThis.MouseCountries.slice().sort((a,b)=>label(a).localeCompare(label(b),tr('ru','en')))];
@@ -39,7 +46,7 @@
      globalThis.MouseOps.confirmIn(confirmation,copy,async()=>{
        confirmation.replaceChildren();if(!alive)return;
        lock(false);await fn();
-     },()=>lock(false));
+     },()=>lock(false));confirmation.scrollIntoView?.({block:"nearest"});
    }
    function askLoad(next){
      select.value=region;
@@ -127,7 +134,7 @@
      if(open>=0){const card=rows.children[open];card.open=true;card.querySelector('input').focus();}
      renderPreview();
    }
-   function render(){
+   function render(){metrics();
      scopes();const cc=data.country;edit=copy(data.draft??data.tiles);dirty=false;
      const inherited=cc==='*'?tr('Для всех стран без своей подборки.','Default for countries without overrides.'):data.inherited?tr('Сейчас используется общая подборка.','Currently inherits the global set.'):tr('Своя подборка для этой страны.','This country has its own set.');
      scope.textContent=inherited+' '+tr('Исключений ','Overrides ')+data.countries.length+' · '+tr('Опубликованная версия ','Published version ')+data.publishedRevision;
@@ -135,7 +142,7 @@
      if(data.draft!==null){const draft=div('ct-row spread',n('strong','',tr('Открыт черновик','Draft loaded')));if(!readonly)draft.append(btn(tr('Сбросить черновик','Discard draft'),()=>write('discard')));manage.append(draft);}
      renderRows();
      buttons.replaceChildren();
-     if(!readonly){buttons.append(btn(tr('+ Плитка','+ Tile'),()=>{
+     if(!readonly){buttons.append(btn(tr('+ Свой оффер','+ Custom offer'),()=>{
 
        edit.push({id:crypto.randomUUID(),label:'',url:'',icon:'',category:'',campaign:'',partner:true});renderRows(edit.length-1);changed();
      }),btn(tr('Сохранить черновик','Save draft'),()=>write('draft')),btn(tr('Опубликовать','Publish'),()=>write('publish'),'primary'));
@@ -183,20 +190,31 @@
    }
    if(!readonly){
      const box=n('details','ct-box'),file=n('input'),filter=n('input'),category=n('select'),summary=n('p','ct-muted'),list=div('ct-stack');
-     file.type='file';file.accept='.json';filter.type='search';filter.placeholder=tr('Название или сайт','Name or website');
+     box.open=true;file.type='file';file.accept='.json';filter.type='search';filter.placeholder=tr('Название или сайт','Name or website');
      let catalog=[],matches=[],chosen=new Set();
      const all=tr('Все категории','All categories');
+     const guide=n('p','ct-muted'),quick=div('ct-row');
+     function shortcuts(){
+       quick.replaceChildren();
+       if(region!=='*')return;
+       const totals=new Map();
+       for(const item of catalog)for(const cc of new Set(item.regions))if(cc!=='*'&&countries.includes(cc))totals.set(cc,(totals.get(cc)||0)+1);
+       for(const [cc,count] of [...totals].sort((a,b)=>b[1]-a[1]).slice(0,5)){
+         const shortcut=btn(cc+' · '+fmt(count),()=>askLoad(cc));shortcut.title=label(cc);quick.append(shortcut);
+       }
+     }
      function update(){
        const q=filter.value.trim().toLowerCase();
        matches=catalog.filter(t=>(t.regions.includes('*')||t.regions.includes(region))&&(!category.value||category.value===t.category)&&(t.label+' '+t.url).toLowerCase().includes(q));
+       guide.textContent=region==='*'?tr('Здесь только офферы для всех стран. Выбери страну, чтобы увидеть региональные предложения.','Only worldwide offers are shown. Select a country to include regional offers.'):tr('Добавь выбранные офферы в подборку, проверь ссылки и опубликуй изменения.','Add selected offers, review the links and publish your changes.');
        function updateCount(){summary.textContent=label(region)+' · '+tr('Найдено ','Found ')+matches.length+' / '+catalog.length+' · '+tr('Выбрано ','Selected ')+chosen.size;}
        updateCount();list.replaceChildren(...matches.map(t=>{
          const check=n('input');check.type='checkbox';check.checked=chosen.has(t);
          check.onchange=()=>{if(check.checked)chosen.add(t);else chosen.delete(t);updateCount();};
-         const row=n('label','ct-row');row.append(check,n('span','',t.label+' · '+new URL(t.url).hostname));return row;
+         const row=n('label','offer-item');row.append(check,div('offer-detail',n('b','',t.label),n('small','ct-muted',new URL(t.url).hostname)),n('small','ct-muted',t.category));return row;
        }));
      }
-     function reset(){chosen.clear();update();}
+     function reset(){chosen.clear();shortcuts();update();}
      filter.oninput=category.onchange=reset;
      seedCatalog=input=>{
        if(catalog.length||!Array.isArray(input))return;
@@ -244,7 +262,7 @@
        }
        if(new TextEncoder().encode(JSON.stringify(next)).length>1048576)return notify(tr('Выбери меньше сайтов.','Select fewer sites.'));
        if(next.length===edit.length)return notify(tr('Уже добавлены','Already added'));
-       edit=next;renderRows();changed();reset();
+       edit=next;renderRows();changed();reset();box.open=false;buttons.scrollIntoView?.({block:'nearest'});
      });
      const targets=create('regions',tr('Все страны или RU, KZ, BY','All countries or RU, KZ, BY'),900);
      const multi=btn(tr('Создать черновики по странам','Create regional drafts'),()=>{
@@ -285,7 +303,9 @@
          finally{if(alive){lock(false);notify(tr('Сохранено ','Saved ')+saved.length+tr(' · пропущено ',' · skipped ')+skipped.length+(errors.length?tr(' · проверь ',' · check ')+errors.join(', '):''));}}
        });
      });
-     box.append(n('summary','',tr('Импорт сайтов','Import sites')),n('p','ct-muted',tr('Каталог загружается автоматически. Выбери страну или несколько стран ниже. Ссылки прямые. Проверь их перед публикацией.','The catalog loads automatically. Choose a region or enter several below. Review direct links before publishing.')),file,filter,category,summary,div('ct-row',batch,add),list,field(tr("Черновики по фильтру для нескольких стран","Drafts from filter for multiple countries"),targets),multi);
+     const advanced=n('details','ct-box');
+     advanced.append(n('summary','',tr('Импорт JSON и массовые черновики','Import JSON and regional drafts')),file,field(tr('Страны для черновиков','Draft countries'),targets),multi);
+     box.append(n('summary','',tr('Каталог Admitad','Admitad catalog')),guide,quick,div('offer-filters',filter,category),summary,div('ct-row',batch,add),list,n('p','ct-muted',tr('Каталог содержит прямые ссылки. Для начисления комиссии нужна партнёрская ссылка одобренной программы.','Catalog links are direct. Commission requires an approved program’s affiliate link.')),advanced);
      list.style.maxHeight='340px';list.style.overflowY='auto';changeable.prepend(box);
      refreshImport=reset;
    }
