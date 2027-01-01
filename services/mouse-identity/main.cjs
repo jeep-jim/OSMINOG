@@ -57,7 +57,11 @@ function run(env = process.env, args = process.argv.slice(2)) {
   const service = new IdentityService({directory, issuerPrivateKey, ownerBootstrapSecret,
     maxAccounts: numeric(env.MOUSE_ID_MAX_ACCOUNTS, 4096, 2, 1000000)});
   ownerBootstrapSecret = undefined;
-  if (args.includes('--init')) { process.stdout.write(JSON.stringify(service.info()) + '\n'); service.close(); return; }
+  if (args.includes('--init')) {
+    const ownerReady = Boolean(service.control.verifier && (service.control.ownerName() ||
+      service.get("SELECT id FROM accounts WHERE id=1 AND status='reserved'")));
+    process.stderr.write('OWNER_CONTROL_CONFIGURED=' + ownerReady + '\n');
+    process.stdout.write(JSON.stringify(service.info()) + '\n'); service.close(); return; }
   const host = env.MOUSE_ID_HOST || '127.0.0.1', port = numeric(env.MOUSE_ID_PORT, 8788, 1024, 65535);
   let tls;
   if (env.MOUSE_ID_TLS_CERT || env.MOUSE_ID_TLS_KEY) {
