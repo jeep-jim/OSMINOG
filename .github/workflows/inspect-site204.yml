@@ -1,0 +1,15 @@
+name: Store inventory
+on:
+  push:
+    branches: [mouse/store204-site]
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false,ref: main}
+      - run: |
+          git grep -l 'downloads.json' -- .github/workflows infra tools |head -45
+          git ls-files .github/workflows | grep -E 'site|download|mirror|website' || true
