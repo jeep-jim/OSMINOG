@@ -32,6 +32,8 @@ jobs:
            for key in ['overview','people','tiles']:
             t.locator('#mouse-control-tab-'+key).click(timeout=2000)
             print(key,t.evaluate('document.body.scrollWidth'))
+           t=b.new_page(viewport={"width":375,"height":720})
+           t.on("pageerror",lambda e:print("error",e))
            t.set_content('<main><div class="home-favorites"></div></main>')
            t.add_script_tag(path='/tmp/mtest/recommendations.js')
            t.evaluate("""()=>{
