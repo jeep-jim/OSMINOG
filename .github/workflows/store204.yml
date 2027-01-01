@@ -1,7 +1,7 @@
 name: Store inventory
 on:
   push:
-    branches: [mouse/store204-server]
+    branches: [mouse/store204-compare]
 permissions:
   contents: read
 jobs:
@@ -9,7 +9,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with: {persist-credentials: false}
-      - uses: actions/setup-node@v4
-        with: {node-version: '24'}
-      - run: node services/mouse-identity/store204.test.cjs
+        with: {ref: main,fetch-depth: 1}
+      - run: |
+          git fetch --depth=1 origin 1392263d45d38bbe7ec17a127bf9e15b2a70920e
+          git diff --name-only FETCH_HEAD HEAD -- services
+          git grep -n 'deploy-mouse-store' -- .github/workflows | cut -c1-180
+          git ls-files | grep 'mouse-identity/test/.*store'
