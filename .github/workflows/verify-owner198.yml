@@ -1,0 +1,15 @@
+name: Verify owner and account isolation
+on:
+  push:
+    branches: [mouse/restore-owner198]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - run: node --test services/mouse-identity/test/*.test.cjs
