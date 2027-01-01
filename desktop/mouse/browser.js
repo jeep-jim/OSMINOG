@@ -210,7 +210,7 @@ window.addEventListener('wheel',e=>{
  const browsing=createMouseBrowsing({N,openPage,selected,notebook:notebookUI,editCapture:value=>capture.openImage(value),show:d=>overlays.show(d),restore:requestLayout,status:setStatus,locale:()=>m.locale,onSidebar:open=>{if(open){roomTabsUI?.close();settingsUI?.close();flashUI?.close(false);}m.libraryOpen=open;applySide();save()}});
  addressTools=createMouseAddressTools({N,model:m,activateTab:activateDesktopTab,navigate:async(id,url)=>{if(id&&tab(id))await N.browser('navigate',{id,url});else await openPage(url);},layout:requestLayout,hideHints:()=>browsing.hideHints(),status:setStatus});
  createMouseLibraryGlass();
- const home=createMouseStart({N,overlays,requestLayout,navigate:navigateStart,locale:()=>m.locale,status:setStatus,currentTabs:mainTabs,chooseTab:placeHomeTab});
+ const home=createMouseStart({N,overlays,requestLayout,navigate:navigateStart,previewRight:async(url,pane)=>{if(m.focusPane||m.focusAI){restorePane();await N.window('pane-restore');}return openAdjacent(url,{pane,edge:'right',valid:()=>L.leaves(m.tree).includes(pane)})},locale:()=>m.locale,status:setStatus,currentTabs:mainTabs,chooseTab:placeHomeTab});
  if(N.platform==='linux' && !N.account){
   const dev=el('button','primary',m.locale==='ru'?'Разработчикам · 300 USD за год':'Developers · USD 300/year');
   dev.type='button';dev.onclick=()=>{if(m.privateMode)return;$('#website-dialog').close();void openPage('https://mouse.black/developer.html?lang='+encodeURIComponent(m.locale||'en'));};
