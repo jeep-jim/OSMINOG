@@ -71,9 +71,45 @@ function applyCatalog(s,session,body){
     repo.edit(code,{action:'draft',revision:row.revision+1,tiles:draft});
    }
   }
+  if(body.publish)globalOffers(s);
   if(body.publish)s.control.audit('recommendations');
   return result;
  };
  return body.publish?s.transaction(run):run();
 }
 module.exports.applyCatalog=applyCatalog;
+
+function globalOffers(s){
+ const repo=s.recommendations,global=repo.row('*');
+ if(global.revision!==0)return;
+ const rows=s.all("SELECT country,tiles FROM rec_catalog WHERE country!='*' AND tiles IS NOT NULL");
+ if(rows.length!==countries.size)return;
+ const universal=seed.filter(t=>t.regions.includes('*'));
+ const common=new Map(universal.map(t=>['site_'+t.id,t]));
+ for(const row of rows){
+  const current=new Map(JSON.parse(row.tiles).map(t=>[t.id,t]));
+  for(const [id,item] of common){
+   const entry=current.get(id);
+   if(!entry||entry.partner||entry.url!==item.url||entry.campaign!==item.id)common.delete(id);
+  }
+ }
+ const tiles=[...common.values()].map(t=>({id:'site_'+t.id,label:t.label,url:t.url,category:t.category,campaign:t.id,icon:'',partner:false}));
+ if(tiles.length)repo.edit('*',{action:'publish',tiles,revision:0});
+}
+function regionalSummary(s){
+ const published=new Set(),counts={},partners=new Set();
+ for(const {country,tiles} of s.all("SELECT country,tiles FROM rec_catalog WHERE country!='*' AND tiles IS NOT NULL")){
+  const items=JSON.parse(tiles);counts[country]=items.length;
+  const links=s.recommendations.linksUntil>s.now()?s.recommendations.eligibleLinks?.get(country):null;
+  const live=new Set((links||[]).map(t=>t.campaign));
+  for(const t of items){
+   if(t.id.startsWith('admitad_')&&!live.has(t.campaign))continue;
+   const id=t.campaign||t.id;
+   published.add(id);
+   if(t.partner||live.has(t.campaign))partners.add(id);
+  }
+ }
+ return {published:published.size,partners:partners.size,counts,clicks:s.get('SELECT COALESCE(sum(clicks),0) n FROM rec_counts').n};
+}
+module.exports.globalOffers=globalOffers;
+module.exports.regionalSummary=regionalSummary;

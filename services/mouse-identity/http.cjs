@@ -126,7 +126,7 @@ async function dispatch(service, route, req, body, context) {
     switch (route) {
       case 'POST /v1/accounts/control/renew': return service.control.renew(session,body);
       case 'POST /v1/accounts/control/regions': return require('./regional-owner.cjs').applyCatalog(service,session,body);
-      case 'GET /v1/accounts/control/overview': return service.operations.overview();
+      case 'GET /v1/accounts/control/overview': {const data=service.operations.overview();if(!data.downloads&&context.secure)data.downloads=await require('./release-counts.cjs').counters();service.control.requireSession(session);return data;}
       case 'POST /v1/accounts/control/user': return service.operations.user(body);
       case 'POST /v1/accounts/control/operate': return service.operations.operate(body, session);
       case 'GET /v1/accounts/control/dashboard': return service.control.dashboard(session);
@@ -137,7 +137,8 @@ async function dispatch(service, route, req, body, context) {
     if (tiles && !tiles[4]) {
       if (tiles[1] === 'GET') {
         const data=service.recommendations.read(country);
-        if(country==='*') data.catalog=require('./catalog-seed.cjs');
+        if(country==='*'){data.catalog=require('./catalog-seed.cjs');data.regional=require('./regional-owner.cjs').regionalSummary(service);}
+        data.partnerCount=service.recommendations.public(country).tiles.filter(t=>t.partner).length;
         return data;
       }
       if (tiles[1] === 'PUT') return service.transaction(() => {
@@ -205,9 +206,11 @@ function createIdentityServer({service, tls, trustLoopbackProxy = false, allowIn
       const context = clientContext(req, {trustLoopbackProxy, allowInsecureLoopback});
       limits.take('http-global', '*', 3000, 60000); limits.take('http-ip', context.ip, 600, 60000);
       if (context.secure) res.setHeader('Strict-Transport-Security', 'max-age=31536000');
+      if(req.method==='GET'&&['/v1/accounts/panel','/v1/accounts/panel-style','/v1/accounts/panel-script'].includes(req.url))return require('./panel.cjs')(req,res);
       const origin = oneHeader(req, 'origin');
+      const panelRequest=origin==='https://mouse.black'&&(req.url==='/v1/accounts/challenge'||req.url.startsWith('/v1/accounts/control/'));
       if (origin !== undefined) {
-        if (!origins.has(origin) && !(origin==='https://mouse.black' && req.url==='/v1/accounts/developer/web' && req.method==='POST')) fail('ORIGIN_DENIED', 403);
+        if (!panelRequest && !origins.has(origin) && !(origin==='https://mouse.black' && req.url==='/v1/accounts/developer/web' && req.method==='POST')) fail('ORIGIN_DENIED', 403);
         res.setHeader('Access-Control-Allow-Origin', origin); res.setHeader('Vary', 'Origin');
       }
       if (req.method === 'OPTIONS') {
