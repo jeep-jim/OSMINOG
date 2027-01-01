@@ -99,14 +99,11 @@ function globalOffers(s){
 function regionalSummary(s){
  const published=new Set(),counts={},partners=new Set();
  for(const {country,tiles} of s.all("SELECT country,tiles FROM rec_catalog WHERE country!='*' AND tiles IS NOT NULL")){
-  const items=JSON.parse(tiles);counts[country]=items.length;
-  const links=s.recommendations.linksUntil>s.now()?s.recommendations.eligibleLinks?.get(country):null;
-  const live=new Set((links||[]).map(t=>t.campaign));
+  const items=s.recommendations.public(country).tiles;counts[country]=items.length;
   for(const t of items){
-   if(t.id.startsWith('admitad_')&&!live.has(t.campaign))continue;
    const id=t.campaign||t.id;
    published.add(id);
-   if(t.partner||live.has(t.campaign))partners.add(id);
+   if(t.partner)partners.add(id);
   }
  }
  return {published:published.size,partners:partners.size,counts,clicks:s.get('SELECT COALESCE(sum(clicks),0) n FROM rec_counts').n};

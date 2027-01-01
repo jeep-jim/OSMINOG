@@ -138,12 +138,17 @@ async function dispatch(service, route, req, body, context) {
       if (tiles[1] === 'GET') {
         const data=service.recommendations.read(country);
         if(country==='*'){data.catalog=require('./catalog-seed.cjs');data.regional=require('./regional-owner.cjs').regionalSummary(service);}
-        data.partnerCount=service.recommendations.public(country).tiles.filter(t=>t.partner).length;
+        const effective=service.recommendations.public(country).tiles.filter(t=>t.partner);
+        data.livePartnerIds=effective.map(t=>t.id);
+        data.partnerCount=effective.length;
         return data;
       }
       if (tiles[1] === 'PUT') return service.transaction(() => {
         const reply = service.recommendations.edit(country, body);
         service.control.audit('recommendations');
+        const effective=service.recommendations.public(country).tiles.filter(t=>t.partner);
+        reply.livePartnerIds=effective.map(t=>t.id);
+        reply.partnerCount=effective.length;
         return reply;
       });
     }
