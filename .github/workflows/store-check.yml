@@ -1,7 +1,7 @@
-name: Compare Store API revision before upgrade
+name: Synchronize verified Mouse downloads with mouse.black
 on:
   push:
-    branches: [mouse/store204-preflight]
+    branches: [mouse/sync204-website]
 permissions:
   contents: read
 jobs:
@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: osminog-reg
     steps:
-      - name: Compare Store API revision before upgrade
+      - name: Synchronize verified Mouse downloads with mouse.black
         env:
           GH_TOKEN: ${{ github.token }}
           SSH_PRIVATE_KEY: ${{ secrets.OSMINOG_REG_SSH_KEY }}
@@ -28,4 +28,4 @@ jobs:
           ssh-keygen -y -f "$key" >/dev/null
           printf '%s\n' '151.248.113.177 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAwiP6mOUcqHc5+Xvih7YY0Ikc7TyNsIoLoFTVx1JcSV' > "$hosts"
           ssh_args=(-i "$key" -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=12 -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$hosts" -o ServerAliveInterval=15 -o ServerAliveCountMax=2)
-          ssh "${ssh_args[@]}" osminog@151.248.113.177 'cd /opt/osminog/mouse-services && sha256sum current/services/mouse-identity/store.cjs && readlink current && systemctl list-units --type=service --no-legend | grep mouse | cut -d" " -f1 && ls -1 | grep -E "deploy|rollback|restart|bin$" || true'
+          ssh "${ssh_args[@]}" osminog@151.248.113.177 'export XDG_RUNTIME_DIR=/run/user/$(id -u); systemctl --user is-active mouse-website-sync.timer && systemctl --user start mouse-website-sync.service && systemctl --user show mouse-website-sync.service -p Result -p ExecMainStatus'
