@@ -1,0 +1,13 @@
+name: Check installer on mouse.black
+on:
+  push:
+    branches: [mouse/verify-mobile198-iphone]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -fsSL --retry 3 https://mouse.black/Mouse-iPhone-Xcode.zip -o bundle
+          echo "90be25a2ced5af4e7b29c25bcc4b4baf897e31263f9ec115c18af44f804f02ee  bundle" | sha256sum -c -
