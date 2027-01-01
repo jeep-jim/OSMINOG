@@ -1,0 +1,28 @@
+name: Mouse workspace acceptance
+on:
+  push:
+    branches: [mouse/201-dashboard]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: |
+          git ls-files | grep -Ei 'download.stat|mouse.*metric|mouse.*nginx|mouse.*traffic' | head -50
+          python - <<'PY'
+          import urllib.request,json
+          for p in ['metrics/download-stats.js','v1/accounts/recommendations/global','v1/accounts/recommendations/ru','v1/accounts/recommendations/de','v1/accounts/recommendations/kz']:
+            try:
+              raw=urllib.request.urlopen('https://mouse.black/'+p,timeout=10).read()
+              if p.endswith('.js'):
+                print(p,len(raw),raw[:280])
+                data=json.loads(raw[raw.index(b'{'):raw.rindex(b'}')+1])
+                print(len(data['files']),set(x['platform'] for x in data['files']))
+              else:
+                d=json.loads(raw);print(p,len(raw),d['revision'],len(d['tiles']),sum(t['partner'] for t in d['tiles']))
+            except Exception as e:print(p,str(e)[:90])
+          PY
