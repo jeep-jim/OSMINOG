@@ -146,3 +146,4 @@ jobs:
             desktop/dist-mouse-windows/Mouse-Browser-6.0.203-Windows-x64.exe
 
 # Run the package and companion checks on the same toolbar revision.
+

@@ -63,7 +63,7 @@ globalThis.createMouseRecommendations = ({N,previewRight,navigate,tr,locale,make
     }
     const {scope,revision,country}=value;
     const code=document.documentElement.lang||locale();
-    const tiles=value.tiles.map(t=>{
+    const tiles=value.tiles.filter(t=>t.partner===true||t.ru&&t.id.startsWith("direct_")).map(t=>{
       const category=t.ru?tr(t.ru,t.category):t.category;
       const local=globalThis.MouseLanguages?.lookup(category,code)||category;
       const description=t.descriptionLanguage===code.split('-')[0]?t.description:'';
