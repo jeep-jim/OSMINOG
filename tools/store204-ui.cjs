@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'}),p=await b.newPage();
  p.setDefaultTimeout(4000);
  const errors=[];p.on('pageerror',e=>{console.log(e);errors.push(e)});
- await p.setContent(fs.readFileSync('desktop/mouse/index.html','utf8').replace(/<script.*?<\/script>/gs,'').replace(/<meta[^>]+>|<link[^>]+>/g,'')+'<div id="desktop-tray"><div class="desktop-list"></div></div>');
+ await p.setContent(fs.readFileSync('desktop/mouse/index.html','utf8').replace(/<script.*?<\/script>/gs,'').replace(/<meta[^>]+>|<link[^>]+>/g,'')+'<div id="desktop-tray" open><div class="desktop-list"></div></div>');
  await p.addScriptTag({path:'desktop/mouse/chrome-icons.js'});await p.addStyleTag({path:'desktop/mouse/extensions.css'});await p.addScriptTag({path:'desktop/mouse/extensions.js'});
  await p.evaluate(()=>{
   document.documentElement.dataset.private='false';document.documentElement.dataset.platform='darwin';
@@ -18,7 +18,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   }},showDialog:d=>d.showModal(),placeTab:e=>launches.push(e.id)});
  });
  const click=t=>p.getByText(t,{exact:true}).first().click();
- await p.locator('#mouse-extensions-button').click();
+ await p.locator('#desktop-tray button[title="Mouse Store"],#desktop-tray button[aria-label="Mouse Store"]').first().evaluate(b=>b.click());
  console.log((await p.locator('body').innerText()).slice(0,240));
  await p.locator('.ms-listing button').first().click();
  await p.locator('.ms-product button').filter({hasText:/^Mouse$/}).click();
