@@ -74,7 +74,9 @@ globalThis.createMouseInputLanguageUI=({N,model:m,layout,status,beforeOpen})=>{
  function renderState(value){
   if(value&&Array.isArray(value.layouts)){if(state.currentId&&value.currentId!==state.currentId)lastId=state.currentId;state=value;}
   const current=active(),target=next(),available=state.available===true&&!!current;
-  badge(button,available?short(current.language,current.id):'');button.dataset.language=available?current.language:'';button.dataset.layout=available?current.id:'';button.dataset.available=String(available);button.disabled=busy;
+  const uiLanguage=document.documentElement.lang||m.locale||'en';
+  let region;try{region=new Intl.Locale(uiLanguage).maximize().region}catch{}
+  badge(button,region||short(uiLanguage,''));button.dataset.language=available?current.language:'';button.dataset.layout=available?current.id:'';button.dataset.available=String(available);button.disabled=busy;
   button.title=available?(en()?'Input: ':'Ввод: ')+current.label+(target?' · '+(en()?'Switch to ':'Переключить на ')+target.label:''):(en()?'Input language is unavailable':'Язык ввода недоступен');button.setAttribute('aria-label',button.title);more.title=en()?'Choose an input language':'Выбрать язык ввода';more.setAttribute('aria-label',more.title);more.disabled=busy;
   if(anchored)menu.querySelector('.layout-suggestion-setting span').textContent=en()?'Suggest keyboard layout corrections':'Предлагать автоисправление текста';
   menu.setAttribute('aria-label',en()?'Input language':'Язык ввода');menu.querySelector('header strong').textContent=en()?'Input language':'Язык ввода';menu.querySelector('.mouse-quick-close').setAttribute('aria-label',en()?'Close input languages':'Закрыть языки ввода');
@@ -149,6 +151,7 @@ globalThis.createMouseInputLanguageUI=({N,model:m,layout,status,beforeOpen})=>{
   if(proposal)void decide(false);
  });document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(!menu.hidden||opening||proposal)){e.preventDefault();e.stopImmediatePropagation();if(!menu.hidden||opening)closeMenu({focus:true});if(proposal)void decide(false);}},true);
  const unsubscribe=N.onInputLanguage?.(renderState),unsubscribeSuggestion=N.onInputSuggestion?.(value=>suggest('page',value));N.onPreviewsCleared?.(()=>{if(presented&&proposal===presented)void decide(false);closeMenu();shell?.invalidate('context');proposal=null;renderProposal();});window.addEventListener('resize',()=>{position();if(!bubble.hidden||!menu.hidden)layout();});window.addEventListener('beforeunload',()=>{shell?.dispose();unsubscribe?.();unsubscribeSuggestion?.();},{once:true});
+ globalThis.MouseLocale?.onChange?.(()=>renderState());
  badge(button,'');
  if(N.inputLanguage)void N.inputLanguage('state').then(renderState).catch(()=>renderState());else renderState();
  return{homeAction,sync:()=>renderState(),close:async()=>{closeMenu();if(proposal)await decide(false);},bounds:()=>!bubble.hidden?bubble.getBoundingClientRect():!menu.hidden?menu.getBoundingClientRect():null,get state(){return state;},get suggestion(){return proposal;}};
