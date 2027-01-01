@@ -64,7 +64,7 @@ globalThis.createMouseAccountUI=({N,model:m,container,onProfile,status})=>{
   <section id="mouse-workspace-restore" class="mouse-account-card" hidden><h3 id="mouse-workspace-title"></h3><p id="mouse-workspace-description"></p><div id="mouse-workspace-choices"></div><p id="mouse-workspace-error" role="status" aria-live="polite" hidden></p><div class="mouse-account-actions"><button type="button" id="mouse-workspace-later"></button><button type="button" id="mouse-workspace-refresh" hidden></button></div></section>
   <section id="mouse-control" hidden></section>
   <section id="mouse-account-devices-card" class="mouse-account-card" hidden><h3>Твои устройства</h3><div id="mouse-account-devices"></div><div class="mouse-account-actions"><button type="button" id="mouse-account-refresh-devices">Обновить список</button></div></section>`;
- const $=s=>container.querySelector(s);let opened=false,state=null,mode='guest',busy=false,serial=0,recoveryPending=false,pendingAction='',reauthRequested=false;
+ const $=s=>container.querySelector(s)||document.querySelector('#owner-workspace '+s);let opened=false,state=null,mode='guest',busy=false,serial=0,recoveryPending=false,pendingAction='',reauthRequested=false;
  let historySerial=0,historyOwner=null,historyRows=[],historyReady=false,historyLoading=false,historyDismissed=false,historyError='',historySwitching=false;
  function notice(value='',error=false){const node=$('#mouse-account-notice');node.hidden=!value;node.textContent=value;node.dataset.error=String(error);}
  function passwordVisibility(input,visible,{focus=false}={}){const start=input.selectionStart,end=input.selectionEnd,direction=input.selectionDirection,scroll=input.scrollLeft;input.type=visible?'text':'password';const button=$('[data-password-toggle="'+input.id+'"]');if(button){const code=input.id.endsWith('-key')||input.id.endsWith('-code');button.setAttribute('aria-pressed',String(visible));button.setAttribute('aria-label',visible?(code?tr('Скрыть код','Hide code'):tr('Скрыть пароль','Hide password')):(code?tr('Показать код','Show code'):tr('Показать пароль','Show password')));button.innerHTML=eye(visible);}if(focus)input.focus({preventScroll:true});if(Number.isInteger(start)&&Number.isInteger(end))input.setSelectionRange?.(start,end,direction||'none');if(Number.isFinite(scroll))input.scrollLeft=scroll;}
@@ -77,7 +77,7 @@ globalThis.createMouseAccountUI=({N,model:m,container,onProfile,status})=>{
  function clearSecrets(){clearPasswords();$('#mouse-recovery-key').textContent='';recoveryFeedback();}
  function clearForms(){clearSecrets();for(const input of container.querySelectorAll('input')){if(input.type!=='checkbox'&&!input.closest('[data-account-profile-editor]'))input.value='';}}
  function normalize(value){const raw=value?.state||value;if(!raw||typeof raw!=='object'||!['guest','locked','authenticated'].includes(raw.phase))return null;const accountId=raw.accountId??raw.mouseId??raw.account?.id,{recoveryKey,...safe}=raw;return{...safe,accountId:Number.isSafeInteger(accountId)&&accountId>0?accountId:null,available:raw.available===true};}
- function apply(value){const next=normalize(value);if(next){if(state&&(state.accountId!==next.accountId||state.phase!==next.phase||!next.available||next.recoveryPending)){
+ function apply(value){const next=normalize(value);if(next){if(state&&(state.accountId!==next.accountId||next.recoveryPending||(!detachedOwner()&&(state.phase!==next.phase||!next.available)))){
     discardControl();clearBenefits();if(mode==='other')mode='guest';
    }if(state?.accountId!==next.accountId||next.phase!=='authenticated'){resetHistory();if(state?.accountId)clearForms();}else if(state?.workspaceRestore?.revision!==next.workspaceRestore?.revision)resetHistory();state=next;}const key=value?.recoveryKey||value?.state?.recoveryKey;if(typeof key==='string'&&key.length>=24&&key.length<=256){$('#mouse-recovery-key').textContent=key;recoveryPending=true;}else if(!state?.recoveryPending){recoveryPending=false;$('#mouse-recovery-key').textContent='';recoveryFeedback();}if(state?.phase==='authenticated'){if(!reauthRequested&&mode!=='other')mode='authenticated';}else if(state?.phase==='locked')mode='locked';else if(mode==='authenticated'||mode==='locked')mode='guest';render();}
  function syncLabel(){
@@ -226,14 +226,83 @@ globalThis.createMouseAccountUI=({N,model:m,container,onProfile,status})=>{
   clearPasswords(loginForm);
   if(id>1)void run('login',{accountId:id,password});
  };
- function discardControl(){
+  // Owner session is independent of the settings route.
+ const detachedOwner=()=>control?.active&&control.role==='owner'&&!!control.workspace;
+ function attachWorkspace(session){
+  const host=document.querySelector('#workspace'),anchor=document.querySelector('#notebook-button');
+  if(!host||!anchor)return;
+  watcher?.disconnect();watcher=null;
+  const win=document.createElement('section'),launch=document.createElement('button'),bar=document.createElement('header');
+  const home=panel.parentNode,marker=document.createComment('control');
+  home.insertBefore(marker,panel);
+  win.id='owner-workspace';win.setAttribute('role','dialog');win.setAttribute('aria-label','Mouse Control');
+  launch.type='button';launch.id='owner-launch';launch.title=(m.locale==='ru'?'Управление':'Mouse Control');launch.setAttribute('aria-label',launch.title);
+  launch.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 17v-4m4 4V7m4 10v-7"/></svg>';
+  const layout=()=>window.dispatchEvent(new Event('mouse-owner-layout'));
+  const button=(label,symbol,fn)=>{const b=document.createElement('button');b.type='button';b.title=label;b.setAttribute('aria-label',label);b.textContent=symbol;b.onclick=fn;bar.append(b);return b;};
+  function position(side){
+   win.style.inset='';win.style.left=side==='right'?'auto':'8px';win.style.right=side==='left'?'auto':'8px';
+   win.style.top='8px';win.style.height='calc(100% - 16px)';
+   win.style.width=side==='full'?'calc(100% - 16px)':'min(calc(100% - 16px),max(420px,49%))';
+   layout();
+  }
+  function show(visible){
+   if(!current(session))return;
+   win.hidden=!visible;launch.setAttribute('aria-expanded',String(visible));layout();
+   if(visible)panel.querySelector('h2')?.focus({preventScroll:true});
+  }
+  const name=document.createElement('strong');name.textContent=(m.locale==='ru'?'Управление':'Mouse Control');bar.append(name);
+  button('◧','◧',()=>position('left'));
+  button('◨','◨',()=>position('right'));
+  button(tr('Развернуть окно','Expand window'),'⛶',()=>position('full'));
+  button('−','−',()=>show(false));
+  button(tr('Закрыть','Close'),'×',()=>show(false));
+  launch.onclick=()=>show(win.hidden);
+  const reopen=document.createElement('button');reopen.type='button';reopen.textContent=name.textContent;
+  reopen.onclick=()=>{show(true);window.dispatchEvent(new Event('mouse-owner-open'));};
+  home.append(reopen);anchor.before(launch);win.append(bar,panel);host.append(win);session.workspace=win;session.show=show;
+  const observer=new ResizeObserver(layout);observer.observe(win);
+  let drag;
+  bar.onpointerdown=e=>{
+   if(e.button!==0||e.target.closest('button'))return;
+   const r=win.getBoundingClientRect();drag=[e.clientX-r.x,e.clientY-r.y];bar.setPointerCapture(e.pointerId);
+  };
+  bar.onpointermove=e=>{
+   if(!drag)return;
+   const area=host.getBoundingClientRect();
+   win.style.right='auto';win.style.left=Math.max(0,Math.min(area.width-win.offsetWidth,e.clientX-area.x-drag[0]))+'px';
+   win.style.top=Math.max(0,Math.min(area.height-win.offsetHeight,e.clientY-area.y-drag[1]))+'px';layout();
+  };
+  bar.onlostpointercapture=()=>{drag=null;};
+  session.disposers.push(()=>{observer.disconnect();marker.replaceWith(panel);win.remove();launch.remove();reopen.remove();layout();});
+  position('right');show(true);window.dispatchEvent(new Event('mouse-owner-open'));
+ }
+ function renewOwner(session,delay=60000){
+  clearTimeout(session.renew);
+  session.renew=setTimeout(async()=>{
+   if(!current(session))return;
+   const started=Date.now();
+   try{
+    const d=await N.account('control-renew',{});
+    if(control!==session)return;
+    const ttl=d.expiresAt-d.serverTime;
+    if(d.accountId!==1||d.role!=='owner'||!Number.isSafeInteger(ttl)||ttl<=0||ttl>300000)return leaveControl(ended());
+    session.until=started+ttl;schedule(session);renewOwner(session);
+   }catch(e){
+    if(control!==session)return;
+    if(String(e.message).includes('Сеанс завершён'))return leaveControl(ended());
+    if(current(session))renewOwner(session,10000);
+   }
+  },delay);
+ }
+function discardControl(){
   const session=control;control=null;
   if(!loginExtra.hidden||loginId.value==='1'){
    loginId.value='';loginPassword.value='';loginPassword.type='password';removeLoginKey();
   }
   watcher?.disconnect();watcher=null;
   if(!session)return;
-  clearTimeout(session.timer);
+  clearTimeout(session.timer);clearTimeout(session.renew);
   busy=false;pendingAction='';mode=state?.phase==='authenticated'?'authenticated':'guest';
   panel.hidden=true;
   for(const dispose of session.disposers){try{dispose();}catch{/* always continue cleanup */}}
@@ -249,7 +318,7 @@ globalThis.createMouseAccountUI=({N,model:m,container,onProfile,status})=>{
  }
  function current(session){
   if(control!==session)return false;
-   if(!opened||m.privateMode||!panel.isConnected||container.hidden||Date.now()>=session.until){
+   if((!detachedOwner()&&(!opened||container.hidden))||m.privateMode||!panel.isConnected||Date.now()>=session.until){
    leaveControl(ended());return false;
   }
   return true;
@@ -350,7 +419,7 @@ globalThis.createMouseAccountUI=({N,model:m,container,onProfile,status})=>{
   session.until=Math.min(session.until,started+(data.expiresAt-data.serverTime));
   if(!current(session))return;
   const first=!session.active;
-  if(first)mountControl(session);
+  if(first){mountControl(session);if(session.role==='owner'){attachWorkspace(session);renewOwner(session);}}
   const locale=m.locale==='en'?'en':'ru',number=new Intl.NumberFormat(locale),date=new Intl.DateTimeFormat(locale,{dateStyle:'short',timeStyle:'medium'});
   for(const key of ['accounts','devices','sessions','controlSessions']){
    $('#mouse-control-'+key).textContent=Number.isSafeInteger(data[key])&&data[key]>=0?number.format(data[key]):'—';
@@ -557,10 +626,10 @@ globalThis.createMouseAccountUI=({N,model:m,container,onProfile,status})=>{
  $('#mouse-account-edit-profile').onclick=()=>onProfile?.({edit:true});$('#mouse-register-mouse').onclick=()=>{if(!busy&&!m.privateMode&&typeof N.profile==='function')return onProfile?.({avatar:true});};$('#mouse-register-avatar').onclick=async()=>{if(busy||m.privateMode||typeof N.profile!=='function')return;try{await N.profile('choose-avatar');onProfile?.();}catch(e){notice(e.message,true);}};
  $('#mouse-account-choose-mouse').onclick=()=>{if(!busy&&!m.privateMode&&typeof N.profile==='function')return onProfile?.({avatar:true});};
  container.addEventListener('keydown',event=>{if(event.key==='Escape'&&!busy&&['login','other','register','recover'].includes(mode)){event.preventDefault();event.stopPropagation();select('guest');}});
- N.onAccount?.(value=>{if(opened&&!m.privateMode)apply(value);});
-  N.onControlClosed?.(()=>{if(opened){clearSecrets();leaveControl(ended());}});
+ N.onAccount?.(value=>{if(detachedOwner()&&state&&normalize(value)?.accountId!==state.accountId)leaveControl(ended());if(opened&&!m.privateMode)apply(value);});
+  N.onControlClosed?.(()=>{if(opened||control){clearSecrets();leaveControl(ended());}});
  function sync(){if(m.privateMode){close({discard:true});return;}render();}
- async function open({mode:requested}={}){discardControl();clearBenefits();if(m.privateMode){close({discard:true});return;}opened=true;resetHistory();state=null;recoveryPending=false;reauthRequested=false;if(['login','register'].includes(requested))mode=requested;clearSecrets();globalThis.addEventListener?.('blur',hidePasswords);globalThis.addEventListener?.('pagehide',leaveControl);globalThis.addEventListener?.('visibilitychange',pageVisibility,true);notice(tr('Проверяем Mouse ID…','Checking Mouse ID…'));render();await refresh();}
- function close({discard=false}={}){clearInterval(devTimer);devOwner=null;discardControl();clearBenefits();if(mode==='other'){mode='guest';loginId.value='';}if(discard||m.privateMode)cancelPending();opened=false;resetHistory();reauthRequested=false;serial++;busy=false;pendingAction='';recoveryPending=false;state=null;clearSecrets();globalThis.removeEventListener?.('blur',hidePasswords);globalThis.removeEventListener?.('pagehide',leaveControl);globalThis.removeEventListener?.('visibilitychange',pageVisibility,true);if(discard||m.privateMode){mode='guest';clearForms();}container.hidden=true;notice();}
+ async function open({mode:requested}={}){if(detachedOwner()&&!m.privateMode){opened=true;container.hidden=false;return;}discardControl();clearBenefits();if(m.privateMode){close({discard:true});return;}opened=true;resetHistory();state=null;recoveryPending=false;reauthRequested=false;if(['login','register'].includes(requested))mode=requested;clearSecrets();globalThis.addEventListener?.('blur',hidePasswords);globalThis.addEventListener?.('pagehide',leaveControl);globalThis.addEventListener?.('visibilitychange',pageVisibility,true);notice(tr('Проверяем Mouse ID…','Checking Mouse ID…'));render();await refresh();}
+ function close({discard=false}={}){if(detachedOwner()&&!m.privateMode){opened=false;container.hidden=true;clearInterval(devTimer);clearSecrets();return;}clearInterval(devTimer);devOwner=null;discardControl();clearBenefits();if(mode==='other'){mode='guest';loginId.value='';}if(discard||m.privateMode)cancelPending();opened=false;resetHistory();reauthRequested=false;serial++;busy=false;pendingAction='';recoveryPending=false;state=null;clearSecrets();globalThis.removeEventListener?.('blur',hidePasswords);globalThis.removeEventListener?.('pagehide',leaveControl);globalThis.removeEventListener?.('visibilitychange',pageVisibility,true);if(discard||m.privateMode){mode='guest';clearForms();}container.hidden=true;notice();}
  return{open,close,sync,refresh,isOpen:()=>opened};
 };

@@ -1,5 +1,5 @@
 /* Scoped to the authenticated panel. Nothing in the guest forms is restyled. */
-#settings-dialog #mouse-control .ct{
+:is(#settings-dialog,#owner-workspace) #mouse-control .ct{
  --accent:#2674de;--shade:color-mix(in srgb,var(--settings-selected-ink) 10%,transparent);
  display:grid;gap:13px;grid-template-columns:minmax(0,1fr);min-width:0;color:var(--settings-ink);font:inherit;
  & *{box-sizing:border-box;min-width:0}
@@ -65,17 +65,17 @@
  & .ct-mini .ct-icon{width:46px;font-size:18px;border-radius:13px}
 }
 @container (max-width:380px){
- #settings-dialog #mouse-control .ct .ct-fields{grid-template-columns:minmax(0,1fr)}
- #settings-dialog #mouse-control .ct .ct-box{padding:10px}
- #settings-dialog #mouse-control .ct .ct-row.spread{gap:8px}
+ :is(#settings-dialog,#owner-workspace) #mouse-control .ct .ct-fields{grid-template-columns:minmax(0,1fr)}
+ :is(#settings-dialog,#owner-workspace) #mouse-control .ct .ct-box{padding:10px}
+ :is(#settings-dialog,#owner-workspace) #mouse-control .ct .ct-row.spread{gap:8px}
 }
 
-#settings-dialog #mouse-control .ct .offer-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-#settings-dialog #mouse-control .ct .offer-stat{display:grid;align-content:space-between;gap:6px;border-radius:12px;background:var(--shade);padding:12px;overflow-wrap:anywhere}
-#settings-dialog #mouse-control .ct .offer-stat strong{font-size:21px;letter-spacing:-.4px}
-#settings-dialog #mouse-control .ct .offer-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:8px}
-#settings-dialog #mouse-control .ct .offer-item{display:grid;grid-template-columns:20px minmax(0,1fr) minmax(0,35%);align-items:center;gap:9px;border-bottom:1px solid var(--settings-rule);padding:9px 4px;cursor:pointer;overflow-wrap:anywhere}
-#settings-dialog #mouse-control .ct .offer-item:has(:checked){background:var(--shade)}
-#settings-dialog #mouse-control .ct .offer-detail{display:grid;gap:3px}
-#settings-dialog #mouse-control .ct .offer-item input{width:16px;height:16px;accent-color:var(--accent)}
-#settings-dialog #mouse-control .ct details.ct-box[open]>summary{margin-bottom:10px}
+:is(#settings-dialog,#owner-workspace) #mouse-control .ct .offer-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+:is(#settings-dialog,#owner-workspace) #mouse-control .ct .offer-stat{display:grid;align-content:space-between;gap:6px;border-radius:12px;background:var(--shade);padding:12px;overflow-wrap:anywhere}
+:is(#settings-dialog,#owner-workspace) #mouse-control .ct .offer-stat strong{font-size:21px;letter-spacing:-.4px}
+:is(#settings-dialog,#owner-workspace) #mouse-control .ct .offer-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:8px}
+:is(#settings-dialog,#owner-workspace) #mouse-control .ct .offer-item{display:grid;grid-template-columns:20px minmax(0,1fr) minmax(0,35%);align-items:center;gap:9px;border-bottom:1px solid var(--settings-rule);padding:9px 4px;cursor:pointer;overflow-wrap:anywhere}
+:is(#settings-dialog,#owner-workspace) #mouse-control .ct .offer-item:has(:checked){background:var(--shade)}
+:is(#settings-dialog,#owner-workspace) #mouse-control .ct .offer-detail{display:grid;gap:3px}
+:is(#settings-dialog,#owner-workspace) #mouse-control .ct .offer-item input{width:16px;height:16px;accent-color:var(--accent)}
+:is(#settings-dialog,#owner-workspace) #mouse-control .ct details.ct-box[open]>summary{margin-bottom:10px}
