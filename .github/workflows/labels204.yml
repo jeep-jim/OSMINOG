@@ -1,0 +1,33 @@
+name: Verify live labels across Mouse languages
+on:
+  push:
+    branches: [mouse/labels204]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: |
+          node desktop/tools/check-locales.cjs --report
+          node desktop/tools/compile-pack.cjs
+          node <<'JS'
+          global.document={body:{}};
+          global.MutationObserver=class {observe(){}};
+          require('./desktop/mouse/languages.js');
+          require('./desktop/mouse/i18n.js');
+          const keys=require('./mouse-phrases.json');
+          const miss={},rev={};
+          for(const [locale] of MouseLanguages.languages){
+           if(['ru','en','bg','uk','sr','kk','mn','mk','uz'].includes(locale))continue;
+           for(const [ru,en] of Object.entries(keys)){
+            const l=k=>MouseLocale.label(k,{locale,platform:'darwin'});
+            const s=l(ru);
+            if(/[а-яё]/i.test(s)||s===en&&s.length>12)miss[ru]=(miss[ru]||0)+1;
+            if(en&&l(en)===en&&s!==en)rev[ru]=(rev[ru]||0)+1;
+           }
+          }
+          for(const group of [miss,rev])console.log('GAPS',Object.keys(group).length,JSON.stringify(Object.entries(group).sort((a,b)=>b[1]-a[1]).slice(0,30)));
+          JS
