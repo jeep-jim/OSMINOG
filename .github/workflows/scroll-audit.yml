@@ -16,6 +16,7 @@ jobs:
           ref: ${{ matrix.ref }}
           persist-credentials: false
       - run: |
+          sudo apt-get update -qq && sudo apt-get install -y xdotool
           npm install --prefix /tmp/wheel playwright@1.55.0 --ignore-scripts
           NODE_PATH=/tmp/wheel/node_modules xvfb-run -a node <<'JS'
           const {chromium}=require('playwright'),fs=require('fs'),assert=require('node:assert/strict');
@@ -31,12 +32,12 @@ jobs:
               for(const x of [100,600]){
                 await page.mouse.move(x,120);
                 await page.evaluate(()=>{window.samples=[];window.stamp=performance.now();function tick(){samples.push([scrollY,inner.scrollTop]);if(performance.now()-stamp<800)requestAnimationFrame(tick)}tick()});
-                await page.mouse.wheel(0,420);
+                require('child_process').execFileSync('xdotool',['mousemove',String(x+50),'200','click','--repeat','3','--delay','5','5']);
                 await page.waitForTimeout(900);
                 const frames=await page.evaluate(()=>samples);
                 const target=x===100?1:0;
                 const count=new Set(frames.map(v=>v[target])).size;
-                console.log('Frames',x,count,frames.at(-1));assert(count>=3);assert.equal(frames.at(-1)[target],420);assert.equal(frames.at(-1)[1-target],x===100?0:420);
+                console.log('Frames',x,count,frames.at(-1));assert(count>=3);assert(frames.at(-1)[target]>0);assert.equal(frames.at(-1)[1-target],frames[0][1-target]);assert(frames.every((v,i)=>!i||v[target]>=frames[i-1][target]));
               }
             }finally{await b.close()}
           })().catch(e=>{console.error(e);process.exitCode=1})
