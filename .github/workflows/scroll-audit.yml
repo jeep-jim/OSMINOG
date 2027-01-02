@@ -15,5 +15,4 @@ jobs:
           ref: ${{ matrix.ref }}
           persist-credentials: false
       - run: |
-          git grep -nEi 'disable-smooth|enable-smooth|SmoothScrolling|scrolling.?friction|fling.?friction|decelerationRate|mouseWheel|scrollWheel|stopScroll|setFriction|cancelMomentum|flingVelocity|force.?disable.*scroll|disable.?threaded.?scroll' -- 'desktop/*.cjs' 'desktop/*.js' 'desktop/*.mm' 'desktop/*.cc' 'desktop/*.kt' 'desktop/*.swift' ':!*test*' ':!*vendor*' | cut -c1-170 | head -55
-          git grep -nE 'scrollBy\(|scrollTo\(|onInterceptTouchEvent|requestDisallowInterceptTouchEvent' -- 'desktop/home-android/*kt' 'desktop/iphone/*swift' | cut -c1-170 | head -25
+          git grep -nEi 'addEventListener\(.wheel|scroll-behavior:|disableHardwareAcceleration|ozone-platform|setFrameRate|onTouchEvent|ACTION_CANCEL|onTouchListener|UIScrollView|WKWebView|decelerationRate' -- 'desktop/*.cjs' 'desktop/*.js' 'desktop/*.css' 'desktop/*.kt' 'desktop/*.swift' ':!*test*' ':!*vendor*' ':!*smoke*' ':!*min.js' | cut -c1-168 | head -110
