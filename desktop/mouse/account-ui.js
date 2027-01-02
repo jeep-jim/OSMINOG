@@ -231,15 +231,45 @@ globalThis.createMouseAccountUI=({N,model:m,container,onProfile,status})=>{
  function attachWorkspace(session){
   watcher?.disconnect();watcher=null;
   const host=panel.parentNode,anchor=document.querySelector('#notebook-button');
-  const open=()=>N.account('control-window',{locale:document.documentElement.lang||m.locale}).catch(()=>{if(current(session))panel.hidden=false;});
+  const stage=document.querySelector('#stage'),box=document.createElement('section');
+  box.id='owner-workspace';box.hidden=true;
+  const bar=document.createElement('header'),title=document.createElement('strong');
+  title.textContent='Mouse Control';
+  let desk=m.desktopId,parked=false,wide=false;
+  function sync(){
+   const visible=!parked&&!m.privateMode&&desk===m.desktopId;
+   box.hidden=!visible;
+   launch.setAttribute('aria-expanded',String(visible));
+  }
+  function resize(){sync();window.dispatchEvent(new Event('resize'));}
+  function open(){
+   if(!current(session))return;
+   parked=false;desk=m.desktopId;resize();
+   const dialog=host.closest('dialog[open]');
+   if(dialog)dialog.close();
+   panel.querySelector('h2')?.focus({preventScroll:true});
+  }
+  function light(color,label,action){
+   const b=document.createElement('button');b.type='button';b.className='mc-light '+color;
+   b.title=label;b.setAttribute('aria-label',label);b.onclick=action;bar.append(b);
+  }
+  light('red',tr('Закрыть','Close'),()=>leaveControl());
+  light('yellow',tr('Свернуть','Minimize'),()=>{parked=true;resize();launch.focus();});
+  light('green',tr('Развернуть','Maximize'),()=>{wide=!wide;box.classList.toggle('mc-wide',wide);resize();});
+  bar.append(title);
   const launch=document.createElement('button'),reopen=document.createElement('button');
   launch.type=reopen.type='button';launch.id='owner-launch';launch.title=reopen.textContent='Mouse Control';
   launch.setAttribute('aria-label','Mouse Control');
   launch.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 17v-4m4 4V7m4 10v-7"/></svg>';
   launch.onclick=reopen.onclick=open;
   host.append(reopen);anchor?.before(launch);session.workspace=launch;session.show=open;
-  panel.hidden=true;
-  session.disposers.push(()=>{launch.remove();reopen.remove()});
+  stage.after(box);box.append(bar,panel);panel.hidden=false;
+  const observer=new MutationObserver(sync);
+  observer.observe(stage,{childList:true});
+  session.disposers.push(()=>{
+   observer.disconnect();host.insertBefore(panel,reopen);box.remove();launch.remove();reopen.remove();
+   window.dispatchEvent(new Event('resize'));
+  });
   open();
  }
  function renewOwner(session,delay=60000){
@@ -385,7 +415,7 @@ function discardControl(){
   if(!current(session))return;
   const first=!session.active;
   if(first){mountControl(session);if(session.role==='owner'){attachWorkspace(session);renewOwner(session);}}
-  const locale=m.locale==='en'?'en':'ru',number=new Intl.NumberFormat(locale),date=new Intl.DateTimeFormat(locale,{dateStyle:'short',timeStyle:'medium'});
+  const locale=document.documentElement.lang||m.locale||'en',number=new Intl.NumberFormat(locale),date=new Intl.DateTimeFormat(locale,{dateStyle:'short',timeStyle:'medium'});
   for(const key of ['accounts','devices','sessions','controlSessions']){
    $('#mouse-control-'+key).textContent=Number.isSafeInteger(data[key])&&data[key]>=0?number.format(data[key]):'—';
   }
