@@ -207,7 +207,26 @@ body{margin:0;color:var(--text);background:var(--panel);padding:env(safe-area-in
 #owner-workspace #mouse-control .mc-stat{padding:8px;overflow-wrap:anywhere}
 [hidden]{display:none!important}
 #owner-workspace .ct .ct-box{max-width:100%}
- body{padding:14px}input,button,select{min-height:44px;font-size:16px}#owner-workspace{resize:none}</style><body>
+ body{padding:14px}input,button,select{min-height:44px;font-size:16px}#owner-workspace{resize:none}
+#owner-workspace #mouse-control {min-width:0;box-sizing:border-box;overflow-wrap:anywhere}
+#owner-workspace #mouse-control .ct .ct-row,#owner-workspace #mouse-control .mc-sections,#owner-workspace #mouse-control .ct .ct-fields{gap:10px}
+#owner-workspace #mouse-control .ct .ct-field{gap:6px;min-width:0}
+#owner-workspace #mouse-control :is(button:not(.ct-bar),input:not([type=checkbox],[type=radio],[type=range]),select),#login :is(input,button){
+ box-sizing:border-box;min-width:0;min-height:44px;height:auto;max-width:100%;margin:0;line-height:1.3;white-space:normal;overflow-wrap:anywhere
+}
+#owner-workspace #mouse-control .ct .ct-field :is(input,select,textarea){width:100%;max-width:100%}
+#owner-workspace #mouse-control .ct .ct-tile summary{min-height:44px;align-items:center;list-style:none}
+#owner-workspace #mouse-control .ct .ct-tile summary::-webkit-details-marker{display:none}
+#owner-workspace #mouse-control .ct .ct-tile summary b{min-width:0;overflow-wrap:anywhere}
+#owner-workspace #mouse-control .ct .ct-row>button:not(.ct-bar){align-self:stretch}
+#owner-workspace #mouse-control .ct .ct-row.offer-region>button{align-self:end}
+@media(max-width:620px){
+ #owner-workspace #mouse-control .ct .ct-fields,#owner-workspace #mouse-control .ct .ct-row.offer-region{display:grid;grid-template-columns:minmax(0,1fr)}
+ #owner-workspace #mouse-control .mc-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #owner-workspace #mouse-control .ct .ct-row.offer-region>*{width:100%}
+ #owner-workspace #mouse-control .mc-sections{gap:6px}
+}
+</style><body>
 <form id="login"><h1>Mouse Control</h1><p>Mouse ID 1</p>
 <label>Пароль<input id="password" type="password" required autocomplete="current-password"></label>
 <label>Ключ доступа<input id="key" type="password" required autocomplete="off" spellcheck="false"></label><button id="submit">Войти</button><div id="notice" role="status"></div></form>

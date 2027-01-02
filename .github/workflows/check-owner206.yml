@@ -1,0 +1,16 @@
+name: Verify owner assets
+on:
+  push:
+    branches: [mouse/control206-iphone]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          grep -q 'min-height:44px' desktop/iphone/Mouse/owner.html
+          node -e "const s=require('fs').readFileSync('desktop/iphone/Mouse/owner.html','utf8');for(const m of s.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)) new Function(m[1])"
