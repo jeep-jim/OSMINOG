@@ -29,6 +29,7 @@ jobs:
               await page.setContent('<body style="height:6000px"><div id="inner" style="overflow:auto;width:320px;height:300px"><div style="height:4000px"></div></div>');
               const src=fs.readFileSync('desktop/mouse-page-preload.cjs','utf8');
               await page.addScriptTag({content:src.slice(src.indexOf('function installMousePullRefresh'),src.indexOf("if(['win32','linux'].includes(process.platform)&&typeof window",src.indexOf('function installMousePullRefresh')))+'\ninstallMousePullRefresh()'});
+              await page.waitForTimeout(1800);
               for(const x of [100,600]){
                 await page.mouse.move(x,120);
                 await page.evaluate(()=>{window.samples=[];window.stamp=performance.now();function tick(){samples.push([scrollY,inner.scrollTop]);if(performance.now()-stamp<800)requestAnimationFrame(tick)}tick()});
