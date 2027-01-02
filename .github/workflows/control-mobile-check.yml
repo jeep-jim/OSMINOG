@@ -1,0 +1,34 @@
+name: Mobile control sources
+on:
+  push:
+    branches: [mouse/check-control-mobile206]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: mouse/android204-home
+          persist-credentials: false
+      - run: |
+          echo "SOURCE mouse/android204-home"
+          git grep -ilE 'Mouse Control|accounts/panel|owner-workspace|control-window' -- '*.kt' '*.swift' '*.java' '*.html' '*.py' '*.cjs' | head -40
+          git ls-files | grep -Ei '(control-tools.css|owner-native.html|mouse-control.css|PocketStore|StoreScreen|owner.panel)' | head -20
+      - uses: actions/checkout@v4
+        with:
+          ref: mouse/iphone204-store
+          persist-credentials: false
+      - run: |
+          echo "SOURCE mouse/iphone204-store"
+          git grep -ilE 'Mouse Control|accounts/panel|owner-workspace|control-window' -- '*.kt' '*.swift' '*.java' '*.html' '*.py' '*.cjs' | head -40
+          git ls-files | grep -Ei '(control-tools.css|owner-native.html|mouse-control.css|PocketStore|StoreScreen|owner.panel)' | head -20
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - run: |
+          echo "SOURCE main"
+          git grep -ilE 'Mouse Control|accounts/panel|owner-workspace|control-window' -- '*.kt' '*.swift' '*.java' '*.html' '*.py' '*.cjs' | head -40
+          git ls-files | grep -Ei '(control-tools.css|owner-native.html|mouse-control.css|PocketStore|StoreScreen|owner.panel)' | head -20
