@@ -1,0 +1,16 @@
+name: Verify owner assets
+on:
+  push:
+    branches: [mouse/control206-android]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          git ls-files | grep -Ei 'android.*(owner|admin|account|control|panel|store|\.html)' | head -55
+          git grep -liE 'control-login|/panel|control/session|controlLogin' -- '*.kt' '*.java' | head -30
