@@ -275,7 +275,7 @@ jobs:
         run: |
           $dest = Join-Path $env:RUNNER_TEMP 'OldMouse159'
           curl.exe -fL --retry 3 -o old.exe 'https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-windows-v6.0.205-x64/Mouse-Browser-6.0.205-Windows-x64.exe'
-          if ((Get-FileHash old.exe).Hash -ne 'c37f174936e3ed3392938182607cf6411f5c68e43a9ed18f4a066205fe91cba5' -or (Get-Item old.exe).Length -ne 159511776) {throw 'Baseline mismatch'}
+          if ((Get-FileHash old.exe).Hash -ne 'f17a4dc604e83dafa6db620aa4724483e53874fa863ae90dfbd07236aa01b942' -or (Get-Item old.exe).Length -ne 159511776) {throw 'Baseline mismatch'}
           $p = Start-Process -FilePath .\old.exe -ArgumentList "/S /D=$dest" -Wait -PassThru
           if ($p.ExitCode -ne 0) {throw 'Old install failed'}
           python tools/start160.py "$env:RUNNER_TEMP\Mouse160\Mouse Browser.exe" "$dest\Mouse Browser.exe"
