@@ -4,15 +4,39 @@ on:
     branches: [mouse/scroll207-audit]
 permissions: {contents: read}
 jobs:
-  inspect:
+  wheel:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        ref: [mouse/207-linux-package, mouse/207-windows-package, mouse/207-mac-arm64, mouse/android206-home, mouse/iphone206-store]
+        ref: [fd39638640e66edc162c07f32f89c7e0e4356d5f, fdf5e77f2340e2ac333c32be57c5298bfadd18ae, 53251d0cabab527e1a064a832e7a73ea9de0323f]
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ matrix.ref }}
           persist-credentials: false
       - run: |
-          git grep -nEi 'addEventListener\(.wheel|scroll-behavior:|disableHardwareAcceleration|ozone-platform|setFrameRate|onTouchEvent|ACTION_CANCEL|onTouchListener|UIScrollView|WKWebView|decelerationRate' -- 'desktop/*.cjs' 'desktop/*.js' 'desktop/*.css' 'desktop/*.kt' 'desktop/*.swift' ':!*test*' ':!*vendor*' ':!*smoke*' ':!*min.js' | cut -c1-168 | head -110
+          npm install --prefix /tmp/wheel playwright@1.55.0 --ignore-scripts
+          NODE_PATH=/tmp/wheel/node_modules node <<'JS'
+          const {chromium}=require('playwright'),fs=require('fs'),assert=require('node:assert/strict');
+          (async()=>{
+            const main=fs.readFileSync('desktop/mouse-main.cjs','utf8');
+            assert(main.includes("appendSwitch('enable-smooth-scrolling')"));
+            const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--enable-smooth-scrolling']});
+            try{
+              const page=await b.newPage();
+              await page.setContent('<body style="height:6000px"><div id="inner" style="overflow:auto;width:320px;height:300px"><div style="height:4000px"></div></div>');
+              const src=fs.readFileSync('desktop/mouse-page-preload.cjs','utf8');
+              await page.addScriptTag({content:src.slice(src.indexOf('function installMousePullRefresh'),src.indexOf("if(['win32','linux'].includes(process.platform)&&typeof window",src.indexOf('function installMousePullRefresh')))+'\ninstallMousePullRefresh()'});
+              for(const x of [100,600]){
+                await page.mouse.move(x,120);
+                await page.evaluate(()=>{window.samples=[];window.stamp=performance.now();function tick(){samples.push([scrollY,inner.scrollTop]);if(performance.now()-stamp<800)requestAnimationFrame(tick)}tick()});
+                await page.mouse.wheel(0,420);
+                await page.waitForTimeout(900);
+                const frames=await page.evaluate(()=>samples);
+                const target=x===100?1:0;
+                const count=new Set(frames.map(v=>v[target])).size;
+                console.log('Frames',x,count,frames.at(-1));assert(count>=3);assert.equal(frames.at(-1)[target],420);assert.equal(frames.at(-1)[1-target],x===100?0:420);
+              }
+            }finally{await b.close()}
+          })().catch(e=>{console.error(e);process.exitCode=1})
+          JS
