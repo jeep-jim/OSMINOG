@@ -1,0 +1,20 @@
+name: Identify current release targets
+on:
+  push:
+    branches: [mouse/audit206]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        platform: [mac,win,linux,android,iphone,web]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: mouse/control206-${{ matrix.platform }}
+          persist-credentials: false
+      - run: |
+          git grep -lE '205-|android204-home|iphone204-store|mouse-identity' -- .github/workflows | head -25
+          git grep -lF '6.0.205' -- desktop/package*.json desktop/tools/*.cjs | head
