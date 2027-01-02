@@ -1,7 +1,7 @@
 name: Store guide and session UI
 on:
   push:
-    branches: [mouse/store-guide205]
+    branches: [mouse/205-mac-arm64]
 permissions:
   contents: read
 jobs:
