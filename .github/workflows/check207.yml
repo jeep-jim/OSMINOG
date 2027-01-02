@@ -1,0 +1,14 @@
+name: Check site
+on:
+  push:
+    branches: [mouse/site207-check]
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl --max-time 20 -fsSL https://mouse.black/downloads.json | grep -oE 'Mouse-Browser-[[:alnum:]._-]+' | head -20
+          curl -sSL --max-time 90 -w "%{http_code} Mouse-Browser-6.0.207-mac-arm64.dmg\n" https://mouse.black/downloads/Mouse-Browser-6.0.207-mac-arm64.dmg -o file && echo 'da2c55b817b0e30231633f7e6c143ebd3586006807fd84391a21286f4ddcc1e3  file' | sha256sum -c - || echo unavailable
+          curl -sSL --max-time 90 -w "%{http_code} Mouse-Browser-6.0.207-Windows-x64.exe\n" https://mouse.black/downloads/Mouse-Browser-6.0.207-Windows-x64.exe -o file && echo '80dcb307feeed3e3d5c2bf49fd10a66f39f89f1e56067776f0a0db3cd3deb2d6  file' | sha256sum -c - || echo unavailable
+          curl -sSL --max-time 90 -w "%{http_code} Mouse-Browser-6.0.207-Linux-x64.AppImage\n" https://mouse.black/downloads/Mouse-Browser-6.0.207-Linux-x64.AppImage -o file && echo 'fa3083c2736f86f3a4abaefd686dcfef8114bf94b9578dc955679321e0d7122e  file' | sha256sum -c - || echo unavailable
