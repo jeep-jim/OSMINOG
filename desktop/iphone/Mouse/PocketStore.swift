@@ -23,10 +23,10 @@ struct PocketStore:View {
     HStack {
      Label("Mouse Store",systemImage:"puzzlepiece.extension.fill").font(.title2.bold())
      Spacer()
-     Button{editing=true}label:{Image(systemName:"plus.circle.fill").font(.title)}.accessibilityLabel(words.addSite)
+     Button{editing=true}label:{Image(systemName:"plus.circle.fill").font(.title).frame(width:44,height:44)}.accessibilityLabel(words.addSite)
     }
     TextField(words.search,text:$filter).padding(14).background(.thinMaterial,in:RoundedRectangle(cornerRadius:18))
-    if apps.isEmpty && filter.isEmpty {Button(words.addSite){editing=true}.buttonStyle(.bordered)}
+    if apps.isEmpty && filter.isEmpty {Button{editing=true}label:{Text(words.addSite).frame(maxWidth:.infinity,minHeight:44)}.buttonStyle(.bordered)}
     if !apps.isEmpty { Text(words.mine).font(.headline) }
     ForEach(apps.filter{matches($0.title)}) { app in
      HStack {
