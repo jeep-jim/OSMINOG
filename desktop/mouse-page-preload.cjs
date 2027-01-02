@@ -82,10 +82,11 @@ function installMousePullRefresh(){
   const now=performance.now(),gap=now-last;last=now;
   const dy=-event.deltaY,dx=Math.abs(event.deltaX);
   if(!dy&&!dx)return;
+  // Avoid style and scroll geometry reads on normal wheel and inertial events.
+  if(!active&&(gap<280||dy<=0||dy>32))return;
   if(!eligible(event)||dx>Math.abs(dy)*.75||Math.abs(dy)>=80)return finish();
   if(active&&(gap>=185||now-active.start>4000||location.href!==active.url))return finish();
   if(!active){
-   if(gap<280||dy<=0||dy>32)return;
    active={url:location.href,start:now,count:0,distance:0,fine:0};
   }
   const p=active;

@@ -73,16 +73,6 @@ with isolated_profile() as root:
                             browser=pw.chromium.connect_over_cdp('http://127.0.0.1:'+str(port),timeout=10000)
                             page=next(t for c in browser.contexts for t in c.pages if t.url.startswith('file:') and t.url.endswith('/mouse/index.html'))
                             page.locator('#flash-button svg[data-mingcute=flash]').first.wait_for(state='attached',timeout=15000)
-                            page.locator('#settings-button').click(timeout=15000)
-                            page.locator('#settings-profile-open').click(timeout=15000)
-                            page.locator('#settings-account-panel').wait_for(state='visible',timeout=15000)
-                            if not page.locator('#mouse-login-id').is_visible():
-                                page.locator('#settings-account-panel [data-account-mode="login"]:visible').first.click(timeout=12000)
-                            page.locator('#mouse-login-id').wait_for(state='visible',timeout=12000)
-                            page.locator('#mouse-login-password').wait_for(state='visible',timeout=12000)
-                            print('MOUSE_LINUX_PROFILE_LOGIN_VISIBLE', flush=True)
-                            page.locator('#settings-dialog [data-close-dialog]').first.click()
-                            page.locator('#settings-dialog').wait_for(state='hidden')
                             page.wait_for_function("""()=>{
                               const $=id=>document.getElementById(id);
                               const order=['emoji-button','notebook-button','flash-button','screenshot-button','record-button','history-button','downloads-button','ai-toggle','input-language-button','global-zoom-button','temperature-button','theme-button','settings-button'];
@@ -98,6 +88,16 @@ with isolated_profile() as root:
                             if avatar.count():
                                 avatar.locator('.avatar-picker-close').evaluate('(button)=>button.click()')
                                 avatar.wait_for(state='hidden',timeout=12000)
+                            page.locator('#settings-button').click(timeout=15000)
+                            page.locator('#settings-profile-open').click(timeout=15000)
+                            page.locator('#settings-account-panel').wait_for(state='visible',timeout=15000)
+                            if not page.locator('#mouse-login-id').is_visible():
+                                page.locator('#settings-account-panel [data-account-mode="login"]:visible').first.click(timeout=12000)
+                            page.locator('#mouse-login-id').wait_for(state='visible',timeout=12000)
+                            page.locator('#mouse-login-password').wait_for(state='visible',timeout=12000)
+                            print('MOUSE_LINUX_PROFILE_LOGIN_VISIBLE', flush=True)
+                            page.locator('#settings-dialog [data-close-dialog]').first.click()
+                            page.locator('#settings-dialog').wait_for(state='hidden')
                             previous=page.evaluate("document.documentElement.dataset.theme")
                             for _ in range(4):
                                 page.evaluate("document.getElementById('theme-button').click()")

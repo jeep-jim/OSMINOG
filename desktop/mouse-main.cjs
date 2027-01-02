@@ -7,6 +7,9 @@ if(isLinux&&process.arch!=='x64')throw Error('This Mouse Browser Linux build req
 if(isWindows&&process.arch!=='x64')throw Error('This Mouse Browser Windows build requires x64');
 app.setName('Mouse');
 // Apply before ready so native root/nested page scrollbars stay hidden.
+// Let Chromium interpolate wheel ticks. Preserve native touchpad momentum and explicit overrides.
+if(!app.commandLine.hasSwitch('disable-smooth-scrolling')&&!app.commandLine.hasSwitch('enable-smooth-scrolling'))
+ app.commandLine.appendSwitch('enable-smooth-scrolling');
 require('./mouse-scrollbars.cjs').configure(app);
 if(isLinux)require('./mouse-linux-compat.cjs').configure(app);
 // Retain Mac profile/logins. The first Windows Mouse release has its own stable
