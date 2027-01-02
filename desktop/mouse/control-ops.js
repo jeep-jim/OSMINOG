@@ -5,8 +5,8 @@
  const n=(tag,cls='',text)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x;};
  const div=(cls,...items)=>{const d=n('div',cls);d.append(...items);return d;};
  const btn=(text,fn,cls='')=>{const b=n('button',cls,text);b.type='button';b.onclick=fn;return b;};
- const fmt=v=>v==null?'—':new Intl.NumberFormat(locale()).format(v);
- const date=(v,time=false)=>v==null?'—':new Date(v).toLocaleString(locale(),{timeZone:'UTC',day:'numeric',month:'short',...(time?{hour:'2-digit',minute:'2-digit'}:{})});
+ const fmt=v=>v==null?'—':new Intl.NumberFormat(document.documentElement.lang||locale()).format(v);
+ const date=(v,time=false)=>v==null?'—':new Date(v).toLocaleString(document.documentElement.lang||locale(),{timeZone:'UTC',day:'numeric',month:'short',...(time?{hour:'2-digit',minute:'2-digit'}:{})});
  const getPlans=()=>({free:tr('Базовый','Free'),pro:'Pro',unlimited:tr('Безлимит','Unlimited')});
  function overview(value){
    const stamp=v=>Number.isSafeInteger(v)&&v>=0&&v<=8640000000000000;
@@ -66,12 +66,12 @@
    function render(){
      const auditCard=bottom.querySelector('#mouse-control-audit')?.closest('section');if(auditCard)host.parentElement.append(auditCard);draw();bottom.replaceChildren();
      const live=div('ct-box ct-live');
-     for(const [label,total] of [['Online · 90 s',data.online],[tr('Активные ID','Active IDs')+' · UTC',data.days.at(-1)?.active],[tr('Клики','Clicks'),data.clicks]]){
+     for(const [label,total] of [[tr('В сети','Online')+' · '+new Intl.NumberFormat(document.documentElement.lang||locale(),{style:'unit',unit:'second'}).format(90),data.online],[tr('Активные ID','Active IDs')+' · UTC',data.days.at(-1)?.active],[tr('Клики','Clicks'),data.clicks]]){
        live.append(div('ct-stack',n('small','ct-muted',label),n('strong','',fmt(total))));
      }
      bottom.append(live);
      if(data.traffic?.length){
-       const traffic=div('ct-box',n('h4','',tr('Клики','Clicks')+' · TOP 8'));
+       const traffic=div('ct-box',n('h4','',tr('Клики','Clicks')+' · 8'));
        for(const {country,hits} of data.traffic){
          const meter=n('progress');meter.max=Math.max(1,data.traffic[0].hits);meter.value=hits;
          traffic.append(div('ct-meter',n('span','',country),meter,n('b','',fmt(hits))));

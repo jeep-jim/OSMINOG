@@ -79,3 +79,42 @@
 :is(#settings-dialog,#owner-workspace) #mouse-control .ct .offer-detail{display:grid;gap:3px}
 :is(#settings-dialog,#owner-workspace) #mouse-control .ct .offer-item input{width:16px;height:16px;accent-color:var(--accent)}
 :is(#settings-dialog,#owner-workspace) #mouse-control .ct details.ct-box[open]>summary{margin-bottom:10px}
+
+/* The authenticated view occupies space beside the room's native page views. */
+#workspace > #owner-workspace {
+ position:relative;inset:auto;z-index:auto;flex:0 0 min(52%,850px);
+ min-width:min(100%,410px);min-height:0;max-height:100%;max-width:100%;
+ box-shadow:none;container-type:inline-size;
+}
+#workspace > #owner-workspace > header {cursor:default;gap:9px;min-height:42px;box-sizing:border-box}
+#workspace > #owner-workspace.mc-wide {flex-basis:100%}
+#workspace:has(> #owner-workspace.mc-wide:not([hidden])) > #stage {display:none}
+@media(max-width:780px){
+ #workspace > #owner-workspace {flex-basis:100%}
+ #workspace:has(> #owner-workspace:not([hidden])) > #stage {display:none}
+}
+#workspace > #owner-workspace #mouse-control .mc-header h2 {position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+#owner-workspace #mouse-control {container-type:inline-size;min-width:0;overflow-wrap:anywhere}
+:is(#settings-dialog,#owner-workspace) #mouse-control {
+ & .ct .ct-row,& .ct .ct-pills,& .mc-header {gap:10px}
+ & .ct .ct-stack,& .ct .ct-fields {gap:12px}
+ & .ct .ct-field {gap:6px}
+ & .ct .ct-field :is(input,select,textarea) {width:100%;max-width:100%}
+ & .ct .ct-tile summary {min-height:40px;align-items:center;list-style:none}
+ & .ct .ct-tile summary::-webkit-details-marker {display:none}
+ & .ct .ct-tile summary.ct-row::after {content:''}
+ & .ct .ct-tile summary b {min-width:0;overflow-wrap:anywhere}
+ & .ct .ct-tile summary small {flex:none}
+ & .ct .ct-row.offer-region {gap:10px}
+ & :is(button:not(.ct-bar),select,input:not([type=checkbox],[type=radio],[type=range])):not([hidden]) {
+  box-sizing:border-box;min-height:40px;max-width:100%;margin:0;line-height:1.35
+ }
+ & button:not(.ct-bar) {white-space:normal;overflow-wrap:anywhere}
+ & .ct .ct-row>button:not(.ct-bar) {align-self:stretch}
+ & .ct .ct-row.offer-region>button {align-self:end}
+}
+@container(max-width:540px){
+ #owner-workspace #mouse-control .ct .ct-fields {grid-template-columns:minmax(0,1fr)}
+ #owner-workspace #mouse-control .ct .ct-row.offer-region {grid-template-columns:minmax(0,1fr)}
+ #owner-workspace #mouse-control .ct .offer-region>button {width:100%}
+}
