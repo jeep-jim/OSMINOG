@@ -1,0 +1,19 @@
+name: Scroll audit
+on:
+  push:
+    branches: [mouse/scroll207-audit]
+permissions: {contents: read}
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        ref: [mouse/207-linux-package, mouse/207-windows-package, mouse/207-mac-arm64, mouse/android206-home, mouse/iphone206-store]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
+          persist-credentials: false
+      - run: |
+          git grep -nEi 'disable-smooth|enable-smooth|SmoothScrolling|scrolling.?friction|fling.?friction|decelerationRate|mouseWheel|scrollWheel|stopScroll|setFriction|cancelMomentum|flingVelocity|force.?disable.*scroll|disable.?threaded.?scroll' -- 'desktop/*.cjs' 'desktop/*.js' 'desktop/*.mm' 'desktop/*.cc' 'desktop/*.kt' 'desktop/*.swift' ':!*test*' ':!*vendor*' | cut -c1-170 | head -55
+          git grep -nE 'scrollBy\(|scrollTo\(|onInterceptTouchEvent|requestDisallowInterceptTouchEvent' -- 'desktop/home-android/*kt' 'desktop/iphone/*swift' | cut -c1-170 | head -25
