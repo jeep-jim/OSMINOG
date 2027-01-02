@@ -1,0 +1,21 @@
+name: Control layout
+on:
+  push:
+    branches: ['mouse/control206-*']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node --check desktop/mouse/account-ui.js
+      - run: |
+          npm install --prefix /tmp/test playwright@1.55.0 --ignore-scripts
+          NODE_PATH=/tmp/test/node_modules node tools/control-layout206.cjs
+      - run: |
+          node desktop/tools/check-locales.cjs --report
+          node desktop/tools/compile-pack.cjs
+          node desktop/tools/check-locales.cjs --strict
