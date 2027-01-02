@@ -66,7 +66,7 @@
    function render(){
      const auditCard=bottom.querySelector('#mouse-control-audit')?.closest('section');if(auditCard)host.parentElement.append(auditCard);draw();bottom.replaceChildren();
      const live=div('ct-box ct-live');
-     for(const [label,total] of [[tr('В сети','Online')+' · '+new Intl.NumberFormat(document.documentElement.lang||locale(),{style:'unit',unit:'second'}).format(90),data.online],[tr('Активные ID','Active IDs')+' · UTC',data.days.at(-1)?.active],[tr('Клики','Clicks'),data.clicks]]){
+     for(const [label,total] of [[tr('Активные ID','Active IDs')+' · '+new Intl.NumberFormat(document.documentElement.lang||locale(),{style:'unit',unit:'second'}).format(90),data.online],[tr('Активные ID','Active IDs')+' · UTC',data.days.at(-1)?.active],[tr('Клики','Clicks'),data.clicks]]){
        live.append(div('ct-stack',n('small','ct-muted',label),n('strong','',fmt(total))));
      }
      bottom.append(live);
