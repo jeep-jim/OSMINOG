@@ -1,7 +1,7 @@
-name: Verify installed Mouse 204 windows
+name: Verify installed Mouse 205 windows
 on:
   push:
-    branches: [mouse/204-windows-profile]
+    branches: [mouse/205-windows-profile]
 permissions:
   contents: read
   actions: read
@@ -20,14 +20,14 @@ jobs:
           cat > tools/verify160.py <<'MOUSE_TEST'
           import json,zipfile,subprocess,hashlib
           from pathlib import Path
-          url='repos/jeep-jim/OSMINOG/actions/artifacts/18403865076'
+          url='repos/jeep-jim/OSMINOG/actions/artifacts/18438749454'
           artifact=json.loads(subprocess.check_output(['gh','api',url]))
-          assert artifact['workflow_run']['head_sha']=='21917e171a9686dbc80a09c3ff44c021cfd1026f' and artifact['digest']=='sha256:59a2d0d03ed9ae44a7f2e2d92d6fe38dd8f773e6f96119fab7f604df3d319691'
+          assert artifact['workflow_run']['head_sha']=='cc45aba14b2b99d1a8335ea1178a420077c2ec50' and artifact['digest']=='sha256:097f3758cc49b74f35dc047a0c2fbdd67bf5012bf38d48afefa7deb553a10a53'
           with open('checked.zip','xb') as o:subprocess.run(['gh','api',url+'/zip'],stdout=o,check=True)
           def digest(name):
            with open(name,'rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
-          assert digest('checked.zip')=='59a2d0d03ed9ae44a7f2e2d92d6fe38dd8f773e6f96119fab7f604df3d319691'
-          expected={"Mouse-Browser-6.0.204-Windows-x64.exe":"fd92aa35bda450e7a30143df39ae0bc2814737210985e168f9702e74503ab229"}
+          assert digest('checked.zip')=='097f3758cc49b74f35dc047a0c2fbdd67bf5012bf38d48afefa7deb553a10a53'
+          expected={"Mouse-Browser-6.0.205-Windows-x64.exe":"f17a4dc604e83dafa6db620aa4724483e53874fa863ae90dfbd07236aa01b942"}
           with zipfile.ZipFile('checked.zip') as z:
            assert sorted(z.namelist())==sorted(expected)
            for name,value in expected.items():
@@ -65,10 +65,10 @@ jobs:
                   if attempt and len(sys.argv)>2:
                       time.sleep(3)
                       dest=Path(sys.argv[2]).parent
-                      subprocess.run(f'"{Path("Mouse-Browser-6.0.204-Windows-x64.exe").resolve()}" /S /D={dest}',check=True,timeout=300)
+                      subprocess.run(f'"{Path("Mouse-Browser-6.0.205-Windows-x64.exe").resolve()}" /S /D={dest}',check=True,timeout=300)
                       sys.argv[1]=sys.argv[2]
                   prior=len(sys.argv)>2 and attempt==0
-                  ready='MOUSE_READY 6.0.203' if prior else 'MOUSE_READY 6.0.204'
+                  ready='MOUSE_READY 6.0.204' if prior else 'MOUSE_READY 6.0.205'
                   log=profile/'mouse-startup.log'
                   if log.exists(): log.unlink()
                   with socket.socket() as sock:
@@ -127,7 +127,7 @@ jobs:
                                         const arrow=getComputedStyle(select.closest('.ai-provider'),'::after');
                                         const css=getComputedStyle(select);
                                         const calls=[],model={desktopId:'demo',aiId:'test',locale:'ru',aiOpen:true,homeConnectorConfigured:false,state:{desktops:{items:[{id:'demo',name:'Test'}]}}};
-                                        const N={platform:'win32',version:'6.0.204',onHomeAccess(){},homeAccess:async (a,b)=>{calls.push([a,b]);return {phase:'off',windows:[]}}};
+                                        const N={platform:'win32',version:'6.0.205',onHomeAccess(){},homeAccess:async (a,b)=>{calls.push([a,b]);return {phase:'off',windows:[]}}};
                                         const original=new Set(document.querySelectorAll('#home-access'));
                                         const ctl=createMouseHomeAccess({N,model,selected:()=>({lane:'side',id:'test',url:'https://chatgpt.com/c/demo'}),layout(){}});
                                         ctl.sync();
@@ -263,7 +263,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $dest = Join-Path $env:RUNNER_TEMP 'Mouse160'
-          $p = Start-Process -FilePath .\Mouse-Browser-6.0.204-Windows-x64.exe -ArgumentList "/S /D=$dest" -Wait -PassThru
+          $p = Start-Process -FilePath .\Mouse-Browser-6.0.205-Windows-x64.exe -ArgumentList "/S /D=$dest" -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "Installer returned $($p.ExitCode)" }
           $exe = Join-Path $dest 'Mouse Browser.exe'
           if (!(Test-Path $exe)) { throw 'Mouse executable missing' }
@@ -271,11 +271,11 @@ jobs:
           if ((Get-FileHash "$dest/resources/mouse-web/cloudflared.exe").Hash -ne "6957105acaf646bd45a85f651057bde93738a7124dc41d6324f8abfe530a7264") {throw "Unexpected tunnel helper"}
           python tools/start160.py "$exe"
           if ($LASTEXITCODE -ne 0) { throw 'Startup failed' }
-      - name: Open 203 profile with 204
+      - name: Open 204 profile with 205
         run: |
           $dest = Join-Path $env:RUNNER_TEMP 'OldMouse159'
-          curl.exe -fL --retry 3 -o old.exe 'https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-windows-v6.0.203-x64/Mouse-Browser-6.0.203-Windows-x64.exe'
-          if ((Get-FileHash old.exe).Hash -ne '25bbadcdac012c67f200ae2143a65ac9d48ea4df9811ac5e6127ec5c966b9802' -or (Get-Item old.exe).Length -ne 159506265) {throw 'Baseline mismatch'}
+          curl.exe -fL --retry 3 -o old.exe 'https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-windows-v6.0.204-x64/Mouse-Browser-6.0.204-Windows-x64.exe'
+          if ((Get-FileHash old.exe).Hash -ne 'fd92aa35bda450e7a30143df39ae0bc2814737210985e168f9702e74503ab229' -or (Get-Item old.exe).Length -ne 159510398) {throw 'Baseline mismatch'}
           $p = Start-Process -FilePath .\old.exe -ArgumentList "/S /D=$dest" -Wait -PassThru
           if ($p.ExitCode -ne 0) {throw 'Old install failed'}
           python tools/start160.py "$env:RUNNER_TEMP\Mouse160\Mouse Browser.exe" "$dest\Mouse Browser.exe"
