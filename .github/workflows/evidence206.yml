@@ -1,0 +1,29 @@
+name: Android release evidence inventory
+on:
+  push:
+    branches: [mouse/evidence206]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          import subprocess,json,hashlib,zipfile,io
+          def get(path):
+            return subprocess.check_output(['gh','api','repos/jeep-jim/OSMINOG/actions/'+path])
+          r=json.loads(get('runs/53244637717'))
+          assert r['head_sha']=='ec56d8b7c2478c07f762f44be70923a3ccbe66f0' and r['conclusion']=='success'
+          for a in json.loads(get('runs/53244637717/artifacts'))['artifacts']:
+            if a['name'] not in ['mouse-home206-test-native-1','mouse-home206-test-unsigned']: continue
+            data=get('artifacts/'+str(a['id'])+'/zip')
+            assert 'sha256:'+hashlib.sha256(data).hexdigest()==a['digest']
+            with zipfile.ZipFile(io.BytesIO(data)) as z:
+              for f in z.infolist():
+                if f.is_dir(): continue
+                print('MEMBER',a['id'],f.file_size,hashlib.sha256(z.read(f)).hexdigest(),f.filename)
+                if f.filename=='test-scope.json':print('DEBUGHASH',json.loads(z.read(f))['debug']['sha256'])
