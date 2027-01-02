@@ -35,19 +35,21 @@ import black.mouse.home.model.InstalledWebApp
             Spacer(Modifier.height(12.dp))
             PocketTools(state,query){url-> if(!state.privateMode){activity.controller.open(url,true,false);close()} }
             Spacer(Modifier.height(16.dp))
-            if (canInstall) OutlinedButton({ close(); activity.installCurrentApp() }, Modifier.fillMaxWidth().testTag("apps_install_current")) {
+            if (canInstall) OutlinedButton({ close(); activity.installCurrentApp() }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("apps_install_current")) {
                 Icon(Icons.Outlined.Add, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
                 Text(state.text("Добавить текущий сайт", "Add the current site"))
             }
+            if (canInstall) Spacer(Modifier.height(10.dp))
             OutlinedTextField(address, { address = it.take(2048) }, Modifier.fillMaxWidth().testTag("apps_address"),
                 singleLine = true, label = { Text(state.text("Адрес веб-приложения", "Web app address")) }, shape = RoundedCornerShape(14.dp))
+            Spacer(Modifier.height(10.dp))
             TextButton({
                 val target = HomeUrls.address(address, state.searchEngine)
                 if (target != null && target.startsWith("https://")) {
                     activity.controller.open(target, newWindow = true, isPrivate = false); close()
                     activity.notify(state.text("Открой меню сайта и нажми «Добавить приложение»", "Open the page menu and choose Add web app"))
                 }
-            }, Modifier.fillMaxWidth().testTag("apps_open_address"), enabled = address.isNotBlank()) {
+            }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("apps_open_address"), enabled = address.isNotBlank()) {
                 Text(state.text("Открыть сайт для установки", "Open the website to install"))
             }
             Spacer(Modifier.height(12.dp))

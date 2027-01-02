@@ -14,3 +14,4 @@ jobs:
       - run: |
           git ls-files | grep -Ei 'android.*(owner|admin|account|control|panel|store|\.html)' | head -55
           git grep -liE 'control-login|/panel|control/session|controlLogin' -- '*.kt' '*.java' | head -30
+          test "$(grep -c 'heightIn(min = 48.dp).*apps_' desktop/home-android/app/src/main/java/black/mouse/home/ui/AppsPanel.kt)" = 2
