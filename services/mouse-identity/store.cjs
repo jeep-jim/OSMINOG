@@ -15,7 +15,7 @@ async function scoped(s,b,c){
   const a=s.account(id);
   if(!await s.passwords.verify(b.password,a)||!a||s.account(id)?.password_version!==a.password_version)fail('AUTH_FAILED',401);
   const token=require('node:crypto').randomBytes(32).toString('hex');
-  sessions.set(token,{id,version:a.password_version,until:now+900000});
+  sessions.set(token,{id,version:a.password_version,until:now+12*60*60*1000});
   return {token,id};
  }
  const v=sessions.get(b?.token);
