@@ -9,12 +9,12 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        platform: [mac,win,linux,android,iphone,web]
+        platform: [mac,win,linux,android]
     steps:
       - uses: actions/checkout@v4
         with:
           ref: mouse/control206-${{ matrix.platform }}
           persist-credentials: false
       - run: |
-          git grep -lE '6\.0\.205|600205|6000205' -- desktop | head -40
-          if [ "${{ matrix.platform }}" = android ]; then git grep -lF '204' -- desktop/home-android/app/build* tools/*204*; fi
+          git grep -lE '6\.0\.205|600205|6000205' -- tools | head -60
+          if [ "${{ matrix.platform }}" = android ]; then git grep -lE '\b(804|ANDROID204|Android204)\b' -- tools/*.py | head -35; fi
