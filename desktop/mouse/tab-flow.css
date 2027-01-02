@@ -5,4 +5,4 @@
 .toolbar #tabstrip{position:relative;z-index:1}
 .toolbar[data-tab-flow=true] #tabstrip .tab-item.active{background:transparent;border-color:transparent;box-shadow:none}
 :root[data-theme] .toolbar #tabstrip>#new-tab{position:sticky;left:0;right:0;z-index:4}
-#new-tab::before{content:'';position:absolute;inset:0;background:var(--line);mask:url("burrow-rim.svg") center/100% 100% no-repeat;-webkit-mask:url("burrow-rim.svg") center/100% 100% no-repeat;pointer-events:none}
+#new-tab::before{content:none!important;display:none!important}

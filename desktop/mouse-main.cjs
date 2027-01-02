@@ -19,7 +19,7 @@ fs.mkdirSync(app.getPath('userData'),{recursive:true});
 // The legacy guest keeps its exact path and partitions. Accounts select their
 // own userData/sessionData before Chromium or any persistent session exists.
 const ownsProfile=app.requestSingleInstanceLock();
-const profileContext=(isMac||isWindows)?new (require('./mouse-profile-context.cjs').MouseProfileContext)(app.getPath('userData')):null;
+const profileContext=(isMac||isWindows||isLinux)?new (require('./mouse-profile-context.cjs').MouseProfileContext)(app.getPath('userData')):null;
 if(profileContext&&profileContext.directory!==profileContext.base){app.setPath('userData',profileContext.directory);app.setPath('sessionData',profileContext.directory);}
 const logFile=path.join(app.getPath('userData'),'mouse-startup.log');
 function log(s){fs.appendFileSync(logFile,new Date().toISOString()+' '+s+'\n');console.log(s)}
@@ -67,7 +67,8 @@ let win,browser,store,exitController,libraryService,overlayGate,startService,glo
 let flashPanelWanted=false,deviceIdentityPromise=null,accountTransitionId=null,accountProfileLocked=false,accountLogoutSync=false,workspaceRestore=null;
 const serviceConfig=require('./mouse-service-config.cjs');
 const accountConfig=test?{...serviceConfig,origin:process.env.MOUSE_ACCOUNT_ORIGIN||serviceConfig.origin,serverPublicKey:process.env.MOUSE_ACCOUNT_PUBLIC_KEY||serviceConfig.serverPublicKey}:serviceConfig;
-const getDeviceIdentity=()=>deviceIdentityPromise||(deviceIdentityPromise=(async()=>{const {safeStorage}=require('electron');if(!observeStartupStorage('identity:available',()=>safeStorage.isEncryptionAvailable()))throw Error('Защищённое хранилище устройства недоступно.');return require('./mouse-flash-identity.cjs').loadIdentity({directory:path.join(profileContext.base,'mouse-flash','identity'),name:require('node:os').hostname().replace(/[\x00-\x1f\x7f]/g,'').slice(0,100)||'Mouse',protect:value=>observeStartupStorage('identity:encrypt',()=>safeStorage.encryptString(value)),unprotect:value=>observeStartupStorage('identity:decrypt',()=>safeStorage.decryptString(value))});})().catch(error=>{deviceIdentityPromise=null;throw error;}));
+const canProtectAccount=storage=>storage.isEncryptionAvailable()&&(!isLinux||['gnome_libsecret','kwallet','kwallet5','kwallet6'].includes(storage.getSelectedStorageBackend?.()));
+const getDeviceIdentity=()=>deviceIdentityPromise||(deviceIdentityPromise=(async()=>{const {safeStorage}=require('electron');if(!observeStartupStorage('identity:available',()=>canProtectAccount(safeStorage)))throw Error('Защищённое хранилище устройства недоступно.');return require('./mouse-flash-identity.cjs').loadIdentity({directory:path.join(profileContext.base,'mouse-flash','identity'),name:require('node:os').hostname().replace(/[\x00-\x1f\x7f]/g,'').slice(0,100)||'Mouse',protect:value=>observeStartupStorage('identity:encrypt',()=>safeStorage.encryptString(value)),unprotect:value=>observeStartupStorage('identity:decrypt',()=>safeStorage.decryptString(value))});})().catch(error=>{deviceIdentityPromise=null;throw error;}));
 const ipcRouter=require('./mouse-private-core.cjs').installIPCSwitch(ipcMain,()=>win?.webContents);
 const entry=pathToFileURL(path.join(__dirname,'mouse/index.html')).href;
 async function flushCurrentProfile(){
@@ -133,14 +134,14 @@ if(ownsProfile)app.whenReady().then(async()=>{
  signedUpgradeStartup('app-ready');
  if(isMac&&app.isPackaged&&['6.0.66','6.0.67','6.0.68','6.0.69','6.0.70','6.0.71','6.0.72','6.0.73','6.0.74','6.0.75','6.0.76','6.0.77','6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83','6.0.84','6.0.85','6.0.86','6.0.87','6.0.88','6.0.89','6.0.90','6.0.91','6.0.92','6.0.93','6.0.94','6.0.99','6.0.103','6.0.147','6.0.148','6.0.155','6.0.159','6.0.160','6.0.161','6.0.162','6.0.163','6.0.165','6.0.166','6.0.167','6.0.171','6.0.172','6.0.173','6.0.174','6.0.175','6.0.176','6.0.181','6.0.182','6.0.183','6.0.184','6.0.185','6.0.186','6.0.187','6.0.188','6.0.189','6.0.190','6.0.191','6.0.192','6.0.193','6.0.194','6.0.195','6.0.196','6.0.197','6.0.199','6.0.200','6.0.201','6.0.202','6.0.203','6.0.204','6.0.205','6.0.206'].includes(app.getVersion()))void require('./mouse-macos-system-icon.cjs').register({app,report:log});
  store=new (require('./storage.cjs').Store)(app.getPath('userData'));
- if(isMac||isWindows){
+ if(isMac||isWindows||isLinux){
   signedUpgradeStartup('account-keychain:begin');
   accountKeychain=new (require('./mouse-account-keychain.cjs').MouseAccountKeychain)({namespace:profileContext.namespace});await accountKeychain.ready;
   signedUpgradeStartup('account-keychain:end');
   const canAccount=()=>!privateMode?.current&&!privateMode?.busy&&(!exitController?.isClosing()||accountTransitionId!==null)&&(!accountProfileLocked||accountLogoutSync);
   signedUpgradeStartup('account-initialize:begin');
   accountClient=new (require('./mouse-account-client.cjs').MouseAccountClient)({directory:profileContext.control,origin:accountConfig.origin,serverPublicKey:accountConfig.serverPublicKey,getIdentity:getDeviceIdentity,keychain:accountKeychain,allowLoopback:!!test,
-   protect:value=>{const {safeStorage}=require('electron');if(!safeStorage.isEncryptionAvailable())throw Error('Защищённое хранилище Mouse ID недоступно.');return safeStorage.encryptString(value);},unprotect:value=>observeStartupStorage('account:decrypt',()=>require('electron').safeStorage.decryptString(value)),canUse:canAccount,
+   protect:value=>{const {safeStorage}=require('electron');if(!canProtectAccount(safeStorage))throw Error('Защищённое хранилище Mouse ID недоступно.');return safeStorage.encryptString(value);},unprotect:value=>observeStartupStorage('account:decrypt',()=>require('electron').safeStorage.decryptString(value)),canUse:canAccount,
    onState:state=>{state=workspaceRestore?.state(state)||state;if(welcomeWindow&&!welcomeWindow.isDestroyed())welcomeWindow.webContents.send('mouse:account-state',state);onboardingService?.emit();if(!privateMode?.current&&!privateMode?.busy&&win&&!win.isDestroyed()&&!win.webContents.isDestroyed())win.webContents.send('mouse:account-state',state);},
    beforeAuthenticate:async(id)=>profileContext.assertActivation(id),
    onPrepareActivation:async(id)=>{workspaceRestore?.invalidate();return profileContext.activate(id);},
@@ -173,7 +174,7 @@ if(ownsProfile)app.whenReady().then(async()=>{
     accountSync?.start();if(accountSync)await accountSync.tick();
    },
    onLogout:async()=>{
-    if((isMac||isWindows)&&!win){await profileContext.select(null,{isolateGuest:true,freshGuest:true});relaunchAccount();app.exit(0);return;}
+    if((isMac||isWindows||isLinux)&&!win){await profileContext.select(null,{isolateGuest:true,freshGuest:true});relaunchAccount();app.exit(0);return;}
     // Credentials have already gone. Persist the clean guest selector before
     // another exit gate can fail; never reveal the signed-out profile again.
     try{await profileContext.select(null,{isolateGuest:true,freshGuest:true});}catch{log('MOUSE_ACCOUNT_SIGNOUT_SELECTOR_FAILED');if(!test)dialog.showErrorBox('Mouse ID','Вы вышли из аккаунта. Профиль закрыт, но не удалось сохранить переключение. Проверьте свободное место и запустите Mouse снова.');app.exit(1);return;}
@@ -185,7 +186,7 @@ if(ownsProfile)app.whenReady().then(async()=>{
   // Finish a verified login whose credential write completed before an app or
   // OS interruption. The existing guest is still unowned and stays in place.
   if(profileContext.active===null&&accountClient.localIdentity())await profileContext.activate(accountClient.localIdentity().accountId);
-  {
+  if(!isLinux){
    const legacy=(await store.get('quadroPreferences')).quadroPreferences||{};
    onboardingService=new (require('./mouse-onboarding.cjs').MouseOnboarding)({directory:profileContext.control,account:accountClient,activeAccountId:profileContext.active,legacyLocale:legacy.locale,
     onState:state=>{if(privateMode?.current||privateMode?.busy)return;const target=welcomeWindow||win;if(target&&!target.isDestroyed()&&!target.webContents.isDestroyed())target.webContents.send('mouse:onboarding-state',state);},
@@ -267,7 +268,7 @@ if(ownsProfile)app.whenReady().then(async()=>{
   ipcMain.handle('mouse:connection-inbox',(event,action,payload)=>{trusted(event);return connectionInbox.call(action,payload);});
   connectionInbox.start();app.once('will-quit',()=>connectionInbox.dispose());
  }
- if(isMac||isWindows)profileService=new (require('./mouse-profile.cjs').MouseProfile)({directory:path.join(app.getPath('userData'),'mouse-profile'),electron:require('electron'),window:win,canUse:()=>!privateMode?.current&&!privateMode?.busy&&!exitController.isClosing()&&!accountProfileLocked,flashAvailable:()=>!!flashService,serverPublicKey:accountConfig.serverPublicKey,getIdentity:getDeviceIdentity,getLocalIdentity:()=>{const identity=accountClient.localIdentity();return identity?.accountId===profileContext.active?identity:null;},
+ if(isMac||isWindows||isLinux)profileService=new (require('./mouse-profile.cjs').MouseProfile)({directory:path.join(app.getPath('userData'),'mouse-profile'),electron:require('electron'),window:win,canUse:()=>!privateMode?.current&&!privateMode?.busy&&!exitController.isClosing()&&!accountProfileLocked,flashAvailable:()=>!!flashService,serverPublicKey:accountConfig.serverPublicKey,getIdentity:getDeviceIdentity,getLocalIdentity:()=>{const identity=accountClient.localIdentity();return identity?.accountId===profileContext.active?identity:null;},
   avatarCatalog:require('./mouse-avatar-catalog.cjs').createAvatarCatalog(),
   getAvatarAccess:async()=>{const current=accountClient.snapshot();if(!current||current.accountId!==profileContext.active)return{authenticated:false};return{authenticated:true,access:await accountClient.request('GET','/avatars',undefined,{expectedAccountId:current.accountId})};},
   selectAvatarPreset:async(item)=>{const current=accountClient.snapshot();if(!current){if(profileContext.active!==null)throw Error('Войдите в Mouse ID, чтобы изменить Мауса.');return null;}if(current.accountId!==profileContext.active)throw Error('Сначала завершите вход в Mouse ID.');return accountClient.selectAvatarPreset(item.presetId,{expectedAvatarHash:item.sha256});}});

@@ -10,12 +10,19 @@ jobs:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
       - run: |
-          git grep -nE '(new-tab|tabstrip|private-button).*(before|after)|private.*(tabstrip|new-tab)|private.*::(before|after)' -- 'desktop/mouse/*.css' | cut -c1-160 | tail -25
+          git grep -nE 'burrow-rim|burrow-plus|#new-tab\{' -- 'desktop/mouse/*.css' | cut -c1-160 | tail -25
           node --check desktop/mouse-main.cjs
           node --check desktop/mouse-preload.cjs
           npm install --prefix /tmp/ui playwright@1.55.0 --ignore-scripts
           NODE_PATH=/tmp/ui/node_modules node tools/room207.cjs
       - run: |
+          for endpoint in panel panel-style panel-script; do
+            code=$(curl --max-time 12 -sS -o /dev/null -w '%{http_code}' https://mouse.black/v1/accounts/$endpoint)
+            echo "PANEL $endpoint $code"
+            test "$code" = 404
+          done
+      - if: always()
+        run: |
           node desktop/tools/check-locales.cjs --report
           node desktop/tools/compile-pack.cjs
           node desktop/tools/check-locales.cjs --strict

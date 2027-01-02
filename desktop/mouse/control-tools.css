@@ -118,3 +118,6 @@
  #owner-workspace #mouse-control .ct .ct-row.offer-region {grid-template-columns:minmax(0,1fr)}
  #owner-workspace #mouse-control .ct .offer-region>button {width:100%}
 }
+
+#workspace > #owner-workspace:not([hidden]):not(.mc-wide){margin-left:10px;min-width:min(100% - 10px,410px)}
+@media(max-width:780px){#workspace > #owner-workspace:not([hidden]):not(.mc-wide){margin-left:0;min-width:0}}
