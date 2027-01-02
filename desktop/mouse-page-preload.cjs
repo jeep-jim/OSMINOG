@@ -90,6 +90,8 @@ function installMousePullRefresh(){
   const now=performance.now(),gap=now-last;last=now;
   const dy=-event.deltaY,dx=Math.abs(event.deltaX);
   if(!dy&&!dx)return;
+  // Avoid style and scroll geometry reads on normal wheel and inertial events.
+  if(!active&&(gap<280||dy<=0||dy>32))return;
   if(!eligible(event)||dx>Math.abs(dy)*.75)return finish();
   if(!active){
    if(gap<280||dy<=0)return;
