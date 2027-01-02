@@ -1,7 +1,7 @@
-name: Verify installed Mouse 204 linux
+name: Verify installed Mouse 205 linux
 on:
   push:
-    branches: [mouse/204-linux-profile]
+    branches: [mouse/205-linux-profile]
 permissions:
   contents: read
   actions: read
@@ -20,14 +20,14 @@ jobs:
           cat > tools/verify160.py <<'MOUSE_TEST'
           import json,zipfile,subprocess,hashlib
           from pathlib import Path
-          url='repos/jeep-jim/OSMINOG/actions/artifacts/18403141568'
+          url='repos/jeep-jim/OSMINOG/actions/artifacts/18439079689'
           artifact=json.loads(subprocess.check_output(['gh','api',url]))
-          assert artifact['workflow_run']['head_sha']=='38762faa37b792cfe5d142f695e93c28be3b515e' and artifact['digest']=='sha256:cf72a0dffcb95645f9eff745ae937da82aab03a983866c570314498804bf2c8b'
+          assert artifact['workflow_run']['head_sha']=='e432925a639189f33f21bee37e6b729c795149e0' and artifact['digest']=='sha256:ef0c62254e3f0fc3c53909967f9d5f98600d60e2c9bcb2da995fe3e41befa734'
           with open('checked.zip','xb') as o:subprocess.run(['gh','api',url+'/zip'],stdout=o,check=True)
           def digest(name):
            with open(name,'rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
-          assert digest('checked.zip')=='cf72a0dffcb95645f9eff745ae937da82aab03a983866c570314498804bf2c8b'
-          expected={"Mouse-Browser-6.0.204-Linux-x64.AppImage":"f36b88f078aff9f4f570e05b538497b8d9aa698c8ce88064ee46b50feac0a284","Mouse-Browser-6.0.204-Linux-x64.deb":"f55f18fc9eb49cb0bd9032083cafd2f9531a357cc5f8b3cbeb3d9b090bb92322"}
+          assert digest('checked.zip')=='ef0c62254e3f0fc3c53909967f9d5f98600d60e2c9bcb2da995fe3e41befa734'
+          expected={"Mouse-Browser-6.0.205-Linux-x64.AppImage":"0919b226c31c83d5c24f623db7fe486d900c5f2ce2c57bfcc9ef680a71a3dabd","Mouse-Browser-6.0.205-Linux-x64.deb":"6c708d9617629af9912dc055f2a84fd98c30ce5cc099e656e9885405227be8e2"}
           with zipfile.ZipFile('checked.zip') as z:
            assert sorted(z.namelist())==sorted(expected)
            for name,value in expected.items():
@@ -63,7 +63,7 @@ jobs:
               marker=profile/'check-profile.txt'
               for attempt in range(2):
                   prior=len(sys.argv)>2 and attempt==0
-                  ready='MOUSE_READY 6.0.203' if prior else 'MOUSE_READY 6.0.204'
+                  ready='MOUSE_READY 6.0.204' if prior else 'MOUSE_READY 6.0.205'
                   log=profile/'mouse-startup.log'
                   if log.exists(): log.unlink()
                   with socket.socket() as sock:
@@ -126,7 +126,7 @@ jobs:
                                           if(typeof n[k]!=='function')throw Error('missing '+k);
                                         }
                                         const state=await n.homeAccess('available',{});
-                                        return typeof state.configured==='boolean' && n.platform==='linux' && n.version==='6.0.204';
+                                        return typeof state.configured==='boolean' && n.platform==='linux' && n.version==='6.0.205';
                                       }""")
                                       print('LINUX_123_HOME_IPC_PASS')
                                       avatar=page.locator('#mouse-avatar-picker[open]')
@@ -222,22 +222,22 @@ jobs:
           set -euo pipefail
           sudo apt-get update
           sudo apt-get install -y openbox xvfb libgtk-3-0 libnss3 libasound2 libgbm1
-          chmod +x Mouse-Browser-6.0.204-Linux-x64.AppImage
-          ./Mouse-Browser-6.0.204-Linux-x64.AppImage --appimage-extract >/dev/null
+          chmod +x Mouse-Browser-6.0.205-Linux-x64.AppImage
+          ./Mouse-Browser-6.0.205-Linux-x64.AppImage --appimage-extract >/dev/null
           root="$PWD/squashfs-root/resources/ocr-runtime"
           echo "758796d8fdea3c095a6899865e50a7a80b99d12d63a6e0e881ac14dcb1da51c2  $root/../mouse-web/cloudflared" | sha256sum -c -
           for path in rus.traineddata.gz eng.traineddata.gz node_modules/tesseract.js/src/index.js node_modules/tesseract.js-core/tesseract-core.wasm.js; do test -s "$root/$path"; done
           xvfb-run -a sh -c 'openbox >/tmp/wm.log 2>&1 & exec python tools/start160.py "$1"' sh "$PWD/squashfs-root/AppRun"
-          dpkg-deb -x Mouse-Browser-6.0.204-Linux-x64.deb "$RUNNER_TEMP/deb"
+          dpkg-deb -x Mouse-Browser-6.0.205-Linux-x64.deb "$RUNNER_TEMP/deb"
           bin=$(find "$RUNNER_TEMP/deb/opt" -type f -name mouse-browser -print -quit)
           test -x "$bin"
           root="$(dirname "$bin")/resources/ocr-runtime"
           echo "758796d8fdea3c095a6899865e50a7a80b99d12d63a6e0e881ac14dcb1da51c2  $root/../mouse-web/cloudflared" | sha256sum -c -
           for path in rus.traineddata.gz eng.traineddata.gz node_modules/tesseract.js/src/index.js node_modules/tesseract.js-core/tesseract-core.wasm.js; do test -s "$root/$path"; done
           xvfb-run -a sh -c 'openbox >/tmp/wm.log 2>&1 & exec python tools/start160.py "$1"' sh "$bin"
-      - name: Open 203 profile with 204
+      - name: Open 204 profile with 205
         run: |
           mkdir prior
-          (cd prior && curl -fL --retry 3 -o old 'https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-linux-v6.0.203-x64/Mouse-Browser-6.0.203-Linux-x64.AppImage' && echo '1330e8b358f3f08dc462946bf27e4d22115ea1dfdc3eb2d470454b5271c713c4  old' | sha256sum -c - && test "$(stat -c%s old)" = "185988374" && chmod +x old && ./old --appimage-extract >/dev/null)
+          (cd prior && curl -fL --retry 3 -o old 'https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-linux-v6.0.204-x64/Mouse-Browser-6.0.204-Linux-x64.AppImage' && echo 'f36b88f078aff9f4f570e05b538497b8d9aa698c8ce88064ee46b50feac0a284  old' | sha256sum -c - && test "$(stat -c%s old)" = "185988374" && chmod +x old && ./old --appimage-extract >/dev/null)
           xvfb-run -a sh -c 'openbox >/tmp/wm.log 2>&1 & exec python tools/start160.py "$1" "$2"' sh "$PWD/squashfs-root/AppRun" "$PWD/prior/squashfs-root/AppRun"
 
