@@ -16,5 +16,5 @@ jobs:
           ref: mouse/control206-${{ matrix.platform }}
           persist-credentials: false
       - run: |
-          git grep -lE '205-|android204-home|iphone204-store|mouse-identity' -- .github/workflows | head -25
-          git grep -lF '6.0.205' -- desktop/package*.json desktop/tools/*.cjs | head
+          git grep -lE '6\.0\.205|600205|6000205' -- desktop | head -40
+          if [ "${{ matrix.platform }}" = android ]; then git grep -lF '204' -- desktop/home-android/app/build* tools/*204*; fi
