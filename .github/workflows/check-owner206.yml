@@ -1,0 +1,16 @@
+name: Verify owner assets
+on:
+  push:
+    branches: [mouse/control206-web]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          node --check services/mouse-identity/panel.cjs
+          grep -q 'min-height:44px' services/mouse-identity/panel.cjs
