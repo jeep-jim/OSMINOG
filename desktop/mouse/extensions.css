@@ -302,3 +302,19 @@ body:has(#desktop-tray.nora-wide[open]) #stage{filter:blur(12px)}
 .ms-guide-index{display:flex;flex-wrap:wrap;align-content:start;gap:8px;grid-column:1/-1}
 .ms-example pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.6;padding:12px;border-radius:12px;background:#859aba20}
 .ms-guide section{min-width:0}
+body:has(#mouse-extensions-dialog[data-store-page][open]) #stage,
+body:has(#desktop-tray.nora-store[open]) #stage{filter:blur(14px)!important;pointer-events:none}
+#mouse-extensions-dialog .ms-catalog-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+#mouse-extensions-dialog .ms-catalog-row h2{margin:0 auto 0 0}
+#mouse-extensions-dialog .ms-login{align-self:start;align-content:start;padding:8px 0}
+#mouse-extensions-dialog .ms-login h3{margin:0}
+#mouse-extensions-dialog .ms-developer-art{height:92px;margin-bottom:16px}
+#desktop-tray #mouse-extensions-dialog .ms-pitch button.ms-read-api,
+#mouse-extensions-dialog .ms-pitch button.ms-read-api{background:#fff!important;color:#15324e!important;border:0!important;opacity:1!important;padding:10px 16px!important;border-radius:10px!important;min-height:40px}
+#mouse-extensions-dialog .ms-guide:not([hidden]){display:grid;grid-template-columns:minmax(170px,24%) minmax(0,1fr);align-items:start;gap:24px;scroll-margin-top:16px}
+#mouse-extensions-dialog .ms-guide-index{position:sticky;top:8px;grid-column:1;display:grid;max-height:65vh;overflow:auto;gap:6px}
+#mouse-extensions-dialog .ms-guide-index button.ms-btn{white-space:normal!important;height:auto!important;text-align:left;padding:9px!important;line-height:1.4}
+#mouse-extensions-dialog .ms-chapters{min-width:0;overflow-wrap:anywhere}
+#mouse-extensions-dialog .ms-chapters section{scroll-margin-top:18px;padding:0 0 16px;margin:0 0 18px;border-bottom:1px solid color-mix(in srgb,currentColor 14%,transparent)}
+#mouse-extensions-dialog .ms-chapters pre{padding:14px;background:#121d2d;color:#eff8ff;overflow:auto;white-space:pre-wrap;border-radius:12px;font:13px/1.55 monospace}
+@container(max-width:720px){#mouse-extensions-dialog .ms-guide:not([hidden]){grid-template-columns:minmax(0,1fr)}#mouse-extensions-dialog .ms-guide-index{position:static;display:flex;max-height:none}}
