@@ -28,6 +28,7 @@ def consumers = [
     'mouse/android198-home': [number: 198, workflow: 'Mouse198 home test update source and gestures'],
     'mouse/android203-home': [number: 203, workflow: 'Mouse203 home test update source and gestures'],
     'mouse/android204-home': [number: 204, workflow: 'Mouse204 home test update source and gestures'],
+    'mouse/android206-home': [number: 206, workflow: 'Mouse206 home test update source and gestures'],
     'mouse/android74-home-rebuilt': [number: 74, workflow: 'Mouse74 home test update source and gestures']
 ]
 def consumer = consumers[System.getenv('GITHUB_REF_NAME')]

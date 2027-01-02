@@ -48,11 +48,12 @@ ANDROID198 = Release(198, 'mouse/android198-home', 'Mouse198 home test update so
 
 ANDROID203 = Release(203, 'mouse/android203-home', 'Mouse203 home test update source and gestures')
 ANDROID204 = Release(204, 'mouse/android204-home', 'Mouse204 home test update source and gestures')
+ANDROID206 = Release(206, 'mouse/android206-home', 'Mouse206 home test update source and gestures')
 
 def owned_release(environment):
     if (environment.get('CI') == 'true' and environment.get('GITHUB_ACTIONS') == 'true'
             and environment.get('GITHUB_REPOSITORY') == 'jeep-jim/OSMINOG'):
-        for release in (ANDROID64, ANDROID65, ANDROID66, ANDROID67, ANDROID68, ANDROID69, ANDROID70, ANDROID71, ANDROID72, ANDROID73, ANDROID74, ANDROID198, ANDROID203, ANDROID204):
+        for release in (ANDROID64, ANDROID65, ANDROID66, ANDROID67, ANDROID68, ANDROID69, ANDROID70, ANDROID71, ANDROID72, ANDROID73, ANDROID74, ANDROID198, ANDROID203, ANDROID204, ANDROID206):
             if (environment.get('GITHUB_REF_NAME') == release.branch
                     and environment.get('GITHUB_WORKFLOW') == release.workflow_name):
                 return release
