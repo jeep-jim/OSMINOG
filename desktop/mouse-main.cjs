@@ -296,7 +296,6 @@ if(ownsProfile)app.whenReady().then(async()=>{
     allowed:()=>!privateMode?.current&&!privateMode?.busy&&!exitController?.isClosing()&&!accountProfileLocked,
     published:()=>startService?.refreshRecommendations?.()
   });
-  const openOwnerWindow=require('./owner-window.cjs')(control,win);
   controlLifecycle=require('./mouse-control-lifecycle.cjs').installControlLifecycle({control,win,powerMonitor:require('electron').powerMonitor,app,entry});
   let paymentWindow=null;
   ipcMain.handle('mouse:account',async(event,action,payload={})=>{trusted(event);if((exitController.isClosing()||accountProfileLocked)&&action!=='state')throw Error('Переключение профиля уже выполняется.');if(typeof action!=='string'||!payload||typeof payload!=='object'||Array.isArray(payload)||Buffer.byteLength(JSON.stringify(payload))>(action==='control-edit'?1052672:16384))throw Error('Некорректный запрос Mouse ID');
@@ -340,7 +339,6 @@ if(ownsProfile)app.whenReady().then(async()=>{
     return {opened:true};
    }
 
-    if(action==='control-window')return openOwnerWindow(payload);
     if(action.startsWith('control-'))return control.run(action,payload);
     if(['register','login','logout','unlock','recover'].includes(action))control.close();
     if(workspaceRestore&&action==='workspace-history'){if(Object.keys(payload).length)throw Error('Некорректный список рабочих областей');return workspaceRestore.list();}if(workspaceRestore&&action==='restore-workspace')return workspaceRestore.request(payload);if(['register','login','unlock','recover','logout','cancel'].includes(action))workspaceRestore?.invalidate();if(['copy-recovery','download-recovery'].includes(action))return accountExport.run(action);if(action==='sync-now'){await accountClient.restore();const id=accountClient.localIdentity()?.accountId;if(!id||profileContext.active!==id)throw Error('Войдите в Mouse ID.');if(accountSync)await accountSync.tick();return workspaceRestore?.state(accountClient.state())||accountClient.state();}try{const value=await accountClient.operation(action,payload,action==='register'?await profileService.state():{});return workspaceRestore?.result(value)||value;}catch(error){if(error.code==='ACCOUNT_SIGNOUT_BLOCKED'){accountProfileLocked=false;accountSync?.start();show();await releaseDocumentsUI();}throw error;}});
